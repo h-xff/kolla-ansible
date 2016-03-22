@@ -1,4 +1,8 @@
 ---
+- name: Ensuring rabbit host name exists for each rabbit
+  rabbit_hostname: "ip_address={{ hostvars[item]['ansible_' + api_interface]['ipv4']['address'] }}"
+  with_items: "{{ groups['rabbitmq'] }}"
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
