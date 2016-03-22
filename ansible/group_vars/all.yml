@@ -56,6 +56,12 @@ kolla_enable_sanity_swift: "{{ kolla_enable_sanity_checks }}"
 # recommended.
 api_interface_address:  "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] if orchestration_engine == 'ANSIBLE' else '0.0.0.0' }}"
 
+# By default, RabbitMQ services bind to the network address assigned
+# to the rabbitmq_interface.  Allow the bind address to be an override.
+# The rabbitmq_interface address is not known until container runtime, 
+# and thus it is necessary to bind all interfaces "0.0.0.0".
+rabbitmq_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] if orchestration_engine == 'ANSIBLE' else '0.0.0.0' }}"
+
 ####################
 # Database options
 ####################
@@ -108,6 +114,7 @@ storage_interface: "{{ network_interface }}"
 cluster_interface: "{{ network_interface }}"
 tunnel_interface: "{{ network_interface }}"
 bifrost_network_interface: "{{ network_interface }}"
+rabbitmq_interface: "{{ network_interface }}"
 tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address'] }}"
 
 # Valid options are [ openvswitch, linuxbridge, sfc ]

@@ -1,4 +1,8 @@
 ---
+- name: Ensuring rabbitmq host name exists for each rabbitmq
+  rabbit_hostname: "ip_address={{ hostvars[item]['ansible_' + rabbitmq_interface]['ipv4']['address'] }}"
+  with_items: "{{ groups['rabbitmq'] }}"
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
@@ -23,3 +27,4 @@
      - "rabbitmq.config"
      - "rabbitmq-clusterer.config"
      - "definitions.json"
+
