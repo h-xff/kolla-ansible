@@ -77,6 +77,12 @@ external_ntp_servers:
   - 2.pool.ntp.org
   - 3.pool.ntp.org
 
+# By default, RabbitMQ services bind to the network address assigned
+# to the rabbitmq_interface.  Allow the bind address to be an override.
+# The rabbitmq_interface address is not known until container runtime,
+# and thus it is necessary bind the endpoint to all interfaces "0.0.0.0".
+rabbitmq_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] if orchestration_engine == 'ANSIBLE' else '0.0.0.0' }}"
+
 ####################
 # Database options
 ####################
@@ -133,7 +139,7 @@ om_rpc_password: "{{ rabbitmq_password }}"
 om_rpc_port: "{{ rabbitmq_port }}"
 om_rpc_group: "rabbitmq"
 
-rpc_transport_url: "{{ om_rpc_transport }}://{% for host in groups[om_rpc_group] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ om_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+rpc_transport_url: "{{ om_rpc_transport }}://{% for host in groups[om_rpc_group] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['rabbitmq_interface']]['ipv4']['address'] }}:{{ om_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}"
 
 # oslo.messaging notify transport valid options are [ rabbit ]
 om_notify_transport: "rabbit"
@@ -156,6 +162,7 @@ cluster_interface: "{{ network_interface }}"
 tunnel_interface: "{{ network_interface }}"
 bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
+rabbitmq_interface: "{{ network_interface }}"
 tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address'] }}"
 
 # Valid options are [ openvswitch, linuxbridge, vmware_nsxv, vmware_dvs, opendaylight ]
