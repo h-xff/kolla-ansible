@@ -339,7 +339,7 @@
 
 - name: Checking free port for RabbitMQ
   wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    host: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] }}"
     port: "{{ rabbitmq_port }}"
     connect_timeout: 1
     state: stopped
@@ -349,7 +349,7 @@
 
 - name: Checking free port for RabbitMQ Management
   wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    host: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] }}"
     port: "{{ rabbitmq_management_port }}"
     connect_timeout: 1
     state: stopped
@@ -369,7 +369,7 @@
 
 - name: Checking free port for RabbitMQ Cluster
   wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    host: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] }}"
     port: "{{ rabbitmq_cluster_port }}"
     connect_timeout: 1
     state: stopped
@@ -379,7 +379,7 @@
 
 - name: Checking free port for RabbitMQ EPMD
   wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    host: "{{ hostvars[inventory_hostname]['ansible_' + rabbitmq_interface]['ipv4']['address'] }}"
     port: "{{ rabbitmq_epmd_port }}"
     connect_timeout: 1
     state: stopped
@@ -394,10 +394,10 @@
   with_items: "{{ groups['rabbitmq'] }}"
   when: enable_rabbitmq | bool
 
-- fail: msg="Hostname has to resolve to IP address of api_interface"
+- fail: msg="Hostname has to resolve to IP address of rabbitmq_interface"
   with_items: "{{ rabbitmq_hostnames.results }}"
   when:
-    - "'{{ hostvars[item['item']]['ansible_' + hostvars[item['item']]['api_interface']]['ipv4']['address'] }}' not in '{{ item.stdout }}'"
+    - "'{{ hostvars[item['item']]['ansible_' + hostvars[item['item']]['rabbitmq_interface']]['ipv4']['address'] }}' not in '{{ item.stdout }}'"
     - enable_rabbitmq | bool
 
 - name: Checking free port for Mongodb
