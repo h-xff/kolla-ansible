@@ -101,7 +101,16 @@ formatv6 = '%(hostname)s.%(project)s.%(zone)s'
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
 topics = notifications_designate
+<<<<<<< HEAD
 driver = messagingv2
+=======
+driver = messaging
+
+[oslo_messaging_rabbit]
+rabbit_userid = {{ rabbitmq_user }}
+rabbit_password = {{ rabbitmq_password }}
+rabbit_hosts = {% for host in groups['rabbitmq'] %}{{ hostvars[host]['ansible_' + hostvars[host]['rabbitmq_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+>>>>>>> RabbitMQ cluster interface should not depend on primary hostname
 
 [oslo_concurrency]
 lock_path = /var/lib/designate/tmp
