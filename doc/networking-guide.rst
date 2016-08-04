@@ -269,6 +269,9 @@ config and regenerating your grub file.
 
     default_hugepagesz=2M hugepagesz=2M hugepages=25000
 
+The bootstrap-servers action can be used to set these paramaters using
+by seting kernel_args in the global.yml or per server in a multinode inventory
+file. e.g. kernel_args: default_hugepagesz=2M hugepagesz=2M hugepages=25000.
 
 As dpdk is a userspace networking library it requires userspace compatible
 drivers to be able to control the physical interfaces on the platform.
@@ -282,6 +285,11 @@ kernel module must be present on the platform. Most distros include vfio_pci
 or uio_pci_generic as part of the default kernel though on some distros you
 may need to install kernel-modules-extra or the distro equivalent prior to
 running kolla-ansible deploy.
+
+note that to use vfio_pci with VT-D enabled you must enable the iommu
+via the kernel commandline.
+
+e.g. iommu=pt intel_iommu=on
 
 Install
 -------
