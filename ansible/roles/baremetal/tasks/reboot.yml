@@ -1,0 +1,16 @@
+---
+- name: reboot servers
+  command: shutdown -r 1
+  poll: 0
+  become: yes
+  when: (reboot_required is defined and reboot_required | bool == True) or force_reboot | bool == True
+
+- name: wait 60 seconds
+  pause: seconds=60
+  when: (reboot_required is defined and reboot_required | bool == True) or force_reboot | bool == True
+
+- name: wait for servers to reboot
+  local_action: wait_for host={{ ansible_ssh_host | default(inventory_hostname) }}
+    state=started  port=22 delay=10
+    timeout=300 connect_timeout=10
+  when: (reboot_required is defined and reboot_required | bool == True) or force_reboot | bool == True
