@@ -1,0 +1,36 @@
+---
+- name: update grub default cmd line
+  lineinfile:
+    dest: /etc/default/grub
+    regexp: '^GRUB_CMDLINE_LINUX'
+    line: "GRUB_CMDLINE_LINUX='{{ kernel_args }}'"
+    state: present
+  become: True
+  register: grub_config_updated
+  when: kernel_args is defined
+
+- name: update grub config
+  command: grub2-mkconfig -o /boot/grub2/grub2.conf
+  become: True
+  register: grub_file_updated
+  when:
+   - grub_config_updated is defined
+   - grub_config_updated.changed
+   - ansible_os_family == "Redhat"
+
+- name: update grub config
+  command: grub-mkconfig -o /boot/grub/grub.cfg
+  become: True
+  register: grub_file_updated
+  when:
+   - grub_config_updated is defined
+   - grub_config_updated.changed
+   - ansible_os_family == "Debian"
+
+- name: set reboot required
+  set_fact:
+     reboot_required: True
+  when:
+   - grub_file_updated is defined
+   - grub_file_updated.changed
+
