@@ -4,6 +4,8 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "0770"
+  become: true
   with_items:
     - "fluentd"
     - "fluentd/input"
@@ -18,6 +20,8 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "0660"
+  become: true
   with_items:
     - "fluentd"
     - "kolla-toolbox"
@@ -27,6 +31,8 @@
   template:
     src: "conf/input/{{ item }}.conf.j2"
     dest: "{{ node_config_directory }}/fluentd/input/{{ item }}.conf"
+    mode: "0660"
+  become: true
   with_items:
     - "00-global"
     - "01-syslog"
@@ -37,6 +43,8 @@
   template:
     src: "conf/output/{{ item.name }}.conf.j2"
     dest: "{{ node_config_directory }}/fluentd/output/{{ item.name }}.conf"
+    mode: "0660"
+  become: true
   when: item.enabled | bool
   with_items:
     - name: "00-local"
@@ -49,6 +57,7 @@
   template:
     src: "conf/format/{{ item }}.conf.j2"
     dest: "{{ node_config_directory }}/fluentd/format/{{ item }}.conf"
+  become: true
   with_items:
     - "apache_access"
     - "wsgi_access"
@@ -58,6 +67,8 @@
   template:
     src: "conf/filter/{{ item }}.conf.j2"
     dest: "{{ node_config_directory }}/fluentd/filter/{{ item }}.conf"
+    mode: "0660"
+  become: true
   with_items:
     - "00-record_transformer"
     - "01-rewrite"
@@ -66,6 +77,8 @@
   template:
     src: "td-agent.conf.j2"
     dest: "{{ node_config_directory }}/{{ item }}/td-agent.conf"
+    mode: "0660"
+  become: true
   with_items:
     - "fluentd"
 
@@ -73,6 +86,8 @@
   template:
     src: "cron-logrotate-{{ item.name }}.conf.j2"
     dest: "{{ node_config_directory }}/cron/logrotate/{{ item.name }}.conf"
+    mode: "0660"
+  become: true
   when: item.enabled | bool
   with_items:
     - { name: "ansible", enabled: "yes" }
@@ -125,3 +140,15 @@
     - { name: "trove", enabled: "{{ enable_trove }}" }
     - { name: "watcher", enabled: "{{ enable_watcher }}" }
     - { name: "zun", enabled: "{{ enable_zun }}" }
+
+- name: Ensuring config directories have correct owner and permission
+  become: true
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  with_items:
+    - "fluentd"
+    - "cron"
