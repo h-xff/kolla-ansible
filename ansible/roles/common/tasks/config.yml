@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "heka"
     - "kolla-toolbox"
@@ -14,6 +15,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "heka"
     - "kolla-toolbox"
@@ -23,6 +25,7 @@
   template:
     src: "heka-{{ item.src|default(item.name) }}.toml.j2"
     dest: "{{ node_config_directory }}/heka/heka-{{ item.name }}.toml"
+    mode: "u=rw,g=rw,o="
   when: item.enabled | bool
   with_items:
     - { name: "aodh", enabled: "{{ enable_aodh }}" }
@@ -62,12 +65,14 @@
   template:
     src: "{{ node_custom_config }}/heka/heka-custom.toml"
     dest: "{{ node_config_directory }}/heka/heka-custom.toml"
+    mode: "u=rw,g=rw,o="
   when: heka_custom_stat_result.stat.exists == true
 
 - name: Copying over cron logrotate config files
   template:
     src: "cron-logrotate-{{ item.name }}.conf.j2"
     dest: "{{ node_config_directory }}/cron/logrotate/{{ item.name }}.conf"
+    mode: "u=rw,g=rw,o="
   when: item.enabled | bool
   with_items:
     - { name: "ansible", enabled: "yes" }
@@ -99,3 +104,15 @@
     - { name: "senlin", enabled: "{{ enable_senlin }}" }
     - { name: "swift", enabled: "{{ enable_swift }}" }
     - { name: "watcher", enabled: "{{ enable_watcher }}" }
+
+- name: Ensuring config directories have correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "u=rwx,g=rwx,o="
+  with_items:
+    - "heka"
+    - "cron"
