@@ -1,0 +1,23 @@
+---
+- name: Check if config_owner_user existed
+  getent:
+    database: passwd
+    key: "{{ config_owner_user }}"
+
+- name: Check if config_owner_group existed
+  getent:
+    database: group
+    key: "{{ config_owner_group }}"
+  register: getent_group
+
+- name: Check if if config_owner_user has enough privileged
+  getent:
+    database: group
+    key: sudo
+  register: getent_group
+
+- set_fact: sudo_members="{{ getent_group["ansible_facts"]["getent_group"]["sudo"] }}"
+
+- fail:
+    msg: "{{ config_owner_user }} should be in sudo group"
+  when: not "{{ config_owner_user }}" in sudo_members
