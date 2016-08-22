@@ -1,0 +1,21 @@
+---
+- name: Check if config_owner_user existed
+  getent:
+    database: passwd
+    key: "{{ config_owner_user }}"
+
+- name: Check if config_owner_group existed
+  getent:
+    database: group
+    key: "{{ config_owner_group }}"
+  register: getent_group
+
+- getent:
+    database: group
+    key: sudo
+
+- set_fact: sudo_members="{{ getent_group["sudo"][2].split(',') }}"
+
+- fail:
+    msg: "{{ config_owner_user }} should be in sudo group"
+  when: not "{{ config_owner_user }}" in sudo_members
