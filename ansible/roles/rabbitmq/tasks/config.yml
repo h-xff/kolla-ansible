@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ project_name }}"
     state: "directory"
     recurse: yes
+  become: true
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
@@ -13,6 +14,8 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ project_name }}/config.json"
+    mode: "0770"
+  become: true
   register: rabbitmq_config_jsons
   when:
     - inventory_hostname in groups[item.value.group]
@@ -27,6 +30,8 @@
   template:
     src: "{{ item }}.j2"
     dest: "{{ node_config_directory }}/{{ project_name }}/{{ item }}"
+    mode: "0770"
+  become: true
   register: rabbitmq_confs
   when:
     - inventory_hostname in groups[service.group]
@@ -38,6 +43,18 @@
      - "definitions.json"
   notify:
     - Restart rabbitmq container
+
+- name: Ensuring config directories have correct owner and permission
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ rabbitmq_services }}"
 
 - name: Check rabbitmq containers
   kolla_docker:
