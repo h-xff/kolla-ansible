@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "mistral-api"
     - "mistral-engine"
@@ -13,6 +14,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "mistral-api"
     - "mistral-engine"
@@ -31,6 +33,19 @@
       - "{{ node_custom_config }}/mistral/{{ item }}.conf"
       - "{{ node_custom_config }}/mistral/{{ inventory_hostname }}/mistral.conf"
     dest: "{{ node_config_directory }}/{{ item }}/mistral.conf"
+    mode: "u=rw,g=rw,o="
+  with_items:
+    - "mistral-api"
+    - "mistral-engine"
+    - "mistral-executor"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
   with_items:
     - "mistral-api"
     - "mistral-engine"
