@@ -26,6 +26,23 @@
   - name: Add kolla user and group
     user: name=kolla
 
+  - name: Add sudo group
+    group:
+      name: sudo
+      state: present
+
+  - name: Allow 'sudo' group to have passwordless sudo
+    lineinfile:
+      dest: /etc/sudoers
+      state: present
+      line: "%sudo ALL=(ALL) NOPASSWD: ALL"
+
+  - name: Add jenkins to sudo group
+    user:
+      name: jenkins
+      append: yes
+      groups: "sudo"
+
   - name: Install wget package
     package: name=wget
 
