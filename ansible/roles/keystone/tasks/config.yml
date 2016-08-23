@@ -23,6 +23,7 @@
   file:
     dest: "{{ node_config_directory }}/keystone/domains/"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   when:
     - inventory_hostname in groups[keystone.group]
     - keystone.enabled | bool
@@ -32,6 +33,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "u=rw,g=rw,o="
   register: keystone_config_jsons
   with_dict: "{{ keystone_services }}"
   when:
@@ -55,6 +57,7 @@
       - "{{ node_custom_config }}/keystone/{{ item.key }}.conf"
       - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/keystone.conf"
+    mode: "u=rw,g=rw,o="
   register: keystone_confs
   with_dict: "{{ keystone_services }}"
   when:
@@ -71,6 +74,7 @@
   copy:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/keystone/domains/"
+    mode: "u=rw,g=rw,o="
   register: keystone_domains
   when:
     - inventory_hostname in groups[keystone.group]
@@ -84,6 +88,7 @@
   template:
     src: "{{ node_custom_config }}/keystone/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    mode: "u=rw,g=rw,o="
   register: keystone_policy_jsons
   when:
     - inventory_hostname in groups[item.value.group]
@@ -100,6 +105,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/keystone/wsgi-keystone.conf"
+    mode: "u=rw,g=rw,o="
   register: keystone_wsgi
   when:
     - inventory_hostname in groups[keystone.group]
@@ -120,6 +126,7 @@
       - "{{ node_custom_config }}/keystone/keystone-paste.ini"
       - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone-paste.ini"
     dest: "{{ node_config_directory }}/keystone/keystone-paste.ini"
+    mode: "u=rw,g=rw,o="
   register: keystone_paste_ini
   when:
     - inventory_hostname in groups[keystone.group]
@@ -143,6 +150,7 @@
   template:
     src: "{{ item.src }}"
     dest: "{{ node_config_directory }}/keystone-fernet/{{ item.dest }}"
+    mode: "u=rw,g=rw,o="
   register: keystone_fernet_confs
   with_items:
     - { src: "crontab.j2", dest: "crontab" }
@@ -162,6 +170,7 @@
   template:
     src: "{{ item.src }}"
     dest: "{{ node_config_directory }}/keystone-ssh/{{ item.dest }}"
+    mode: "u=rw,g=rw,o="
   register: keystone_ssh_confs
   with_items:
     - { src: "sshd_config.j2", dest: "sshd_config" }
@@ -171,6 +180,18 @@
     - keystone_ssh.enabled | bool
   notify:
     - Restart keystone-ssh container
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "keystone"
+    - "keystone-fernet"
+    - "keystone-ssh"
 
 - name: Check keystone containers
   kolla_docker:

@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   when: inventory_hostname in groups[item.value.group]
   with_dict: "{{ heat_services }}"
 
@@ -11,6 +12,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "u=rw,g=rw,o="
   register: heat_config_jsons
   when:
     - item.value.enabled | bool
@@ -25,6 +27,7 @@
   template:
     src: "_deprecated.yaml"
     dest: "{{ node_config_directory }}/{{ item }}/_deprecated.yaml"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "heat-engine"
 
@@ -41,6 +44,7 @@
       - "{{ node_custom_config }}/heat/{{ item.key }}.conf"
       - "{{ node_custom_config }}/heat/{{ inventory_hostname }}/heat.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/heat.conf"
+    mode: "u=rw,g=rw,o="
   register: heat_confs
   when:
     - item.value.enabled | bool
@@ -59,6 +63,7 @@
   template:
     src: "{{ node_custom_config }}/heat/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    mode: "u=rw,g=rw,o="
   register: heat_policy_jsons
   when:
     - heat_policy.stat.exists
@@ -68,6 +73,18 @@
     - Restart heat-api container
     - Restart heat-api-cfn container
     - Restart heat-engine container
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "heat-api"
+    - "heat-api-cfn"
+    - "heat-engine"
 
 - name: Check heat containers
   kolla_docker:
