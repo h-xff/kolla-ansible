@@ -3,6 +3,7 @@
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "cinder-volume"
     - "cinder-backup"
@@ -12,6 +13,7 @@
   template:
     src: roles/ceph/templates/ceph.conf.j2
     dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "cinder-volume"
     - "cinder-backup"
@@ -46,6 +48,7 @@
   run_once: True
 
 - name: Pushing cephx keyring
+  become: yes
   copy:
     content: "{{ item.content }}\n\r"
     dest: "{{ node_config_directory }}/{{ item.service_name }}/ceph.client.{{ item.key_name }}.keyring"
@@ -55,3 +58,14 @@
     - { service_name: "cinder-backup", key_name: "cinder", content: "{{ cephx_key_cinder.stdout }}" }
     - { service_name: "cinder-backup", key_name: "cinder-backup", content: "{{ cephx_key_cinder_backup.stdout }}" }
   when: inventory_hostname in groups['cinder-volume']
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "cinder-volume"
+    - "cinder-backup"

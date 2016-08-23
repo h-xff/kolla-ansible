@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "magnum-api"
     - "magnum-conductor"
@@ -12,6 +13,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "magnum-api"
     - "magnum-conductor"
@@ -29,6 +31,18 @@
       - "{{ node_custom_config }}/magnum/{{ item }}.conf"
       - "{{ node_custom_config }}/magnum/{{ inventory_hostname }}/magnum.conf"
     dest: "{{ node_config_directory }}/{{ item }}/magnum.conf"
+    mode: "u=rw,g=rw,o="
+  with_items:
+    - "magnum-api"
+    - "magnum-conductor"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
   with_items:
     - "magnum-api"
     - "magnum-conductor"
