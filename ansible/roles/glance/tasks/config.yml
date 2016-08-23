@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   when: inventory_hostname in groups[item.value.group]
   with_dict: "{{ glance_services }}"
 
@@ -11,6 +12,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "u=rw,g=rw,o="
   register: glance_config_jsons
   when:
     - item.value.enabled | bool
@@ -33,6 +35,7 @@
       - "{{ node_custom_config }}/glance/{{ item.key }}.conf"
       - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/{{ item.key }}.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.conf"
+    mode: "u=rw,g=rw,o="
   register: glance_confs
   when:
     - item.value.enabled | bool
@@ -50,6 +53,7 @@
   template:
     src: "{{ node_custom_config }}/glance/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    mode: "u=rw,g=rw,o="
   register: glance_policy_jsons
   when:
     - glance_policy.stat.exists
@@ -75,3 +79,14 @@
   notify:
     - Restart glance-api container
     - Restart glance-registry container
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item.service }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  when: inventory_hostname in groups[item.group]
+  with_items:
+    - "{{ glance_service_groups }}"
