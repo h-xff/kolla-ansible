@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "heat-api"
     - "heat-api-cfn"
@@ -13,6 +14,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "heat-api"
     - "heat-api-cfn"
@@ -22,6 +24,7 @@
   template:
     src: "_deprecated.yaml"
     dest: "{{ node_config_directory }}/{{ item }}/_deprecated.yaml"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "heat-engine"
 
@@ -38,6 +41,19 @@
       - "{{ node_custom_config }}/heat/{{ item }}.conf"
       - "{{ node_custom_config }}/heat/{{ inventory_hostname }}/heat.conf"
     dest: "{{ node_config_directory }}/{{ item }}/heat.conf"
+    mode: "u=rw,g=rw,o="
+  with_items:
+    - "heat-api"
+    - "heat-api-cfn"
+    - "heat-engine"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
   with_items:
     - "heat-api"
     - "heat-api-cfn"

@@ -10,6 +10,7 @@
   template:
     src: "nova-compute.json.j2"
     dest: "{{ node_config_directory }}/nova-compute-fake-{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
 
 - name: Copying over nova.conf
@@ -25,4 +26,14 @@
       - "{{ node_config_directory }}/config/nova/{{ item }}.conf"
       - "{{ node_config_directory }}/config/nova/{{ inventory_hostname }}/nova.conf"
     dest: "{{ node_config_directory }}/nova-compute-fake-{{ item }}/nova.conf"
+    mode: "u=rw,g=rw,o="
+  with_sequence: start=1 end={{ num_nova_fake_per_node }}
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/nova-compute-fake-{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
   with_sequence: start=1 end={{ num_nova_fake_per_node }}

@@ -12,6 +12,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "keystone"
     - "keystone-fernet"
@@ -21,6 +22,7 @@
   file:
     dest: "{{ node_config_directory }}/{{ item }}/domains/"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   when:
       keystone_domain_cfg.stat.exists
   with_items:
@@ -30,6 +32,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "keystone"
     - "keystone-fernet"
@@ -47,6 +50,7 @@
       - "{{ node_custom_config }}/keystone.conf"
       - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone.conf"
     dest: "{{ node_config_directory }}/{{ item }}/keystone.conf"
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "keystone"
     - "keystone-fernet"
@@ -56,6 +60,7 @@
   copy:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/keystone/domains/"
+    mode: "u=rwx,g=rwx,o="
   with_fileglob:
     - "{{ node_custom_config }}/keystone/domains/*"
 
@@ -63,6 +68,7 @@
   template:
     src: "{{ node_custom_config }}/keystone/policy.json"
     dest: "{{ node_config_directory }}/keystone/policy.json"
+    mode: "u=rwx,g=rwx,o="
   when:
     keystone_policy.stat.exists
 
@@ -70,6 +76,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/keystone/wsgi-keystone.conf"
+    mode: "u=rwx,g=rwx,o="
   with_first_found:
     - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/wsgi-keystone.conf"
     - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
@@ -84,6 +91,7 @@
     dest: "{{ node_config_directory }}/keystone/keystone-paste.ini"
 
 - name: Generate the required cron jobs for the node
+  become: yes
   local_action: "command python {{ role_path }}/files/fernet_rotate_cron_generator.py -t {{ (fernet_token_expiry | int) // 60 }} -i {{ groups['keystone'].index(inventory_hostname) }} -n {{ (groups['keystone'] | length) }}"
   register: cron_jobs_json
   when: keystone_token_provider == 'fernet'
@@ -113,3 +121,15 @@
     - { src: "sshd_config.j2", dest: "sshd_config" }
     - { src: "id_rsa.pub", dest: "id_rsa.pub" }
   when: keystone_token_provider == 'fernet'
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "keystone"
+    - "keystone-fernet"
+    - "keystone-ssh"

@@ -3,12 +3,14 @@
   file:
     path: "{{ node_config_directory }}/glance-api"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   when: inventory_hostname in groups['glance-api']
 
 - name: Copying over config(s)
   template:
     src: roles/ceph/templates/ceph.conf.j2
     dest: "{{ node_config_directory }}/glance-api/ceph.conf"
+    mode: "u=rw,g=rw,o="
   when: inventory_hostname in groups['glance-api']
 
 - include: ../../ceph_pools.yml
@@ -31,3 +33,14 @@
     dest: "{{ node_config_directory }}/glance-api/ceph.client.glance.keyring"
     mode: "0600"
   when: inventory_hostname in groups['glance-api']
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  when: inventory_hostname in groups['glance-api']
+  with_items:
+    - "glance-api"
