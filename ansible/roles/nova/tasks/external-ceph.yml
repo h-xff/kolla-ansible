@@ -3,6 +3,7 @@
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "nova-compute"
     - "nova-libvirt/secrets"
@@ -16,6 +17,7 @@
   copy:
     src: "{{ cephx_keyring_files.files[0].path }}"
     dest: "{{ node_config_directory }}/{{item}}/"
+    mode: "u=rw,g=rw,o="
   with_items:
     - nova-compute
     - nova-libvirt
@@ -25,6 +27,7 @@
   copy:
     src: "{{ node_custom_config }}/nova/ceph.conf"
     dest: "{{ node_config_directory }}/{{ item }}/"
+    mode: "u=rw,g=rw,o="
   with_items:
     - nova-compute
     - nova-libvirt
@@ -46,4 +49,16 @@
     content: "{{ cephx_raw_key.stdout }}"
     dest: "{{ node_config_directory }}/nova-libvirt/secrets/{{ rbd_secret_uuid }}.base64"
     mode: "0600"
+  when: inventory_hostname in groups['compute']
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "nova-compute"
+    - "nova-libvirt/secrets"
   when: inventory_hostname in groups['compute']
