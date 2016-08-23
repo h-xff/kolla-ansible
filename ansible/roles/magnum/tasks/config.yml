@@ -13,6 +13,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
   register: magnum_config_jsons
   when:
     - inventory_hostname in groups[item.value.group]
@@ -35,6 +36,7 @@
       - "{{ node_custom_config }}/magnum/{{ item.key }}.conf"
       - "{{ node_custom_config }}/magnum/{{ inventory_hostname }}/magnum.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/magnum.conf"
+    mode: "0660"
   register: magnum_confs
   when:
     - inventory_hostname in groups[item.value.group]
@@ -53,6 +55,7 @@
   template:
     src: "{{ node_custom_config }}/magnum/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    mode: "0660"
   register: magnum_policy_jsons
   when:
     - magnum_policy.stat.exists
@@ -62,6 +65,17 @@
   notify:
     - Restart magnum-api container
     - Restart magnum-conductor container
+
+- name: Ensuring config directory has correct owner and permission
+  become: true
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "magnum-api"
+    - "magnum-conductor"
 
 - name: Check magnum containers
   kolla_docker:
