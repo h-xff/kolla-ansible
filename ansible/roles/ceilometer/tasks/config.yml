@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
@@ -13,6 +14,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "u=rw,g=rw,o="
   register: ceilometer_config_jsons
   when:
     - inventory_hostname in groups[item.value.group]
@@ -55,6 +57,7 @@
       - "{{ node_custom_config }}/ceilometer/{{ item.key }}.conf"
       - "{{ node_custom_config }}/ceilometer/{{ inventory_hostname }}/ceilometer.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/ceilometer.conf"
+    mode: "u=rw,g=rw,o="
   register: ceilometer_confs
   when:
     - item.value.enabled | bool
@@ -73,6 +76,7 @@
   template:
     src: "{{ item }}.j2"
     dest: "{{ node_config_directory }}/ceilometer-notification/{{ item }}"
+    mode: "u=rw,g=rw,o="
   register: ceilometer_events
   when:
     - inventory_hostname in groups[service.group]
@@ -97,6 +101,7 @@
       - "{{ node_custom_config }}/panko/panko.conf"
       - "{{ node_custom_config }}/panko/{{ inventory_hostname }}/panko.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/panko.conf"
+    mode: "u=rw,g=rw,o="
   register: panko_confs
   when:
     - ceilometer_event_type == 'panko'
@@ -115,6 +120,7 @@
   template:
     src: "{{ node_custom_config }}/ceilometer/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    mode: "u=rw,g=rw,o="
   register: ceilometer_policy_jsons
   when:
     - ceilometer_policy.stat.exists
@@ -127,6 +133,20 @@
     - Restart ceilometer-central container
     - Restart ceilometer-collector container
     - Restart ceilometer-compute container
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "ceilometer-notification"
+    - "ceilometer-collector"
+    - "ceilometer-api"
+    - "ceilometer-central"
+    - "ceilometer-compute"
 
 # check whether the containers parameter is changed. If yes, trigger the handler.
 - name: Check ceilometer containers
