@@ -3,7 +3,9 @@
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
-    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
   when: inventory_hostname in groups['compute']
   with_items:
     - "multipathd"
@@ -12,6 +14,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "0660"
   when: inventory_hostname in groups['compute']
   with_items:
     - "multipathd"
@@ -20,5 +23,7 @@
   template:
     src: "{{ role_path }}/templates/multipath.conf.j2"
     dest: "{{ node_config_directory }}/{{ item }}/multipath.conf"
+    mode: "0660"
   with_items:
     - "multipathd"
+
