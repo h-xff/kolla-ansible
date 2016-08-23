@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    mode: "u=rwx,g=rwx,o="
   with_items:
     - "tempest"
 
@@ -11,6 +12,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "tempest"
 
@@ -22,6 +24,17 @@
       - "{{ role_path }}/templates/tempest.conf.j2"
       - "{{ node_custom_config }}/tempest.conf"
     dest: "{{ node_config_directory }}/{{ item }}/tempest.conf"
+    mode: "u=rw,g=rw,o="
+  with_items:
+    - "tempest"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
   with_items:
     - "tempest"
 

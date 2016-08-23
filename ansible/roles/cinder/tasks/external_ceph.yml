@@ -3,6 +3,7 @@
   file:
     path: "{{ node_config_directory }}/cinder-{{ item }}"
     state: "directory"
+    mode: "u=rwx,g=rwx,o="
   when: inventory_hostname in groups['cinder-volume'] or
         inventory_hostname in groups['cinder-backup']
   with_items:
@@ -17,6 +18,7 @@
       - "{{ node_custom_config }}/cinder/ceph.conf"
       - "{{ node_custom_config }}/cinder/{{ item }}/ceph.conf"
     dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
+    mode: "u=rw,g=rw,o="
   with_items:
     - "cinder-backup"
     - "cinder-volume"
@@ -25,6 +27,7 @@
   copy:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-volume/"
+    mode: "u=rw,g=rw,o="
   with_fileglob:
     - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
 
@@ -32,5 +35,17 @@
   copy:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-backup/"
+    mode: "u=rw,g=rw,o="
   with_fileglob:
     - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/cinder-{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - volume
+    - backup
