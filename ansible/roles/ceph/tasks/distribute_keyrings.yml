@@ -12,6 +12,7 @@
     ceph_files: "{{ (ceph_files_json.stdout | from_json) }}"
 
 - name: Pushing Ceph keyring for OSDs
+  become: true
   bslurp:
     src: "{{ item.content }}"
     dest: "{{ node_config_directory }}/ceph-osd/{{ item.filename }}"
@@ -22,6 +23,7 @@
   when: inventory_hostname in groups['ceph-osd']
 
 - name: Pushing Ceph keyrings for Mons
+  become: true
   bslurp:
     src: "{{ item.content }}"
     dest: "{{ node_config_directory }}/ceph-mon/{{ item.filename }}"
@@ -35,6 +37,7 @@
   when: inventory_hostname in groups['ceph-mon']
 
 - name: Pushing Ceph keyrings for RGWs
+  become: true
   bslurp:
     src: "{{ item.content }}"
     dest: "{{ node_config_directory }}/ceph-rgw/{{ item.filename }}"
