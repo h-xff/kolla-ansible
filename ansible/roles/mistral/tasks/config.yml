@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
+    mode: "0770"
   when: inventory_hostname in groups[item.value.group]
   with_dict: "{{ mistral_services }}"
 
@@ -11,6 +12,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
   register: mistral_config_jsons
   when:
     - item.value.enabled | bool
@@ -32,6 +34,7 @@
       - "{{ node_custom_config }}/mistral/{{ item.key }}.conf"
       - "{{ node_custom_config }}/mistral/{{ inventory_hostname }}/mistral.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/mistral.conf"
+    mode: "0660"
   register: mistral_confs
   when:
     - item.value.enabled | bool
@@ -57,6 +60,18 @@
   with_dict: "{{ mistral_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Ensuring config directory has correct owner and permission
+  become: true
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_items:
+    - "mistral-api"
+    - "mistral-engine"
+    - "mistral-executor"
 
 - name: Check mistral containers
   kolla_docker:
