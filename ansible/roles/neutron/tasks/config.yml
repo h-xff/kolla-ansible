@@ -3,6 +3,7 @@
   vars:
     neutron_l3_agent: "{{ neutron_services['neutron-l3-agent'] }}"
     neutron_vpnaas_agent: "{{ neutron_services['neutron-vpnaas-agent'] }}"
+  become: true
   sysctl: name={{ item.name }} value={{ item.value }} sysctl_set=yes
   with_items:
     - { name: "net.ipv4.ip_forward", value: 1}
@@ -27,6 +28,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0770"
   register: neutron_config_jsons
   when:
     - item.value.enabled | bool
@@ -58,6 +60,7 @@
       - "{{ node_custom_config }}/neutron/{{ item.key }}.conf"
       - "{{ node_custom_config }}/neutron/{{ inventory_hostname }}/neutron.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/neutron.conf"
+    mode: "0660"
   register: neutron_confs
   when:
     - item.value.enabled | bool
@@ -118,6 +121,7 @@
       - "{{ node_custom_config }}/neutron/ml2_conf.ini"
       - "{{ node_custom_config }}/neutron/{{ inventory_hostname }}/ml2_conf.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/ml2_conf.ini"
+    mode: "0660"
   register: neutron_ml2_confs
   when:
     - item.key in services_need_ml2_conf_ini
@@ -137,6 +141,7 @@
       - "{{ node_custom_config }}/neutron/dhcp_agent.ini"
       - "{{ node_custom_config }}/neutron/{{ inventory_hostname }}/dhcp_agent.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/dhcp_agent.ini"
+    mode: "0660"
   register: dhcp_agent_ini
   when:
     - neutron_dhcp_agent.enabled | bool
@@ -151,6 +156,7 @@
   template:
     src: "dnsmasq.conf.j2"
     dest: "{{ node_config_directory }}/{{ service_name }}/dnsmasq.conf"
+    mode: "0660"
   register: dnsmasq_conf
   when:
     - neutron_dhcp_agent.enabled | bool
@@ -170,6 +176,7 @@
       - "{{ node_custom_config }}/neutron/l3_agent.ini"
       - "{{ node_custom_config }}/neutron/{{ inventory_hostname }}/l3_agent.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/l3_agent.ini"
+    mode: "0660"
   register: neutron_l3_agent_inis
   when:
     - item.key in services_need_l3_agent_ini
@@ -190,6 +197,7 @@
       - "{{ role_path }}/templates/fwaas_driver.ini.j2"
       - "{{ node_custom_config }}/neutron/fwaas_driver.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/fwaas_driver.ini"
+    mode: "0660"
   register: neutron_fwaas_driver_inis
   when:
     - item.key in services_need_fwaas_driver_ini
@@ -208,6 +216,7 @@
       - "{{ role_path }}/templates/metadata_agent.ini.j2"
       - "{{ node_custom_config }}/neutron/metadata_agent.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/metadata_agent.ini"
+    mode: "0660"
   register: neutron_metadata_agent_ini
   when:
     - neutron_metadata_agent.enabled | bool
@@ -224,6 +233,7 @@
       - "{{ role_path }}/templates/lbaas_agent.ini.j2"
       - "{{ node_custom_config }}/neutron/lbaas_agent.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/lbaas_agent.ini"
+    mode: "0660"
   register: neutron_lbaas_agent_ini
   when:
     - neutron_lbaas_agent.enabled | bool
@@ -240,6 +250,7 @@
       - "{{ role_path }}/templates/vpnaas_agent.ini.j2"
       - "{{ node_custom_config }}/neutron/vpnaas_agent.ini"
     dest: "{{ node_config_directory }}/{{ service_name }}/vpnaas_agent.ini"
+    mode: "0660"
   register: neutron_vpnaas_agent_ini
   when:
     - neutron_vpnaas_agent.enabled | bool
@@ -283,6 +294,7 @@
   template:
     src: "{{ node_custom_config }}/neutron/policy.json"
     dest: "{{ node_config_directory }}/{{ service_name }}/policy.json"
+    mode: "0660"
   register: policy_jsons
   when:
     - neutron_policy.stat.exists | bool
@@ -309,3 +321,12 @@
   with_dict: "{{ neutron_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Ensuring config directory has correct owner and permission
+  become: yes
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  with_dict: "{{ neutron_services }}"
