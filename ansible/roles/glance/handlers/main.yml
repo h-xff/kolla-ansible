@@ -1,0 +1,32 @@
+- name: Restart containers COPY_ALWAYS
+  kolla_docker:
+    action: "restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item[0].name }}"
+  when:
+    - action == 'reconfigure'
+    - item[1].changed | bool or item[2].changed | bool or item[3].changed | bool
+  with_together:
+    - "{{ glance_service_groups }}"
+    - "{{ glance_config_json.results }}"
+    - "{{ glance_conf.results }}"
+    - "{{ copy_glance_policy.results }}"
+
+- name: Restart containers COPY_ONCE
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item[0].name }}"
+  when:
+    - action == 'reconfigure'
+    - item[1].changed | bool or item[2].changed | bool or item[3].changed | bool
+  with_together:
+    - "{{ glance_service_groups }}"
+    - "{{ glance_config_json.results }}"
+    - "{{ glance_conf.results }}"
+    - "{{ copy_glance_policy.results }}"
+  notify:
+    - Starting glance-registry container
+    - Starting glance-api container
+
+- include: "../tasks/start.yml"

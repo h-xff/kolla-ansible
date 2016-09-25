@@ -27,8 +27,11 @@
       - "{{ node_custom_config }}/glance/{{ item.service }}.conf"
       - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/{{ item.service }}.conf"
     dest: "{{ node_config_directory }}/{{ item.service }}/{{ item.service }}.conf"
+  register: glance_conf
   when: inventory_hostname in groups[item.group]
   with_items: "{{ glance_service_groups }}"
+  notify:
+    - Restart containers {{ config_strategy }}
 
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/glance/policy.json"
@@ -42,3 +45,8 @@
     - inventory_hostname in groups[item.group]
     - glance_policy.stat.exists
   with_items: "{{ glance_service_groups }}"
+  register: "copy_glance_policy"
+  notify:
+    - Restart containers {{ config_strategy }}
+
+- meta: flush_handlers
