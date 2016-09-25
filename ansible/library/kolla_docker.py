@@ -43,6 +43,7 @@ options:
       - restart_container
       - start_container
       - stop_container
+      - super_restart_container
   api_version:
     description:
       - The version of the api for docker-py to use when contacting docker
@@ -194,6 +195,8 @@ import traceback
 
 import docker
 
+COPY_ALWAYS = 'COPY_ALWAYS'
+COPY_ONCE = 'COPY_ONCE'
 
 class DockerWorker(object):
 
@@ -210,6 +213,10 @@ class DockerWorker(object):
         }
 
         self.dc = docker.Client(**options)
+        # get config_strategy from env
+        environment = self.params.get('environment')
+
+        self.config_strategy = environment.get('KOLLA_CONFIG_STRATEGY')
 
     def generate_tls(self):
         tls = {'verify': self.params.get('tls_verify')}
@@ -554,6 +561,17 @@ class DockerWorker(object):
         options = self.build_container_options()
         self.dc.create_container(**options)
 
+    # not a good name, any better?
+    def super_restart_container(self):
+        self.changed = True
+        container = self.check_container()
+        if container and self.config_strategy == COPY_ONCE:
+            self.remove_container()
+            self.start_container()
+        elif container and self.config_strategy == COPY_ALWAYS:
+            self.restart_container()
+        self.start_container()
+
     def start_container(self):
         if not self.check_image():
             self.pull_image()
@@ -660,7 +678,8 @@ def generate_module():
                                                         'remove_volume',
                                                         'restart_container',
                                                         'start_container',
-                                                        'stop_container']),
+                                                        'stop_container',
+                                                        'super_restart_container']),
         api_version=dict(required=False, type='str', default='auto'),
         auth_email=dict(required=False, type='str'),
         auth_password=dict(required=False, type='str'),
