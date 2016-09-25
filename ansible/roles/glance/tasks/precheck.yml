@@ -1,27 +1,29 @@
 ---
 - name: Get container facts
   kolla_container_facts:
-    name:
-      - glance_api
-      - glance_registry
+    name: "{{ glance_services.keys() }}"
   register: container_facts
 
 - name: Checking free port for Glance API
+  vars:
+    glance_api: "{{ glance_services['glance-api'] }}"
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
     port: "{{ glance_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - inventory_hostname in groups['glance-api']
+    - inventory_hostname in groups[glance_api.group]
     - container_facts['glance_api'] is not defined
 
 - name: Checking free port for Glance Registry
+  vars:
+    glance_api: "{{ glance_services['glance-registry'] }}"
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
     port: "{{ glance_registry_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - inventory_hostname in groups['glance-registry']
+    - inventory_hostname in groups[glance_registry.group]
     - container_facts['glance_registry'] is not defined
