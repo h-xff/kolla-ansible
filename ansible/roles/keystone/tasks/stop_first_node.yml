@@ -1,0 +1,26 @@
+---
+- name: Stopping keystone-ssh container on first node
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "keystone_ssh"
+  when:
+    - keystone_token_provider == 'fernet'
+    - inventory_hostname == groups['keystone'][0]
+
+- name: Stopping keystone-fernet container on first node
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "keystone_fernet"
+  when:
+    - keystone_token_provider == 'fernet'
+    - inventory_hostname == groups['keystone'][0]
+
+- name: Stopping keystone container on first node
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "keystone"
+  when:
+    - inventory_hostname == groups['keystone'][0]

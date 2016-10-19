@@ -1,6 +1,13 @@
 ---
+- include: stop_first_node.yml
+
+- include: config.yml
+  when: inventory_hostname == groups['keystone'][0]
+
+- include: init_upgrade_db.yml
+
 - include: config.yml
 
-- include: bootstrap_service.yml
-
 - include: start.yml
+
+- include: finish_upgrade_db.yml
