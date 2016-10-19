@@ -1,0 +1,19 @@
+---
+- name: Finish upgrade Keystone database
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_FINISH_UPGRADE:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ keystone.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "finish_upgrade_database"
+    restart_policy: "never"
+    volumes: "{{ keystone.volumes|reject('equalto', '')|list }}"
+  run_once: True
+  delegate_to: "{{ groups['keystone'][0] }}"

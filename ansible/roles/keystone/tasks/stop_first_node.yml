@@ -1,0 +1,12 @@
+---
+- name: Stop keystone containers in first node
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group][0]
+    - item.value.enabled | bool
+  register: stop_keystone_containers
+  with_dict: "{{ keystone_services }}"

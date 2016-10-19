@@ -1,7 +1,14 @@
 ---
-- include: config.yml
+- include: stop_first_node.yml
 
-- include: bootstrap_service.yml
+- include: config.yml
+  when: inventory_hostname == groups['keystone'][0]
+
+- include: init_upgrade_db.yml
+
+- include: config.yml
 
 - name: Flush handlers
   meta: flush_handlers
+
+- include: finish_upgrade_db.yml
