@@ -179,7 +179,10 @@
 - name: Apply role keystone
   gather_facts: false
   hosts: keystone
-  serial: '{{ serial|default("0") }}'
+  vars:
+    default_serial: "{{ '0' if action != 'upgrade' else '30%' }}"
+  serial: '{{ serial|default(default_serial) }}'
+  strategy: not_run_all
   roles:
     - { role: keystone,
         tags: keystone,
