@@ -10,6 +10,13 @@ export KOLLA_TYPE=$2
 export KEEPALIVED_VIRTUAL_ROUTER_ID=$(shuf -i 1-255 -n 1)
 
 function copy_logs {
+    docker exec tempest bash -c 'testr last --subunit > /tmp/results.subunit'
+    docker exec tempest bash -c 'subunit2html /tmp/results.subunit /tmp/results.html'
+    # docker cp does not work with soft link in dest path. So copy the file to stdout then
+    # forward to a file
+    docker cp tempest:/tmp/results.subunit - >  /tmp/logs/results.subunit
+    docker cp tempest:/tmp/results.html - > /tmp/logs/results.html
+
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* /tmp/logs/kolla/
     cp -rnL /etc/kolla/* /tmp/logs/kolla_configs/
     cp -rvnL /var/log/* /tmp/logs/system_logs/
@@ -34,13 +41,7 @@ function sanity_check {
     # Remove this after this bug is fixed
     # https://bugs.launchpad.net/oslo.cache/+bug/1590779
     docker restart memcached
-    nova --debug service-list
-    neutron --debug agent-list
     tools/init-runonce
-    nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
-    nova --debug list
-    # If the status is not ACTIVE, print info and exit 1
-    nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
 }
 
 function check_failure {
@@ -78,6 +79,8 @@ enable_horizon: "no"
 enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_tempest: "yes"
 EOF
 
     mkdir /etc/kolla/config/nova
@@ -101,11 +104,38 @@ tools/kolla-ansible -vvv prechecks
 tools/kolla-ansible -vvv deploy
 tools/kolla-ansible -vvv post-deploy
 
+# set one ip from  public1 network to br-ex to enable use connect the vm
+ifconfig br-ex 10.0.2.1/24 up
+
 # Test OpenStack Environment
 sanity_check
+
+# add configuration for tempest
+IMAGE_ID=$(openstack image show cirros -c id -f value)
+FLAVOR_ID=1
+PUBLIC_NETWORK_ID=$(openstack network show public1 -c id -f value)
+
+cat >> /etc/kolla/globals.yml <<EOF
+tempest_image_id: ${IMAGE_ID}
+tempest_flavor_ref_id: ${FLAVOR_ID}
+tempest_public_network_id: ${PUBLIC_NETWORK_ID}
+tempest_floating_network_name: public1
+EOF
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
 tools/kolla-ansible -vvv reconfigure
-# TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -vvv upgrade
+
+# run tempest
+TEMPST_BLACKLIST_FILE=$(mktemp)
+cat << EOF > "$TEMPST_BLACKLIST_FILE"
+tempest.api.compute.servers.test_list_server_filters.ListServerFiltersTestJSON
+tempest.api.compute.admin.test_auto_allocate_network.AutoAllocateNetworkTest
+tempest.api.compute.servers.test_create_server.ServersTestManualDisk
+tempest.api.network.test_extensions.ExtensionsTestJSON
+tempest.api.network.test_metering_extensions
+tempest.scenario.test_network_basic_ops.TestNetworkBasicOps
+tempest.scenario.test_security_groups_basic_ops.TestSecurityGroupsBasicOps
+EOF
+docker cp "$TEMPST_BLACKLIST_FILE" tempest:/tempest/blacklist
+docker exec tempest bash -c 'tempest run --subunit --parallel --smoke --blacklist-file /tempest/blacklist | subunit-trace --no-failure-debug -f'
