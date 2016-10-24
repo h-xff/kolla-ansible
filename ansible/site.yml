@@ -20,6 +20,15 @@
       when: action == "precheck"
 
 - hosts:
+    - chrony-server
+    - chrony-client
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: chrony,
+        tags: chrony,
+        when: enable_chrony | bool }
+
+- hosts:
     - ceph-mon
     - ceph-osd
     - ceph-rgw
@@ -271,7 +280,6 @@
 
 - hosts:
     - manila-api
-    - manila-data
     - manila-share
     - manila-scheduler
   serial: '{{ serial|default("0") }}'
