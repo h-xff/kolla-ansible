@@ -10,6 +10,11 @@ export KOLLA_TYPE=$2
 export KEEPALIVED_VIRTUAL_ROUTER_ID=$(shuf -i 1-255 -n 1)
 
 function copy_logs {
+    docker exec tempest bash -c 'subunit2html results.subunit tempest_results.html'
+
+    for i in tempest_results.html results.subunit; do
+        docker exec tempest cat /tempest/$i > /tmp/logs/$i
+    done
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* /tmp/logs/kolla/
     cp -rnL /etc/kolla/* /tmp/logs/kolla_configs/
     cp -rvnL /var/log/* /tmp/logs/system_logs/
@@ -34,13 +39,7 @@ function sanity_check {
     # Remove this after this bug is fixed
     # https://bugs.launchpad.net/oslo.cache/+bug/1590779
     docker restart memcached
-    nova --debug service-list
-    neutron --debug agent-list
     tools/init-runonce
-    nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
-    nova --debug list
-    # If the status is not ACTIVE, print info and exit 1
-    nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
 }
 
 function check_failure {
@@ -78,6 +77,8 @@ enable_horizon: "no"
 enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_tempest: "yes"
 EOF
 
     mkdir /etc/kolla/config/nova
@@ -101,11 +102,30 @@ tools/kolla-ansible -vvv prechecks
 tools/kolla-ansible -vvv deploy
 tools/kolla-ansible -vvv post-deploy
 
+# set one ip from  public1 network to br-ex to enable use connect the vm
+ifconfig br-ex 10.0.2.1/24 up
+
 # Test OpenStack Environment
 sanity_check
+
+# add configuration for tempest
+IMAGE_ID=$(openstack image show cirros -c id -f value)
+FLAVOR_ID=1
+PUBLIC_NETWORK_ID=$(openstack network show public1 -c id -f value)
+
+cat >> /etc/kolla/globals.yml <<EOF
+tempest_image_id: ${IMAGE_ID}
+tempest_flavor_ref_id: ${FLAVOR_ID}
+tempest_public_network_id: ${PUBLIC_NETWORK_ID}
+tempest_floating_network_name: public1
+EOF
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
 tools/kolla-ansible -vvv reconfigure
+
+# run tempest
+docker exec tempest bash -c 'tempest run --subunit > results.subunit'
+
 # TODO(jeffrey4l): need run a real upgrade
 tools/kolla-ansible -vvv upgrade
