@@ -38,6 +38,16 @@
     - role: prechecks
       when: action == "precheck"
 
+- name: Apply role chrony
+  hosts:
+    - chrony-server
+    - chrony-client
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: chrony,
+        tags: chrony,
+        when: enable_chrony | bool }
+
 - name: Apply role ceph
   hosts:
     - ceph-mon

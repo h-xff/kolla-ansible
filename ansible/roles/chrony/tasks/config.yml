@@ -1,0 +1,33 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "chrony"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "chrony"
+
+- name: Copying over chrony.conf
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/chrony/chrony.conf"
+  with_first_found:
+    - "{{ node_custom_config }}/chrony/{{ inventory_hostname }}/chrony.conf"
+    - "{{ node_custom_config }}/chrony/chrony.conf"
+    - "chrony.conf.j2"
+
+- name: Copying over chrony.keys
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/chrony/chrony.keys"
+  with_first_found:
+    - "{{ node_custom_config }}/chrony/{{ inventory_hostname }}/chrony.keys"
+    - "{{ node_custom_config }}/chrony/chrony.keys"
+    - "chrony.keys.j2"
