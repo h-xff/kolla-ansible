@@ -52,7 +52,7 @@ registry = 127.0.0.1:4000
 push = true
 
 [profiles]
-gate = ${GATE_IMAGES}
+gate = cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,tempest
 EOF
 
     if [[ "${DISTRO}" == "Debian" ]]; then
@@ -174,6 +174,9 @@ tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/pos
 
 # Test OpenStack Environment
 # TODO: use kolla-ansible check when it's ready
+
+# Set up and run tempest tests to test OpenStack Environment
+tools/deploy_aio.sh ${BASE_DISTRO} ${INSTALL_TYPE}
 
 sanity_check
 
