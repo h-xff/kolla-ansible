@@ -105,6 +105,17 @@
     - chrony
     - '&enable_chrony_True'
   serial: '{{ kolla_serial|default("0") }}'
+- hosts:
+    - all
+  roles:
+    - role: destroy
+      when: action == "destroy"
+
+- hosts:
+    - ceph-mon
+    - ceph-osd
+    - ceph-rgw
+  serial: '{{ serial|default("0") }}'
   roles:
     - { role: chrony,
         tags: chrony,
