@@ -6,6 +6,7 @@ from django.utils.translation import ugettext_lazy as _
 
 from openstack_dashboard import exceptions
 from openstack_dashboard.settings import HORIZON_CONFIG
+from openstack_dashboard.settings import POLICY_FILES
 
 DEBUG = {{ horizon_logging_debug }}
 TEMPLATE_DEBUG = DEBUG
@@ -455,7 +456,7 @@ TIME_ZONE = "UTC"
 # target installation.
 
 # Path to directory containing policy.json files
-POLICY_FILES_PATH = '/etc/openstack-dashboard'
+#POLICY_FILES_PATH = '/etc/openstack-dashboard'
 
 # Map of local copy of service policy files.
 # Please insure that your identity policy file matches the one being used on
@@ -816,3 +817,9 @@ REST_API_REQUIRED_SETTINGS = ['OPENSTACK_HYPERVISOR_FEATURES',
 # before loading any data into the admin views, set the following attribute to
 # True
 #ADMIN_FILTER_DATA_FIRST=False
+{% if enable_murano|bool %}
+MURANO_USE_GLARE = False
+MURANO_REPO_URL = 'http://apps.openstack.org/api/v1/murano_repo/liberty/'
+DISPLAY_MURANO_REPO_URL = 'http://apps.openstack.org/#tab=murano-apps'
+POLICY_FILES.update({'murano': 'murano_policy.json',})
+{% endif %}
