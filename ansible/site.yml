@@ -57,6 +57,14 @@
         tags: collectd,
         when: enable_collectd | bool }
 
+- name: Apply role panko
+  hosts: panko
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: panko,
+        tags: panko,
+        when: enable_panko | bool }
+
 - name: Apply role elasticsearch
   hosts: elasticsearch
   serial: '{{ serial|default("0") }}'
