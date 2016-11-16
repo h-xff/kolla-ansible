@@ -17,6 +17,23 @@ if [[ ! -f /etc/sudoers.d/jenkins ]]; then
     echo "jenkins ALL=(:docker) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/jenkins
 fi
 
+function build_image {
+    KOLLA_DIR=$(mktemp -d)
+    cat > /tmp/clonemap <<EOF
+clonemap:
+ - name: openstack/kolla
+   dest: ${KOLLA_DIR}
+EOF
+    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
+        --cache-dir /opt/git git://git.openstack.org \
+        openstack/kolla
+    pip install ${KOLLA_DIR}
+    pushd ${KOLLA_DIR}
+    setup_config
+    popd
+    kolla-build -p gate
+}
+
 function setup_config {
     # generate the config
     tox -e genconfig
@@ -151,4 +168,4 @@ setup_workaround_broken_nodepool
 setup_ssh
 setup_ansible
 setup_node
-setup_config
+build_image
