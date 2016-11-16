@@ -24,11 +24,13 @@ function copy_logs {
     # NOTE(SamYaple): Fix permissions for log extraction in gate
     chmod -R 777 /tmp/logs/kolla /tmp/logs/kolla_configs /tmp/logs/system_logs
     ara generate /tmp/logs/playbook_reports/
+    docker cp nova_libvirt:/var/log/libvirt -
 }
 
 function sanity_check {
     # Wait for service ready
     sleep 15
+    docker ps -a
     . /etc/kolla/admin-openrc.sh
     # TODO(Jeffrey4l): Restart the memcached container to cleanup all cache.
     # Remove this after this bug is fixed
