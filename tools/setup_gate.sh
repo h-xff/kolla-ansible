@@ -165,6 +165,8 @@ EOF
 
 function setup_node {
     ansible-playbook -i ${RAW_INVENTORY} tools/playbook-setup-nodes.yml
+    sudo setenforce Permissive
+    sudo rpm -qa | sudo tee /tmp/logs/rpm-qa.txt > /dev/null
 }
 
 function setup_logging {
