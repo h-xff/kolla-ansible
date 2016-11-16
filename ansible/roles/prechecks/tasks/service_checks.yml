@@ -44,7 +44,7 @@
   failed_when: result.stdout | regex_replace('(.*ssh_key.*)', '') | search(":")
 
 - name: Checking fernet_token_expiry in globals.yml. Update fernet_token_expiry to allowed value if this task fails
-  run_once: true
+  run_once: True
   local_action: command awk '/^fernet_token_expiry/ { print $2 }' "{{ CONFIG_DIR }}/globals.yml"
   register: result
   changed_when: false
