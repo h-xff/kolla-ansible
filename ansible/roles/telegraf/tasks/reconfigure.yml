@@ -4,14 +4,14 @@
     name: "telegraf"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
 
 - include: config.yml
 
 - name: Check the configs
   command: docker exec telegraf /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: check_results
 
 # NOTE(jeffrey4l): when config_strategy == 'COPY_ALWAYS'
