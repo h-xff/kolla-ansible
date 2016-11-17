@@ -4,7 +4,7 @@
     name: "{{ item.name }}"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when: inventory_hostname in groups[item.group]
   with_items:
     - { name: nova_libvirt, group: compute }
@@ -19,7 +19,7 @@
     name: "nova_compute"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when:
     - not enable_nova_fake | bool
     - inventory_hostname in groups['compute']
@@ -29,7 +29,7 @@
     name: "nova_compute_ironic"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when:
     - enable_ironic | bool
     - inventory_hostname in groups['nova-compute-ironic']
@@ -39,7 +39,7 @@
     name: "nova_novncproxy"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when:
     - nova_console == 'novnc'
     - inventory_hostname in groups['nova-novncproxy']
@@ -49,7 +49,7 @@
     name: "nova_spicehtml5proxy"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when:
     - nova_console == 'spice'
     - inventory_hostname in groups['nova-spicehtml5proxy']
@@ -58,8 +58,8 @@
 
 - name: Check the configs for nova libvirt, ssh, conductor, api, consoleauth and scheduler containers
   command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: check_results
   when: inventory_hostname in groups[item.group]
   with_items:
@@ -72,8 +72,8 @@
 
 - name: Check the configs in the nova_compute container
   command: docker exec nova_compute /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: nova_compute_check_result
   when:
     - not enable_nova_fake | bool
@@ -81,8 +81,8 @@
 
 - name: Check the configs in the nova_compute_ironic container
   command: docker exec nova_compute_ironic /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: nova_compute_ironic_check_result
   when:
     - enable_ironic | bool
@@ -90,8 +90,8 @@
 
 - name: Check the configs in the nova_novncproxy container
   command: docker exec nova_novncproxy /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: nova_novncproxy_check_result
   when:
     - nova_console == 'novnc'
@@ -99,8 +99,8 @@
 
 - name: Check the configs in the nova_spicehtml5proxy container
   command: docker exec nova_spicehtml5proxy /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: nova_spicehtml5proxy_check_result
   when:
     - nova_console == 'spice'

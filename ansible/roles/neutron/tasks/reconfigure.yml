@@ -4,7 +4,7 @@
     name: "{{ item.name }}"
     action: "get_container_state"
   register: neutron_container_states
-  failed_when: neutron_container_states.Running == false
+  failed_when: neutron_container_states.Running == False
   when:
     - "{{ item.enabled|default(True) }}"
     - inventory_hostname in groups[item.group]
@@ -23,7 +23,7 @@
     name: neutron_openvswitch_agent
     action: "get_container_state"
   register: openvswitch_agent_container_states
-  failed_when: openvswitch_agent_container_states.Running == false
+  failed_when: openvswitch_agent_container_states.Running == False
   when:
     - neutron_plugin_agent == "openvswitch"
     - (
@@ -50,7 +50,7 @@
     name: neutron_linuxbridge_agent
     action: "get_container_state"
   register: linuxbridge_agent_container_states
-  failed_when: linuxbridge_agent_container_states.Running == false
+  failed_when: linuxbridge_agent_container_states.Running == False
   when:
     - neutron_plugin_agent == "linuxbridge"
     - (inventory_hostname in groups['compute']
@@ -65,8 +65,8 @@
 
 - name: Check the configs in containers running neutron-server and neutron agents
   command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: neutron_check_results
   when:
     - "{{ item.enabled|default(True) }}"
@@ -83,8 +83,8 @@
 
 - name: Check the configs in the neutron_openvswitch_agent container
   command: docker exec neutron_openvswitch_agent /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: openvswitch_agent_check_results
   when:
     - neutron_plugin_agent == "openvswitch"
@@ -109,8 +109,8 @@
 
 - name: Check the configs in the neutron_linuxbridge_agent container
   command: docker exec neutron_linuxbridge_agent /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: linuxbridge_agent_check_results
   when:
     - neutron_plugin_agent == "linuxbridge"

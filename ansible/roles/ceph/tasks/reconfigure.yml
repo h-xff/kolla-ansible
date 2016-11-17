@@ -4,7 +4,7 @@
     name: "{{ item.name }}"
     action: "get_container_state"
   register: ceph_mon_container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when: inventory_hostname in groups[item.group]
   with_items:
     - { name: ceph_mon, group: ceph-mon }
@@ -36,7 +36,7 @@
     name: "ceph_osd_{{ item.stdout }}"
     action: "get_container_state"
   register: ceph_osd_container_state
-  failed_when: ceph_osd_container_state.Running == false
+  failed_when: ceph_osd_container_state.Running == False
   when: inventory_hostname in groups['ceph-osd']
   with_items: "{{ osd_ids.results }}"
 
@@ -45,7 +45,7 @@
     name: "{{ item.name }}"
     action: "get_container_state"
   register: ceph_rgw_container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when:
     - enable_ceph_rgw | bool
     - inventory_hostname in groups[item.group]
@@ -56,8 +56,8 @@
 
 - name: Check the configs in ceph_mon container
   command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: ceph_mon_check_results
   when: inventory_hostname in groups[item.group]
   with_items:
@@ -65,16 +65,16 @@
 
 - name: Check the configs in the ceph_osd container
   command: docker exec ceph_osd_{{ item.stdout }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: ceph_osd_check_results
   with_items: "{{ osd_ids.results }}"
   when: inventory_hostname in groups['ceph-osd']
 
 - name: Check the configs in ceph_rgw container
   command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: ceph_rgw_check_results
   when:
     - inventory_hostname in groups[item.group]

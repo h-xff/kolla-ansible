@@ -4,7 +4,7 @@
     name: "{{ item.name }}"
     action: "get_container_state"
   register: container_state
-  failed_when: container_state.Running == false
+  failed_when: container_state.Running == False
   when: inventory_hostname in groups[item.group]
   with_items:
     - { name: ceilometer_api, group: ceilometer-api }
@@ -17,8 +17,8 @@
 
 - name: Check the configs
   command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
-  changed_when: false
-  failed_when: false
+  changed_when: False
+  failed_when: False
   register: check_results
   when: inventory_hostname in groups[item.group]
   with_items:
