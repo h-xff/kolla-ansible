@@ -31,3 +31,36 @@
     - "{{ node_custom_config }}/horizon/{{ inventory_hostname }}/local_settings"
     - "{{ node_custom_config }}/horizon/local_settings"
     - "local_settings.j2"
+
+#TODO (egonzalez90): Add non default in horizon services when optional dashboard plugins is implemented.
+#Bug: https://bugs.launchpad.net/kolla/+bug/1626822
+
+- name: Check if policies shall be overwritten
+  local_action: stat path="{{ node_custom_config }}/horizon/{{ item.name }}_policy.json"
+  register: custom_policy
+  when: item.enabled | bool
+  with_items:
+    - { name: "ceilometer", enabled: "{{ enable_ceilometer }}" }
+    - { name: "cinder", enabled: "{{ enable_cinder }}" }
+    - { name: "glance", enabled: "{{ enable_glance }}" }
+    - { name: "heat", enabled: "{{ enable_heat }}" }
+    - { name: "keystone", enabled: "{{ enable_keystone }}" }
+    - { name: "neutron", enabled: "{{ enable_neutron }}" }
+    - { name: "nova", enabled: "{{ enable_nova }}" }
+
+- name: Copying over existing policy.json
+  template:
+    src: "{{ node_custom_config }}/horizon/{{ item[0]['name'] }}_policy.json"
+    dest: "{{ node_config_directory }}/horizon/{{ item[0]['name'] }}_policy.json"
+  when:
+    - item[0]['enabled'] | bool
+    - item[1]['stat']['exists']
+  with_together:
+    - [{ name: "ceilometer", enabled: "{{ enable_ceilometer }}" },
+       { name: "cinder", enabled: "{{ enable_cinder }}" },
+       { name: "glance", enabled: "{{ enable_glance }}" },
+       { name: "heat", enabled: "{{ enable_heat }}" },
+       { name: "keystone", enabled: "{{ enable_keystone }}" },
+       { name: "neutron", enabled: "{{ enable_neutron }}" },
+       { name: "nova", enabled: "{{ enable_nova }}" }]
+    - "{{ custom_policy.results }}"
