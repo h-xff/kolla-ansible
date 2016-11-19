@@ -81,7 +81,7 @@ def main():
             if k in blank_keys and v is None:
                 continue
             if k in uuid_keys:
-                passwords[k] = str(uuid.uuid4())
+                passwords[k] = str(uuidutils.generate_uuid())
             else:
                 passwords[k] = ''.join([
                     random.SystemRandom().choice(
