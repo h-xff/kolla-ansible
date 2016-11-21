@@ -8,9 +8,9 @@ Prep host
 
 clone kolla
 -----------
-git clone https://github.com/openstack/kolla
+git clone https://github.com/openstack/kolla-ansible
 
-cd kolla
+cd kolla-ansible
 
 set up kolla dependcies `doc`:quickstart.rst
 
