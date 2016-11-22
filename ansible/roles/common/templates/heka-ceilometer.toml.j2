@@ -8,6 +8,19 @@ filename = "lua_decoders/os_ceilometer_apache_log.lua"
 type = "LogstreamerInput"
 decoder = "ceilometer_apache_log_decoder"
 log_directory = "/var/log/kolla"
-file_match = 'ceilometer/(?P<Service>ceilometer-.*)\.log\.?(?P<Seq>\d*)$'
+file_match = 'ceilometer/(?P<Service>ceilometer-api.*)\.log\.?(?P<Seq>\d*)$'
 priority = ["^Seq"]
 differentiator = ["Service"]
+
+[openstack_log_decoder]
+type = "SandboxDecoder"
+filename = "lua_decoders/os_openstack_log.lua"
+
+[ceilometer_logstreamer_input]
+type = "LogstreamerInput"
+decoder = "openstack_log_decoder"
+log_directory = "/var/log/kolla"
+file_match = '(?P<Service>ceilometer)/(?P<Program>ceilometer-polling|ceilometer-agent-notification|ceilometer-collector)\.log\.?(?P<Seq>\d*)$'
+priority = ["^Seq"]
+differentiator = ["Service", "_", "Program"]
+
