@@ -46,6 +46,7 @@ Commands:
                         (--include-images to also destroy Kolla images)
     deploy              Deploy and start all kolla containers
     deploy-bifrost      Deploy and start bifrost container
+    deploy-openstack    Deploy and start OpenStack kolla containers
     deploy-servers      Enroll and deploy servers with bifrost
     post-deploy         Do post deploy on deploy node
     pull                Pull all images for containers (only pulls, no running container changes)
@@ -179,10 +180,18 @@ EOF
 (deploy)
         ACTION="Deploying Playbooks"
         EXTRA_OPTS="$EXTRA_OPTS -e action=deploy"
+        cat << EOF
+DEPRICATION WARNING:
+  deploy has been depricated.. instead use deploy-openstack
+EOF
         ;;
 (deploy-bifrost)
         ACTION="Deploying Bifrost"
         PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e action=deploy"
+        ;;
+(deploy-openstack)
+        ACTION="Deploying Playbooks"
         EXTRA_OPTS="$EXTRA_OPTS -e action=deploy"
         ;;
 (deploy-servers)
