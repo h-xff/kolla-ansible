@@ -24,7 +24,7 @@ clonemap:
  - name: openstack/kolla
    dest: ${KOLLA_DIR}
 EOF
-    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
+    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" --verbose \
         --cache-dir /opt/git git://git.openstack.org \
         openstack/kolla
     pushd "${KOLLA_DIR}"
