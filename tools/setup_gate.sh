@@ -24,9 +24,10 @@ clonemap:
  - name: openstack/kolla
    dest: ${KOLLA_DIR}
 EOF
-    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
+    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" --verbose \
         --cache-dir /opt/git git://git.openstack.org \
         openstack/kolla
+    exit 1
     pushd "${KOLLA_DIR}"
     sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
