@@ -27,9 +27,11 @@ EOF
     /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
         --cache-dir /opt/git git://git.openstack.org \
         openstack/kolla
+    docker images
     pushd "${KOLLA_DIR}"
     sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
+    docker images
 }
 
 function setup_config {
