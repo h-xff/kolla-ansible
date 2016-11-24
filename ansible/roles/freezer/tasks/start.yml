@@ -1,0 +1,12 @@
+---
+- name: Starting freezer-api container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ freezer_api_image_full }}"
+    name: "freezer_api"
+    volumes:
+      - "{{ node_config_directory }}/freezer-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  when: inventory_hostname in groups['freezer-api']
