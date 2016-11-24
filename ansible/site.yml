@@ -149,13 +149,20 @@
         when: enable_etcd | bool }
 
 - name: Apply role keystone
-  hosts:
-    - keystone
+  hosts: keystone
   serial: '{{ serial|default("0") }}'
   roles:
     - { role: keystone,
         tags: keystone,
         when: enable_keystone | bool }
+
+- name: Apply role karbor
+  hosts: karbor
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: karbor,
+        tags: karbor,
+        when: enable_karbor | bool }
 
 - name: Apply role swift
   hosts:
