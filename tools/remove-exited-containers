@@ -1,0 +1,10 @@
+#!/bin/bash
+exited_containers=($(docker ps -qa --no-trunc --filter "status=exited" --filter "label=kolla_version"))
+
+echo "Stopping exited containers..."
+(docker stop -t 2 ${exited_containers} 2>&1) > /dev/null
+
+echo "Removing exited containers..."
+(docker rm ${exited_containers} 2>&1) > /dev/null
+
+echo "All exited containers removed!"
