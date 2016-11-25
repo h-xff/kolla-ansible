@@ -51,21 +51,6 @@
   when:
     - inventory_hostname in groups['compute']
     - not enable_nova_fake | bool
-    - not enable_ironic | bool
-
-- name: Starting nova-compute-ironic container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ nova_compute_ironic_image_full }}"
-    name: "nova_compute_ironic"
-    volumes:
-      - "{{ node_config_directory }}/nova-compute-ironic/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
-  when:
-    - inventory_hostname in groups['nova-compute-ironic']
-    - enable_ironic | bool
 
 - name: Starting nova-compute-fake containers
   kolla_docker:
