@@ -7,3 +7,63 @@
         dest: "{{ node_config_directory }}/admin-openrc.sh"
       run_once: True
       connection: local
+
+- name: Creating /kolla-remove/tools directory on the deploy node
+  hosts: all
+  tasks:
+    - file:
+        state: directory
+        path: /tmp/kolla-remove/tools
+      run_once: True
+      connection: local
+
+- name: Creating /kolla-remove/tools directory on node
+  hosts: all
+  tasks:
+    - file:
+        state: directory
+        path: /tmp/kolla-remove/tools
+      run_once: True
+
+- name: Copying validate-docker-execute.sh file to the deploy node
+  hosts: all
+  tasks:
+    - copy:
+        src: ../tools/validate-docker-execute.sh
+        dest: /tmp/kolla-remove/tools
+        mode: 0755
+      run_once: True
+      connection: local
+
+- name: Copying remove-untagged-images file to the deploy node
+  hosts: all
+  tasks:
+    - copy:
+        src: ../tools/remove-untagged-images
+        dest: /tmp/kolla-remove/tools
+        mode: 0755
+      run_once: True
+      connection: local
+
+- name: Copying remove-exited-containers file to node
+  hosts: all
+  tasks:
+    - copy:
+        src: ../tools/remove-exited-containers
+        dest: /tmp/kolla-remove/tools
+        mode: 0755
+      run_once: True
+
+- name: Removing Kolla untagged images on the deploy node
+  hosts: all
+  tasks:
+    - command: /tmp/kolla-remove/tools/remove-untagged-images
+      run_once: True
+      connection: local
+
+- name: Removing Kolla exited containers on node
+  hosts: all
+  tasks:
+    - command: /tmp/kolla-remove/tools/remove-exited-containers
+      run_once: True
+
