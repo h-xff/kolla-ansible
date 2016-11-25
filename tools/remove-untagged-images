@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Move to top level directory
+REAL_PATH=$(python -c "import os,sys;print os.path.realpath('$0')")
+cd "$(dirname "$REAL_PATH")/.."
+
+. tools/validate-docker-execute.sh
+
+untagged_images=$(docker images --filter "dangling=true" --filter "label=kolla_version" -q --no-trunc)
+
+if [[ -z "${untagged_images}" ]]; then
+    echo "No untagged images to remove, exit now."
+    exit 0
+fi
+
+docker rmi -f ${untagged_images}
