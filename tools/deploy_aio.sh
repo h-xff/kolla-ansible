@@ -10,10 +10,11 @@ export KOLLA_TYPE=$2
 export KEEPALIVED_VIRTUAL_ROUTER_ID=$(shuf -i 1-255 -n 1)
 
 function copy_logs {
-    if [[ -f /tmp/logs/results.subunit ]]; then
-        pip install os-testr
-        subunit2html /tmp/logs/results.subunit /tmp/logs/tempest_results.html
-    fi
+    docker exec tempest bash -c 'testr last --subunit > /tmp/results.subunit'
+    docker exec tempest bash -c 'subunit2html /tmp/results.subunit /tmp/results.html'
+    docker cp tempest:/tmp/results.subunit /tmp/logs/results.subunit
+    docker cp tempest:/tmp/results.html /tmp/logs/results.html
+
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* /tmp/logs/kolla/
     cp -rnL /etc/kolla/* /tmp/logs/kolla_configs/
     cp -rvnL /var/log/* /tmp/logs/system_logs/
@@ -135,7 +136,4 @@ tempest.scenario.test_network_basic_ops.TestNetworkBasicOps
 tempest.scenario.test_security_groups_basic_ops.TestSecurityGroupsBasicOps
 EOF
 docker cp "$TEMPST_BLACKLIST_FILE" tempest:/tempest/blacklist
-docker exec tempest tempest run --blacklist-file /tempest/blacklist --subunit > /tmp/logs/results.subunit
-
-# TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -vvv upgrade
+docker exec tempest bash -c 'tempest run --subunit --parallel --blacklist-file /tempest/blacklist | subunit-trace --no-failure-debug -f'
