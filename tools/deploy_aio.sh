@@ -129,13 +129,9 @@ cat << EOF > "$TEMPST_BLACKLIST_FILE"
 tempest.api.compute.servers.test_list_server_filters.ListServerFiltersTestJSON
 tempest.api.compute.admin.test_auto_allocate_network.AutoAllocateNetworkTest
 tempest.api.compute.servers.test_create_server.ServersTestManualDisk
-tempest.api.network.test_extensions.ExtensionsTestJSON
 tempest.api.network.test_metering_extensions
 tempest.scenario.test_network_basic_ops.TestNetworkBasicOps
 tempest.scenario.test_security_groups_basic_ops.TestSecurityGroupsBasicOps
 EOF
 docker cp "$TEMPST_BLACKLIST_FILE" tempest:/tempest/blacklist
-docker exec tempest tempest run --blacklist-file /tempest/blacklist --subunit > /tmp/logs/results.subunit
-
-# TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -vvv upgrade
+docker exec tempest bash -c 'tempest run --subunit --parallel | subunit-trace --no-failure-debug -f'
