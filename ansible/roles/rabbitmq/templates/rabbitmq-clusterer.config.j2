@@ -2,10 +2,10 @@
   {version, 1},
   {nodes, [
   {% for host in groups['rabbitmq'] %}
-    {'rabbit@{{ hostvars[host]['ansible_hostname'] }}', disc}
+    {'rabbit@{{ hostvars[host]['rabbit_host'] }}', disc}
       {%- if not loop.last -%},{%- endif %}
   {% endfor %}
   ]},
   {gospel,
-    {node, 'rabbit@{{ hostvars[groups['rabbitmq'][0]]['ansible_hostname'] }}'}}
+    {node, 'rabbit@{{ hostvars[groups['rabbitmq'][0]]['rabbit_host'] }}'}}
 ].
