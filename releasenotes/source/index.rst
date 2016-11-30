@@ -1,6 +1,7 @@
 Welcome to Kolla Release Notes documentation
 =============================================
 
+
 Contents
 ========
 
