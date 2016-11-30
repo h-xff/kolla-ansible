@@ -1,0 +1,20 @@
+---
+- name: Starting horizon container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ horizon_image_full }}"
+    name: "horizon"
+    environment:
+<<<<<<< HEAD
+      ENABLE_IRONIC: "{{ 'yes' if enable_ironic | bool else 'no' }}"
+=======
+      ENABLE_CLOUDKITTY: "{{ 'yes' if enable_cloudkitty | bool else 'no' }}"
+>>>>>>> Enable cloudkitty ui when enable_cloudkitty is yes
+      ENABLE_MANILA: "{{ 'yes' if  enable_manila | bool else 'no' }}"
+      ENABLE_NEUTRON_LBAAS: "{{ 'yes' if  enable_neutron_lbaas | bool else 'no' }}"
+    volumes:
+      - "{{ node_config_directory }}/horizon/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  when: inventory_hostname in groups['horizon']

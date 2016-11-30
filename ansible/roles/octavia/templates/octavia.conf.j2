@@ -1,0 +1,42 @@
+[DEFAULT]
+
+debug = {{ octavia_logging_debug }}
+
+api_handler = queue_producer
+
+transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+[database]
+connection = mysql+pymysql://{{ octavia_database_user }}:{{ octavia_database_password }}@{{ octavia_database_address }}/{{ octavia_database_name }}
+max_retries = -1
+
+[service_auth]
+
+[keystone_authtoken]
+auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
+auth_host = {{ kolla_internal_fqdn }}
+auth_port = {{ keystone_public_port }}
+auth_protocol = {{ internal_protocol }}
+admin_tenant_name = service
+admin_user = {{ octavia_keystone_user }}
+admin_password = {{ octavia_keystone_password }}
+
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+[health_manager]
+bind_port = 
+bind_ip = 
+controller_ip_port_list = 
+
+#bind_port = 5555
+#bind_ip = 192.168.0.7
+#controller_ip_port_list = 192.168.0.7:5555
+heartbeat_key =insecure
+
+
+[oslo_messaging]
+topic = octavia_prov
+rpc_thread_pool_size = 2
+
