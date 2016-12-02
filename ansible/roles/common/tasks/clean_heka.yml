@@ -1,0 +1,12 @@
+---
+- name: Ensuring the containers up
+  kolla_docker:
+    name: "heka"
+    action: "get_container_state"
+  register: container_state
+  failed_when: container_state.Running == false
+
+- name: Removing heka container
+  kolla_docker:
+    action: "remove_container"
+    name: "heka"
