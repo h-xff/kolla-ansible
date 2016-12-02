@@ -31,6 +31,7 @@ Options:
     --inventory, -i <inventory_path>   Specify path to ansible inventory file
     --playbook, -p <playbook_path>     Specify path to ansible playbook file
     --configdir <config_path>          Specify path to directory with globals.yml
+    --openstack-release <openstack_release> Specify openstack version when deploy
     --key -k <key_path>                Specify path to ansible vault keyfile
     --help, -h                         Show this usage information
     --tags, -t <tags>                  Only run plays and tasks tagged with these values
@@ -59,7 +60,7 @@ EOF
 
 
 SHORT_OPTS="hi:p:t:k:e:v"
-LONG_OPTS="help,inventory:,playbook:,tags:,key:,extra:,verbose,configdir:,passwords:,yes-i-really-really-mean-it,include-images"
+LONG_OPTS="help,inventory:,playbook:,tags:,key:,extra:,verbose,configdir:,passwords:,yes-i-really-really-mean-it,include-images:,openstack-release:"
 ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
 
 eval set -- "$ARGS"
@@ -74,6 +75,7 @@ CONFIG_DIR="/etc/kolla"
 PASSWORDS_FILE="${CONFIG_DIR}/passwords.yml"
 DANGER_CONFIRM=
 INCLUDE_IMAGES=
+OPENSTACK_RELEASE=
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -100,6 +102,11 @@ while [ "$#" -gt 0 ]; do
 
     (--configdir)
             CONFIG_DIR="$2"
+            shift 2
+            ;;
+
+    (--openstack-release)
+            OPENSTACK_RELEASE="$2"
             shift 2
             ;;
 
@@ -225,5 +232,8 @@ EOF
 esac
 
 CONFIG_OPTS="-e @${CONFIG_DIR}/globals.yml -e @${PASSWORDS_FILE} -e CONFIG_DIR=${CONFIG_DIR}"
+if [ ! -z "${OPENSTACK_RELEASE}" ]; then
+    CONFIG_OPTS="${CONFIG_OPTS} -e openstack_release=${OPENSTACK_RELEASE}"
+fi
 CMD="ansible-playbook -i $INVENTORY $CONFIG_OPTS $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
 process_cmd
