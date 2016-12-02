@@ -1,0 +1,51 @@
+<source>
+  @type tail
+  path /var/log/kolla/*/*.log
+  pos_file /var/run/td-agent/kolla.pos
+  tag kolla.*
+  format /^(?<message>.*)$/
+</source>
+
+<source>
+  @type syslog
+  port 5140
+  bind 0.0.0.0
+  tag system.swift
+</source>
+
+<filter kolla.var.log.kolla.*.*.log>
+    @type record_transformer
+    <record>
+        Hostname ${hostname}
+        Logger openstack.${tag_parts[4]}
+        programname ${tag_parts[5]}
+    </record>
+</filter>
+
+@include format.conf
+@include apache_access.conf
+@include openstack_python.conf
+@include wsgi_access.conf.conf
+
+
+#<filter kolla.var.log.kolla.*.*.log>
+#  @type parser
+#  reserve_data true
+#  key_name Payload
+#  <parse>
+#  @type "grok"
+#  grok_pattern \[req-(?:%{NOTSPACE:request_id}|-) (?:%{NOTSPACE:user_id}|-) (?:%{NOTSPACE:tenant_id}|-) (?:%{NOTSPACE:project_id}|-) (?:%{NOTSPACE:user_domain}|-) (?:%{NOTSPACE:project_domain}|-)\]
+#  </parse>
+#</filter>
+
+<match *.**>
+    type copy
+    <store>
+       type elasticsearch
+       host {{ kolla_internal_vip_address }}
+       port {{ elasticsearch_port }}
+       logstash_format true
+       logstash_prefix flog
+       flush_interval 15s
+    </store>
+</match>
