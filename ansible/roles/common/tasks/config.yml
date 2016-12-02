@@ -6,6 +6,7 @@
     recurse: yes
   with_items:
     - "heka"
+    - "fluentd"
     - "kolla-toolbox"
     - "cron"
     - "cron/logrotate"
@@ -16,6 +17,7 @@
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
   with_items:
     - "heka"
+    - "fluentd"
     - "kolla-toolbox"
     - "cron"
 
@@ -54,6 +56,19 @@
     - { name: "swift-object-updater", src: "swift", enabled: "{{ enable_swift }}" }
     - { name: "swift-proxy-server", src: "swift", enabled: "{{ enable_swift }}" }
     - { name: "swift-rsyncd", src: "swift", enabled: "{{ enable_swift }}" }
+
+- name: Copying over fluentd config files
+  template:
+    src: "conf/"
+    dest: "{{ node_config_directory }}/fluentd/"
+
+
+- name: Copying over config.json files for services
+  template:
+    src: "td-agent.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/td-agent.conf"
+  with_items:
+    - "fluentd"
 
 - name: Heka custom config file exists
   stat: "path={{ node_custom_config }}/heka/heka-custom.toml"
