@@ -1,0 +1,38 @@
+<source>
+  @type tail
+  path /var/log/kolla/*/*.log
+  exclude_path ["/var/log/kolla/rabbitmq/*.log"]
+  exclude_path ["/var/log/kolla/mariadb/mariadb.log"]
+  pos_file /var/run/td-agent/kolla.pos
+  tag kolla.*
+  format /^(?<message>.*)$/
+</source>
+
+<source>
+  @type tail
+  path /var/log/kolla/rabbitmq/rabbit.log
+  pos_file /var/run/td-agent/rabbit.pos
+  tag rabbit.*
+  format multiline
+  format_firstline /^=/
+  format1 /^.*\n/
+  format2 /^(?<payload>.*)\n/
+</source>
+
+<source>
+  @type tail
+  path /var/log/kolla/mariadb/mariadb.log
+  pos_file /var/run/td-agent/mariadb.pos
+  tag mariadb.*
+  format multiline
+  format_firstline /^\d{6}/
+  format1 /^(?<time>\d{6} \d{1,2}:\d{1,2}:\d{1,2}) \[(?<severity_label>\S+)\] (?<payload>.*)/
+  time_format %y%m%d %H:%M:%S
+</source>
+
+<source>
+  @type syslog
+  port {{ fluentd_syslog_port }}
+  bind {{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}
+  tag syslog
+</source>
