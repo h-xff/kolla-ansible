@@ -1,0 +1,24 @@
+<source>
+  @type syslog
+  port 5140
+  bind {{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}
+  tag syslog
+</source>
+
+<match syslog.local0.**>
+  @type copy
+  <store>
+    @type file
+    path /var/log/kolla/syslog/swift
+    utc
+  </store>
+</match>
+
+<match syslog.local1.**>
+  @type copy
+  <store>
+    @type file
+    path /var/log/kolla/syslog/haproxy
+    utc
+  </store>
+</match>
