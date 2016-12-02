@@ -15,6 +15,22 @@
       - "heka:/var/cache/hekad"
       - "heka_socket:/var/lib/kolla/heka/"
 
+- name: Starting fluentd container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      SKIP_LOG_SETUP: "true"
+    image: "{{ fluentd_image_full }}"
+    name: "fluentd"
+    volumes:
+      - "{{ node_config_directory }}/fluentd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "fluentd:/var/cache/fluentdd"
+      - "fluentd_socket:/var/lib/kolla/fluentd/"
+
 - name: Starting kolla-toolbox container
   kolla_docker:
     action: "start_container"
