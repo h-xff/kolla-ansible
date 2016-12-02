@@ -1,0 +1,15 @@
+#OpenStack Python logformat
+###grok %{TIMESTAMP_ISO8601:Timestamp} %{NUMBER:Pid} %{LOGLEVEL:severity_label} %{NOTSPACE:python_module} %{GREEDYDATA:Payload}
+<filter openstack_python>
+  @type parser
+  reserve_data true
+  key_name message
+  <parse>
+  @type "grok"
+  grok_pattern %{TIMESTAMP_ISO8601:Timestamp} %{NUMBER:Pid} %{LOGLEVEL:severity_label} %{NOTSPACE:python_module} \[req-(?:%{NOTSPACE:request_id}|-) (?:%{NOTSPACE:user_id}|-) (?:%{NOTSPACE:tenant_id}|-) (?:%{NOTSPACE:project_id}|-) (?:%{NOTSPACE:user_domain_name}|-) (?:%{NOTSPACE:project_domain_name}|-)\] %{GREEDYDATA:Payload}
+#  2016-12-18 16:13:16.432
+  time_format "%Y-%m-%d %H:%M:%S.%L"
+  time_key Timestamp
+  keep_time_key true
+  </parse>
+</filter>
