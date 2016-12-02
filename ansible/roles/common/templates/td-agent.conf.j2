@@ -1,0 +1,19 @@
+<source>
+  @type tail
+  path /var/log/kolla/nova/nova-*.log
+  tag zhubingbing.log
+  format /^(?<date>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}.\d{3}) (?<pid>[^ ]*) (?<level>[^ ]*) (?<class>[^ ]*) \[(?<req-id>[^]]*)] (?<message>.*)$/
+</source>
+
+<match *.**>
+    type copy
+    <store>
+       type elasticsearch
+       host {{ kolla_external_vip_address }} 
+       port 9200
+       logstash_format true
+       flush_interval 15s
+    </store>
+</match>
+
+
