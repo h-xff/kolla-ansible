@@ -64,9 +64,16 @@
   easy_install: name=pip
   become: True
 
-- name: Install docker-py
+- name: Install docker-py from pip
   pip: name=docker-py state=latest
   become: True
+  when: dockerpy_source == 'pip'
+
+- name: Install docker-py from binary packaging
+  package:
+    name: "{{ dockerpy_pkg[ansible_os_family] }}"
+    state: "present"
+  when: dockerpy_source == 'binary'
 
 - name: Remove packages
   package: name={{item}} state=absent
