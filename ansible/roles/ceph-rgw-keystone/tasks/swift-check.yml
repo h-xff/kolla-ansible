@@ -1,0 +1,7 @@
+---
+- name: Check whether the swift service is enabled
+  run_once: True
+  local_action: fail msg="Ceph-rgw-keystone is conflicted with swift, you should only enable one of them"
+  changed_when: false
+  when:
+    - enable_swift | bool
