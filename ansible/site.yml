@@ -154,6 +154,14 @@
         when: enable_swift | bool }
 
 - hosts:
+    - ceph-rgw
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: ceph-rgw-keystone,
+        tags: ceph-rgw-keystone,
+        when: enable_ceph_rgw_keystone | bool }
+
+- hosts:
     - ceph-mon
     - glance-api
     - glance-registry
