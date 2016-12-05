@@ -1,0 +1,8 @@
+---
+- include: swift-check.yml
+
+- include: register.yml
+  when:
+    - enable_ceph_rgw | bool
+    - enable_ceph_rgw_keystone | bool
+    - inventory_hostname in groups['ceph-rgw']

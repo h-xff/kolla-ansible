@@ -157,6 +157,15 @@
         tags: keystone,
         when: enable_keystone | bool }
 
+- name: Apply role ceph-rgw-keystone
+  hosts:
+    - ceph-rgw
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: ceph-rgw-keystone,
+        tags: ceph-rgw-keystone,
+        when: enable_ceph_rgw_keystone | bool }
+
 - name: Apply role swift
   hosts:
     - swift-account-server
