@@ -8,6 +8,10 @@ storage:
   # Enable journaling, http://www.mongodb.org/display/DOCS/Journaling
   journal:
     enabled: true
+{% if enable_zaqar | bool or mongodb_use_smallfiles | bool %}
+  mmapv1:
+    smallFiles: true
+{% endif %}
 
 net:
   bindIp: {{ api_interface_address }}
