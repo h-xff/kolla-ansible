@@ -1,0 +1,24 @@
+{% set python_path = '/usr/lib/python2.7/site-packages' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
+{# NOTE(kiennt): After patch [1] was landed, use binary_path and change wsgi-file:
+{% set binary_path = '/usr/bin' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+wsgi-file = {{ binary_path }}/zaqar-wsgi
+
+[1] https://review.openstack.org/#/c/520596 #}
+[uwsgi]
+master = true
+strict = true
+protocol = http
+socket = {{ api_interface_address }}:{{ zaqar_wsgi_port }}
+processes = {{ openstack_service_workers }}
+exit-on-reload = true
+die-on-term = true
+enable-threads = true
+threads = {{ zaqar_wsgi_num_threads }}
+buffer-size = {{ zaqar_wsgi_buffer_size }}
+lazy-apps = true
+add-header = Connection: close
+plugins = python
+wsgi-file = {{ python_path }}/zaqar/transport/wsgi/app.py
+callable = app
+uid = zaqar
+gid = zaqar
