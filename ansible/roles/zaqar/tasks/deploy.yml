@@ -1,0 +1,13 @@
+---
+- include_tasks: register.yml
+  when: inventory_hostname in groups['zaqar-server']
+
+- include_tasks: config.yml
+  when: inventory_hostname in groups['zaqar-server'] or
+        inventory_hostname in groups['zaqar-wsgi']
+
+- include_tasks: clone.yml
+  when: zaqar_dev_mode | bool
+
+- name: Flush handlers
+  meta: flush_handlers
