@@ -1,0 +1,29 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - zaqar_server
+      - zaqar_wsgi
+  register: container_facts
+
+- name: Checking free port for Zaqar Server
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ zaqar_server_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['zaqar_server'] is not defined
+    - inventory_hostname in groups['zaqar-server']
+
+- name: Checking free port for Zaqar WSGI
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ zaqar_wsgi_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['zaqar_wsgi'] is not defined
+    - inventory_hostname in groups['zaqar-wsgi']

@@ -1,0 +1,29 @@
+---
+- name: Creating Zaqar MongoDB database
+  command: >
+    docker exec -t mongodb mongo --host {{ zaqar_database_mongodb_address }}
+    --eval 'db = db.getSiblingDB("{{ zaqar_database_name }}");
+    db.createUser({user':' "{{ zaqar_database_user }}",
+    pwd':' "{{ zaqar_database_password }}",
+    roles':' [ "readWrite", "dbAdmin" ]})'
+  register: mongodb_zaqar_database
+  run_once: true
+  changed_when: "'already' not in mongodb_zaqar_database.stdout"
+  failed_when: mongodb_zaqar_database.stdout.split()[4] != 'connecting'
+  delegate_to: "{{ groups['mongodb'][0] }}"
+
+- name: Creating Zaqar Management MongoDB database
+  command: >
+    docker exec -t mongodb mongo --host {{ zaqar_database_mongodb_address }}
+    --eval 'db = db.getSiblingDB("{{ zaqar_management_database_name }}");
+    db.createUser({user':' "{{ zaqar_database_user }}",
+    pwd':' "{{ zaqar_database_password }}",
+    roles':' [ "readWrite", "dbAdmin" ]})'
+  register: mongodb_zaqar_management_database
+  run_once: true
+  changed_when: "'already' not in mongodb_zaqar_management_database.stdout"
+  failed_when: mongodb_zaqar_management_database.stdout.split()[4] != 'connecting'
+  delegate_to: "{{ groups['mongodb'][0] }}"
+
+- include_tasks: bootstrap_service.yml
+  when: mongodb_zaqar_database.changed or mongodb_zaqar_management_database.changed
