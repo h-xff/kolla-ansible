@@ -1,0 +1,49 @@
+[DEFAULT]
+debug = {{ zaqar_logging_debug }}
+
+log_dir = /var/log/kolla/zaqar
+
+unreliable = True
+admin_mode = True
+auth_strategy = keystone
+
+[signed_url]
+secret_key = {{ zaqar_secret_key }}
+
+[storage]
+message_pipeline = zaqar.notification.notifier
+
+[drivers]
+transport = wsgi
+message_store = mongodb
+management_store = mongodb
+
+[drivers:transport:wsgi]
+bind = {{ api_interface_address }} 
+port = {{ zaqar_server_port }}
+
+[drivers:message_store:mongodb]
+uri = mongodb://{{ zaqar_database_user }}:{{ zaqar_database_password }}@{{ zaqar_database_mongodb_address }}/{{ zaqar_database_name }}
+database = zaqar
+
+[drivers:management_store:mongodb]
+uri = mongodb://{{ zaqar_database_user }}:{{ zaqar_database_password }}@{{ zaqar_database_mongodb_address }}/{{ zaqar_management_database_name }}
+database = zaqar_mgmt
+
+[keystone_authtoken]
+auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+auth_type = password
+project_domain_id = default
+user_domain_id = default
+project_name = service
+username = {{ zaqar_keystone_user }}
+password = {{ zaqar_keystone_password }}
+
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+[oslo_messaging_notifications]
+driver = messagingv2
+topics = zaqar
