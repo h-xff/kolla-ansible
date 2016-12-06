@@ -1,0 +1,59 @@
+[DEFAULT]
+debug = {{ zaqar_logging_debug }}
+
+log_dir = /var/log/kolla/zaqar
+
+auth_strategy = keystone
+polling = True
+admin = True
+transport_url = {{ rpc_transport_url }}
+
+[cache]
+backend = dogpile.cache.memory
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+
+[signed_url]
+secret_key = {{ zaqar_secret_key }}
+
+[storage]
+message_pipeline = zaqar.notification.notifier
+
+[drivers]
+transport = websocket
+message_store = mongodb
+management_store = mongodb
+
+[drivers:transport:websocket]
+bind = {{ api_interface_address }}
+port = {{ zaqar_server_port }}
+external_port = {{ zaqar_server_port }}
+
+[drivers:message_store:mongodb]
+uri = mongodb://{{ zaqar_database_user }}:{{ zaqar_database_password }}@{{ zaqar_database_mongodb_address }}/{{ zaqar_database_name }}?replicaSet={{ mongodb_replication_set_name }}
+database = zaqar
+
+[drivers:management_store:mongodb]
+uri = mongodb://{{ zaqar_database_user }}:{{ zaqar_database_password }}@{{ zaqar_database_mongodb_address }}/{{ zaqar_management_database_name }}?replicaSet={{ mongodb_replication_set_name }}
+database = zaqar_mgmt
+
+[keystone_authtoken]
+www_authenticate_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+auth_type = password
+project_domain_id = {{ default_project_domain_id }}
+user_domain_id = {{ default_user_domain_id }}
+project_name = service
+username = {{ zaqar_keystone_user }}
+password = {{ zaqar_keystone_password }}
+
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+[oslo_messaging_notifications]
+transport_url = {{ notify_transport_url }}
+driver = messagingv2
+topics = zaqar
