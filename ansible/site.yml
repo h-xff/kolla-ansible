@@ -1049,3 +1049,13 @@
     - { role: blazar,
         tags: blazar,
         when: enable_blazar | bool }
+
+- name: Apply role zaqar
+  hosts:
+    - zaqar-wsgi
+    - zaqar-websocket
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: zaqar,
+        tags: zaqar,
+        when: enable_zaqar | bool }
