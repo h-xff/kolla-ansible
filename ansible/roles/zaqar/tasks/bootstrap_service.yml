@@ -1,0 +1,20 @@
+---
+- name: Running zaqar bootstrap container
+  vars:
+    zaqar_server: "{{ zaqar_services['zaqar-server'] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ zaqar_server.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_zaqar"
+    restart_policy: "never"
+    volumes: "{{ zaqar_server.volumes|reject('equalto', '')|list }}"
+  run_once: True
+  delegate_to: "{{ groups[zaqar_server.group][0] }}"

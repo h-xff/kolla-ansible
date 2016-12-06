@@ -13,5 +13,11 @@ net:
   bindIp: {{ api_interface_address }}
   port: {{ mongodb_port }}
 
+{# FIXME(kiennt): When deploy Zaqar, Kolla-ansible will create Database
+and its user. If these lines exists, kolla-ansible is unable to create
+user: 'Error: couldn't add user: not master at src/mongo/shell/db.js'
+Here is just the workaround #}
+{% if not enable_zaqar | bool %}
 replication:
   replSetName: {{ mongodb_replication_set_name }}
+{% endif %}
