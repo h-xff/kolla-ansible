@@ -1,0 +1,33 @@
+---
+project_name: "zaqar"
+
+####################
+# Database
+####################
+
+
+# NOTE: Check mongo connections, guess there are 2 DB
+zaqar_database_name: "zaqar"
+zaqar_management_database_name: "zaqar_mgmt"
+zaqar_database_user: "zaqar"
+zaqar_database_mongodb_address: "{% for host in groups['mongodb'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ mongodb_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+########
+# Docker
+########
+zaqar_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-zaqar"
+zaqar_tag: "{{ openstack_release }}"
+zaqar_image_full: "{{ zaqar_image }}:{{ zaqar_tag }}"
+
+####################
+# OpenStack
+####################
+zaqar_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_server_port }}"
+zaqar_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_server_port }}"
+zaqar_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ zaqar_server_port }}"
+
+zaqar_logging_debug: "{{ openstack_logging_debug }}"
+
+zaqar_keystone_user: "zaqar"
+
+openstack_zaqar_auth: "{'auth_url':'{{ openstack_auth.auth_url }}','username':'{{ openstack_auth.username }}','password':'{{ openstack_auth.password }}','project_name':'{{ openstack_auth.project_name }}'}"
