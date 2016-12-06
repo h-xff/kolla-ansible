@@ -1,0 +1,61 @@
+- name: Restart nova containers
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    volumes: "{{ item.value.volumes|reject('equalto', '')|list }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ nova_services }}"
+
+- name: Restart nova-libvirt container
+  vars:
+    nova_libvirt: "{{ libvirt_services['nova-libvirt'] }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ nova_libvirt.container_name }}"
+    image: "{{ nova_libvirt.image }}"
+    pid_mode: "{{ nova_libvirt.pid_mode }}"
+    privileged: "{{ nova_libvirt.privileged }}"
+    volumes: "{{ nova_libvirt.volumes|reject('equalto', '')|list }}"
+  retries: 5
+  when:
+    - inventory_hostname in groups[nova_libvirt.group]
+    - nova_libvirt.enabled | bool
+
+- name: Restart nova-ssh container
+  vars:
+    nova_ssh: "{{ ssh_services['nova-ssh'] }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ nova_ssh.container_name }}"
+    image: "{{ nova_ssh.image }}"
+    volumes: "{{ nova_ssh.volumes }}"
+  when:
+    - inventory_hostname in groups[nova_ssh.group]
+    - nova_ssh.enabled | bool
+
+# nova-compute-fake is special. It will start multi numbers of container
+# so put all variables here rather then defaults/main.yml file
+- name: Restart nova-compute-fake containers
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "nova_compute_fake_{{ item }}"
+    image: "{{ nova_compute_image_full }}"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/nova-compute-fake-{{ item }}/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/lib/modules:/lib/modules:ro"
+      - "/run:/run:shared"
+      - "kolla_logs:/var/log/kolla/"
+  with_sequence: start=1 end={{ num_nova_fake_per_ndoe }}
+  when:
+    - inventory_hostname in groups['compute']
+    - enabled_nova_fake | bool
