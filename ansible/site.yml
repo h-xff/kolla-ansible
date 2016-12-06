@@ -83,6 +83,7 @@
         - enable_vitrage_{{ enable_vitrage | bool }}
         - enable_vmtp_{{ enable_vmtp | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
+        - enable_zaqar_{{ enable_zaqar | bool }}
         - enable_zookeeper_{{ enable_zookeeper | bool }}
         - enable_zun_{{ enable_zun | bool }}
   tags: always
@@ -354,6 +355,11 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
+        - include_role:
+            role: zaqar
+            tasks_from: loadbalancer
+          tags: zaqar
+          when: enable_zaqar | bool
       when:
         - enable_haproxy | bool
         - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
@@ -1190,3 +1196,14 @@
     - { role: blazar,
         tags: blazar,
         when: enable_blazar | bool }
+
+- name: Apply role zaqar
+  hosts:
+    - zaqar-wsgi
+    - zaqar-server
+    - '&enable_zaqar_True'
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: zaqar,
+        tags: zaqar,
+        when: enable_zaqar | bool }
