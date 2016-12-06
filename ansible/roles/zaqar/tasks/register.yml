@@ -1,0 +1,51 @@
+---
+- name: Creating the zaqar service and endpoint
+  kolla_toolbox:
+    module_name: "kolla_keystone_service"
+    module_args:
+      service_name: "zaqar"
+      service_type: "messaging"
+      description: "OpenStack Messaging Service"
+      endpoint_region: "{{ openstack_region_name }}"
+      url: "{{ item.url }}"
+      interface: "{{ item.interface }}"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ openstack_zaqar_auth }}"
+      endpoint_type: "{{ openstack_interface }}"
+  run_once: True
+  with_items:
+    - {'interface': 'admin', 'url': '{{ zaqar_admin_endpoint }}'}
+    - {'interface': 'internal', 'url': '{{ zaqar_internal_endpoint }}'}
+    - {'interface': 'public', 'url': '{{ zaqar_public_endpoint }}'}
+
+- name: Creating the zaqar-server service and endpoint
+  kolla_toolbox:
+    module_name: "kolla_keystone_service"
+    module_args:
+      service_name: "zaqar-server"
+      service_type: "messaging-socket"
+      description: "OpenStack Messaging-Socket Service"
+      endpoint_region: "{{ openstack_region_name }}"
+      url: "{{ item.url }}"
+      interface: "{{ item.interface }}"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ openstack_zaqar_auth }}"
+      endpoint_type: "{{ openstack_interface }}"
+  run_once: True
+  with_items:
+    - {'interface': 'admin', 'url': '{{ zaqar_server_admin_endpoint }}'}
+    - {'interface': 'internal', 'url': '{{ zaqar_server_internal_endpoint }}'}
+    - {'interface': 'public', 'url': '{{ zaqar_server_public_endpoint }}'}
+
+- name: Creating the zaqar project, user, and role
+  kolla_toolbox:
+    module_name: "kolla_keystone_user"
+    module_args:
+      project: "service"
+      user: "{{ zaqar_keystone_user }}"
+      password: "{{ zaqar_keystone_password }}"
+      role: "admin"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ openstack_zaqar_auth }}"
+      endpoint_type: "{{ openstack_interface }}"
+  run_once: True
