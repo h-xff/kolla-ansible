@@ -1,0 +1,44 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "zaqar"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "zaqar"
+
+- name: Copying over zaqar.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/zaqar.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/database.conf"
+      - "{{ node_custom_config }}/messaging.conf"
+      - "{{ node_custom_config }}/zaqar.conf"
+      - "{{ node_custom_config }}/zaqar/{{ item }}.conf"
+      - "{{ node_custom_config }}/zaqar/{{ inventory_hostname }}/zaqar.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/zaqar.conf"
+  with_items:
+    - "zaqar"
+
+- name: Check if policies shall be overwritten
+  local_action: stat path="{{ node_custom_config }}/zaqar/policy.json"
+  register: zaqar_policy
+
+- name: Copying over existing policy.json
+  template:
+    src: "{{ node_custom_config }}/zaqar/policy.json"
+    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
+  with_items:
+    - "zaqar"
+  when:
+    zaqar_policy.stat.exists

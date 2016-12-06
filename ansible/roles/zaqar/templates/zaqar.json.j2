@@ -1,0 +1,25 @@
+{
+    "command": "zaqar-server --config-file /etc/zaqar/zaqar.conf",
+    "config_files":[
+        {
+            "source": "{{ container_config_directory }}/zaqar.conf",
+            "dest": "/etc/zaqar/zaqar.conf",
+            "owner": "zaqar",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/policy.json",
+            "dest": "/etc/zaqar/policy.json",
+            "owner": "zaqar",
+            "perm": "0600",
+            "optional": true
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/zaqar",
+            "owner": "zaqar:zaqar",
+            "recurse": true
+        }
+    ]
+}

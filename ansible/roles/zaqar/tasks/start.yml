@@ -1,0 +1,11 @@
+---
+- name: Starting zaqar container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zaqar_image_full }}"
+    name: "zaqar"
+    volumes:
+      - "{{ node_config_directory }}/zaqar/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"

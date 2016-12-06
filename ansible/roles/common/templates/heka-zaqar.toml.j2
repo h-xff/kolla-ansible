@@ -1,0 +1,13 @@
+[zaqar_apache_log_decoder]
+type = "SandboxDecoder"
+filename = "lua_decoders/os_zaqar_apache_log.lua"
+    [zaqar_apache_log_decoder.config]
+    apache_log_pattern = '%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"'
+
+[zaqar_apache_logstreamer_input]
+type = "LogstreamerInput"
+decoder = "zaqar_apache_log_decoder"
+log_directory = "/var/log/kolla"
+file_match = 'zaqar/(?P<Service>zaqar-.*)\.log\.?(?P<Seq>\d*)$'
+priority = ["^Seq"]
+differentiator = ["Service"]
