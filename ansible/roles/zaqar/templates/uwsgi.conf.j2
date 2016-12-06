@@ -1,0 +1,15 @@
+[uwsgi]
+master = true
+strict = true
+http = {{ api_interface_address }}:{{ zaqar_wsgi_port }}
+processes = {{ openstack_service_workers }}
+exit-on-reload = true
+die-on-term = true
+enable_threads = true
+threads = {{ zaqar_wsgi_num_threads }}
+buffer-size = {{ zaqar_wsgi_buffer_size }}
+lazy-apps = true
+add-header = Connection: close
+plugins = python
+wsgi-file = /opt/stack/zaqar/zaqar/transport/wsgi/app.py
+callable = app
