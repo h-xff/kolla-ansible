@@ -1,0 +1,99 @@
+---
+project_name: "zaqar"
+
+zaqar_services:
+  zaqar-server:
+    container_name: zaqar_server
+    group: zaqar-server
+    enabled: true
+    image: "{{ zaqar_server_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/zaqar-server/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "zaqar:/var/lib/zaqar/"
+      - "{{ kolla_dev_repos_directory ~ '/zaqar/zaqar:/var/lib/kolla/venv/lib/python2.7/site-packages/zaqar' if zaqar_dev_mode | bool else '' }}"
+      - "kolla_logs:/var/log/kolla/"
+    dimensions: "{{ zaqar_server_dimensions }}"
+    haproxy:
+      zaqar_server:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: false
+        port: "{{ zaqar_server_port }}"
+      zaqar_server_external:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: true
+        port: "{{ zaqar_server_port }}"
+
+  zaqar-wsgi:
+    container_name: zaqar_wsgi
+    group: zaqar-wsgi
+    enabled: true
+    image: "{{ zaqar_wsgi_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/zaqar-wsgi/:{{ container_config_directory }}"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "zaqar:/var/lib/zaqar/"
+      - "{{ kolla_dev_repos_directory ~ '/zaqar/zaqar:/var/lib/kolla/venv/lib/python2.7/site-packages/zaqar' if zaqar_dev_mode | bool else '' }}"
+      - "kolla_logs:/var/log/kolla/"
+    dimensions: "{{ zaqar_wsgi_dimensions }}"
+    haproxy:
+      zaqar_wsgi:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: false
+        port: "{{ zaqar_wsgi_port }}"
+      zaqar_wsgi_external:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: true
+        port: "{{ zaqar_wsgi_port }}"
+
+####################
+# Database
+####################
+zaqar_database_name: "zaqar"
+zaqar_management_database_name: "zaqar_mgmt"
+zaqar_database_mongodb_address: "{% for host in groups['mongodb'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ mongodb_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+###################
+# Docker
+###################
+zaqar_install_type: "{{ kolla_install_type }}"
+zaqar_tag: "{{ openstack_release }}"
+
+zaqar_server_tag: "{{ zaqar_tag }}"
+zaqar_server_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ zaqar_install_type }}-zaqar-server"
+zaqar_server_image_full: "{{ zaqar_server_image }}:{{ zaqar_server_tag }}"
+
+zaqar_wsgi_tag: "{{ zaqar_tag }}"
+zaqar_wsgi_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ zaqar_install_type }}-zaqar-wsgi"
+zaqar_wsgi_image_full: "{{ zaqar_wsgi_image }}:{{ zaqar_wsgi_tag }}"
+
+zaqar_server_dimensions: "{{ default_container_dimensions }}"
+zaqar_wsgi_dimensions: "{{ default_container_dimensions }}"
+
+####################
+# OpenStack
+####################
+zaqar_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_wsgi_port }}"
+zaqar_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_wsgi_port }}"
+zaqar_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ zaqar_wsgi_port }}"
+zaqar_server_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_server_port }}"
+zaqar_server_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ zaqar_server_port }}"
+zaqar_server_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ zaqar_server_port }}"
+
+zaqar_logging_debug: "{{ openstack_logging_debug }}"
+
+zaqar_keystone_user: "zaqar"
+
+openstack_zaqar_auth: "{{ openstack_auth }}"
+
+###################
+# Kolla
+####################
+zaqar_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+zaqar_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+zaqar_dev_mode: "{{ kolla_dev_mode }}"
+zaqar_source_version: "{{ kolla_source_version }}"

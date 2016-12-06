@@ -298,6 +298,11 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
+        - include_role:
+            role: zaqar
+            tasks_from: loadbalancer
+          tags: zaqar
+          when: enable_zaqar | bool
       when:
         - enable_haproxy | bool
         - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
@@ -1053,3 +1058,13 @@
     - { role: blazar,
         tags: blazar,
         when: enable_blazar | bool }
+
+- name: Apply role zaqar
+  hosts:
+    - zaqar-wsgi
+    - zaqar-server
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: zaqar,
+        tags: zaqar,
+        when: enable_zaqar | bool }
