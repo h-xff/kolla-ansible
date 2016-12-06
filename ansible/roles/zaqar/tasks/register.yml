@@ -1,0 +1,40 @@
+---
+- name: Creating the Zaqar service and endpoint
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m kolla_keystone_service
+    -a "service_name=zaqar
+        service_type=messaging
+        description='Zaqar Service'
+        endpoint_region={{ openstack_region_name }}
+        url='{{ item.url }}'
+        interface='{{ item.interface }}'
+        region_name={{ openstack_region_name }}
+        auth={{ '{{ openstack_zaqar_auth }}' }}"
+    -e "{'openstack_zaqar_auth':{{ openstack_zaqar_auth }}}"
+  register: zaqar_endpoint
+  changed_when: "{{ zaqar_endpoint.stdout.find('localhost | SUCCESS => ') != -1 and (zaqar_endpoint.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: zaqar_endpoint.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
+  with_items:
+    - {'interface': 'admin', 'url': '{{ zaqar_admin_endpoint }}'}
+    - {'interface': 'internal', 'url': '{{ zaqar_internal_endpoint }}'}
+    - {'interface': 'public', 'url': '{{ zaqar_public_endpoint }}'}
+
+- name: Creating the Zaqar project, user, and role
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m kolla_keystone_user
+    -a "project=service
+        user=zaqar
+        password={{ zaqar_keystone_password }}
+        role=admin
+        region_name={{ openstack_region_name }}
+        auth={{ '{{ openstack_zaqar_auth }}' }}"
+    -e "{'openstack_zaqar_auth':{{ openstack_zaqar_auth }}}"
+  register: zaqar_user
+  changed_when: "{{ zaqar_user.stdout.find('localhost | SUCCESS => ') != -1 and (zaqar_user.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: zaqar_user.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
