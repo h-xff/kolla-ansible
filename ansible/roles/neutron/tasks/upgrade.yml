@@ -6,6 +6,9 @@
     - inventory_hostname in groups['compute']
     - enable_nova_fake | bool
 
+- include: upgrade_server.yml
+  when: inventory_hostname in groups['neutron-server']
+
 - include: bootstrap_service.yml
   when: inventory_hostname in groups['neutron-server']
 
