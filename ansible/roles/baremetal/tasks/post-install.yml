@@ -44,7 +44,7 @@
   become: True
   when:
     - ansible_distribution == "Ubuntu"
-    - apparmor_libvirtd_profile.stat.exists == True
+    - apparmor_libvirtd_profile.stat.exists | bool == True
 
 - name: Create docker group
   group:
@@ -63,23 +63,23 @@
   service:
      name: docker
      state: started
-  become: yes
+  become: True
 
 - name: Restart docker
   service:
      name: docker
      state: restarted
-  become: yes
+  become: True
 
 - name: Enable docker
   service:
      name: docker
      enabled: yes
-  become: yes
+  become: True
 
 - name: Reboot
   command: reboot -f
-  become: yes
+  become: True
   when:
    - reboot_required is defined
-   - reboot_required | bool == true
+   - reboot_required | bool == True
