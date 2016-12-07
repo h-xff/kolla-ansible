@@ -1,0 +1,8 @@
+---
+- name: Stoping neutron-server container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ neutron_server_image_full }}"
+    name: "neutron_server"
+  when: inventory_hostname in groups['neutron-server']
