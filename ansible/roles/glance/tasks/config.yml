@@ -11,6 +11,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: glance_configs
   when:
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
@@ -29,6 +30,7 @@
       - "{{ node_custom_config }}/glance/{{ item.key }}.conf"
       - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/{{ item.key }}.conf"
     dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.conf"
+  register: glance_confs
   when:
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
@@ -44,6 +46,7 @@
   template:
     src: "{{ node_custom_config }}/glance/policy.json"
     dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+  register: glance_policys
   when:
     - glance_policy.stat.exists
     - inventory_hostname in groups[item.group]
@@ -60,6 +63,7 @@
     name: "{{ item.value.container_name }}"
     image: "{{ item.value.image }}"
     volumes: "{{ item.value.volumes }}"
+  register: glance_containers
   when:
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
