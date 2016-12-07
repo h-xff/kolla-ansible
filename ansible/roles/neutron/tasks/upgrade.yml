@@ -6,8 +6,11 @@
     - inventory_hostname in groups['compute']
     - enable_nova_fake | bool
 
-- include: bootstrap_service.yml
+- include: upgrade_server.yml
   when: inventory_hostname in groups['neutron-server']
+
+- include: bootstrap_service.yml
+  when: neutron_lbaas_agent.host_in_groups or neutron_vpnaas_agent.host_in_groups
 
 - name: Flush Handlers
   meta: flush_handlers
