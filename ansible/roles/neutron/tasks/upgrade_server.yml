@@ -1,0 +1,53 @@
+---
+- name: Pulling neutron-server container
+  vars:
+    neutron_server: "{{ neutron_services['neutron-server'] }}"
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ neutron_server.image }}"
+    name: "neutron_server"
+  when: inventory_hostname in groups['neutron-server']
+
+- name: Running Neutron database expand container
+  vars:
+    neutron_server: "{{ neutron_services['neutron-server'] }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_UPGRADE:
+      NEUTRON_DB_EXPAND:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ neutron_server.image }}"
+    labels:
+      UPGRADE:
+    name: "bootstrap_neutron"
+    restart_policy: "never"
+    volumes: "{{ neutron_server.volumes }}"
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][0] }}"
+
+# Neutron forbids any unsafe contract scripts since Ocata. https://review.openstack.org/#/c/400239/
+# so we can run contract database without shutdown all neutron-server as documentation.
+
+- name: Running Neutron database contract container
+  vars:
+    neutron_server: "{{ neutron_services['neutron-server'] }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_UPGRADE:
+      NEUTRON_DB_CONTRACT:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ neutron_server.image }}"
+    labels:
+      UPGRADE:
+    name: "bootstrap_neutron"
+    restart_policy: "never"
+    volumes: "{{ neutron_server.volumes }}"
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][-1] }}"
