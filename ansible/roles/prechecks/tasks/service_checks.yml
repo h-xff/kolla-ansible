@@ -54,7 +54,7 @@
   local_action: fail msg="Number of network agents are less than two when enabling agent ha"
   changed_when: false
   when:
-    - enable_neutron_agent_ha | bool
+    - enable_neutron_agent_ha | bool == True
     - groups['neutron-dhcp-agent'] | length < 2
       or groups['neutron-l3-agent'] | length < 2
 
@@ -63,8 +63,8 @@
   local_action: fail msg="ceilometer_database_type set to 'mongodb' but mongodb is not enabled"
   changed_when: false
   when:
-    - enable_ceilometer | bool
-    - not enable_mongodb | bool
+    - enable_ceilometer | bool == True
+    - not enable_mongodb | bool == True
     - ceilometer_database_type == "mongodb"
 
 - name: Checking LVM volume group exists for Cinder
@@ -74,5 +74,5 @@
   failed_when: result | failed
   when:
     - inventory_hostname in groups['cinder-volume']
-    - enable_cinder | bool
-    - enable_cinder_backend_lvm | bool
+    - enable_cinder | bool == True
+    - enable_cinder_backend_lvm | bool == True

@@ -47,7 +47,7 @@
   register: ceph_rgw_container_state
   failed_when: container_state.Running == false
   when:
-    - enable_ceph_rgw | bool
+    - enable_ceph_rgw | bool == True
     - inventory_hostname in groups[item.group]
   with_items:
     - { name: ceph_rgw, group: ceph-rgw }
@@ -78,7 +78,7 @@
   register: ceph_rgw_check_results
   when:
     - inventory_hostname in groups[item.group]
-    - enable_ceph_rgw | bool
+    - enable_ceph_rgw | bool == True
   with_items:
     - { name: ceph_rgw, group: ceph-rgw}
 
@@ -108,7 +108,7 @@
   register: ceph_rgw_container_envs
   when:
     - inventory_hostname in groups[item.group]
-    - enable_ceph_rgw | bool
+    - enable_ceph_rgw | bool == True
   with_items:
     - { name: ceph_rgw, group: ceph-rgw }
 
@@ -147,7 +147,7 @@
     action: "remove_container"
   register: remove_ceph_rgw_container
   when:
-    - enable_ceph_rgw | bool
+    - enable_ceph_rgw | bool == True
     - inventory_hostname in groups[item[0]['group']]
     - config_strategy == "COPY_ONCE" or item[1]['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
     - item[2]['rc'] == 1
@@ -204,7 +204,7 @@
     name: "ceph_rgw"
     action: "restart_container"
   when:
-    - enable_ceph_rgw | bool
+    - enable_ceph_rgw | bool == True
     - inventory_hostname in groups['ceph-rgw']
     - config_strategy == 'COPY_ALWAYS'
     - item[0]['KOLLA_CONFIG_STRATEGY'] != 'COPY_ONCE'

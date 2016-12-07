@@ -21,7 +21,7 @@
   register: container_state
   failed_when: container_state.Running == false
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - inventory_hostname in groups['compute']
 
 - name: Ensuring the nova_compute_ironic container is up
@@ -31,7 +31,7 @@
   register: container_state
   failed_when: container_state.Running == false
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - inventory_hostname in groups['nova-compute-ironic']
 
 - name: Ensuring the nova_novncproxy container is up
@@ -76,7 +76,7 @@
   failed_when: false
   register: nova_compute_check_result
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - inventory_hostname in groups['compute']
 
 - name: Check the configs in the nova_compute_ironic container
@@ -85,7 +85,7 @@
   failed_when: false
   register: nova_compute_ironic_check_result
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - inventory_hostname in groups['nova-compute-ironic']
 
 - name: Check the configs in the nova_novncproxy container
@@ -129,7 +129,7 @@
     action: "get_container_env"
   register: nova_compute_container_env
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - inventory_hostname in groups['compute']
 
 - name: Container config strategy for nova_compute_ironic
@@ -138,7 +138,7 @@
     action: "get_container_env"
   register: nova_compute_ironic_container_env
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - inventory_hostname in groups['nova-compute-ironic']
 
 - name: Container config strategy for nova_novncproxy
@@ -188,7 +188,7 @@
     action: "remove_container"
   register: remove_nova_compute_container
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - inventory_hostname in groups['compute']
     - config_strategy == 'COPY_ONCE' or nova_compute_container_env['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
     - nova_compute_check_result['rc'] == 1
@@ -199,7 +199,7 @@
     action: "remove_container"
   register: remove_nova_compute_ironic_container
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - inventory_hostname in groups['nova-compute-ironic']
     - config_strategy == 'COPY_ONCE' or nova_compute_ironic_container_env['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
     - nova_compute_ironic_check_result['rc'] == 1
@@ -231,17 +231,17 @@
 
 - include: start.yml
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - remove_nova_compute_container.changed
 
 - include: start.yml
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - remove_nova_compute_ironic_container.changed
 
 - include: start.yml
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - remove_nova_compute_ironic_container.changed
 
 - include: start.yml
@@ -278,7 +278,7 @@
     name: "nova_compute"
     action: "restart_container"
   when:
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
     - config_strategy == 'COPY_ALWAYS'
     - inventory_hostname in groups['compute']
     - nova_compute_container_env['KOLLA_CONFIG_STRATEGY'] != 'COPY_ONCE'
@@ -289,7 +289,7 @@
     name: "nova_compute_ironic"
     action: "restart_container"
   when:
-    - enable_ironic | bool
+    - enable_ironic | bool == True
     - config_strategy == 'COPY_ALWAYS'
     - inventory_hostname in groups['nova-compute-ironic']
     - nova_compute_ironic_container_env['KOLLA_CONFIG_STRATEGY'] != 'COPY_ONCE'

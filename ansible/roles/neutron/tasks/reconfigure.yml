@@ -28,20 +28,20 @@
     - neutron_plugin_agent == "openvswitch"
     - (
         ( inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and not enable_nova_fake | bool
+          and not enable_nova_fake | bool == True
         ) or
         ( inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and enable_nova_fake | bool
+          and enable_nova_fake | bool == True
         )
       )
 
@@ -54,7 +54,7 @@
   when:
     - neutron_plugin_agent == "linuxbridge"
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-lbaas-agent']
@@ -90,20 +90,20 @@
     - neutron_plugin_agent == "openvswitch"
     - (
         ( inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and not enable_nova_fake | bool
+          and not enable_nova_fake | bool == True
         ) or
         ( inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and enable_nova_fake | bool
+          and enable_nova_fake | bool == True
         )
       )
 
@@ -115,7 +115,7 @@
   when:
     - neutron_plugin_agent == "linuxbridge"
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-lbaas-agent']
@@ -151,16 +151,16 @@
   when:
     - neutron_plugin_agent == "openvswitch"
     - (
-        ( not enable_nova_fake | bool
+        ( not enable_nova_fake | bool == True
           and inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
         ) or
-        ( enable_nova_fake | bool
+        ( enable_nova_fake | bool == True
           and inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
@@ -177,7 +177,7 @@
   when:
     - neutron_plugin_agent == "linuxbridge"
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-lbaas-agent']
@@ -214,16 +214,16 @@
   when:
     - neutron_plugin_agent == "openvswitch"
     - (
-        ( not enable_nova_fake | bool
+        ( not enable_nova_fake | bool == True
           and inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
         ) or
-        ( enable_nova_fake | bool
+        ( enable_nova_fake | bool == True
           and inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
@@ -287,20 +287,20 @@
     - neutron_plugin_agent == "openvswitch"
     - (
         ( inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and not enable_nova_fake | bool
+          and not enable_nova_fake | bool == True
         ) or
         ( inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-lbaas-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and enable_nova_fake | bool
+          and enable_nova_fake | bool == True
         )
       )
     - openvswitch_agent_envs['KOLLA_CONFIG_STRATEGY'] != 'COPY_ONCE'
@@ -314,7 +314,7 @@
     - config_strategy == 'COPY_ALWAYS'
     - neutron_plugin_agent == "linuxbridge"
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-lbaas-agent']

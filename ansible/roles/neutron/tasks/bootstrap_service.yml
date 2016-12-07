@@ -37,7 +37,7 @@
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
   when:
-    - enable_neutron_lbaas | bool
+    - enable_neutron_lbaas | bool == True
     - inventory_hostname in groups['neutron-lbaas-agent']
   run_once: True
   delegate_to: "{{ groups['neutron-lbaas-agent'][0] }}"
@@ -60,7 +60,7 @@
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
   when:
-    - enable_neutron_vpnaas | bool
+    - enable_neutron_vpnaas | bool == True
     - inventory_hostname in groups['neutron-vpnaas-agent']
   run_once: True
   delegate_to: "{{ groups['neutron-vpnaas-agent'][0] }}"

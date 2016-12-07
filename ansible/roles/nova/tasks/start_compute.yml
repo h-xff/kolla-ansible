@@ -50,8 +50,8 @@
     volumes: '{{ mounts | reject("equalto", "") | list}}'
   when:
     - inventory_hostname in groups['compute']
-    - not enable_nova_fake | bool
-    - not enable_ironic | bool
+    - not enable_nova_fake | bool == True
+    - not enable_ironic | bool == True
 
 - name: Starting nova-compute-ironic container
   kolla_docker:
@@ -65,7 +65,7 @@
       - "kolla_logs:/var/log/kolla/"
   when:
     - inventory_hostname in groups['nova-compute-ironic']
-    - enable_ironic | bool
+    - enable_ironic | bool == True
 
 - name: Starting nova-compute-fake containers
   kolla_docker:
@@ -83,7 +83,7 @@
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
   when:
     - inventory_hostname in groups['compute']
-    - enable_nova_fake | bool
+    - enable_nova_fake | bool == True
 
 - name: Starting nova-ssh container
   kolla_docker:

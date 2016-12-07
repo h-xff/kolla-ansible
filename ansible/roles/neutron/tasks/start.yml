@@ -13,7 +13,7 @@
       - "openvswitch_db:/var/lib/openvswitch/"
   when:
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-metadata-agent']
@@ -29,7 +29,7 @@
   delay: 2
   when:
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-metadata-agent']
@@ -42,7 +42,7 @@
   changed_when: status.stdout.find('changed') != -1
   when:
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-metadata-agent']
@@ -67,7 +67,7 @@
       - "kolla_logs:/var/log/kolla/"
   when:
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-metadata-agent']
@@ -102,18 +102,18 @@
   when:
     - (
         ( inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and not enable_nova_fake | bool
+          and not enable_nova_fake | bool == True
         ) or
         ( inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
           or inventory_hostname in groups['neutron-vpnaas-agent']
-          and enable_nova_fake | bool
+          and enable_nova_fake | bool == True
         )
       )
     - neutron_plugin_agent == "openvswitch"
@@ -134,16 +134,16 @@
   when:
     - (
         ( inventory_hostname in groups['compute']
-          or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+          or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
           or inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
-          and not enable_nova_fake | bool
+          and not enable_nova_fake | bool == True
         ) or
         ( inventory_hostname in groups['neutron-dhcp-agent']
           or inventory_hostname in groups['neutron-l3-agent']
           or inventory_hostname in groups['neutron-metadata-agent']
-          and enable_nova_fake | bool
+          and enable_nova_fake | bool == True
         )
       )
     - neutron_plugin_agent == "sfc"
@@ -165,7 +165,7 @@
   when:
     - inventory_hostname in groups['compute']
     - neutron_plugin_agent == "openvswitch"
-    - enable_nova_fake | bool
+    - enable_nova_fake | bool == True
 
 - name: Starting neutron-sfc-agent container for fake nova compute
   kolla_docker:
@@ -184,7 +184,7 @@
   when:
     - inventory_hostname in groups['compute']
     - neutron_plugin_agent == "sfc"
-    - enable_nova_fake | bool
+    - enable_nova_fake | bool == True
 
 - name: Starting neutron-linuxbridge-agent container
   kolla_docker:
@@ -205,7 +205,7 @@
       - "kolla_logs:/var/log/kolla/"
   when:
     - (inventory_hostname in groups['compute']
-       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or (enable_manila | bool == True and inventory_hostname in groups['manila-share'])
        or inventory_hostname in groups['neutron-dhcp-agent']
        or inventory_hostname in groups['neutron-l3-agent']
        or inventory_hostname in groups['neutron-metadata-agent']
@@ -245,8 +245,8 @@
       - "kolla_logs:/var/log/kolla/"
   when:
     - (inventory_hostname in groups['neutron-l3-agent']
-       or (inventory_hostname in groups['compute'] and enable_neutron_dvr | bool))
-    - not enable_neutron_vpnaas | bool
+       or (inventory_hostname in groups['compute'] and enable_neutron_dvr | bool == True))
+    - not enable_neutron_vpnaas | bool == True
 
 - name: Starting neutron-lbaas-agent container
   kolla_docker:
@@ -263,7 +263,7 @@
       - "neutron_metadata_socket:/var/lib/neutron/kolla/"
       - "kolla_logs:/var/log/kolla/"
   when:
-    - enable_neutron_lbaas | bool
+    - enable_neutron_lbaas | bool == True
     - inventory_hostname in groups['neutron-lbaas-agent']
 
 - name: Starting neutron-metadata-agent container
@@ -281,7 +281,7 @@
       - "kolla_logs:/var/log/kolla/"
   when:
     - (inventory_hostname in groups['neutron-metadata-agent']
-       or (inventory_hostname in groups['compute'] and enable_neutron_dvr | bool))
+       or (inventory_hostname in groups['compute'] and enable_neutron_dvr | bool == True))
 
 - name: Starting neutron-vpnaas-agent container
   kolla_docker:
@@ -298,5 +298,5 @@
       - "neutron_metadata_socket:/var/lib/neutron/kolla/"
       - "kolla_logs:/var/log/kolla/"
   when:
-    - enable_neutron_vpnaas | bool
+    - enable_neutron_vpnaas | bool == True
     - inventory_hostname in groups['neutron-vpnaas-agent']

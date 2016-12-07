@@ -25,7 +25,7 @@
     recurse: yes
   when:
     - inventory_hostname in groups['tgtd']
-    - enable_cinder_backend_lvm | bool
+    - enable_cinder_backend_lvm | bool == True
   with_items:
     - "tgtd"
 
@@ -35,6 +35,6 @@
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
   when:
     - inventory_hostname in groups['tgtd']
-    - enable_cinder_backend_lvm | bool
+    - enable_cinder_backend_lvm | bool == True
   with_items:
     - "tgtd"

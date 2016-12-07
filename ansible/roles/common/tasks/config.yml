@@ -23,7 +23,7 @@
   template:
     src: "heka-{{ item.src|default(item.name) }}.toml.j2"
     dest: "{{ node_config_directory }}/heka/heka-{{ item.name }}.toml"
-  when: item.enabled | bool
+  when: item.enabled | bool == True
   with_items:
     - { name: "aodh", enabled: "{{ enable_aodh }}" }
     - { name: "barbican", enabled: "{{ enable_barbican }}"}
@@ -69,7 +69,7 @@
   template:
     src: "cron-logrotate-{{ item.name }}.conf.j2"
     dest: "{{ node_config_directory }}/cron/logrotate/{{ item.name }}.conf"
-  when: item.enabled | bool
+  when: item.enabled | bool == True
   with_items:
     - { name: "ansible", enabled: "yes" }
     - { name: "aodh", enabled: "{{ enable_aodh }}" }

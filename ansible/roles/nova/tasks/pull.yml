@@ -13,7 +13,7 @@
     image: "{{ nova_compute_image_full }}"
   when:
     - inventory_hostname in groups['compute']
-    - not enable_nova_fake | bool
+    - not enable_nova_fake | bool == True
 
 - name: Pulling nova-compute-ironic image
   kolla_docker:
@@ -22,7 +22,7 @@
     image: "{{ nova_compute_ironic_image_full }}"
   when:
     - inventory_hostname in groups['nova-compute-ironic']
-    - enable_ironic | bool
+    - enable_ironic | bool == True
 
 - name: Pulling nova-conductor image
   kolla_docker:

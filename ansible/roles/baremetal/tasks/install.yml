@@ -37,8 +37,8 @@
   register: kernel_updated
   become: True
   when:
-   - ansible_distribution|lower == "ubuntu" | bool
-   - ansible_distribution_release|lower == "trusty" | bool
+   - ansible_distribution|lower == "ubuntu" | bool == True
+   - ansible_distribution_release|lower == "trusty" | bool == True
 
 - name: Set reboot required
   set_fact:
@@ -72,7 +72,7 @@
   package: name={{item}} state=absent
   with_items: "{{ ubuntu_pkg_removals }}"
   become: True
-  when: ansible_distribution|lower == "ubuntu" | bool
+  when: ansible_distribution|lower == "ubuntu" | bool == True
 
 - name: Remove packages
   package: name={{item}} state=absent

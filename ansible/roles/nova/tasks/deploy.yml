@@ -1,7 +1,7 @@
 ---
 - include: ceph.yml
   when:
-    - enable_ceph | bool and nova_backend == "rbd"
+    - enable_ceph | bool == True and nova_backend == "rbd"
     - inventory_hostname in groups['ceph-mon'] or
         inventory_hostname in groups['compute'] or
         inventory_hostname in groups['nova-api'] or
@@ -28,7 +28,7 @@
 
 - include: config-nova-fake.yml
   when:
-    - enable_nova_fake | bool
+    - enable_nova_fake | bool == True
     - inventory_hostname in groups['compute']
 
 - include: bootstrap.yml

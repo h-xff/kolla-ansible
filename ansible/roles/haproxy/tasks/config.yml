@@ -4,7 +4,7 @@
   with_items:
     - { name: "net.ipv4.ip_nonlocal_bind", value: 1}
     - { name: "net.unix.max_dgram_qlen", value: 128}
-  when: set_sysctl | bool
+  when: set_sysctl | bool == True
 
 - name: Ensuring config directories exist
   file:
@@ -47,4 +47,4 @@
     dest: "{{ node_config_directory }}/haproxy/{{ item }}"
   with_items:
     - "haproxy.pem"
-  when: kolla_enable_tls_external | bool
+  when: kolla_enable_tls_external | bool == True

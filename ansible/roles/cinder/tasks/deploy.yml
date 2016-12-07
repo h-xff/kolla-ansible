@@ -1,7 +1,7 @@
 ---
 - include: ceph.yml
   when:
-    - (enable_ceph | bool) and (cinder_backend_ceph | bool)
+    - (enable_ceph | bool == True) and (cinder_backend_ceph | bool == True)
     - inventory_hostname in groups['ceph-mon'] or
         inventory_hostname in groups['cinder-api'] or
         inventory_hostname in groups['cinder-volume'] or
@@ -10,7 +10,7 @@
 
 - include: external_ceph.yml
   when:
-    - (enable_ceph | bool == False) and (cinder_backend_ceph | bool)
+    - (enable_ceph | bool == False) and (cinder_backend_ceph | bool == True)
     - inventory_hostname in groups['cinder-volume'] or
       inventory_hostname in groups['cinder-backup']
 
