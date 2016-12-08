@@ -116,6 +116,24 @@
       "revId": "1acf7c7029a52caa4a4e2bf348d7d08bc9f369a0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3a71b18c_06b603dc",
+        "filename": "ansible/roles/ceph-rgw-keystone/tasks/swift-check.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1390
+      },
+      "writtenOn": "2016-12-08T17:50:12Z",
+      "side": 1,
+      "message": "They weren\u0027t gutted, stubs were added to facilitate the transition to each role handling their own prechecks [0]\n\nThis work is mostly being implemented by Jeffrey as part of bp condition-pre-check [1], the discussion which led to it at the summit can be seen on the operator experiences etherpad [2].\n\nThe rabbitmq checks are an example of checks that should run regardless, but till now it hasn\u0027t been clear which checks should run pre-deploy only and which should run every deploy, so they were moved out (and I think subsequently back in).\n\nWith the new mechanism it\u0027s more clear, when action\u003dprecheck, the precheck role will run the basic host level prechecks, while the roles will each run their own prechecks when applicable.\n\n[0] https://github.com/openstack/kolla-ansible/commits/master/ansible/roles/rabbitmq/tasks/precheck.yml\n[1] https://blueprints.launchpad.net/kolla/+spec/condition-pre-check\n[2] https://etherpad.openstack.org/p/kolla-o-summit-op-experiences",
+      "parentUuid": "3a71b18c_23a4d1b7",
+      "revId": "1acf7c7029a52caa4a4e2bf348d7d08bc9f369a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
