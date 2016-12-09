@@ -62,6 +62,7 @@ enable_distributed_routing = True
 bridge_mappings = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
 
 ovsdb_connection = tcp:{{ api_interface_address }}:6640
+datapath_type = {{ ovs_datapath }}
 {% if enable_nova_fake | bool %}
 integration_bridge = br-int-{{ item }}
 {% endif %}
