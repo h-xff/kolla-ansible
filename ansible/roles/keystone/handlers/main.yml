@@ -1,0 +1,38 @@
+---
+- name: Restart keystone container
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ keystone.container_name }}"
+    image: "{{ keystone.image }}"
+    volumes: "{{ keystone.volumes|reject('equalto', '')|list }}"
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - item.0.changed | default(False) or
+  with_together:
+    - "{{ keystone_configs.results.0 }}"
+    - "{{ keystone_conf.results.0 }}"
+    - "{{ keystone_domains.results }}"
+    - "{{ keystone_policy.results.0 }}"
+    - "{{ keystone_wsgi }}"
+
+- name: Restart keystone-ssh container
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ keystone.container_name }}"
+    image: "{{ keystone.image }}"
+    volumes: "{{ keystone.volumes|reject('equalto', '')|list }}"
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - item.0.changed | default(False) or
+  with_together:
+    - "{{ keystone_configs.results.0 }}"
+    - "{{ keystone_conf.results }}"
+    - "{{ keystone_domains.results }}
