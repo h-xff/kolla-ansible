@@ -56,6 +56,13 @@ openvswitch_vswitchd_image: "{{ docker_registry ~ '/' if docker_registry else ''
 openvswitch_vswitchd_tag: "{{ openstack_release }}"
 openvswitch_vswitchd_image_full: "{{ openvswitch_vswitchd_image }}:{{ openvswitch_vswitchd_tag }}"
 
+ovsdpdk_vswitchd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-ovsdpdk-vswitchd"
+ovsdpdk_vswitchd_tag: "{{ openstack_release }}"
+ovsdpdk_vswitchd_image_full: "{{ ovsdpdk_vswitchd_image }}:{{ ovsdpdk_vswitchd_tag }}"
+
+ovsdpdk_db_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-ovsdpdk-db"
+ovsdpdk_db_tag: "{{ openstack_release }}"
+ovsdpdk_db_image_full: "{{ ovsdpdk_db_image }}:{{ ovsdpdk_db_tag }}"
 
 ####################
 # OpenStack
@@ -73,3 +80,14 @@ neutron_logging_debug: "{{ openstack_logging_debug }}"
 neutron_bridge_name: "br-ex"
 
 openstack_neutron_auth: "{'auth_url':'{{ openstack_auth.auth_url }}','username':'{{ openstack_auth.username }}','password':'{{ openstack_auth.password }}','project_name':'{{ openstack_auth.project_name }}'}"
+
+####################
+# OVS
+####################
+ovs_datapath: "system"
+ovs_bridge_mappings: {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
+ovs_port_mappings: {% for bridge in neutron_bridge_name.split(',') %}  {{ neutron_external_interface.split(',')[loop.index] }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
+ovs_cidr_mappings: {% if  neutron_bridge_name.split(',')|length != 1 %} "" {% else %} "{{ neutron_bridge_name }}:{{ tunnel_interface_address }}" {% endif %}
+ovs_mem_channels: 4
+ovs_socket_mem: 1024
+hugepage_mountpoint: /dev/hugepages
