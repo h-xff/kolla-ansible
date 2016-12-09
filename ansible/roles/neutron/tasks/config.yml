@@ -24,6 +24,8 @@
     - "neutron-server"
     - "openvswitch-db-server"
     - "openvswitch-vswitchd"
+    - "ovsdpdk-db"
+    - "ovsdpdk-vswitchd"
     - "neutron-lbaas-agent"
     - "neutron-vpnaas-agent"
 
@@ -40,6 +42,8 @@
     - "neutron-server"
     - "openvswitch-db-server"
     - "openvswitch-vswitchd"
+    - "ovsdpdk-db"
+    - "ovsdpdk-vswitchd"
     - "neutron-lbaas-agent"
     - "neutron-vpnaas-agent"
 
@@ -206,3 +210,11 @@
     - "neutron-vpnaas-agent"
   when:
     neutron_policy.stat.exists
+
+- name: Copying ovs-dpdkctl tool
+  copy:
+    src: ../tools/ovs-dpdkctl.sh
+    dest: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.sh"
+    mode: 0777
+  when:
+    - ovs_datapath == "netdev"
