@@ -41,3 +41,12 @@ api_workers = {{ openstack_service_workers }}
 
 [oslo_messaging_notifications]
 driver = messagingv2
+
+{% if service_name == 'murano-engine' %}
+[rabbitmq]
+host = {{ kolla_external_vip_address }}
+port = {{ rabbitmq_port }}
+login = murano
+password = murano
+{% endif %}
+
