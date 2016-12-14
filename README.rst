@@ -7,57 +7,28 @@ Team and repository tags
 
 .. Change things from this point on
 
-==============
-Kolla Overview
-==============
+======================
+Kolla-ansible Overview
+======================
 
-The Kolla project is a member of the OpenStack `Big Tent
-Governance <http://governance.openstack.org/reference/projects/index.html>`__.
+The Kolla-ansible is a sub-project of Kolla.
 
-Kolla's mission statement is:
-
-::
-
-    To provide production-ready containers and deployment tools for operating
-    OpenStack clouds.
-
-Kolla provides `Docker <http://docker.com/>`__ containers and
-`Ansible <http://ansible.com/>`__ playbooks to meet Kolla's mission.
-
-Kolla is highly opinionated out of the box, but allows for complete
-customization. This permits operators with little experience to deploy
-OpenStack quickly and as experience grows modify the OpenStack
-configuration to suit the operator's exact requirements.
+Kolla-ansible deploys Openstack services and
+infrastructure components in Docker containers.
 
 Getting Started
 ===============
 
-Learn about Kolla by reading the documentation online
-`docs.openstack.org <http://docs.openstack.org/developer/kolla/>`__.
+Learn about Kolla-ansible by reading the documentation online
+`docs.openstack.org <http://docs.openstack.org/developer/kolla-ansible/>`__.
 
 Get started by reading the `Developer
-Quickstart <http://docs.openstack.org/developer/kolla/quickstart.html>`__.
-
-Docker images
-=============
-
-The `Docker images <https://docs.docker.com/engine/tutorials/dockerimages/>`__
-are built by the Kolla project maintainers. A detailed process for
-contributing to the images can be found in the `image building
-guide <http://docs.openstack.org/developer/kolla/image-building.html>`__.
-
-The Kolla developers build images in the `kolla` namespace for every tagged
-release and implement an Ansible roles for many but not all of them.
-
-You can view the available images on `Docker Hub
-<https://hub.docker.com/u/kolla/>`__ or with the Docker CLI::
-
-    $ sudo docker search kolla
+Quickstart <http://docs.openstack.org/developer/kolla-ansible/quickstart.html>`__.
 
 OpenStack services
 ------------------
 
-Kolla provides images to deploy the following OpenStack projects:
+Kolla-ansible deploys containers for the following OpenStack projects:
 
 - `Aodh <http://docs.openstack.org/developer/aodh/>`__
 - `Barbican <http://docs.openstack.org/developer/barbican/>`__
@@ -99,7 +70,7 @@ Kolla provides images to deploy the following OpenStack projects:
 Infrastructure components
 -------------------------
 
-Kolla provides images to deploy the following infrastructure components:
+Kolla-ansible deploys containers for the following infrastructure components:
 
 - `Ceph <http://ceph.com/>`__ implementation for Cinder, Glance and Nova
 - `collectd <https://collectd.org>`__,
@@ -124,18 +95,17 @@ Kolla provides images to deploy the following infrastructure components:
 Directories
 ===========
 
--  ``ansible`` - Contains Ansible playbooks to deploy Kolla in Docker
-   containers.
+-  ``ansible`` - Contains Ansible playbooks to deploy Openstack services and
+   infrastructure components in Docker containers.
 -  ``contrib`` - Contains demos scenarios for Heat and Murano and a development
    environment for Vagrant
 -  ``doc`` - Contains documentation.
--  ``docker`` - Contains jinja2 templates for the Docker build system.
 -  ``etc`` - Contains a reference etc directory structure which requires
    configuration of a small number of configuration variables to achieve
    a working All-in-One (AIO) deployment.
 -  ``tests`` - Contains functional testing tools.
--  ``tools`` - Contains tools for interacting with Kolla.
--  ``specs`` - Contains the Kolla communities key arguments about
+-  ``tools`` - Contains tools for interacting with Kolla-ansible.
+-  ``specs`` - Contains the Kolla-ansible communities key arguments about
    architectural shifts in the code base.
 
 Getting Involved
@@ -147,10 +117,10 @@ workflow <http://docs.openstack.org/infra/manual/developers.html>`__.
 
 -  We communicate using the #openstack-kolla irc channel.
 -  File bugs, blueprints, track releases, etc on
-   `Launchpad <https://launchpad.net/kolla>`__.
+   `Launchpad <https://launchpad.net/kolla-ansible>`__.
 -  Attend weekly
    `meetings <https://wiki.openstack.org/wiki/Meetings/Kolla>`__.
--  Contribute `code <https://git.openstack.org/openstack/kolla>`__.
+-  Contribute `code <https://git.openstack.org/openstack/kolla-ansible>`__.
 
 Contributors
 ============
