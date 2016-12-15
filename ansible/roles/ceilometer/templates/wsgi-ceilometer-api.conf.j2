@@ -3,8 +3,8 @@ Listen {{ api_interface_address }}:{{ ceilometer_api_port }}
 
 <VirtualHost *:{{ ceilometer_api_port }}>
     LogLevel info
-    ErrorLog /var/log/kolla/ceilometer/ceilometer-api.log
-    CustomLog /var/log/kolla/ceilometer/ceilometer-api-access.log combined
+    ErrorLog "/var/log/kolla/ceilometer/ceilometer-apache-api-error.log"
+    CustomLog "/var/log/kolla/ceilometer/ceilometer-apache-api-access.log" combined
 
     WSGIScriptReloading On
     WSGIDaemonProcess ceilometer-api processes={{ openstack_service_workers }} threads=1 user=ceilometer group=ceilometer display-name=%{GROUP} python-path={{ python_path }}
