@@ -26,10 +26,12 @@ clonemap:
    dest: ${GIT_PROJECT_DIR}/kolla
  - name: openstack/requirements
    dest: ${GIT_PROJECT_DIR}/requirements
+ - name: openstack/kolla-ansible
+   dest: ${GIT_PROJECT_DIR}/kolla-ansible
 EOF
     /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
         --cache-dir /opt/git git://git.openstack.org \
-        openstack/kolla openstack/requirements
+        openstack/kolla openstack/requirements openstack/kolla-ansible
 }
 
 function build_image {
@@ -38,10 +40,17 @@ function build_image {
     popd
 }
 
-function setup_config {
-    sudo cp -r etc/kolla /etc/
+function setup_ansible_config {
+    pushd "${GIT_PROJECT_DIR}/kolla-ansible"
+    # Copy configs
+    sudo cp -a etc/kolla /etc/
     # Generate passwords
     sudo tools/generate_passwords.py
+    popd
+}
+
+function setup_config {
+    sudo cp -r etc/kolla /etc/
 
     # Use Infra provided pypi.
     # Wheel package mirror may be not compatible. So do not enable it.
@@ -177,6 +186,7 @@ function setup_logging {
 setup_logging
 tools/dump_info.sh
 clone_repos
+setup_ansible_config
 setup_workaround_broken_nodepool
 setup_ssh
 setup_ansible
