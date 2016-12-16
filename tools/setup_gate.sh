@@ -26,10 +26,12 @@ clonemap:
    dest: ${GIT_PROJECT_DIR}/kolla
  - name: openstack/requirements
    dest: ${GIT_PROJECT_DIR}/requirements
+ - name: openstack/kolla-ansible
+   dest: ${GIT_PROJECT_DIR}/kolla-ansible
 EOF
     /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
         --cache-dir /opt/git git://git.openstack.org \
-        openstack/kolla openstack/requirements
+        openstack/kolla openstack/requirements openstack/kolla-ansible
 }
 
 function build_image {
@@ -38,11 +40,24 @@ function build_image {
     popd
 }
 
-function setup_config {
-    sudo cp -r etc/kolla /etc/
+function setup_ansible_config {
+    ls tools/
+    pwd
+    pushd "${GIT_PROJECT_DIR}/kolla-ansible"
+    pwd
+    ls tools/
+    # Copy configs
+    sudo cp -a etc/kolla /etc/
+    cat /etc/kolla/passwords.yml
     # Generate passwords
     sudo tools/generate_passwords.py
+    cat /etc/kolla/passwords.yml
+    popd
+}
 
+function setup_config {
+    sudo cp -r etc/kolla /etc/
+    setup_ansible_config
     # Use Infra provided pypi.
     # Wheel package mirror may be not compatible. So do not enable it.
     PIP_CONF=$(mktemp)
@@ -146,6 +161,8 @@ function setup_ansible {
     # TODO(SamYaple): Move to virtualenv
     sudo -H pip install -U -c ${GIT_PROJECT_DIR}/requirements/upper-constraints.txt "ansible>=2" "docker-py>=1.6.0" "python-openstackclient" "python-neutronclient"
     detect_distro
+
+    setup_ansible_config
 
     setup_inventory
 
