@@ -1,41 +1,46 @@
 ---
 - name: Ensure docker service directory exists
   file:
-      path=/etc/systemd/system/docker.service.d
-      state=directory
-      recurse=yes
+    path: "/etc/systemd/system/docker.service.d"
+    state: "directory"
+    recurse: "yes"
   become: True
   when: (ansible_distribution == "Ubuntu" and ansible_distribution_major_version > "14") or
         (ansible_os_family == "RedHat") or (ansible_distribution == "Debian")
 
 - name: Configure docker service
-  become: True
   template:
-     src=docker_systemd_service.j2
-     dest=/etc/systemd/system/docker.service.d/kolla.conf
+    src: "docker_systemd_service.j2"
+    dest: "/etc/systemd/system/docker.service.d/kolla.conf"
+  become: True
   when: (ansible_distribution == "Ubuntu" and ansible_distribution_major_version > "14") or
         (ansible_os_family == "RedHat") or (ansible_distribution == "Debian")
 
 - name: Reload docker service file
-  become: True
   command: systemctl daemon-reload
+  become: True
   when: (ansible_distribution == "Ubuntu" and ansible_distribution_major_version > "14") or
         (ansible_os_family == "RedHat") or (ansible_distribution == "Debian")
 
 - name: Configure docker service
-  become: True
   template:
-     src=docker_defaults.j2
-     dest=/etc/default/docker
-  when: (ansible_distribution == "Ubuntu" and ansible_distribution_major_version < "15")
+    src: "docker_defaults.j2"
+    dest: "/etc/default/docker"
+  become: True
+  when:
+    - ansible_distribution == "Ubuntu"
+    - ansible_distribution_major_version < "15"
 
 - name: Docker mount shared
   command: mount --make-shared /run
   become: True
-  when: (ansible_distribution == "Ubuntu" and ansible_distribution_major_version < "15")
+  when:
+    - ansible_distribution == "Ubuntu"
+    - ansible_distribution_major_version < "15"
 
 - name: Get stat of libvirtd apparmor profile
-  stat: path=/etc/apparmor.d/usr.sbin.libvirtd
+  stat:
+    path: "/etc/apparmor.d/usr.sbin.libvirtd"
   register: apparmor_libvirtd_profile
   when: ansible_distribution == "Ubuntu"
 
@@ -53,28 +58,23 @@
 
 - name: Add kolla user to docker group
   user:
-     name: kolla
-     append: yes
-     groups: docker
+     name: "kolla"
+     append: "yes"
+     groups: "docker"
   become: True
   when: create_kolla_user | bool
 
 - name: Start docker
   service:
-     name: docker
-     state: started
+     name: "docker"
+     state: "started"
+     enabled: "yes"
   become: True
 
 - name: Restart docker
   service:
-     name: docker
-     state: restarted
-  become: True
-
-- name: Enable docker
-  service:
-     name: docker
-     enabled: yes
+     name: "docker"
+     state: "restarted"
   become: True
 
 - name: Reboot
