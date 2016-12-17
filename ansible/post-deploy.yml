@@ -7,3 +7,15 @@
         dest: "{{ node_config_directory }}/admin-openrc.sh"
       run_once: True
       connection: local
+
+-name: Install client packages required by init-runonce script
+ hosts: all
+ tasks:
+    - package:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - python-neutronclient
+        - python-openstackclient
+      run_once: True
+      connection: local
