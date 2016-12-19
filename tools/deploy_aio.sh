@@ -74,10 +74,19 @@ docker_restart_policy: "never"
 docker_namespace: "lokolla"
 network_interface: "${PRIVATE_INTERFACE}"
 neutron_external_interface: "fake_interface"
-enable_horizon: "no"
-enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_horizon: "no"
+enable_heat: "no"
+enable_ceilometer: "yes"
+enable_gnocchi: "yes"
+enable_aodh: "yes"
+enable_cloudkitty: "yes"
+enable_mongodb: "yes"
+enable_collectd: "yes"
+
+ceilometer_database_type: "gnocchi"
 EOF
 
     mkdir /etc/kolla/config/nova
