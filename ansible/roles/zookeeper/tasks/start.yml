@@ -1,0 +1,12 @@
+---
+- name: Starting zookeeper container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zookeeper_image_full }}"
+    name: "zookeeper"
+    volumes:
+      - "{{ node_config_directory }}/zookeeper/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "zookeeper:/var/lib/zookeeper/"
+      - "kolla_logs:/var/log/kolla/"
