@@ -2,6 +2,17 @@
 project_name: "ceilometer"
 
 ceilometer_services:
+# TODO(jeffrey4l): ceilometer_api_image is still required for bootstrap service. Remove this after use ceilometer notification image instead
+  ceilometer-api:
+    container_name: ceilometer_api
+    group: ceilometer-api
+    enabled: True
+    image: "{{ ceilometer_api_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/ceilometer-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "ceilometer:/var/lib/ceilometer/"
+      - "kolla_logs:/var/log/kolla/"
   ceilometer-notification:
     container_name: ceilometer_notification
     group: ceilometer-notification
