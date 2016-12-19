@@ -24,7 +24,6 @@ function copy_logs {
     # NOTE(SamYaple): Fix permissions for log extraction in gate
     chmod -R 777 /tmp/logs/kolla /tmp/logs/kolla_configs /tmp/logs/system_logs
     ara generate html /tmp/logs/playbook_reports/
-    gzip --recursive --best /tmp/logs/playbook_reports/
 }
 
 function sanity_check {
@@ -76,6 +75,23 @@ function write_configs {
 
     PRIVATE_ADDRESS=$(cat /etc/nodepool/node_private)
     PRIVATE_INTERFACE=$(ip -4 --oneline address | awk -v pattern=${PRIVATE_ADDRESS} '$0 ~ pattern {print $2}')
+    if [[ ${KOLLA_BASE} == "centos"  ]] || [[ ${KOLLA_BASE} == "oraclelinux" ]]; then
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_senlin=no
+            enable_trove=no
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_senlin=yes
+            enable_trove=yes
+        fi
+    elif [[ ${KOLLA_BASE} == "ubuntu" ]]; then
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_senlin=no
+            enable_trove=no
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_senlin=yes
+            enable_trove=yes
+        fi
+    fi
     cat << EOF > /etc/kolla/globals.yml
 ---
 kolla_base_distro: "${KOLLA_BASE}"
@@ -88,10 +104,16 @@ docker_namespace: "lokolla"
 docker_registry: "${PRIVATE_ADDRESS}:4000"
 network_interface: "${PRIVATE_INTERFACE}"
 neutron_external_interface: "fake_interface"
-enable_horizon: "yes"
-enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_horizon: "yes"
+enable_heat: "yes"
+enable_murano: "yes"
+enable_senlin: ${enable_senlin}
+enable_trove: "yes"
+enable_mistral: "yes"
+enable_magnum: "yes"
 
 # enable port security in gate until this bug is fixed
 # https://bugs.launchpad.net/neutron/+bug/1694420
@@ -102,6 +124,7 @@ extension_drivers:
     enabled: true
   - name: "dns"
     enabled: "{{ enable_designate | bool }}"
+
 EOF
 
     mkdir /etc/kolla/config/nova
