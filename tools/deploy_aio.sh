@@ -63,6 +63,19 @@ function write_configs {
 
     PRIVATE_ADDRESS=$(cat /etc/nodepool/node_private)
     PRIVATE_INTERFACE=$(ip -4 --oneline address | awk -v pattern=${PRIVATE_ADDRESS} '$0 ~ pattern {print $2}')
+    if [[ ${KOLLA_BASE} == "centos"  ]] || [[ ${KOLLA_BASE} == "oraclelinux" ]]; then
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_senlin=no
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_senlin=yes
+        fi
+    elif [[ ${KOLLA_BASE} == "ubuntu" ]]; then
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_senlin=no
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_senlin=yes
+        fi
+    fi
     cat << EOF > /etc/kolla/globals.yml
 ---
 kolla_base_distro: "${KOLLA_BASE}"
@@ -74,10 +87,16 @@ docker_restart_policy: "never"
 docker_namespace: "lokolla"
 network_interface: "${PRIVATE_INTERFACE}"
 neutron_external_interface: "fake_interface"
-enable_horizon: "no"
-enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_horizon: "no"
+enable_heat: "yes"
+enable_murano: "yes"
+enable_senlin: ${enable_senlin}
+enable_trove: "yes"
+enable_mistral: "yes"
+
 EOF
 
     mkdir /etc/kolla/config/nova
