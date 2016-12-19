@@ -87,6 +87,14 @@
         tags: kibana,
         when: enable_kibana | bool }
 
+- name: Apply role zookeeper
+  hosts: zookeeper
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: zookeeper,
+        tags: zookeeper,
+        when: enable_zookeeper | bool }
+
 - name: Apply role memcached
   hosts: memcached
   serial: '{{ serial|default("0") }}'
