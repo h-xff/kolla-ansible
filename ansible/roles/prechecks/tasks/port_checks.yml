@@ -759,3 +759,17 @@
   when:
     - enable_tacker | bool
     - inventory_hostname in groups['haproxy']
+
+- name: Checking free ports for Zookeeper Server
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ item }}"
+    connect_timeout: 1
+    state: stopped
+  with_items:
+    - "{{ zookeeper_client_port }}"
+    - "{{ zookeeper_peer_port }}"
+    - "{{ zookeeper_quorum_port }}"
+  when:
+    - enable_tacker | bool
+    - inventory_hostname in groups['zookeeper']
