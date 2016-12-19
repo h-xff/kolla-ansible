@@ -77,7 +77,7 @@
     dest: "{{ node_config_directory }}/{{ item.key }}/panko.conf"
   register: panko_confs
   when:
-    - ceilometer_event_type == 'panko'
+    - enable_panko | bool
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
     - item.key in service_require_panko_conf
