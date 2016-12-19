@@ -74,10 +74,17 @@ docker_restart_policy: "never"
 docker_namespace: "lokolla"
 network_interface: "${PRIVATE_INTERFACE}"
 neutron_external_interface: "fake_interface"
-enable_horizon: "no"
-enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_horizon: "no"
+enable_heat: "yes"
+enable_murano: "yes"
+enable_senlin: "yes"
+enable_trove: "yes"
+enable_manila: "yes"
+enable_mistral: "yes"
+
 EOF
 
     mkdir /etc/kolla/config/nova
