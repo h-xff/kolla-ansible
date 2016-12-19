@@ -65,7 +65,9 @@ include_header = /etc/kolla/header
 namespace = lokolla
 base = ${BASE_DISTRO}
 install_type = ${INSTALL_TYPE}
-profile = gate
+profile = scenario1
+[profiles]
+scenario1 = cron,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,heka,ceilometer,gnocchi,aodh,cloudkitty,mongodb,collectd
 EOF
 
     if [[ "${DISTRO}" == "Debian" ]]; then
