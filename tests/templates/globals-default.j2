@@ -19,3 +19,15 @@ enable_horizon: "yes"
 enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_ceilometer: "yes"
+enable_gnocchi: "yes"
+enable_aodh: "yes"
+enable_cloudkitty: "{{ 'yes' if type == 'source' else 'no'}}
+enable_mongodb: "yes"
+enable_collectd: "yes"
+enable_panko: "${enable_panko}"{% if base in ['centos', 'oraclelinux'] %}
+enable_barbican: "{{ 'yes' if base in ['centos', 'oraclelinux'] else 'no' }}"
+
+ceilometer_database_type: "gnocchi"
+ceilometer_event_type: "panko"
