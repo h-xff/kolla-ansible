@@ -65,12 +65,13 @@ include_header = /etc/kolla/header
 namespace = lokolla
 base = ${BASE_DISTRO}
 install_type = ${INSTALL_TYPE}
-profile = gate
+profile = scenario2
 registry = 127.0.0.1:4000
 push = true
 
 [profiles]
 gate = ${GATE_IMAGES}
+scenario2 = ${GATE_IMAGES},heat,murano,senlin,trove,manila,mistral,magnum
 EOF
 
     if [[ "${DISTRO}" == "Debian" ]]; then
