@@ -1,0 +1,30 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "zookeeper"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "zookeeper"
+
+- name: Copying over zookeeper configuration
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/zookeeper/zookeeper.cfg"
+  with_first_found:
+    - "{{ node_custom_config }}/horizon/{{ inventory_hostname }}/zookeeper.cfg"
+    - "{{ node_custom_config }}/zookeeper/zookeeper.cfg"
+    - "zookeeper.cfg.j2"
+
+
+- name: Copying over zookeeper id
+  template:
+    src: "myid.j2"
+    dest: "{{ node_config_directory }}/zookeeper/myid"
