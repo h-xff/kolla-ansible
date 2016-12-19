@@ -75,6 +75,23 @@ function write_configs {
 
     PRIVATE_ADDRESS=$(cat /etc/nodepool/node_private)
     PRIVATE_INTERFACE=$(ip -4 --oneline address | awk -v pattern=${PRIVATE_ADDRESS} '$0 ~ pattern {print $2}')
+    if [[ ${KOLLA_BASE} == "centos"  ]] || [[ ${KOLLA_BASE} == "oraclelinux" ]]; then
+        enable_panko=yes
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_cloudkitty=no
+            enable_panko=yes
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_cloudkitty=yes
+        fi
+    elif [[ ${KOLLA_BASE} == "ubuntu" ]]; then
+        enable_panko=no
+        if [[ ${KOLLA_TYPE} == "binary" ]]; then
+            enable_cloudkitty=no
+        elif [[ ${KOLLA_TYPE} == "source" ]]; then
+            enable_cloudkitty=yes
+        fi
+    fi
+
     cat << EOF > /etc/kolla/globals.yml
 ---
 kolla_base_distro: "${KOLLA_BASE}"
@@ -87,10 +104,23 @@ docker_namespace: "lokolla"
 docker_registry: "${PRIVATE_ADDRESS}:4000"
 network_interface: "${PRIVATE_INTERFACE}"
 neutron_external_interface: "fake_interface"
-enable_horizon: "yes"
-enable_heat: "no"
+
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
+
+enable_horizon: "yes"
+enable_heat: "no"
+enable_ceilometer: "yes"
+enable_gnocchi: "yes"
+enable_aodh: "yes"
+enable_cloudkitty: ${enable_cloudkitty}
+enable_mongodb: "yes"
+enable_collectd: "yes"
+enable_panko: "${enable_panko}"
+enable_barbican: "yes"
+
+ceilometer_database_type: "gnocchi"
+ceilometer_event_type: "panko"
 EOF
 
     mkdir /etc/kolla/config/nova
