@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -x
 
 copy_logs() {
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* /tmp/logs/kolla/
