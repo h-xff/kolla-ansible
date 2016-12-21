@@ -174,14 +174,79 @@ function setup_logging {
     mkdir -p /tmp/logs/{ansible,build,kolla,kolla_configs,system_logs}
 }
 
+function setup_external_bridge {
+    set -o nounset
+    set +o errexit
+    sudo apt-get update
+    sudo apt-get install -y bridge-utils
+
+    # Lookup public ip
+    NODE_IP=$(cat /etc/nodepool/node)
+    NODE_INTERFACE=( $(ip -4 a | awk -F'[: ]+' "/^[0-9]/ {interface = \$2} /${NODE_IP}/ {print interface, \$3}") )
+
+    # If the public ip address is not on this box, then it is a floating ip assigned to the private
+    if [[ ! ${!NODE_INTERFACE[@]} ]]; then
+        # Lookup private ip
+        NODE_IP=$(cat /etc/nodepool/node_private)
+        NODE_INTERFACE=$(ip -4 a | awk -F'[: ]+' "/^[0-9]/ {interface = \$2} /${NODE_IP}/ {print interface}")
+        IP_ADDRESSES=( $(ip a s dev ${NODE_INTERFACE} | awk '/inet/ {print $2}') )
+    fi
+
+    # Add veth to bridge OVS to the Linux bridge
+    sudo ip l a veth-external type veth peer name veth-ovs
+
+    # Setup bridge
+    sudo brctl addbr external
+    sudo brctl addif external veth-external
+
+    # Up all the things
+    sudo ip l s external up
+    sudo ip l s veth-external up
+    sudo ip l s veth-ovs up
+
+    ss -plnt
+    # Switch ips from interface to bridge
+    (
+        sudo iptables -I INPUT 1 -j DROP
+        for ip in "${IP_ADRESSES[@]}"; do
+            ip a a $ip dev external
+        done
+        GATEWAY=$(ip r | awk '/default/ {print $3}')
+        sudo brctl addif external "${NODE_INTERFACE}"
+        sudo ip r r default via "${GATEWAY}" dev external
+        for ip in "${IP_ADRESSES[@]}"; do
+            ip a d $ip dev "${NODE_INTERFACE}"
+        done
+        sudo iptables -D INPUT 1
+    ) &
+    wait
+    set -o errexit
+    set +o nounset
+}
+
+
 setup_logging
 tools/dump_info.sh
 clone_repos
 setup_workaround_broken_nodepool
 setup_ssh
 setup_ansible
-setup_node
-setup_config
+#setup_node
+#setup_config
+
+cat /etc/nodepool/sub_nodes_private
+
+ip a
+setup_external_bridge
+ip a
+for ip in $(cat /etc/nodepool/sub_nodes_private); do
+    ssh $ip ip a
+    ssh $ip "$(typeset -f setup_external_bridge); setup_external_bridge"
+    ssh $ip ip a
+done
+
+exit 0
+
 build_image
 
 sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
