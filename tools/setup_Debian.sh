@@ -62,7 +62,8 @@ sudo apt-get -y install --no-install-recommends docker-engine btrfs-tools
 sudo service docker stop
 setup_disk
 if [[ ${DISTRIB_CODENAME} == "trusty" ]]; then
-    echo 'DOCKER_OPTS="-s btrfs"' | sudo tee /etc/default/docker
+    echo "DOCKER_OPTS=\"-s btrfs --insecure-registry $(cat /etc/nodepool/primary_node_private):4000
+\"" | sudo tee /etc/default/docker
     sudo mount --make-shared /run
     sudo service docker start
 else
@@ -70,7 +71,8 @@ else
     sudo tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
 [Service]
 ExecStart=
-ExecStart=/usr/bin/dockerd --storage-driver btrfs
+ExecStart=/usr/bin/dockerd --storage-driver btrfs --insecure-registry $(cat /etc/nodepool/primary_node_private):4000
+
 MountFlags=shared
 EOF
     sudo systemctl daemon-reload
