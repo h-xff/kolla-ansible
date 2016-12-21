@@ -34,7 +34,7 @@ EOF
 
 function build_image {
     pushd "${GIT_PROJECT_DIR}/kolla"
-    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
+#    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
 }
 
@@ -66,6 +66,8 @@ namespace = lokolla
 base = ${BASE_DISTRO}
 install_type = ${INSTALL_TYPE}
 profile = gate
+registry = 127.0.0.1:4000
+push = true
 EOF
 
     if [[ "${DISTRO}" == "Debian" ]]; then
@@ -174,6 +176,16 @@ function setup_logging {
     mkdir -p /tmp/logs/{ansible,build,kolla,kolla_configs,system_logs}
 }
 
+function setup_registry {
+    filename=${BASE_DISTRO}-${INSTALL_TYPE}-${ZUUL_BRANCH}-registry.tar.gz
+    curl -o /tmp/$filename \
+        http://tarballs.openstack.org/kolla/images/$filename
+    sudo mkdir /tmp/kolla_registry
+    sudo chmod -R 644 /tmp/kolla_registry
+    sudo tar xzf /tmp/$filename -C /tmp/kolla_registry
+    docker run -d -p 4000:5000 --restart=always -v /tmp/kolla_registry/:/var/lib/registry --name registry registry:2
+}
+
 setup_logging
 tools/dump_info.sh
 clone_repos
@@ -182,6 +194,7 @@ setup_ssh
 setup_ansible
 setup_node
 setup_config
+setup_registry
 build_image
 
 sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
