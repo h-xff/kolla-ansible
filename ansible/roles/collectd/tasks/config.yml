@@ -21,3 +21,10 @@
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
   with_items:
     - "collectd"
+
+- name: Copying over collectd.conf files for services
+  template:
+    src: "{{ item }}.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/collectd.conf"
+  with_items:
+    - "collectd"
