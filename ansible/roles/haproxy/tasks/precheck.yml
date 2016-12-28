@@ -25,6 +25,17 @@
     - "{{ 'barbican_api' not in haproxy_stat }}"
     - inventory_hostname in groups['haproxy']
 
+- name: Checking free port for Cinder API HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ cinder_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_cinder | bool
+    - "{{ 'cinder_api' not in haproxy_stat }}"
+    - inventory_hostname in groups['haproxy']
+
 - name: Checking free port for Cloudkitty API HAProxy
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
@@ -80,17 +91,6 @@
     - "{{ 'heat_api_cfn' not in haproxy_stat }}"
     - inventory_hostname in groups['haproxy']
 
-- name: Checking free port for watcher API HAProxy
-  wait_for:
-    host: "{{ kolla_internal_vip_address }}"
-    port: "{{ watcher_api_port }}"
-    connect_timeout: 1
-    state: stopped
-  when:
-    - enable_watcher | bool
-    - "{{ 'watcher_api' not in haproxy_stat }}"
-    - inventory_hostname in groups['haproxy']
-
 - name: Checking free port for Manila API HAProxy
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
@@ -100,4 +100,15 @@
   when:
     - enable_manila | bool
     - "{{ 'manila_api' not in haproxy_stat }}"
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for Watcher API HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ watcher_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_watcher | bool
+    - "{{ 'watcher_api' not in haproxy_stat }}"
     - inventory_hostname in groups['haproxy']
