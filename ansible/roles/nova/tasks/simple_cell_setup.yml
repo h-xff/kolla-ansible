@@ -1,0 +1,13 @@
+---
+# wait for nova-compute service to up
+- command: openstack compute service list -f json --service nova-compute
+  register: nova_compute_services
+  until: "{{ nova_compute_services.stdout|from_json|length }} != 0"
+  retries: 20
+  delay: 10
+
+- command: docker exec nova_api nova-manage cell_v2 simple_cell_setup
+  register: cell_setup
+  changed_when: '"Already setup, nothing to do." not in cell_setup.stdout'
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
