@@ -134,7 +134,6 @@ def main():
         ret = json.loads(inner_output)
     except ValueError:
         ret['stdout'] = inner_output
-
     module.exit_json(**ret)
 
 
