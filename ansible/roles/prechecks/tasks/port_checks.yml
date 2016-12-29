@@ -93,55 +93,193 @@
     - enable_iscsid | bool
     - inventory_hostname in groups['tgtd']
 
-- name: Checking free port for MariaDB
+- name: Checking free port for Magnum API
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ database_port }}"
+    port: "{{ magnum_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - enable_mariadb | bool
-    - inventory_hostname in groups['mariadb']
+    - enable_magnum | bool
+    - inventory_hostname in groups['magnum-api']
 
-- name: Checking free port for MariaDB HAProxy
+- name: Checking free port for Magnum API HAProxy
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
-    port: "{{ database_port }}"
+    port: "{{ magnum_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - enable_mariadb | bool
+    - enable_magnum | bool
     - inventory_hostname in groups['haproxy']
 
-- name: Checking free port for MariaDB WSREP
+- name: Checking free port for Murano API
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ mariadb_wsrep_port }}"
+    port: "{{ murano_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - enable_mariadb | bool
-    - inventory_hostname in groups['mariadb']
+    - enable_murano | bool
+    - inventory_hostname in groups['murano-api']
 
-- name: Checking free port for MariaDB IST
+- name: Checking free port for Murano API HAProxy
   wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ mariadb_ist_port }}"
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ murano_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - enable_mariadb | bool
-    - inventory_hostname in groups['mariadb']
+    - enable_murano | bool
+    - inventory_hostname in groups['haproxy']
 
-- name: Checking free port for MariaDB SST
+- name: Checking free port for Nova API
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ mariadb_sst_port }}"
+    port: "{{ nova_api_port }}"
     connect_timeout: 1
     state: stopped
   when:
-    - enable_mariadb | bool
-    - inventory_hostname in groups['mariadb']
+    - enable_nova | bool
+    - inventory_hostname in groups['nova-api']
+
+- name: Checking free port for Nova API HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ nova_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for Nova Metadata
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ nova_metadata_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - inventory_hostname in groups['nova-api']
+
+- name: Checking free port for Nova Metadata HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ nova_metadata_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for Nova NoVNC Proxy
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ nova_novncproxy_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - nova_console == 'novnc'
+    - inventory_hostname in groups['nova-novncproxy']
+
+- name: Checking free port for Nova NoVNC HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ nova_novncproxy_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - nova_console == 'novnc'
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for Nova Spice HTML5 Proxy
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ nova_spicehtml5proxy_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - nova_console == 'spice'
+    - inventory_hostname in groups['nova-spicehtml5proxy']
+
+- name: Checking free port for Nova Spice HTML5 HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ nova_spicehtml5proxy_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_nova | bool
+    - nova_console == 'spice'
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for RabbitMQ
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ rabbitmq_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_rabbitmq | bool
+    - inventory_hostname in groups['rabbitmq']
+
+- name: Checking free port for RabbitMQ Management
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ rabbitmq_management_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_rabbitmq | bool
+    - inventory_hostname in groups['rabbitmq']
+
+- name: Checking free port for RabbitMQ Management HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ rabbitmq_management_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_rabbitmq | bool
+    - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for RabbitMQ Cluster
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ rabbitmq_cluster_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_rabbitmq | bool
+    - inventory_hostname in groups['rabbitmq']
+
+- name: Checking free port for RabbitMQ EPMD
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ rabbitmq_epmd_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_rabbitmq | bool
+    - inventory_hostname in groups['rabbitmq']
+
+- name: Check if all rabbit hostnames are resolvable
+  command: "getent ahostsv4 {{ hostvars[item]['ansible_hostname'] }}"
+  changed_when: false
+  register: rabbitmq_hostnames
+  with_items: "{{ groups['rabbitmq'] }}"
+  when: enable_rabbitmq | bool
+
+- fail: msg="Hostname has to resolve to IP address of api_interface"
+  with_items: "{{ rabbitmq_hostnames.results }}"
+  when:
+    - "'{{ hostvars[item['item']]['ansible_' + hostvars[item['item']]['api_interface']]['ipv4']['address'] }}' not in '{{ item.stdout }}'"
+    - enable_rabbitmq | bool
+>>>>>>> 70a2b54... Move mariadb precheck into its own role
 
 - name: Checking free port for Mongodb
   wait_for:
