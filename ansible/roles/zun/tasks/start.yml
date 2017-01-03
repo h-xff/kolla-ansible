@@ -1,0 +1,25 @@
+---
+- name: Starting zun-api container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zun_api_image_full }}"
+    name: "zun_api"
+    volumes:
+      - "{{ node_config_directory }}/zun-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  when: inventory_hostname in groups['zun-api']
+
+
+- name: Starting zun-compute container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zun_compute_image_full }}"
+    name: "zun_compute"
+    volumes:
+      - "{{ node_config_directory }}/zun-compute/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  when: inventory_hostname in groups['zun-compute']
