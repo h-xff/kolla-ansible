@@ -110,7 +110,7 @@ tunnel_interface: "{{ network_interface }}"
 bifrost_network_interface: "{{ network_interface }}"
 tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address'] }}"
 
-# Valid options are [ openvswitch, linuxbridge, sfc ]
+# Valid options are [ openvswitch, linuxbridge, sfc, opendaylight ]
 neutron_plugin_agent: "openvswitch"
 
 # The default ports used by each service.
@@ -219,10 +219,12 @@ public_protocol: "{{ 'https' if kolla_enable_tls_external | bool else 'http' }}"
 internal_protocol: "http"
 admin_protocol: "http"
 
+opendaylight_port: "8181"
+
 ####################
 # OpenStack options
 ####################
-openstack_release: "4.0.0"
+openstack_release: "3.0.0"
 openstack_logging_debug: "False"
 
 openstack_region_name: "RegionOne"
@@ -292,6 +294,7 @@ enable_neutron_fwaas: "no"
 enable_neutron_qos: "no"
 enable_neutron_agent_ha: "no"
 enable_octavia: "no"
+enable_opendaylight: "no"
 enable_rally: "no"
 enable_sahara: "no"
 enable_searchlight: "no"
