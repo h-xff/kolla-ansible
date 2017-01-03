@@ -869,3 +869,24 @@
   when:
     - enable_tacker | bool
     - inventory_hostname in groups['haproxy']
+
+- name: Checking free port for Zun Admin
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ zun_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['zun']
+    - enable_zun | bool
+
+- name: Checking free port for Zun Admin HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ zun_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['haproxy']
+    - enable_zun | bool
+
