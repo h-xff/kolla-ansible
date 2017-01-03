@@ -120,8 +120,14 @@
             "perm": "0600",
             "optional": {{ (not enable_swift | bool) | string | lower }}
         }{% if not loop.last %},{% endif %}
-{% endfor %}
-
+{% endfor %},
+        {
+            "source": "{{ container_config_directory }}/heka-zun.toml",
+            "dest": "/etc/heka/heka-zun.toml",
+            "owner": "heka",
+            "perm": "0600",
+            "optional": {{ (not enable_zun | bool) | string | lower }}
+        }
     ],
     "permissions": [
         {
