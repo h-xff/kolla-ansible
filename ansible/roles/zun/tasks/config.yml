@@ -1,0 +1,48 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "zun-api"
+    - "zun-compute"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "zun-api"
+    - "zun-compute"
+
+- name: Copying over zun.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/zun.conf.j2"
+      - "{{ node_config_directory }}/config/global.conf"
+      - "{{ node_config_directory }}/config/database.conf"
+      - "{{ node_config_directory }}/config/messaging.conf"
+      - "{{ node_config_directory }}/config/zun.conf"
+      - "{{ node_config_directory }}/config/zun/{{ item }}.conf"
+      - "{{ node_config_directory }}/config/zun/{{ inventory_hostname }}/zun.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/zun.conf"
+  with_items:
+    - "zun-api"
+    - "zun-compute"
+
+- name: Check if policies shall be overwritten
+  local_action: stat path="{{ node_custom_config }}/zun/policy.json"
+  register: zun_policy
+
+- name: Copying over existing policy.json
+  template:
+    src: "{{ node_custom_config }}/zun/policy.json"
+    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
+  with_items:
+    - "zun-api"
+    - "zun-compute"
+  when:
+    zun_policy.stat.exists
