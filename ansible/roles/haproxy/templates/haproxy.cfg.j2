@@ -717,6 +717,34 @@ listen tacker_server_external
 {% endif %}
 {% endif %}
 
+{% if enable_zun | bool %}
+listen zun_api
+  bind {{ kolla_internal_vip_address }}:{{ zun_api_port }}
+{% for host in groups['zun-api'] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ zun_api_port }} check inter 2000 rise 2 fall 5
+{% endfor %}
+
+listen zun_compute
+  bind {{ kolla_internal_vip_address }}:{{ zun_compute_port }}
+{% for host in groups['zun-compute'] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ zun_compute_port }} check inter 2000 rise 2 fall 5
+{% endfor %}
+{% if haproxy_enable_external_vip | bool %}
+
+listen zun_api_external
+  bind {{ kolla_external_vip_address }}:{{ zun_api_port }} {{ tls_bind_info }}
+{% for host in groups['zun-api'] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ zun_api_port }} check inter 2000 rise 2 fall 5
+{% endfor %}
+
+listen zun_compute_external
+  bind {{ kolla_external_vip_address }}:{{ zun_compute_port }} {{ tls_bind_info }}
+{% for host in groups['zun-compute'] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ zun_compute_port }} check inter 2000 rise 2 fall 5
+{% endfor %}
+{% endif %}
+{% endif %}
+
 # (NOTE): This defaults section deletes forwardfor as recommended by:
 #         https://marc.info/?l=haproxy&m=141684110710132&w=1
 
