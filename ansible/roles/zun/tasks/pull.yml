@@ -1,0 +1,15 @@
+---
+- name: Pulling zun-api image
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zun_api_image_full }}"
+  when: inventory_hostname in groups['zun-api']
+
+- name: Pulling zun-compute image
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ zun_compute_image_full }}"
+  when: inventory_hostname in groups['zun-compute']
+
