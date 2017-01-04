@@ -70,6 +70,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - action == "reconfigure"
   with_dict: "{{ glance_services }}"
   notify:
     - Restart glance-api container
