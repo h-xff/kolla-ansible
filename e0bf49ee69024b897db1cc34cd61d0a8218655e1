@@ -48,6 +48,29 @@
     },
     {
       "key": {
+        "uuid": "ba5201f7_42a60511",
+        "filename": "ansible/roles/opendaylight/tasks/config.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "this should not be in the config play.\n\nstrictly speaking im not sure if kolla deploy should even do this as it is modifying the host which kolla deploy is not ment to do.\n\nthis should be in the barematal role and done via kolla-ansible bootstrap-servers and documented for those who do not use that commnad/role.\n\nalso this is not related to odl. its related to the neutron l3 agent.",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 11,
+        "endChar": 61
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "ba5201f7_f00fe3de",
         "filename": "ansible/roles/opendaylight/tasks/precheck.yml",
         "patchSetId": 4
@@ -153,6 +176,87 @@
     },
     {
       "key": {
+        "uuid": "ba5201f7_acf40a87",
+        "filename": "ansible/roles/opendaylight/templates/org.apache.karaf.features.cfg.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "marcus can you explain how this works?\n\nit looks like you are modifying the container after the image is built to enable these features?\n\nis this used as part of the odl bootstrap?\nif so that will fail on many coperate deployment as for example in my case the proxies that were available during image building are not configured when the contianer is deployed.\n\n\nif someone wanted to add a new feautre to there odl container the kolla way would be to rebuild it so i dont think we should be using the featuresBoot or FeaturesReposites at all in the kolla odl contianer.",
+      "parentUuid": "ba5201f7_001dddbc",
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_c7304704",
+        "filename": "ansible/roles/openvswitch/tasks/deploy.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "- (inventory_hostname in groups[\u0027compute\u0027]\n       or (enable_manila | bool and inventory_hostname in groups[\u0027manila-share\u0027])\n       or inventory_hostname in groups[\u0027neutron-dhcp-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-l3-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-metadata-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-vpnaas-agent\u0027])\n    - neutron_plugin_agent \u003d\u003d \"openvswitch\"\n        or neutron_plugin_agent \u003d\u003d \"opendaylight\"",
+      "range": {
+        "startLine": 6,
+        "startChar": 1,
+        "endLine": 6,
+        "endChar": 47
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_07bdef67",
+        "filename": "ansible/roles/openvswitch/tasks/upgrade.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "what about network/controler nodes?\n\nthis should be more like this\n\n- (inventory_hostname in groups[\u0027compute\u0027]\n       or (enable_manila | bool and inventory_hostname in groups[\u0027manila-share\u0027])\n       or inventory_hostname in groups[\u0027neutron-dhcp-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-l3-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-metadata-agent\u0027]\n       or inventory_hostname in groups[\u0027neutron-vpnaas-agent\u0027])\n    - neutron_plugin_agent \u003d\u003d \"openvswitch\"\n        or neutron_plugin_agent \u003d\u003d \"opendaylight\"",
+      "range": {
+        "startLine": 3,
+        "startChar": 2,
+        "endLine": 3,
+        "endChar": 47
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_c7e687b3",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "looking at the changes in this file in general i think most of the values shoudl be removed. can you refactor this so that only config options that are used by ansible are left.\n\nit would be better to handle this with external config merging instead of replicating each of odl options verbatim into the kolla globals.yml",
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "ba5201f7_1039c741",
         "filename": "etc/kolla/globals.yml",
         "patchSetId": 4
@@ -164,6 +268,98 @@
       "writtenOn": "2017-01-04T01:10:11Z",
       "side": 1,
       "message": "Reformat/Cleanup \u0027OpenDaylight - Networking Options\u0027\n\nThe size of options and fact that they will not always be used lends them to optimally being storing in separate file. Is there a way to have separate file with config options?",
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_e730ebea",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "im not sure we want to have a list of all the odl releases here. it would be better to put this in an rst file in the docs directory i think.\n\nalso this is only useful when building the images so it should not in this patchset or in the global.yml as it is not used by ansible.\n\nretrieving the odl package should be done by kolla build\nand specified by an entry in the kolla-build.conf like this one  for source builds.\nhttps://github.com/openstack/kolla/blob/master/kolla/common/config.py#L406-L409\n\nfor binary builds the odl container should use the odl version supplied by the os package manager.",
+      "range": {
+        "startLine": 110,
+        "startChar": 0,
+        "endLine": 123,
+        "endChar": 30
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_477d376d",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "this should be the haproxy loadbalance internal vip address correct?\n\nwhen haproxy is not used it should be the ip of the node running odl?",
+      "range": {
+        "startLine": 126,
+        "startChar": 13,
+        "endLine": 126,
+        "endChar": 31
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_479a9764",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "this should be {{kolla_external_fqdn}}",
+      "range": {
+        "startLine": 157,
+        "startChar": 0,
+        "endLine": 157,
+        "endChar": 48
+      },
+      "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ba5201f7_27baf3c0",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-01-04T17:37:25Z",
+      "side": 1,
+      "message": "this is not needed as odl and all of its plugins should be installed at image build time.",
+      "range": {
+        "startLine": 159,
+        "startChar": 0,
+        "endLine": 162,
+        "endChar": 76
+      },
       "revId": "e0bf49ee69024b897db1cc34cd61d0a8218655e1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
