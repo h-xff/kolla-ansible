@@ -498,3 +498,13 @@
     - { role: octavia,
         tags: octavia,
         when: enable_octavia | bool }
+
+- name: Apply role openvswitch
+  hosts:
+    - openvswitch-db-server
+    - openvswitch-vswitchd
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: openvswitch,
+        tags: openvswitch,
+        when: enable_openvswitch | bool }
