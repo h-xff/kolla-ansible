@@ -1,0 +1,51 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "freezer-api"
+
+- name: Copying over config.json files for services
+  template:
+    src: "freezer-api.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "freezer-api"
+
+- name: Copying over wsgi-freezer-api.conf
+  template:
+    src: "wsgi-freezer-api.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/wsgi-freezer-api.conf"
+  with_items:
+    - "freezer-api"
+
+- name: Copying over freezer-api.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/freezer-api.conf.j2"
+      - "{{ node_config_directory }}/global.conf"
+      - "{{ node_config_directory }}/database.conf"
+      - "{{ node_config_directory }}/messaging.conf"
+      - "{{ node_config_directory }}/freezer.conf"
+      - "{{ node_config_directory }}/{{ item }}/{{ item }}.conf"
+      - "{{ node_config_directory }}/{{ item }}/{{ inventory_hostname }}/freezer-api.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/freezer-api.conf"
+  with_items:
+    - "freezer-api"
+
+- name: Check if policies shall be overwritten
+  local_action: stat path="{{ node_config_directory }}/freezer/policy.json"
+  register: freezer_policy
+
+- name: Copying over existing policy.json
+  template:
+    src: "{{ node_config_directory }}/freezer/policy.json"
+    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
+  with_items:
+    - "freezer-api"
+  when:
+    freezer_policy.stat.exists
