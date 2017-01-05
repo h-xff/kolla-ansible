@@ -1,0 +1,140 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "opendaylight"
+
+- name: Copying over config.json files for services
+  merge_json:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/{{ item }}.json.j2"
+      - "{{ node_custom_config }}/opendaylight/config.json"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/config.json"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over custom.properties
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/custom.properties.j2"
+      - "{{ node_custom_config }}/opendaylight/custom.properties"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/custom.properties"
+    dest: "{{ node_config_directory }}/{{ item }}/custom.properties"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over jetty.xml
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/jetty.xml.j2"
+      - "{{ node_custom_config }}/opendaylight/jetty.xml"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/jetty.xml"
+    dest: "{{ node_config_directory }}/{{ item }}/jetty.xml"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over org.apache.karaf.features.cfg
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/org.apache.karaf.features.cfg.j2"
+      - "{{ node_custom_config }}/opendaylight/org.apache.karaf.features.cfg"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/org.apache.karaf.features.cfg"
+    dest: "{{ node_config_directory }}/{{ item }}/org.apache.karaf.features.cfg"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over tomcat-server.xml
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/tomcat-server.xml.j2"
+      - "{{ node_custom_config }}/opendaylight/tomcat-server.xml"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/tomcat-server.xml"
+    dest: "{{ node_config_directory }}/{{ item }}/tomcat-server.xml"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over org.ops4j.pax.logging.cfg
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/org.ops4j.pax.logging.cfg.j2"
+      - "{{ node_custom_config }}/opendaylight/org.ops4j.pax.logging.cfg"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/org.ops4j.pax.logging.cfg"
+    dest: "{{ node_config_directory }}/{{ item }}/org.ops4j.pax.logging.cfg"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over netvirt-impl-config_netvirt-impl-config.xml
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/netvirt-impl-config_netvirt-impl-config.xml.j2"
+      - "{{ node_custom_config }}/opendaylight/netvirt-impl-config_netvirt-impl-config.xml"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/netvirt-impl-config_netvirt-impl-config.xml"
+    dest: "{{ node_config_directory }}/{{ item }}/netvirt-impl-config_netvirt-impl-config.xml"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over setenv
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/setenv.j2"
+      - "{{ node_custom_config }}/opendaylight/setenv"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/setenv"
+    dest: "{{ node_config_directory }}/{{ item }}/setenv"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over akka.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/akka.conf.j2"
+      - "{{ node_custom_config }}/opendaylight/akka.conf"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/akka.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/akka.conf"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over modules.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/modules.conf.j2"
+      - "{{ node_custom_config }}/opendaylight/modules.conf"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/modules.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/modules.conf"
+  with_items:
+    - "opendaylight"
+
+- name: Copying over module-shards.conf
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/templates/module-shards.conf.j2"
+      - "{{ node_custom_config }}/opendaylight/module-shards.conf"
+      - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/module-shards.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/module-shards.conf"
+  with_items:
+    - "opendaylight"
