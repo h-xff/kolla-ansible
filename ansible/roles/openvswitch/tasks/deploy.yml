@@ -1,0 +1,12 @@
+---
+# enforce ironic usage only with openvswitch
+- include: ironic-check.yml
+
+- include: config.yml
+  when:
+    - inventory_hostname in groups['openvswitch']
+    - neutron_plugin_agent == "openvswitch"
+      or neutron_plugin_agent == "opendaylight"
+
+- name: Flush Handlers
+  meta: flush_handlers
