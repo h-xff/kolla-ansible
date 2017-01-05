@@ -283,7 +283,7 @@ openstack_neutron_auth: "{{ openstack_auth }}"
 ####################
 extension_drivers:
   - name: "qos"
-    enabled: "{{ enable_neutron_qos | bool }}"
+    enabled: "{{ enable_neutron_qos | bool or enable_opendaylight_qos | bool }}"
   - name: "port_security"
     enabled: "{{ enable_tacker | bool or enable_designate | bool }}"
   - name: "dns"
@@ -306,8 +306,19 @@ service_plugins:
   - name: "qos"
     enabled: "{{ enable_neutron_qos | bool }}"
   - name: "router"
-    enabled: true
+    enabled: "{{ if not enable_opendaylight_l3 | bool }}"
   - name: "sfc"
     enabled: "{{ neutron_plugin_agent == 'sfc' }}"
+  - name: "odl-router"
+    enabled: "{{ enable_opendaylight_l3 | bool }}"
 
 neutron_service_plugins: "{{ service_plugins|selectattr('enabled', 'equalto', true)|list }}"
+
+#######################
+# Notification drivers
+#######################
+notification_drivers:
+  - name: "odl-qos"
+    enabled: "{{ enable_opendaylight_qos | bool }}"
+
+neutron_notification_drivers: "{{ notification_drivers|selectattr('enabled', 'equalto', true)|list }}"
