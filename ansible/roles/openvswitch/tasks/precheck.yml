@@ -1,0 +1,16 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - openvswitch
+  register: container_facts
+
+- name: Checking free port for OVSDB
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ ovsdb_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - container_facts['openvswitch'] is not defined
+    - inventory_hostname in groups['openvswitch']
