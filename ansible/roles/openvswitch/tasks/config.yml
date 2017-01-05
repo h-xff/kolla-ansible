@@ -21,6 +21,19 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over start_ovsdb_server files for openvswitch-db-server
+  vars:
+    service: "{{ openvswitch_services['openvswitch-db-server'] }}"
+  template:
+    src: "start_ovsdb_server.j2"
+    dest: "{{ node_config_directory }}/openvswitch-db-server/start_ovsdb_server"
+  register: openvswitch_start_ovsdb_server
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart openvswitch-db-server container"
+
 - name: Check openvswitch containers
   kolla_docker:
     action: "compare_container"
