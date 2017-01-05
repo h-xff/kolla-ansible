@@ -1,0 +1,8 @@
+/usr/sbin/ovs-vswitchd unix:/run/openvswitch/db.sock -vconsole:emer -vsyslog:err -vfile:info --mlockall --log-file=/var/log/kolla/openvswitch/ovs-vswitchd.log
+{% if enable_opendaylight | bool %}
+sleep 5
+  {% for host in groups['opendaylight'] %}
+/usr/bin/ovs-vsctl set-manager tcp:{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ opendaylight_ovsdb_port }}
+  {% endfor %}
+/usr/bin/ovs-vsctl set open_vswitch . other_config:local_ip={{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}
+{% endif %}
