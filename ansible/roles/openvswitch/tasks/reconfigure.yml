@@ -1,0 +1,65 @@
+---
+- name: Ensuring the containers running openvswitch are up
+  kolla_docker:
+    name: "{{ item.name }}"
+    action: "get_container_state"
+  register: openvswitch_container_states
+  failed_when: openvswitch_container_states.Running == false
+  when:
+    - "{{ item.enabled|default(True) }}"
+    - inventory_hostname in groups[item.group]
+  with_items:
+    - { name: openvswitch, group: openvswitch }
+
+- include: config.yml
+
+- name: Check the configs in containers running openvswitch
+  command: docker exec {{ item.name }} /usr/local/bin/kolla_set_configs --check
+  changed_when: false
+  failed_when: false
+  register: openvswitch_check_results
+  when:
+    - "{{ item.enabled|default(True) }}"
+    - inventory_hostname in groups[item.group]
+  with_items:
+    - { name: openvswitch, group: openvswitch }
+
+- name: Containers config strategy for containers running openvswitch
+  kolla_docker:
+    name: "{{ item.name }}"
+    action: "get_container_env"
+  register: openvswitch_container_envs
+  when:
+    - "{{ item.enabled|default(True) }}"
+    - inventory_hostname in groups[item.group]
+  with_items:
+    - { name: openvswitch, group: openvswitch }
+
+- name: Remove the openvswitch container
+  kolla_docker:
+    name: "openvswitch"
+    action: "remove_container"
+  register: openvswitch_remove_containers
+  when:
+    - neutron_plugin_agent == "openvswitch"
+    - inventory_hostname in groups['openvswitch']
+    - config_strategy == "COPY_ONCE" or openvswitch_envs['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
+    - openvswitch_check_results['rc'] == 1
+
+- include: start.yml
+  when: openvswitch_remove_containers.changed
+
+- name: Restart containers running openvswitch
+  kolla_docker:
+    name: "{{ item[0]['name'] }}"
+    action: "restart_container"
+  when:
+    - "{{ item[0].enabled|default(True) }}"
+    - config_strategy == 'COPY_ALWAYS'
+    - inventory_hostname in groups[item[0]['group']]
+    - item[1]['KOLLA_CONFIG_STRATEGY'] != 'COPY_ONCE'
+    - item[2]['rc'] == 1
+  with_together:
+    - { name: openvswitch, group: openvswitch }
+    - "{{ openvswitch_container_envs.results }}"
+    - "{{ openvswitch_check_results.results }}"
