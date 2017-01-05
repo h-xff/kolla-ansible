@@ -1,0 +1,21 @@
+---
+- name: Starting opendaylight container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      ENV JAVA_MIN_MEM: "{{ odl_java_min_mem }}"
+      ENV JAVA_MAX_MEM: "{{ odl_java_max_mem }}"
+      ENV JAVA_MAX_PERM_MEM: "{{ odl_java_max_perm_mem }}"
+    image: "{{ opendaylight_image_full }}"
+    name: "opendaylight"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/opendaylight/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/lib/modules:/lib/modules:ro"
+      - "/run:/run:shared"
+      - "kolla_logs:/var/log/kolla/"
+  when:
+    - inventory_hostname in groups['opendaylight']
+    - neutron_plugin_agent == "opendaylight"

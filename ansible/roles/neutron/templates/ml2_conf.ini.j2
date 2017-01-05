@@ -13,6 +13,8 @@ tenant_network_types = vxlan
 mechanism_drivers = openvswitch,l2population
 {% elif neutron_plugin_agent == "linuxbridge" %}
 mechanism_drivers = linuxbridge,l2population
+{% elif neutron_plugin_agent == "opendaylight" %}
+mechanism_drivers = openvswitch,l2population,logger,{{ opendaylight_mechanism_driver }}
 {% endif %}
 
 {% if enable_neutron_qos | bool %}
@@ -21,6 +23,16 @@ extension_drivers = qos
 
 {% if enable_tacker | bool %}
 extension_drivers = port_security
+{% endif %}
+
+[ml2_odl]
+{% if enable_opendaylight | bool %}
+url={{ opendaylight_endpoint }}
+username={{ opendaylight_username }}
+password={{ opendaylight_password }}
+port_binding_controller={{ opendaylight_port_binding_controller }}
+timeout={{ opendaylight_timeout }}
+opendaylight_hostconf_uri={{ opendaylight_hostconf_uri }}
 {% endif %}
 
 [ml2_type_vlan]
