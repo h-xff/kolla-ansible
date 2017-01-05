@@ -1,0 +1,54 @@
+---
+- name: Ensuring the container running openvswitch is up
+  kolla_docker:
+    name: "openvswitch"
+    action: "get_container_state"
+  register: container_state
+  failed_when: container_state.Running == false
+  when:
+    - enable_openvswitch | bool
+    - inventory_hostname in groups['openvswitch']
+
+- include: config.yml
+
+- name: Check the configs for openvswitch
+  command: docker exec openvswitch /usr/local/bin/kolla_set_configs --check
+  changed_when: false
+  failed_when: false
+  register: openvswitch_check_result
+  when:
+    - inventory_hostname in groups['openvswitch']
+
+- name: Containers config strategy for openvswitch
+  kolla_docker:
+    name: "openvswitch"
+    action: "get_container_env"
+  register: openvswitch_container_envs
+  when:
+    - inventory_hostname in groups['openvswitch']
+
+- name: Remove the openvswitch container
+  kolla_docker:
+    name: "openvswitch"
+    action: "remove_container"
+  register: openvswitch_remove_containers
+  when:
+    - enable_openvswitch | bool
+    - inventory_hostname in groups['openvswitch']
+    - config_strategy == "COPY_ONCE"
+    - openvswitch_envs['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
+    - openvswitch_check_results['rc'] == 1
+
+- include: start.yml
+  when: openvswitch_remove_containers.changed
+
+- name: Restart containers running openvswitch
+  kolla_docker:
+    name: "openvswitch"
+    action: "restart_container"
+  when:
+    - enable_openvswitch | bool
+    - config_strategy == 'COPY_ALWAYS'
+    - inventory_hostname in groups['openvswitch']
+    - openvswitch_envs['KOLLA_CONFIG_STRATEGY'] == 'COPY_ONCE'
+    - openvswitch_check_results['rc'] == 1
