@@ -5,6 +5,9 @@ enable_isolated_metadata = true
 force_metadata = true
 dnsmasq_dns_servers = 8.8.8.8,8.8.4.4
 
+{% if enable_opendaylight | bool %}
+interface_driver = openvswitch
+{% endif %}
 [ovs]
 ovsdb_interface = native
 ovsdb_connection = tcp:{{ api_interface_address }}:6640
