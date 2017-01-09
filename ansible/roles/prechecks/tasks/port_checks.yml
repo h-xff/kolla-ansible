@@ -173,16 +173,6 @@
     - enable_keystone | bool
     - inventory_hostname in groups['haproxy']
 
-- name: Checking free port for iscsi
-  wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ iscsi_port }}"
-    connect_timeout: 1
-    state: stopped
-  when:
-    - enable_iscsid | bool
-    - inventory_hostname in groups['tgtd']
-
 - name: Checking free port for Magnum API
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
