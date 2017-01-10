@@ -5,6 +5,16 @@
       - tacker
   register: container_facts
 
+- name: Checking free port for solum Server
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ solum_server_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - container_facts['solum'] is not defined
+    - inventory_hostname in groups['solum']
+
 - name: Checking free port for Tacker Server
   wait_for:
     host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
