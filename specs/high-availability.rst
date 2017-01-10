@@ -95,6 +95,10 @@ queuing for OpenStack services.
   reason, is not recommended for use across a WAN (though of course,
   clients can still connect from as near and as far as needed).
 
+* RabbitMQ Hostnames Resolution: RabbitMQ don't work with IPs, IP address
+  of api_interface to be resolved by hostnames to make sure that all
+  rabbitMQ cluster hosts can resolve each others hostnames beforehand.
+
 HAProxy provide load-balancing between clients and OpenStack API Endpoints.
 HAProxy is a free, very fast and reliable software solution offering high
 availability, load balancing, and proxying for TCP and HTTP-based
