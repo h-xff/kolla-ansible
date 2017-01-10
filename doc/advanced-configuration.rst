@@ -195,6 +195,11 @@ Note this method is not recommended and generally not tested by the
 Kolla community, but included since sometimes a free IP is not available
 in a testing environment.
 
+RabbitMQ Hostname Resolution: RabbitMQ doesn't work with IP address,
+hence the IP address of api_interface should be resolvable by hostnames
+to make sure that all RabbitMQ Cluster hosts can resolve each others
+hostname beforehand.
+
 External Elasticsearch/Kibana environment
 =========================================
 
