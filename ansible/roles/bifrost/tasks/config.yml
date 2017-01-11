@@ -1,4 +1,7 @@
 ---
+- name: Add hostname of deployment host to /etc/hosts
+  command: sed -i 's/127.0.0.1/127.0.0.1 {{ ansible_hostname }}/' /etc/hosts
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
