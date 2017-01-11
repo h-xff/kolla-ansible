@@ -1,4 +1,11 @@
 ---
+- name: Add hostname of deployment host to /etc/hosts
+  replace:
+    dest: /etc/hosts
+    regexp: "^127.0.0.1\\s+(?!\\b{{ ansible_hostname }}\\b)"
+    replace: '127.0.0.1 {{ ansible_hostname }} '
+    backup: yes
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
