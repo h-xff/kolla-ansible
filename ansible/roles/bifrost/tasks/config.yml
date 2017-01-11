@@ -1,4 +1,17 @@
 ---
+- name: Test if hostname is defined in /etc/hosts
+  command: grep -i "{{ ansible_hostname }}" /etc/hosts
+  ignore_errors: yes
+  register: test_grep_fix_hostname
+
+- name: Add hostname of deployment host to /etc/hosts
+  replace:
+    dest: /etc/hosts
+    regexp: "127.0.0.1"
+    replace: '127.0.0.1 {{ ansible_hostname }}'
+    backup: yes
+  when: test_grep_fix_hostname.rc != 0
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
