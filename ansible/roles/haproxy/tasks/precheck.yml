@@ -324,6 +324,17 @@
     - "{{ 'tacker_server' not in haproxy_stat }}"
     - inventory_hostname in groups['haproxy']
 
+- name: Checking free port for Telegraf HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ telegraf_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_telegraf | bool
+    - "{{ 'telegraf' not in haproxy_stat }}"
+    - inventory_hostname in groups['haproxy']
+
 - name: Checking free port for Trove API HAProxy
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
