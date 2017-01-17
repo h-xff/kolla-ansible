@@ -1,34 +1,67 @@
 ---
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "mariadb"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled
+  with_dict: "{{ mariadb_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "mariadb"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: mariadb_config_jsons
+  with_dict: "{{ mariadb_services }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled
+  notify:
+    - Restart mariadb container
 
 - name: Copying over galera.cnf
   merge_configs:
     vars:
-      service_name: "{{ item }}"
+      service_name: "{{ item.key }}"
     sources:
       - "{{ role_path }}/templates/galera.cnf.j2"
       - "{{ node_custom_config }}/galera.cnf"
       - "{{ node_custom_config }}/mariadb/{{ inventory_hostname }}/galera.cnf"
-    dest: "{{ node_config_directory }}/{{ item }}/galera.cnf"
-  with_items:
-    - "mariadb"
+    dest: "{{ node_config_directory }}/{{ item.key }}/galera.cnf"
+  register: mariadb_confs
+  with_dict: "{{ mariadb_services }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled
+  notify:
+    - Restart mariadb container
 
 - name: Copying over wsrep-notify.sh
   template:
     src: "{{ role_path }}/templates/wsrep-notify.sh.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/wsrep-notify.sh"
-  with_items:
-    - "mariadb"
+    dest: "{{ node_config_directory }}/{{ item.key }}/wsrep-notify.sh"
+  register: wsrep-notify
+  with_dict: "{{ mariadb_services }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled
+  notify:
+    - Restart mariadb container
+
+- name: Check mariadb container
+  vars:
+    service: "{{ mariadb_services.mariadb }}"
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  register: check_mariadb_container
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - action != "genconfig"
+  notify: Restart mariadb container
