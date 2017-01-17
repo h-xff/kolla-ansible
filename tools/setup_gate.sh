@@ -202,6 +202,7 @@ setup_ansible
 setup_node
 setup_config
 prepare_image
+exit 1
 
 sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
 
