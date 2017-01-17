@@ -1,13 +1,55 @@
 ---
 project_name: "manila"
 
+manila_services:
+  manila-api:
+    container_name: "manila_api"
+    group: "manila-api"
+    image: "{{ manila_api_image_full }}"
+    enabled: True
+    volumes:
+      - "{{ node_config_directory }}/manila-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  manila-scheduler:
+    container_name: "manila_scheduler"
+    group: "manila-scheduler"
+    image: "{{ manila_scheduler_image_full }}"
+    enabled: True
+    volumes:
+      - "{{ node_config_directory }}/manila-scheduler/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  manila-share:
+    container_name: "manila_share"
+    group: "manila-share"
+    image: "{{ manila_share_image_full }}"
+    enabled: True
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/manila-share/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/run/:/run/:shared"
+      - "kolla_logs:/var/log/kolla/"
+  manila-data:
+    container_name: "manila_data"
+    group: "manila-data"
+    image: "{{ manila_data_image_full }}"
+    enabled: True
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/manila-data/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/run/:/run/:shared"
+      - "kolla_logs:/var/log/kolla/"
+
+
 ####################
 ## Database
 #####################
 manila_database_name: "manila"
 manila_database_user: "manila"
 manila_database_address: "{{ kolla_internal_fqdn }}:{{ database_port }}"
-
 
 #####################
 ## Docker
