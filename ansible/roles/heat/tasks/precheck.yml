@@ -1,9 +1,7 @@
 ---
 - name: Get container facts
   kolla_container_facts:
-    name:
-      - heat_api
-      - heat_api_cfn
+    name: "{{ heat_services.keys() }}"
   register: container_facts
 
 - name: Checking free port for Heat API
@@ -14,7 +12,7 @@
     state: stopped
   when:
     - container_facts['heat_api'] is not defined
-    - inventory_hostname in groups['heat-api']
+    - inventory_hostname in groups[heat_services['heat-api']['group']]
 
 - name: Checking free port for Heat API CFN
   wait_for:
@@ -24,4 +22,4 @@
     state: stopped
   when:
     - container_facts['heat_api_cfn'] is not defined
-    - inventory_hostname in groups['heat-api-cfn']
+    - inventory_hostname in groups[heat_services['heat-api-cfn']['group']]
