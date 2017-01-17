@@ -174,6 +174,8 @@ function setup_logging {
 }
 
 function prepare_image {
+    pwd
+    git log -1 
     # NOTE(Jeffrey4l): if find Depends-On in last commit message, then
     # build image by using kolla repository. Otherwise, pull images from
     # tarballs.openstack.org site.
@@ -202,6 +204,7 @@ setup_ansible
 setup_node
 setup_config
 prepare_image
+exit 1
 
 sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
 
