@@ -184,6 +184,7 @@ function prepare_images {
         pushd "${GIT_PROJECT_DIR}/kolla"
         sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
         popd
+
     else
         BRANCH=$(echo "$ZUUL_BRANCH" | cut -d/ -f2)
         filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
