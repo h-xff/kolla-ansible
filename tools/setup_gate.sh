@@ -177,12 +177,14 @@ function prepare_image {
     # NOTE(Jeffrey4l): if find Depends-On in last commit message, then
     # build image by using kolla repository. Otherwise, pull images from
     # tarballs.openstack.org site.
-    if git log -1 | grep -q -i Depends-On; then
+    if echo $ZUUL_CHANGES | grep -q -i "openstack/kolla:"; then
         pushd "${GIT_PROJECT_DIR}/kolla"
+        exit 1
         sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
         popd
     else
         BRANCH=$(echo $ZUUL_BRANCH | cut -d/ -f2)
+        exit 1
         filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
         wget -q -c -O /tmp/$filename \
             http://tarballs.openstack.org/kolla/images/$filename
@@ -202,6 +204,7 @@ setup_ansible
 setup_node
 setup_config
 prepare_image
+exit 1
 
 sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
 
