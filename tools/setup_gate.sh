@@ -180,10 +180,12 @@ function prepare_image {
     # ZUUL_CHANGES variable. So grep "openstack/kolla:" string is reliable
     if echo "$ZUUL_CHANGES" | grep -q -i "openstack/kolla:"; then
         pushd "${GIT_PROJECT_DIR}/kolla"
+        exit 1
         sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
         popd
     else
         BRANCH=$(echo $ZUUL_BRANCH | cut -d/ -f2)
+        exit 1
         filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
         wget -q -c -O /tmp/$filename \
             http://tarballs.openstack.org/kolla/images/$filename
