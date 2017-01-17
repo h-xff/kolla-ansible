@@ -69,22 +69,20 @@
   run_once: true
 
 - name: Starting first MariaDB container
+  vars:
+    keystone: "{{ mariadb_services.mariadb }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       BOOTSTRAP_ARGS: "--wsrep-new-cluster"
-    image: "{{ mariadb_image_full }}"
+    image: "{{ mariadb.image }}"
     labels:
       BOOTSTRAP:
     name: "mariadb"
     restart_policy: "never"
-    volumes:
-      - "{{ node_config_directory }}/mariadb/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
-      - "mariadb:/var/lib/mysql"
+    volumes: "{{ keystone.volumes|reject('equalto', '')|list }}"
   when:
     - (mariadb_recover_inventory_name is not defined and inventory_hostname == groups['mariadb'][0]) or
       (mariadb_recover_inventory_name is defined and inventory_hostname == mariadb_recover_inventory_name)

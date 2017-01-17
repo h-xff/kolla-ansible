@@ -1,6 +1,21 @@
 ---
 project_name: "mariadb"
 
+mariadb_services:
+  mariadb:
+    container_name: "mariadb"
+    image: "{{ mariadb_image_full }}"
+    enabled: delegate_host != 'None' or
+        ( groups['mariadb'] | length ) == 1 or
+        ( delegate_host == 'None' and mariadb_recover_inventory_name is not defined and inventory_hostname != groups['mariadb'][0] ) or
+        ( delegate_host == 'None' and mariadb_recover_inventory_name is defined and inventory_hostname != mariadb_recover_inventory_name )
+    group: "mariadb"
+    volumes:
+      - "{{ node_config_directory }}/mariadb/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "mariadb:/var/lib/mysql"
+      - "kolla_logs:/var/log/kolla/"
+
 ####################
 # Database
 ####################
