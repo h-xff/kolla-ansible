@@ -1,6 +1,10 @@
 ---
-- name: Pulling tacker image
+- name: Pulling tacker images
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
-    image: "{{ tacker_image_full }}"
+    image: "{{ tacker.image }}"
+  when:
+    - inventory_hostname in groups[image.group]
+    - image.enabled | bool
+  with_dict: "{{ tacker_services }}"
