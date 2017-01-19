@@ -26,12 +26,5 @@
     - rabbitmq_hostname != (gospel_node.stdout | from_json).hostname
     - rabbitmq_differs['result']
 
-- include: start.yml
-  when:
-    - rabbitmq_hostname == (gospel_node.stdout | from_json).hostname
-    - rabbitmq_differs['result']
-
-- include: start.yml
-  when:
-    - rabbitmq_hostname != (gospel_node.stdout | from_json).hostname
-    - rabbitmq_differs['result']
+- name: Flush handlers
+  meta: flush_handlers
