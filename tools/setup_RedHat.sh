@@ -35,6 +35,9 @@ function setup_disk {
 # (SamYaple)TODO: Remove the path overriding
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
+# disable selinux
+sudo setenforce Permissive
+
 sudo tee /etc/yum.repos.d/docker.repo << EOF
 [docker]
 name=Docker Main Repository
@@ -44,7 +47,7 @@ gpgcheck=1
 gpgkey=https://yum.dockerproject.org/gpg
 EOF
 
-sudo yum -y install libffi-devel openssl-devel docker-engine btrfs-progs
+sudo yum -y install libffi-devel openssl-devel docker-engine-1.12.6  btrfs-progs
 
 setup_disk
 
