@@ -1,36 +1,55 @@
 ---
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "horizon"
+  when: inventory_hostname in groups[item.value.group]
+  with_dict: "{{ horizon_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "horizon"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: horizon_config_jsons
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ horizon_services }}"
+  notify:
+    - Restart horizon container
 
 - name: Copying over horizon.conf
   template:
-    src: "{{ item }}"
+    src: "{{ item.key }}"
     dest: "{{ node_config_directory }}/horizon/horizon.conf"
+  register: horizon_confs
   with_first_found:
     - "{{ node_custom_config }}/horizon/{{ inventory_hostname }}/horizon.conf"
     - "{{ node_custom_config }}/horizon/horizon.conf"
     - "horizon.conf.j2"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ horizon_services }}"
+  notify:
+    - Restart horizon container
 
 - name: Copying over local_settings
   template:
-    src: "{{ item }}"
+    src: "{{ item.key }}"
     dest: "{{ node_config_directory }}/horizon/local_settings"
   with_first_found:
     - "{{ node_custom_config }}/horizon/{{ inventory_hostname }}/local_settings"
     - "{{ node_custom_config }}/horizon/local_settings"
     - "local_settings.j2"
+  register: horizon_local_confs
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ horizon_services }}"
+  notify:
+    - Restart horizon container
 
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/horizon/{{ item.name }}_policy.json"
