@@ -180,17 +180,9 @@ function prepare_images {
     # variable. if find "openstack/kolla:" string, it means this patch depends
     # on one of Kolla patch. Then build image by using Kolla's code.
     # Otherwise, pull images from tarballs.openstack.org site.
-    if echo "$ZUUL_CHANGES" | grep -q -i "openstack/kolla:"; then
-        pushd "${GIT_PROJECT_DIR}/kolla"
-        sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
-        popd
-    else
-        BRANCH=$(echo "$ZUUL_BRANCH" | cut -d/ -f2)
-        filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
-        wget -q -c -O "/tmp/$filename" \
-            "http://tarballs.openstack.org/kolla/images/$filename"
-        sudo tar xzf "/tmp/$filename" -C /tmp/kolla_registry
-    fi
+    pushd "${GIT_PROJECT_DIR}/kolla"
+    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
+    popd
 }
 
 setup_logging
