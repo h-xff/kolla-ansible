@@ -10,6 +10,13 @@
             "optional": {{ (not enable_central_logging | bool) | string | lower }}
         },
         {
+            "source": "{{ container_config_directory }}/heka-freezer.toml",
+            "dest": "/etc/heka/heka-freezer.toml",
+            "owner": "heka",
+            "perm": "0600",
+            "optional": {{ (not enable_freezer | bool) | string | lower }}
+        },
+        {
             "source": "{{ container_config_directory }}/heka-global.toml",
             "dest": "/etc/heka/heka-global.toml",
             "owner": "heka",
