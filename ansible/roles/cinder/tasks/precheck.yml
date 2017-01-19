@@ -1,8 +1,7 @@
 ---
 - name: Get container facts
   kolla_container_facts:
-    name:
-      - cinder_api
+    name: "{{ cinder_services.keys() }}"
   register: container_facts
 
 - name: Checking free port for Cinder API
@@ -13,4 +12,4 @@
     state: stopped
   when:
     - container_facts['cinder_api'] is not defined
-    - inventory_hostname in groups['cinder-api']
+    - inventory_hostname in groups[cinder_services['cinder-api']['group']]
