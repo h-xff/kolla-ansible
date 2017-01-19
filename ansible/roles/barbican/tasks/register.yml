@@ -38,3 +38,55 @@
   retries: 10
   delay: 5
   run_once: True
+
+- name: Creating the barbican_keymanager role
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m os_keystone_role
+    -a "name={{ barbican_keymanager_role }}
+        auth={{ '{{ openstack_barbican_auth }}' }}"
+    -e "{'openstack_barbican_auth':{{ openstack_barbican_auth }}}"
+  register: barbican_keymanager_role_result
+  changed_when: "{{ barbican_keymanager_role_result.stdout.find('localhost | SUCCESS => ') != -1 and (barbican_keymanager_role_result.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: barbican_keymanager_role_result.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
+
+- name: Creating the barbican_creator role
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m os_keystone_role
+    -a "name={{ barbican_creator_role }}
+        auth={{ '{{ openstack_barbican_auth }}' }}"
+    -e "{'openstack_barbican_auth':{{ openstack_barbican_auth }}}"
+  register: barbican_creator_role_result
+  changed_when: "{{ barbican_creator_role_result.stdout.find('localhost | SUCCESS => ') != -1 and (barbican_creator_role_result.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: barbican_creator_role_result.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
+
+- name: Creating the barbican_observer role
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m os_keystone_role
+    -a "name={{ barbican_observer_role }}
+        auth={{ '{{ openstack_barbican_auth }}' }}"
+    -e "{'openstack_barbican_auth':{{ openstack_barbican_auth }}}"
+  register: barbican_observer_role_result
+  changed_when: "{{ barbican_observer_role_result.stdout.find('localhost | SUCCESS => ') != -1 and (barbican_observer_role_result.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: barbican_observer_role_result.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
+
+- name: Creating the barbican_audit role
+  command: docker exec -t kolla_toolbox /usr/bin/ansible localhost
+    -m os_keystone_role
+    -a "name={{ barbican_audit_role }}
+        auth={{ '{{ openstack_barbican_auth }}' }}"
+    -e "{'openstack_barbican_auth':{{ openstack_barbican_auth }}}"
+  register: barbican_audit_role_result
+  changed_when: "{{ barbican_audit_role_result.stdout.find('localhost | SUCCESS => ') != -1 and (barbican_audit_role_result.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
+  until: barbican_audit_role_result.stdout.split()[2] == 'SUCCESS'
+  retries: 10
+  delay: 5
+  run_once: True
