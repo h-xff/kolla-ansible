@@ -11,12 +11,31 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  register: kibana_config_json
   with_items:
     - "kibana"
+  notify: Restart kibana container
 
 - name: Copying over Kibana configuration file
   template:
     src: "{{ item }}.yml.j2"
     dest: "{{ node_config_directory }}/{{ item }}/{{ item }}.yml"
+  register: kibana_config_file
   with_items:
     - "kibana"
+  notify: Restart kibana container
+
+- name: Check memcached container
+  vars:
+    service: "{{ kibana_services.kibana }}"
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  register: check_kibana_container
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify: Restart kibana container
