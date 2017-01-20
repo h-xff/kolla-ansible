@@ -1,0 +1,15 @@
+- name: Restart kibana container
+  vars:
+    service: "{{ kibana_services.kibana }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    name: "{{ service.container_name }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - kibana_config_json.changed | bool
+      or kibana_config_file.changed | bool
+      or check_kibana_container.changed | bool

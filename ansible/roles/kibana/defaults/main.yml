@@ -7,6 +7,16 @@ kibana_elasticsearch_request_timeout: 300000
 kibana_elasticsearch_shard_timeout: 0
 kibana_elasticsearch_ssl_verify: false
 
+kibana_services:
+  kibana:
+    container_name: "kibana"
+    image: "{{ kibana_image_full }}"
+    enabled: true
+    group: "kibana"
+    volumes:
+      - "{{ node_config_directory }}/kibana/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
 
 ####################
 # Docker
