@@ -11,8 +11,10 @@ port = {{ searchlight_api_port }}
 bind_host = {{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}
 public_endpoint = {{ public_protocol }}://{{ kolla_external_fqdn }}:{{ searchlight_api_port }}
 
+{% if not enable_elasticsearch | bool %}
 [elasticsearch]
 hosts = {{ searchlight_elasticsearch_url }}
+{% endif %}
 
 [listener]
 workers = {{ openstack_service_workers }}
