@@ -24,6 +24,7 @@ function copy_logs {
     # NOTE(SamYaple): Fix permissions for log extraction in gate
     chmod -R 777 /tmp/logs/kolla /tmp/logs/kolla_configs /tmp/logs/system_logs
     ara generate /tmp/logs/playbook_reports/
+    sudo netstat -nltp
 }
 
 function sanity_check {
