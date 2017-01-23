@@ -1,26 +1,25 @@
 ---
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "ironic-api"
-    - "ironic-conductor"
-    - "ironic-inspector"
-    - "ironic-pxe"
-    - "ironic-dnsmasq"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "ironic-api"
-    - "ironic-conductor"
-    - "ironic-inspector"
-    - "ironic-pxe"
-    - "ironic-dnsmasq"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: ironic_config_jsons
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over ironic.conf
   merge_configs:
@@ -35,11 +34,19 @@
       - "{{ node_custom_config }}/ironic/{{ item }}.conf"
       - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic.conf"
     dest: "{{ node_config_directory }}/{{ item }}/ironic.conf"
-  with_items:
-    - "ironic-api"
-    - "ironic-conductor"
+  register: ironic_confs
+  when:
+    - item.key in [ "ironic-api", "ironic-conductor" ]
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - Restart ironic-api container
+    - Restart ironic-conductor container
 
 - name: Copying over inspector.conf
+  vars:
+    service: "{{ ironic_services['ironic-inspector'] }}"
   merge_configs:
     vars:
       service_name: "ironic-inspector"
@@ -52,32 +59,62 @@
       - "{{ node_custom_config }}/ironic-inspector/inspector.conf"
       - "{{ node_custom_config }}/ironic-inspector/{{ inventory_hostname }}/inspector.conf"
     dest: "{{ node_config_directory }}/ironic-inspector/inspector.conf"
+  register: ironic_inspector
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+     - Restart ironic-inspector container
 
 - name: Copying over dnsmasq.conf
+  vars:
+    service: "{{ ironic_services['ironic-dnsmasq'] }}"
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/ironic-dnsmasq/dnsmasq.conf"
+  register: ironic_dnsmasq
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_first_found:
     - "{{ node_custom_config }}/ironic/ironic-dnsmasq.conf"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic-dnsmasq.conf"
     - "ironic-dnsmasq.conf.j2"
+  notify:
+    - Restart ironic-dnsmasq container
 
 - name: Copying pxelinux.cfg default
+  vars:
+    service: "{{ ironic_services['ironic-pxe'] }}"
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/ironic-pxe/default"
+  register: ironic_pxe
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_first_found:
     - "{{ node_custom_config }}/ironic/pxelinux.default"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/pxelinux.default"
     - "pxelinux.default.j2"
+  notify:
+    - Restart ironic-pxe container
 
 - name: Copying ironic-agent kernel and initramfs
+  vars:
+    service: "{{ ironic_services['ironic-pxe'] }}"
   copy:
     src: "{{ node_custom_config }}/ironic/{{ item }}"
     dest: "{{ node_config_directory }}/ironic-pxe/{{ item }}"
+  register: ironic_kernel
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "ironic-agent.kernel"
     - "ironic-agent.initramfs"
+  notify:
+    - Restart ironic-pxe container
 
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/ironic/policy.json"
@@ -86,11 +123,28 @@
 - name: Copying over existing policy.json
   template:
     src: "{{ node_custom_config }}/ironic/policy.json"
-    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
-  with_items:
-    - "ironic-api"
-    - "ironic-conductor"
-    - "ironic-inspector"
-    - "ironic-pxe"
+    dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+  register: ironic_policy_jsons
   when:
-    ironic_policy.stat.exists
+    - ironic_policy.stat.exists
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Check ironic containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_ironic_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
