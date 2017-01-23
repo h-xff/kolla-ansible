@@ -8,20 +8,24 @@
 
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "keepalived"
-    - "haproxy"
+  when: inventory_hostname in groups[item.value.group]
+  with_dict: "{{ haproxy_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "keepalived"
-    - "haproxy"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: haproxy_config_jsons
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ haproxy_services }}"
+  notify:
+    - Restart haproxy container
+    - Restart keepalived container
 
 - name: Copying over haproxy.cfg
   template:
