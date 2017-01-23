@@ -1,0 +1,44 @@
+---
+- name: Restart haproxy container
+  vars:
+    service_name: "haproxy"
+    service: "{{ haproxy_services[service_name] }}"
+    config_json: "{{ haproxy_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    haproxy_conf: "{{ haproxy_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    policy_json: "{{ haproxy_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    haproxy_container: "{{ check_haproxy_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or haproxy_conf.changed | bool
+      or policy_json.changed | bool
+      or haproxy_container.changed | bool
+
+- name: Restart keepalived container
+  vars:
+    service_name: "keepalived"
+    service: "{{ keepalived_services[service_name] }}"
+    config_json: "{{ keepalived_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    keepalived_conf: "{{ keepalived_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    policy_json: "{{ keepalived_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    keepalived_container: "{{ check_keepalived_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or keepalived_conf.changed | bool
+      or policy_json.changed | bool
+      or keepalived_container.changed | bool
