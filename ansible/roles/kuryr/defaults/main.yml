@@ -1,6 +1,17 @@
 ---
 project_name: "kuryr"
 
+kuryr_services:
+  kuryr:
+    container_name: kuryr
+    group: kuryr
+    enabled: true
+    image: "{{ kuryr_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/kuryr/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/run:/run:shared"
+      - "/usr/lib/docker:/usr/lib/docker"
 
 ####################
 # Docker
