@@ -1,23 +1,44 @@
 ---
 - name: Ensuring collectd config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "collectd"
+  when: inventory_hostname in groups[item.value.group]
+  with_dict: "{{ collectd_services }}"
 
 - name: Ensuring Plugin directory exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}/collectd.conf.d"
+    path: "{{ node_config_directory }}/{{ item.key }}/collectd.conf.d"
     state: "directory"
     recurse: yes
-  with_items:
-    - "collectd"
+  when: inventory_hostname in groups[item.value.group]
+  with_dict: "{{ collectd_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "collectd"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: collectd_config_jsons
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ collectd_services }}"
+  notify:
+    - Restart collectd container
+
+- name: Check collectd containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_collectd_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ collectd_services }}"
+  notify:
+    - Restart collectd container
