@@ -1,4 +1,16 @@
 ---
+bifrost_services:
+  bifrost_deploy:
+    container_name: bifrost_deploy
+    group: bifrost
+    enabled: true
+    image: "{{ bifrost_deploy_image_full }}"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/bifrost/:/etc/bifrost:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev:/dev"
+
 ####################
 # Docker
 ####################

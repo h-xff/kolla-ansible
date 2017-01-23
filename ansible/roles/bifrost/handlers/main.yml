@@ -1,0 +1,22 @@
+---
+- name: Restart bifrost container
+  vars:
+    service_name: "bifrost"
+    service: "{{ bifrost_services[service_name] }}"
+    config_json: "{{ bifrost_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    bifrost_conf: "{{ bifrost_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    policy_json: "{{ bifrost_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    bifrost_deploy_container: "{{ check_bifrost_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or bifrost_conf.changed | bool
+      or policy_json.changed | bool
+      or bifrost_deploy_container.changed | bool
