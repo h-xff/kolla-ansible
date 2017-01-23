@@ -14,8 +14,5 @@
   when: inventory_hostname in groups['ironic-api'] or
         inventory_hostname in groups['ironic-inspector']
 
-- include: start.yml
-  when: inventory_hostname in groups['ironic-api'] or
-        inventory_hostname in groups['ironic-conductor'] or
-        inventory_hostname in groups['ironic-inspector'] or
-        inventory_hostname in groups['ironic-pxe']
+- name: Flush handlers
+  meta: flush_handlers
