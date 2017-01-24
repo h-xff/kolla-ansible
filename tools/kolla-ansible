@@ -2,6 +2,7 @@
 #
 # This script can be used to interact with kolla via ansible.
 
+num_params="$#"
 function find_base_dir {
     local real_path=$(python -c "import os;print(os.path.realpath('$0'))")
     local dir_name="$(dirname "$real_path")"
@@ -60,9 +61,9 @@ EOF
 
 SHORT_OPTS="hi:p:t:k:e:v"
 LONG_OPTS="help,inventory:,playbook:,tags:,key:,extra:,verbose,configdir:,passwords:,yes-i-really-really-mean-it,include-images"
-ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
+eval set -- "$@"
+ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" --"$1") || { usage >&2; exit 2; }
 
-eval set -- "$ARGS"
 
 find_base_dir
 
@@ -75,7 +76,7 @@ PASSWORDS_FILE="${CONFIG_DIR}/passwords.yml"
 DANGER_CONFIRM=
 INCLUDE_IMAGES=
 
-while [ "$#" -gt 0 ]; do
+while ( [ "$#" -gt 0 ] && [ $num_params -gt 1 ] ); do
     case "$1" in
 
     (--inventory|-i)
