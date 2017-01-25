@@ -1,29 +1,45 @@
 ---
-- name: Bootstrap bifrost (this may take several minutes)
-  command: >
-     docker exec bifrost_deploy
-     bash -c '/bifrost/scripts/env-setup.sh && source /bifrost/env-vars
-     && cp /etc/bifrost/rabbitmq-env.conf /etc/rabbitmq/rabbitmq-env.conf &&
-     ansible-playbook -vvvv -i /bifrost/playbooks/inventory/localhost
-     /bifrost/playbooks/install.yaml -e @/etc/bifrost/bifrost.yml
-     -e @/etc/bifrost/dib.yml -e  skip_package_install=true'
+- name: Add bifrost_deploy container to inventory
+  add_host:
+    name: "bifrost_deploy"
+    ansible_connection: docker
+  changed_when: false
+
+- name: Creating directories for installing ssh keys
+  delegate_to: "bifrost_deploy"
+  file:
+    path: "{{item}}"
+    state: directory
+    mode: 0755
+  with_items:
+     - /root/.ssh
+     - /home/ironic/.ssh
 
 - name: Installing ssh keys
-  command: >
-     docker exec bifrost_deploy
-     bash -c 'mkdir /root/.ssh ; mkdir /home/ironic/.ssh;
-     cp -f /etc/bifrost/id_rsa /root/.ssh/id_rsa &&
-     cp -f /etc/bifrost/id_rsa.pub /root/.ssh/id_rsa.pub &&
-     cp -f /etc/bifrost/ssh_config /root/.ssh/config &&
-     cp -f /etc/bifrost/id_rsa /home/ironic/.ssh/id_rsa &&
-     cp -f /etc/bifrost/id_rsa.pub /home/ironic/.ssh/id_rsa.pub &&
-     cp -f /etc/bifrost/ssh_config /home/ironic/.ssh/config &&
-     chmod 600 /root/.ssh/id_rsa &&
-     chmod 600 /root/.ssh/id_rsa.pub &&
-     chmod 600 /root/.ssh/config &&
-     chmod 600 /home/ironic/.ssh/id_rsa &&
-     chmod 600 /home/ironic/.ssh/id_rsa.pub &&
-     chmod 600 /home/ironic/.ssh/config &&
-     chown ironic:ironic /home/ironic/.ssh/id_rsa &&
-     chown ironic:ironic /home/ironic/.ssh/id_rsa.pub &&
-     chown ironic:ironic /home/ironic/.ssh/config'
+  delegate_to: "bifrost_deploy"
+  command: "{{item}}"
+  with_items:
+     - cp -f /etc/bifrost/id_rsa /root/.ssh/id_rsa
+     - cp -f /etc/bifrost/id_rsa.pub /root/.ssh/id_rsa.pub
+     - cp -f /etc/bifrost/ssh_config /root/.ssh/config
+     - cp -f /etc/bifrost/id_rsa /home/ironic/.ssh/id_rsa
+     - cp -f /etc/bifrost/id_rsa.pub /home/ironic/.ssh/id_rsa.pub
+     - cp -f /etc/bifrost/ssh_config /home/ironic/.ssh/config
+     - chmod 600 /root/.ssh/id_rsa
+     - chmod 600 /root/.ssh/id_rsa.pub
+     - chmod 600 /root/.ssh/config
+     - chmod 600 /home/ironic/.ssh/id_rsa
+     - chmod 600 /home/ironic/.ssh/id_rsa.pub
+     - chmod 600 /home/ironic/.ssh/config
+     - chown ironic:ironic /home/ironic/.ssh/id_rsa
+     - chown ironic:ironic /home/ironic/.ssh/id_rsa.pub
+     - chown ironic:ironic /home/ironic/.ssh/config
+
+- name: Bootstrap bifrost (this may take several minutes)
+  delegate_to: "bifrost_deploy"
+  command: "{{item}}"
+  with_items:
+     - bash ./scripts/env-setup.sh
+     - bash env-vars
+     - cp /etc/bifrost/rabbitmq-env.conf /etc/rabbitmq/rabbitmq-env.conf
+     - ansible-playbook -vvvv -i /bifrost/playbooks/inventory/localhost /bifrost/playbooks/install.yaml -e @/etc/bifrost/bifrost.yml -e @/etc/bifrost/dib.yml -e  skip_package_install=true
