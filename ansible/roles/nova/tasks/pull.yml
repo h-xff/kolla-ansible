@@ -1,5 +1,6 @@
 ---
 - name: Pulling nova-api image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -7,6 +8,7 @@
   when: inventory_hostname in groups['nova-api']
 
 - name: Pulling nova-compute image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -16,6 +18,7 @@
     - inventory_hostname in groups['compute']
 
 - name: Pulling nova-compute-ironic image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -25,6 +28,7 @@
     - inventory_hostname in groups['nova-compute-ironic']
 
 - name: Pulling nova-conductor image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -32,6 +36,7 @@
   when: inventory_hostname in groups['nova-conductor']
 
 - name: Pulling nova-consoleauth image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -39,6 +44,7 @@
   when: inventory_hostname in groups['nova-consoleauth']
 
 - name: Pulling nova-libvirt image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -46,6 +52,7 @@
   when: inventory_hostname in groups['compute']
 
 - name: Pulling nova-ssh image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -53,6 +60,7 @@
   when: inventory_hostname in groups['compute']
 
 - name: Pulling nova-novncproxy image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -62,6 +70,7 @@
     - nova_console == 'novnc'
 
 - name: Pulling nova-scheduler image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -69,6 +78,7 @@
   when: inventory_hostname in groups['nova-scheduler']
 
 - name: Pulling nova-serialproxy image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
@@ -78,6 +88,7 @@
     - enable_nova_serialconsole_proxy | bool
 
 - name: Pulling nova-spicehtml5proxy image
+  become: True
   kolla_docker:
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
