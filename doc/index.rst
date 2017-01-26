@@ -14,35 +14,38 @@
       License for the specific language governing permissions and limitations
       under the License.
 
-=================================
-Welcome to Kolla's documentation!
-=================================
+=========================================
+Welcome to kolla-ansible's documentation!
+=========================================
 
 Kolla's Mission
 ===============
 
-Kolla provides Docker containers and Ansible playbooks to meet Kolla's mission.
 Kolla's mission is to provide production-ready containers and deployment tools
 for operating OpenStack clouds.
 
-Kolla is highly opinionated out of the box, but allows for complete
+kolla-ansible is highly opinionated out of the box, but allows for complete
 customization. This permits operators with minimal experience to deploy
 OpenStack quickly and as experience grows modify the OpenStack configuration to
 suit the operator's exact requirements.
+
+For information on building container images for use with kolla-ansible, please
+refer to the `Kolla image documentation
+<http://docs.openstack.org/developer/kolla>`_.
 
 Site Notes
 ==========
 
 This documentation is continually updated and may not represent the state of
 the project at any specific prior release. To access documentation for a
-previous release of kolla, append the OpenStack release name to the URL, for
-example:
+previous release of kolla-ansible, append the OpenStack release name to the
+URL, for example:
 
-    http://docs.openstack.org/developer/kolla/mitaka/
+    http://docs.openstack.org/developer/kolla-ansible/mitaka/
 
 
-Kolla Overview
-==============
+Overview
+========
 
 .. toctree::
    :maxdepth: 1
@@ -51,13 +54,12 @@ Kolla Overview
    production-architecture-guide
    quickstart
    multinode
-   image-building
    advanced-configuration
    operating-kolla
    security
 
-Kolla Services
-==============
+Services
+========
 
 .. toctree::
    :maxdepth: 1

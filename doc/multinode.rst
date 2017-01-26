@@ -94,7 +94,7 @@ Edit the Inventory File
 =======================
 
 The ansible inventory file contains all the information needed to determine
-what services will land on which hosts. Edit the inventory file in the 
+what services will land on which hosts. Edit the inventory file in the
 kolla-ansible directory ``ansible/inventory/multinode`` or if kolla-ansible
 was installed with pip, it can be found in ``/usr/share/kolla``.
 
