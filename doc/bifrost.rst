@@ -3,18 +3,14 @@ Bifrost Guide
 =============
 
 
-Prep host
-=========
+Prepare the host
+================
 
-Clone kolla
------------
-
-::
-
-    git clone https://github.com/openstack/kolla
-    cd kolla
-
-set up kolla dependencies :doc:`quickstart`
+Follow instructions from :doc:`quickstart` to set up Kolla and Kolla-Ansible
+dependencies (section :doc:`quickstart.rst#install-dependencies`) and install
+Kolla for development (section
+:doc:`quickstart.rst#install-kolla-for-development`) or production (section
+:doc:`quickstart.rst#install-kolla-for-deployment-or-evaluation`).
 
 Fix hosts file
 --------------
@@ -47,12 +43,14 @@ Enable source build type
 Via config file
 ---------------
 
+Generate the kolla-build.conf config file.
+
 ::
 
+    cd kolla
     tox -e genconfig
 
-Modify ``kolla-build.conf`` as follows.
-Set ``install_type`` to ``source``
+Modify ``kolla-build.conf`` as follows. Set ``install_type`` to ``source``
 
 ::
 
@@ -61,9 +59,9 @@ Set ``install_type`` to ``source``
 Command line
 ------------
 
-Alternatively if you do not wish to use the ``kolla-build.conf``
-you can enable a source build by appending ``-t source`` to
-your ``kolla-build`` or ``tools/build.py`` command.
+Alternatively, instead of using ``kolla-build.conf``, a source build can be
+enabled by appending ``--type source`` to the ``kolla-build`` or
+``tools/build.py`` command.
 
 Build container
 ===============
@@ -73,6 +71,7 @@ Development
 
 ::
 
+    cd kolla
     tools/build.py bifrost-deploy
 
 Production
@@ -82,14 +81,24 @@ Production
 
     kolla-build bifrost-deploy
 
+.. note::
+
+    By default kolla-build will build all containers using CentOS as the base
+    image. To change this behavior, please use the following parameter with
+    kolla-build or tools/build.py command:
+
+    --base [ubuntu|centos|oraclelinux]
+
 Prepare bifrost configs
 =======================
 
 Create servers.yml
 ------------------
 
-The ``servers.yml`` will describing your physical nodes and list IPMI
-credentials.  See bifrost dynamic inventory examples for more details.
+The ``servers.yml`` will describe the physical nodes and list IPMI credentials.
+See `Bifrost dynamic inventory examples
+<https://github.com/openstack/bifrost/tree/master/playbooks/inventory>`__  for
+more details.
 
 For example ``/etc/kolla/config/bifrost/servers.yml``
 
@@ -117,14 +126,15 @@ For example ``/etc/kolla/config/bifrost/servers.yml``
         cpus: "16"
       name: "cloud1"
 
-adjust as appropriate for your deployment
+Adjust as appropriate for the deployment.
 
 Create bifrost.yml
 ------------------
-By default kolla mostly use bifrosts default playbook values.
+By default kolla mostly uses bifrost's default playbook values.
 Parameters passed to the bifrost install playbook can be overridden by
 creating a ``bifrost.yml`` file in the kolla custom config directory or in a
 bifrost sub directory.
+
 For example ``/etc/kolla/config/bifrost/bifrost.yml``
 
 ::
@@ -140,21 +150,34 @@ For example ``/etc/kolla/config/bifrost/bifrost.yml``
 
 Create Disk Image Builder Config
 --------------------------------
-By default kolla mostly use bifrosts default playbook values when
-building the baremetal os image. The baremetal os image can be customised
+
+By default kolla mostly uses bifrost's default playbook values when building the
+baremetal OS image. By default, installation will build an **Ubuntu-based**
+image for deployment to nodes. The baremetal OS image can be customised
 by creating a ``dib.yml`` file in the kolla custom config directory or in a
 bifrost sub directory.
+
 For example ``/etc/kolla/config/bifrost/dib.yml``
 
 ::
 
-    dib_os_element: ubuntu
+    dib_os_element: debian
+
+See `Diskimage-builder Documentation
+<http://docs.openstack.org/developer/diskimage-builder/>`__ for more details.
 
 Deploy Bifrost
-=========================
+==============
 
 Ansible
 -------
+
+Edit the ``/etc/kolla/globals.yml`` file and change the ``kolla_install_type``
+to source if source build was enabled while building bifrost containers.
+
+::
+
+    kolla_install_type: "source"
 
 Development
 ___________
@@ -175,7 +198,8 @@ Manual
 
 Start Bifrost Container
 _______________________
-::
+
+.. code-block:: console
 
     docker run -it --net=host -v /dev:/dev -d --privileged --name bifrost_deploy kolla/ubuntu-source-bifrost-deploy:3.0.1
 
@@ -268,17 +292,19 @@ Manual
     docker exec -it bifrost_deploy bash
     cd /bifrost
     . env-vars
+    cd playbooks/
     export BIFROST_INVENTORY_SOURCE=/etc/bifrost/servers.yml
     ansible-playbook -vvvv -i inventory/bifrost_inventory.py enroll-dynamic.yaml -e "ansible_python_interpreter=/var/lib/kolla/venv/bin/python" -e network_interface=<provisioning interface>
 
     docker exec -it bifrost_deploy bash
     cd /bifrost
     . env-vars
+    cd playbooks/
     export BIFROST_INVENTORY_SOURCE=/etc/bifrost/servers.yml
     ansible-playbook -vvvv -i inventory/bifrost_inventory.py deploy-dynamic.yaml -e "ansible_python_interpreter=/var/lib/kolla/venv/bin/python" -e network_interface=<prvisioning interface> -e @/etc/bifrost/dib.yml
 
-At this point ironic should clean down your nodes and install the default
-os image.
+At this point ironic should clean down the nodes and install the default
+OS image.
 
 Advanced configuration
 ======================
