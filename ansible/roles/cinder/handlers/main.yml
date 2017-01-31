@@ -20,7 +20,7 @@
     - config_json.changed | bool
       or cinder_conf.changed | bool
       or policy_json.changed | bool
-      or cinder_api_container.changed |
+      or cinder_api_container.changed | bool
 
 - name: Restart cinder-scheduler container
   vars:
@@ -58,6 +58,7 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
@@ -81,6 +82,7 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
