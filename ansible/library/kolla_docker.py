@@ -578,7 +578,11 @@ class DockerWorker(object):
             self.remove_container()
             self.start_container()
         elif container and config_strategy == 'COPY_ALWAYS':
-            self.restart_container()
+            # If the container parameter is changed, try to start a new one.
+            if self.check_container_differs(container):
+                self.start_container()
+            else:
+                self.restart_container()
 
     def start_container(self):
         if not self.check_image():
