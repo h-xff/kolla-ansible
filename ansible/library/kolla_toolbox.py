@@ -73,7 +73,6 @@ EXAMPLES = '''
 
 
 import docker
-import json
 import re
 
 
