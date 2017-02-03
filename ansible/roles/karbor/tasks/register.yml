@@ -13,10 +13,6 @@
     -e "{'openstack_karbor_auth':{{ openstack_karbor_auth }}}"
   register: karbor_endpoint
   changed_when: "{{ karbor_endpoint.stdout.find('localhost | SUCCESS => ') != -1 and (karbor_endpoint.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
-  until: karbor_endpoint.stdout.split()[2] == 'SUCCESS'
-  retries: 10
-  delay: 5
-  run_once: True
   with_items:
     - {'interface': 'admin', 'url': '{{ karbor_admin_endpoint }}'}
     - {'interface': 'internal', 'url': '{{ karbor_internal_endpoint }}'}
@@ -34,7 +30,4 @@
     -e "{'openstack_karbor_auth':{{ openstack_karbor_auth }}}"
   register: karbor_user
   changed_when: "{{ karbor_user.stdout.find('localhost | SUCCESS => ') != -1 and (karbor_user.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed }}"
-  until: karbor_user.stdout.split()[2] == 'SUCCESS'
-  retries: 10
-  delay: 5
   run_once: True
