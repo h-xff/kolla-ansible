@@ -4,18 +4,19 @@ set -o xtrace
 set -o errexit
 
 function setup_disk {
-    if [ ! -f /swapfile ]; then
+    sudo mkdir -p /disks
+    if [ ! -f /disks/swapfile ]; then
         sudo swapoff -a
-        sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
-        sudo chmod 0600 /swapfile
-        sudo mkswap /swapfile
-        sudo /sbin/swapon /swapfile
+        sudo dd if=/dev/zero of=/disks/swapfile bs=1M count=4096
+        sudo chmod 0600 /disks/swapfile
+        sudo mkswap /disks/swapfile
+        sudo /sbin/swapon /disks/swapfile
     fi
 
-    if [ ! -f /docker ]; then
-        sudo dd if=/dev/zero of=/docker bs=1M count=20480
-        sudo losetup -f /docker
-        DEV=$(losetup -a | awk -F: '/\/docker/ {print $1}')
+    if [ ! -f /disks/docker ]; then
+        sudo dd if=/dev/zero of=/disks/docker bs=1M count=20480
+        sudo losetup -f /disks/docker
+        DEV=$(losetup -a | awk -F: '/\/disks\/docker/ {print $1}')
     fi
 
     # Format Disks and setup Docker to use BTRFS
@@ -44,7 +45,7 @@ gpgcheck=1
 gpgkey=https://yum.dockerproject.org/gpg
 EOF
 
-sudo yum -y install libffi-devel openssl-devel docker-engine-1.12.6 docker-engine-selinux-1.12.6 btrfs-progs
+sudo yum -y install libffi-devel openssl-devel docker-engine btrfs-progs
 
 setup_disk
 
@@ -53,7 +54,7 @@ sudo mkdir /etc/systemd/system/docker.service.d
 sudo tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
 [Service]
 ExecStart=
-ExecStart=/usr/bin/dockerd --storage-driver btrfs --insecure-registry $(cat /etc/nodepool/primary_node_private):4000
+ExecStart=/usr/bin/dockerd --storage-driver btrfs --insecure-registry=$(cat /etc/nodepool/primary_node_private):4000
 MountFlags=shared
 EOF
 

@@ -20,18 +20,22 @@ function add_key {
 }
 
 function setup_disk {
-    if [ ! -f /swapfile ]; then
+    sudo mkdir /disks
+    SWAPFILE_PATH=/disks/swapfile
+    DOCKERFILE_PATH=/disks/docker
+
+    if [ ! -f $SWAPFILE_PATH ]; then
         sudo swapoff -a
-        sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
-        sudo chmod 0600 /swapfile
-        sudo mkswap /swapfile
-        sudo /sbin/swapon /swapfile
+        sudo dd if=/dev/zero of=$SWAPFILE_PATH bs=1M count=4096
+        sudo chmod 0600 $SWAPFILE_PATH
+        sudo mkswap $SWAPFILE_PATH
+        sudo /sbin/swapon $SWAPFILE_PATH
     fi
 
-    if [ ! -f /docker ]; then
-        sudo dd if=/dev/zero of=/docker bs=1M count=10240
-        sudo losetup -f /docker
-        DEV=$(losetup -a | awk -F: '/\/docker/ {print $1}')
+    if [ ! -f $DOCKERFILE_PATH ]; then
+        sudo dd if=/dev/zero of=$DOCKERFILE_PATH bs=1M count=10240
+        sudo losetup -f $DOCKERFILE_PATH
+        DEV=$(losetup -a | awk -F: '/\/disks\/docker/ {print $1}')
     fi
 
     # Format Disks and setup Docker to use BTRFS
@@ -57,7 +61,7 @@ source /etc/lsb-release
 echo "deb http://apt.dockerproject.org/repo ubuntu-${DISTRIB_CODENAME} main" | sudo tee /etc/apt/sources.list.d/docker.list
 add_key
 sudo apt-get update
-sudo apt-get -y install --no-install-recommends 'docker-engine=1.12.*'
+sudo apt-get -y install --no-install-recommends docker-engine
 
 sudo service docker stop
 if [[ ${DISTRIB_CODENAME} == "trusty" ]]; then
