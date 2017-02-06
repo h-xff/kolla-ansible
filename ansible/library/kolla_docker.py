@@ -278,7 +278,6 @@ class DockerWorker(object):
     def check_container_differs(self):
         container_info = self.get_container_info()
         return (
-            self.compare_cap_add(container_info) or
             self.compare_security_opt(container_info) or
             self.compare_image(container_info) or
             self.compare_ipc_mode(container_info) or
@@ -287,7 +286,8 @@ class DockerWorker(object):
             self.compare_pid_mode(container_info) or
             self.compare_volumes(container_info) or
             self.compare_volumes_from(container_info) or
-            self.compare_environment(container_info)
+            self.compare_environment(container_info) or
+            self.compare_cap_add(container_info)
         )
 
     def compare_ipc_mode(self, container_info):
@@ -309,6 +309,13 @@ class DockerWorker(object):
             return True
 
     def compare_security_opt(self, container_info):
+        ipc_mode = self.params.get('ipc_mode')
+        pid_mode = self.params.get('pid_mode')
+        privileged = self.params.get('privileged', False)
+        # NOTE(jeffrey4l) security opt is disable when using host ipc mode or
+        # host pid mode or privileged. So no need to compre security opts
+        if ipc_mode == 'host' or pid_mode == 'host' or privileged:
+            return False
         new_sec_opt = self.params.get('security_opt', list())
         current_sec_opt = container_info['HostConfig'].get('SecurityOpt',
                                                            list())
