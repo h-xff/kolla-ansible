@@ -26,6 +26,7 @@ nova_services:
     group: "compute"
     image: "{{ nova_ssh_image_full }}"
     enabled: True
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-ssh/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -38,6 +39,7 @@ nova_services:
     group: "placement-api"
     image: "{{ placement_api_image_full }}"
     enabled: True
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/placement-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -47,6 +49,7 @@ nova_services:
     group: "nova-api"
     image: "{{ nova_api_image_full }}"
     enabled: True
+    pid_mode: "host"
     privileged: True
     volumes:
       - "{{ node_config_directory }}/nova-api/:{{ container_config_directory }}/:ro"
@@ -57,6 +60,7 @@ nova_services:
     container_name: "nova_consoleauth"
     group: "nova-consoleauth"
     image: "{{ nova_consoleauth_image_full }}"
+    pid_mode: "host"
     enabled: True
     volumes:
       - "{{ node_config_directory }}/nova-consoleauth/:{{ container_config_directory }}/:ro"
@@ -67,6 +71,7 @@ nova_services:
     group: "nova-novncproxy"
     image: "{{ nova_novncproxy_image_full }}"
     enabled: "{{ nova_console == 'novnc' }}"
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-novncproxy/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -76,6 +81,7 @@ nova_services:
     group: "nova-scheduler"
     image: "{{ nova_scheduler_image_full }}"
     enabled: True
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-scheduler/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -85,6 +91,7 @@ nova_services:
     group: "nova-spicehtml5proxy"
     image: "{{ nova_spicehtml5proxy_image_full }}"
     enabled: "{{ nova_console == 'spice' }}"
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-spicehtml5proxy/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -94,6 +101,7 @@ nova_services:
     group: "nova-serialproxy"
     image: "{{ nova_serialproxy_image_full }}"
     enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-serialproxy/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
@@ -102,6 +110,7 @@ nova_services:
     container_name: "nova_conductor"
     group: "nova-conductor"
     enabled: True
+    pid_mode: "host"
     image: "{{ nova_conductor_image_full }}"
     volumes:
       - "{{ node_config_directory }}/nova-conductor/:{{ container_config_directory }}/:ro"
@@ -111,6 +120,7 @@ nova_services:
     container_name: "nova_compute"
     group: "compute"
     image: "{{ nova_compute_image_full }}"
+    pid_mode: "host"
     privileged: True
     enabled: "{{ not enable_nova_fake | bool or not enable_ironic | bool }}"
     volumes:
@@ -129,6 +139,7 @@ nova_services:
     group: "nova-compute-ironic"
     image: "{{ nova_compute_ironic_image_full }}"
     enabled: "{{ enable_ironic | bool }}"
+    pid_mode: "host"
     volumes:
       - "{{ node_config_directory }}/nova-compute-ironic/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
