@@ -54,7 +54,10 @@ function check_failure {
     for failed in ${failed_containers}; do
         docker logs --tail all ${failed}
     done
-
+    echo "all logs"
+    for c in $(docker ps -aq); do
+        docker logs --tail all $c
+    done
     copy_logs
 }
 
