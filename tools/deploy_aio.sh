@@ -55,6 +55,11 @@ function check_failure {
         docker logs --tail all ${failed}
     done
 
+    echo "all logs"
+    for c in $(docker ps -a --format "{{.Names}}" --filter name=nova* --filter name=neutron*); do
+        docker logs --tail all $c
+    done
+
     copy_logs
 }
 
