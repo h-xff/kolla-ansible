@@ -367,14 +367,14 @@ Clone the Kolla and Kolla-Ansible repositories from git.
     git clone https://github.com/openstack/kolla
     git clone https://github.com/openstack/kolla-ansible
 
-Kolla-ansible holds configuration files (globals.yml and passwords.yml) in
+Kolla-Ansible holds configuration files (globals.yml and passwords.yml) in
 etc/kolla.  Copy the configuration files to /etc directory.
 
 ::
 
     cp -r kolla-ansible/etc/kolla /etc/kolla/
 
-Kolla-ansible holds the inventory files (all-in-one and multinode) in
+Kolla-Ansible holds the inventory files (all-in-one and multinode) in
 ansible/inventory. Copy the configuration files to the current directory.
 
 ::
