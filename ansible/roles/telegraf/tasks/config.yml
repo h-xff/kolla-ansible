@@ -11,15 +11,14 @@
 
 - name: Copying over default config.json files
   vars:
-    service: "{{ telegraf_services['telegraf_services'] }}"
+    service: "{{ telegraf_services['telegraf'] }}"
   template:
     src: "telegraf.json.j2"
     dest: "{{ node_config_directory }}/telegraf/config.json"
   register: telegraf_config_jsons
   when:
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ telegraf_services }}"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   notify:
     - Restart telegraf container
 
