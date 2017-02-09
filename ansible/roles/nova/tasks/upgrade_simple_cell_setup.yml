@@ -1,0 +1,51 @@
+---
+- name: Waiting for nova-compute service up
+  command: >
+    docker exec kolla_toolbox openstack
+    --os-auth-url {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}/v3
+    --os-identity-api-version 3
+    --os-project-domain-name default
+    --os-tenant-name admin
+    --os-username admin
+    --os-password {{ keystone_admin_password }}
+    --os-user-domain-name default
+    compute service list -f json --service nova-compute
+  register: nova_compute_services
+  changed_when: false
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+  retries: 20
+  delay: 10
+  until:
+    - nova_compute_services | success
+    - nova_compute_services.stdout | from_json | length != 0
+
+- name: Chown nova-manage.log
+  command: >
+    docker exec --user root nova_api chown nova:nova /var/log/kolla/nova/nova-manage.log
+
+- name: Running nova map_cell0
+  command: >
+    docker exec nova_api nova-manage cell_v2 map_cell0
+    --database_connection mysql+pymysql://{{ nova_database_user }}:{{ nova_database_password }}@{{ nova_database_address }}/{{ nova_database_name }}_cell0
+  register: map_cell0
+  failed_when:
+    - '"created_at" not in map_cell0.stderr'
+    - '"Cell0 is already setup" not in map_cell0.stdout'
+    - '"Duplicate entry" not in map_cell0.stdout'
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+
+- name: Running nova simple cell setup
+  command: >
+    docker exec nova_api nova-manage cell_v2 simple_cell_setup --transport-url rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+  register: cell_setup
+  changed_when:
+    - cell_setup | success
+    - '"Cell0 is already setup" not in cell_setup.stdout'
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+
+- name: Sync cell0 db with previous schema
+  command: docker exec nova_api nova-manage db sync
+  notify: Re run simple_cell_setup after nova api is up
