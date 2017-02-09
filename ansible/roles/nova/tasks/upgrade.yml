@@ -1,14 +1,21 @@
 ---
+# TODO(Jeffrey4l): since nova need cell0 database in N->O, we need to call it.
+# It should be removed later
+- include: bootstrap.yml bootstrap_service=no
+
+# TODO(Jeffrey4l): Since nova need cell0 in N->O, we need to create it first.
+# This should be removed later
+# In newton branch, map_cell0 return nothing. So simple ignore any error here.
+- name: Creating nova cell0
+  command: >
+    docker exec nova_api nova-manage cell_v2 map_cell0
+    --database_connection mysql+pymysql://{{ nova_database_user }}:{{ nova_database_password }}@{{ nova_database_address }}/{{ nova_database_name }}_cell0
+  failed_when: false
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+
 # Create new set of configs on nodes
 - include: config.yml
-
-# TODO(inc0): since nova is creating new database in L->M, we need to call it.
-# It should be removed later
-- include: bootstrap.yml
-
-# TODO(Jeffrey4l): Since nova need setup nova cell in N->O, we need to call it.
-# This should be removed later
-- include: simple_cell_setup.yml
 
 - include: bootstrap_service.yml
 
@@ -37,3 +44,5 @@
   meta: flush_handlers
 
 - include: reload.yml
+
+- include: simple_cell_setup.yml
