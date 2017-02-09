@@ -94,6 +94,17 @@
       or policy_json.changed | bool
       or nova_api_container.changed | bool
 
+# NOTE:(egonzalez) For an unknown reason, cell None is not created in the first simple_cell_setup
+# transport_url is not needed as of O is present in nova.conf
+- name: Re run simple_cell_setup after nova api is up
+  command: docker exec nova_api nova-manage cell_v2 simple_cell_setup
+  register: cell_setup
+  changed_when:
+    - cell_setup | success
+    - '"Cell0 is already setup" not in cell_setup.stdout'
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+
 - name: Restart nova-consoleauth container
   vars:
     service_name: "nova-consoleauth"
