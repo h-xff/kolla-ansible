@@ -76,3 +76,13 @@
     - enable_cinder | bool
     - enable_cinder_backend_lvm | bool
     - inventory_hostname in groups['cinder-volume']
+
+- name: Checking certificate files exist for octavia
+  stat: path={{ node_config_directory }}/config/octavia/{{ item }}
+  register: result
+  failed_when: not result.stat.exists
+  when: inventory_hostname in groups['octavia-worker']
+  with_items:
+    - cakey.pem
+    - ca_01.pem
+    - client.pem
