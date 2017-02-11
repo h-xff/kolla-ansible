@@ -681,6 +681,7 @@
   when:
     - enable_watcher | bool
     - inventory_hostname in groups['haproxy']
+<<<<<<< HEAD
     - haproxy_stat.find('watcher_api') == -1
 
 - name: Checking free port for Zun API HAProxy
@@ -694,3 +695,17 @@
     - enable_zun | bool
     - inventory_hostname in groups['haproxy']
     - haproxy_stat.find('zun_api') == -1
+=======
+    - "{{ 'watcher_api' not in haproxy_stat }}"
+
+- name: Checking free port for Vitrage API HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ vitrage_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_vitrage | bool
+    - inventory_hostname in groups['haproxy']
+    - "{{ 'vitrage_api' not in haproxy_stat }}"
+>>>>>>> [WIP] Add vitrage ansible role
