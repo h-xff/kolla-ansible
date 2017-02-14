@@ -1,7 +1,7 @@
 ---
 - name: Creating haproxy mysql user
   kolla_toolbox:
-    module_name: mysql_user
+    module_name: "mysql_user"
     module_args:
       login_host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
       login_port: "{{ mariadb_port }}"
@@ -11,7 +11,10 @@
       password: ""
       host: "%"
       priv: "*.*:USAGE"
-  run_once: True
+  register: haproxy_user
+  until: haproxy_user|success
+  retries: 10
+  delay: 5
 
 - name: Cleaning up facts
   set_fact:
