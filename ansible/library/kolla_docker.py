@@ -735,7 +735,7 @@ def generate_module():
         ['action', 'create_volume', ['name']],
         ['action', 'get_container_env', ['name']],
         ['action', 'get_container_state', ['name']],
-        ['action', 'recreate_or_restart_container', ['name']],
+        ['action', 'recreate_or_restart_container', ['image', 'name']],
         ['action', 'remove_container', ['name']],
         ['action', 'remove_volume', ['name']],
         ['action', 'restart_container', ['name']],
