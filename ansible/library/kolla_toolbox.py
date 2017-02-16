@@ -85,7 +85,8 @@ NON_JSON_REG = re.compile(('^(?P<host>\w+) \| (?P<status>\w+)!? \| '
 
 
 def gen_commandline(params):
-    command = ['ansible', 'localhost']
+    command = ['ansible', 'localhost', '--extra-vars',
+               'ansible_python_interpreter=/var/lib/kolla/venv/bin/python']
     if params.get('module_name'):
         command.extend(['-m', params.get('module_name')])
     if params.get('module_args'):
