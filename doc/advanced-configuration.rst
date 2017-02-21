@@ -7,7 +7,7 @@ Advanced Configuration
 Endpoint Network Configuration
 ==============================
 
-When an OpenStack cloud is deployed, each services' REST API is presented
+When an OpenStack cloud is deployed, each service REST API is presented
 as a series of endpoints. These endpoints are the admin URL, the internal
 URL, and the external URL.
 
@@ -226,5 +226,5 @@ For example:
 
     database_port: 3307
 
-As <service>_port value is saved in different services' configuration so
+As <service>_port value is saved in different service configuration, so
 it's advised to make above change before deploying.
