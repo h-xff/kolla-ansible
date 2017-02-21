@@ -52,6 +52,7 @@
       - "{{ node_custom_config }}/ironic-inspector/inspector.conf"
       - "{{ node_custom_config }}/ironic-inspector/{{ inventory_hostname }}/inspector.conf"
     dest: "{{ node_config_directory }}/ironic-inspector/inspector.conf"
+  when: inventory_hostname in groups['ironic-inspector']
 
 - name: Copying over dnsmasq.conf
   template:
@@ -61,6 +62,7 @@
     - "{{ node_custom_config }}/ironic/ironic-dnsmasq.conf"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic-dnsmasq.conf"
     - "ironic-dnsmasq.conf.j2"
+  when: inventory_hostname in groups['ironic-inspector']
 
 - name: Copying pxelinux.cfg default
   template:
@@ -70,6 +72,7 @@
     - "{{ node_custom_config }}/ironic/pxelinux.default"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/pxelinux.default"
     - "pxelinux.default.j2"
+  when: inventory_hostname in groups['ironic-inspector']
 
 - name: Copying ironic-agent kernel and initramfs
   copy:
@@ -78,7 +81,9 @@
   with_items:
     - "ironic-agent.kernel"
     - "ironic-agent.initramfs"
-  when: orchestration_engine != 'KUBERNETES'
+  when:
+    - "{{ orchestration_engine != 'KUBERNETES' }}"
+    - "{{ inventory_hostname in groups['ironic-inspector'] }}"
 
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/ironic/policy.json"
