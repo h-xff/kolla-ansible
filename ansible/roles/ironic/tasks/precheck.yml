@@ -31,6 +31,8 @@
   register: result
   failed_when: not result.stat.exists
   when:
+    # Only required when Ironic inspector is in use.
+    - groups['ironic-inspector']
     - inventory_hostname in groups['ironic-pxe']
     - orchestration_engine != 'KUBERNETES'
   with_items:
