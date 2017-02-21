@@ -2,31 +2,69 @@
 Bifrost Guide
 =============
 
+From the Bifrost developer documentation:
 
-Prep host
-=========
+    Bifrost (pronounced bye-frost) is a set of Ansible playbooks that automates
+    the task of deploying a base image onto a set of known hardware using
+    Ironic.  It provides modular utility for one-off operating system deployment
+    with as few operational requirements as reasonably possible.
 
-Clone kolla
------------
+Kolla uses Bifrost as a mechanism for bootstrapping an OpenStack control plane
+on a set of baremetal servers.  Kolla provides a container image for Bifrost.
+Kolla Ansible provides a playbook to configure and deploy the Bifrost
+container, as well as building an image and provisioning it onto the baremetal
+nodes.
 
-::
+Hosts in the System
+===================
 
-    git clone https://github.com/openstack/kolla
-    cd kolla
+In a system deployed by Bifrost we define a number of classes of hosts.
 
-set up kolla dependencies :doc:`quickstart`
+Control host
+    The control host is the host on which Kolla and Kolla Ansible will be
+    installed, and is typically where the cloud will be managed from.
+Deployment host
+    The deployment host runs the Bifrost deploy container and is used to
+    provision the cloud hosts.
+Cloud hosts
+    The cloud hosts run the OpenStack control plane, compute and storage
+    services.
 
-Fix hosts file
---------------
+In many cases the control and deployment host will be the same, although this is
+not mandatory.
 
-Docker bind mounts ``/etc/hosts`` into the container from a volume
-This prevents atomic renames which will prevent ansible from fixing
-the ``/etc/hosts`` file automatically.
+Cloud Deployment Procedure
+==========================
 
-To enable bifrost to be bootstrapped correctly add the deployment
-hosts hostname to 127.0.0.1 line for example:
+Cloud deployment using Kolla and Bifrost follows the following high level steps:
 
-::
+#. install and configure Kolla and Kolla Ansible on the control host
+#. deploy Bifrost on the deployment host
+#. use Bifrost to build a base OS image and provision cloud hosts with this
+   image
+#. deploy OpenStack services on the cloud hosts
+
+Preparation
+===========
+
+Prepare the Control Host
+------------------------
+
+Follow the :doc:`quickstart` guide instructions to install Kolla, Kolla Ansible
+and their dependencies.
+
+Prepare the Deployment Host
+---------------------------
+
+RabbitMQ requires that the system's hostname resolves to the IP address that it
+has been configured to use, which with Bifrost will be ``127.0.0.1``.  Bifrost
+will attempt to modify ``/etc/hosts`` on the deployment host to ensure that this
+is the case.  Docker bind mounts ``/etc/hosts`` into the container from a
+volume.  This prevents atomic renames which will prevent ansible from fixing the
+``/etc/hosts`` file automatically.
+
+To enable bifrost to be bootstrapped correctly add an entry to ``/etc/hosts``
+resolving the deployment host's hostname to ``127.0.0.1``, for example::
 
     ubuntu@bifrost:/repo/kolla$ cat /etc/hosts
     127.0.0.1 bifrost localhost
@@ -40,58 +78,93 @@ hosts hostname to 127.0.0.1 line for example:
     ff02::3 ip6-allhosts
     192.168.100.15 bifrost
 
+Build a Bifrost Container Image
+===============================
 
-Enable source build type
-========================
+This section provides instructions on how to build a container image for Bifrost
+using Kolla.
 
-Via config file
----------------
+Enable Source Build Type
+------------------------
 
-::
+Currently Kolla only supports the source install type for the Bifrost image.
+
+Configuration File
+~~~~~~~~~~~~~~~~~~
+
+If required, generate a default configuration file for ``kolla-build``::
 
     tox -e genconfig
 
-Modify ``kolla-build.conf`` as follows.
-Set ``install_type`` to ``source``
-
-::
+Modify ``kolla-build.conf``, setting ``install_type`` to ``source``::
 
     install_type = source
 
 Command line
-------------
+~~~~~~~~~~~~
 
 Alternatively if you do not wish to use the ``kolla-build.conf``
 you can enable a source build by appending ``-t source`` to
 your ``kolla-build`` or ``tools/build.py`` command.
 
 Build container
-===============
+---------------
 
 Development
------------
+~~~~~~~~~~~
 
 ::
 
     tools/build.py bifrost-deploy
 
 Production
-----------
+~~~~~~~~~~
 
 ::
 
     kolla-build bifrost-deploy
 
-Prepare bifrost configs
-=======================
+Configure and Deploy a Bifrost Container
+========================================
 
-Create servers.yml
-------------------
+This section provides instructions for how to configure and deploy a container
+running Bifrost services.
 
-The ``servers.yml`` will describing your physical nodes and list IPMI
-credentials.  See bifrost dynamic inventory examples for more details.
+Prepare Kolla Ansible Configuration
+-----------------------------------
 
-For example ``/etc/kolla/config/bifrost/servers.yml``
+Follow the instructions in :doc:`quickstart` to prepare Kolla Ansible's global
+configuration file ``globals.yml``.  For Bifrost, the
+``bifrost_network_interface`` variable should be set to the name of the
+interface that will be used to provision bare metal cloud hosts if this is
+different than ``network_interface``.  For example to use ``eth1``::
+
+.. code-block:: yaml
+
+   bifrost_network_interface: eth1
+
+Note that this interface should typically have L2 network connectivity with the
+bare metal cloud hosts in order to provide DHCP leases with PXE boot options.
+
+Prepare Bifrost Configuration
+-----------------------------
+
+Bifrost configuration files should be placed in the Kolla custom configuration
+directory (by default this is ``/etc/kolla/config``) or in a ``bifrost``
+subdirectory.
+
+Create a Bifrost Inventory
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The file ``servers.yml`` defines the Bifrost hardware inventory that will be
+used to populate Ironic.  See the Bifrost dynamic inventory examples for further
+details.
+
+For example, the following inventory defines a single node managed via the
+Ironic ``agent_ipmitool`` driver.  The inventory contains credentials required
+to access the node's BMC via IPMI, the MAC addresses of the node's NICs, an IP
+address to configure the node's configdrive with, a set of scheduling properties
+and a logical name.
 
 .. code-block:: yaml
 
@@ -117,44 +190,49 @@ For example ``/etc/kolla/config/bifrost/servers.yml``
         cpus: "16"
       name: "cloud1"
 
-adjust as appropriate for your deployment
+The required inventory will be specific to your hardware and environment.
 
-Create bifrost.yml
-------------------
-By default kolla mostly use bifrosts default playbook values.
-Parameters passed to the bifrost install playbook can be overridden by
-creating a ``bifrost.yml`` file in the kolla custom config directory or in a
-bifrost sub directory.
-For example ``/etc/kolla/config/bifrost/bifrost.yml``
+Create Bifrost Configuration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-::
+The file ``bifrost.yml`` provides global configuration for the Bifrost
+playbooks.  By default Kolla mostly uses Bifrost's default variale values.  For
+details on Bifrost's variables see the Bifrost documentation.
 
-    mysql_service_name: mysql
-    ansible_python_interpreter: /var/lib/kolla/venv/bin/python
-    network_interface: < add you network interface here >
-    # uncomment below if needed
-    # dhcp_pool_start: 192.168.2.200
-    # dhcp_pool_end: 192.168.2.250
-    # dhcp_lease_time: 12h
-    # dhcp_static_mask: 255.255.255.0
+For example:
 
-Create Disk Image Builder Config
---------------------------------
-By default kolla mostly use bifrosts default playbook values when
-building the baremetal os image. The baremetal os image can be customised
-by creating a ``dib.yml`` file in the kolla custom config directory or in a
-bifrost sub directory.
-For example ``/etc/kolla/config/bifrost/dib.yml``
+.. code-block:: yaml
 
-::
+   mysql_service_name: mysql
+   ansible_python_interpreter: /var/lib/kolla/venv/bin/python
+   enabled_drivers: agent_ipmitool,agent_ipminative
+   # uncomment below if needed
+   # dhcp_pool_start: 192.168.2.200
+   # dhcp_pool_end: 192.168.2.250
+   # dhcp_lease_time: 12h
+   # dhcp_static_mask: 255.255.255.0
 
-    dib_os_element: ubuntu
+Create Disk Image Builder Configuration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The file ``dib.yml`` provides configuration for Bifrost's image build playbooks.
+By default Kolla mostly uses Bifrost's default variable values when building the
+baremetal OS and deployment images.  For details on Bifrost's variables see the
+Bifrost documentation.
+
+For example to use the ``ubuntu`` Disk Image Builder OS element:
+
+.. code-block:: yaml
+
+   dib_os_element: ubuntu
 
 Deploy Bifrost
-=========================
+--------------
 
-Ansible
--------
+The Bifrost container can be deployed either using Kolla Ansible or manually.
+
+Kolla Ansible
+~~~~~~~~~~~~~
 
 Development
 ___________
@@ -171,16 +249,17 @@ __________
     kolla-ansible deploy-bifrost
 
 Manual
-------
+~~~~~~
 
 Start Bifrost Container
 _______________________
+
 ::
 
     docker run -it --net=host -v /dev:/dev -d --privileged --name bifrost_deploy kolla/ubuntu-source-bifrost-deploy:3.0.1
 
-Copy configs
-____________
+Copy Configuration Files
+________________________
 
 .. code-block:: console
 
@@ -189,22 +268,22 @@ ____________
     docker cp /etc/kolla/config/bifrost/bifrost.yml bifrost_deploy:/etc/bifrost/bifrost.yml
     docker cp /etc/kolla/config/bifrost/dib.yml bifrost_deploy:/etc/bifrost/dib.yml
 
-Bootstrap bifrost
+Bootstrap Bifrost
 _________________
 
 ::
 
     docker exec -it bifrost_deploy bash
 
-Generate ssh key
-~~~~~~~~~~~~~~~~
+Generate an SSH Key
+___________________
 
 ::
 
     ssh-keygen
 
-Source env variables
-~~~~~~~~~~~~~~~~~~~~
+Source Environment Variables
+____________________________
 
 ::
 
@@ -214,14 +293,15 @@ Source env variables
     cd playbooks/
 
 
-Bootstrap and start services
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Bootstrap and Start Services
+____________________________
+
 .. code-block:: console
 
-    ansible-playbook -vvvv -i /bifrost/playbooks/inventory/localhost /bifrost/playbooks/install.yaml -e @/etc/bifrost/bifrost.yml
+    ansible-playbook -vvvv -i /bifrost/playbooks/inventory/target /bifrost/playbooks/install.yaml -e @/etc/bifrost/bifrost.yml
 
-Check ironic is running
-=======================
+Validate the Deployed Container
+===============================
 
 .. code-block:: console
 
@@ -239,30 +319,33 @@ Running "ironic node-list" should return with no nodes, for example
     +------+------+---------------+-------------+--------------------+-------------+
     +------+------+---------------+-------------+--------------------+-------------+
 
-
 Enroll and Deploy Physical Nodes
 ================================
 
-Ansible
--------
+Once we have deployed a Bifrost container we can use it to provision the bare
+metal cloud hosts specified in the inventory file.  Again, this can be done
+either using Kolla Ansible or manually.
+
+Kolla Ansible
+-------------
 
 Development
-___________
+~~~~~~~~~~~
 
 ::
 
     tools/kolla-ansible deploy-servers
 
 Production
-__________
+~~~~~~~~~~
 
 ::
 
     kolla-ansible deploy-servers
 
-
 Manual
 ------
+
 .. code-block:: console
 
     docker exec -it bifrost_deploy bash
@@ -275,44 +358,46 @@ Manual
     cd /bifrost
     . env-vars
     export BIFROST_INVENTORY_SOURCE=/etc/bifrost/servers.yml
-    ansible-playbook -vvvv -i inventory/bifrost_inventory.py deploy-dynamic.yaml -e "ansible_python_interpreter=/var/lib/kolla/venv/bin/python" -e network_interface=<prvisioning interface> -e @/etc/bifrost/dib.yml
+    ansible-playbook -vvvv -i inventory/bifrost_inventory.py deploy-dynamic.yaml -e "ansible_python_interpreter=/var/lib/kolla/venv/bin/python" -e network_interface=<prvisioning interface> -e @/etc/bifrost/bifrost.yml
 
 At this point ironic should clean down your nodes and install the default
-os image.
+OS image.
 
-Advanced configuration
+Advanced Configuration
 ======================
 
-Bring your own image
+Bring Your Own Image
 --------------------
+
 TODO
 
-Bring your own ssh key
+Bring Your Own SSH Key
 ----------------------
+
 To use your own ssh key after you have generated the ``passwords.yml`` file
-update the private and public keys under bifrost_ssh_key.
+update the private and public keys under ``bifrost_ssh_key``.
 
 Known issues
 ============
 
 SSH daemon not running
 ----------------------
-By default sshd is installed in the image but may not be enabled.
-If you encounter this issue you will have to access the server physically in
-recovery mode to enable the ssh service. If your hardware supports it, this
-can be done remotely with ipmitool and serial over lan. For example
+
+By default ``sshd`` is installed in the image but may not be enabled.  If you
+encounter this issue you will have to access the server physically in recovery
+mode to enable the ``sshd`` service. If your hardware supports it, this can be
+done remotely with ``ipmitool`` and Serial Over LAN. For example
 
 .. code-block:: console
 
     ipmitool -I lanplus -H 192.168.1.30 -U admin -P root sol activate
 
-
 References
 ==========
 
-Docs: http://docs.openstack.org/developer/bifrost/
+Bifrost documentation: http://docs.openstack.org/developer/bifrost/
 
-Troubleshooting: http://docs.openstack.org/developer/bifrost/troubleshooting.html
+Bifrost troubleshooting guide: http://docs.openstack.org/developer/bifrost/troubleshooting.html
 
-Code: https://github.com/openstack/bifrost
+Bifrost code repository: https://github.com/openstack/bifrost
 
