@@ -608,7 +608,7 @@ the content shown below.
     mkdir /etc/kolla/config/nova
     cat << EOF > /etc/kolla/config/nova/nova-compute.conf
     [libvirt]
-    virt_type=qemu
+    virt_type = qemu
     EOF
 
 For *all-in-one* deployments, the following commands can be run. These will
@@ -624,13 +624,13 @@ commands.
 
 ::
 
-    kolla-ansible prechecks -i /path/to/all-in-one
+    kolla-ansible prechecks -i /usr/share/kolla-ansible/ansible/inventory/all-in-one
 
 Deploy OpenStack.
 
 ::
 
-    kolla-ansible deploy -i /path/to/all-in-one
+    kolla-ansible deploy -i /usr/share/kolla-ansible/ansible/inventory/all-in-one
 
 List the running containers.
 
@@ -650,7 +650,7 @@ with a glance image and neutron networks.
 
 ::
 
-    source /etc/kolla/admin-openrc.sh
+    . /etc/kolla/admin-openrc.sh
 
     #centOS
     cd /usr/share/kolla-ansible
