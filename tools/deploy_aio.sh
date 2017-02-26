@@ -56,6 +56,10 @@ function check_failure {
     done
 
     copy_logs
+
+    if [[ -n "$failed_containers" ]]; then
+        exit 1;
+    fi
 }
 
 function write_configs {
