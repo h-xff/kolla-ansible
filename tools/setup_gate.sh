@@ -19,6 +19,10 @@ if [[ ! -f /etc/sudoers.d/jenkins ]]; then
     echo "jenkins ALL=(:docker) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/jenkins
 fi
 
+if [[ "$BASE_DISTRO" != "ubuntu" ]]; then
+    exit 1
+fi
+
 function clone_repos {
     cat > /tmp/clonemap <<EOF
 clonemap:
