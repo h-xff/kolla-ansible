@@ -240,7 +240,7 @@ ports in the hosts network stack, which could prevent the pods from working.
 Logging & Monitoring
 --------------------
 
-To reuse Kolla's containers, kolla-kubernetes will use elastic search, heka, and
+To reuse Kolla's containers, kolla-kubernetes will use elastic search, fluentd, and
 kibana as the default logging mechanism.
 
 The community will implement centralized logging by using a 'side car' container
