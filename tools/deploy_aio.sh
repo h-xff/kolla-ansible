@@ -24,6 +24,11 @@ function copy_logs {
     # NOTE(SamYaple): Fix permissions for log extraction in gate
     chmod -R 777 /tmp/logs/kolla /tmp/logs/kolla_configs /tmp/logs/system_logs
     ara generate html /tmp/logs/playbook_reports/
+
+    ls -alh /var/lib/docker/volumes/nova_compute/_data/instances/**/
+    docker exec nova_compute ls -alh /var/lib/nova/instances
+    docker exec nova_libvirt groups
+    docker exec nova_compute groups
 }
 
 function sanity_check {
