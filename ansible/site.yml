@@ -6,7 +6,6 @@
 # Ansible gathering facts twice.
 - name: Gather facts for all hosts
   hosts: all
-  serial: '{{ serial|default("0") }}'
   gather_facts: false
   tasks:
     - setup:
@@ -21,7 +20,6 @@
 # which can be very inefficient.
 - name: Gather facts for all hosts (if using --limit)
   hosts: all
-  serial: '{{ serial|default("0") }}'
   gather_facts: false
   tasks:
     - setup:
@@ -58,7 +56,6 @@
   hosts:
     - chrony-server
     - chrony
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: chrony,
         tags: chrony,
@@ -66,7 +63,6 @@
 
 - name: Apply role collectd
   hosts: collectd
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: collectd,
         tags: collectd,
@@ -74,7 +70,6 @@
 
 - name: Apply role elasticsearch
   hosts: elasticsearch
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: elasticsearch,
         tags: elasticsearch,
@@ -82,7 +77,6 @@
 
 - name: Apply role influxdb
   hosts: influxdb
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: influxdb,
         tags: influxdb,
@@ -91,7 +85,6 @@
 - name: Apply role telegraf
   hosts:
     - telegraf
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: telegraf,
         tags: telegraf,
@@ -107,7 +100,6 @@
 
 - name: Apply role kibana
   hosts: kibana
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: kibana,
         tags: kibana,
@@ -115,7 +107,6 @@
 
 - name: Apply role memcached
   hosts: memcached
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: memcached,
         tags: [memcache, memcached],
@@ -123,7 +114,6 @@
 
 - name: Apply role mariadb
   hosts: mariadb
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: mariadb,
         tags: mariadb,
@@ -133,7 +123,6 @@
   hosts:
     - iscsid
     - tgtd
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: iscsi,
         tags: iscsi,
@@ -142,7 +131,6 @@
 - name: Apply role multipathd
   hosts:
     - multipathd
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: multipathd,
         tags: multipathd,
@@ -157,7 +145,6 @@
 
 - name: Apply role etcd
   hosts: etcd
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: etcd,
         tags: etcd,
@@ -165,7 +152,6 @@
 
 - name: Apply role keystone
   hosts: keystone
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: keystone,
         tags: keystone,
@@ -176,7 +162,6 @@
     - ceph-mon
     - ceph-osd
     - ceph-rgw
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: ceph,
         tags: ceph,
@@ -184,7 +169,6 @@
 
 - name: Apply role karbor
   hosts: karbor
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: karbor,
         tags: karbor,
@@ -196,7 +180,6 @@
     - swift-container-server
     - swift-object-server
     - swift-proxy-server
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: swift,
         tags: swift,
@@ -207,7 +190,6 @@
     - ceph-mon
     - glance-api
     - glance-registry
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: glance,
         tags: glance,
@@ -219,7 +201,6 @@
     - ironic-conductor
     - ironic-inspector
     - ironic-pxe
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: ironic,
         tags: ironic,
@@ -234,7 +215,6 @@
     - nova-consoleauth
     - nova-novncproxy
     - nova-scheduler
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: nova,
         tags: nova,
@@ -242,7 +222,6 @@
 
 - name: Apply role panko
   hosts: panko-api
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: panko,
         tags: panko,
@@ -260,7 +239,6 @@
     - neutron-vpnaas-agent
     - compute
     - manila-share
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: neutron,
         tags: neutron,
@@ -281,7 +259,6 @@
     - cinder-backup
     - cinder-scheduler
     - cinder-volume
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: cinder,
         tags: cinder,
@@ -292,7 +269,6 @@
     - heat-api
     - heat-api-cfn
     - heat-engine
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: heat,
         tags: heat,
@@ -301,7 +277,6 @@
 - name: Apply role horizon
   hosts:
     - horizon
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: horizon,
         tags: horizon,
@@ -311,7 +286,6 @@
   hosts:
     - murano-api
     - murano-engine
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: murano,
         tags: murano,
@@ -323,7 +297,6 @@
     - solum-worker
     - solum-deployer
     - solum-conductor
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: solum,
         tags: solum,
@@ -333,7 +306,6 @@
   hosts:
     - magnum-api
     - magnum-conductor
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: magnum,
         tags: magnum,
@@ -344,7 +316,6 @@
     - mistral-api
     - mistral-engine
     - mistral-executor
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: mistral,
         tags: mistral,
@@ -354,7 +325,6 @@
   hosts:
     - sahara-api
     - sahara-engine
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: sahara,
         tags: sahara,
@@ -363,7 +333,6 @@
 - name: Apply role mongodb
   hosts:
     - mongodb
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: mongodb,
         tags: mongodb,
@@ -375,7 +344,6 @@
     - manila-data
     - manila-share
     - manila-scheduler
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: manila,
         tags: manila,
@@ -386,7 +354,6 @@
     - gnocchi-api
     - gnocchi-metricd
     - gnocchi-statsd
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: gnocchi,
         tags: gnocchi,
@@ -396,7 +363,6 @@
   hosts:
     - ceilometer
     - compute
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: ceilometer,
         tags: ceilometer,
@@ -405,7 +371,6 @@
 - name: Apply role aodh
   hosts:
     - aodh
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: aodh,
         tags: aodh,
@@ -416,7 +381,6 @@
     - barbican-api
     - barbican-keystone-listener
     - barbican-worker
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: barbican,
         tags: barbican,
@@ -427,7 +391,6 @@
     - congress-api
     - congress-policy-engine
     - congress-datasource
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: congress,
         tags: congress,
@@ -436,7 +399,6 @@
 - name: Apply role tempest
   hosts:
     - tempest
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: tempest,
         tags: tempest,
@@ -449,7 +411,6 @@
     - designate-mdns
     - designate-worker
     - designate-sink
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: designate,
         tags: designate,
@@ -457,7 +418,6 @@
 
 - name: Apply role rally
   hosts: rally
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: rally,
         tags: rally,
@@ -466,7 +426,6 @@
 - name: Apply role vmtp
   hosts:
     - vmtp
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: vmtp,
         tags: vmtp,
@@ -477,7 +436,6 @@
     - trove-api
     - trove-conductor
     - trove-taskmanager
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: trove,
         tags: trove,
@@ -488,7 +446,6 @@
     - watcher-api
     - watcher-engine
     - watcher-applier
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: watcher,
         tags: watcher,
@@ -497,7 +454,6 @@
 - name: Apply role grafana
   hosts:
     - grafana
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: grafana,
         tags: grafana,
@@ -507,7 +463,6 @@
   hosts:
     - cloudkitty-api
     - cloudkitty-processor
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: cloudkitty,
         tags: cloudkitty,
@@ -516,7 +471,6 @@
 - name: Apply role freezer
   hosts:
     - freezer-api
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: freezer,
         tags: freezer,
@@ -526,7 +480,6 @@
   hosts:
     - senlin-api
     - senlin-engine
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: senlin,
         tags: senlin,
@@ -536,7 +489,6 @@
   hosts:
     - searchlight-api
     - searchlight-listener
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: searchlight,
         tags: searchlight,
@@ -544,7 +496,6 @@
 
 - name: Apply role tacker
   hosts: tacker
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: tacker,
         tags: tacker,
@@ -556,7 +507,6 @@
     - octavia-health-manager
     - octavia-housekeeping
     - octavia-worker
-  serial: '{{ serial|default("0") }}'
   roles:
     - { role: octavia,
         tags: octavia,
