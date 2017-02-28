@@ -211,7 +211,12 @@ class DockerWorker(object):
             'version': self.params.get('api_version')
         }
 
-        self.dc = docker.Client(**options)
+        try:
+            docker_client = docker.Client
+        except AttributeError:
+            docker_client = docker.APIClient
+
+        self.dc = docker_client(**options)
 
     def generate_tls(self):
         tls = {'verify': self.params.get('tls_verify')}
