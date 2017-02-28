@@ -1,0 +1,20 @@
+---
+- name: Register keystone endpoint ID
+  command: openstack endpoint list --interface {{ item.interface }} --service identity --column ID -f value
+  register: endpoint_id
+  changed_when: False
+  with_items:
+    - {'interface': 'admin', 'url': '{{ keystone_admin_url }}'}
+    - {'interface': 'internal', 'url': '{{ keystone_internal_url }}'}
+    - {'interface': 'public', 'url': '{{ keystone_public_url }}'}
+
+- name: Update keystone endpoint URL to be versionless
+  command: >
+    openstack endpoint set --interface {{ item[0]['interface'] }}
+    --url {{ item[0]['url'] }} {{ item[1].stdout }}
+  changed_when: False
+  with_together:
+    - [{'interface': 'admin', 'url': '{{ keystone_admin_url }}'},
+       {'interface': 'internal', 'url': '{{ keystone_internal_url }}'},
+       {'interface': 'public', 'url': '{{ keystone_public_url }}'}]
+    - "{{ endpoint_id.results }}"
