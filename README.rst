@@ -78,6 +78,8 @@ Kolla-Ansible deploys containers for the following OpenStack projects:
 - `Trove <http://docs.openstack.org/developer/trove/>`__
 - `Vmtp <http://vmtp.readthedocs.io/en/latest/>`__
 - `Watcher <http://docs.openstack.org/developer/watcher/>`__
+- `Zaqar <http://docs.openstack.org/developer/zaqar/>`__
+- `Zun <http://wiki.openstack.org/wiki/zun>`__
 
 Infrastructure components
 -------------------------
@@ -94,10 +96,10 @@ Kolla-Ansible deploys containers for the following infrastructure components:
 - `HAProxy <http://www.haproxy.org/>`__ and
   `Keepalived <http://www.keepalived.org/>`__ for high availability of services
   and their endpoints.
-- `Heka <http://hekad.readthedocs.org/>`__ A distributed and
-  scalable logging system for OpenStack services.
 - `MariaDB and Galera Cluster <https://mariadb.com/kb/en/mariadb/galera-cluster/>`__
   for highly available MySQL databases
+- `Kafka <http://kafka.apache.org/documentation/>`__ A distributed streaming
+  platform.
 - `MongoDB <https://www.mongodb.org/>`__ as a database backend for Ceilometer
   and Gnocchi
 - `Open vSwitch <http://openvswitch.org/>`__ and Linuxbridge backends for Neutron
