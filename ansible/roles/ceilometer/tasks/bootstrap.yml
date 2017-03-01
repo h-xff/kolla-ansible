@@ -9,6 +9,8 @@
   when:
     - ceilometer_database_type == "mongodb"
 
+# (duonghq) Checking if we can connect / create database with
+# given address, or we use our default one.
 - name: Checking Ceilometer mysql database
   kolla_toolbox:
     module_name: mysql_db
@@ -39,7 +41,7 @@
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - "'FAILED' in mysql_access.stdout"
+    - mysql_access.failed
 
 - name: Creating Ceilometer database user and setting permissions
   kolla_toolbox:
@@ -58,7 +60,7 @@
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - "'FAILED' in mysql_access.stdout"
+    - mysql_access.failed
 
 # TODO(Jeffrey4l): fix idempotent when ceilometer_database_type == "gnocchi"
 # NOTE(vbel): bootstrapping of mysql db for ceilometer is idempotent
