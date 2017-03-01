@@ -346,8 +346,8 @@ Copy the configuration files globals.yml and passwords.yml to /etc directory.
     cp -r /usr/local/share/kolla-ansible/etc_examples/kolla /etc/kolla/
 
 The inventory files (all-in-one and multinode) are located in
-/usr/local/share/kolla-ansible/ansible/inventory. Copy the configuration files to the
-current directory.
+/usr/local/share/kolla-ansible/ansible/inventory. Copy the configuration files
+to the current directory.
 
 ::
 
@@ -621,6 +621,10 @@ wrapped in the kolla-script in the future.
 First, validate that the deployment targets are in a state where Kolla may
 deploy to them. Provide the correct path to inventory file in the following
 commands.
+
+.. note:: For the prechecks to work, the variable ``enable_haproxy`` must be
+   set to ``'no'``. You can achieve this by adding ``enable_haproxy : 'no'``
+   to ``/etc/kolla/globals.yml`` .
 
 ::
 
