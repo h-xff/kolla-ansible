@@ -5,7 +5,7 @@ neutron_services:
   openvswitch-db-server:
     container_name: "openvswitch_db"
     image: "{{ openvswitch_db_image_full }}"
-    enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
+    enabled: "{{ neutron_plugin_agent == 'openvswitch' and not external_openvswitch | bool }}"
     host_in_groups: >-
       {{
       True if orchestration_engine == 'KUBERNETES' else
@@ -25,7 +25,7 @@ neutron_services:
   openvswitch-vswitchd:
     container_name: "openvswitch_vswitchd"
     image: "{{ openvswitch_vswitchd_image_full }}"
-    enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
+    enabled: "{{ neutron_plugin_agent == 'openvswitch' and not external_openvswitch | bool }}"
     host_in_groups: >-
       {{
       True if orchestration_engine == 'KUBERNETES' else
