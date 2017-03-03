@@ -9,6 +9,16 @@
     - item.value.enabled | bool
   with_dict: "{{ panko_services }}"
 
+- name: Ensuring custom config files exist
+  file:
+    path: "{{ node_custom_config }}/{{ project_name }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ panko_services }}"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
