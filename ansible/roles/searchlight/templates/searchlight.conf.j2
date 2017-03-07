@@ -51,11 +51,21 @@ memcache_security_strategy = ENCRYPT
 memcache_secret_key = {{ memcache_secret_key }}
 memcached_servers = {% for host in groups['memcached'] %}{% if orchestration_engine == 'KUBERNETES' %}memcached{% else %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}{% endif %}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
+{% if not enable_cinder | bool %}
+[resource_plugin:os_cinder_volume]
+enabled = False
+
+[resource_plugin:os_cinder_snapshot]
+enabled = False
+{% endif %}
+
+{% if not enable_designate | bool %}
 [resource_plugin:os_designate_zone]
 enabled = False
 
 [resource_plugin:os_designate_recordset]
 enabled = False
+{% endif %}
 
 {% if not enable_swift | bool %}
 [resource_plugin:os_swift_account]
@@ -70,6 +80,15 @@ enabled = False
 
 {% if not enable_nova | bool %}
 [resource_plugin:os_server_nova]
+enabled = False
+
+[resource_plugin:os_nova_hypervisor]
+enabled = False
+
+[resource_plugin:os_nova_flavor]
+enabled = False
+
+[resource_plugin:os_nova_servergroup]
 enabled = False
 {% endif %}
 
@@ -86,5 +105,11 @@ enabled = False
 enabled = False
 
 [resource_plugin:os_neutron_port]
+enabled = False
+
+[resource_plugin:os_neutron_floatingip]
+enabled = False
+
+[resource_plugin:os_neutron_security_group]
 enabled = False
 {% endif %}
