@@ -24,3 +24,9 @@ swift_url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ swift_api_por
 [database]
 connection = mysql+pymysql://{{ trove_database_user }}:{{ trove_database_password }}@{{ trove_database_address }}/{{ trove_database_name }}
 max_retries = -1
+
+{% if enable_ceilometer | bool or enable_searchlight | bool %}
+[oslo_messaging_notifications]
+driver = messagingv2
+topics = 'notifications'
+{% endif %}
