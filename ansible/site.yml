@@ -103,6 +103,14 @@
         tags: telegraf,
         when: enable_telegraf | bool }
 
+- name: Apply role snap-telemetry
+  hosts: snap
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: snap,
+        tags: snap,
+        when: enable_snap | bool }
+
 - name: Apply role haproxy
   gather_facts: false
   hosts:
