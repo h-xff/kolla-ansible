@@ -1,0 +1,19 @@
+---
+snap_services:
+  snap:
+    container_name: snap
+    group: snap
+    enabled: true
+    image: "{{ snap_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/snap/:{{ container_config_directory }}/"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+
+
+####################
+# Docker
+####################
+snap_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-snap"
+snap_tag: "{{ openstack_release }}"
+snap_image_full: "{{ snap_image }}:{{ snap_tag }}"

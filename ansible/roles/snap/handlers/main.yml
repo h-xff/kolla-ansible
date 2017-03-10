@@ -1,0 +1,21 @@
+---
+- name: Restart snap container
+  vars:
+    service_name: "snap"
+    service: "{{ snap_services[service_name] }}"
+    config_json: "{{ snap_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    snap_conf: "{{ snap_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    snap_container: "{{ check_snap_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or snap_conf.changed | bool
+      or snap_container.changed | bool
