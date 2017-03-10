@@ -99,8 +99,14 @@ memcached_servers = {% for host in groups['memcached'] %}{% if orchestration_eng
 [oslo_messaging_notifications]
 {% if enable_ceilometer | bool or enable_searchlight | bool or enable_designate | bool %}
 driver = messagingv2
-{% set topics=["notifications" if enable_ceilometer | bool else "", "notifications_designate" if enable_designate | bool else ""] %}
-topics = {{ topics|reject("equalto", "")|list|join(",") }}
+{% set notification_topics = [] %}
+{% if enable_ceilometer | bool or enable_searchlight | bool %}
+{%   set _ = notification_topics.append('notifications') %}
+{% endif %}
+{% if enable_designate | bool %}
+{%   set _ = notification_topics.append('notifications_designate') %}
+{% endif %}
+topics = {{ notification_topics | join(',') }}
 {% else %}
 driver = noop
 {% endif %}
