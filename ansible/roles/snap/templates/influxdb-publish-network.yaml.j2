@@ -1,0 +1,21 @@
+---
+  version: 1
+  schedule:
+    type: "simple"
+    interval: "3s"
+  max-failures: 1
+  workflow:
+    collect:
+      metrics:
+        /intel/procfs/iface/*: {}
+      publish:
+        - plugin_name: "influxdb"
+          config:
+             host: "{{ influxdb_host }}"
+             port: 8086
+             database: "{{ snap_database_name }}"
+             user: "{{ snap_database_user }}"
+             password: "{{ snap_database_password }}"
+             scheme: http
+             skip-verify: false
+             isMultiFields: false

@@ -1,0 +1,31 @@
+---
+project_name: "snap"
+influxdb_host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+
+snap_services:
+  snap:
+    container_name: snap
+    group: snap
+    enabled: true
+    image: "{{ snap_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/snap/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "/proc:/proc_host"
+      - "/var/lib/docker:/var/lib/docker"
+      - "/sys/fs/cgroup:/sys/fs/cgroup"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+####################
+# Docker
+####################
+snap_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-snap"
+snap_tag: "{{ openstack_release }}"
+snap_image_full: "{{ snap_image }}:{{ snap_tag }}"
+
+###################
+# InfluxDB
+###################
+snap_database_user: "admin"
+snap_database_password: "admin"
