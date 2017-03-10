@@ -320,3 +320,12 @@ service_plugins:
     enabled: "{{ neutron_plugin_agent == 'sfc' }}"
 
 neutron_service_plugins: "{{ service_plugins|selectattr('enabled', 'equalto', true)|list }}"
+
+####################
+# Notification
+####################
+neutron_notification_topics:
+  - name: notifications
+    enabled: "{{ enabled_ceilometer | bool or enabled_searchlight | bool }}"
+  - name: notifications_designate
+    enabled: "{{ enabled_designate | bool }}"
