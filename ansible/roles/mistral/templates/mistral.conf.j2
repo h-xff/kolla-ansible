@@ -38,5 +38,8 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 [mistral]
 url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ mistral_api_port }}
 
+{% if enable_ceilometer | bool %}
 [oslo_messaging_notifications]
-driver = noop
+driver = messagingv2
+topics = 'notifications'
+{% endif %}
