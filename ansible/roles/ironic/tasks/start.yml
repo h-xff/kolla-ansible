@@ -9,6 +9,7 @@
       - "{{ node_config_directory }}/ironic-pxe/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "ironic_pxe:/tftpboot/"
+      - "kolla_logs:/var/log/kolla"
   when: inventory_hostname in groups['ironic-pxe']
 
 - name: Starting ironic-api container
@@ -63,4 +64,5 @@
     volumes:
       - "{{ node_config_directory }}/ironic-dnsmasq/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla"
   when: inventory_hostname in groups['ironic-inspector']
