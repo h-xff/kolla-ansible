@@ -1,9 +1,7 @@
 ---
 - name: Starting fluentd container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    environment:
+  docker_container:
+    env:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       SKIP_LOG_SETUP: "true"
     image: "{{ fluentd_image_full }}"
@@ -14,10 +12,8 @@
       - "kolla_logs:/var/log/kolla/"
 
 - name: Starting kolla-toolbox container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    environment:
+  docker_container:
+    env:
       ANSIBLE_NOCOLOR: "1"
       ANSIBLE_LIBRARY: "/usr/share/ansible"
     image: "{{ kolla_toolbox_image_full }}"
@@ -35,9 +31,7 @@
   changed_when: false
 
 - name: Starting cron container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
+  docker_container:
     image: "{{ cron_image_full }}"
     name: "cron"
     volumes:

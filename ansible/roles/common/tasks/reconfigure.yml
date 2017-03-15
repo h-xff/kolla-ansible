@@ -21,9 +21,9 @@
   register: container_env
 
 - name: Removing the fluentd container
-  kolla_docker:
+  docker_container:
     name: "fluentd"
-    action: "remove_container"
+    state: absent
   register: remove_container
   when:
     - config_strategy == "COPY_ONCE" or container_env["KOLLA_CONFIG_STRATEGY"] == "COPY_ONCE"
@@ -33,9 +33,9 @@
   when: remove_container.changed
 
 - name: Restarting the fluentd container
-  kolla_docker:
+  docker_container:
     name: "fluentd"
-    action: "restart_container"
+    restart: true
   when:
     - config_strategy == "COPY_ALWAYS"
     - container_env["KOLLA_CONFIG_STRATEGY"] == "COPY_ALWAYS"
