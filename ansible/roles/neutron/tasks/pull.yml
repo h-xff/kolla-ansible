@@ -1,9 +1,8 @@
 ---
 - name: Pulling neutron images
-  kolla_docker:
-    action: "pull_image"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ item.value.image }}"
+  docker_image:
+    name: "{{ item.value.image }}"
+    state: present
   when:
     - item.value.enabled | bool
     - item.value.host_in_groups | bool

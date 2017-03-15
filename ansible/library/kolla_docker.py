@@ -38,7 +38,6 @@ options:
       - create_volume
       - get_container_env
       - get_container_state
-      - pull_image
       - remove_container
       - remove_volume
       - recreate_or_restart_container
@@ -178,10 +177,6 @@ EXAMPLES = '''
       kolla_docker:
         name: test_container
         action: remove_container
-    - name: Pull image without starting container
-      kolla_docker:
-        action: pull_container
-        image: private-registry.example.com:5000/ubuntu
     - name: Create named volume
         action: create_volume
         name: name_of_volume
@@ -436,56 +431,6 @@ class DockerWorker(object):
         else:
             return full_image, 'latest'
 
-    def pull_image(self):
-        if self.params.get('auth_username'):
-            self.dc.login(
-                username=self.params.get('auth_username'),
-                password=self.params.get('auth_password'),
-                registry=self.params.get('auth_registry'),
-                email=self.params.get('auth_email')
-            )
-
-        image, tag = self.parse_image()
-
-        statuses = [
-            json.loads(line.strip().decode('utf-8')) for line in self.dc.pull(
-                repository=image, tag=tag, stream=True
-            )
-        ]
-
-        for status in reversed(statuses):
-            if 'error' in status:
-                if status['error'].endswith('not found'):
-                    self.module.fail_json(
-                        msg="The requested image does not exist: {}:{}".format(
-                            image, tag),
-                        failed=True
-                    )
-                else:
-                    self.module.fail_json(
-                        msg="Unknown error message: {}".format(
-                            status['error']),
-                        failed=True
-                    )
-
-            if status and status.get('status'):
-                # NOTE(SamYaple): This allows us to use v1 and v2 docker
-                # registries.  Eventually docker will stop supporting v1
-                # registries and when that happens we can remove this.
-                if 'legacy registry' in status['status']:
-                    continue
-                elif 'Downloaded newer image for' in status['status']:
-                    self.changed = True
-                    return
-                elif 'Image is up to date for' in status['status']:
-                    return
-                else:
-                    self.module.fail_json(
-                        msg="Unknown status message: {}".format(
-                            status['status']),
-                        failed=True
-                    )
-
     def remove_container(self):
         if self.check_container():
             self.changed = True
@@ -601,9 +546,6 @@ class DockerWorker(object):
             self.restart_container()
 
     def start_container(self):
-        if not self.check_image():
-            self.pull_image()
-
         container = self.check_container()
         if container and self.check_container_differs():
             self.remove_container()
@@ -702,7 +644,7 @@ def generate_module():
         action=dict(required=True, type='str',
                     choices=['compare_container', 'compare_image',
                              'create_volume', 'get_container_env',
-                             'get_container_state', 'pull_image',
+                             'get_container_state',
                              'recreate_or_restart_container',
                              'remove_container', 'remove_volume',
                              'restart_container', 'start_container',
@@ -738,7 +680,6 @@ def generate_module():
         volumes_from=dict(required=False, type='list')
     )
     required_if = [
-        ['action', 'pull_image', ['image']],
         ['action', 'start_container', ['image', 'name']],
         ['action', 'compare_container', ['name']],
         ['action', 'compare_image', ['name']],

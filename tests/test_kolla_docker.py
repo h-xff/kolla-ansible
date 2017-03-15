@@ -46,7 +46,7 @@ class ModuleArgsTest(base.BaseTestCase):
                 required=True, type='str',
                 choices=['compare_container', 'compare_image', 'create_volume',
                          'get_container_env', 'get_container_state',
-                         'pull_image', 'recreate_or_restart_container',
+                         'recreate_or_restart_container',
                          'remove_container', 'remove_volume',
                          'restart_container', 'start_container',
                          'stop_container']),
@@ -81,7 +81,6 @@ class ModuleArgsTest(base.BaseTestCase):
             volumes_from=dict(required=False, type='list')
             )
         required_if = [
-            ['action', 'pull_image', ['image']],
             ['action', 'start_container', ['image', 'name']],
             ['action', 'compare_container', ['name']],
             ['action', 'compare_image', ['name']],
@@ -480,91 +479,6 @@ class TestImage(base.BaseTestCase):
         self.assertFalse(self.dw.changed)
         self.dw.dc.images.assert_called_once_with()
         self.assertTrue(return_data)
-
-    def test_pull_image_new(self):
-        self.dw = get_DockerWorker(
-            {'image': 'myregistrydomain.com:5000/ubuntu:16.04',
-             'auth_username': 'fake_user',
-             'auth_password': 'fake_psw',
-             'auth_registry': 'myrepo/myapp',
-             'auth_email': 'fake_mail@foogle.com'
-             })
-        self.dw.dc.pull.return_value = [
-            b'{"status":"Pull complete","progressDetail":{},"id":"22f7"}\r\n',
-            b'{"status":"Digest: sha256:47c3bdbcf99f0c1a36e4db"}\r\n',
-            b'{"status":"Downloaded newer image for ubuntu:16.04"}\r\n'
-        ]
-
-        self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
-            repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
-        self.assertTrue(self.dw.changed)
-
-    def test_pull_image_exists(self):
-        self.dw = get_DockerWorker(
-            {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"status":"Pull complete","progressDetail":{},"id":"22f7"}\r\n',
-            b'{"status":"Digest: sha256:47c3bdbf0c1a36e4db"}\r\n',
-            b'{"status":"mage is up to date for ubuntu:16.04"}\r\n'
-        ]
-
-        self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
-            repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
-        self.assertFalse(self.dw.changed)
-
-    def test_pull_image_unknown_status(self):
-        self.dw = get_DockerWorker(
-            {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"status": "some random message"}\r\n']
-
-        self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
-            repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
-        self.assertFalse(self.dw.changed)
-        self.dw.module.fail_json.assert_called_with(
-            msg='Unknown status message: some random message',
-            failed=True)
-
-    def test_pull_image_not_exists(self):
-        self.dw = get_DockerWorker(
-            {'image': 'unknown:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"error": "image unknown not found"}\r\n']
-
-        self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
-            repository='unknown',
-            tag='16.04',
-            stream=True)
-        self.assertFalse(self.dw.changed)
-        self.dw.module.fail_json.assert_called_once_with(
-            msg="The requested image does not exist: unknown:16.04",
-            failed=True)
-
-    def test_pull_image_error(self):
-        self.dw = get_DockerWorker(
-            {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"error": "unexpected error"}\r\n']
-
-        self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
-            repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
-        self.assertFalse(self.dw.changed)
-        self.dw.module.fail_json.assert_called_once_with(
-            msg="Unknown error message: unexpected error",
-            failed=True)
 
 
 class TestVolume(base.BaseTestCase):
