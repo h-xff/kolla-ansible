@@ -1,0 +1,10 @@
+[DEFAULT]
+debug = {{ neutron_logging_debug }}
+
+driver = neutron.services.metering.drivers.iptables.iptables_driver.IptablesMeteringDriver
+
+{% if neutron_plugin_agent == "openvswitch" %}
+interface_driver = neutron.agent.linux.interface.OVSInterfaceDriver
+{% elif neutron_plugin_agent == "linuxbridge" %}
+interface_driver = neutron.agent.linux.interface.BridgeInterfaceDriver
+{% endif %}

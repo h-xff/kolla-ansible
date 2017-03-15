@@ -197,6 +197,23 @@ neutron_services:
       - "/run/netns/:/run/netns/:shared"
       - "neutron_metadata_socket:/var/lib/neutron/kolla/"
       - "kolla_logs:/var/log/kolla/"
+  neutron-metering-agent:
+    container_name: "neutron_metering_agent"
+    image: "{{ neutron_metering_agent_image_full }}"
+    privileged: True
+    enabled: true
+    host_in_groups: >-
+      {{
+      True if orchestration_engine == 'KUBERNETES' else
+      inventory_hostname in groups['neutron-l3-agent']
+      or (inventory_hostname in groups['compute'] and enable_neutron_dvr | bool)
+      }}
+    volumes:
+      - "{{ node_config_directory }}/neutron-metering-agent/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/run/netns/:/run/netns/:shared"
+      - "neutron_metering_socket:/var/lib/neutron/kolla/"
+      - "kolla_logs:/var/log/kolla/"
   neutron-vpnaas-agent:
     container_name: "neutron_vpnaas_agent"
     image: "{{ neutron_vpnaas_agent_image_full }}"
@@ -244,6 +261,10 @@ neutron_linuxbridge_agent_image_full: "{{ neutron_linuxbridge_agent_image }}:{{ 
 neutron_metadata_agent_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-neutron-metadata-agent"
 neutron_metadata_agent_tag: "{{ openstack_release }}"
 neutron_metadata_agent_image_full: "{{ neutron_metadata_agent_image }}:{{ neutron_metadata_agent_tag }}"
+
+neutron_metering_agent_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-neutron-metering-agent"
+neutron_metering_agent_tag: "{{ openstack_release }}"
+neutron_metering_agent_image_full: "{{ neutron_metering_agent_image }}:{{ neutron_metering_agent_tag }}"
 
 neutron_openvswitch_agent_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-neutron-openvswitch-agent"
 neutron_openvswitch_agent_tag: "{{ openstack_release }}"
@@ -318,5 +339,7 @@ service_plugins:
     enabled: true
   - name: "sfc"
     enabled: "{{ neutron_plugin_agent == 'sfc' }}"
+  - name: "metering"
+    enabled: "{{ enable_neutron_metering | bool }}"
 
 neutron_service_plugins: "{{ service_plugins|selectattr('enabled', 'equalto', true)|list }}"
