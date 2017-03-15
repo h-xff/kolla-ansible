@@ -360,14 +360,14 @@
       or policy_json | changed
       or neutron_vpnaas_agent_container | changed
 
-- name: Restart neutron-bgp-dragent container
+- name: Restart neutron-metering-agent container
   vars:
-    service_name: "neutron-bgp-dragent"
+    service_name: "neutron-metering-agent"
     service: "{{ neutron_services[service_name] }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    neutron_bgp_dragent_container: "{{ check_neutron_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    neutron_metering_agent_container: "{{ check_neutron_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
@@ -381,6 +381,6 @@
     - service.host_in_groups | bool
     - config_json | changed
       or neutron_conf | changed
-      or neutron_bgp_dragent_ini | changed
+      or neutron_ml2_conf | changed
       or policy_json | changed
-      or neutron_bgp_dragent_container | changed
+      or neutron_metering_agent_container | changed
