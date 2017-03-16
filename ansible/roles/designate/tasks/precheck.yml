@@ -6,7 +6,6 @@
   register: container_facts
   with_items:
     - designate_api
-    - designate_backend_bind9
     - designate_mdns
 
 - name: Checking free port for designate API
@@ -28,25 +27,3 @@
   when:
     - container_facts['designate_mdns'] is not defined
     - inventory_hostname in groups['designate-mdns']
-
-- name: Checking free port for designate backend bind9 port
-  wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ designate_bind_port }}"
-    connect_timeout: 1
-    state: stopped
-  when:
-    - designate_backend == 'bind9'
-    - container_facts['designate_backend_bind9'] is not defined
-    - inventory_hostname in groups['designate-backend-bind9']
-
-- name: Checking free port for designate backend rndc port
-  wait_for:
-    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
-    port: "{{ designate_rndc_port }}"
-    connect_timeout: 1
-    state: stopped
-  when:
-    - designate_backend == 'bind9'
-    - container_facts['designate_backend_bind9'] is not defined
-    - inventory_hostname in groups['designate-backend-bind9']

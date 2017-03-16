@@ -1,0 +1,80 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ bind9_services }}"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: bind9_config_jsons
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ bind9_services }}"
+  notify:
+    - Restart bind9 container
+
+- name: Copying over named.conf
+  vars:
+    service: "{{ bind9_services['bind9'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/bind9/named.conf"
+  register: bind9_named
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/bind9/{{ inventory_hostname }}/named.conf"
+    - "{{ node_custom_config }}/bind9/named.conf"
+    - "{{ node_custom_config }}/named.conf"
+    - "{{ role_path }}/templates/named.conf.j2"
+  notify:
+    - Restart bind9 container
+
+- name: Copying over rndc.conf
+  template:
+    src: "rndc.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/rndc.conf"
+  register: bind9_rndc_conf
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ bind9_services }}"
+  notify:
+    - Restart bind9 container
+
+- name: Copying over rndc.key
+  template:
+    src: "rndc.key.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/rndc.key"
+  register: bind9_rndc_key_file
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ bind9_services }}"
+  notify:
+    - Restart bind9 container
+
+- name: Check bind9 containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_bind9_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ bind9_services }}"
+  notify:
+    - Restart bind9 container

@@ -1,0 +1,28 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - "{{ item }}"
+  register: container_facts
+  with_items:
+    - bind9
+
+- name: Checking free port for bind9 port
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ bind9_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - container_facts['bind9'] is not defined
+    - inventory_hostname in groups['bind9']
+
+- name: Checking free port for bind9 rndc port
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ bind9_rndc_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - container_facts['bind9'] is not defined
+    - inventory_hostname in groups['bind9']

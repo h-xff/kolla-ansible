@@ -481,6 +481,16 @@
         tags: tempest,
         when: enable_tempest | bool }
 
+- name: Apply role bind9
+  gather_facts: false
+  hosts:
+    - bind9
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: bind9,
+        tags: bind9,
+        when: enable_bind9 | bool }
+
 - name: Apply role designate
   gather_facts: false
   hosts:
