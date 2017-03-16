@@ -1,0 +1,27 @@
+---
+- name: Check if InfluxDB data source exists in Grafana
+  uri:
+    url: "{{ grafana_proto }}://{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address']}}:{{ grafana_server_port }}/api/datasources/name/influxDB"
+    user: "{{ grafana_admin_user }}"
+    password: "{{ grafana_admin_password }}"
+    force_basic_auth: yes
+  register: grafana_influxdb
+  failed_when: false
+  changed_when: false
+  delegate_to: "{{ groups['grafana'][0] }}"
+
+- name: Enable InfluxDB Datasource in Grafana
+  uri:
+    url: "{{ grafana_proto }}://{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address']}}:{{ grafana_server_port }}/api/datasources"
+    method: POST
+    user: "{{ grafana_admin_user }}"
+    password: "{{ grafana_admin_password }}"
+    body:
+      name: "influxDB"
+      type: "influxdb"
+      url: "{{ influxdb_proto }}://{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address']}}:{{ influxdb_http_port }}"
+      access: "proxy"
+    force_basic_auth: yes
+    body_format: json
+  delegate_to: "{{ groups['grafana'][0] }}"
+  when: grafana_influxdb.status == 404
