@@ -68,7 +68,7 @@ def main():
     blank_keys = ['docker_registry_password']
 
     # HMAC-MD5 keys
-    hmac_md5_keys = ['designate_rndc_key']
+    hmac_md5_keys = ['bind9_rndc_key']
 
     # length of password
     length = 40
