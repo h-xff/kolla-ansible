@@ -106,6 +106,8 @@ trap check_failure EXIT
 
 write_configs
 
+pip install -e .
+
 # Create dummy interface for neutron
 ip l a fake_interface type dummy
 
