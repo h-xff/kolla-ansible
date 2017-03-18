@@ -10,6 +10,7 @@ export KOLLA_TYPE=$2
 export KEEPALIVED_VIRTUAL_ROUTER_ID=$(shuf -i 1-255 -n 1)
 
 function copy_logs {
+    python -c "import pbr.version; print(pbr.version.VersionInfo('kolla-ansible'))" 
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* /tmp/logs/kolla/
     cp -rnL /etc/kolla/* /tmp/logs/kolla_configs/
     cp -rvnL /var/log/* /tmp/logs/system_logs/
