@@ -106,6 +106,11 @@ trap check_failure EXIT
 
 write_configs
 
+python -c "import pbr.version; print(pbr.version.VersionInfo('kolla-ansible'))" 
+tools/kolla-ansible -vvv pull
+
+exit 1
+
 # Create dummy interface for neutron
 ip l a fake_interface type dummy
 
