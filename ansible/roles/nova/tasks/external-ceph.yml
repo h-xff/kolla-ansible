@@ -8,13 +8,21 @@
     - "nova-libvirt/secrets"
   when: inventory_hostname in groups['compute']
 
+- name: Find nova keyring file
+  local_action: find paths="{{ node_custom_config }}/nova/" patterns="^ceph\.client\..*?\.keyring$" use_regex=True
+  register: nova_cephx_keyring_files
+
+- name: Find cinder keyring file
+  local_action: find paths="{{ node_custom_config }}/cinder/" patterns="^ceph\.client\..*?\.keyring$" use_regex=True
+  register: cinder_cephx_keyring_files
+
 - name: Check nova keyring file
-  local_action: stat path="{{ node_custom_config }}/nova/ceph.client.nova.keyring"
+  local_action: stat path="{{nova_cephx_keyring_files.files[0].path}}"
   register: nova_cephx_keyring_file
   failed_when: not nova_cephx_keyring_file.stat.exists
 
 - name: Check cinder keyring file
-  local_action: stat path="{{ node_custom_config }}/nova/ceph.client.cinder.keyring"
+  local_action: stat path="{{cinder_cephx_keyring_files.files[0].path}}"
   register: cinder_cephx_keyring_file
   failed_when: not cinder_cephx_keyring_file.stat.exists
   when: cinder_backend_ceph | bool
