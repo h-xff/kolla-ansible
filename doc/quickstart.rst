@@ -411,7 +411,7 @@ deployment. Optionally, the passwords may be populated in the file by hand.
 
     kolla-genpwd
 
-To quickly prepare hosts, playbook bootstrap-servers can be used.This is an
+To quickly prepare hosts, playbook bootstrap-servers can be used. This is an
 Ansible playbook which works on Ubuntu 14.04, 16.04 and CentOS 7 hosts to
 install and prepare the cluster for OpenStack installation.
 
