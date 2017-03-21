@@ -85,8 +85,8 @@ Each service will have a bootstrap task so that when the operator upgrades,
 the bootstrap tasks are reused to upgrade the database. This will allow
 deployment and upgrades to follow the same pipeline.
 
-The Kolla containers will communicate with the Kubernetes API server to in order
-to be self aware of if any bootstrapping processes are occuring.
+The Kolla containers will communicate with the Kubernetes API server in order
+to be self aware of, if any bootstrapping processes are occurring.
 
 Alternative bootstrap approaches:
 
