@@ -34,21 +34,6 @@
   notify:
     - Restart telegraf container
 
-- name: Copying over telegraf plugin files
-  vars:
-    service: "{{ telegraf_services['telegraf'] }}"
-  copy:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/telegraf/config"
-  register: telegraf_plugin
-  when:
-    - inventory_hostname in groups[service.group]
-    - item.value.enabled | bool
-  with_fileglob:
-    - "{{ role_path }}/templates/config/*.conf"
-  notify:
-    - Restart telegraf container
-
 - name: Check telegraf containers
   kolla_docker:
     action: "compare_container"
