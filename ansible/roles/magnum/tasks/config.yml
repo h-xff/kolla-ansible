@@ -22,6 +22,24 @@
     - Restart magnum-api container
     - Restart magnum-conductor container
 
+# If register.yml has run then trustee_domain.id will contain the ID of the
+# magnum trustee domain. Otherwise, we need to look it up.
+- name: Determining magnum trustee domain ID
+  kolla_toolbox:
+    module_name: "os_keystone_domain_facts"
+    module_args:
+      name: "{{ magnum_trustee_domain }}"
+      auth: "{{ '{{ openstack_magnum_auth }}' }}"
+    module_extra_vars:
+      openstack_magnum_auth: "{{ openstack_magnum_auth }}"
+  run_once: True
+  when: "{{ trustee_domain is undefined }}"
+
+- name: Setting a fact containing the magnum trustee domain ID
+  set_fact:
+    magnum_trustee_domain_id: "{{ trustee_domain.id if trustee_domain is defined else openstack_domains[0].id }}"
+  run_once: True
+
 - name: Copying over magnum.conf
   merge_configs:
     vars:
