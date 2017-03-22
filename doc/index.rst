@@ -30,6 +30,9 @@ customization. This permits operators with minimal experience to deploy
 OpenStack quickly and as experience grows modify the OpenStack configuration to
 suit the operator's exact requirements.
 
+For information on how to install Kolla, see the
+`Deployment Guide <https://docs.openstack.org/project-deploy-guide/kolla-ansible/ocata/quickstart.html>`_.
+
 Site Notes
 ==========
 
