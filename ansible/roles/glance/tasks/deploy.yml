@@ -22,6 +22,10 @@
 - include: bootstrap.yml
   when: inventory_hostname in groups['glance-api']
 
+- name: Choosing hosts for glance_api based on backend type
+  set_fact:
+    glance_api_hosts: "{{ groups['glance-api']|first if glance_backend_file | bool and glance_file_datadir_volume == 'glance' else groups['glance-api'] }}"
+
 - name: Flush handlers
   meta: flush_handlers
 
