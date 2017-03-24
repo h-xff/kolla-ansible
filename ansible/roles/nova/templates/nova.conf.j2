@@ -20,10 +20,12 @@ metadata_listen_port = {{ nova_metadata_port }}
 
 firewall_driver = nova.virt.firewall.NoopFirewallDriver
 
-{% if neutron_plugin_agent == "openvswitch" %}
+{% if not enable_vmware | bool %}
+    {%- if neutron_plugin_agent == "openvswitch" -%}
 linuxnet_interface_driver = nova.network.linux_net.LinuxOVSInterfaceDriver
-{% elif neutron_plugin_agent == "linuxbridge" %}
+    {%- elif neutron_plugin_agent == "linuxbridge" -%}
 linuxnet_interface_driver = nova.network.linux_net.NeutronLinuxBridgeInterfaceDriver
+    {%- endif -%}
 {% endif %}
 
 allow_resize_to_same_host = true
@@ -47,6 +49,8 @@ host = empty
 host = {{ ansible_hostname }}_{{ item }}
 {% endif %}
 compute_driver = fake.FakeDriver
+{% elif enable_vmware | bool %}
+compute_driver = vmwareapi.VMwareVCDriver
 {% else %}
 compute_driver = libvirt.LibvirtDriver
 {% endif %}
@@ -249,4 +253,14 @@ project_name = service
 project_domain_name = default
 os_region_name = {{ openstack_region_name }}
 os_interface = internal
+{% endif %}
+
+{% if enable_vmware | bool %}
+[vmware]
+host_ip = {{ vmware_vcenter_host_ip }}
+host_username = {{ vmware_vcenter_host_username }}
+host_password = {{ vmware_vcenter_host_password }}
+cluster_name = {{ vmware_vcenter_cluster_name }}
+datastore_regex = {{ vmware_vcenter_datastore_regex }}
+insecure = {{ vmware_vcenter_insecure }}
 {% endif %}
