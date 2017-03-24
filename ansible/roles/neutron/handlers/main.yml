@@ -29,6 +29,7 @@
   retries: 30
   delay: 2
   notify:
+  when: openvswitch-db-server.enabled | bool
 
 - name: Ensuring OVS bridge is properly setup
   command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
@@ -37,6 +38,7 @@
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
+  when: openvswitch-db-server.enabled | bool
 
 - name: Restart openvswitch-vswitchd container
   vars:
@@ -86,6 +88,7 @@
       or neutron_ml2_conf | changed
       or policy_json | changed
       or neutron_server_container | changed
+      or nsx_ini | changed
 
 - name: Restart neutron-openvswitch-agent container
   vars:
