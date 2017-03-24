@@ -22,6 +22,9 @@
     - Ensuring OVS bridge is properly setup
 
 - name: Waiting the openvswitch_db service to be ready
+  vars:
+    service_name: "openvswitch-db-server"
+    service: "{{ neutron_services[service_name] }}"
   command: docker exec openvswitch_db ovs-vsctl --no-wait show
   register: check_result
   until: check_result | success
@@ -29,14 +32,19 @@
   retries: 30
   delay: 2
   notify:
+  when: service.enabled | bool
 
 - name: Ensuring OVS bridge is properly setup
+  vars:
+    service_name: "openvswitch-db-server"
+    service: "{{ neutron_services[service_name] }}"
   command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
   register: status
   changed_when: status.stdout.find('changed') != -1
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
+  when: service.enabled | bool
 
 - name: Restart openvswitch-vswitchd container
   vars:
@@ -86,6 +94,7 @@
       or neutron_ml2_conf | changed
       or policy_json | changed
       or neutron_server_container | changed
+      or nsx_ini | changed
 
 - name: Restart neutron-openvswitch-agent container
   vars:
