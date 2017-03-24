@@ -329,11 +329,11 @@ For mounting /run and /var/lib/nova/mnt as shared upon startup, edit
 Install Kolla for deployment or evaluation
 ==========================================
 
-Install kolla-ansible and its dependencies using pip.
+Install kolla, kolla-ansible, and their dependencies using pip.
 
 ::
 
-    pip install kolla-ansible
+    pip install kolla kolla-ansible
 
 Copy the configuration files globals.yml and passwords.yml to /etc directory.
 
