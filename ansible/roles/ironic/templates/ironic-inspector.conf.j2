@@ -45,6 +45,8 @@ memcache_servers = {{ memcached_servers }}
 memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 {%- endif %}
 
+service_token_roles_required = True
+
 [firewall]
 {% if orchestration_engine == 'KUBERNETES' %}
 dnsmasq_interface = undefined
