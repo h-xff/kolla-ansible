@@ -238,6 +238,7 @@ EOF
         ;;
 esac
 
-CONFIG_OPTS="-e @${CONFIG_DIR}/globals.yml -e @${PASSWORDS_FILE} -e CONFIG_DIR=${CONFIG_DIR}"
+EXTRA_VARS_FILES=$( for i in $(find ${CONFIG_DIR}/services/ -name \*.yml); do echo -n " -e '@$i' "; done )
+CONFIG_OPTS="-e @${CONFIG_DIR}/globals.yml ${EXTRA_VARS_FILES} -e @${PASSWORDS_FILE} -e CONFIG_DIR=${CONFIG_DIR}"
 CMD="ansible-playbook -i $INVENTORY $CONFIG_OPTS $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
 process_cmd
