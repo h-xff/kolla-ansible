@@ -5,7 +5,7 @@ nova_services:
   nova-libvirt:
     container_name: nova_libvirt
     group: compute
-    enabled: True
+    enabled: "{{ nova_compute_virt_type == 'kvm' or nova_compute_virt_type == 'qemu' }}""
     image: "{{ nova_libvirt_image_full }}"
     pid_mode: "host"
     privileged: True
@@ -236,3 +236,14 @@ openstack_placement_auth: "{{ openstack_auth }}"
 
 
 nova_ssh_port: "8022"
+
+
+####################
+# VMware
+####################
+vmware_vcenter_host_ip:
+vmware_vcenter_host_username:
+vmware_vcenter_host_password:
+vmware_vcenter_cluster_name:
+vmware_vcenter_datastore_regex:
+vmware_vcenter_insecure:
