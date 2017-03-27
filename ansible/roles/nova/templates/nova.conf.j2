@@ -47,6 +47,8 @@ host = empty
 host = {{ ansible_hostname }}_{{ item }}
 {% endif %}
 compute_driver = fake.FakeDriver
+{% elif nova_compute_virt_type == 'vmware' %}
+compute_driver = vmwareapi.VMwareVCDriver
 {% else %}
 compute_driver = libvirt.LibvirtDriver
 {% endif %}
@@ -202,7 +204,9 @@ hw_disk_discard = {{ nova_hw_disk_discard }}
 {% if nova_backend == "rbd" %}
 rbd_secret_uuid = {{ rbd_secret_uuid }}
 {% endif %}
-
+{% if nova_compute_virt_type == "qemu" or nova_compute_virt_type == "kvm" %}
+virt_type = {{ nova_compute_virt_type }}
+{% endif %}
 
 [upgrade_levels]
 compute = auto
@@ -249,4 +253,14 @@ project_name = service
 project_domain_name = default
 os_region_name = {{ openstack_region_name }}
 os_interface = internal
+{% endif %}
+
+{% if nova_compute_virt_type == "vmware" %}
+[vmware]
+host_ip = {{ vmware_vcenter_host_ip }}
+host_username = {{ vmware_vcenter_host_username }}
+host_password = {{ vmware_vcenter_host_password }}
+cluster_name = {{ vmware_vcenter_cluster_name }}
+datastore_regex = {{ vmware_vcenter_datastore_regex }}
+insecure = {{ vmware_vcenter_insecure }}
 {% endif %}
