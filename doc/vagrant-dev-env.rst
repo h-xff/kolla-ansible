@@ -78,6 +78,9 @@ than VirtualBox shared folders. On Fedora 22::
     firewall-cmd --permanent --add-port=2049/tcp
     firewall-cmd --permanent --add-port=111/udp
     firewall-cmd --permanent --add-port=111/tcp
+    firewall-cmd --permanent --add-service=nfs
+    firewall-cmd --permanent --add-service=rpcbind
+    firewall-cmd --permanent --add-service=mountd
     sudo systemctl restart firewalld
 
 Ensure your system has libvirt and associated software installed and setup
