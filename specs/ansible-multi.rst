@@ -192,7 +192,6 @@ Finally each Ansible role has a default template.  An example of a default
 template for Keystone is:
 
     [DEFAULT]
-    verbose = {{ keystone_verbose }}
     debug = {{ keystone_debug }}
 
     bind_host = {{ ansible_br_mgmt['ipv4']['address'] }}
