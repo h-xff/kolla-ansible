@@ -80,6 +80,18 @@ than VirtualBox shared folders. On Fedora 22::
     firewall-cmd --permanent --add-port=111/tcp
     sudo systemctl restart firewalld
 
+After restart NFS server we should enable and start two services::
+
+    sudo systemctl start rpcbind.service
+    sudo systemctl start mountd.service
+
+And also allow these services on server firewall::
+
+    firewall-cmd --permanent --add-service=nfs
+    firewall-cmd --permanent --add-service=rpcbind
+    firewall-cmd --permanent --add-service=mountd
+    firewall-cmd --reload
+
 Ensure your system has libvirt and associated software installed and setup
 correctly. On Fedora 22::
 
