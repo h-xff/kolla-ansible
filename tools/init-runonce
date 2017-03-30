@@ -33,11 +33,17 @@ done
 REAL_PATH=$(python -c "import os,sys;print os.path.realpath('$0')")
 cd "$(dirname "$REAL_PATH")/.."
 
-# Test for credentials set
-if [[ "${OS_USERNAME}" == "" ]]; then
-    echo "No Keystone credentials specified.  Try running source openrc"
-    exit
+# Test for clouds.yaml
+if [[ ! -f /etc/openstack/clouds.yaml ]]; then
+    echo "/etc/openstack/clouds.yaml is missing."
+    echo " Did your deploy finish successfully?"
+    exit 1
 fi
+
+# Select admin account from clouds.yaml. The normal deploy only creates one
+# entry, so this is not strictly necessary ... but better safe than sorry in
+# case someone creates more entries.
+export OS_CLOUD=admin
 
 # Test to ensure configure script is run only once
 if openstack image list | grep -q cirros; then
@@ -121,7 +127,7 @@ Done.
 
 To deploy a demo instance, run:
 
-openstack server create \\
+openstack --os-cloud=admin server create \\
     --image ${IMAGE_NAME} \\
     --flavor m1.tiny \\
     --key-name mykey \\

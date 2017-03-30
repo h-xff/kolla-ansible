@@ -1,0 +1,38 @@
+# This example clouds.yaml file shows two different named user configs,
+#  admin, admin-public.
+# They can be customized by replacing the variables:
+#           keystone_admin_password
+#           kolla_internal_fqdn
+#           keystone_admin_port
+#           kolla_external_fqdn
+#           keystone_public_port
+# kolla-ansible already creates a clouds.yaml in /etc/openstack/clouds.yaml
+# with these values filled.
+clouds:
+  admin:
+    auth:
+      project_domain_id: default
+      user_domain_id: default
+      project_name: admin
+      username: admin
+      password: <keystone_admin_password>
+      auth_url: http://<kolla_internal_fqdn>:<keystone_admin_port>
+    identity_api_version: 3
+  admin-public:
+    auth:
+      project_domain_id: default
+      user_domain_id: default
+      project_name: admin
+      username: admin
+      password: <keystone_admin_password>
+      auth_url: http://<kolla_external_fqdn>:<keystone_public_port>
+    identity_api_version: 3
+
+# When you have enabled TLS on the external network of kolla,
+# if you want to connect to the public endpoints of OpenStack
+# you can update each cloud section with
+#   cacert: <path_to_kolla_external_cacert>
+# This is also already done by kolla-ansible.
+
+# More information on clouds.yaml can be found at:
+# https://docs.openstack.org/developer/os-client-config/

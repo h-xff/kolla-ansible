@@ -642,8 +642,9 @@ List the running containers.
 
     docker ps -a
 
-Generate the ``admin-openrc.sh`` file. The file will be created in
-``/etc/kolla/`` directory.
+Generate the ``clouds.yaml`` file and the legacy ``admin-openrc.sh`` file.
+The ``clouds.yaml`` file will be put into ``/etc/openstack`` as usual.
+The ``admin-openrc.sh`` file will be created in the ``/etc/kolla/`` directory.
 
 ::
 
@@ -653,8 +654,6 @@ To test your deployment, run the following commands to initialize the network
 with a glance image and neutron networks.
 
 ::
-
-    . /etc/kolla/admin-openrc.sh
 
     #centOS
     cd /usr/share/kolla-ansible
