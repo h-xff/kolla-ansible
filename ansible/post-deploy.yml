@@ -1,4 +1,13 @@
 ---
+- name: Creating clouds.yaml file on the deploy node
+  hosts: all
+  tasks:
+    - template:
+        src: "roles/common/templates/clouds.yaml.j2"
+        dest: "/etc/openstack/clouds.yaml"
+      run_once: True
+      connection: local
+
 - name: Creating admin openrc file on the deploy node
   hosts: all
   tasks:

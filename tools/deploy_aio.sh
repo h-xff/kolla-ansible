@@ -29,18 +29,18 @@ function copy_logs {
 function sanity_check {
     # Wait for service ready
     sleep 15
-    . /etc/kolla/admin-openrc.sh
+    export OS_CLOUD=admin
     # TODO(Jeffrey4l): Restart the memcached container to cleanup all cache.
     # Remove this after this bug is fixed
     # https://bugs.launchpad.net/oslo.cache/+bug/1590779
     docker restart memcached
-    nova --debug service-list
-    neutron --debug agent-list
+    openstack --debug compute service list
+    openstack --debug network agent list
     tools/init-runonce
-    nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
-    nova --debug list
+    openstack --debug boot --wait --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
+    openstack --debug server list
     # If the status is not ACTIVE, print info and exit 1
-    nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    openstack --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
 }
 
 function check_failure {

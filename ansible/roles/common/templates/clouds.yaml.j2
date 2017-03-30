@@ -1,0 +1,25 @@
+clouds:
+  admin:
+    auth:
+      auth_url: {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}/v3
+      project_domain_name: default
+      user_domain_name: default
+      project_name: admin
+      username: admin
+      password: {{ keystone_admin_password }}
+    identity_api_version: 3
+{% if kolla_enable_tls_external | bool and kolla_external_fqdn_cacert %}
+    cacert: {{ kolla_external_fqdn_cacert }}
+{% endif %}
+  admin-public:
+    auth:
+      auth_url: {{ public_protocol }}://{{ kolla_external_fqdn }}:{{ keystone_public_port }}/v3
+      project_domain_id: default
+      user_domain_id: default
+      project_name: admin
+      username: admin
+      password: {{ keystone_admin_password }}
+    identity_api_version: 3
+{% if kolla_enable_tls_external | bool and kolla_external_fqdn_cacert %}
+    cacert: {{ kolla_external_fqdn_cacert }}
+{% endif %}
