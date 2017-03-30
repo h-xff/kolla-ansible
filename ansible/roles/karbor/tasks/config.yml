@@ -19,9 +19,7 @@
     - item.value.enabled | bool
   with_dict: "{{ karbor_services }}"
   notify:
-    - Restart karbor-api container
-    - Restart karbor-protection container
-    - Restart karbor-operationengine container
+    - "Restart {{ item.key }} container"
 
 - name: Copying over karbor.conf
   merge_configs:
@@ -42,9 +40,7 @@
     - item.value.enabled | bool
   with_dict: "{{ karbor_services }}"
   notify:
-    - Restart karbor-api container
-    - Restart karbor-protection container
-    - Restart karbor-operationengine container
+    - "Restart {{ item.key }} container"
 
 - name: Copying over openstack-infra.conf
   vars:
@@ -58,9 +54,7 @@
     - item.value.enabled | bool
   with_dict: "{{ karbor_services }}"
   notify:
-    - Restart karbor-api container
-    - Restart karbor-protection container
-    - Restart karbor-operationengine container
+    - "Restart karbor-protection container"
 
 - name: Check karbor containers
   kolla_docker:
@@ -76,6 +70,4 @@
     - item.value.enabled | bool
   with_dict: "{{ karbor_services }}"
   notify:
-    - Restart karbor-api container
-    - Restart karbor-protection container
-    - Restart karbor-operationengine container
+    - "Restart {{ item.key }} container"
