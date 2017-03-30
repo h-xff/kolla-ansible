@@ -122,7 +122,7 @@ dns_interface: "{{ network_interface }}"
 tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address'] if orchestration_engine == 'ANSIBLE' else '0.0.0.0' }}"
 
 # Valid options are [ openvswitch, linuxbridge, sfc ]
-neutron_plugin_agent: "openvswitch"
+neutron_plugin_agent: "{{ '' if enable_vmware_vswitch | bool else 'openvswitch' }}"
 
 # The default ports used by each service.
 aodh_api_port: "8042"
@@ -285,7 +285,7 @@ enable_haproxy: "yes"
 enable_keystone: "yes"
 enable_mariadb: "yes"
 enable_memcached: "yes"
-enable_neutron: "yes"
+enable_neutron: "{{ 'no' if enable_vmware_vswitch | bool else 'yes' }}"
 enable_nova: "yes"
 enable_rabbitmq: "yes"
 
@@ -363,6 +363,7 @@ enable_telegraf: "no"
 enable_tempest: "no"
 enable_trove: "no"
 enable_vmtp: "no"
+enable_vmware_vswitch: "no"
 enable_watcher: "no"
 
 ironic_keystone_user: "ironic"
@@ -497,7 +498,7 @@ neutron_bgp_router_id: "1.1.1.1"
 #######################
 nova_backend_ceph: "{{ enable_ceph }}"
 nova_backend: "{{ 'rbd' if nova_backend_ceph | bool else 'default' }}"
-
+nova_compute_virt_type: "kvm"
 
 #######################
 # Horizon options
