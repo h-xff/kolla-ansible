@@ -1,0 +1,32 @@
+---
+- name: Restart keepalived container
+  vars:
+    service_name: "keepalived"
+    service: "{{ keepalived_services[service_name] }}"
+    config_json: "{{ keepalived_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    keepalived_container: "{{ check_keepalived_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or keepalived_conf.changed | bool
+      or keepalived_container.changed | bool
+  notify: Waiting for virtual IP to appear
+
+#NOTE (egonzalez): Keepalived will fail waiting for VIP to appear on deploy
+# because check_script is not active until HAproxy services are UP.
+# Check only for IP, port check will be done in HAproxy
+- name: Waiting for virtual IP to appear
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ database_port }}"
+  when:
+    - action == "upgrade"
