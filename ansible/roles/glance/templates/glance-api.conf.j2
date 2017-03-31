@@ -65,6 +65,15 @@ stores = rbd,http
 rbd_store_user = glance
 rbd_store_pool = {{ ceph_glance_pool_name }}
 rbd_store_chunk_size = 8
+{% elif enable_swift | bool and glance_backend_swift | bool %}
+stores = swift,http
+default_store = swift
+swift_store_multi_tenant = True
+swift_store_create_container_on_put = True
+swift_store_region = RegionOne
+default_swift_reference = swift
+swift_store_config_file = /etc/glance/glance-swift.conf
+swift_store_auth_insecure = True
 {% else %}
 default_store = file
 filesystem_store_datadir = /var/lib/glance/images/
