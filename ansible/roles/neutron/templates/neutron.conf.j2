@@ -95,6 +95,8 @@ memcache_servers = {{ memcached_servers }}
 memcached_servers = {% for host in groups['memcached'] %}{% if orchestration_engine == 'KUBERNETES' %}memcached{% else %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}{% endif %}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
 
+service_token_roles_required = True
+
 [oslo_messaging_notifications]
 {% if enable_ceilometer | bool or enable_searchlight | bool or enable_designate | bool %}
 driver = messagingv2
