@@ -86,13 +86,25 @@ Docker Python           1.6.0        none         On target nodes
 Python Jinja2           2.6.0        none         On deployment host
 =====================   ===========  ===========  =========================
 
-Dependencies for the stable/newton branch and later (including master branch)
+Dependencies for the stable/newton branch and stable/ocata
 are:
 
 =====================   ===========  ===========  =========================
 Component               Min Version  Max Version  Comment
 =====================   ===========  ===========  =========================
 Ansible                 2.0.0        none         On deployment host
+Docker                  1.10.0       none         On target nodes
+Docker Python           1.6.0        none         On target nodes
+Python Jinja2           2.8.0        none         On deployment host
+=====================   ===========  ===========  =========================
+
+Dependencies since pike (including master branch)
+are:
+
+=====================   ===========  ===========  =========================
+Component               Min Version  Max Version  Comment
+=====================   ===========  ===========  =========================
+Ansible                 2.2.0        none         On deployment host
 Docker                  1.10.0       none         On target nodes
 Docker Python           1.6.0        none         On target nodes
 Python Jinja2           2.8.0        none         On deployment host
