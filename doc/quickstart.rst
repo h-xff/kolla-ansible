@@ -87,13 +87,23 @@ Docker Python           1.6.0        none         On target nodes
 Python Jinja2           2.8.0        none         On deployment host
 =====================   ===========  ===========  =========================
 
-Dependencies for the stable/ocata branch and later (including master branch)
-are:
+Dependencies for the stable/ocata branch are:
 
 =====================   ===========  ===========  =========================
 Component               Min Version  Max Version  Comment
 =====================   ===========  ===========  =========================
 Ansible                 2.0.0        none         On deployment host
+Docker                  1.10.0       none         On target nodes
+Docker Python           1.8.1        none         On target nodes
+Python Jinja2           2.8.0        none         On deployment host
+=====================   ===========  ===========  =========================
+
+Dependencies since pike (including master branch) are:
+
+=====================   ===========  ===========  =========================
+Component               Min Version  Max Version  Comment
+=====================   ===========  ===========  =========================
+Ansible                 2.2.0        none         On deployment host
 Docker                  1.10.0       none         On target nodes
 Docker Python           1.8.1        none         On target nodes
 Python Jinja2           2.8.0        none         On deployment host
@@ -297,14 +307,15 @@ libvirt profile.
 Additional steps for upstart and other non-systemd distros
 ==========================================================
 
-For other non-systemd distros, run the following.
+For Ubuntu 14.04 which uses upstart and other non-systemd distros, run the
+following.
 
 ::
 
     mount --make-shared /run
     mount --make-shared /var/lib/nova/mnt
 
-If /var/lib/nova/mnt is not present, do the workaround below.
+If /var/lib/nova/mnt is not present, can do below work around.
 
 ::
 
@@ -414,7 +425,7 @@ deployment. Optionally, the passwords may be populated in the file by hand.
     kolla-genpwd
 
 To quickly prepare hosts, playbook bootstrap-servers can be used. This is an
-Ansible playbook which works on Ubuntu 16.04 and CentOS 7 hosts to
+Ansible playbook which works on Ubuntu 14.04, 16.04 and CentOS 7 hosts to
 install and prepare the cluster for OpenStack installation.
 
 ::
@@ -532,12 +543,6 @@ services can be run on specific hosts. This documentation describes deploying
 an *all-in-one* setup. To setup *multinode* see the
 `Multinode Deployment of Kolla <https://docs.openstack.org/project-deploy-guide/kolla-ansible/ocata/multinode.html>`_.
 
-.. note::
-
-    For *multinode* deployment of kolla, check if all the hostnames are
-    resolvable. RabbitMQ can't work with IP addresses, so we need to make
-    sure that all RabbitMQ cluster hosts can resolve each other's hostnames.
-
 Each method is represented as an Ansible inventory file. More information on
 the Ansible inventory file can be found in the Ansible `inventory introduction
 <https://docs.ansible.com/intro_inventory.html>`_.
@@ -614,7 +619,7 @@ the content shown below.
 
 ::
 
-    mkdir -p /etc/kolla/config/nova
+    mkdir /etc/kolla/config/nova
     cat << EOF > /etc/kolla/config/nova/nova-compute.conf
     [libvirt]
     virt_type = qemu
@@ -672,7 +677,7 @@ with a glance image and neutron networks.
 
 .. note::
 
-    Different hardware results in variance with deployment times.
+    Different hardware results in results in variance with deployment times.
 
 After successful deployment of OpenStack, the Horizon dashboard will be
 available by entering IP address or hostname from ``kolla_external_fqdn``, or
