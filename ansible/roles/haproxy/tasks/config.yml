@@ -47,23 +47,6 @@
     - Restart haproxy container
     - Ensuring latest haproxy config is used
 
-- name: Copying over keepalived.conf
-  vars:
-    service: "{{ haproxy_services['keepalived'] }}"
-  template:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/keepalived/keepalived.conf"
-  register: keepalived_conf
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-  with_first_found:
-    - "{{ node_custom_config }}/keepalived/{{ inventory_hostname }}/keepalived.conf"
-    - "{{ node_custom_config }}/keepalived/keepalived.conf"
-    - "keepalived.conf.j2"
-  notify:
-    - Restart keepalived container
-
 - name: Copying over haproxy.pem
   vars:
     service: "{{ haproxy_services['haproxy'] }}"
@@ -96,4 +79,4 @@
     - item.value.enabled | bool
   with_dict: "{{ haproxy_services }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - "Restart haproxy container"
