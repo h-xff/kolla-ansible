@@ -45,6 +45,11 @@ done
 echo "Removing ceph references from fstab..."
 sudo sed -i '/\/var\/lib\/ceph\/osd\//d' /etc/fstab
 
+echo "Removing glance volume if it is customzied"
+if [ -d "$glance_file_datadir_volume" ]; then
+  rm -rfv  $glance_file_datadir_volume/*
+fi
+
 echo "Getting folders name..."
 FOLDER_PATH="/etc/kolla/"
 for dir in $FOLDER_PATH*; do
