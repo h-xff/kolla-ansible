@@ -206,19 +206,6 @@
         tags: karbor,
         when: enable_karbor | bool }
 
-- name: Apply role swift
-  gather_facts: false
-  hosts:
-    - swift-account-server
-    - swift-container-server
-    - swift-object-server
-    - swift-proxy-server
-  serial: '{{ serial|default("0") }}'
-  roles:
-    - { role: swift,
-        tags: swift,
-        when: enable_swift | bool }
-
 - name: Apply role glance
   gather_facts: false
   hosts:
@@ -436,6 +423,19 @@
     - { role: ceilometer,
         tags: ceilometer,
         when: enable_ceilometer | bool }
+
+- name: Apply role swift
+  gather_facts: false
+  hosts:
+    - swift-account-server
+    - swift-container-server
+    - swift-object-server
+    - swift-proxy-server
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: swift,
+        tags: swift,
+        when: enable_swift | bool }
 
 - name: Apply role aodh
   gather_facts: false
