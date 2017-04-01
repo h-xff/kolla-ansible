@@ -206,6 +206,39 @@
         tags: karbor,
         when: enable_karbor | bool }
 
+- name: Apply role gnocchi
+  gather_facts: false
+  hosts:
+    - gnocchi-api
+    - gnocchi-metricd
+    - gnocchi-statsd
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: gnocchi,
+        tags: gnocchi,
+        when: enable_gnocchi | bool }
+
+- name: Apply role mongodb
+  gather_facts: false
+  hosts:
+    - mongodb
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: mongodb,
+        tags: mongodb,
+        when: enable_mongodb | bool }
+
+- name: Apply role ceilometer
+  gather_facts: false
+  hosts:
+    - ceilometer
+    - compute
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: ceilometer,
+        tags: ceilometer,
+        when: enable_ceilometer | bool }
+
 - name: Apply role swift
   gather_facts: false
   hosts:
@@ -382,16 +415,6 @@
         tags: sahara,
         when: enable_sahara | bool }
 
-- name: Apply role mongodb
-  gather_facts: false
-  hosts:
-    - mongodb
-  serial: '{{ serial|default("0") }}'
-  roles:
-    - { role: mongodb,
-        tags: mongodb,
-        when: enable_mongodb | bool }
-
 - name: Apply role panko
   gather_facts: false
   hosts: panko-api
@@ -413,29 +436,6 @@
     - { role: manila,
         tags: manila,
         when: enable_manila | bool }
-
-- name: Apply role gnocchi
-  gather_facts: false
-  hosts:
-    - gnocchi-api
-    - gnocchi-metricd
-    - gnocchi-statsd
-  serial: '{{ serial|default("0") }}'
-  roles:
-    - { role: gnocchi,
-        tags: gnocchi,
-        when: enable_gnocchi | bool }
-
-- name: Apply role ceilometer
-  gather_facts: false
-  hosts:
-    - ceilometer
-    - compute
-  serial: '{{ serial|default("0") }}'
-  roles:
-    - { role: ceilometer,
-        tags: ceilometer,
-        when: enable_ceilometer | bool }
 
 - name: Apply role aodh
   gather_facts: false
