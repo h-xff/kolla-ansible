@@ -32,3 +32,17 @@
     module_extra_vars:
       openstack_swift_auth: "{{ openstack_swift_auth }}"
   run_once: True
+
+  - name: Creating the Swift ResellerAdmin role
+  kolla_toolbox:
+    module_name: "kolla_keystone_user"
+    module_args:
+      project: "service"
+      user: "{{ ceilometer_keystone_user }}"
+      password: "{{ ceilometer_keystone_password }}"
+      role: "ResellerAdmin"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ '{{ openstack_swift_auth }}' }}"
+    module_extra_vars:
+      openstack_swift_auth: "{{ openstack_swift_auth }}"
+  run_once: True
