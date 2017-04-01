@@ -1,0 +1,80 @@
+- hosts: all
+  gather_facts: False
+  tasks:
+    - name: Downloading glance image
+      get_url: url=http://download.cirros-cloud.net/0.3.5/cirros-0.3.5-x86_64-disk.img dest=/root/cirros-0.3.5-x86_64-disk.img
+
+    - name: Create glance image
+      os_image:
+        name: cirros
+        container_format: bare
+        disk_format: qcow2
+        state: present
+        filename: /root/cirros-0.3.5-x86_64-disk.img
+
+    - name: Create public network
+      os_network:
+        name: public1
+        state: present
+        external: true
+        provider_network_type: flat
+        provider_physical_network: physnet1
+
+    - name: Create public subnet network
+      os_subnet:
+        name: public1-subnet
+        state: present
+        network_name: public1
+        enable_dhcp: False
+        allocation_pool_start: 10.0.2.150
+        allocation_pool_end: 10.0.2.199
+        cidr: 10.0.2.0/24
+        gateway_ip: 10.0.2.1
+
+    - name: Create demo network
+      os_network:
+        name: demo-net
+        state: present
+        provider_network_type: vxlan
+
+    - name: Create demo subnet network
+      os_subnet:
+        name: demo-subnet
+        state: present
+        network_name: demo-net
+        cidr: 10.0.0.0/24
+        gateway_ip: 10.0.0.1
+        dns_nameservers: 8.8.8.8
+
+    - name: Create demo router
+      os_router:
+        name: demo-router
+        state: present
+        network: demo-subnet
+        external_fixed_ips:
+          - subnet: public1
+
+    - name: Create flavors, if they don't already exist
+      os_nova_flavor:
+        name: "{{ item.name }}"
+        state: present
+        flavorid: "{{ item.id }}"
+        ram: "{{ item.ram }}"
+        disk: "{{ item.disk }}"
+        vcpus: "{{ item.vcpus }}"
+      with_items:
+        - { id: 1, name: m1.tiny, ram: 512, disk: 1, vcpus: 1 }
+        - { id: 2, name: m1.small, ram: 2048, disk: 20, vcpus: 1 }
+        - { id: 3, name: m1.medium, ram: 4096, disk: 40, vcpus: 2 }
+        - { id: 4, name: m1.large, ram: 8192, disk: 80, vcpus: 4 }
+        - { id: 5, name: m1.xlarge, ram: 16384, disk: 160, vcpus: 8 }
+
+    - name: Boot a server
+      os_server:
+        name: demo1
+        state: present
+        image: cirros
+        flavor: m1.tiny
+        key_name: mykey
+        nics:
+          - net-name: dome-net
