@@ -54,6 +54,7 @@ Commands:
     deploy              Deploy and start all kolla containers
     deploy-bifrost      Deploy and start bifrost container
     deploy-servers      Enroll and deploy servers with bifrost
+    init-runonce        Init the OpenStack Environment
     post-deploy         Do post deploy on deploy node
     pull                Pull all images for containers (only pulls, no running container changes)
     reconfigure         Reconfigure OpenStack service
@@ -204,6 +205,10 @@ EOF
         ACTION="Deploying servers with bifrost"
         PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
         EXTRA_OPTS="$EXTRA_OPTS -e action=deploy-servers"
+        ;;
+(init-runonce)
+        ACTION="Init the OpenStack Environment"
+        PLAYBOOK="${BASEDIR}/ansible/init-runonce.yml"
         ;;
 (post-deploy)
         ACTION="Post-Deploying Playbooks"
