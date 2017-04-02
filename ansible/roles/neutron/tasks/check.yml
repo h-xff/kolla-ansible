@@ -1,1 +1,57 @@
 ---
+- name: Neutron sanity check - create network
+  kolla_toolbox:
+    module_name: os_network
+    module_args:
+      auth: "{{ openstack_neutron_auth }}"
+      name: kolla_test_network
+      state: present
+      provider_network_type: vxlan
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][0] }}"
+  when: kolla_enable_sanity_neutron | bool
+
+- name: Neutron sanity check - create subnet
+  kolla_toolbox:
+    module_name: os_subnet
+    module_args:
+      auth: "{{ openstack_neutron_auth }}"
+      name: kolla_test_subnet
+      network_name: kolla_test_network
+      state: present
+      cidr: 10.0.0.0/24
+      gateway_ip: 10.0.0.1
+      dns_nameservers: 8.8.8.8
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][0] }}"
+  when: kolla_enable_sanity_neutron | bool
+
+- name: Neutron sanity check - create router
+  kolla_toolbox:
+    module_name: os_router
+    module_args:
+
+
+- name: Neutron sanity check - cleanup subnet
+  kolla_toolbox:
+    module_name: os_subnet
+    module_args:
+      auth: "{{ openstack_neutron_auth }}"
+      name: kolla_test_subnet
+      state: absent
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][0] }}"
+  when: kolla_enable_sanity_neutron | bool
+
+- name: Neutron sanity check - cleanup network
+  kolla_toolbox:
+    module_name: os_network
+    module_args:
+      auth: "{{ openstack_neutron_auth }}"
+      name: kolla_test_network
+      state: absent
+      provider_network_type: vxlan
+  run_once: True
+  delegate_to: "{{ groups['neutron-server'][0] }}"
+  when: kolla_enable_sanity_neutron | bool
+
