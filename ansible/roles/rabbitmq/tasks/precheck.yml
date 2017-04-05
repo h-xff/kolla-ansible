@@ -55,3 +55,53 @@
   with_items: "{{ rabbitmq_hostnames.results }}"
   when:
     - "'{{ hostvars[item['item']]['ansible_' + hostvars[item['item']]['api_interface']]['ipv4']['address'] }}' not in '{{ item.stdout }}'"
+
+- name: Checking free port for external RabbitMQ
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ external_rabbitmq_port }}"
+    connect_timeout: 1
+    state: stopped
+  when: inventory_hostname in groups['external-rabbitmq']
+
+- name: Checking free port for external RabbitMQ Management
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ external_rabbitmq_management_port }}"
+    connect_timeout: 1
+    state: stopped
+  when: inventory_hostname in groups['external-rabbitmq']
+
+- name: Checking free port for external RabbitMQ Management HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ external_rabbitmq_management_port }}"
+    connect_timeout: 1
+    state: stopped
+  when: inventory_hostname in groups['haproxy']
+
+- name: Checking free port for external RabbitMQ Cluster
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ external_rabbitmq_cluster_port }}"
+    connect_timeout: 1
+    state: stopped
+  when: inventory_hostname in groups['external-rabbitmq']
+
+- name: Checking free port for external RabbitMQ EPMD
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ external_rabbitmq_epmd_port }}"
+    connect_timeout: 1
+    state: stopped
+  when: inventory_hostname in groups['external-rabbitmq']
+
+- name: Check if all external rabbit hostnames are resolvable
+  command: "getent ahostsv4 {{ hostvars[item]['ansible_hostname'] }}"
+  changed_when: false
+  register: external_rabbitmq_hostnames
+  with_items: "{{ groups['external-rabbitmq'] }}"
+
+- fail: msg="Hostname has to resolve to IP address of api_interface"
+  with_items: "{{ external_rabbitmq_hostnames.results }}"
+  when: "'{{ hostvars[item['item']]['ansible_' + hostvars[item['item']]['api_interface']]['ipv4']['address'] }}' not in '{{ item.stdout }}'"
