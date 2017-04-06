@@ -20,10 +20,6 @@ metadata_listen_port = {{ nova_metadata_port }}
 
 allow_resize_to_same_host = true
 
-{% if enable_ironic | bool %}
-scheduler_host_manager = ironic_host_manager
-{% endif %}
-
 {% if service_name == "nova-compute-ironic" %}
 host={{ ansible_hostname }}-ironic
 log_file = /var/log/kolla/nova/nova-compute-ironic.log
@@ -31,13 +27,13 @@ compute_driver = ironic.IronicDriver
 vnc_enabled = False
 ram_allocation_ratio = 1.0
 reserved_host_memory_mb = 0
-{% elif enable_nova_fake | bool %}
-scheduler_default_filters = RetryFilter,AvailabilityZoneFilter,ComputeFilter,ComputeCapabilitiesFilter,ImagePropertiesFilter
+{% endif %}
+
 {% if orchestration_engine == 'KUBERNETES' %}
 host = empty
-{% else %}
-host = {{ ansible_hostname }}_{{ item }}
 {% endif %}
+
+{% if enable_nova_fake | bool %}
 compute_driver = fake.FakeDriver
 {% else %}
 compute_driver = libvirt.LibvirtDriver
@@ -226,6 +222,15 @@ api_paste_config = /etc/nova/api-paste.ini
 max_attempts = 10
 discover_hosts_in_cells_interval = 60
 
+{% if enable_ironic | bool %}
+host_manager = ironic_host_manager
+use_baremetal_filters = true
+{% endif %}
+
+{% if enable_nova_fake | bool %}
+default_filters = RetryFilter,AvailabilityZoneFilter,ComputeFilter,ComputeCapabilitiesFilter,ImagePropertiesFilter
+{% endif %}
+
 [placement]
 auth_type = password
 {% if orchestration_engine == 'KUBERNETES' %}
@@ -240,3 +245,4 @@ project_name = service
 project_domain_name = default
 os_region_name = {{ openstack_region_name }}
 os_interface = internal
+{% endif %}
