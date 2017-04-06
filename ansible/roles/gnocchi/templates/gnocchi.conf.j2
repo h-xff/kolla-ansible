@@ -55,3 +55,9 @@ ceph_username = gnocchi
 ceph_keyring = /etc/ceph/ceph.client.gnocchi.keyring
 ceph_conffile = /etc/ceph/ceph.conf
 {% endif %}
+
+{% if inventory_hostname in groups['monitoring'] and enable_grafana | bool %}
+[cors]
+allowed_origin = {{ public_protocol }}://{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}:{{ grafana_server_port }}
+{% endif %}
+
