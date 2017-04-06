@@ -113,8 +113,7 @@ def main():
     specs = dict(
         module_name=dict(type='str'),
         module_args=dict(type='str'),
-        module_extra_vars=dict(type='json')
-        )
+        module_extra_vars=dict(type='json'))
     module = AnsibleModule(argument_spec=specs, bypass_checks=True)
     client = get_docker_client()()
     command_line = gen_commandline(module.params)

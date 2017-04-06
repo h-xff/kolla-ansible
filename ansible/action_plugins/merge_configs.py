@@ -70,7 +70,7 @@ class OverrideConfigParser(iniparser.BaseParser):
                     if index == 0:
                         fp.write('{} = {}\n'.format(key, value))
                     else:
-                        fp.write('{}   {}\n'.format(len(key)*' ', value))
+                        fp.write('{}   {}\n'.format(len(key) * ' ', value))
 
         def write_section(section):
             for key, values in section.items():
