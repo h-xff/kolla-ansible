@@ -23,6 +23,9 @@
     image: "{{ kolla_toolbox_image_full }}"
     name: "kolla_toolbox"
     privileged: True
+    pid_mode: host
+    cap_add:
+      - CAP_AUDIT_WRITE
     volumes:
       - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
