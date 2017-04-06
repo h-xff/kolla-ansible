@@ -55,6 +55,7 @@ Commands:
                             --include-dev to also destroy dev mode repos
     deploy              Deploy and start all kolla containers
     deploy-bifrost      Deploy and start bifrost container
+    deploy-ovs-dpdk     deploy and start ovs-dpdk containers
     deploy-servers      Enroll and deploy servers with bifrost
     post-deploy         Do post deploy on deploy node
     pull                Pull all images for containers (only pulls, no running container changes)
@@ -243,6 +244,11 @@ EOF
 (deploy-bifrost)
         ACTION="Deploying Bifrost"
         PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e action=deploy"
+        ;;
+(deploy-ovs-dpdk)
+        ACTION="Deploying ovs with dpdk datapath"
+        PLAYBOOK="${BASEDIR}/contrib/ovs-dpdk/ovs-dpdk.yml"
         EXTRA_OPTS="$EXTRA_OPTS -e action=deploy"
         ;;
 (deploy-servers)
