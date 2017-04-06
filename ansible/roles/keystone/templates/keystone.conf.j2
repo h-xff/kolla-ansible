@@ -53,3 +53,9 @@ memcache_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansib
 [oslo_messaging_notifications]
 driver = messagingv2
 {% endif %}
+
+{% if inventory_hostname in groups['monitoring'] and enable_grafana | bool %}
+[cors]
+allowed_origin = {{ public_protocol }}://{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}:{{ grafana_server_port }}
+{% endif %}
+
