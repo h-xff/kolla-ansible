@@ -1,0 +1,16 @@
+#!/bin/bash
+echo "umount the old osd disk"
+MOUNTED_DISK=`df -h|grep /var/lib/ceph/osd/|awk '{print $1}'`
+for i in $MOUNTED_DISK;
+do
+  echo "umount $i";
+  sudo umount $i;
+done
+
+OSD_DISK=`lsblk  -l|grep /var/lib/ceph/osd/|awk '{print $1}'`
+for j in $OSD_DISK;
+do
+  echo "destroy the osd info on disk $j"
+  sudo dd if=/dev/zero of=$j bs=1M count=1024
+done
+
