@@ -1,0 +1,1 @@
+/home/ubuntu/kolla-ansible/ansible/library/merge_configs.py
