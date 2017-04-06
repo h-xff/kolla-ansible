@@ -1,0 +1,8 @@
+---
+- name: delete the mount info in fstab file
+  hosts: ceph-osd
+  command: sed '/\/var\/lib\/ceph\/ceph\/osd/d' /etc/fstab
+- name: clear the osd's file system info
+  hosts: ceph-osd
+  command: /tmp/kolla-cleanup/tools/cleanup-osd-info
+    debug: msg= "the osd's info has been cleaned,please run parted to initial the disk for osd "
