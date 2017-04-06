@@ -1,0 +1,6 @@
+---
+- name: forced clean the osd's file system uuid 
+  command: /tmp/kolla-cleanup/tools/cleanup-osd-info
+  when: 
+    - inventory_hostname in groups['ceph-osd']
+    - destroy_all_data_in_osds | bool 

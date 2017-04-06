@@ -81,6 +81,7 @@ CONFIG_DIR="/etc/kolla"
 PASSWORDS_FILE="${CONFIG_DIR}/passwords.yml"
 DANGER_CONFIRM=
 INCLUDE_IMAGES=
+CLEAN_ALL_OSD_DATA=
 # Serial is not recommended and disable in default. User could enable it by
 # simple configure ANSIBLE_SERIAL variable
 ANSIBLE_SERIAL=${ANSIBLE_SERIAL:-0}
@@ -176,12 +177,16 @@ case "$1" in
         if [[ "${INCLUDE_IMAGES}" == "--include-images" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_images=yes"
         fi
+        if [[ "${CLEAN_ALL_OSD_DATA}" == "--yes-i-want-to-clean-all-data-in-osds" ]]; then
+            EXTRA_OPTS="$EXTRA_OPTS -e destroy_all_data_in_osds=yes"
+        fi
         if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
             cat << EOF
 WARNING:
     This will PERMANENTLY DESTROY all deployed kolla containers, volumes and host configuration.
     There is no way to recover from this action. To confirm, please add the following option:
-    --yes-i-really-really-mean-it
+    --yes-i-really-really-mean-it, if you want to clean all osd's data please add the following option: 
+    --yes-i-want-to-clean-all-data-in-osds
 EOF
             exit 1
         fi
