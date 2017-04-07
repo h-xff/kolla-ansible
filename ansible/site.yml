@@ -623,3 +623,14 @@
     - { role: zun,
         tags: zun,
         when: enable_zun | bool }
+
+- name: Apply role blazar
+  gather_facts: false
+  hosts:
+    - blazar-api
+    - blazar-manager
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: blazar,
+        tags: blazar,
+        when: enable_blazar | bool }
