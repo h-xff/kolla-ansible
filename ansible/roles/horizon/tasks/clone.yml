@@ -1,0 +1,9 @@
+---
+- name: Cloning source repositories for development
+  git:
+    repo: "{{ item.name }}"
+    dest: "{{ kolla_dev_repos_directory }}/{{ project_name }}"
+    update: "no"
+  when: item.enabled | bool
+  with_items:
+    - { name: "{{ muranodashbord_git_repository }}", enabled: "{{ enable_horizon_murano | bool }}" }
