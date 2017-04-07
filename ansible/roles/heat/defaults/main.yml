@@ -10,6 +10,7 @@ heat_services:
     volumes:
       - "{{ node_config_directory }}/heat-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
+      - "{{ kolla_dev_repos_directory ~ '/heat/heat:/var/lib/kolla/venv/lib/python2.7/site-packages/heat' if kolla_devmode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
   heat-api-cfn:
     container_name: heat_api_cfn
@@ -19,6 +20,7 @@ heat_services:
     volumes:
       - "{{ node_config_directory }}/heat-api-cfn/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
+      - "{{ kolla_dev_repos_directory ~ '/heat/heat:/var/lib/kolla/venv/lib/python2.7/site-packages/heat' if kolla_devmode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
   heat-engine:
     container_name: heat_engine
@@ -28,6 +30,7 @@ heat_services:
     volumes:
       - "{{ node_config_directory }}/heat-engine/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
+      - "{{ kolla_dev_repos_directory ~ '/heat/heat:/var/lib/kolla/venv/lib/python2.7/site-packages/heat' if kolla_devmode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
 
 ####################
@@ -52,6 +55,8 @@ heat_api_cfn_image_full: "{{ heat_api_cfn_image }}:{{ heat_api_cfn_tag }}"
 heat_engine_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-heat-engine"
 heat_engine_tag: "{{ openstack_release }}"
 heat_engine_image_full: "{{ heat_engine_image }}:{{ heat_engine_tag }}"
+
+heat_git_repository: "https://github.com/openstack/{{ project_name }}"
 
 ####################
 # OpenStack
