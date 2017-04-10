@@ -240,3 +240,10 @@ project_name = service
 project_domain_name = default
 os_region_name = {{ openstack_region_name }}
 os_interface = internal
+
+{% if enable_osprofiler | bool %}
+[profiler]
+enabled = true
+trace_sqlalchemy = true
+hmac_keys = {{ osprofiler_secret }}
+{% endif %}
