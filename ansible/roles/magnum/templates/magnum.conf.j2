@@ -68,3 +68,10 @@ cert_manager_type = barbican
 {% else %}
 cert_manager_type = x509keypair
 {% endif %}
+
+{% if enable_osprofiler | bool %}
+[profiler]
+enabled = true
+trace_sqlalchemy = true
+hmac_keys = {{ osprofiler_secret }}
+{% endif %}
