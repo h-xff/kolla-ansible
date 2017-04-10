@@ -86,8 +86,7 @@ Docker Python           1.6.0        none         On target nodes
 Python Jinja2           2.6.0        none         On deployment host
 =====================   ===========  ===========  =========================
 
-Dependencies for the stable/newton branch and later (including master branch)
-are:
+Dependencies for the stable/newton branch are:
 
 =====================   ===========  ===========  =========================
 Component               Min Version  Max Version  Comment
@@ -95,6 +94,18 @@ Component               Min Version  Max Version  Comment
 Ansible                 2.0.0        none         On deployment host
 Docker                  1.10.0       none         On target nodes
 Docker Python           1.6.0        none         On target nodes
+Python Jinja2           2.8.0        none         On deployment host
+=====================   ===========  ===========  =========================
+
+Dependencies for the stable/ocata branch and later (including master branch)
+are:
+
+=====================   ===========  ===========  =========================
+Component               Min Version  Max Version  Comment
+=====================   ===========  ===========  =========================
+Ansible                 2.1.0        none         On deployment host
+Docker                  1.10.0       none         On target nodes
+Docker Python           1.8.1        none         On target nodes
 Python Jinja2           2.8.0        none         On deployment host
 =====================   ===========  ===========  =========================
 
@@ -128,7 +139,7 @@ Ansible from distribution packaging if the distro packaging has recommended
 version available.
 
 Some implemented distro versions of Ansible are too old to use distro
-packaging. Currently, CentOS and RHEL package Ansible >2.0 which is suitable
+packaging. Currently, CentOS and RHEL package Ansible >2.1 which is suitable
 for use with Kolla. Note that you will need to enable access to the EPEL
 repository to install via yum -- to do so, take a look at Fedora's EPEL `docs
 <https://fedoraproject.org/wiki/EPEL>`__ and `FAQ
@@ -141,7 +152,7 @@ On CentOS or RHEL systems, this can be done using:
     yum install ansible
 
 Many DEB based systems do not meet Kolla's Ansible version requirements. It is
-recommended to use pip to install Ansible >2.0. Finally Ansible >2.0 may be
+recommended to use pip to install Ansible >2.1. Finally Ansible >2.1 may be
 installed using:
 
 ::
