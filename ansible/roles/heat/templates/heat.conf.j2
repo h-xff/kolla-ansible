@@ -103,3 +103,11 @@ endpoint_type = internalURL
 [oslo_middleware]
 enable_proxy_headers_parsing = True
 {% endif %}
+
+{% if enable_osprofiler | bool %}
+[profiler]
+enabled = true
+trace_sqlalchemy = true
+hmac_keys = {{ osprofiler_secret }}
+connection_string = elasticsearch://{{ api_interface_address }}:{{ elasticsearch_port }}
+{% endif %}
