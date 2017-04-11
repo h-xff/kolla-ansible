@@ -1,0 +1,30 @@
+- name: Install the Compute MSI
+  win_command: "msiexec /i {{ hyperv_compute_msi }} SKIPNOVACONF=0"
+  args:
+    chdir: "{{ temp_dir }}"
+    creates: "C:\\Program Files\\Cloudbase Solutions\\OpenStack"
+
+- name: Configure nova-compute
+  win_template:
+    src: templates/nova.conf.j2
+    dest: "{{ nova_conf_path }}"
+
+- name: Configure neutron-hyperv-agent
+  win_template:
+    src: templates/neutron_hyperv_agent.conf.j2
+    dest: "{{ neutron_hyperv_agent_conf_path }}"
+
+- name: Install the FreeRDP-WebConnect MSI
+  win_command: "msiexec.exe /i {{ freerdp_webconnect_msi }}"
+  args:
+    chdir: "{{ temp_dir }}"
+    creates: "C:\\Program Files\\Cloudbase Solutions\\FreeRDP-WebConnect"
+
+- name: Configure FreeRDP-WebConnect
+  win_template:
+    src: templates/wsgate.ini.j2
+    dest: "{{ wsgate_ini_path }}"
+    force: "no"
+
+- name: Remove temporary download directory
+  win_command: "cmd /c rmdir /s /q {{temp_dir}}"
