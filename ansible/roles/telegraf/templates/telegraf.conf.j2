@@ -73,3 +73,14 @@
   gather_perf_events_statements             = true
   interval_slow                             = "30m"
 {% endif %}
+{% if inventory_hostname in groups['ceph'] and enable_ceph | bool %}
+[[inputs.ceph]]
+  interval = '1m'
+  ceph_binary = "/usr/bin/ceph"
+  socket_dir = "/var/run/ceph"
+  mon_prefix = "ceph-mon"
+  osd_prefix = "ceph-osd"
+  socket_suffix = "asok"
+  gather_admin_socket_stats = true
+  gather_cluster_stats = false
+{% endif %}

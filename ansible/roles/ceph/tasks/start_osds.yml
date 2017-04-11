@@ -45,6 +45,7 @@
       - "/dev/:/dev/"
       - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
       - "kolla_logs:/var/log/kolla/"
+      - "{% if enable_telegraf | bool %}admin_socket_directory:/var/run/ceph/{% endif %}"
   with_together:
     - "{{ id.results }}"
     - "{{ osds }}"
