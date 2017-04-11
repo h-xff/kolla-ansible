@@ -1,0 +1,18 @@
+---
+- name: Create temporary download directory
+  win_command: "cmd /c mkdir {{ temp_dir }}"
+  args:
+    creates: "{{ temp_dir }}"
+
+- name: Create log directory
+  win_command: "cmd /c mkdir {{ log_dir }}"
+  args:
+    creates: "{{ log_dir }}"
+
+- name: Download Nova and FreeRDP-WebConnect MSIs
+  win_get_url:
+    url: "{{ item.name }}"
+    dest: "{{ item.destination }}"
+  with_items:
+    - { name: '{{ nova_msi_url }}', destination: "{{ temp_dir }}\\{{ hyperv_compute_msi }}" }
+    - { name: '{{ freerdp_msi_url }}', destination: "{{ temp_dir }}\\{{ freerdp_webconnect_msi }}" }
