@@ -1,0 +1,25 @@
+---
+- name: Copying over ceph.conf(s)
+  merge_configs:
+    vars:
+      service_name: "{{ item }}"
+    sources:
+      - "{{ role_path }}/../ceph/templates/ceph.conf.j2"
+      - "{{ node_custom_config }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
+    dest: "{{ node_config_directory }}/telegraf/ceph.conf"
+  when: inventory_hostname in groups['telegraf']
+
+- name: Pulling admin cephx keyring
+  command: docker exec ceph_mon ceph auth get-key client.admin
+  register: admin_cephx_raw_key
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  run_once: True
+
+- name: Pushing cephx keyring
+  copy:
+    content: "{{ admin_cephx_raw_key.stdout }}\n\r"
+    dest: "{{ node_config_directory }}/telegraf/ceph.client.admin.keyring"
+    mode: "0600"
+  when: inventory_hostname in groups['telegraf']

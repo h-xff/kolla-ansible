@@ -1,4 +1,9 @@
 ---
+- include: ceph.yml
+  when:
+    - enable_ceph | bool
+    - inventory_hostname in groups['ceph-mon']
+
 - include: config.yml
 
 - name: Flush handlers

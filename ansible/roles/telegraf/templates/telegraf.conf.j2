@@ -73,3 +73,11 @@
   gather_perf_events_statements             = true
   interval_slow                             = "30m"
 {% endif %}
+{% if inventory_hostname in groups['ceph'] and enable_ceph | bool %}
+[[inputs.ceph]]
+  interval = '1m'
+  ceph_binary = "/usr/bin/ceph"
+  ceph_user = "client.admin"
+  ceph_config = "/var/lib/kolla/config_files/ceph.conf"
+  gather_cluster_stats = true
+{% endif %}
