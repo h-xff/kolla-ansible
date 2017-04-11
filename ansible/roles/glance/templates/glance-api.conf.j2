@@ -65,6 +65,14 @@ stores = rbd,http
 rbd_store_user = glance
 rbd_store_pool = {{ ceph_glance_pool_name }}
 rbd_store_chunk_size = 8
+{% elif glance_backend_vmware | bool %}
+default_store = vsphere
+stores = vmware_datastore
+vmware_server_host = {{ vmware_vcenter_host_ip }}
+vmware_server_password = {{ vmware_vcenter_host_username }}
+vmware_server_username = {{ vmware_vcenter_host_password }}
+vmware_datastore_name = {{ vmware_datastore_name }}
+vmware_api_insecure = True
 {% else %}
 default_store = file
 filesystem_store_datadir = /var/lib/glance/images/
