@@ -1,0 +1,26 @@
+[global]
+debug = {{ openstack_logging_debug }}
+redirect = false
+port = {{ rdp_port }}
+bindaddr = {{ hostvars[inventory_hostname]['ansible_ip_addresses'][0] }}
+
+[http]
+documentroot = C:\Program Files\Cloudbase Solutions\FreeRDP-WebConnect\WebRoot\
+
+[ssl]
+port=4430
+bindaddr = {{ hostvars[inventory_hostname]['ansible_ip_addresses'][0] }}
+certfile = C:\Program Files\Cloudbase Solutions\FreeRDP-WebConnect\etc\server.cer
+
+[rdpoverride]
+nofullwindowdrag = true
+
+[openstack]
+authurl = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}/v2.0
+tenantname = service
+username = {{ nova_keystone_user }}
+password = {{ nova_keystone_password }}
+
+[hyperv]
+hostusername = {{ hyperv_username }}
+hostpassword = {{ hyperv_password }}
