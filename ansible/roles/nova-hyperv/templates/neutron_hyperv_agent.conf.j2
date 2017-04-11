@@ -1,0 +1,24 @@
+[DEFAULT]
+verbose=true
+control_exchange=neutron
+rpc_backend=rabbit
+log_dir=C:\OpenStack\Log
+log_file=neutron-hyperv-agent.log
+
+[AGENT]
+polling_interval=2
+physical_network_vswitch_mappings=*:{{ vswitch_name }}
+enable_metrics_collection=false
+enable_qos_extension=false
+worker_count=12
+
+[SECURITYGROUP]
+firewall_driver=hyperv
+enable_security_group=true
+
+[oslo_messaging_rabbit]
+rabbit_host={% for host in groups['rabbitmq'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}{% if not loop.last %},{% endif %}{% endfor %}
+
+rabbit_port={{ rabbitmq_port }}
+rabbit_userid={{ rabbitmq_user }}
+rabbit_password={{ rabbitmq_password }}
