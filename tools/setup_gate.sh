@@ -233,8 +233,12 @@ sudo chmod -R 777 /etc/kolla
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
 # TODO(jeffrey4l): add pull action when we have a local registry
 # service in CI
+
+# No space in disks errors are raised
+df -h && lsblk
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
+df -h && lsblk
 
 # Test OpenStack Environment
 # TODO: use kolla-ansible check when it's ready
@@ -249,7 +253,9 @@ tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
 # run prechecks again
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
 
+df -h && lsblk
 get_logs
+df -h && lsblk
 
 ara generate html /tmp/logs/playbook_reports/
 gzip --recursive --best /tmp/logs/playbook_reports/
