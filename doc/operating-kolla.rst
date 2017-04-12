@@ -68,16 +68,16 @@ Tips and Tricks
 ===============
 Kolla ships with several utilities intended to facilitate ease of operation.
 
-``tools/cleanup-containers`` can be used to remove deployed containers from the
-system. This can be useful when you want to do a new clean deployment. It will
-preserve the registry and the locally built images in the registry, but will
-remove all running Kolla containers from the local Docker daemon. It also
-removes the named volumes.
+``kolla-ansible -i inventory destroy`` can be used to clean up all the deployed
+containers and volumes.Once your cluster run into bad status and hard to
+recover, this command can ease your process of environment restore.
 
-``tools/cleanup-host`` can be used to remove remnants of network changes
-triggered on the Docker host when the neutron-agents containers are launched.
-This can be useful when you want to do a new clean deployment, particularly one
-changing the network topology.
+``kolla-ansible -i inventory mariadb_recovery`` can be used to restore mariadb
+cluster. Sometimes your cluster completely stopped, you can use this to ease
+the process of your mariadb cluster recover process.
 
-``tools/cleanup-images`` can be used to remove all Docker images built by Kolla
-from the local Docker cache.
+``kolla-ansible -i inventory prechecks`` can be used to check if all
+requirements are meet before deploy.
+
+``kolla-ansible -i inventory check`` can be used to do post-deployment smoke
+tests.
