@@ -190,7 +190,7 @@ command:
 
     docker --version
 
-When running with systemd, setup docker-engine with the appropriate information
+When running with systemd, set up docker-engine with the appropriate information
 in the Docker daemon to launch with. This means setting up the following
 information in the ``docker.service`` file. If you do not set the MountFlags
 option correctly then ``kolla-ansible`` will fail to deploy the
@@ -237,11 +237,11 @@ OpenStack, RabbitMQ, and Ceph require all hosts to have matching times to
 ensure proper message delivery. In the case of Ceph, it will complain if the
 hosts differ by more than 0.05 seconds. Some OpenStack services have timers as
 low as 2 seconds by default. For these reasons it is highly recommended to
-setup an NTP service of some kind. While ``ntpd`` will achieve more accurate
+set up an NTP service of some kind. While ``ntpd`` will achieve more accurate
 time for the deployment if the NTP servers are running in the local deployment
 environment, `chrony <http://chrony.tuxfamily.org>`_ is more accurate when
 syncing the time across a WAN connection. When running Ceph it is recommended
-to setup ``ntpd`` to sync time locally due to the tight time constraints.
+to set up ``ntpd`` to sync time locally due to the tight time constraints.
 
 To install, start, and enable ntp on CentOS execute the following:
 
@@ -529,7 +529,7 @@ There are two methods of deployment: *all-in-one* and *multinode*.  The
 <http://docs.openstack.org/developer/devstack/>`__ deploy which installs all
 OpenStack services on a single host. In the *multinode* deployment, OpenStack
 services can be run on specific hosts. This documentation describes deploying
-an *all-in-one* setup. To setup *multinode* see the
+an *all-in-one* setup. To set up *multinode* see the
 `Multinode Deployment of Kolla <https://docs.openstack.org/project-deploy-guide/kolla-ansible/ocata/multinode.html>`_.
 
 Each method is represented as an Ansible inventory file. More information on
@@ -616,7 +616,7 @@ the content shown below.
     EOF
 
 For *all-in-one* deployments, the following commands can be run. These will
-setup all of the containers on the localhost. These commands will be
+set up all of the containers on the localhost. These commands will be
 wrapped in the kolla-script in the future.
 
 .. note:: Even for all-in-one installs it is possible to use the Docker
