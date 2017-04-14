@@ -8,6 +8,7 @@
   delegate_to: "{{ groups['mongodb'][0] }}"
   when:
     - ceilometer_database_type == "mongodb"
+    - enable_mongodb | bool
 
 - name: Creating external Ceilometer MySQL database by using given credential
   kolla_toolbox:
@@ -60,9 +61,8 @@
     - ceilometer_database_type == "mysql"
     - mysql_access.failed
 
-# TODO(Jeffrey4l): fix idempotent when ceilometer_database_type == "gnocchi"
-# NOTE(vbel): bootstrapping of mysql db for ceilometer is idempotent
+# NOTE(vbel): bootstrapping of databases for ceilometer is idempotent
 - include: bootstrap_service.yml
-  when: ((ceilometer_database_type == "mongodb" and mongodb_ceilometer_database.changed)
-         or (ceilometer_database_type == "mysql" and mysql_ceilometer_database.changed )
+  when: (ceilometer_database_type == "mongodb"
+         or ceilometer_database_type == "mysql"
          or ceilometer_database_type == "gnocchi")
