@@ -4,6 +4,7 @@ Bifrost Guide
 
 From the bifrost developer documentation:
 
+
     Bifrost (pronounced bye-frost) is a set of Ansible playbooks that automates
     the task of deploying a base image onto a set of known hardware using
     Ironic.  It provides modular utility for one-off operating system
