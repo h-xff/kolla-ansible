@@ -1,0 +1,33 @@
+---
+- name: Wait for grafana port
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ grafana_server_port }}"
+
+- name: get grafana datasources
+  uri:
+    HEADER_Content-Type: application/json
+    url: http://{{ api_interface_address }}:{{ grafana_server_port }}/api/datasources
+    method: GET
+    user: admin
+    password: "{{ grafana_admin_password }}"
+    force_basic_auth: yes
+  register: datasources
+  when: grafana_data_source is defined
+
+- name: set grafana datasource fact
+  set_fact:
+    grafana_datasources: "{{ datasources.json | default([]) | map(attribute='name') | list }}"
+
+- name: Enable influxdb datasource
+  uri:
+    url: http://{{ api_interface_address }}:{{ grafana_server_port }}/api/datasources
+    method: POST
+    user: admin
+    password: "{{ grafana_admin_password }}"
+    body: "{{ grafana_data_source | to_json }}"
+    body_format: json
+    force_basic_auth: yes
+  register: result
+  changed_when: result.status == 200
+  when: grafana_data_source is defined and grafana_data_source.name not in grafana_datasources
