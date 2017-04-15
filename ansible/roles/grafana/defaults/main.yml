@@ -20,6 +20,20 @@ grafana_database_name: "grafana"
 grafana_database_user: "grafana"
 grafana_database_address: "{{ kolla_internal_fqdn }}:{{ database_port }}"
 
+####################
+# Datasource
+####################
+grafana_data_source:
+  isDefault: yes
+  database: "{{ telegraf_database_name }}"
+  user: admin
+  password: "{{ grafana_admin_password }}"
+  name: "{{ telegraf_database_name }}"
+  type: "influxdb"
+  url: "http://{{ api_interface_address }}:{{ influxdb_http_port }}"
+  access: "proxy"
+  basicAuth: false
+
 ##########
 # Grafana
 ##########
