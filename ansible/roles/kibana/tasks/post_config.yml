@@ -1,0 +1,27 @@
+---
+- name: Wait for elasticsearch port
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ elasticsearch_port }}"
+
+- name: Get kibana default indexes
+  uri:
+    HEADER_Content-Type: application/json
+    url: http://{{ api_interface_address }}:{{ elasticsearch_port }}/.kibana/index-pattern
+    method: GET
+  register: kibana_default_indexes
+  when: kibana_default_index is defined
+
+- name: Set kibana default indexes fact
+  set_fact:
+    kibana_default_indexes: "{{ kibana_default_indexes.json | default([]) | map(attribute='title') | list }}"
+
+- name: Set kibana default index
+  uri:
+    url: http://{{ api_interface_address }}:{{ elasticsearch_port }}/.kibana/index-pattern/flog-*
+    method: POST
+    body: "{{ kibana_default_index | to_json }}"
+    body_format: json
+  register: result
+  changed_when: result.status == 200
+  when: kibana_default_index is defined and kibana_default_index.name not in kibana_default_indexes
