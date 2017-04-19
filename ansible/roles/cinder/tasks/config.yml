@@ -24,6 +24,25 @@
     - Restart cinder-volume container
     - Restart cinder-backup container
 
+- name: Copying over wsgi-cinder-api.conf
+  vars:
+    service: "{{ cinder_services['cinder-api'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/cinder-api/wsgi-cinder-api.conf"
+  with_first_found:
+    - "{{ node_custom_config }}/cinder/{{ inventory_hostname }}/wsgi-cinder-api.conf"
+    - "{{ node_custom_config }}/cinder/wsgi-cinder-api.conf"
+    - "wsgi-cinder-api.conf.j2"
+  register: wsgi_cinder_api
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - kolla_install_type == 'binary' and
+      kolla_base_distro in ['debian', 'ubuntu']
+  notify:
+    - Restart cinder-api container
+
 - name: Copying over cinder.conf
   merge_configs:
     vars:
