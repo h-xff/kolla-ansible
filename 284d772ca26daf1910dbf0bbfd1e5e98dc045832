@@ -22,6 +22,30 @@
       "revId": "284d772ca26daf1910dbf0bbfd1e5e98dc045832",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5ff73747_776c1d36",
+        "filename": "ansible/roles/ceilometer/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-04-24T11:26:02Z",
+      "side": 1,
+      "message": "This path is remote host folder, each service have its own directory at /etc/kolla/nova-api for example.\nIn this path, nova have all files copied at config.json.\nIs in config json where you set the path inside container.\n\npanko.conf file is used by c-notification and collector.\npanko file should be copied at /etc/kolla/ceilometer-collector/panko.conf.\nThe at templates/ceilomter-collector.json is used:\n        {\n            \"source\": \"{{ container_config_directory }}/panko.conf\",\n            \"dest\": \"/etc/panko/panko.conf\",\n            \"owner\": \"ceilometer\",\n            \"perm\": \"0600\",\n            \"optional\": true\n        }\n\ncontainer_config_directory being local service folder (/etc/kolla/ceilometer-collector) and copied to dest: /etc/panko/panko.conf inside container",
+      "parentUuid": "5ff73747_9c759c9b",
+      "range": {
+        "startLine": 98,
+        "startChar": 52,
+        "endLine": 99,
+        "endChar": 40
+      },
+      "revId": "284d772ca26daf1910dbf0bbfd1e5e98dc045832",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
