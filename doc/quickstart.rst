@@ -649,6 +649,26 @@ Generate the ``admin-openrc.sh`` file. The file will be created in
 
     kolla-ansible post-deploy
 
+See the project list.
+
+::
+
+    source /etc/kolla/admin-openrc.sh
+    openstack project list --long
+
+The description of project is as folllows. The project service's description
+is none in deployment instead of "Service Prject" in installation.
+
+
+::
+
+    +----------------------------------+---------+-----------+-----------------------------------------------+---------+
+    | ID                               | Name    | Domain ID | Description                                   | Enabled |
+    +----------------------------------+---------+-----------+-----------------------------------------------+---------+
+    | 7b08bf8d832842a6b1f19ca328e4b1a1 | service | default   |                                               | True    |
+    | fc899140b9f94e0689c6ad024df2cc3a | admin   | default   | Bootstrap project for initializing the cloud. | True    |
+    +----------------------------------+---------+-----------+-----------------------------------------------+---------+
+
 To test your deployment, run the following commands to initialize the network
 with a glance image and neutron networks.
 
