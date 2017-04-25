@@ -70,6 +70,30 @@
       "revId": "d0e460f214d459590966047a9cfd49828fa29fe3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5ff73747_7846257f",
+        "filename": "ansible/roles/grafana/tasks/post_config.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 8157
+      },
+      "writtenOn": "2017-04-25T11:59:45Z",
+      "side": 1,
+      "message": "What do you think about:\n\n- name: Enable influxdb datasource\n  uri:\n    url: \"{{ internal_protocol }}://{{ api_interface_address }}:{{ grafana_server_port }}/api/datasources\"\n    method: POST\n    user: admin\n    password: \"{{ grafana_admin_password }}\"\n    body: \"{{ grafana_data_source | to_json }}\"\n    body_format: json\n    force_basic_auth: yes\n    status_code: 200, 409\n  when: grafana_data_source is defined\n  changed_when: response.status \u003d\u003d 200\n  failed_when: response.status not in [200, 409] or\n               response.status \u003d\u003d 409 and (\"Data source with same name already exists\" not in response.json.message|default(\"\"))",
+      "parentUuid": "5ff73747_98b8da2a",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 38
+      },
+      "revId": "d0e460f214d459590966047a9cfd49828fa29fe3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
