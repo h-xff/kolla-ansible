@@ -45,6 +45,14 @@ done
 echo "Removing ceph references from fstab..."
 sudo sed -i '/\/var\/lib\/ceph\/osd\//d' /etc/fstab
 
+echo "Unmounting swift disks"
+for mount in $(mount | awk '/\/srv\/node/ { print $3 }'); do
+    umount $mount
+done
+
+echo "Removing swift references from fstab..."
+sudo sed -i '/\/srv\/node\//d' /etc/fstab
+
 echo "Getting folders name..."
 FOLDER_PATH="/etc/kolla/"
 for dir in $FOLDER_PATH*; do
