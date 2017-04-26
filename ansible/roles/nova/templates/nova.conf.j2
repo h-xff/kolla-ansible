@@ -182,6 +182,10 @@ memcached_servers = {% for host in groups['memcached'] %}{% if orchestration_eng
 
 [libvirt]
 connection_uri = "qemu+tcp://{{ api_interface_address }}/system"
+{% if enable_nova_images_backend_lvm | bool %}
+images_type = lvm
+images_volume_group = {{ nova_images_volume_group }}
+{% endif %}
 {% if enable_ceph | bool and nova_backend == "rbd" %}
 images_type = rbd
 images_rbd_pool = {{ ceph_nova_pool_name }}
