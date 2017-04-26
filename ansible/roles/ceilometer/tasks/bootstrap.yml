@@ -9,7 +9,7 @@
   when:
     - ceilometer_database_type == "mongodb"
 
-- name: Creating external Ceilometer MySQL database by using given credential
+- name: Checking access to Ceilometer MySQL database
   kolla_toolbox:
     module_name: mysql_db
     module_args:
@@ -18,38 +18,38 @@
       login_user: "{{ ceilometer_database_user }}"
       login_password: "{{ ceilometer_database_password }}"
       name: "{{ ceilometer_database_name }}"
-  register: mysql_access
+  register: mysql_db_access
   failed_when: False
-  changed_when: False
-  run_once: True
-  when:
-    - ceilometer_database_type == "mysql"
-
-- name: Fallback to create internal Ceilometer MySQL database
-  kolla_toolbox:
-    module_name: mysql_db
-    module_args:
-      login_host: "{{ database_address }}"
-      login_port: "{{ database_port }}"
-      login_user: "{{ database_user }}"
-      login_password: "{{ database_password }}"
-      name: "{{ ceilometer_database_name }}"
-  register: mysql_ceilometer_database
+  changed_when: "{{ 'msg' in mysql_db_access and 'denied' in mysql_db_access.msg }}"
   run_once: True
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - mysql_access.failed
+
+- name: Creating Ceilometer MySQL database
+  kolla_toolbox:
+    module_name: mysql_db
+    module_args:
+      login_host: "{{ ceilometer_database_mysql_address }}"
+      login_port: "{{ ceilometer_database_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ ceilometer_database_name }}"
+  run_once: True
+  delegate_to: "{{ groups['ceilometer-api'][0] }}"
+  when:
+    - ceilometer_database_type == "mysql"
+    - mysql_db_access.changed
 
 - name: Creating Ceilometer database user and setting permissions
   kolla_toolbox:
     module_name: mysql_user
     module_args:
-      login_host: "{{ database_address }}"
-      login_port: "{{ database_port }}"
+      login_host: "{{ ceilometer_database_mysql_address }}"
+      login_port: "{{ ceilometer_database_port }}"
       login_user: "{{ database_user }}"
       login_password: "{{ database_password }}"
-      name: "{{ ceilometer_database_name }}"
+      name: "{{ ceilometer_database_user }}"
       password: "{{ ceilometer_database_password }}"
       host: "%"
       priv: "{{ ceilometer_database_name }}.*:ALL"
@@ -58,11 +58,27 @@
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - mysql_access.failed
+    - mysql_db_access.changed
+
+# We cannot rely on the tasks above in case of external ceilometer db
+- name: Checking if Ceilometer service bootstrap is needed
+  kolla_toolbox:
+    module_name: shell
+    module_args: >
+      MYSQL_PWD="{{ ceilometer_database_password }}"
+      mysql -h "{{ ceilometer_database_mysql_address }}"
+      -P "{{ ceilometer_database_port }}"
+      -u "{{ ceilometer_database_user }}"
+      "{{ ceilometer_database_name }}" -N -s -e 'SHOW TABLES'
+  register: mysql_ceilometer_database
+  changed_when: not mysql_ceilometer_database.stdout_lines
+  run_once: True
+  delegate_to: "{{ groups['ceilometer-api'][0] }}"
+  when:
+    - ceilometer_database_type == "mysql"
 
 # TODO(Jeffrey4l): fix idempotent when ceilometer_database_type == "gnocchi"
-# NOTE(vbel): bootstrapping of mysql db for ceilometer is idempotent
 - include: bootstrap_service.yml
-  when: ((ceilometer_database_type == "mongodb" and mongodb_ceilometer_database.changed)
-         or (ceilometer_database_type == "mysql" and mysql_ceilometer_database.changed )
-         or ceilometer_database_type == "gnocchi")
+  when: (ceilometer_database_type == "mongodb" and mongodb_ceilometer_database.changed)
+         or (ceilometer_database_type == "mysql" and mysql_ceilometer_database.changed)
+         or ceilometer_database_type == "gnocchi"
