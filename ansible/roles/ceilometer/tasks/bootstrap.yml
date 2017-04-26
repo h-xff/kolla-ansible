@@ -20,7 +20,7 @@
       name: "{{ ceilometer_database_name }}"
   register: mysql_access
   failed_when: False
-  changed_when: False
+  changed_when: "'msg' in mysql_access"
   run_once: True
   when:
     - ceilometer_database_type == "mysql"
@@ -39,7 +39,7 @@
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - mysql_access.failed
+    - mysql_access.changed
 
 - name: Creating Ceilometer database user and setting permissions
   kolla_toolbox:
@@ -58,7 +58,7 @@
   delegate_to: "{{ groups['ceilometer-api'][0] }}"
   when:
     - ceilometer_database_type == "mysql"
-    - mysql_access.failed
+    - mysql_access.changed
 
 # TODO(Jeffrey4l): fix idempotent when ceilometer_database_type == "gnocchi"
 # NOTE(vbel): bootstrapping of mysql db for ceilometer is idempotent
