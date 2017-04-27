@@ -107,7 +107,8 @@ function setup_ssh {
     cat /home/jenkins/.ssh/kolla.pub >> /home/jenkins/.ssh/authorized_keys
 
     # Push the public key around to all of the nodes
-    for ip in $(cat /etc/nodepool/sub_nodes_private); do
+    for ip in $(cat /etc/nodepool/{node_private,sub_nodes_private}); do
+        ssh-keyscan ${ip} >> ~/.ssh/known_hosts
         scp /home/jenkins/.ssh/kolla.pub ${ip}:/home/jenkins/.ssh/authorized_keys
         # TODO(SamYaple): Remove this root key pushing once Kolla doesn't
         # require root anymore.
@@ -155,6 +156,7 @@ function setup_ansible {
     sudo tee /etc/ansible/ansible.cfg<<EOF
 [defaults]
 callback_plugins = /usr/lib/python2.7/site-packages/ara/plugins/callbacks:\$VIRTUAL_ENV/lib/python2.7/site-packages/ara/plugins/callbacks
+#host_key_checking = False
 EOF
 }
 
