@@ -120,7 +120,8 @@ function setup_ssh {
 
 function setup_inventory {
     local counter=0
-
+    
+    truncate -s 0 ~/.ssh/known_hosts
     echo -e "127.0.0.1\tlocalhost" > /tmp/hosts
     for ip in $(cat /etc/nodepool/{node_private,sub_nodes_private}); do
         : $((counter++))
@@ -128,6 +129,7 @@ function setup_inventory {
         # wordround fix for the rabbitmq failed when deploy on CentOS in the CI
         # gate. the ideal fix should set the hostname in setup_gate.sh script.
         # But it do not work as expect with unknown reason
+        ssh-keyscan ${ip} >> ~/.ssh/known_hosts
         echo -e "${ip}\tnode${counter}" >> /tmp/hosts
         echo -e "${ip}\t$(ssh ${ip} hostname)" >> /tmp/hosts
         echo "node${counter}" >> ${RAW_INVENTORY}
@@ -148,14 +150,16 @@ function setup_ansible {
 
     setup_inventory
 
-    # Record the running state of the environment as seen by the setup module
-    ansible all -i ${RAW_INVENTORY} -m setup > /tmp/logs/ansible/initial-setup
 
     sudo mkdir /etc/ansible
     sudo tee /etc/ansible/ansible.cfg<<EOF
 [defaults]
 callback_plugins = /usr/lib/python2.7/site-packages/ara/plugins/callbacks:\$VIRTUAL_ENV/lib/python2.7/site-packages/ara/plugins/callbacks
+#host_key_checking = False
 EOF
+
+    # Record the running state of the environment as seen by the setup module
+    ansible all -i ${RAW_INVENTORY} -m setup > /tmp/logs/ansible/initial-setup
 }
 
 function setup_node {
