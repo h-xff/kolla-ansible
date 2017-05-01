@@ -116,6 +116,8 @@ function setup_ssh {
 
     # From now on use the new IdentityFile for connecting to other hosts
     echo "IdentityFile /home/jenkins/.ssh/kolla" >> /home/jenkins/.ssh/config
+    cat /home/jenkins/.ssh/config
+    ls -la /home/jenkins/.ssh/
 }
 
 function setup_inventory {
