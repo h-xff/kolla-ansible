@@ -116,6 +116,7 @@ function setup_ssh {
 
     # From now on use the new IdentityFile for connecting to other hosts
     echo "IdentityFile /home/jenkins/.ssh/kolla" >> /home/jenkins/.ssh/config
+    chmod 600 /home/jenkins/.ssh/config
 }
 
 function setup_inventory {
@@ -137,6 +138,7 @@ function setup_inventory {
     sudo chown root: /tmp/hosts
     sudo chmod 644 /tmp/hosts
     sudo mv /tmp/hosts /etc/hosts
+    ls  -la /home/jenkins/.ssh/
 }
 
 function setup_ansible {
@@ -154,7 +156,7 @@ function setup_ansible {
     sudo tee /etc/ansible/ansible.cfg<<EOF
 [defaults]
 callback_plugins = /usr/lib/python2.7/site-packages/ara/plugins/callbacks:\$VIRTUAL_ENV/lib/python2.7/site-packages/ara/plugins/callbacks
-host_key_checking = False
+#host_key_checking = False
 EOF
 
     # Record the running state of the environment as seen by the setup module
