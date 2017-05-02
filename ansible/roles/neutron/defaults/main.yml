@@ -46,6 +46,7 @@ neutron_services:
     image: "{{ neutron_sfc_agent_image_full }}"
     enabled: "{{ neutron_plugin_agent == 'sfc' }}"
     privileged: True
+    group: "openvswitch"
     host_in_groups: >-
       {{
       True if orchestration_engine == 'KUBERNETES' else
@@ -256,6 +257,8 @@ extension_drivers:
     enabled: "{{ enable_tacker | bool or enable_designate | bool }}"
   - name: "dns"
     enabled: "{{ enable_designate | bool }}"
+  - name: "sfc"
+    enabled: "{{ neutron_plugin_agent == 'sfc' }}"
 
 neutron_extension_drivers: "{{ extension_drivers|selectattr('enabled', 'equalto', true)|list }}"
 
