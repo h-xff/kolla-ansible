@@ -9,7 +9,7 @@ type_drivers = flat,vlan,vxlan
 tenant_network_types = vxlan
 {% endif %}
 
-{% if neutron_plugin_agent == "openvswitch" %}
+{% if neutron_plugin_agent in [ 'openvswitch', 'sfc' ] %}
 mechanism_drivers = openvswitch,l2population
 {% elif neutron_plugin_agent == "linuxbridge" %}
 mechanism_drivers = linuxbridge,l2population
@@ -44,7 +44,7 @@ firewall_driver = neutron.agent.linux.iptables_firewall.OVSHybridIptablesFirewal
 firewall_driver = neutron.agent.linux.iptables_firewall.IptablesFirewallDriver
 {% endif %}
 
-{% if neutron_plugin_agent == "openvswitch" %}
+{% if neutron_plugin_agent in [ 'openvswitch', 'sfc' ] %}
 [agent]
 tunnel_types = vxlan
 l2_population = true
