@@ -13,7 +13,13 @@
             "owner": "ceilometer",
             "perm": "0600",
             "optional": true
-        }
+        }{% if nova_compute_virt_type == "vmware" and not vmware_vcenter_insecure | bool %},
+        {
+            "source": "{{ container_config_directory }}/vmware_ca",
+            "dest": "/etc/ceilometer/vmware_ca",
+            "owner": "ceilometer",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {
