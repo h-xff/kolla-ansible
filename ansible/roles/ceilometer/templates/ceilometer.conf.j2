@@ -19,6 +19,10 @@ meter_dispatchers = gnocchi
 meter_dispatchers = database
 {% endif %}
 
+{% if nova_compute_virt_type == 'vmware' %}
+hypervisor_inspector = vsphere
+{% endif %}
+
 [api]
 port = {{ ceilometer_api_port }}
 host = {{ api_interface_address }}
@@ -64,4 +68,15 @@ interface = internal
 [dispatcher_gnocchi]
 filter_service_activity = False
 url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ gnocchi_api_port }}
+{% endif %}
+
+{% if nova_compute_virt_type == 'vmware' %}
+[vmware]
+host_ip = {{ vmware_vcenter_host_ip }}
+host_username = {{ vmware_vcenter_host_username }}
+host_password = {{ vmware_vcenter_host_password }}
+insecure = {{ vmware_vcenter_insecure }}
+{% if not vmware_vcenter_insecure | bool %}
+ca_file = /etc/ceilometer/vmware_ca
+{% endif %}
 {% endif %}
