@@ -263,6 +263,20 @@
   notify:
     - "Restart {{ service_name }} container"
 
+- name: Copying over nsx.ini
+  vars:
+    service_name: "neutron-server"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/nsx.ini.j2"
+      - "{{ node_custom_config }}/neutron/nsx.ini"
+      - "{{ node_custom_config }}/neutron/{{ inventory_hostname }}/nsx.ini"
+    dest: "{{ node_config_directory }}/{{ service_name }}/nsx.ini"
+  when: neutron_plugin_agent == 'vmware_dvs'
+  register: neutron_nsx_ini
+  notify:
+    - "Restart {{ service_name }} container"
+
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/neutron/policy.json"
   register: neutron_policy
