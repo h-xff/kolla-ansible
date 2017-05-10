@@ -15,6 +15,8 @@
     force_basic_auth: yes
     status_code: 200, 409
   register: response
+  run_once: True
+  connection: local
   when: grafana_data_source is defined
   changed_when: response.status == 200
   failed_when: response.status not in [200, 409] or
