@@ -24,6 +24,13 @@
     - groups['neutron-dhcp-agent'] | length < 2
       or groups['neutron-l3-agent'] | length < 2
 
+- name: Checking tenant VLAN configuration
+  local_action: fail msg="Number of tenant VLAN interfaces, bridges and ranges is not the same"
+  changed_when: false
+  when:
+    - "{{ len(neutron_tenant_vlan_interface.split(',')) == len(neutron_tenant_vlan_bridge.split(',')) }}"
+    - "{{ len(neutron_tenant_vlan_interface.split(',')) == len(neutron_tenant_vlan_range.split(',')) }}"
+
 # When MountFlags is set to shared, a signal bit configured on 20th bit of a number
 # We need to check the 20th bit. 2^20 = 1048576. So we are validating against it.
 - name: Checking if 'MountFlags' for docker service is set to 'shared'
