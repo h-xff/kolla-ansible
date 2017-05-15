@@ -30,7 +30,7 @@
   delay: 2
   notify:
 
-- name: Ensuring OVS bridge is properly setup
+- name: Ensuring OVS bridge is properly setup for external interfaces
   command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
   register: status
   changed_when: status.stdout.find('changed') != -1
@@ -40,6 +40,16 @@
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
+
+- name: Ensuring OVS bridge is properly setup for tenant VLANs
+  command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
+  register: status
+  changed_when: status.stdout.find('changed') != -1
+  when:
+    - inventory_hostname in groups["network"] or inventory_hostname in groups["compute"]
+  with_together:
+    - "{{ neutron_tenant_vlan_bridge.split(',') }}"
+    - "{{ neutron_tenant_vlan_interface.split(',') }}"
 
 - name: Restart openvswitch-vswitchd container
   vars:
