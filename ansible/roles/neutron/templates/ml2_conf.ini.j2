@@ -6,7 +6,7 @@ mechanism_drivers = openvswitch
 {% else %}
 # Changing type_drivers after bootstrap can lead to database inconsistencies
 type_drivers = flat,vlan,vxlan
-tenant_network_types = vxlan
+tenant_network_types = {{ neutron_tenant_network_type }}
 {% endif %}
 
 {% if neutron_plugin_agent == "openvswitch" %}
@@ -23,7 +23,7 @@ extension_drivers = {{ neutron_extension_drivers|map(attribute='name')|join(',')
 {% if enable_ironic | bool %}
 network_vlan_ranges = physnet1
 {% else %}
-network_vlan_ranges =
+network_vlan_ranges = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}{% if not loop.last %},{% endif %}{% endfor %}{% if neutron_tenant_vlan_bridge != "" %},{% for range in neutron_tenant_vlan_range.split(',') %}vlan{{ loop.index0 + 1 }}:{{ range }}{% if not loop.last %},{% endif %}{% endfor %}{% endif%}
 {% endif %}
 
 [ml2_type_flat]
@@ -59,8 +59,8 @@ extensions = qos
 {% endif %}
 
 [ovs]
-{% if inventory_hostname in groups["network"] or (inventory_hostname in groups["compute"] and enable_neutron_dvr | bool) %}
-bridge_mappings = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
+{% if inventory_hostname in groups["network"] or (inventory_hostname in groups["compute"] and enable_neutron_dvr | bool) or (inventory_hostname in groups["compute"] and neutron_tenant_vlan_interface != "") %}
+bridge_mappings = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}{% if neutron_tenant_vlan_bridge != '' %},{% for vlan_bridge in neutron_tenant_vlan_bridge.split(',') %}vlan{{ loop.index0 + 1 }}:{{ vlan_bridge }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}
 {% endif %}
 
 ovsdb_connection = tcp:{{ api_interface_address }}:6640
