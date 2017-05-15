@@ -6,7 +6,9 @@
   with_items:
     - "cinder-volume"
     - "cinder-backup"
-  when: inventory_hostname in groups['cinder-volume']
+  when:
+    - inventory_hostname in groups[item]
+    - cinder_services[item]['enabled']
 
 - name: Copying over ceph.conf(s)
   merge_configs:
@@ -20,7 +22,9 @@
   with_items:
     - "cinder-volume"
     - "cinder-backup"
-  when: inventory_hostname in groups['cinder-volume']
+  when:
+    - inventory_hostname in groups[item]
+    - cinder_services[item]['enabled']
 
 - include: ../../ceph_pools.yml
   vars:
@@ -59,4 +63,6 @@
     - { service_name: "cinder-volume", key_name: "cinder", content: "{{ cephx_key_cinder.stdout }}" }
     - { service_name: "cinder-backup", key_name: "cinder", content: "{{ cephx_key_cinder.stdout }}" }
     - { service_name: "cinder-backup", key_name: "cinder-backup", content: "{{ cephx_key_cinder_backup.stdout }}" }
-  when: inventory_hostname in groups['cinder-volume']
+  when:
+    - inventory_hostname in groups[item.service_name]
+    - cinder_services[item.service_name]['enabled']

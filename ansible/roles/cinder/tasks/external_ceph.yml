@@ -1,13 +1,14 @@
 ---
 - name: Ensuring config directory exists
   file:
-    path: "{{ node_config_directory }}/cinder-{{ item }}"
+    path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
-  when: inventory_hostname in groups['cinder-volume'] or
-        inventory_hostname in groups['cinder-backup']
   with_items:
-    - volume
-    - backup
+    - "cinder-volume"
+    - "cinder-backup"
+  when:
+    - inventory_hostname in groups[item]
+    - cinder_services[item]['enabled']
 
 - name: Copying over ceph.conf for Cinder
   merge_configs:
@@ -20,6 +21,9 @@
   with_items:
     - "cinder-backup"
     - "cinder-volume"
+  when:
+    - inventory_hostname in groups[item]
+    - cinder_services[item]['enabled']
 
 - name: Copy over Ceph keyring files for cinder-volume
   copy:
@@ -27,7 +31,10 @@
     dest: "{{ node_config_directory }}/cinder-volume/"
   with_fileglob:
     - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
-  when: external_ceph_cephx_enabled | bool
+  when:
+    - external_ceph_cephx_enabled | bool
+    - inventory_hostname in groups['cinder-volume']
+    - cinder_services['cinder-volume']['enabled']
 
 - name: Copy over Ceph keyring files for cinder-backup
   copy:
@@ -35,4 +42,7 @@
     dest: "{{ node_config_directory }}/cinder-backup/"
   with_fileglob:
     - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
-  when: external_ceph_cephx_enabled | bool
+  when:
+    - external_ceph_cephx_enabled | bool
+    - inventory_hostname in groups['cinder-backup']
+    - cinder_services['cinder-backup']['enabled']
