@@ -90,7 +90,7 @@ In ``/etc/kolla/globals.yml`` set:
 
 .. code-block:: console
 
-    neutron_bridge_name: "br-ex,br-ex2"
+    neutron_external_bridge: "br-ex,br-ex2"
     neutron_external_interface: "eth1,eth2"
 
 .. note::
