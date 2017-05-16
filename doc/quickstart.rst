@@ -94,13 +94,13 @@ before proceeding:
 ::
 
     #CentOS
-    yum install epel-release
-    yum install python-pip
+    yum install -y  epel-release
+    yum install -y python-pip
     pip install -U pip
 
     #Ubuntu
-    apt-get update
-    apt-get install python-pip
+    apt-get  -y update
+    apt-get install -y  python-pip
     pip install -U pip
 
 Install dependencies needed to build the code with ``pip`` package manager.
@@ -108,10 +108,10 @@ Install dependencies needed to build the code with ``pip`` package manager.
 ::
 
     #CentOS
-    yum install python-devel libffi-devel gcc openssl-devel
+    yum install -y  python-devel libffi-devel gcc openssl-devel
 
     #Ubuntu
-    apt-get install python-dev libffi-dev gcc libssl-dev
+    apt-get install -y python-dev libffi-dev gcc libssl-dev
 
 Kolla deploys OpenStack using `Ansible <http://www.ansible.com>`__. Install
 Ansible from distribution packaging if the distro packaging has recommended
@@ -128,7 +128,7 @@ On CentOS or RHEL systems, this can be done using:
 
 ::
 
-    yum install ansible
+    yum install -y ansible
 
 Many DEB based systems do not meet Kolla's Ansible version requirements. It is
 recommended to use pip to install Ansible >2.0. Finally Ansible >2.0 may be
@@ -145,7 +145,7 @@ requirements it can be installed by:
 
 ::
 
-    apt-get install ansible
+    apt-get install -y ansible
 
 .. WARNING::
    Kolla uses PBR in its implementation. PBR provides version information
@@ -213,7 +213,7 @@ libraries:
 
 ::
 
-    yum install python-docker-py
+    yum install -y python-docker-py
 
 
 Or using ``pip`` to install the latest version:
@@ -238,7 +238,7 @@ To install, start, and enable ntp on CentOS execute the following:
 ::
 
     # CentOS 7
-    yum install ntp
+    yum install -y  ntp
     systemctl enable ntpd.service
     systemctl start ntpd.service
 
@@ -246,7 +246,7 @@ To install and start on Debian based systems execute the following:
 
 ::
 
-    apt-get install ntp
+    apt-get install -y ntp
 
 Libvirt is started by default on many operating systems. Please disable
 ``libvirt`` on any machines that will be deployment targets. Only one copy of
