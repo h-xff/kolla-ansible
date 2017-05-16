@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "1f013ff3_36566e5e",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 13671
+      },
+      "writtenOn": "2017-05-16T13:52:31Z",
+      "side": 1,
+      "message": "do you mean we need to tokenize this?",
+      "parentUuid": "1f013ff3_135b8454",
+      "revId": "6794e9b17fcc7112b68094d0dfd3d06b046e3421",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1f013ff3_d6c06a2d",
         "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
         "patchSetId": 6
@@ -30,6 +48,24 @@
       "writtenOn": "2017-05-16T13:20:11Z",
       "side": 1,
       "message": "this usually set to other value not being the real vlan range, so user can add use an arbitrary id.\nFox example in networking guide is set to provider\nhttps://docs.openstack.org/ocata/networking-guide/deploy-ovs-provider.html#example-configuration",
+      "revId": "6794e9b17fcc7112b68094d0dfd3d06b046e3421",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f013ff3_d9f89b4a",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 13671
+      },
+      "writtenOn": "2017-05-16T13:52:31Z",
+      "side": 1,
+      "message": "users only can use bridge mapping if it has a range. Otherwise only admin can create vlan on that bridge and specify a vlan id which is useful for provider/external connection. A range is real vlan id range for self-service networks and when unprivileged users create a network a free segmentation id is chosen from such ranges by Neutron. That\u0027s why it is called tenant vlan :)\n\nhttp://lists.openstack.org/pipermail/openstack-dev/2017-May/116602.html\nhttp://lists.openstack.org/pipermail/openstack-dev/2017-May/116617.html\n\nIn your example we don\u0027t have ability for tenants to create networks themselves, though this also is a valid use case (only provider networks). In this case tenant type is void and we would set all neutron_tenant_vlan_* to \"\"",
+      "parentUuid": "1f013ff3_d6c06a2d",
       "revId": "6794e9b17fcc7112b68094d0dfd3d06b046e3421",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
