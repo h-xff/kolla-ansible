@@ -1,3 +1,17 @@
 ---
+- name: Removing the ovs related bridge
+  command:
+    docker exec openvswitch_db ovs-vsctl --if-exists del-br "{{ item }}"
+  with_items:
+    - "{{ neutron_bridge_name }}"
+  failed_when: false
+  when:
+    - (inventory_hostname in groups['compute']
+       or (enable_manila | bool and inventory_hostname in groups['manila-share'])
+       or inventory_hostname in groups['neutron-dhcp-agent']
+       or inventory_hostname in groups['neutron-l3-agent']
+       or inventory_hostname in groups['neutron-metadata-agent'])
+    - neutron_plugin_agent == "openvswitch"
+
 - name: Destroying all Kolla containers and volumes
   command: /tmp/kolla-cleanup/tools/cleanup-containers
