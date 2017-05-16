@@ -55,3 +55,14 @@
     module_extra_vars:
       openstack_heat_auth: "{{ openstack_heat_auth }}"
   run_once: True
+
+- name: Add the heat_stack_owner role to the admin project and user to enable stack management by the admin user
+  kolla_toolbox:
+    module_name: "os_user_role"
+    module_args:
+      project: "admin"
+      user: "admin"
+      role: "{{ heat_stack_owner_role }}"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ '{{ openstack_heat_auth }}' }}"
+  run_once: True
