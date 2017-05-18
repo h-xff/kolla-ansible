@@ -1,0 +1,38 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - dragonflow
+  register: container_facts
+
+- name: Checking free port for dragonflow_clustering
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ dragonflow_clustering_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['dragonflow']
+    - container_facts['dragonflow'] is not defined
+
+- name: Checking free port for dragonflow_restconf
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ dragonflow_restconf_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['dragonflow']
+    - container_facts['dragonflow'] is not defined
+
+- name: Checking free port for dragonflow_restconf_backup
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ dragonflow_restconf_backup }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['dragonflow']
+    - container_facts['dragonflow'] is not defined
+
+
