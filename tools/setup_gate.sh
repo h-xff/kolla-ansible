@@ -106,14 +106,6 @@ function setup_ssh {
     ssh-keygen -f /home/jenkins/.ssh/kolla -N ''
     cat /home/jenkins/.ssh/kolla.pub >> /home/jenkins/.ssh/authorized_keys
 
-    # Push the public key around to all of the nodes
-    for ip in $(cat /etc/nodepool/sub_nodes_private); do
-        scp /home/jenkins/.ssh/kolla.pub ${ip}:/home/jenkins/.ssh/authorized_keys
-        # TODO(SamYaple): Remove this root key pushing once Kolla doesn't
-        # require root anymore.
-        ssh ${ip} -i /home/jenkins/.ssh/kolla 'sudo mkdir -p /root/.ssh; sudo cp /home/jenkins/.ssh/* /root/.ssh/'
-    done
-
     # From now on use the new IdentityFile for connecting to other hosts
     echo "IdentityFile /home/jenkins/.ssh/kolla" >> /home/jenkins/.ssh/config
     chmod 600 /home/jenkins/.ssh/config
@@ -132,7 +124,7 @@ function setup_inventory {
         ssh-keyscan "${ip}" >> ~/.ssh/known_hosts
         echo -e "${ip}\tnode${counter}" >> /tmp/hosts
         echo -e "${ip}\t$(ssh ${ip} hostname)" >> /tmp/hosts
-        echo "node${counter}" >> ${RAW_INVENTORY}
+        echo "node${counter} ansible_user=test ansible_become=true" >> ${RAW_INVENTORY}
     done
 
     sudo chown root: /tmp/hosts
@@ -201,11 +193,17 @@ tools/dump_info.sh
 clone_repos
 setup_workaround_broken_nodepool
 setup_ssh
-setup_ansible
-setup_node
-setup_config
-prepare_images
+#setup_ansible
+#setup_node
+#setup_config
+#prepare_images
 
-sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
+setup_inventory
+cat ${RAW_INVENTORY}
+tail -n +1 /etc/nodepool/*
+echo "----envs----"
+env
+
+# sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
 
 tools/dump_info.sh
