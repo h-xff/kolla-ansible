@@ -1,8 +1,8 @@
 ---
 # NOTE(awiddersheim): Gather facts for all hosts as a
 # first step since several plays below require them when
-# building their configurations. The below 'gather_facts'
-# set to 'false' is a bit confusing but this is to avoid
+# building their configurations. The 'gather_facts' set to
+# 'false' below is a bit confusing but this is to avoid
 # Ansible gathering facts twice.
 - name: Gather facts for all hosts
   hosts: all
@@ -16,9 +16,9 @@
 # limit arg will cause the first play to gather facts only about that node,
 # meaning facts such as IP addresses for rabbitmq nodes etc. will be undefined
 # in the case of adding a single compute node.
-# We don't want to add the delegate parameters to the above play as it will
-# result in ((num_nodes-1)^2) number of SSHs when running for all nodes
-# which can be very inefficient.
+# We don't want to add the delegate parameters to the play above as it will
+# result in ((num_nodes-1)^2) SSHs when running for all nodes, which can be 
+# very inefficient.
 - name: Gather facts for all hosts (if using --limit)
   hosts: all
   serial: '{{ serial|default("0") }}'
