@@ -106,35 +106,16 @@ function setup_ssh {
     ssh-keygen -f /home/jenkins/.ssh/kolla -N ''
     cat /home/jenkins/.ssh/kolla.pub >> /home/jenkins/.ssh/authorized_keys
 
-    # Push the public key around to all of the nodes
-    for ip in $(cat /etc/nodepool/sub_nodes_private); do
-        scp /home/jenkins/.ssh/kolla.pub ${ip}:/home/jenkins/.ssh/authorized_keys
-        # TODO(SamYaple): Remove this root key pushing once Kolla doesn't
-        # require root anymore.
-        ssh ${ip} -i /home/jenkins/.ssh/kolla 'sudo mkdir -p /root/.ssh; sudo cp /home/jenkins/.ssh/* /root/.ssh/'
-    done
-
     # From now on use the new IdentityFile for connecting to other hosts
     echo "IdentityFile /home/jenkins/.ssh/kolla" >> /home/jenkins/.ssh/config
     chmod 600 /home/jenkins/.ssh/config
 }
 
 function setup_inventory {
-    local counter=0
 
     echo -e "127.0.0.1\tlocalhost" > /tmp/hosts
-    for ip in $(cat /etc/nodepool/{node_private,sub_nodes_private}); do
-        : $((counter++))
-        # FIXME(jeffrey4l): do not set two hostnames in oneline. this is a
-        # wordround fix for the rabbitmq failed when deploy on CentOS in the CI
-        # gate. the ideal fix should set the hostname in setup_gate.sh script.
-        # But it do not work as expect with unknown reason
-        ssh-keyscan "${ip}" >> ~/.ssh/known_hosts
-        echo -e "${ip}\tnode${counter}" >> /tmp/hosts
-        echo -e "${ip}\t$(ssh ${ip} hostname)" >> /tmp/hosts
-        echo "node${counter}" >> ${RAW_INVENTORY}
-    done
-
+    ansible-playbook tests/ansible_generate_inventory.yml
+    cat /tmp/kolla/raw_inventory
     sudo chown root: /tmp/hosts
     sudo chmod 644 /tmp/hosts
     sudo mv /tmp/hosts /etc/hosts
@@ -202,10 +183,14 @@ clone_repos
 setup_workaround_broken_nodepool
 setup_ssh
 setup_ansible
-setup_node
 setup_config
-prepare_images
 
-sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
-
+if [ "$ACTION" = "deploy" ]; then
+    setup_node
+    prepare_images
+    sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
+else
+    ansible-playbook tests/ansible_generate_config.yml
+    cat /etc/kolla/globals.yml
+fi
 tools/dump_info.sh

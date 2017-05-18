@@ -1,0 +1,19 @@
+---
+- hosts: localhost
+  connection: local
+  become: True
+  tasks:
+    - name: Ensure /etc/kolla dir
+      file:
+        path: /etc/kolla
+        state: "directory"
+
+    - name: Setup globals.yml
+      template:
+        src: configs/aio.j2
+        dest: /etc/kolla/globals.yml
+
+    - name: Copy passwords.yml
+      copy:
+        src: "../etc/kolla/passwords.yml"
+        dest: "/etc/kolla/passwords.yml"
