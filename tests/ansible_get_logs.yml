@@ -1,0 +1,47 @@
+---
+- hosts: all
+  tasks:
+    - name: Check node role
+      command: "cat /etc/nodepool/role"
+      register: node_role
+
+    - set_fact: node_role="{{ node_role.stdout }}"
+
+    - debug: msg="{{ node_role }}"
+
+    - name: Ensure /tmp/logs dir
+      file:
+        path: "/tmp/logs"
+        state: "directory"
+      when:
+        - node_role == "sub"
+
+    - name: Get /tmp/logs symlink target
+      command: "readlink -f /tmp/logs"
+      register: logs_target
+
+    - debug: msg="{{ logs_target }}"
+
+    - name: Ensure subnodes dir on primary node
+      file:
+        path: "{{ logs_target.stdout }}/subnodes"
+        state: "directory"
+        mode: 0777
+      when:
+        - node_role == "primary"
+
+    - name: Run diagnostics script
+      script: get_logs.sh
+
+    - name: Run dump_info script
+      script: ../tools/dump_info.sh
+
+    - command: "ls -la /tmp/logs/ /tmp/logs/subnodes"
+
+    - name: Download logs from all subnodes
+      synchronize:
+        src: "/tmp/logs"
+        dest: "{{ logs_target.stdout }}/subnodes/{{ ansible_hostname }}"
+        mode: "pull"
+      when:
+        - node_role == "sub"
