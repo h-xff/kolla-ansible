@@ -70,60 +70,28 @@ function check_failure {
     fi
 }
 
-function write_configs {
-    mkdir -p /etc/kolla/config
-
-    PRIVATE_ADDRESS=$(cat /etc/nodepool/node_private)
-    PRIVATE_INTERFACE=$(ip -4 --oneline address | awk -v pattern=${PRIVATE_ADDRESS} '$0 ~ pattern {print $2}')
-    cat << EOF > /etc/kolla/globals.yml
----
-kolla_base_distro: "${KOLLA_BASE}"
-kolla_install_type: "${KOLLA_TYPE}"
-kolla_internal_vip_address: "169.254.169.10"
-keepalived_virtual_router_id: "${KEEPALIVED_VIRTUAL_ROUTER_ID}"
-docker_restart_policy: "never"
-# NOTE(Jeffrey4l): use different a docker namespace name in case it pull image from hub.docker.io when deplying
-docker_namespace: "lokolla"
-docker_registry: "${PRIVATE_ADDRESS}:4000"
-network_interface: "${PRIVATE_INTERFACE}"
-neutron_external_interface: "fake_interface"
-enable_horizon: "yes"
-enable_heat: "no"
-openstack_logging_debug: "True"
-openstack_service_workers: "1"
-EOF
-
-    mkdir /etc/kolla/config/nova
-    cat << EOF > /etc/kolla/config/nova/nova-compute.conf
-[libvirt]
-virt_type=qemu
-# NOTE(Jeffrey4l): fix the gate in iax-ord nodes for libvirt 2.0.
-cpu_mode=none
-EOF
-}
 
 trap check_failure EXIT
 
-write_configs
 
 # Create dummy interface for neutron
 ip l a fake_interface type dummy
 
 # Actually do the deployment
-tools/kolla-ansible -vvv prechecks
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv prechecks
 # TODO(jeffrey4l): add pull action when we have a local registry
 # service in CI
-tools/kolla-ansible -vvv deploy
-tools/kolla-ansible -vvv post-deploy
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv deploy
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv post-deploy
 
 # Test OpenStack Environment
 sanity_check
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
-tools/kolla-ansible -vvv reconfigure
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv reconfigure
 # TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -vvv upgrade
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv upgrade
 
 # run prechecks again
-tools/kolla-ansible -vvv prechecks
+tools/kolla-ansible -i /tmp/kolla/raw_inventory -vvv prechecks
