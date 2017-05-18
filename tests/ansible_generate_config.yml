@@ -1,0 +1,29 @@
+---
+- hosts: localhost
+  connection: local
+  become: True
+  tasks:
+    - name: Get api_interface name
+      set_fact: api_interface_address="{{ lookup('file', '/etc/nodepool/primary_node_private') }}"
+
+    - shell: "ip a | grep {{ api_interface_address }}"
+      register: api_interface_name
+
+    - set_fact: api_interface_name="{{ api_interface_name.stdout_lines[0].split(" ")[-1] }}"
+
+    - debug: msg="{{ api_interface_name }}"
+
+    - name: Ensure /etc/kolla dir
+      file:
+        path: /etc/kolla
+        state: "directory"
+
+    - name: Setup globals.yml
+      template:
+        src: configs/aio.j2
+        dest: /etc/kolla/globals.yml
+
+    - name: Copy passwords.yml
+      copy:
+        src: "../etc/kolla/passwords.yml"
+        dest: "/etc/kolla/passwords.yml"
