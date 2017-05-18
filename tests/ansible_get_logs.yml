@@ -1,0 +1,24 @@
+---
+- hosts: all
+  tasks:
+    - name: Check node role
+      set_fact: node_role="{{ lookup('file', '/etc/nodepool/role') | trim }}"
+
+    - name: Ensure subnode log dir
+      file:
+        path: "/tmp/logs/subnodes"
+        state: "directory"
+
+    - name: Run diagnostics script
+      script: get_logs.sh
+
+    - name: Run dump_info script
+      script: ../tools/dump_info.sh
+
+    - name: Download logs from all subnodes
+      fetch:
+        src: "/tmp/logs"
+        dest: "/tmp/logs/subnodes/{{ ansible_hostname }}"
+      when:
+        - node_role == "sub"
+
