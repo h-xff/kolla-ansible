@@ -206,6 +206,10 @@ setup_node
 setup_config
 prepare_images
 
-sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
+tail -n +1 /etc/nodepool/*
+echo "----envs----"
+env
+
+# sudo tools/deploy_aio.sh "${BASE_DISTRO}" "${INSTALL_TYPE}"
 
 tools/dump_info.sh
