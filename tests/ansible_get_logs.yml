@@ -1,0 +1,28 @@
+---
+- hosts: all
+  tasks:
+    - name: Check node role
+      command: "cat /etc/nodepool/role"
+      register: node_role
+
+    - set_fact: node_role="{{ node_role.stdout }}"
+
+    - debug: msg="{{ node_role }}"
+
+    - name: Ensure subnodes dir
+      command: "mkdir /tmp/logs/subnodes"
+      when:
+        - node_role == "primary"
+
+    - name: Run diagnostics script
+      script: get_logs.sh
+
+    - name: Run dump_info script
+      script: ../tools/dump_info.sh
+
+    - name: Download logs from all subnodes
+      fetch:
+        src: "/tmp/logs"
+        dest: "/tmp/logs/subnodes/{{ ansible_hostname }}"
+      when:
+        - node_role == "sub"
