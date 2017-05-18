@@ -84,6 +84,15 @@
         tags: zookeeper,
         when: enable_zookeeper | bool }
 
+- name: Apply role dragonflow
+  gather_facts: false
+  hosts: dragonflow
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: dragonflow,
+        tags: dragonflow,
+        when: enable_dragonflow | bool }
+
 - name: Apply role elasticsearch
   gather_facts: false
   hosts: elasticsearch
