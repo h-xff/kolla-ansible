@@ -52,7 +52,6 @@ def check_newline_eof():
         return True
 
     for root, dirs, files in os.walk(PROJECT_ROOT):
-        dirs[:] = [d for d in dirs if not re.match(excludes, d)]
         for f in files:
             if not re.match(excludes, f) and re.match(includes, f):
                 if not has_newline_eof(os.path.join(root, f)):
