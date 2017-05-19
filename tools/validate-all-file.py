@@ -88,6 +88,7 @@ def check_json_j2():
         }
         data = template.render(**context)
         json.loads(data)
+
     for root, dirs, files in os.walk(PROJECT_ROOT):
         dirs[:] = [d for d in dirs if not re.match(excludes, d)]
         for filename in files:
