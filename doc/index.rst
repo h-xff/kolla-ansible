@@ -33,6 +33,10 @@ For information on building container images for use with Kolla-Ansible, please
 refer to the `Kolla image documentation
 <http://docs.openstack.org/developer/kolla>`_.
 
+For information on operating your kolla-ansible environment, please refer to the
+`Kolla Ansible Operations Best Practices
+<http://docs.openstack.org/developer/kolla-ansible/doc/ops_best_practices.rst>`_.
+
 
 Overview
 ========
