@@ -33,7 +33,6 @@ For information on building container images for use with Kolla-Ansible, please
 refer to the `Kolla image documentation
 <http://docs.openstack.org/developer/kolla>`_.
 
-
 Overview
 ========
 
