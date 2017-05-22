@@ -216,6 +216,9 @@ tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers
 sudo tools/generate_passwords.py
 prepare_images
 
+echo $ACTION
+exit 0
+
 trap get_logs EXIT
 
 # Create dummy interface for neutron
