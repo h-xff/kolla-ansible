@@ -216,6 +216,12 @@ tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bo
 sudo tools/generate_passwords.py
 prepare_images
 
+if echo $ACTION | grep -q "ceph"; then
+    echo Setting up ceph disks
+fi
+
+exit 0
+
 trap get_logs EXIT
 
 # Create dummy interface for neutron
