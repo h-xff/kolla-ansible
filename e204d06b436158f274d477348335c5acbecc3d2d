@@ -1,0 +1,101 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "ff0f0b1f_8acea257",
+        "filename": "ansible/roles/cinder/tasks/ceph.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-05-24T15:16:50Z",
+      "side": 1,
+      "message": "better add a boolean conditional to ensure only is raised when the value is true",
+      "range": {
+        "startLine": 11,
+        "startChar": 27,
+        "endLine": 11,
+        "endChar": 38
+      },
+      "revId": "e204d06b436158f274d477348335c5acbecc3d2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ff0f0b1f_6ac46e40",
+        "filename": "ansible/roles/cinder/tasks/ceph.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-05-24T15:16:50Z",
+      "side": 1,
+      "message": "this can be reworked as:\n- name: Ensuring config directory exists\n  vars:\n    services_need_folder:\n      - \"cinder-volume\"\n      - \"cinder-backup\"\n  file:\n    path: \"{{ node_config_directory }}/{{ item.key }}\n    state: \"directory\"\n  when:\n    - item.value.enabled | bool\n    - inventory_hostname in groups[item.value.group]\n    - item.key in services_need_folder\nwith_dict: \"{{ cinder_services }}\"",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 38
+      },
+      "revId": "e204d06b436158f274d477348335c5acbecc3d2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ff0f0b1f_cacdbab7",
+        "filename": "ansible/roles/cinder/tasks/ceph.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-05-24T15:16:50Z",
+      "side": 1,
+      "message": "missing bool check, also we use to use dots instead of [\u0027foo\u0027][\u0027bar\u0027]",
+      "revId": "e204d06b436158f274d477348335c5acbecc3d2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ff0f0b1f_ca013a6c",
+        "filename": "ansible/roles/cinder/tasks/ceph.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-05-24T15:16:50Z",
+      "side": 1,
+      "message": "ditto",
+      "revId": "e204d06b436158f274d477348335c5acbecc3d2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ff0f0b1f_8af7c28b",
+        "filename": "ansible/roles/cinder/tasks/ceph.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-05-24T15:16:50Z",
+      "side": 1,
+      "message": "ditto",
+      "revId": "e204d06b436158f274d477348335c5acbecc3d2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
