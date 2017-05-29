@@ -1,0 +1,1 @@
+{{ om_notify_transport }}://{% for host in groups['messaging'] %}{{ om_notify_user }}:{{ om_notify_password }}@{% if orchestration_engine == 'KUBERNETES' %}messaging{% else %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}{% endif %}:{{ om_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}
