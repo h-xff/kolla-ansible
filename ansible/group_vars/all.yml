@@ -107,6 +107,24 @@ docker_common_options:
 keepalived_virtual_router_id: "51"
 
 
+###################
+# Messaging options
+###################
+# Valid olso.messaging rpc transport options are [rabbit, amqp]
+om_rpc_transport: "rabbit"
+om_rpc_user: "openstack"
+om_rpc_password: "{{ rabbitmq_password }}"
+om_rpc_port: "5672"
+
+# Valid oslo.messaging notify transport options are [rabbit, kafka]
+om_notify_transport: "rabbit"
+om_notify_user: "openstack"
+om_notify_password: "{{ rabbitmq_password }}"
+om_notify_port: "5672"
+
+rpc_transport_url: "{{ lookup('template', './rpc-transport-url.j2') }}"
+notify_transport_url: "{{ lookup('template', './notify-transport-url.j2') }}"
+
 ####################
 # Networking options
 ####################
@@ -291,7 +309,7 @@ enable_mariadb: "yes"
 enable_memcached: "yes"
 enable_neutron: "yes"
 enable_nova: "yes"
-enable_rabbitmq: "yes"
+enable_rabbitmq: "{{ 'yes' if om_rpc_transport == 'rabbit' or om_notify_transport == 'rabbit' else 'no' }}"
 
 # Additional optional OpenStack features and services are specified here
 enable_aodh: "no"
