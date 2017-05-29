@@ -107,6 +107,35 @@ docker_common_options:
 keepalived_virtual_router_id: "51"
 
 
+###################
+# Messaging options
+###################
+# Valid olso.messaging rpc transport options are [rabbit, amqp]
+om_rpc_transport: "rabbit"
+#om_rpc_user: "openstack"
+om_rpc_user: "{{ rabbitmq_user }}"
+om_rpc_password: "{{ rabbitmq_password }}"
+om_rpc_port: "5672"
+
+# Valid oslo.messaging notify transport options are [rabbit, kafka]
+om_notify_transport: "rabbit"
+om_notify_user: "openstack"
+om_notify_password: "{{ rabbitmq_password }}"
+om_notify_port: "5672"
+
+{% if orchestration_engine == 'KUBERNETES' %}
+rpc_transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@rabbitmq:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+{% else %}
+rpc_transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+{% endif %}
+
+{% if orchestration_engine == 'KUBERNETES' %}
+notify_transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@rabbitmq:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+{% else %}
+notify_ransport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+{% endif %}
+
+
 ####################
 # Networking options
 ####################
@@ -292,6 +321,7 @@ enable_memcached: "yes"
 enable_neutron: "yes"
 enable_nova: "yes"
 enable_rabbitmq: "yes"
+enable_rabbitmq: "{{oslo_messaging_rpc_transport == 'rabbit' | bool} | {oslo_messaging_notify_transport == 'rabbit' | bool}}"
 
 # Additional optional OpenStack features and services are specified here
 enable_aodh: "no"
