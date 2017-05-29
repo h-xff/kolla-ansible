@@ -3,7 +3,7 @@ debug = {{ ceilometer_logging_debug }}
 
 log_dir = /var/log/kolla/ceilometer
 
-transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+transport_url = {{ rpc_transport_url }}
 
 {% if ceilometer_event_type == "mongodb" %}
 event_dispatchers = database
@@ -65,3 +65,6 @@ interface = internal
 filter_service_activity = False
 url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ gnocchi_api_port }}
 {% endif %}
+
+[oslo_messaging_notifications]
+transport_url = {{ notify_transport_url }}

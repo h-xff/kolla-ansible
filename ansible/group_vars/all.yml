@@ -117,6 +117,25 @@ keepalived_virtual_router_id: "51"
 #######################
 es_heap_size: "1G"
 
+###################
+# Messaging options
+###################
+# olso.messaging rpc transport options
+om_rpc_transport: "rabbit"
+om_rpc_user: "{{ rabbitmq_user }}"
+om_rpc_password: "{{ rabbitmq_password }}"
+om_rpc_port: "5672"
+
+rpc_transport_url: "{{ om_rpc_transport }}://{% for host in groups['messaging'] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{% if orchestration_engine == 'KUBERNETES' %}messaging{% else %}{{ api_interface_address }}{% endif %}:{{ om_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+# oslo.messaging notify transport options
+om_notify_transport: "rabbit"
+om_notify_user: "{{ rabbitmq_user }}"
+om_notify_password: "{{ rabbitmq_password }}"
+om_notify_port: "5672"
+
+notify_transport_url: "{{ om_notify_transport }}://{% for host in groups['messaging'] %}{{ om_notify_user }}:{{ om_notify_password }}@{% if orchestration_engine == 'KUBERNETES' %}messaging{% else %}{{ api_interface_address }}{% endif %}:{{ om_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
 ####################
 # Networking options
 ####################
@@ -313,7 +332,7 @@ enable_mariadb: "yes"
 enable_memcached: "yes"
 enable_neutron: "yes"
 enable_nova: "yes"
-enable_rabbitmq: "yes"
+enable_rabbitmq: "{{ 'yes' if om_rpc_transport == 'rabbit' or om_notify_transport == 'rabbit' else 'no' }}"
 enable_outward_rabbitmq: "{{ enable_murano | bool }}"
 
 # Additional optional OpenStack features and services are specified here
