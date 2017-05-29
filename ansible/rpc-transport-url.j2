@@ -1,0 +1,3 @@
+{{ om_rpc_transport }}://{% for host in groups['messaging'] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{% if orchestration_engine == 'KUBERNETES' %
+}messaging{% else %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}{% endif %}:{{ om_rpc_port }}{% if not lo
+op.last %},{% endif %}{% endfor %}
