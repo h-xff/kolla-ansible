@@ -1,0 +1,12 @@
+- name: Waiting for the qdrouterd startup
+  wait_for: host={{ api_interface_address }} port={{ om_rpc_port }}
+  when:
+    - action != "config"
+
+- name: Create qdrouterd sasl user
+  shell: echo {{ om_rpc_password }} | docker exec -u root -i qdrouterd saslpasswd2 -c -p -f /var/lib/qdrouterd/qdrouterd.sasldb -u AMQP {{ om_rpc_user }}
+  run_once: true
+  changed_when: true
+  when:
+    - action != "config"
+    - om_rpc_user is defined and om_rpc_user

@@ -1,0 +1,11 @@
+---
+- name: Running qdrouterd container
+  vars:
+    service_name: "qdrouterd"
+    service: "{{ qdrouterd_services[service_name] }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    name: "{{ service.container_name }}"
+    volumes: "{{ service.volumes }}"
