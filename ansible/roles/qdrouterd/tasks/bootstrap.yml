@@ -1,0 +1,26 @@
+---
+- name: Creating qdrouterd volume
+  kolla_docker:
+    action: "create_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "qdrouterd"
+  register: qdrouterd_volume
+
+- name: Running qdrouterd bootstrap container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ qdrouterd_image_full }}"
+    labels:
+      BOOTSTRAP:
+    name: "qdrouterd_bootstrap"
+    restart_policy: "never"
+    volumes:
+      - "{{ node_config_directory }}/qdrouterd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "qdrouterd:/var/lib/qdrouterd/"
+  when: qdrouterd_volume | changed

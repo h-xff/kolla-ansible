@@ -1,0 +1,39 @@
+---
+- name: Checking if qdrouterd container needs upgrading
+  kolla_docker:
+    action: "compare_image"
+    common_options: "{{ docker_common_options }}"
+    name: "qdrouterd"
+    image: "{{ qdrouterd_image_full }}"
+  when: inventory_hostname in groups['qdrouterd']
+  register: qdrouterd_differs
+
+- include: config.yml
+
+- name: Find gospel node
+  command: docker exec -t rabbitmq /usr/local/bin/rabbitmq_get_gospel_node
+  changed_when: "{{ (gospel_node.stdout | from_json).changed }}"
+  failed_when: "{{ (gospel_node.stdout | from_json).failed }}"
+  register: gospel_node
+  run_once: True
+
+- name: Stopping non-gospel nodes
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "rabbitmq"
+  when:
+    - rabbitmq_hostname != (gospel_node.stdout | from_json).hostname
+    - rabbitmq_differs['result']
+
+- name: Flush handlers
+  meta: flush_handlers
+  when:
+    - rabbitmq_hostname == (gospel_node.stdout | from_json).hostname
+    - rabbitmq_differs['result']
+
+- name: Flush handlers
+  meta: flush_handlers
+  when:
+    - rabbitmq_hostname != (gospel_node.stdout | from_json).hostname
+    - rabbitmq_differs['result']
