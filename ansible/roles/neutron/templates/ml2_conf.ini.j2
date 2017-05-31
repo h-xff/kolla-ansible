@@ -1,12 +1,12 @@
 # ml2_conf.ini
 [ml2]
 {% if enable_ironic | bool %}
-tenant_network_types = vxlan, flat
+tenant_network_types = {{ neutron_tenant_network_types }}{% if 'flat' not in neutron_tenant_network_types %},flat{% endif %}
 mechanism_drivers = openvswitch
 {% else %}
 # Changing type_drivers after bootstrap can lead to database inconsistencies
-type_drivers = flat,vlan,vxlan
-tenant_network_types = vxlan
+type_drivers = {{ neutron_type_drivers }}
+tenant_network_types = {{ neutron_tenant_network_types }}
 {% endif %}
 
 {% if neutron_plugin_agent == "openvswitch" %}
