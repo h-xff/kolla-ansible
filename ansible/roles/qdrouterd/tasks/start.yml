@@ -1,0 +1,12 @@
+---
+- name: Running qdrouterd container
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ qdrouterd_image_full }}"
+    name: "qdrouterd"
+    volumes:
+      - "{{ node_config_directory }}/qdrouterd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "qdrouterd:/var/lib/qdrouterd/"
+      - "kolla_logs:/var/log/kolla"
