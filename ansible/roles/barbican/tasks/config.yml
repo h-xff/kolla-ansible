@@ -21,35 +21,27 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Checking whether barbican-api.ini file exists
+  vars:
+    barbican-api: "{{ barbican_services.barbican-api }}"
+  stat:
+    path: "{{ node_custom_config }}/barbican/barbican-api.ini"
+  register: check_barbican_api_ini
+  when:
+    - inventory_hostname in groups[barbican-api.group]
+    - barbican-api.enabled | bool
+
 - name: Copying over barbican-api.ini
   vars:
     service: "{{ barbican_services['barbican-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/barbican-api.ini.j2"
-      - "{{ node_custom_config }}/barbican-api/barbican-api.ini"
-      - "{{ node_custom_config }}/barbican-api/{{ inventory_hostname }}/barbican-api.ini"
+  template:
+    src: "{{ node_custom_config }}/barbican/barbican-api.ini"
     dest: "{{ node_config_directory }}/barbican-api/vassals/barbican-api.ini"
   register: barbican_api_ini
   when:
     - inventory_hostname in groups['barbican-api']
     - service.enabled | bool
-  notify:
-    - Restart barbican-api container
-
-- name: Copying over barbican-api-paste.ini
-  vars:
-    service: "{{ barbican_services['barbican-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/barbican-api-paste.ini.j2"
-      - "{{ node_custom_config }}/barbican-api/barbican-api-paste.ini"
-      - "{{ node_custom_config }}/barbican-api/{{ inventory_hostname }}/barbican-api-paste.ini"
-    dest: "{{ node_config_directory }}/barbican-api/barbican-api-paste.ini"
-  when:
-    - inventory_hostname in groups['barbican-api']
-    - service.enabled | bool
-  register: barbican_api_paste
+    - check_barbican_api_ini.stat.exists | bool
   notify:
     - Restart barbican-api container
 
