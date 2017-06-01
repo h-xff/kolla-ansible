@@ -52,7 +52,7 @@ Kolla-Ansible deploys containers for the following OpenStack projects:
 - `Designate <http://docs.openstack.org/developer/designate/>`__
 - `Freezer <https://wiki.openstack.org/wiki/Freezer-docs>`__
 - `Glance <http://docs.openstack.org/developer/glance/>`__
-- `Gnocchi <http://docs.openstack.org/developer/gnocchi/>`__
+- `Gnocchi <http://gnocchi.xyz/>`__
 - `Heat <http://docs.openstack.org/developer/heat/>`__
 - `Horizon <http://docs.openstack.org/developer/horizon/>`__
 - `Ironic <http://docs.openstack.org/developer/ironic/>`__
