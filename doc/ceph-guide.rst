@@ -56,7 +56,7 @@ storage capacity on the same tagged drive.
 ::
 
     parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_J 0 5GB
-    parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_D 5GB 100%
+    parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_J 5GB 100%
 
 It is a common practice to place the journal of an OSD on a separate
 journal drive. This section documents how to use an external journal drive.
