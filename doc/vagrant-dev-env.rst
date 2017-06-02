@@ -59,10 +59,16 @@ On Ubuntu 16.04 or later::
 Next install the hostmanager plugin so all hosts are recorded in ``/etc/hosts``
 (inside each vm)::
 
-    vagrant plugin install vagrant-hostmanager vagrant-vbguest
+    vagrant plugin install vagrant-hostmanager
 
-Vagrant supports a wide range of virtualization technologies. This
-documentation describes libvirt. To install vagrant-libvirt plugin::
+Vagrant supports a wide range of virtualization technologies. If VirtualBox is
+used, the vbguest plugin will be required to install the VirtualBox Guest
+Additions in the virtual machine::
+
+    vagrant plugin install vagrant-vbguest
+
+This documentation focus on libvirt specifics. To install vagrant-libvirt
+plugin::
 
     vagrant plugin install --plugin-version ">= 0.0.31" vagrant-libvirt
 
