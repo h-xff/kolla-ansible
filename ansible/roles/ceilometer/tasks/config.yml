@@ -19,28 +19,10 @@
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
   notify:
-    - Restart ceilometer-api container
     - Restart ceilometer-notification container
     - Restart ceilometer-central container
     - Restart ceilometer-collector container
     - Restart ceilometer-compute container
-
-- name: Copying over wsgi-ceilometer-api.conf
-  vars:
-    service: "{{ ceilometer_services['ceilometer-api'] }}"
-  template:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/ceilometer-api/wsgi-ceilometer-api.conf"
-  with_first_found:
-    - "{{ node_custom_config }}/ceilometer/{{ inventory_hostname }}/wsgi-ceilometer-api.conf"
-    - "{{ node_custom_config }}/ceilometer/wsgi-ceilometer-api.conf"
-    - "wsgi-ceilometer-api.conf.j2"
-  register: wsgi_ceilometer_api
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-  notify:
-    - Restart ceilometer-api container
 
 - name: Copying over ceilometer.conf
   merge_configs:
@@ -61,7 +43,6 @@
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ ceilometer_services }}"
   notify:
-    - Restart ceilometer-api container
     - Restart ceilometer-notification container
     - Restart ceilometer-central container
     - Restart ceilometer-collector container
@@ -122,7 +103,6 @@
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
   notify:
-    - Restart ceilometer-api container
     - Restart ceilometer-notification container
     - Restart ceilometer-central container
     - Restart ceilometer-collector container
@@ -144,7 +124,6 @@
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
   notify:
-    - Restart ceilometer-api container
     - Restart ceilometer-notification container
     - Restart ceilometer-central container
     - Restart ceilometer-collector container
