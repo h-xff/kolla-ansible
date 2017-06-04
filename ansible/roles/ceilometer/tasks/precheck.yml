@@ -5,17 +5,6 @@
       - ceilometer_api
   register: container_facts
 
-- name: Checking free port for Ceilometer API
-  wait_for:
-    host: "{{ api_interface_address }}"
-    port: "{{ ceilometer_api_port }}"
-    connect_timeout: 1
-    timeout: 1
-    state: stopped
-  when:
-    - container_facts['ceilometer_api'] is not defined
-    - inventory_hostname in groups['ceilometer-api']
-
 - name: Checking mongodb backend for ceilometer
   run_once: True
   local_action: fail msg="ceilometer_database_type set to 'mongodb' but mongodb is not enabled"
