@@ -23,6 +23,7 @@ check_failure() {
     # paused, exited and dead. Containers without running status are treated as
     # failure. removing is added in docker 1.13, just ignore it now.
     failed_containers=$(docker ps -a --format "{{.Names}}" \
+        --filter status=running \
         --filter status=created \
         --filter status=restarting \
         --filter status=paused \
