@@ -44,6 +44,11 @@ refresh the docker cache from the local Docker registry:
 
     kolla-ansible pull
 
+Be aware that the specific kernel you use may impact the performance of
+kolla-ansible. There have been cases with deployment that using a more optimized
+kernel (low-latency for example) will make the deployment fail. The deployment
+may still work under the more general, default kernel.
+
 Debugging Kolla
 ===============
 
