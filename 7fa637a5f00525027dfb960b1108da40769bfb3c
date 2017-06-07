@@ -73,6 +73,24 @@
     },
     {
       "key": {
+        "uuid": "df140735_46882e70",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 590,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Zhijiang Hu - Yes, good idea. Thought I can\u0027t promise to update after each patch, I plan to definitely update when this is merged.",
+      "parentUuid": "df140735_49324812",
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df140735_521063a8",
         "filename": "ansible/roles/neutron/defaults/main.yml",
         "patchSetId": 57
@@ -90,6 +108,24 @@
         "endLine": 111,
         "endChar": 53
       },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df140735_e693c25b",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Agreed. Oversight.",
+      "parentUuid": "df140735_521063a8",
       "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -413,6 +449,30 @@
     },
     {
       "key": {
+        "uuid": "df140735_06eb56b0",
+        "filename": "ansible/roles/opendaylight/tasks/precheck.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "df140735_c87a85ef",
+      "range": {
+        "startLine": 38,
+        "startChar": 0,
+        "endLine": 38,
+        "endChar": 1
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df140735_e5f6aad7",
         "filename": "ansible/roles/opendaylight/templates/opendaylight.json.j2",
         "patchSetId": 57
@@ -436,6 +496,30 @@
     },
     {
       "key": {
+        "uuid": "bf091321_3b134369",
+        "filename": "ansible/roles/opendaylight/templates/opendaylight.json.j2",
+        "patchSetId": 57
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "I\u0027ll have to test this. Docker wants one foreground process per container and last time I tried to use /opt/opendaylight/bin/start the foreground process (start) exits and this causes docker to stop the container. I don\u0027t know if \u0027bin/karaf server\u0027 would act the same but I know this is final command that is run in \u0027bin/start\u0027. It seems to me the shell causes minimum overhead and allows one to docker attach and work in ODL karaf shell.",
+      "parentUuid": "df140735_e5f6aad7",
+      "range": {
+        "startLine": 2,
+        "startChar": 16,
+        "endLine": 2,
+        "endChar": 43
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df140735_45daf64a",
         "filename": "ansible/roles/opendaylight/templates/opendaylight.json.j2",
         "patchSetId": 57
@@ -447,6 +531,30 @@
       "writtenOn": "2017-06-02T13:45:22Z",
       "side": 1,
       "message": "i\u0027m not sure in kolla-ansible if these blocks translate into mount -v into the container, but if they do... you need to consider running in noha where you dont run clustering config.  There will be no akka.conf in that case, but when docker mounts this file, it will be mounted as a directory.  When it is mounted as a directory, ODL will still try to read it and will fail to start MDSAL.",
+      "range": {
+        "startLine": 52,
+        "startChar": 2,
+        "endLine": 56,
+        "endChar": 26
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bf091321_dbffa732",
+        "filename": "ansible/roles/opendaylight/templates/opendaylight.json.j2",
+        "patchSetId": 57
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "These are mounted into container at /var/lib/kolla/opendaylight or something similar and then copied to ODL folders inside container. NoHA means running 1 node cluster with akka AFAIK which still requires akka.conf - etc. I thought that was standard since Boron.",
+      "parentUuid": "df140735_45daf64a",
       "range": {
         "startLine": 52,
         "startChar": 2,
@@ -529,6 +637,54 @@
     },
     {
       "key": {
+        "uuid": "bf091321_be1bc171",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 57
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Agreed.",
+      "parentUuid": "df140735_8997aa45",
+      "range": {
+        "startLine": 3,
+        "startChar": 148,
+        "endLine": 3,
+        "endChar": 161
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bf091321_a15f240d",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 57
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Agreed",
+      "parentUuid": "df140735_7cb655df",
+      "range": {
+        "startLine": 3,
+        "startChar": 148,
+        "endLine": 3,
+        "endChar": 161
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "ff0f0b1f_99b6be8a",
         "filename": "ansible/roles/openvswitch/templates/start-ovsdb-server.j2",
         "patchSetId": 57
@@ -576,6 +732,30 @@
     },
     {
       "key": {
+        "uuid": "bf091321_41a4c808",
+        "filename": "ansible/roles/openvswitch/templates/start-ovsdb-server.j2",
+        "patchSetId": 57
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ff0f0b1f_cb2571ad",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 40
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df140735_b2bd7fd9",
         "filename": "etc/kolla/globals.yml",
         "patchSetId": 57
@@ -599,6 +779,30 @@
     },
     {
       "key": {
+        "uuid": "bf091321_61322caa",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "Agreed. Not needed.",
+      "parentUuid": "df140735_b2bd7fd9",
+      "range": {
+        "startLine": 114,
+        "startChar": 1,
+        "endLine": 114,
+        "endChar": 23
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df140735_e898a975",
         "filename": "etc/kolla/passwords.yml",
         "patchSetId": 57
@@ -610,6 +814,30 @@
       "writtenOn": "2017-06-03T15:21:25Z",
       "side": 1,
       "message": "May the single quotation be the part of the password?",
+      "range": {
+        "startLine": 28,
+        "startChar": 23,
+        "endLine": 28,
+        "endChar": 30
+      },
+      "revId": "7fa637a5f00525027dfb960b1108da40769bfb3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bf091321_41dcc845",
+        "filename": "etc/kolla/passwords.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-07T21:49:50Z",
+      "side": 1,
+      "message": "No the password is \"admin\". Now that carbon is out I\u0027ll work on using the password change jar to use generated password here rather than default. Maybe next patch.",
+      "parentUuid": "df140735_e898a975",
       "range": {
         "startLine": 28,
         "startChar": 23,
