@@ -1,4 +1,5 @@
 {% set python_path = '/usr/share/openstack-dashboard' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
+{% set horizon_static_path = '/var/lib/openstack-dashboard/static' if kolla_base_distro == 'ubuntu' else [ python_path, 'static']|join('/') %}
 Listen {{ api_interface_address }}:{{ horizon_port }}
 
 <VirtualHost *:{{ horizon_port }}>
@@ -16,7 +17,7 @@ Listen {{ api_interface_address }}:{{ horizon_port }}
         Require all granted
     </Location>
 
-    Alias /static {{ python_path }}/static
+    Alias /static {{ horizon_static_path }}
     <Location "/static">
         SetHandler None
     </Location>
