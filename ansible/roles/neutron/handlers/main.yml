@@ -2,7 +2,7 @@
 - name: Restart neutron-server container
   vars:
     service_name: "neutron-server"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_server }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_lbaas_conf: "{{ neutron_lbaas_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -31,7 +31,7 @@
 - name: Restart neutron-openvswitch-agent container
   vars:
     service_name: "neutron-openvswitch-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_openvswitch_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_ml2_conf: "{{ neutron_ml2_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -57,7 +57,7 @@
 - name: Restart fake neutron-openvswitch-agent container
   vars:
     service_name: "neutron-openvswitch-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_openvswitch_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_ml2_conf: "{{ neutron_ml2_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -84,7 +84,7 @@
 - name: Restart fake neutron-sfc-agent container
   vars:
     service_name: "neutron-sfc-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_sfc_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_ml2_conf: "{{ neutron_ml2_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -112,7 +112,7 @@
 - name: Restart neutron-sfc-agent container
   vars:
     service_name: "neutron-sfc-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_sfc_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_sfc_agent_container: "{{ check_neutron_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
   kolla_docker:
@@ -132,7 +132,7 @@
 - name: Restart neutron-linuxbridge-agent container
   vars:
     service_name: "neutron-linuxbridge-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_linuxbridge_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_ml2_conf: "{{ neutron_ml2_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -159,7 +159,7 @@
 - name: Restart neutron-dhcp-agent container
   vars:
     service_name: "neutron-dhcp-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_dhcp_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -185,7 +185,7 @@
 - name: Restart neutron-l3-agent container
   vars:
     service_name: "neutron-l3-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_l3_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_l3_agent_ini: "{{ neutron_l3_agent_inis.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -214,7 +214,7 @@
 - name: Restart neutron-lbaas-agent container
   vars:
     service_name: "neutron-lbaas-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_lbaas_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_lbaas_conf: "{{ neutron_lbaas_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -240,7 +240,7 @@
 - name: Restart neutron-metadata-agent container
   vars:
     service_name: "neutron-metadata-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_metadata_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -265,7 +265,7 @@
 - name: Restart neutron-vpnaas-agent container
   vars:
     service_name: "neutron-vpnaas-agent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_vpnaas_agent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_l3_agent_ini: "{{ neutron_l3_agent_inis.results|selectattr('item.key', 'equalto', service_name)|first }}"
@@ -294,7 +294,7 @@
 - name: Restart neutron-bgp-dragent container
   vars:
     service_name: "neutron-bgp-dragent"
-    service: "{{ neutron_services[service_name] }}"
+    service: "{{ neutron_bgp_dragent }}"
     config_json: "{{ neutron_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     neutron_conf: "{{ neutron_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
