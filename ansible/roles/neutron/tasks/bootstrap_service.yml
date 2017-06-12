@@ -1,7 +1,5 @@
 ---
 - name: Running Neutron bootstrap container
-  vars:
-    neutron_server: "{{ neutron_services['neutron-server'] }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
@@ -19,8 +17,6 @@
   delegate_to: "{{ groups[neutron_server.group][0] }}"
 
 - name: Running Neutron lbaas bootstrap container
-  vars:
-    neutron_lbaas_agent: "{{ neutron_services['neutron-lbaas-agent'] }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
@@ -41,8 +37,6 @@
   delegate_to: "{{ groups[neutron_lbaas_agent.group][0] }}"
 
 - name: Running Neutron vpnaas bootstrap container
-  vars:
-    neutron_vpnaas_agent: "{{ neutron_services['neutron-vpnaas-agent'] }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"

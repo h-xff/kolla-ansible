@@ -1,8 +1,5 @@
 ---
 - name: Setting sysctl values
-  vars:
-    neutron_l3_agent: "{{ neutron_services['neutron-l3-agent'] }}"
-    neutron_vpnaas_agent: "{{ neutron_services['neutron-vpnaas-agent'] }}"
   sysctl: name={{ item.name }} value={{ item.value }} sysctl_set=yes
   with_items:
     - { name: "net.ipv4.ip_forward", value: 1}
@@ -91,7 +88,6 @@
 - name: Copying over neutron_vpnaas.conf
   vars:
     service_name: "neutron-server"
-    neutron_server: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/neutron_vpnaas.conf.j2"
@@ -130,7 +126,6 @@
 - name: Copying over dhcp_agent.ini
   vars:
     service_name: "neutron-dhcp-agent"
-    neutron_dhcp_agent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/dhcp_agent.ini.j2"
@@ -147,7 +142,6 @@
 - name: Copying over dnsmasq.conf
   vars:
     service_name: "neutron-dhcp-agent"
-    neutron_dhcp_agent: "{{ neutron_services[service_name] }}"
   template:
     src: "dnsmasq.conf.j2"
     dest: "{{ node_config_directory }}/{{ service_name }}/dnsmasq.conf"
@@ -202,7 +196,6 @@
 - name: Copying over metadata_agent.ini
   vars:
     service_name: "neutron-metadata-agent"
-    neutron_metadata_agent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/metadata_agent.ini.j2"
@@ -218,7 +211,6 @@
 - name: Copying over lbaas_agent.ini
   vars:
     service_name: "neutron-lbaas-agent"
-    neutron_lbaas_agent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/lbaas_agent.ini.j2"
@@ -234,7 +226,6 @@
 - name: Copying over vpnaas_agent.ini
   vars:
     service_name: "neutron-vpnaas-agent"
-    neutron_vpnaas_agent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/vpnaas_agent.ini.j2"
@@ -250,7 +241,6 @@
 - name: Copying over bgp_dragent.ini
   vars:
     service_name: "neutron-bgp-dragent"
-    neutron_bgp_dragent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/bgp_dragent.ini.j2"
