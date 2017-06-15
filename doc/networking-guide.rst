@@ -21,19 +21,17 @@ the following:
 
 ::
 
-    neutron_plugin_agent: "sfc"
+    enable_neutron_sfc: "yes"
 
 Networking-SFC is an additional Neutron plugin. For SFC to work, this plugin
-has to be installed in ``neutron-server`` container as well. Modify the
-configuration file ``/etc/kolla/kolla-build.conf`` and add the following
-contents:
+has to be installed in ``neutron-server`` and the ``neutorn-openvswitch-agent``
+container as well. Use a template override file the template-override file
+provided in the kolla repo :doc:`<contrib/template-override/networking-sfc-template-overrides.j2>`:
 
-::
+For further information on this enablement please refer to the following file
+in the kolla repo:
+:doc:`<doc/template-override/networking-sfc.rst>`:
 
-    [neutron-server-plugin-networking-sfc]
-    type = git
-    location = https://github.com/openstack/networking-sfc.git
-    reference = mitaka
 
 Verification
 ------------

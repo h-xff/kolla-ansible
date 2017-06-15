@@ -54,7 +54,11 @@ arp_responder = true
 enable_distributed_routing = True
 {% endif %}
 
-{% if enable_neutron_qos | bool %}
+{% if enable_neutron_qos | bool and enable_neutron_sfc | bool %}
+extensions = qos,sfc
+{% elif enable_neutron_sfc | bool %}
+extensions = sfc
+{% elif enable_neutron_qos | bool %}
 extensions = qos
 {% endif %}
 
