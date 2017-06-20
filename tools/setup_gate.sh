@@ -163,7 +163,7 @@ function prepare_images {
         BRANCH=$(echo "$ZUUL_BRANCH" | cut -d/ -f2)
         filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
         wget -q -c -O "/tmp/$filename" \
-            "http://tarballs.openstack.org/kolla/images/$filename"
+            "http://tarballs.openstack.org/kolla/images/$TMP_REGISTRY$filename"
         sudo tar xzf "/tmp/$filename" -C /tmp/kolla_registry
     fi
 }
