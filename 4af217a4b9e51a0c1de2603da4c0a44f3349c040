@@ -239,6 +239,30 @@
     },
     {
       "key": {
+        "uuid": "5f201791_8c4aee24",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 72
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 20205
+      },
+      "writtenOn": "2017-06-21T17:13:06Z",
+      "side": 1,
+      "message": "For Flat External networks, a physical interface is needed on each compute node for NetVirt recent versions \"Note ... new mandatory parameters:\n● Physical Network - this is a logical name,\nmapped to the interface on the compute\nnode via other_config.\"\n\nLook at slide 11: https://schd.ws/hosted_files/opendaylightsummit2016/3e/ODL%20Summit%202016%20NetVirt%20-%20Advanced%20Tutorials.pdf \n\nSo this config would not be optional and would need each compute node to have physical interface mapped to flat network, \"ovs-vsctl --no-wait -- set Open_vSwitch . other_config:provider_mappings\u003dphysnet1:\u003cinterface-name\u003e\"\n\nSince this (start-ovs.j2) is a template file it can be changed by anyone before deploying but this seems like a sane default. As far as optional nature of inventory listing of neutron_external_interface on each node, it would not be optional if you wanted to use ODL NetVirt with external/provider network or access instances by floating IP. Also, assuming that each node will have exact same name is highly problematic as a default.",
+      "parentUuid": "5f201791_d7b40e38",
+      "range": {
+        "startLine": 5,
+        "startChar": 91,
+        "endLine": 5,
+        "endChar": 198
+      },
+      "revId": "4af217a4b9e51a0c1de2603da4c0a44f3349c040",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f231b9d_c8913449",
         "filename": "ansible/roles/openvswitch/templates/start-ovsdb-server.j2",
         "patchSetId": 72
