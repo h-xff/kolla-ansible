@@ -25,11 +25,47 @@ kibana_elasticsearch_ssl_verify: false
 ####################
 # Default index
 ####################
-kibana_default_index_pattern: "{{ kibana_log_prefix }}-*"
-kibana_default_index:
-  title: "{{ kibana_default_index_pattern }}"
-  timeFieldName: "@timestamp"
+kibana_version: 4.6.4
+kibana_index: ".kibana"
+kibana_path: "{{ node_config_directory }}/kibana"
 
+kibana_indexs:
+  create_default_template:
+    id: "flog-template"
+    body_filename: "{{ kibana_path }}/default-template.json"
+    doc_type: "template"
+  create_default_indexpattern:
+    id: "flog-*"
+    body_filename: "{{ kibana_path }}/default-indexpattern.json"
+    doc_type: "index-pattern"
+  create_default_search:
+    id: "log-search"
+    body_filename: "{{ kibana_path }}/search-log.json"
+    doc_type: "search"
+  create_error_search:
+    id: "error-search"
+    body_filename: "{{ kibana_path }}/error-search.json"
+    doc_type: "search"
+  create-TOP-10-PROGRAMS-visualization:
+    id: "TOP-10-PROGRAMS"
+    body_filename: "{{ kibana_path }}/TOP-10-PROGRAMS.json"
+    doc_type: "visualization"
+  create-TOP-10-HOSTS-visualize:
+    id: "TOP-10-HOSTS"
+    body_filename: "{{ kibana_path }}/TOP-10-HOSTS.json"
+    doc_type: "visualization"
+  create-TOP-10-SOURCES-visualize:
+    id: "TOP-10-SOURCES"
+    body_filename: "{{ kibana_path }}/TOP-10-SOURCES.json"
+    doc_type: "visualization"
+  create-NUMBER-OF-LOG-MESSAGES-PER-SEVERITY-visualize:
+    id: "NUMBER-OF-LOG-MESSAGES-PER-SEVERITY"
+    body_filename: "{{ kibana_path }}/NUMBER-OF-LOG-MESSAGES-PER-SEVERITY.json"
+    doc_type: "visualization"
+  create-deault-dashboard:
+    id: "log-dashboard"
+    body_filename: "{{ kibana_path }}/log-dashboard.json"
+    doc_type: "dashboard"
 
 ####################
 # Docker

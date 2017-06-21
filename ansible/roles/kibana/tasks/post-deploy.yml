@@ -1,0 +1,37 @@
+---
+- name: Copying over kibana config file
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/kibana/{{ item }}.json"
+  with_items:
+   - "default-template"
+   - "default-indexpattern"
+   - "search-log"
+   - "error-search"
+   - "set-default-pattern"
+   - "TOP-10-PROGRAMS"
+   - "TOP-10-HOSTS"
+   - "TOP-10-SOURCES"
+   - "NUMBER-OF-LOG-MESSAGES-PER-SEVERITY"
+   - "log-dashboard"
+
+- name: Init kibana
+  elasticsearch_manage:
+    actions: "create"
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ elasticsearch_port }}"
+    index: "{{ kibana_index }}"
+    doc_type: "{{ item.value.doc_type }}"
+    id: "{{ item.value.id }}"
+    body_filename: "{{ item.value.body_filename }}"
+  with_dict: "{{ kibana_indexs }}"
+
+- name: Setting  default index-pattern
+  elasticsearch_manage:
+    actions: "update"
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ elasticsearch_port: }}"
+    index: "{{ kibana_index }}"
+    doc_type: "config"
+    id: "{{ kibana_version }}"
+    body_filename: "{{ node_config_directory }}/kibana/set-default-pattern.json"

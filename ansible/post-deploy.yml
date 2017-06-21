@@ -6,3 +6,10 @@
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config_directory }}/admin-openrc.sh"
       run_once: True
+
+- name: Init kibana
+  hosts: localhost
+  tasks:
+    - pip: name=elasticsearch version=2.4.0 
+    - include: "roles/kibana/templates/post-deploy.yml"
+
