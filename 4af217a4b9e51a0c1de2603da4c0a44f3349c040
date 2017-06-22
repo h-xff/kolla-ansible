@@ -287,6 +287,30 @@
     },
     {
       "key": {
+        "uuid": "5f201791_3df9b7c7",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 72
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 21103
+      },
+      "writtenOn": "2017-06-22T07:54:29Z",
+      "side": 1,
+      "message": "Marcus, I confirmed that other_config:provider_mappings\u003dphysnet1:\u003cinterface-name\u003e also work. But I need to remove all stuffs about br-ex in kolla-ansible, such as:\n\n1) In ansible/roles/neutron/templates/ml2_conf.ini.j2, delete bridge_mappings \u003d br-ex\n\n2) In ansible/roles/openvswitch/handlers/main.yml, do not play \"Ensuring OVS bridge is properly setup\"\n\n3) In ansible/roles/openvswitch/templates/start-ovs.j2, delete  the bridge mapping in external_ids:odl_os_hostconfig_config_odl_l2.\n\nWith changes above, FIP also works fine.",
+      "parentUuid": "5f201791_a63b7d36",
+      "range": {
+        "startLine": 5,
+        "startChar": 91,
+        "endLine": 5,
+        "endChar": 198
+      },
+      "revId": "4af217a4b9e51a0c1de2603da4c0a44f3349c040",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f231b9d_c8913449",
         "filename": "ansible/roles/openvswitch/templates/start-ovsdb-server.j2",
         "patchSetId": 72
