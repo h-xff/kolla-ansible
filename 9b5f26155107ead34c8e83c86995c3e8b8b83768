@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f201791_f5d34b37",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 75
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 21103
+      },
+      "writtenOn": "2017-06-22T15:07:22Z",
+      "side": 1,
+      "message": "by default, enable_opendaylight_l3 is true, so this will cause  neutron-l3-agent not start. So it should be:\n\n    enabled: \"{{ not enable_neutron_vpnaas | bool \n                 and (not enable_opendaylight | bool\n                      or (enable_opendaylight | bool and not enable_opendaylight_l3 | bool)) }}\"",
+      "range": {
+        "startLine": 112,
+        "startChar": 0,
+        "endLine": 112,
+        "endChar": 91
+      },
+      "revId": "9b5f26155107ead34c8e83c86995c3e8b8b83768",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f201791_b5b6f3f9",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 75
+      },
+      "lineNbr": 278,
+      "author": {
+        "id": 21103
+      },
+      "writtenOn": "2017-06-22T15:07:22Z",
+      "side": 1,
+      "message": "ditto, this should be\n\n    enabled: \"{{ not enable_opendaylight | bool\n                 or (enable_opendaylight | bool and not enable_opendaylight_l3 | bool) }}\"",
+      "range": {
+        "startLine": 278,
+        "startChar": 0,
+        "endLine": 278,
+        "endChar": 54
+      },
+      "revId": "9b5f26155107ead34c8e83c86995c3e8b8b83768",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
