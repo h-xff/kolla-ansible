@@ -1,4 +1,7 @@
 [DEFAULT]
+{% if enable_keystone == 'no' %}
+auth_strategy=noauth
+{% endif %}
 debug = {{ ironic_logging_debug }}
 
 log_dir = /var/log/kolla/ironic
@@ -35,6 +38,7 @@ automated_clean=false
 connection = mysql+pymysql://{{ ironic_database_user }}:{{ ironic_database_password }}@{{ ironic_database_address }}/{{ ironic_database_name }}
 max_retries = -1
 
+{% if enable_keystone == 'yes' %}
 [keystone_authtoken]
 {% if orchestration_engine == 'KUBERNETES' %}
 auth_uri = {{ keystone_internal_url }}
@@ -49,6 +53,7 @@ user_domain_id = default
 project_name = service
 username = {{ ironic_keystone_user }}
 password = {{ ironic_keystone_password }}
+{% endif %}
 
 memcache_security_strategy = ENCRYPT
 memcache_secret_key = {{ memcache_secret_key }}
