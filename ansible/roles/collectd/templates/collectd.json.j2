@@ -8,7 +8,15 @@
             "dest": "{{ collectd_config }}",
             "owner": "collectd",
             "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/collectd/collectd.conf.d/*.conf",
+            "dest": "/etc/collectd/collectd.conf.d/",
+            "owner": "collectd",
+            "perm": "0700",
+            "optional": {{ (enable_collectd_plugins | bool) | string | lower }}
         }
+
     ],
     "permissions": [
         {

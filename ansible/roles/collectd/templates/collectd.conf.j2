@@ -9,3 +9,10 @@ LoadPlugin network
 <Plugin "network">
     Server "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}" "{{ collectd_udp_port }}"
 </Plugin>
+
+{% if enable_collectd_plugins | bool %}
+<Include "/etc/collectd/collectd.conf.d">
+        Filter "*.conf"
+</Include>
+{% endif %}
+
