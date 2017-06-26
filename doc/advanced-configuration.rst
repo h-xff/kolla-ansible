@@ -229,3 +229,16 @@ For example:
 
 As <service>_port value is saved in different services' configuration so
 it's advised to make above change before deploying.
+
+Collectd configuration files
+============================
+
+To allow collectd to read in additional plugins or configuration files include
+the following setting in your ``globals.yml`` file:
+
+::
+
+    enable_collectd_plugins: "yes"
+
+This option enables collectd to read in additional configuration files located
+in the directory defined by the setting ``node_custom_config``.
