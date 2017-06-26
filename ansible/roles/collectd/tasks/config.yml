@@ -49,6 +49,18 @@
   notify:
     - Restart collectd container
 
+- name: Copying over plugin files
+  copy:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/collectd/collectd.conf.d/"
+  register: collectd_plugin
+  when:
+    - enable_collectd_plugins | bool
+  with_fileglob:
+    - "{{ node_custom_config }}/*.conf"
+  notify:
+    - Restart collectd container
+
 - name: Check collectd containers
   kolla_docker:
     action: "compare_container"
