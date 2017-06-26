@@ -15,3 +15,20 @@
   when:
     - container_facts['ceph-rgw'] is not defined
     - inventory_hostname in groups['ceph-rgw']
+
+- name: Stop time service
+  service:
+    name: ntp
+    state: stopped
+  become: True
+
+- name: Synchronizing time one-time
+  command:  ntpd -gq
+  become: True
+
+- name: Enable time sync service
+  service:
+    name: ntp
+    state: started
+    enabled: yes
+  become: True
