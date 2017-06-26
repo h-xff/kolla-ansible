@@ -2,6 +2,11 @@
 debug = {{ mistral_logging_debug }}
 
 log_dir = /var/log/kolla/mistral
+{% if service_name == 'mistral-engine' %}
+log_file = /var/log/kolla/mistral/mistral-engine.log
+{% elif service_name == 'mistral-executor' %}
+log_file = /var/log/kolla/mistral/mistral-executor.log
+{% endif %}
 
 # NOTE(elemoine): set use_stderr to False or the logs will also be sent to
 # stderr and collected by Docker
@@ -50,3 +55,6 @@ hmac_keys = {{ osprofiler_secret }}
 connection_string = elasticsearch://{{ elasticsearch_address }}:{{ elasticsearch_port }}
 {% endif %}
 {% endif %}
+
+[coordination]
+backend_url = redis://{{ kolla_internal_fqdn }}:{{ redis_port }}
