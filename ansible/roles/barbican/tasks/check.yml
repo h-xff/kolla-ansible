@@ -7,7 +7,7 @@
       --os-project-name={{ openstack_auth.project_name }} \
       secret store -f value -p kolla | head -1
   register: barbican_store_secret
-  run_once: True
+  check_mode: no
   when: kolla_enable_sanity_barbican | bool
 
 - name: Barbican sanity - fetch secret
@@ -19,7 +19,7 @@
       secret get -f value -p {{ barbican_store_secret.stdout }}
   register: barbican_get_secret
   failed_when: "{{ barbican_get_secret.stdout != 'kolla' }}"
-  run_once: True
+  check_mode: no
   when: kolla_enable_sanity_barbican | bool
 
 - name: Barbican sanity - cleaning up
@@ -29,5 +29,5 @@
       --os-username={{ openstack_auth.username }} \
       --os-project-name={{ openstack_auth.project_name }} \
       secret delete {{ barbican_store_secret.stdout }}
-  run_once: True
+  check_mode: no
   when: kolla_enable_sanity_barbican | bool
