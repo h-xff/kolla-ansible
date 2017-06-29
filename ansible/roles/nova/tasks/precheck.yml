@@ -13,8 +13,11 @@
 
 - name: Checking available compute nodes in inventory
   fail:
-    msg: "At least 1 compute node required in inventory"
-  when: groups['compute'] | length < 1
+    msg: >
+      At least 1 compute node required in inventory when ironic is disabled.
+  when:
+    - not enable_ironic | bool
+    - groups['compute'] | length < 1
 
 - name: Checking free port for Nova API
   vars:
