@@ -145,7 +145,7 @@ while [ "$#" -gt 0 ]; do
             shift 2
             ;;
 
-    (--yes-i-really-really-mean-it)
+    (--y)
             DANGER_CONFIRM="$1"
             shift 1
             ;;
@@ -221,12 +221,12 @@ case "$1" in
         if [[ "${INCLUDE_DEV}" == "--include-dev" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_dev=yes"
         fi
-        if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
+        if [[ "${DANGER_CONFIRM}" != "--y" ]]; then
             cat << EOF
 WARNING:
     This will PERMANENTLY DESTROY all deployed kolla containers, volumes and host configuration.
     There is no way to recover from this action. To confirm, please add the following option:
-    --yes-i-really-really-mean-it
+    --y
 EOF
             exit 1
         fi
