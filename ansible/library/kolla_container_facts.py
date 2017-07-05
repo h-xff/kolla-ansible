@@ -24,7 +24,7 @@ description:
 options:
   api_version:
     description:
-      - The version of the api for docker-py to use when contacting docker
+      - The version of the api for docker to use when contacting docker
     required: False
     type: str
     default: auto

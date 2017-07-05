@@ -1,10 +1,10 @@
 ---
-- name: Checking docker-py version
+- name: Checking docker version
   command: "{{ ansible_python.executable }} -c \"import docker; print docker.__version__\""
   register: result
   changed_when: false
   failed_when: result | failed or
-               result.stdout | version_compare(docker_py_version_min, '<')
+               result.stdout | version_compare(python_docker_version_min, '<')
 
 - name: Checking Ansible version
   local_action: fail msg="Current Ansible version {{ ansible_version.full }} is less than {{ ansible_version_min }}"

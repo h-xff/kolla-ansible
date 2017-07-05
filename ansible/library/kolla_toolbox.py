@@ -40,7 +40,7 @@ options:
     type: str or dict
   api_version:
     description:
-      - The version of the API for docker-py to use when contacting Docker
+      - The version of the API for docker to use when contacting Docker
     required: False
     type: str
     default: auto
