@@ -5,8 +5,10 @@ transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}
 
 container_driver = docker.driver.DockerDriver
 image_driver_list = glance
-db_type = sql
+db_type = etcd
 
+[docker]
+docker_remote_api_version = 1.29
 [network]
 driver = kuryr
 
@@ -18,9 +20,9 @@ workers = {{ openstack_service_workers }}
 [compute]
 topic = zun-compute
 
-[database]
-connection = mysql+pymysql://{{ zun_database_user }}:{{ zun_database_password }}@{{ zun_database_address }}/{{ zun_database_name }}
-max_retries = -1
+[etcd]
+etcd_port = {{ etcd_client_port }}
+etcd_host = {{ kolla_internal_vip_address }}
 
 [zun_client]
 version = 1
@@ -67,7 +69,7 @@ username = {{ zun_keystone_user }}
 password = {{ zun_keystone_password }}
 region_name = {{ openstack_region_name }}
 endpoint_type = internalURL
-api_version = 2
+#api_version = 2
 
 [neutron_client]
 auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
