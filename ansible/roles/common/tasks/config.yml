@@ -1,9 +1,11 @@
 ---
 - name: Ensuring config directories exist
+  sudo: yes
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
+    owner: "{{ ansible_user }}"
   with_items:
     - "fluentd"
     - "fluentd/input"
