@@ -167,3 +167,31 @@ the OpenStack wiki:
     https://wiki.openstack.org/wiki/Neutron/VPNaaS/HowToInstall
     https://wiki.openstack.org/wiki/Neutron/VPNaaS
 
+Networking-ODL
+==============
+
+Preparation and deployment
+--------------------------
+
+Modify the configuration file ``/etc/kolla/globals.yml`` and enable
+the following:
+
+::
+
+    enable_opendaylight: "yes"
+    enable_opendaylight_l3: "yes"
+
+Networking-ODL is an additional Neutron plugin. For OpenDaylight to work, this plugin
+has to be installed in ``neutron-server`` container as well. In this case, one
+could use the neutron-server-opendaylight container and opendaylight container by pulling from
+dockerhub or building them locally.
+
+Verification
+------------
+
+Verify the build and deploy operation of Networking-ODL containers. Successful
+deployment will bring up an opendaylight container in the list of running containers on network node.
+
+For the source code, please refer to the following link:
+
+    https://github.com/openstack/networking-odl
