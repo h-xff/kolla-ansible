@@ -86,6 +86,15 @@ In Kolla operators should configure following network interfaces:
    in example ``br-ex`` or ``bond-0`` cannot be used because ansible will read
    them as ``br_ex`` and ``bond_0`` respectively.
 
+* ``keepalived_interface`` - This interface is used by keepalived. Defaults to
+  network_interface.
+
+.. note::
+
+  If chosed this interface, when api_interface dies on master node
+  and keepalived_interface lives, master will retain floating IP while
+  being down.
+
 Docker configuration
 ====================
 
