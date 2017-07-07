@@ -1,3 +1,4 @@
+#jinja2: trim_blocks: False
 [DEFAULT]
 debug = {{ glance_logging_debug }}
 
@@ -61,12 +62,13 @@ flavor = keystone
 [glance_store]
 {% if enable_ceph | bool and glance_backend_ceph | bool %}
 default_store = rbd
-stores = rbd,http
+stores = rbd,http{% if enable_cinder | bool %},cinder{% endif %}
 rbd_store_user = glance
 rbd_store_pool = {{ ceph_glance_pool_name }}
 rbd_store_chunk_size = 8
 {% else %}
 default_store = file
+stores = file,http{% if enable_cinder | bool %},cinder{% endif %}
 filesystem_store_datadir = /var/lib/glance/images/
 {% endif %}
 
