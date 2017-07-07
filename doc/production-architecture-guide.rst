@@ -69,6 +69,10 @@ In Kolla operators should configure following network interfaces:
   Neutron will put br-ex on it. It will be used for flat networking as well as
   tagged vlan networks. Has to be set separately.
 
+* ``keepalived_interface`` - This interface is used by keepalived.If chosed this
+  interface,when api_interface dies on master node and keepalived_interface lives,
+  master will retain floating IP while being down.Defaults to network_interface.
+
 Docker configuration
 ====================
 
