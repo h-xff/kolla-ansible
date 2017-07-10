@@ -235,6 +235,46 @@
       "revId": "51bc7d5769567af73ae002ee35d91c0daca7c996",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f1d235d_b0a3a8b1",
+        "filename": "contrib/ovs-dpdk/tools/ovs-dpdkctl.sh",
+        "patchSetId": 9
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 26203
+      },
+      "writtenOn": "2017-07-10T23:48:47Z",
+      "side": 1,
+      "message": "you have to add port_mapping to initialization to properly support the tenant network as well. bridge_mappings will only have mappings for br-ex when VxLAN is used. \n\n\n  bridge_mappings \u003d physnet1:br-ex\n  port_mappings \u003d ens785f1:br-ens785f1\n\n\n  [ens785f1]\n  address \u003d 0000:05:00.0\n  driver \u003digb_uio\n  old_driver \u003d i40e",
+      "revId": "51bc7d5769567af73ae002ee35d91c0daca7c996",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f1d235d_b03048a0",
+        "filename": "contrib/ovs-dpdk/tools/ovs-dpdkctl.sh",
+        "patchSetId": 9
+      },
+      "lineNbr": 245,
+      "author": {
+        "id": 26203
+      },
+      "writtenOn": "2017-07-10T23:48:47Z",
+      "side": 1,
+      "message": "This part did not work for me, because the bridge to which you assign IP does not exist yet: network service starts before the docker service (which will create the bridge).\nUnless I am missing something in my environment, I have came up with something like this: https://github.com/intel-odl/scarab/pull/3/files, where I am waiting for the bridge to be created before assigning IP and bringing it UP.",
+      "range": {
+        "startLine": 217,
+        "startChar": 0,
+        "endLine": 245,
+        "endChar": 1
+      },
+      "revId": "51bc7d5769567af73ae002ee35d91c0daca7c996",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
