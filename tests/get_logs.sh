@@ -29,6 +29,7 @@ check_failure() {
         --filter status=exited \
         --filter status=dead)
 
+    docker logs fluentd > /tmp/logs/docker_logs/fluentd
     for failed in ${failed_containers}; do
         docker logs --tail all ${failed} > /tmp/logs/docker_logs/${failed}
     done
