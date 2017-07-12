@@ -154,6 +154,11 @@ will be merged with /etc/kolla/config/cinder/ceph.conf.
 Ceph keyrings are deployed per service and placed into
 cinder-volume and cinder-backup directories:
 
+.. note::
+
+    ``cinder-backup`` required two keyrings for accessing volumes pool and backups pool
+
+
 ::
 
   root@deploy:/etc/kolla/config# cat
