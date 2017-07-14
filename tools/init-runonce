@@ -66,12 +66,14 @@ openstack subnet create --subnet-range 10.0.0.0/24 --network demo-net \
 
 openstack router create demo-router
 openstack router add subnet demo-router demo-subnet
-openstack router set --external-gateway public1 demo-router
+openstack router set --route destination=${EXT_NET_CIDR},gateway=${EXT_NET_GATEWAY} \
+    demo-router
 
 # Get admin user and tenant IDs
 ADMIN_USER_ID=$(openstack user list | awk '/ admin / {print $2}')
 ADMIN_PROJECT_ID=$(openstack project list | awk '/ admin / {print $2}')
-ADMIN_SEC_GROUP=$(openstack security group list --project ${ADMIN_PROJECT_ID} | awk '/ default / {print $2}')
+ADMIN_SEC_GROUP=$(openstack security group list   | sed -n "/${ADMIN_PROJECT_ID}/p" \
+    | awk '/ default / {print $2}')
 
 # Sec Group Config
 openstack security group rule create --ingress --ethertype IPv4 \
