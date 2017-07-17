@@ -1,0 +1,14 @@
+---
+- name: Pulling prometheus image
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ prometheus_server_image_full }}"
+  when: inventory_hostname in groups['prometheus']
+
+- name: Pulling prometheus_node_exporter image
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ prometheus_node_exporter_image_full }}"
+  when: inventory_hostname in groups['prometheus-node-exporter']

@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 60s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'kolla'
+
+rule_files:
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: kolla_hosts
+    file_sd_configs:
+      - files:
+        - /etc/prometheus/tg_*.yml

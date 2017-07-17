@@ -93,6 +93,16 @@
         tags: influxdb,
         when: enable_influxdb | bool }
 
+- name: Apply role prometheus
+  hosts:
+    - prometheus
+    - prometheus-node-exporter
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: prometheus,
+        tags: prometheus,
+        when: enable_prometheus | bool }
+
 - name: Apply role telegraf
   gather_facts: false
   hosts:

@@ -1,0 +1,69 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ prometheus_services }}"
+
+- name: Copying over config.json files
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: prometheus_config_jsons
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ prometheus_services }}"
+  notify:
+    - Restart prometheus_server container
+    - Restart prometheus_node_exporter container
+
+- name: Copying over prometheus config file
+  vars:
+    service: "{{ prometheus_services['prometheus-server']}}"
+  template:
+    src: "{{ role_path }}/templates/prometheus.yml.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/prometheus.yml"
+  register: prometheus_confs
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items:
+    - "prometheus-server"
+  notify:
+    - Restart prometheus_server container
+
+- name: Copying over prometheus target group file
+  vars:
+    service: "{{ prometheus_services['prometheus-server']}}"
+  template:
+    src: "{{ role_path }}/templates/tg_kolla.yml.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/tg_kolla.yml"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items:
+    - "prometheus-server"
+  notify:
+    - Restart prometheus_server container
+
+- name: Check prometheus containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_prometheus_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ prometheus_services }}"
+  notify:
+    - Restart prometheus_server container
+    - Restart prometheus_node_exporter container
