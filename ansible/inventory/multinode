@@ -63,6 +63,9 @@ compute
 [influxdb:children]
 monitoring
 
+[prometheus:children]
+monitoring
+
 [karbor:children]
 control
 
@@ -575,6 +578,20 @@ designate
 
 [designate-backend-bind9:children]
 designate
+
+# Prometheus
+[prometheus-node-exporter:children]
+monitoring
+control
+compute
+network
+storage
+
+[prometheus-mysqld-exporter:children]
+mariadb
+
+[prometheus-haproxy-exporter:children]
+haproxy
 
 # Placement
 [placement-api:children]
