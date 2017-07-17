@@ -1,0 +1,57 @@
+---
+project_name: "prometheus"
+
+prometheus_services:
+  prometheus-server:
+    container_name: prometheus_server
+    group: prometheus
+    enabled: true
+    image: "{{ prometheus_server_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/prometheus-server/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "prometheus:/data"
+      - "kolla_logs:/var/log/kolla/"
+  prometheus-node-exporter:
+    container_name: prometheus_node_exporter
+    group: prometheus-node-exporter
+    enabled: true
+    image: "{{ prometheus_node_exporter_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/prometheus-node-exporter/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  prometheus-mysqld-exporter:
+    container_name: prometheus_mysqld_exporter
+    group: prometheus-mysqld-exporter
+    enabled: true
+    image: "{{ prometheus_mysqld_exporter_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/prometheus-mysqld-exporter/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  prometheus-haproxy-exporter:
+    container_name: prometheus_haproxy_exporter
+    group: prometheus-haproxy-exporter
+    enabled: true
+    image: "{{ prometheus_haproxy_exporter_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/prometheus-haproxy-exporter/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+
+####################
+# Docker
+####################
+prometheus_server_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-prometheus-server"
+prometheus_node_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-prometheus-node-exporter"
+prometheus_mysqld_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-prometheus-mysqld-exporter"
+prometheus_haproxy_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-prometheus-haproxy-exporter"
+
+prometheus_server_image_full: "{{ prometheus_server_image }}:{{ prometheus_tag }}"
+prometheus_node_exporter_image_full: "{{ prometheus_node_exporter_image }}:{{ prometheus_tag }}"
+prometheus_mysqld_exporter_image_full: "{{ prometheus_mysqld_exporter_image }}:{{ prometheus_tag }}"
+prometheus_haproxy_exporter_image_full: "{{ prometheus_haproxy_exporter_image }}:{{ prometheus_tag }}"
+
+prometheus_tag: "{{ openstack_release }}"
+prometheus_install_type: "{{ kolla_install_type }}"
