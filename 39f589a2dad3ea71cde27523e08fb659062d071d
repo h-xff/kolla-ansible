@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "1f1a1f67_7b96ca95",
+        "filename": "ansible/roles/haproxy/templates/keepalived.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 21103
+      },
+      "writtenOn": "2017-07-17T09:26:30Z",
+      "side": 1,
+      "message": "I think the purpose of is PS is to split checking/vrrp out from api traffic flows. so that when api interface is down, no matter keepalived master transition occur or not(track api interface or not), keepalived can still work well.",
+      "parentUuid": "1f1a1f67_008be76d",
+      "range": {
+        "startLine": 16,
+        "startChar": 7,
+        "endLine": 16,
+        "endChar": 65
+      },
+      "revId": "39f589a2dad3ea71cde27523e08fb659062d071d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1f1a1f67_408c3f7e",
         "filename": "ansible/roles/haproxy/templates/keepalived.conf.j2",
         "patchSetId": 6
@@ -36,6 +60,30 @@
       "writtenOn": "2017-07-17T08:48:49Z",
       "side": 1,
       "message": "probably will need to track interfaces status to avoid the VIP when interface is down",
+      "range": {
+        "startLine": 23,
+        "startChar": 8,
+        "endLine": 23,
+        "endChar": 42
+      },
+      "revId": "39f589a2dad3ea71cde27523e08fb659062d071d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_db1f1e59",
+        "filename": "ansible/roles/haproxy/templates/keepalived.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 21103
+      },
+      "writtenOn": "2017-07-17T09:26:30Z",
+      "side": 1,
+      "message": "Agree. May be we need something like this:\n\n    track_interface {\n{% if keepalived_interface !\u003d api_interface %}\n        {{ api_interface }}\n{% endif %}\n{% if keepalived_interface !\u003d kolla_external_vip_interface and haproxy_enable_external_vip | bool %}\n        {{ kolla_external_vip_interface }}\n{% endif %}\n    }",
+      "parentUuid": "1f1a1f67_408c3f7e",
       "range": {
         "startLine": 23,
         "startChar": 8,
