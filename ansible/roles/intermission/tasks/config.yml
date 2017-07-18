@@ -1,0 +1,39 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ project_name }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups['haproxy']
+
+- name: Copying over nginx configs
+  template:
+    src: "{{ item }}.j2"
+    dest: "{{ node_config_directory }}/{{ project_name }}/{{ item }}"
+  register: intermission_confs
+  when:
+    - inventory_hostname in groups['haproxy']
+  with_items:
+     - "nginx.conf"
+  notify:
+    - Restart intermission container
+
+- name: Check intermission containers
+  vars:
+    intermission: "{{ intermission_services['intermission'] }}"
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "intermission"
+    image: "{{ intermission_image_full }}"
+    volumes: "{{ item.value.volumes }}"
+    environment: "{{ item.value.environment }}"
+  register: check_intermission_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups['haproxy']
+    - item.value.enabled | bool
+  with_dict: "{{ intermission_services }}"
+  notify:
+    - Restart intermission container

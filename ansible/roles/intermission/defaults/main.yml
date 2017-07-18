@@ -1,0 +1,33 @@
+---
+project_name: "intermission"
+
+intermission_services:
+  intermission:
+    container_name: "{{ project_name }}"
+    group: "root"
+    enabled: true
+    image: "{{ intermission_image_full }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    volumes:
+      - "{{ node_config_directory }}/intermission/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+
+
+####################
+# Docker
+####################
+intermission_install_type: "{{ kolla_install_type }}"
+intermission_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ intermission_install_type }}-intermission"
+intermission_tag: "{{ openstack_release }}"
+intermission_image_full: "{{ intermission_image }}:{{ intermission_tag }}"
+
+####################
+# Intermission
+####################
+services_port:
+  - neutron_server:
+    front_port: 9696
+    back_port: 6996
+
+intermission_control_port: 50000

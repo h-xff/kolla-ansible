@@ -1,0 +1,70 @@
+worker_processes  1;
+
+daemon off;
+
+error_log  logs/error.log debug;
+pid        logs/nginx.pid;
+
+events {
+    worker_connections  10000;
+}
+
+http {
+    server {
+        listen {{ kolla_internal_vip_address }}:{{ intermission_control_port }};
+
+        server_name  localhost;
+
+        location / {
+            error_log  logs/intermission-error.log debug;
+            index index.html;
+            access_log off;
+            error_log off;
+            set $intermission_interval 0.05; #seconds
+            set $intermission_max_time 3600; #seconds
+            set $intermission_health_check_path /up/database;
+            set $intermission_privileged_user_agent "Pingdom";
+            access_by_lua_file intermission/intermission.lua;
+            proxy_pass http://192.168.122.250:5050/;
+
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        }
+
+        location /_intermission {
+            content_by_lua_file intermission/intermission_helpers.lua;
+        }
+    }
+
+    {% for service in services_port %}
+    server {
+        listen {{ kolla_internal_vip_address }}:{{ service.front_port }};
+
+        server_name  localhost;
+
+        location / {
+            error_log  logs/intermission-error.log debug;
+            index index.html;
+            access_log off;
+            error_log off;
+            set $intermission_interval 0.05; #seconds
+            set $intermission_max_time 3600; #seconds
+            set $intermission_health_check_path /up/database;
+            set $intermission_privileged_user_agent "Pingdom";
+            access_by_lua_file intermission/intermission.lua;
+		    proxy_pass http://{{- kolla_internal_vip_address -}}:{{- service.back_port -}}/;
+
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        }
+
+        location /_intermission {
+            content_by_lua_file intermission/intermission_helpers.lua;
+        }
+    }
+	{% endfor %}
+
+
+    lua_shared_dict pausedreqs 300m;
+}
+

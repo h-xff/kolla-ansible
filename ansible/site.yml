@@ -104,12 +104,25 @@
         when: enable_telegraf | bool }
 
 - name: Apply role haproxy
+  vars:
+    enable_buffer: true
   gather_facts: false
   hosts:
     - haproxy
   roles:
     - { role: haproxy,
         tags: haproxy,
+        when: enable_haproxy | bool }
+
+- name: Apply role intermission
+  vars:
+    enable_buffer: true
+  gather_facts: false
+  hosts:
+    - haproxy
+  roles:
+    - { role: intermission,
+        tags: intermission,
         when: enable_haproxy | bool }
 
 - name: Apply role kibana

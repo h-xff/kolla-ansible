@@ -1,0 +1,17 @@
+---
+- name: Restart intermission container
+  vars:
+    service_name: "intermission"
+    service: "{{ intermission_services[service_name] }}"
+    intermission_container: "{{ check_intermission_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    environment: "{{ service.environment }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups['haproxy']
+    - service.enabled | bool
