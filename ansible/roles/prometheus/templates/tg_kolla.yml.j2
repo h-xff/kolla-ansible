@@ -3,3 +3,8 @@
   labels:
     instance: {{ hostvars[host]['ansible_hostname'] }}
 {% endfor %}
+{% for host in groups['prometheus-mysqld-exporter'] %}
+- targets: ['{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ prometheus_mysqld_exporter_port }}']
+  labels:
+    instance: {{ hostvars[host]['ansible_hostname'] }}
+{% endfor %}
