@@ -114,6 +114,9 @@ Edit /etc/kolla/config/cinder/cinder-volume.conf with the following content:
   volume_driver=cinder.volume.drivers.rbd.RBDDriver
   rbd_secret_uuid = {{ cinder_rbd_secret_uuid }}
 
+.. note: ``cinder_rbd_secret_uuid`` can be found in
+   ``/etc/kolla/passwords.yml`` file.
+
 Edit /etc/kolla/config/cinder/cinder-backup.conf with the following content:
 
 ::
@@ -171,7 +174,7 @@ Put ceph.conf and keyring file into ``/etc/kolla/config/nova``:
 ::
 
   $ ls /etc/kolla/config/nova
-  ceph.client.nova.keyring ceph.conf
+  ceph.client.cinder.keyring ceph.client.nova.keyring ceph.conf
 
 Configure nova-compute to use Ceph as the ephemeral back end by creating
 ``/etc/kolla/config/nova/nova-compute.conf`` and adding the following
