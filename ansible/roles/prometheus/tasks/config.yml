@@ -53,6 +53,21 @@
   notify:
     - Restart prometheus-server container
 
+- name: Copying over my.cnf for mysqld_exporter
+  vars:
+    service: "{{ prometheus_services['prometheus-mysqld-exporter']}}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/my.cnf.j2"
+      - "{{ node_custom_config }}/prometheus-mysqld-exporter/my.cnf"
+    dest: "{{ node_config_directory }}/prometheus-mysqld-exporter/my.cnf"
+  register: prometheus_conf_mycnf
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart prometheus-mysqld-exporter container
+
 - name: Check prometheus containers
   kolla_docker:
     action: "compare_container"
