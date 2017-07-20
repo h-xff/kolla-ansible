@@ -203,7 +203,7 @@ function sanity_check {
 }
 
 function get_logs {
-    ansible-playbook -i ${RAW_INVENTORY} tests/ansible_get_logs.yml > /tmp/logs/ansible/get-logs
+    ansible-playbook -vvv -i ${RAW_INVENTORY} tests/ansible_get_logs.yml > /tmp/logs/ansible/get-logs
 }
 
 setup_logging
