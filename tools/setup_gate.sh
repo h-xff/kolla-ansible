@@ -203,7 +203,16 @@ function sanity_check {
 }
 
 function get_logs {
-    ansible-playbook -i ${RAW_INVENTORY} tests/ansible_get_logs.yml > /tmp/logs/ansible/get-logs
+    ansible-playbook -vvv -i ${RAW_INVENTORY} tests/ansible_get_logs.yml > /tmp/logs/ansible/get-logs
+
+    if [ `command -v dpkg` ]; then
+        sudo apt-get install -y tree
+    fi
+    if [ `command -v yum` ]; then
+        sudo yum install -y tree
+    fi
+
+    tree -fugp -L 8 /tmp/logs
 }
 
 setup_logging
@@ -253,5 +262,6 @@ tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prech
 
 get_logs
 
+# Generate ARA report
 ara generate html /tmp/logs/playbook_reports/
 gzip --recursive --best /tmp/logs/playbook_reports/
