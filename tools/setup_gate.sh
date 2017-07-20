@@ -204,6 +204,27 @@ function sanity_check {
 
 function get_logs {
     ansible-playbook -i ${RAW_INVENTORY} tests/ansible_get_logs.yml > /tmp/logs/ansible/get-logs
+
+    # Rename files to .txt; this is so that when displayed via
+    # logs.openstack.org clicking results in the browser shows the
+    # files, rather than trying to send it to another app or make you
+    # download it, etc.
+
+    # Rename all .log files to .txt files
+    for f in $(find /tmp/logs -name "*.log"); do
+        mv $f ${f/.log/.txt}
+    done
+
+    # Append .txt to all kolla_configs files
+    find /tmp/logs/kolla_configs -type f -exec mv '{}' '{}'.txt \;
+
+    # Compress logs
+    find /tmp/logs -iname '*.txt' -execdir gzip -9 {} \+
+    find /tmp/logs -iname '*.json' -execdir gzip -9 {} \+
+
+    # Generate ARA report
+    ara generate html /tmp/logs/playbook_reports/
+    gzip --recursive --best /tmp/logs/playbook_reports/
 }
 
 setup_logging
@@ -252,6 +273,3 @@ tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
 
 get_logs
-
-ara generate html /tmp/logs/playbook_reports/
-gzip --recursive --best /tmp/logs/playbook_reports/
