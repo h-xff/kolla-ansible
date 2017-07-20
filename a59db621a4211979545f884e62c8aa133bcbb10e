@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "1f1a1f67_92d10d33",
+        "filename": "ansible/roles/keystone/tasks/upgrade.yml",
+        "patchSetId": 26
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-20T10:13:14Z",
+      "side": 1,
+      "message": "duongh, maybe to avoid all containers restart at the same time is that simple as:\n\n- name: Flush handlers\n  meta: flush_handlers\n  when: inventory_hostname \u003d\u003d groups[\u0027keystone\u0027][0]\n\n- wait_for: keystone ports in node 0\n\n- name: Flush handlers\n  meta: flush_handlers\n  when: inventory_hostname !\u003d groups[\u0027keystone\u0027][0]",
+      "range": {
+        "startLine": 27,
+        "startChar": 0,
+        "endLine": 28,
+        "endChar": 22
+      },
+      "revId": "a59db621a4211979545f884e62c8aa133bcbb10e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
