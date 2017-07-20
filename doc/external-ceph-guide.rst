@@ -98,8 +98,7 @@ Cinder
 Configuring external Ceph for Cinder works very similar to
 Glance.
 
-The rbd_secret_uuid can be found in the passwords.yml file and continue to 
-edit /etc/kolla/config/cinder/cinder-volume.conf with the following content:
+Edit /etc/kolla/config/cinder/cinder-volume.conf with the following content:
 
 ::
 
@@ -114,6 +113,11 @@ edit /etc/kolla/config/cinder/cinder-volume.conf with the following content:
   volume_backend_name=rbd-1
   volume_driver=cinder.volume.drivers.rbd.RBDDriver
   rbd_secret_uuid = {{ cinder_rbd_secret_uuid }}
+
+.. note:
+
+   ``cinder_rbd_secret_uuid`` can be found in
+   ``/etc/kolla/passwords.yml`` file.
 
 Edit /etc/kolla/config/cinder/cinder-backup.conf with the following content:
 
