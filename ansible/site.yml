@@ -679,3 +679,13 @@
     - { role: skydive,
         tags: skydive,
         when: enable_skydive | bool }
+
+- name: Apply role redis
+  gather_facts: false
+  hosts:
+    - redis
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: redis,
+        tags: redis,
+        when: enable_redis | bool }
