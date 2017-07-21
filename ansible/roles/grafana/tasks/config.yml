@@ -38,6 +38,17 @@
   notify:
     - Restart grafana container
 
+- name: check if custom grafana home dashboard exists
+  local_action: "stat path={{ node_custom_config }}/grafana/grafana_home_dashboard.json"
+  register: grafana_custom_dashboard_file
+  ignore_errors: True
+
+- name: Copying over grafana home dashboard if exists
+  copy:
+    src: "{{ node_custom_config }}/grafana/grafana_home_dashboard.json"
+    dest: "{{ node_config_directory }}/grafana/grafana_home_dashboard.json"
+  when: grafana_custom_dashboard_file.stat.exists
+
 - name: Check grafana containers
   kolla_docker:
     action: "compare_container"
