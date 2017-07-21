@@ -1,0 +1,182 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "1f1a1f67_578d7179",
+        "filename": "ansible/inventory/all-in-one",
+        "patchSetId": 2
+      },
+      "lineNbr": 212,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "monitoring group? I think makes more sense in the same node as databases (control)",
+      "range": {
+        "startLine": 212,
+        "startChar": 1,
+        "endLine": 212,
+        "endChar": 6
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_b7dba57b",
+        "filename": "ansible/inventory/multinode",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 231,
+        "startChar": 0,
+        "endLine": 231,
+        "endChar": 10
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_d75d01ea",
+        "filename": "ansible/roles/redis/tasks/upgrade.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "upgrade is as simple as this?\n\nDuring upgrade will restart all redis containers at the same time causing data access downtime",
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_97cc2962",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "what happens if in a reconfiguration/uprade master is not [0] anymore and change restart the service with node 0 as master? will cause issues? redis (sentinel iirc) modify this config file when things changes in the cluster.",
+      "range": {
+        "startLine": 51,
+        "startChar": 7,
+        "endLine": 51,
+        "endChar": 28
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_f7b47df4",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "useless var",
+      "range": {
+        "startLine": 52,
+        "startChar": 0,
+        "endLine": 52,
+        "endChar": 84
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_d7ae2197",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "use\n\nhostvars[redis_master_hostname][\u0027ansible_\u0027 + hostvars[redis_master_hostname][api_interface]][\u0027ipv4\u0027][\u0027address\u0027]",
+      "range": {
+        "startLine": 53,
+        "startChar": 30,
+        "endLine": 53,
+        "endChar": 121
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_97f54986",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "All this \"set\" logic can be simplified by:\n{% if inventory_hostname !\u003d groups[\u0027redis\u0027][0] %}\nslaveof {{ hostvars[groups[\u0027redis\u0027][0]][\u0027ansible_\u0027 + hostvars[groups[\u0027redis\u0027][0]][api_interface]][\u0027ipv4\u0027][\u0027address\u0027] }} {{ redis_port }}\n{% endif %}",
+      "range": {
+        "startLine": 54,
+        "startChar": 0,
+        "endLine": 54,
+        "endChar": 52
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f1a1f67_d72bc12d",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-07-21T14:50:33Z",
+      "side": 1,
+      "message": "use variable",
+      "range": {
+        "startLine": 55,
+        "startChar": 35,
+        "endLine": 55,
+        "endChar": 39
+      },
+      "revId": "e25119b65df1aa278b64061f2df1f337891a0742",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
