@@ -718,3 +718,15 @@
     - { role: skydive,
         tags: skydive,
         when: enable_skydive | bool }
+
+- name: Apply role sensu
+  gather_facts: false
+  hosts:
+    - sensu-api
+    - sensu-server
+    - sensu-client
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: sensu,
+        tags: sensu,
+        when: enable_sensu | bool }
