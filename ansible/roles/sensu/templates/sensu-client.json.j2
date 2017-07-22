@@ -1,0 +1,25 @@
+{
+    "command": "/opt/sensu/bin/sensu-client -c /etc/sensu/config.json -d /etc/sensu/conf.d -e /etc/sensu/extensions -l /var/log/kolla/sensu/sensu-client.log",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/sensu.json",
+            "dest": "/etc/sensu/config.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/checks.json",
+            "dest": "/etc/sensu/conf.d/checks.json",
+            "owner": "sensu",
+            "perm": "0600"
+        }
+
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/sensu",
+            "owner": "sensu:sensu",
+            "recurse": true
+        }
+    ]
+}

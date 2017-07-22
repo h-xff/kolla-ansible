@@ -281,6 +281,9 @@ searchlight_api_port: "9393"
 
 senlin_api_port: "8778"
 
+sensu_api_port: "4039"
+sensu_client_port: "3030"
+
 skydive_analyzer_port: "8085"
 skydive_agents_port: "8090"
 
@@ -447,10 +450,11 @@ enable_osprofiler: "no"
 enable_panko: "no"
 enable_qdrouterd: "{{ 'yes' if om_rpc_transport == 'amqp' else 'no' }}"
 enable_rally: "no"
-enable_redis: "no"
+enable_redis: "{{ enable_sensu | bool }}"
 enable_sahara: "no"
 enable_searchlight: "no"
 enable_senlin: "no"
+enable_sensu: "no"
 enable_skydive: "no"
 enable_solum: "no"
 enable_swift: "no"
@@ -717,3 +721,12 @@ opendaylight_allowed_network_types: '"flat", "vlan", "vxlan"'
 xenserver_himn_ip: "169.254.0.1"
 xenserver_username: "root"
 xenserver_connect_protocol: "https"
+
+######################
+# Sensu
+######################
+sensu_rabbitmq_vhost: "sensu"
+sensu_rabbitmq_port: "{{ rabbitmq_port }}"
+sensu_rabbitmq_ssl: "False"
+sensu_rabbitmq_user: "sensu"
+sensu_client_environment: "kolla"

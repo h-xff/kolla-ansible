@@ -1,0 +1,206 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ sensu_services }}"
+
+- name: Check if user-provided payload template for email exists
+  local_action: stat path="{{ node_custom_config }}/sensu/slack-mail-template.erb"
+  register: mail_template
+
+- name: Check if user-provided payload template for slack exists
+  local_action: stat path="{{ node_custom_config }}/sensu/slack-payload-template.erb"
+  register: slack_payload_template
+
+- name: Check if user-provided message template for slack exists
+  local_action: stat path="{{ node_custom_config }}/sensu/slack-message-template.erb"
+  register: slack_message_template
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  become: true
+  register: sensu_config_jsons
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ sensu_services }}"
+  notify:
+    - Restart sensu-api container
+    - Restart sensu-server container
+    - Restart sensu-client container
+
+- name: Copying over sensu.json
+  vars:
+    config_files:
+      - "{{ node_custom_config }}/sensu/sensu.json"
+      - "{{ role_path }}/templates/sensu.json.j2"
+  template:
+    src: "{{ lookup('first_found', config_files) }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/sensu.json"
+  become: true
+  register: sensu_confs
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ sensu_services }}"
+  notify:
+    - Restart {{ item.key }} container
+
+- name: Copy over Sensu subscription checks
+  vars:
+    service: "{{ sensu_services[item.key] }}"
+    config_files:
+      - "{{ node_custom_config }}/sensu/checks.json"
+      - "{{ role_path }}/templates/checks.json.j2"
+  template:
+    src: "{{ lookup('first_found', config_files) }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/checks.json"
+  become: true
+  register: sensu_check_confs
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_dict: "{{ sensu_services }}"
+  notify:
+    - Restart {{ item.key }} container
+
+- name: Copy over Sensu standalone checks
+  vars:
+    service: "{{ sensu_services['sensu-client'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/sensu-client/standalone-checks.json"
+  become: true
+  register: sensu_standalone_check_confs
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_first_found:
+    - "{{ node_custom_config }}/sensu/{{ inventory_hostname }}/checks.json"
+    - "{{ node_custom_config }}/sensu/standalone-checks.json"
+    - "{{ role_path }}/templates/checks.json.j2"
+  notify:
+    - Restart sensu-client container
+
+- name: Copy over Sensu handlers to servers
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/sensu-server/handlers.json"
+  become: true
+  register: sensu_handler_confs
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_first_found:
+    - "{{ node_custom_config }}/sensu/handlers.json"
+    - "{{ role_path }}/templates/handlers.json.j2"
+  notify:
+    - Restart sensu-server container
+
+- name: Copy over Sensu mutator definitions
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/sensu-server/mutators.json"
+  become: true
+  register: sensu_mutator_confs
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_first_found:
+    - "{{ node_custom_config }}/sensu/mutators.json"
+    - "{{ role_path }}/templates/mutators.json.j2"
+  notify:
+    - Restart sensu-server container
+
+- name: Copy over Sensu filter definitions
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/sensu-server/filters.json"
+  become: true
+  register: sensu_filter_confs
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_first_found:
+    - "{{ node_custom_config }}/sensu/filters.json"
+    - "{{ role_path }}/templates/filters.json.j2"
+  notify:
+    - Restart sensu-server container
+
+- name: Copy over mail template for mailer plugin
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ mail_template.stat.path }}"
+    dest: "{{ node_config_directory }}/sensu-server/mail-template.erb"
+  become: true
+  register: sensu_mail_template
+  when:
+    - mail_template.stat.exists
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  notify:
+    - Restart sensu-server container
+
+- name: Copy over payload template for slack plugin
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ slack_payload_template.stat.path }}"
+    dest: "{{ node_config_directory }}/sensu-server/slack-payload-template.erb"
+  become: true
+  register: sensu_slack_payload_template
+  when:
+    - slack_payload_template.stat.exists
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  notify:
+    - Restart sensu-server container
+
+- name: Copy over message template for slack plugin
+  vars:
+    service: "{{ sensu_services['sensu-server'] }}"
+  template:
+    src: "{{ slack_message_template.stat.path }}"
+    dest: "{{ node_config_directory }}/sensu-server/slack-message-template.erb"
+  become: true
+  register: sensu_slack_message_template
+  when:
+    - slack_message_template.stat.exists
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  notify:
+    - Restart sensu-server container
+
+- name: Check sensu containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ item.value.image }}"
+    name: "{{ item.value.container_name }}"
+    environment: "{{ item.value.environment | default(omit) }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    pid_mode: "{{ item.value.pid_mode | default('') }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_sensu_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ sensu_services }}"
+  notify:
+    - Restart {{ item.key }} container

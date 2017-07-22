@@ -1,0 +1,81 @@
+---
+- name: Restart sensu-api container
+  vars:
+    service_name: "sensu-api"
+    service: "{{ sensu_services[service_name] }}"
+    config_json: "{{ sensu_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_conf: "{{ sensu_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_api_container: "{{ check_sensu_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or sensu_conf.changed | bool
+      or sensu_api_container.changed | bool
+
+- name: Restart sensu-server container
+  vars:
+    service_name: "sensu-server"
+    service: "{{ sensu_services[service_name] }}"
+    config_json: "{{ sensu_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_conf: "{{ sensu_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_server_container: "{{ check_sensu_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or sensu_conf.changed | bool
+      or sensu_server_container.changed | bool
+      or sensu_check_confs.changed | bool
+      or sensu_handler_confs.changed | bool
+      or sensu_mutator_confs.changed | bool
+      or sensu_filter_confs.changed | bool
+      or sensu_mail_template.changed | bool
+      or sensu_slack_payload_template | bool
+      or sensu_slack_message_template | bool
+
+- name: Restart sensu-client container
+  vars:
+    service_name: "sensu-client"
+    service: "{{ sensu_services[service_name] }}"
+    config_json: "{{ sensu_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_conf: "{{ sensu_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    sensu_client_container: "{{ check_sensu_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    environment:
+      HOST_PROC: "/rootfs/proc"
+      HOST_SYS: "/rootfs/sys"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or sensu_conf.changed | bool
+      or sensu_client_container.changed | bool
+      or sensu_check_confs.changed | bool
+      or sensu_standalone_check_confs.changed | bool

@@ -1,0 +1,54 @@
+---
+project_name: "sensu"
+
+sensu_services:
+  sensu-api:
+    container_name: sensu_api
+    group: sensu-api
+    privileged: true
+    enabled: true
+    image: "{{ sensu_api_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/sensu-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  sensu-server:
+    container_name: sensu_server
+    group: sensu-server
+    enabled: true
+    image: "{{ sensu_server_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/sensu-server/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  sensu-client:
+    container_name: sensu_client
+    group: sensu-client
+    enabled: true
+    image: "{{ sensu_client_image_full }}"
+    pid_mode: "host"
+    volumes:
+      - "{{ node_config_directory }}/sensu-client/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "/sys:/rootfs/sys:ro"
+      - "/proc:/rootfs/proc:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+####################
+# Docker
+####################
+sensu_install_type: "{{ kolla_install_type }}"
+sensu_tag: "{{ openstack_release }}"
+
+sensu_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ sensu_install_type }}-sensu-api"
+sensu_api_tag: "{{ sensu_tag }}"
+sensu_api_image_full: "{{ sensu_api_image }}:{{ sensu_tag }}"
+
+sensu_server_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ sensu_install_type }}-sensu-server"
+sensu_server_tag: "{{ sensu_tag }}"
+sensu_server_image_full: "{{ sensu_server_image }}:{{ sensu_tag }}"
+
+sensu_client_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ sensu_install_type }}-sensu-client"
+sensu_client_tag: "{{ sensu_tag }}"
+sensu_client_image_full: "{{ sensu_client_image }}:{{ sensu_tag }}"

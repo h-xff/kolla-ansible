@@ -1,0 +1,16 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ sensu_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Checking free port for Sensu API
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ sensu_api_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - inventory_hostname in groups['sensu-api']
+    - container_facts['sensu_api'] is not defined

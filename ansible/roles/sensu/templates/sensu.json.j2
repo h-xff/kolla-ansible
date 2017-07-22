@@ -1,0 +1,56 @@
+{
+  "transport": {
+    "name": "rabbitmq",
+    "reconnect_on_error": true
+  },
+  "rabbitmq": [
+{% for host in sensu_rabbitmq_hosts %}
+    {
+      "host": "{{ host }}",
+      "port": {{ sensu_rabbitmq_port }},
+      "vhost": "{{ sensu_rabbitmq_vhost }}",
+      "user": "{{ sensu_rabbitmq_user }}",
+      "password": "{{ sensu_rabbitmq_password }}",
+      {% if sensu_rabbitmq_ssl | bool %}
+      "ssl": {},
+      {% endif %}
+      "heartbeat": 10,
+      "prefetch": 20
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+
+  ]{% if (inventory_hostname in groups['sensu-api']) or (inventory_hostname in groups['sensu-server']) or (inventory_hostname in groups['sensu-client']) %},{% endif %}
+{% if (inventory_hostname in groups['sensu-api']) or (inventory_hostname in groups['sensu-server']) %}
+  "redis": {
+    "password": "{{ redis_master_password }}",
+    "master": "kolla",
+    "sentinels": [
+{% for host in groups['redis'] %}
+      {
+        "host": "{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}",
+        "port": "{{ redis_sentinel_port }}"
+      }{% if not loop.last %},{% endif %}
+{% endfor %}
+
+    ]
+  },
+  "api": {
+    "host": "{{ kolla_external_vip_address }}",
+    "bind": "{{ api_interface_address }}",
+    "port": {{ sensu_api_internal_port }}
+  }{% if inventory_hostname in groups['sensu-client'] %},{% endif %}
+{% endif %}
+{% if inventory_hostname in groups['sensu-client'] %}
+  "client": {
+    "name": "{{ inventory_hostname }}",
+    "address": "{{ api_interface_address }}",
+    "environment": "{{ sensu_client_environment }}",
+    "subscriptions": ["all"{% if group_names|length > 0 %},{% endif %} {% for group in group_names %}"{{ group }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+    "safe_mode": true,
+    "socket": {
+      "bind": "{{ api_interface_address }}",
+      "port": {{ sensu_client_port }}
+    }
+  }
+{% endif %}
+}
