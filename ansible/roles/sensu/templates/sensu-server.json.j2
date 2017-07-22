@@ -1,0 +1,63 @@
+{
+    "command": "/opt/sensu/bin/sensu-server -e /etc/sensu/extensions -c /etc/sensu/config.json -d /etc/sensu/conf.d -l /var/log/kolla/sensu/sensu-server.log",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/sensu.json",
+            "dest": "/etc/sensu/config.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/checks.json",
+            "dest": "/etc/sensu/conf.d/checks.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/handlers.json",
+            "dest": "/etc/sensu/conf.d/handlers.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/mutators.json",
+            "dest": "/etc/sensu/conf.d/mutators.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/filters.json",
+            "dest": "/etc/sensu/conf.d/filters.json",
+            "owner": "sensu",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/slack-message-template.erb",
+            "dest": "/etc/sensu/slack-message-template.erb",
+            "owner": "sensu",
+            "perm": "0600",
+            "optional": true
+        },
+        {
+            "source": "{{ container_config_directory }}/slack-payload-template.erb",
+            "dest": "/etc/sensu/slack-payload-template.erb",
+            "owner": "sensu",
+            "perm": "0600",
+            "optional": true
+        },
+        {
+            "source": "{{ container_config_directory }}/mail-template.erb",
+            "dest": "/etc/sensu/mail-template.erb",
+            "owner": "sensu",
+            "perm": "0600",
+            "optional": true
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/sensu",
+            "owner": "sensu:sensu",
+            "recurse": true
+        }
+    ]
+}
