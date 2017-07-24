@@ -34,8 +34,8 @@ refer to the `Kolla image documentation
 <https://docs.openstack.org/kolla/latest/>`_.
 
 
-Overview
-========
+User Guides
+===========
 
 .. toctree::
    :maxdepth: 1
@@ -51,8 +51,8 @@ Overview
    kolla-for-openstack-development
    troubleshooting
 
-Services
-========
+Reference
+=========
 
 .. toctree::
    :maxdepth: 1
@@ -84,7 +84,7 @@ Developer Docs
 .. toctree::
    :maxdepth: 1
 
-   CONTRIBUTING
+   ../../CONTRIBUTING
    vagrant-dev-env
    running-tests
    bug-triage
