@@ -34,6 +34,17 @@ grafana_data_sources:
       url: "{{ internal_protocol }}://{{ api_interface_address }}:{{ influxdb_http_port }}"
       access: "proxy"
       basicAuth: false
+  elasticsearch:
+    enabled: "{{ enable_elasticsearch | bool }}"
+    data:
+      name: "elasticsearch"
+      type: "elasticsearch"
+      access: "proxy"
+      url: "http://10.0.0.4:9200"
+      database: "flog-*"
+      jsonData:
+        esVersion: 5
+        timeField: "@timestamp"
 
 ##########
 # Grafana
