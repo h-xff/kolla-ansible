@@ -7,7 +7,9 @@ copy_logs() {
 
 
     if [[ -x "$(command -v journalctl)" ]]; then
+        cp -rnL /etc/systemd/system/docker.service.d/kolla.conf /tmp/logs/kolla_configs/
         journalctl --no-pager -u docker.service > /tmp/logs/system_logs/docker.log
+
     else
         cp /var/log/upstart/docker.log /tmp/logs/system_logs/docker.log
     fi

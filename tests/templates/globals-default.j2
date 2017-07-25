@@ -15,12 +15,13 @@ docker_restart_policy: "never"
 docker_namespace: "lokolla"
 docker_registry: "{{ api_interface_address }}:4000"
 neutron_external_interface: "fake_interface"
-enable_horizon: "yes"
+enable_horizon: "no"
 enable_heat: "no"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
 
-{% if 'ceph' in action %}
-enable_ceph: "yes"
-enable_cinder: "yes"
+{% if type == 'source' %}
+enable_zun: "yes"
+enable_kuryr: "yes"
+enable_etcd: "yes"
 {% endif %}
