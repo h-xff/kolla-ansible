@@ -21,19 +21,39 @@
   notify:
     - "Restart {{ item.key }} container"
 
-- name: Copying over trove conf files
-  template:
-    src: "{{ item.key }}.conf.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.conf"
-  register: trove_conf_file
+- name: Copying over trove-conductor.conf
+  vars:
+    service_name: "trove-conductor"
+    trove_conductor: "{{ trove_services[service_name] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/trove-conductor.conf.j2"
+      - "{{ node_custom_config }}/trove/trove-conductor.conf"
+      - "{{ node_custom_config }}/trove/{{ inventory_hostname }}/trove-conductor.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/trove-conductor.conf"
+  register: trove_conductor_conf
   when:
-    - item.key in [ "trove-conductor", "trove-taskmanager" ]
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ trove_services }}"
+    - inventory_hostname in groups[trove_conductor.group]
+    - trove_conductor.enabled | bool
   notify:
-    - Restart trove-conductor container
-    - Restart trove-taskmanager container
+    - "Restart {{ service_name }} container"
+
+- name: Copying over trove-taskmanager.conf
+  vars:
+    service_name: "trove-taskmanager"
+    trove_taskmanager: "{{ trove_services[service_name] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/trove-taskmanager.conf.j2"
+      - "{{ node_custom_config }}/trove/trove-taskmanager.conf"
+      - "{{ node_custom_config }}/trove/{{ inventory_hostname }}/trove-taskmanager.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/trove-taskmanager.conf"
+  register: trove_taskmanager_conf
+  when:
+    - inventory_hostname in groups[trove_taskmanager.group]
+    - trove_taskmanager.enabled | bool
+  notify:
+    - "Restart {{ service_name }} container"
 
 - name: Copying over trove.conf
   vars:
