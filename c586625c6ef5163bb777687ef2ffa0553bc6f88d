@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "df3967d1_e88daed3",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 89
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T10:51:01Z",
+      "side": 1,
+      "message": "when the leader node is down, neutron is not able to create networks/ports/\n\nCan this URL be backed by haproxy or something similar where the IP address not point to a specific host?\n\n2017-08-01 11:29:11.858 28 ERROR networking_odl.common.client [req-95ff2102-32dd-4e87-b042-a681dea2c61f - - - - -] REST request ( post ) to url ( restconf/operations/sal-remote:create-data-change-event-subscription ) is failed. Request body : [{\u0027input\u0027: {\u0027path\u0027: \u0027/neutron:neutron/neutron:ports\u0027, \u0027sal-remote-augment:notification-output-type\u0027: \u0027JSON\u0027, \u0027sal-remote-augment:datastore\u0027: \u0027OPERATIONAL\u0027, \u0027sal-remote-augment:scope\u0027: \u0027SUBTREE\u0027}}] service: ConnectionError: HTTPConnectionPool(host\u003d\u0027192.168.100.244\u0027, port\u003d8087): Max retries exceeded with url: /restconf/operations/sal-remote:create-data-change-event-subscription (Caused by NewConnectionError(\u0027\u003curllib3.connection.HTTPConnection object at 0x7df6190\u003e: Failed to establish a new connection: [Errno 111] ECONNREFUSED\u0027,))",
+      "range": {
+        "startLine": 27,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 3
+      },
+      "revId": "c586625c6ef5163bb777687ef2ffa0553bc6f88d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df3967d1_abd68026",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 89
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T10:51:01Z",
+      "side": 1,
+      "message": "for HA with multiple ODL hosts, multiple leaders need to be set or ovs wont be able to create ports when the manager configured is down.\n\nOther case is using HAproxy forward request to odl nodes through a VIP.\n\nMultiple managers change in devstack https://review.openstack.org/#/c/249484/\n\n\nGood info about this http://flaviof.com/blog/work/how-to-odl-in-docker.html\n\n\nHAproxy config.\n\n{% if enable_opendaylight | bool %}\nlisten odl_leader_vip\n  bind {{ kolla_internal_vip_address }}:{{ kolla_internal_vip_address }}\n  http-request del-header X-Forwarded-Proto if { ssl_fc }\n{% for host in groups[\u0027opendaylight\u0027] %}\n  server {{ hostvars[host][\u0027ansible_hostname\u0027] }} {{ hostvars[host][\u0027ansible_\u0027 + hostvars[host][\u0027api_interface\u0027]][\u0027ipv4\u0027][\u0027address\u0027] }}:{{ opendaylight_ovsdb_port }} check inter 2000 rise 2 fall 5\n{% endfor %}\n{% endif %}",
+      "revId": "c586625c6ef5163bb777687ef2ffa0553bc6f88d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
