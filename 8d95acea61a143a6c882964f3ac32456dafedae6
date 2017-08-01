@@ -156,6 +156,30 @@
     },
     {
       "key": {
+        "uuid": "df3967d1_98879962",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 88
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T08:08:53Z",
+      "side": 1,
+      "message": "yep, is fixed",
+      "parentUuid": "df3967d1_fdd0e0cb",
+      "range": {
+        "startLine": 25,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 62
+      },
+      "revId": "8d95acea61a143a6c882964f3ac32456dafedae6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df3967d1_53c5b83b",
         "filename": "ansible/roles/opendaylight/templates/akka.conf.j2",
         "patchSetId": 88
@@ -267,6 +291,30 @@
     },
     {
       "key": {
+        "uuid": "df3967d1_d8ebe1d9",
+        "filename": "ansible/roles/opendaylight/templates/akka.conf.j2",
+        "patchSetId": 88
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T08:08:53Z",
+      "side": 1,
+      "message": "Yep, tested without member1 and that thing and cluster is created",
+      "parentUuid": "df3967d1_b8970691",
+      "range": {
+        "startLine": 20,
+        "startChar": 9,
+        "endLine": 20,
+        "endChar": 63
+      },
+      "revId": "8d95acea61a143a6c882964f3ac32456dafedae6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df3967d1_7352fc69",
         "filename": "ansible/roles/opendaylight/templates/module-shards.conf.j2",
         "patchSetId": 88
@@ -302,6 +350,30 @@
       "side": 1,
       "message": "This has been working as is. Are you sure this needs to change?",
       "parentUuid": "df3967d1_7352fc69",
+      "range": {
+        "startLine": 9,
+        "startChar": 33,
+        "endLine": 9,
+        "endChar": 51
+      },
+      "revId": "8d95acea61a143a6c882964f3ac32456dafedae6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df3967d1_98ec392a",
+        "filename": "ansible/roles/opendaylight/templates/module-shards.conf.j2",
+        "patchSetId": 88
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T08:08:53Z",
+      "side": 1,
+      "message": "I\u0027m pretty sure is wrong.\nWith current code, the template is as follows assuming hostname to be control1:\n\ncontrol1:\nreplicas \u003d [\n            control1,\n            control1\n]\ncontrol2:\nreplicas \u003d [\n            control2,\n            control2\n]\n\nAll nodes should be:\nreplicas \u003d [\n            control1,\n            control2\n]\n\nInventory_hostname evaluates for the host in the play, so ansible_hostname value always come from current node.\n\nUsing host will look up for facts on each node",
+      "parentUuid": "df3967d1_78b87e29",
       "range": {
         "startLine": 9,
         "startChar": 33,
@@ -560,6 +632,30 @@
       "side": 1,
       "message": "We tested this pretty extensively. There are more than one way to configure this but the most consistent with ODL docs is to use br-ex. neutron_external_interface is used when linux bridge is used as neutron_plugin_agent in ml2_conf.ini\n\"{% elif neutron_plugin_agent \u003d\u003d \"linuxbridge\" %}\n[linux_bridge]\nphysical_interface_mappings \u003d physnet1:{{ neutron_external_interface }}\"\n\nI don\u0027t think this should change.",
       "parentUuid": "df3967d1_999d7a5b",
+      "range": {
+        "startLine": 5,
+        "startChar": 94,
+        "endLine": 5,
+        "endChar": 113
+      },
+      "revId": "8d95acea61a143a6c882964f3ac32456dafedae6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df3967d1_f86d8598",
+        "filename": "ansible/roles/openvswitch/templates/start-ovs.j2",
+        "patchSetId": 88
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-01T08:08:53Z",
+      "side": 1,
+      "message": "Not sure if was related to other issues or not, but while creating public networks, in karaf.log saw this:\n2017-07-31 12:03:30,631 | ERROR | pool-24-thread-1 | EvpnUtils | 375 - org.opendaylight.netvirt.elanmanager-impl - 0.4.1.Carbon | getEvpnRd : evpnName is NULL for elanInfo ElanInstance{getElanInstanceName\u003dac31e8ca-4c50-4440-bc11-1068dbc5d878, getElanSegments\u003d[], getElanTag\u003d5002, getMacTimeout\u003d300, getPhysicalNetworkName\u003dphysnet1, getSegmentType\u003dclass org.opendaylight.yang.gen.v1.urn.opendaylight.netvirt.elan.rev150602.SegmentTypeFlat, isExternal\u003dtrue, augmentations\u003d{}}\n\n\nAfter change to neutron_external_interface the error didnt appear. Maybe was due other issue, dont know, will test current patch",
+      "parentUuid": "df3967d1_5847fa4c",
       "range": {
         "startLine": 5,
         "startChar": 94,
