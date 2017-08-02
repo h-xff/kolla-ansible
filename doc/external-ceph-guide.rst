@@ -191,3 +191,23 @@ contents:
   rbd_user=nova
 
 .. note:: ``rbd_user`` might vary depending on your environment.
+
+Quick Config
+------------
+There's a script ../tools/external-ceph.sh to create these files.
+
+::
+  GLANCE_USER=admin
+  NOVA_USER=admin
+  CINDER_USER=admin
+  CINDER_BACKUP_USER=admin
+
+.. note::  These variables are "admin", please change it if necessary.
+
+Put the scripts on ceph mon node and execute it,
+then copy the dir ./config to /etc/kolla/ on deploy node.
+
+::
+  $ scp /usr/share/kolla-ansible/tools/external-ceph.sh <ceph mon node>:/root/
+  $ ssh root@<ceph mon node> 'sh /root/external-ceph.sh'
+  $ scp -r root@<ceph mon node>:/root/config /etc/kolla/
