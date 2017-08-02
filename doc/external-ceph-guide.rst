@@ -191,3 +191,14 @@ contents:
   rbd_user=nova
 
 .. note:: ``rbd_user`` might vary depending on your environment.
+
+Quick Config
+------------
+There's a script ../tools/external-ceph.sh to create these files.
+
+Put the scripts on ceph mon node and execute it,
+then copy the dir ./config to /etc/kolla/ on deploy node.
+
+::
+
+  $ scp -r root@<ceph mon node>:/root/config /etc/kolla/
