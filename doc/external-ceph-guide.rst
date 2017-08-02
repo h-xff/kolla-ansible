@@ -191,3 +191,9 @@ contents:
   rbd_user=nova
 
 .. note:: ``rbd_user`` might vary depending on your environment.
+
+Quick Config
+------
+There is a scripts  ./kolla-ansible/tools/kolla-extend-ceph.sh to create these files.
+
+Put the scripts on ceph-mon-node and execute it, then copy the dir ./config to /etc/kolla/ on deploy-node.
