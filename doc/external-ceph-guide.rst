@@ -191,3 +191,22 @@ contents:
   rbd_user=nova
 
 .. note:: ``rbd_user`` might vary depending on your environment.
+
+Quick Config
+--------------
+There is a script  ./kolla-ansible/tools/kolla-extend-ceph.sh to create these files.
+You should change these VARIABELS to adapt your parctical environment.
+
+Example:
+
+::
+  GLANCE_USER=admin
+  NOVA_USER=admin
+  CINDER_USER=admin
+  CINDER_BACKUP_USER=admin
+
+.. note::  These variabels are "admin", but if you have created other user, please change it.
+
+Put the scripts on ceph-mon-node and execute it,
+then copy the dir ./config to /etc/kolla/ on deploy-node.
+
