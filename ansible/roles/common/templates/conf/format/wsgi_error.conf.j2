@@ -1,0 +1,10 @@
+<filter wsgi_error>
+  @type parser
+  reserve_data true
+  format grok
+  key_name message
+  grok_pattern \[(?<timestamp>%{DAY:day} %{MONTH:month} %{MONTHDAY} %{TIME} %{YEAR})\] \[.*:%{LOGLEVEL:severity_label}\] \[pid %{NUMBER:pid}\] %{GREEDYDATA:Payload}
+  time_key Timestamp
+  time_format %d/%b/%Y:%H:%M:%S %z
+  keep_time_key true
+</filter>
