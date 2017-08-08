@@ -309,6 +309,24 @@
     },
     {
       "key": {
+        "uuid": "9f436f4f_354a2627",
+        "filename": "contrib/ovs-dpdk/tools/ovs-dpdkctl.sh",
+        "patchSetId": 9
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 11604
+      },
+      "writtenOn": "2017-08-08T15:19:01Z",
+      "side": 1,
+      "message": "i can add support for your usecase but in general that is not something that we have been supporting in networking-ovs-dpdk.\n\nwe technically allowed you to do it technically via \nmanually specifying OVS_DPDK_PORT_MAPPINGS and OVS_TUNNEL_CIDR_MAPPING\ninstead of using the auto generated values form \nOVS_BRIDGE_MAPPINGS\n\nbut we have generally recommended using the same physical interface for both vxlan traffic and vlan/flat networks\n\nim trying to hide some of the complexity that we exposed in\nnetworking-ovs-dpdk do we really need to support all of the below options in kolla? \n\nOVS_BOND_PORTS\u003d${OVS_BOND_PORTS:-\u0027\u0027}\nOVS_BOND_MODE\u003d${OVS_BOND_MODE:-\u0027\u0027}\nOVS_BRIDGE_MAPPINGS\u003d${OVS_BRIDGE_MAPPINGS:-\u0027\u0027}\nOVS_DPDK_PORT_MAPPINGS\u003d${OVS_DPDK_PORT_MAPPINGS:-\u0027\u0027}\nOVS_DPDK_BIND_PORT\u003d${OVS_DPDK_BIND_PORT:-True}\nOVS_TUNNEL_CIDR_MAPPING\u003d${OVS_TUNNEL_CIDR_MAPPING:-\u0027\u0027}\nOVS_PCI_MAPPINGS\u003d${OVS_PCI_MAPPINGS:-\u0027\u0027}\n\nwould you be happy if i introduced a new config option\n\nfor example dpdk_bridges that i auto generated form the OVS_BRIDGE_MAPPINGS which you could manually set for your case + the port mappings instead or infering the bridges from OVS_BRIDGE_MAPPINGS",
+      "parentUuid": "bf3e73b7_cc2c609b",
+      "revId": "51bc7d5769567af73ae002ee35d91c0daca7c996",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f1d235d_b03048a0",
         "filename": "contrib/ovs-dpdk/tools/ovs-dpdkctl.sh",
         "patchSetId": 9
