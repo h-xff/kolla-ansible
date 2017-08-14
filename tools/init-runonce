@@ -6,7 +6,8 @@
 # to be created.
 
 IMAGE_URL=http://download.cirros-cloud.net/0.3.5/
-IMAGE=cirros-0.3.5-x86_64-disk.img
+IMAGE_img=cirros-0.3.5-x86_64-disk.img
+IMAGE_raw=cirros-0.3.5-x86_64-disk.raw
 IMAGE_NAME=cirros
 IMAGE_TYPE=linux
 EXT_NET_CIDR='10.0.2.0/24'
@@ -46,12 +47,20 @@ if openstack image list | grep -q cirros; then
 fi
 
 echo Downloading glance image.
-if ! [ -f "${IMAGE}" ]; then
-    curl -L -o ./${IMAGE} ${IMAGE_URL}/${IMAGE}
+if ! [ -f "${IMAGE_img}" ]; then
+    curl -L -o ./${IMAGE_img} ${IMAGE_URL}/${IMAGE_img}
 fi
 echo Creating glance image.
-openstack image create --disk-format qcow2 --container-format bare --public \
-    --property os_type=${IMAGE_TYPE} --file ./${IMAGE} ${IMAGE_NAME}
+
+#if you use ceph,please run this.
+yum install qemu-img -y
+qemu-img convert -f qcow2 -O raw ${IMAGE_img} ${IMAGE_raw}
+
+#openstack image create --disk-format qcow2 --container-format bare --public \
+#    --property os_type=${IMAGE_TYPE} --file ./${IMAGE_img} ${IMAGE_NAME}
+
+openstack image create --disk-format raw --container-format bare --public \
+    --property os_type=${IMAGE_TYPE} --file ./${IMAGE_raw} ${IMAGE_NAME}
 
 echo Configuring neutron.
 openstack network create --external --provider-physical-network physnet1 \
