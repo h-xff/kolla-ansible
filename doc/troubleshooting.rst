@@ -32,7 +32,7 @@ remove the failed deployment:
 
 ::
 
-    kolla-ansible destroy -i <<inventory-file>>
+    kolla-ansible destroy -i <<inventory-file>> --yes-i-really-really-mean-it
 
 Any time the tags of a release change, it is possible that the container
 implementation from older versions won't match the Ansible playbooks in a new
