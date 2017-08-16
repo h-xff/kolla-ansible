@@ -16,6 +16,144 @@
       "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_ebdbda4b",
+        "filename": "ansible/roles/redis/templates/redis-sentinel.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "one liner set\n\n{% set redis_master_address \u003d hostvars[groups[\u0027redis\u0027][0]][\u0027ansible_\u0027 + hostvars[groups[\u0027redis\u0027][0]][\u0027api_interface\u0027]][\u0027ipv4\u0027][\u0027address\u0027] %}\n\nI tested it",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 3,
+        "endChar": 124
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_61b70b3c",
+        "filename": "ansible/roles/redis/templates/redis-sentinel.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "no all in one is supported with this config",
+      "range": {
+        "startLine": 9,
+        "startChar": 67,
+        "endLine": 9,
+        "endChar": 68
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_c1a6b70f",
+        "filename": "ansible/roles/redis/templates/redis-sentinel.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "maybe too big? it use to be lower 30s IIRC",
+      "range": {
+        "startLine": 12,
+        "startChar": 32,
+        "endLine": 12,
+        "endChar": 37
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_abfb92be",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "{% set redis_master_address \u003d hostvars[groups[\u0027redis\u0027][0]][\u0027ansible_\u0027 + hostvars[groups[\u0027redis\u0027][0]][\u0027api_interface\u0027]][\u0027ipv4\u0027][\u0027address\u0027] %}\n{% if inventory_hostname !\u003d groups[\u0027redis\u0027][0] %}\n\nThis is tested and works",
+      "range": {
+        "startLine": 51,
+        "startChar": 0,
+        "endLine": 54,
+        "endChar": 52
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_813e6fb5",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "this is required for master too, if shutdown master node, create some keys is the new master and bring it again. Original master wont be able to re-sync new data from slaves due auth denied:\n\n5:S 16 Aug 09:59:52.410 * Retrying with SYNC...\n5:S 16 Aug 09:59:52.411 # MASTER aborted replication with an error: NOAUTH Authentication required.\n5:S 16 Aug 09:59:53.410 * Connecting to MASTER 192.168.100.186:6379\n5:S 16 Aug 09:59:53.411 * MASTER \u003c-\u003e SLAVE sync started\n5:S 16 Aug 09:59:53.412 * Non blocking connect for SYNC fired the event.\n5:S 16 Aug 09:59:53.413 * Master replied to PING, replication can continue...\n5:S 16 Aug 09:59:53.413 * (Non critical) Master does not understand REPLCONF listening-port: -NOAUTH Authentication required.\n5:S 16 Aug 09:59:53.414 * (Non critical) Master does not understand REPLCONF capa: -NOAUTH Authentication required.\n5:S 16 Aug 09:59:53.414 * Partial resynchronization not possible (no cached master)\n5:S 16 Aug 09:59:53.415 # Unexpected reply to PSYNC from master: -NOAUTH Authentication required.",
+      "range": {
+        "startLine": 56,
+        "startChar": 0,
+        "endLine": 56,
+        "endChar": 38
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f436f4f_eb0d1ae8",
+        "filename": "ansible/site.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 691,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-08-16T09:02:48Z",
+      "side": 1,
+      "message": "move it to line 105 with other key databases. Other services may require redis present before deployment. In my case mistral requires redis active and accessible",
+      "range": {
+        "startLine": 683,
+        "startChar": 0,
+        "endLine": 691,
+        "endChar": 35
+      },
+      "revId": "71223d978e0be4e7549b5a096a18f726c1a06d1e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
