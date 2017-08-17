@@ -1,8 +1,30 @@
 {% set fluentd_dir = 'td-agent' if kolla_base_distro in ['ubuntu', 'debian'] else 'fluentd' %}
+{% set services = [
+    ( 'ceph', enable_ceph ),
+    ( 'chrony', enable_chrony ),
+    ( 'elasticsearch', enable_elasticsearch ),
+    ( 'etcd', enable_etcd ),
+    ( 'grafana', enable_grafana ),
+    ( 'haproxy', enable_haproxy ),
+    ( 'influxdb', enable_influxdb ),
+    ( 'kibana', enable_kibana ),
+    ( 'mariadb', enable_mariadb ),
+    ( 'mongodb', enable_mongodb ),
+    ( 'opendaylight', enable_opendaylight ),
+    ( 'openvswitch', enable_openvswitch ),
+    ( 'qdrouterd', enable_qdrouterd ),
+    ( 'rabbitmq', enable_rabbitmq ),
+    ( 'skydive', enable_skydive ),
+    ( 'swift', enable_swift ),
+    ( 'telegraf', enable_telegraf )
+] %}
 <source>
   @type tail
   path /var/log/kolla/*/*.log
-  exclude_path ["/var/log/kolla/rabbitmq/*.log", "/var/log/kolla/mariadb/mariadb.log", "/var/log/kolla/haproxy/*.log", "/var/log/kolla/swift/*.log"]
+  exclude_path [
+{% for service, enabled in services if enabled | bool %}
+  "/var/log/kolla/{{ service }}/*.log"{{ ',' if not loop.last else ']' }}
+{% endfor %}
   pos_file /var/run/{{ fluentd_dir }}/kolla.pos
   tag kolla.*
   format /^(?<message>.*)$/
