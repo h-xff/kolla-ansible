@@ -92,7 +92,7 @@ Dependencies for the stable/ocata branch are:
 =====================   ===========  ===========  =========================
 Component               Min Version  Max Version  Comment
 =====================   ===========  ===========  =========================
-Ansible                 2.0.0        none         On deployment host
+Ansible                 2.1.0        none         On deployment host
 Docker                  1.10.0       none         On target nodes
 Docker Python           1.8.1        none         On target nodes
 Python Jinja2           2.8.0        none         On deployment host
