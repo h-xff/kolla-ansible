@@ -69,6 +69,12 @@ In Kolla operators should configure following network interfaces:
   Neutron will put br-ex on it. It will be used for flat networking as well as
   tagged vlan networks. Has to be set separately.
 
+.. WARNING::
+
+   Ansible facts does not recognize interface names containing dashes,
+   in example ``br-ex`` or ``bond-0` cannot be used because ansible will read
+   them as ``br_ex`` and ``bond_0`` respectively.
+
 Docker configuration
 ====================
 
