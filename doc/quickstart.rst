@@ -261,6 +261,7 @@ To install, start, and enable ntp on CentOS execute the following:
 
     # CentOS 7
     yum install ntp
+    systemctl disable chronyd.service
     systemctl enable ntpd.service
     systemctl start ntpd.service
 
