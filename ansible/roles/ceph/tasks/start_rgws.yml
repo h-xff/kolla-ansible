@@ -1,12 +1,9 @@
 ---
-- name: Starting ceph-rgw container
-  become: true
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_rgw_image_full }}"
-    name: "ceph_rgw"
-    volumes:
-      - "{{ node_config_directory }}/ceph-rgw/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
+- name: Configuring ceph rgw services
+  include: config_ceph_service.yml
+  vars:
+    ceph_services: "{{ ceph_rgw_service }}"
+    ceph_service_type: "ceph-rgw"
+
+- name: Flush handlers
+  meta: flush_handlers

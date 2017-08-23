@@ -13,6 +13,7 @@
       auth: "{{ openstack_ceph_rgw_auth }}"
       endpoint_type: "{{ openstack_interface }}"
   run_once: True
+  when: enable_ceph_rgw_keystone | bool
   with_items:
     - {'interface': 'admin', 'url': '{{ swift_admin_endpoint }}'}
     - {'interface': 'internal', 'url': '{{ swift_internal_endpoint }}'}
@@ -30,6 +31,7 @@
       auth: "{{ openstack_ceph_rgw_auth }}"
       endpoint_type: "{{ openstack_interface }}"
   run_once: True
+  when: enable_ceph_rgw_keystone | bool
 
 - name: Creating the ResellerAdmin role
   kolla_toolbox:
@@ -40,3 +42,4 @@
       auth: "{{ openstack_ceph_rgw_auth }}"
       endpoint_type: "{{ openstack_interface }}"
   run_once: True
+  when: enable_ceph_rgw_keystone | bool

@@ -1,38 +1,51 @@
 ---
-- include_tasks: config.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mon"
+    ceph_run: {pre_run: ["config"], post_run: []}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-# NOTE(jeffrey4l): client.admin caps should be update when upgrade from Jewel
-# to Luminous
-- name: configuring client.admin caps
-  kolla_ceph_keyring:
-    name: client.admin
-    caps: "{{ ceph_client_admin_keyring_caps }}"
-  run_once: True
-  delegate_to: "{{ groups['ceph-mon'][0] }}"
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mgr"
+    ceph_run: {pre_run: ["config", "config_mgrs"], post_run: ["enable_ceph_dashboard"]}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_mons.yml
-  when: inventory_hostname in groups['ceph-mon']
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-osd"
+    ceph_run: {pre_run: ["config", "config_osds"], post_run: []}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_mgrs.yml
-  when: inventory_hostname in groups['ceph-mgr']
-
-- include_tasks: start_osds.yml
-  when: inventory_hostname in groups['ceph-osd']
-
-- include_tasks: start_rgws.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-rgw"
+    ceph_run: {pre_run: ["config"], post_run: []}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
   when:
-    - enable_ceph_rgw | bool
-    - inventory_hostname in groups['ceph-rgw']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_mdss.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mds"
+    ceph_run: {pre_run: ["config", "config_mdss"], post_run: ["create_cephfs"]}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
   when:
-    - enable_ceph_mds | bool
-    - inventory_hostname in groups['ceph-mds']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_nfss.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-nfs"
+    ceph_run: {pre_run: ["config"], post_run: []}
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
   when:
-    - enable_ceph_nfs | bool
-    - inventory_hostname in groups['ceph-nfs']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
 # NOTE(chenxing): Disallowing pre-luminous OSDs and enabling all
 # new Luminous-only functionality

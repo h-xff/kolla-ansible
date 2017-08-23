@@ -1,4 +1,10 @@
 ---
+- name: Configuring ceph mgr services
+  include: config_ceph_service.yml
+  vars:
+    ceph_services: "{{ ceph_mgr_service }}"
+    ceph_service_type: "ceph-mgr"
+
 - name: Getting ceph mgr keyring
   kolla_ceph_keyring:
     name: "mgr.{{ item }}"
@@ -20,14 +26,5 @@
     - inventory_hostname == item.item
   with_items: "{{ ceph_mgr_keyring.results }}"
 
-- name: Starting ceph-mgr container
-  become: true
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_mgr_image_full }}"
-    name: "ceph_mgr"
-    volumes:
-      - "{{ node_config_directory }}/ceph-mgr/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla"
+- name: Flush handlers
+  meta: flush_handlers
