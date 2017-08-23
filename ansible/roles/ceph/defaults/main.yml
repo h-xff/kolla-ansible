@@ -1,6 +1,36 @@
 ---
 project_name: "ceph"
 
+ceph_services:
+  ceph-mon:
+    container_name: ceph_mon
+    group: ceph-mon
+    enabled: True
+    image: "{{ ceph_mon_image_full }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-mon/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "ceph_mon:/var/lib/ceph"
+      - "ceph_mon_config:/etc/ceph"
+      - "kolla_logs:/var/log/kolla/"
+  ceph-osd:
+    group: ceph-osd
+    enabled: True
+    image: "{{ ceph_osd_image_full }}"
+    pid_mode: "host"
+    privileged: True
+  ceph-rgw:
+    container_name: "ceph_rgw"
+    group: ceph-rgw
+    enabled: "{{ enable_ceph_rgw | bool }}"
+    image: "{{ ceph_rgw_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-rgw/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
 
 ####################
 # Docker
