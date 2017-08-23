@@ -1,5 +1,33 @@
 ---
+- name: Ensuring config directories exist for first mon
+  file:
+    path: "{{ node_config_directory }}/ceph-mon"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+
+- name: Copying over config.json files for first mon
+  template:
+    src: "ceph-mon.json.j2"
+    dest: "{{ node_config_directory }}/ceph-mon/config.json"
+    mode: "0660"
+  become: true
+
+- name: Copying over ceph.conf for first mon
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/ceph.conf.j2"
+      - "{{ node_custom_config }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
+    dest: "{{ node_config_directory }}/ceph-mon/ceph.conf"
+    mode: "0660"
+  become: true
+
 - name: Generating initial Ceph keyrings and monmap
+  vars:
+    ceph_mon: "{{ ceph_mon_service['ceph-mon'] }}"
   become: true
   kolla_docker:
     action: "start_container"
@@ -10,7 +38,7 @@
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       MON_IP: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
-    image: "{{ ceph_mon_image_full }}"
+    image: "{{ ceph_mon.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ceph_mon"
@@ -21,8 +49,14 @@
       - "ceph_mon:/var/lib/ceph"
       - "ceph_mon_config:/etc/ceph"
       - "kolla_logs:/var/log/kolla/"
+  notify:
+    - Starting first ceph-mon container
 
-- include: start_mons.yml
+- set_fact:
+    bootstrap_host: "{{ inventory_hostname }}"
+
+- name: Flush handlers
+  meta: flush_handlers
 
 - name: Setting host for cluster files
   set_fact:

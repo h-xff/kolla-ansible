@@ -1,0 +1,64 @@
+---
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
+  become: true
+  register: ceph_config_json
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - "{{ item.value.handler }}"
+
+- name: Combining ceph_config_json results
+  set_fact:
+    ceph_config_jsons: "{{ ceph_config_jsons | default([]) | union(ceph_config_json.results) }}"
+
+- name: Copying over ceph.conf
+  vars:
+    service_name: "{{ item.key }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/ceph.conf.j2"
+      - "{{ node_custom_config }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+    mode: "0660"
+  become: true
+  register: ceph_conf
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - "{{ item.value.handler }}"
+
+- name: Combining ceph_conf results
+  set_fact:
+    ceph_confs: "{{ ceph_confs | default([]) | union(ceph_conf.results) }}"
+
+- name: Check ceph containers except osd
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes | reject('equalto', '') | list }}"
+    environment: "{{ item.value.environment | default(omit) }}"
+  register: check_ceph_container
+  when:
+    - kolla_action != "config"
+    - item.key != "ceph-osd"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - "{{ item.value.handler }}"
+
+- name: Combining check_ceph_container results
+  set_fact:
+    check_ceph_containers: "{{ check_ceph_containers | default([]) | union(check_ceph_container.results) }}"

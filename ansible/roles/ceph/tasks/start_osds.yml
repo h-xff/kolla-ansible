@@ -9,7 +9,7 @@
 
 - name: Parsing disk info for Ceph OSDs
   set_fact:
-    osds: "{{ (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
+    osd_disks: "{{ (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
 
 - name: Mounting Ceph OSD volumes
   become: true
@@ -19,38 +19,57 @@
     state: mounted
     name: "/var/lib/ceph/osd/{{ item['fs_uuid'] }}"
     opts: "{{ ceph_osd_mount_options }}"
-  with_items: "{{ osds }}"
+  with_items: "{{ osd_disks }}"
   become_method: sudo
 
 - name: Gathering OSD IDs
   become: true
   command: "cat /var/lib/ceph/osd/{{ item['fs_uuid'] }}/whoami"
-  with_items: "{{ osds }}"
+  with_items: "{{ osd_disks }}"
   register: id
   changed_when: False
   failed_when: id.rc != 0
 
-- name: Starting ceph-osd container
+- name: Parsing id info for Ceph OSDs
+  set_fact:
+    osd_ids: "{{ osd_ids | default([]) | union([{ 'osd_id': item.stdout }]) }}"
+  with_items: "{{ id.results }}"
+
+- name: Check ceph-osd containers
+  vars:
+    ceph_osd: "{{ ceph_osd_service['ceph-osd'] }}"
   become: true
   kolla_docker:
-    action: "start_container"
+    action: "compare_container"
     common_options: "{{ docker_common_options }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      OSD_ID: "{{ item.0.stdout }}"
+      OSD_ID: "{{ item.0.osd_id }}"
       JOURNAL_PARTITION: "{{ item.1.journal }}"
       TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
-    image: "{{ ceph_osd_image_full }}"
-    name: "ceph_osd_{{ item.0.stdout }}"
-    pid_mode: "host"
-    privileged: True
+    image: "{{ ceph_osd.image }}"
+    name: "ceph_osd_{{ item.0.osd_id }}"
+    pid_mode: "{{ ceph_osd.pid_mode | default('') }}"
+    privileged: "{{ ceph_osd.privileged | default(False) }}"
     volumes:
       - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "/dev/:/dev/"
-      - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
+      - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.osd_id }}"
       - "kolla_logs:/var/log/kolla/"
+  register: ceph_osd_containers
   with_together:
-    - "{{ id.results }}"
-    - "{{ osds }}"
-  when: osds
+    - "{{ osd_ids }}"
+    - "{{ osd_disks }}"
+  when:
+    - kolla_action != "config"
+    - osd_disks
+    - osd_ids
+  notify:
+    - Restart ceph-osd container
+
+- name: Parsing container changed info for Ceph OSDs
+  set_fact:
+    osd_containers_changed: "{{ osd_containers_changed | default([]) | union([{ 'container_name': item.invocation.module_args.name, 'changed': item.changed }]) }}"
+  with_items: "{{ ceph_osd_containers.results }}"
+  when: ceph_osd_containers.results is defined
