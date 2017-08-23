@@ -19,21 +19,3 @@
   when:
     - inventory_hostname == item.item
   with_items: "{{ ceph_mgr_keyring.results }}"
-
-- name: Starting ceph-mgr container
-  become: true
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_mgr_image_full }}"
-    name: "ceph_mgr"
-    volumes:
-      - "{{ node_config_directory }}/ceph-mgr/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla"
-
-- name: Enable the ceph mgr prometheus module
-  command: docker exec ceph_mgr ceph mgr module enable prometheus
-  when:
-    - inventory_hostname in groups['ceph-mgr']
-    - enable_prometheus_ceph_mgr_exporter | bool

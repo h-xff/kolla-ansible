@@ -946,6 +946,25 @@ ceph_pool_pgp_num: 8
 # Valid options are [ filestore, bluestore]
 ceph_osd_store_type: "bluestore"
 
+# Whether to restart the container when it is running. This parameter is only
+# valid in deploy action and is higher than other restart conditions.
+ceph_container_running_restart: "yes"
+
+# Whether to restart the container when the ceph.conf file changes
+ceph_conf_change_restart: "no"
+
+# Set the ceph daemon you want to install in a deployment.
+# This parameter is valid for daemons that are already enabled. When the
+# value of the component is no, the corresponding daemon will be skipped in
+# the deployment. This allows the user to modify only some daemons instead of all.
+ceph_install_daemons:
+  ceph-mon: "yes"
+  ceph-mgr: "yes"
+  ceph-osd: "yes"
+  ceph-rgw: "yes"
+  ceph-mds: "yes"
+  ceph-nfs: "yes"
+
 #####################
 # VMware support
 ######################

@@ -1,5 +1,18 @@
 ---
+- include_tasks: config.yml
+  vars:
+    ceph_daemon_name: "first ceph-mon"
+    ceph_daemon:
+      ceph-mon:
+        container_name: "{{ ceph_services['ceph-mon'].container_name }}"
+        handler: "Starting first ceph-mon container"
+        image: "{{ ceph_services['ceph-mon'].image }}"
+        environment: "{{ ceph_services['ceph-mon'].environment }}"
+        volumes: "{{ ceph_services['ceph-mon'].volumes }}"
+
 - name: Generating initial Ceph keyrings and monmap
+  vars:
+    bootstrap_mon: "{{ ceph_services['ceph-mon'] }}"
   become: true
   kolla_docker:
     action: "start_container"
@@ -10,7 +23,7 @@
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       MON_IP: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
-    image: "{{ ceph_mon_image_full }}"
+    image: "{{ bootstrap_mon.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ceph_mon"
@@ -21,8 +34,14 @@
       - "ceph_mon:/var/lib/ceph"
       - "ceph_mon_config:/etc/ceph"
       - "kolla_logs:/var/log/kolla/"
+  notify:
+    - Starting first ceph-mon container
 
-- include_tasks: start_mons.yml
+- set_fact:
+    bootstrap_host: "{{ inventory_hostname }}"
+
+- name: Flush handlers
+  meta: flush_handlers
 
 - name: Setting host for cluster files
   set_fact:
