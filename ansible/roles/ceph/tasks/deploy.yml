@@ -1,5 +1,5 @@
 ---
-- include: config.yml
+- include: config_directory.yml
 
 - include: bootstrap_mons.yml
   when: inventory_hostname in groups['ceph-mon']
@@ -17,17 +17,19 @@
     - enable_ceph_dashboard | bool
     - inventory_hostname in groups['ceph-mon']
 
-- include: start_nfss.yml
-  when:
-    - enable_ceph_nfs | bool
-    - inventory_hostname in groups['ceph-nfs']
-
 - name: configuring client.admin caps
   kolla_ceph_keyring:
     name: client.admin
     caps: "{{ ceph_client_admin_keyring_caps }}"
   run_once: True
   delegate_to: "{{ groups['ceph-mon'][0] }}"
+
+- name: Configuring ceph osd services
+  include: config_ceph_service.yml
+  vars:
+    ceph_services: "{{ ceph_osd_service }}"
+    ceph_service_type: "ceph-osd"
+  when: inventory_hostname in groups['ceph-osd']
 
 - include: bootstrap_osds.yml
   when: inventory_hostname in groups['ceph-osd']
@@ -49,3 +51,8 @@
   when:
     - enable_ceph_mds | bool
     - inventory_hostname in groups['ceph-mds']
+
+- include: start_nfss.yml
+  when:
+    - enable_ceph_nfs | bool
+    - inventory_hostname in groups['ceph-nfs']

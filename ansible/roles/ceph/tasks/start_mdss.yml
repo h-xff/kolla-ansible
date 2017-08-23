@@ -1,4 +1,10 @@
 ---
+- name: Configuring ceph mds services
+  include: config_ceph_service.yml
+  vars:
+    ceph_services: "{{ ceph_mds_service }}"
+    ceph_service_type: "ceph-mds"
+
 - include: ../../ceph_pools.yml
   vars:
     pool_name: "{{ item.pool_name }}"
@@ -40,17 +46,8 @@
     - inventory_hostname == item.item
   with_items: "{{ ceph_mds_auth.results }}"
 
-- name: Starting ceph-mds container
-  become: true
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_mds_image_full }}"
-    name: "ceph_mds"
-    volumes:
-      - "{{ node_config_directory }}/ceph-mds/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
+- name: Flush handlers
+  meta: flush_handlers
 
 - name: Checking whether cephfs is created
   command: docker exec ceph_mon ceph fs get cephfs

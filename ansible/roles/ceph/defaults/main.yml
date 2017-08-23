@@ -1,6 +1,80 @@
 ---
 project_name: "ceph"
 
+ceph_mon_service:
+  ceph-mon:
+    container_name: ceph_mon
+    group: ceph-mon
+    enabled: True
+    image: "{{ ceph_mon_image_full }}"
+    handler: "Restart ceph-mon container"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-mon/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "ceph_mon:/var/lib/ceph"
+      - "ceph_mon_config:/etc/ceph"
+      - "kolla_logs:/var/log/kolla/"
+
+ceph_mgr_service:
+  ceph-mgr:
+    container_name: ceph_mgr
+    group: ceph-mgr
+    enabled: True
+    image: "{{ ceph_mgr_image_full }}"
+    handler: "Restart ceph-mgr container"
+    volumes:
+      - "{{ node_config_directory }}/ceph-mgr/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla"
+
+ceph_osd_service:
+  ceph-osd:
+    group: ceph-osd
+    enabled: True
+    image: "{{ ceph_osd_image_full }}"
+    handler: "Restart ceph-osd container"
+    pid_mode: "host"
+    privileged: True
+
+ceph_rgw_service:
+  ceph-rgw:
+    container_name: ceph_rgw
+    group: ceph-rgw
+    enabled: "{{ enable_ceph_rgw | bool }}"
+    image: "{{ ceph_rgw_image_full }}"
+    handler: "Restart ceph-rgw container"
+    volumes:
+      - "{{ node_config_directory }}/ceph-rgw/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+
+ceph_mds_service:
+  ceph-mds:
+    container_name: ceph_mds
+    group: ceph-mds
+    enabled: "{{ enable_ceph_mds | bool }}"
+    image: "{{ ceph_mds_image_full }}"
+    handler: "Restart ceph-mds container"
+    volumes:
+      - "{{ node_config_directory }}/ceph-mds/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+
+ceph_nfs_service:
+  ceph-nfs:
+    container_name: ceph_nfs
+    group: ceph-nfs
+    enabled: "{{ enable_ceph_nfs | bool }}"
+    image: "{{ ceph_nfs_image_full }}"
+    handler: "Restart ceph-nfs container"
+    volumes:
+      - "{{ node_config_directory }}/ceph-nfs/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/var/run/dbus:/var/run/dbus"
+      - "kolla_logs:/var/log/kolla/"
 
 ####################
 # Docker
