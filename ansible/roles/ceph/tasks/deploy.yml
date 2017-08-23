@@ -1,13 +1,16 @@
 ---
 - include: config.yml
+  when: inventory_hostname in groups['ceph-mon'] or
+        inventory_hostname in groups['ceph-osd'] or
+        inventory_hostname in groups['ceph-rgw']
 
 - include: bootstrap_mons.yml
   when: inventory_hostname in groups['ceph-mon']
 
 - include: distribute_keyrings.yml
 
-- include: start_mons.yml
-  when: inventory_hostname in groups['ceph-mon']
+- name: Flush handlers
+  meta: flush_handlers
 
 - include: bootstrap_osds.yml
   when: inventory_hostname in groups['ceph-osd']
@@ -15,10 +18,8 @@
 - include: start_osds.yml
   when: inventory_hostname in groups['ceph-osd']
 
-- include: start_rgws.yml
-  when:
-    - enable_ceph_rgw | bool
-    - inventory_hostname in groups['ceph-rgw']
+- name: Flush handlers
+  meta: flush_handlers
 
 - include: start_rgw_keystone.yml
   when:
