@@ -20,6 +20,8 @@
   with_items:
     - "{{ ceph_files['ceph.client.admin.keyring'] }}"
   when: inventory_hostname in groups['ceph-osd']
+  notify:
+    - Restart ceph-osd container
 
 - name: Pushing Ceph keyrings for Mons
   bslurp:
@@ -33,6 +35,8 @@
     - "{{ ceph_files['ceph.client.radosgw.keyring'] }}"
     - "{{ ceph_files['ceph.monmap'] }}"
   when: inventory_hostname in groups['ceph-mon']
+  notify:
+    - Restart ceph-mon container
 
 - name: Pushing Ceph keyrings for RGWs
   bslurp:
@@ -43,4 +47,8 @@
   with_items:
     - "{{ ceph_files['ceph.client.admin.keyring'] }}"
     - "{{ ceph_files['ceph.client.radosgw.keyring'] }}"
-  when: inventory_hostname in groups['ceph-rgw']
+  when:
+   - inventory_hostname in groups['ceph-rgw']
+   - enable_ceph_rgw | bool
+  notify:
+    - Restart ceph-rgw container
