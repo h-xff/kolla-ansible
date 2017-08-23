@@ -1,51 +1,76 @@
 ---
-- include_tasks: config.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mon"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "bootstrap_mons", enable: True}
+        - {name: "config", enable: True}
+        - {name: "fetch_keyrings", enable: True}
+        - {name: "distribute_keyrings", enable: True}
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: bootstrap_mons.yml
-  when: inventory_hostname in groups['ceph-mon']
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mgr"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "config", enable: True}
+        - {name: "distribute_keyrings", enable: True}
+        - {name: "config_mgrs", enable: True}
+      post_run:
+        - {name: "enable_ceph_mgr_module", enable: True}
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: distribute_keyrings.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-osd"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "config", enable: True}
+        - {name: "distribute_keyrings", enable: True}
+        - {name: "bootstrap_osds", enable: True}
+        - {name: "config_osds", enable: True}
+  when: inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_mons.yml
-  when: inventory_hostname in groups['ceph-mon']
-
-- include_tasks: start_mgrs.yml
-  when: inventory_hostname in groups['ceph-mgr']
-
-- include_tasks: start_ceph_dashboard.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-rgw"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "config", enable: True}
+        - {name: "distribute_keyrings", enable: True}
+      post_run:
+        - {name: "start_rgw_keystone", enable: "{{ enable_ceph_rgw_keystone | bool }}"}
   when:
-    - enable_ceph_dashboard | bool
-    - inventory_hostname in groups['ceph-mon']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- include_tasks: start_nfss.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-mds"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "config", enable: True}
+        - {name: "config_mdss", enable: True}
+      post_run:
+        - {name: "create_cephfs", enable: True}
   when:
-    - enable_ceph_nfs | bool
-    - inventory_hostname in groups['ceph-nfs']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
 
-- name: configuring client.admin caps
-  kolla_ceph_keyring:
-    name: client.admin
-    caps: "{{ ceph_client_admin_keyring_caps }}"
-  run_once: True
-  delegate_to: "{{ groups['ceph-mon'][0] }}"
-
-- include_tasks: bootstrap_osds.yml
-  when: inventory_hostname in groups['ceph-osd']
-
-- include_tasks: start_osds.yml
-  when: inventory_hostname in groups['ceph-osd']
-
-- include_tasks: start_rgws.yml
+- include_tasks: start.yml
+  vars:
+    ceph_service_name: "ceph-nfs"
+    ceph_service: "{{ {ceph_service_name: ceph_services[ceph_service_name]} }}"
+    ceph_run:
+      pre_run:
+        - {name: "config", enable: True}
   when:
-    - enable_ceph_rgw | bool
-    - inventory_hostname in groups['ceph-rgw']
-
-- include_tasks: start_rgw_keystone.yml
-  when:
-    - enable_ceph_rgw_keystone | bool
-    - inventory_hostname in groups['ceph-rgw']
-
-- include_tasks: start_mdss.yml
-  when:
-    - enable_ceph_mds | bool
-    - inventory_hostname in groups['ceph-mds']
+    - ceph_services[ceph_service_name].enabled | bool
+    - inventory_hostname in groups[ceph_services[ceph_service_name].group]
