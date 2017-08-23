@@ -1,0 +1,17 @@
+---
+- name: Running the pre-configured task of {{ ceph_service_name }}
+  include_tasks: "{{ pre_item.name }}.yml"
+  when: pre_item.enable | bool
+  with_items: "{{ ceph_run.pre_run | default([]) }}"
+  loop_control:
+    loop_var: pre_item
+
+- name: Flush handlers
+  meta: flush_handlers
+
+- name: Running the post-configured task of {{ ceph_service_name }}
+  include_tasks: "{{ post_item.name }}.yml"
+  when: post_item.enable | bool
+  with_items: "{{ ceph_run.post_run | default([]) }}"
+  loop_control:
+    loop_var: post_item

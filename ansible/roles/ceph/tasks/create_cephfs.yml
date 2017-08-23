@@ -1,0 +1,12 @@
+---
+- name: Checking whether cephfs is created
+  command: docker exec ceph_mon ceph fs get cephfs
+  register: cephfs_stat
+  failed_when: false
+  changed_when: false
+  run_once: true
+
+- name: Creating ceph new filesystem
+  command: docker exec ceph_mon ceph fs new cephfs cephfs_metadata cephfs_data
+  run_once: true
+  when: cephfs_stat.rc != 0

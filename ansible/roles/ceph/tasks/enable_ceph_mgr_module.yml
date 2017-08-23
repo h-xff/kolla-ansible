@@ -1,0 +1,14 @@
+---
+- name: Enable ceph dashboard
+  command: docker exec ceph_mon ceph mgr module enable dashboard
+  changed_when: false
+  run_once: true
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  when: enable_ceph_dashboard | bool
+
+- name: Enable the ceph mgr prometheus module
+  command: docker exec ceph_mon ceph mgr module enable prometheus
+  changed_when: false
+  run_once: true
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  when: enable_prometheus_ceph_mgr_exporter | bool
