@@ -1,5 +1,5 @@
 ---
-- name: Ensuring config directories exist
+- name: Ensuring config directories exist for mon and osd
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
@@ -7,18 +7,41 @@
   with_items:
     - "ceph-mon"
     - "ceph-osd"
-    - "ceph-rgw"
+  when: inventory_hostname in groups['ceph-mon'] or
+        inventory_hostname in groups['ceph-osd']
 
-- name: Copying over config.json files for services
+- name: Ensuring config directories exist for rgw
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    recurse: yes
+  with_items:
+    - "ceph-rgw"
+  when:
+    - inventory_hostname in groups['ceph-rgw']
+    - enable_ceph_rgw | bool
+
+- name: Copying over config.json files for mon and osd services
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
   with_items:
     - "ceph-mon"
     - "ceph-osd"
-    - "ceph-rgw"
+  when: inventory_hostname in groups['ceph-mon'] or
+        inventory_hostname in groups['ceph-osd']
 
-- name: Copying over ceph.conf
+- name: Copying over config.json files for rgw service
+  template:
+    src: "{{ item }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+  with_items:
+    - "ceph-rgw"
+  when:
+    - inventory_hostname in groups['ceph-rgw']
+    - enable_ceph_rgw | bool
+
+- name: Copying over ceph.conf for mon and osd
   vars:
     service_name: "{{ item }}"
   merge_configs:
@@ -30,4 +53,21 @@
   with_items:
     - "ceph-mon"
     - "ceph-osd"
+  when: inventory_hostname in groups['ceph-mon'] or
+        inventory_hostname in groups['ceph-osd']
+
+- name: Copying over ceph.conf for rgw
+  vars:
+    service_name: "{{ item }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/ceph.conf.j2"
+      - "{{ node_custom_config }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
+  with_items:
     - "ceph-rgw"
+  when:
+    - inventory_hostname in groups['ceph-rgw']
+    - enable_ceph_rgw | bool
+
