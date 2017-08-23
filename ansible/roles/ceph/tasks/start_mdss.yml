@@ -34,16 +34,24 @@
     - inventory_hostname == item.item
   with_items: "{{ ceph_mds_auth.results }}"
 
-- name: Starting ceph-mds container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_mds_image_full }}"
-    name: "ceph_mds"
-    volumes:
-      - "{{ node_config_directory }}/ceph-mds/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
+- name: Preparatory work is completed, run "Restart ceph-mds container"
+  vars:
+    service_name: "ceph-mds"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mds_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  set_fact:
+    mds_preparation_end: True
+  changed_when: True
+  when:
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mds_container.changed | bool
+  notify:
+    - Restart ceph-mds container
+
+- name: Flush handlers
+  meta: flush_handlers
 
 - name: Checking whether cephfs is created
   command: docker exec ceph_mon ceph fs get cephfs

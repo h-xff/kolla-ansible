@@ -15,13 +15,21 @@
     - inventory_hostname == item.item
   with_items: "{{ ceph_mgr_keyring.results }}"
 
-- name: Starting ceph-mgr container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_mgr_image_full }}"
-    name: "ceph_mgr"
-    volumes:
-      - "{{ node_config_directory }}/ceph-mgr/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla"
+- name: Preparatory work is completed, run "Restart ceph-mgr container"
+  vars:
+    service_name: "ceph-mgr"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mgr_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  set_fact:
+    mgr_preparation_end: True
+  changed_when: True
+  when:
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mgr_container.changed | bool
+  notify:
+    - Restart ceph-mgr container
+
+- name: Flush handlers
+  meta: flush_handlers
