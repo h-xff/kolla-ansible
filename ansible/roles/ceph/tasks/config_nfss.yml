@@ -1,0 +1,14 @@
+---
+- name: Copying over ganesha.conf for ceph-nfs
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/ceph-nfs/ganesha.conf"
+    mode: "0600"
+  become: true
+  register: ceph_ganesha_conf
+  with_first_found:
+    - "{{ node_custom_config }}/ganesha.conf"
+    - "{{ node_custom_config }}/ceph-nfs/ganesha.conf"
+    - "ganesha.conf.j2"
+  notify:
+    - Restart ceph-nfs container
