@@ -1,11 +1,19 @@
 ---
-- name: Starting ceph-rgw container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_rgw_image_full }}"
-    name: "ceph_rgw"
-    volumes:
-      - "{{ node_config_directory }}/ceph-rgw/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "kolla_logs:/var/log/kolla/"
+- name: Preparatory work is completed, run "Restart ceph-rgw container"
+  vars:
+    service_name: "ceph-rgw"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_rgw_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  set_fact:
+    rgw_preparation_end: True
+  changed_when: True
+  when:
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_rgw_container.changed | bool
+  notify:
+    - Restart ceph-rgw container
+
+- name: Flush handlers
+  meta: flush_handlers

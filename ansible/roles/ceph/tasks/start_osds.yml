@@ -12,7 +12,6 @@
     osds: "{{ (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
 
 - name: Mounting Ceph OSD volumes
-  become: true
   mount:
     src: "UUID={{ item.fs_uuid }}"
     fstype: "{{ ceph_osd_filesystem }}"
@@ -22,6 +21,7 @@
   with_items: "{{ osds }}"
   become: true
   become_method: sudo
+  when: action != "reconfigure"
 
 - name: Gathering OSD IDs
   become: true
@@ -31,26 +31,49 @@
   changed_when: False
   failed_when: id.rc != 0
 
-- name: Starting ceph-osd container
+- name: Check ceph osd containers
+  vars:
+    ceph_osd: "{{ ceph_services['ceph-osd'] }}"
   kolla_docker:
-    action: "start_container"
+    action: "compare_container"
     common_options: "{{ docker_common_options }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       OSD_ID: "{{ item.0.stdout }}"
       JOURNAL_PARTITION: "{{ item.1.journal }}"
       TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
-    image: "{{ ceph_osd_image_full }}"
+    image: "{{ ceph_osd.image }}"
     name: "ceph_osd_{{ item.0.stdout }}"
-    pid_mode: "host"
-    privileged: True
+    pid_mode: "{{ ceph_osd.pid_mode | default('') }}"
+    privileged: "{{ ceph_osd.privileged | default(False) }}"
     volumes:
       - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "/dev/:/dev/"
       - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
       - "kolla_logs:/var/log/kolla/"
+  register: ceph_osd_containers
   with_together:
     - "{{ id.results }}"
     - "{{ osds }}"
-  when: osds
+  when:
+    - action != "config"
+    - osds
+
+- name: Preparatory work is completed, run "Restart ceph-osd container"
+  vars:
+    service_name: "ceph-osd"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  set_fact:
+    osd_preparation_end: True
+  changed_when: True
+  when:
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_osd_containers.changed | bool
+  notify:
+    - Restart ceph-osd container
+
+- name: Flush handlers
+  meta: flush_handlers

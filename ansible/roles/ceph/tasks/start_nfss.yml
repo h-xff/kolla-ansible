@@ -1,12 +1,28 @@
 ---
-- name: Starting ceph-nfs container
-  kolla_docker:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    image: "{{ ceph_nfs_image_full }}"
-    name: "ceph_nfs"
-    volumes:
-      - "{{ node_config_directory }}/ceph-nfs/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "/var/run/dbus:/var/run/dbus"
-      - "kolla_logs:/var/log/kolla/"
+- name: Copying over ganesha.conf for nfs
+  vars:
+    ceph_nfs: "{{ ceph_services['ceph-nfs'] }}"
+  template:
+    src: "ganesha.conf.j2"
+    dest: "{{ node_config_directory }}/ceph-nfs/ganesha.conf"
+    mode: "0660"
+  become: true
+
+- name: Preparatory work is completed, run "Restart ceph-nfs container"
+  vars:
+    service_name: "ceph-nfs"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_nfs_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  set_fact:
+    nfs_preparation_end: True
+  changed_when: True
+  when:
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_nfs_container.changed | bool
+  notify:
+    - Restart ceph-nfs container
+
+- name: Flush handlers
+  meta: flush_handlers

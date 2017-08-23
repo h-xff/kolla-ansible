@@ -1,0 +1,125 @@
+---
+- name: Restart ceph-mon container
+  vars:
+    service_name: "ceph-mon"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_mon_group: "{{ groups[service.group][0] if run_first_mon is defined and run_first_mon | bool else groups[service.group] }}"
+    ceph_mon_prepared: "{{ mon_preparation_end if mon_preparation_end is defined else 'False' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment: "{{ service.environment }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in ceph_mon_group
+    - service.enabled | bool
+    - ceph_mon_prepared | bool
+
+- name: Restart ceph-mgr container
+  vars:
+    service_name: "ceph-mgr"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_mgr_prepared: "{{ mgr_preparation_end if mgr_preparation_end is defined else 'False' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ceph_mgr_prepared | bool
+
+- name: Restart ceph-nfs container
+  vars:
+    service_name: "ceph-nfs"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_nfs_prepared: "{{ nfs_preparation_end if nfs_preparation_end is defined else 'False' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ceph_nfs_prepared | bool
+
+- name: Restart ceph-osd container
+  vars:
+    service_name: "ceph-osd"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_osd_prepared: "{{ osd_preparation_end if osd_preparation_end is defined else 'False' }}"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      OSD_ID: "{{ item.0.stdout }}"
+      JOURNAL_PARTITION: "{{ item.1.journal }}"
+      TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
+    name: "ceph_osd_{{ item.0.stdout }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
+      - "kolla_logs:/var/log/kolla/"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ceph_osd_prepared | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or {{ item.2.changed }} | bool
+  with_together:
+    - "{{ id.results }}"
+    - "{{ osds }}"
+    - "{{ ceph_osd_containers.results }}"
+
+- name: Restart ceph-rgw container
+  vars:
+    service_name: "ceph-rgw"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_rgw_prepared: "{{ rgw_preparation_end if rgw_preparation_end is defined else 'False' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ceph_rgw_prepared | bool
+
+- name: Restart ceph-mds container
+  vars:
+    service_name: "ceph-mds"
+    service: "{{ ceph_services[service_name] }}"
+    ceph_mds_prepared: "{{ mds_preparation_end if mds_preparation_end is defined else 'False' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ceph_mds_prepared | bool
