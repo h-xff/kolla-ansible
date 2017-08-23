@@ -1,0 +1,84 @@
+---
+- name: Restart ceph-mon container
+  vars:
+    service_name: "ceph-mon"
+    service: "{{ ceph_services[service_name] }}"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mon_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mon_group: "{{ groups[service.group][0] if run_first_mon is defined and run_first_mon | bool else groups[service.group] }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment: "{{ service.environment }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in ceph_mon_group
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mon_container.changed | bool
+
+- name: Restart ceph-osd container
+  vars:
+    service_name: "ceph-osd"
+    service: "{{ ceph_services[service_name] }}"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_osd_container: "{{ check_ceph_osd_containers.results|first }}"
+    osd_ids: "{{ id.results if id is defined else '' }}"
+    osd_disks: "{{ osds if osds is defined else '' }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      OSD_ID: "{{ item.0.stdout }}"
+      JOURNAL_PARTITION: "{{ item.1.journal }}"
+      TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
+    name: "ceph_osd_{{ item.0.stdout }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
+      - "kolla_logs:/var/log/kolla/"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - osd_ids != ''
+    - osd_disks != ''
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_osd_container.changed | bool
+  with_together:
+    - "{{ osd_ids }}"
+    - "{{ osd_disks }}"
+
+- name: Restart ceph-rgw container
+  vars:
+    service_name: "ceph-rgw"
+    service: "{{ ceph_services[service_name] }}"
+    config_json: "{{ ceph_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_rgw_container: "{{ check_ceph_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_rgw_container.changed | bool

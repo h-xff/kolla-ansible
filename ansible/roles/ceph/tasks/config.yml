@@ -1,33 +1,61 @@
 ---
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
-  with_items:
-    - "ceph-mon"
-    - "ceph-osd"
-    - "ceph-rgw"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "ceph-mon"
-    - "ceph-osd"
-    - "ceph-rgw"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: ceph_config_jsons
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - Restart ceph-mon container
+    - Restart ceph-osd container
+    - Restart ceph-rgw container
 
 - name: Copying over ceph.conf
   vars:
-    service_name: "{{ item }}"
+    service_name: "{{ item.key }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/ceph.conf.j2"
       - "{{ node_custom_config }}/ceph.conf"
       - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
-    dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
-  with_items:
-    - "ceph-mon"
-    - "ceph-osd"
-    - "ceph-rgw"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+  register: ceph_confs
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - Restart ceph-mon container
+    - Restart ceph-osd container
+    - Restart ceph-rgw container
+
+- name: Check ceph mon and rgw containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes | reject('equalto', '') | list }}"
+  register: check_ceph_containers
+  when:
+    - action != "config"
+    - item.key != "ceph-osd"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceph_services }}"
+  notify:
+    - Restart ceph-mon container
+    - Restart ceph-rgw container

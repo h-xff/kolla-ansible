@@ -34,5 +34,16 @@
   check_mode: no
   run_once: True
 
+- name: Set run_first_mon to install the first mon
+  set_fact:
+    run_first_mon: True
+  when: delegate_host == 'None'
+
 - include: generate_cluster.yml
   when: delegate_host == 'None' and inventory_hostname == groups['ceph-mon'][0]
+
+- name: Set run_first_mon to install other mon
+  set_fact:
+    run_first_mon: False
+  when: delegate_host == 'None'
+

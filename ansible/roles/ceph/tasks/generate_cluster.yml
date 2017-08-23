@@ -1,5 +1,7 @@
 ---
 - name: Generating initial Ceph keyrings and monmap
+  vars:
+    ceph_mon: "{{ ceph_services['ceph-mon'] }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
@@ -9,7 +11,7 @@
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       MON_IP: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
-    image: "{{ ceph_mon_image_full }}"
+    image: "{{ ceph_mon.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ceph_mon"
@@ -20,8 +22,9 @@
       - "ceph_mon:/var/lib/ceph"
       - "ceph_mon_config:/etc/ceph"
       - "kolla_logs:/var/log/kolla/"
-
-- include: start_mons.yml
+      
+- name: Flush handlers
+  meta: flush_handlers
 
 - name: Setting host for cluster files
   set_fact:

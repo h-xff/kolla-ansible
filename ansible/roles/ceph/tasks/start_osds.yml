@@ -21,6 +21,7 @@
   with_items: "{{ osds }}"
   become: true
   become_method: sudo
+  when: action != "reconfigure"
 
 - name: Gathering OSD IDs
   command: "cat /var/lib/ceph/osd/{{ item['fs_uuid'] }}/whoami"
@@ -28,27 +29,31 @@
   register: id
   changed_when: False
   failed_when: id.rc != 0
+  become: true
+  become_method: sudo
 
-- name: Starting ceph-osd container
+- name: Check ceph osd containers
+  vars:
+    ceph_osd: "{{ ceph_services['ceph-osd'] }}"
   kolla_docker:
-    action: "start_container"
+    action: "compare_container"
     common_options: "{{ docker_common_options }}"
-    environment:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      OSD_ID: "{{ item.0.stdout }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
-      TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
-    image: "{{ ceph_osd_image_full }}"
     name: "ceph_osd_{{ item.0.stdout }}"
-    pid_mode: "host"
-    privileged: True
+    image: "{{ ceph_osd.image }}"
     volumes:
       - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "/dev/:/dev/"
       - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.stdout }}"
       - "kolla_logs:/var/log/kolla/"
+    privileged: "{{ ceph_osd.privileged | default(False) }}"
+    pid_mode: "{{ ceph_osd.pid_mode | default('') }}"
+  register: check_ceph_osd_containers
+  when:
+    - action != "config"
+    - osds
   with_together:
     - "{{ id.results }}"
     - "{{ osds }}"
-  when: osds
+  notify:
+    - Restart ceph-osd container
