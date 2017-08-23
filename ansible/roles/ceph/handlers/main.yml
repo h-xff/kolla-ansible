@@ -1,0 +1,182 @@
+---
+- name: Starting first ceph-mon container
+  vars:
+    service_name: "ceph-mon"
+    service: "{{ ceph_mon_service[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment: "{{ service.environment }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+
+- name: Restart ceph-mon container
+  vars:
+    service_name: "ceph-mon"
+    service: "{{ ceph_mon_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mon_container: "{{ check_ceph_containers|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment: "{{ service.environment }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mon_container.changed | bool
+
+- name: Restart ceph-mgr container
+  vars:
+    service_name: "ceph-mgr"
+    service: "{{ ceph_mgr_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mgr_container: "{{ check_ceph_containers|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mgr_container.changed | bool
+
+- name: Restart ceph-osd container
+  vars:
+    service_name: "ceph-osd"
+    service: "{{ ceph_osd_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      OSD_ID: "{{ item.0.osd_id }}"
+      JOURNAL_PARTITION: "{{ item.1.journal }}"
+      TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
+    name: "ceph_osd_{{ item.0.osd_id }}"
+    image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
+    volumes:
+      - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/var/lib/ceph/osd/{{ item.1['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ item.0.osd_id }}"
+      - "kolla_logs:/var/log/kolla/"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - osd_disks
+    - osd_ids
+    - osd_containers_changed
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or {{ item.2.changed }} | bool
+  with_together:
+    - "{{ osd_ids }}"
+    - "{{ osd_disks }}"
+    - "{{ osd_containers_changed }}"
+
+- name: Restart ceph-rgw container
+  vars:
+    service_name: "ceph-rgw"
+    service: "{{ ceph_rgw_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_rgw_container: "{{ check_ceph_containers|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_rgw_container.changed | bool
+
+- name: Restart ceph-mds container
+  vars:
+    service_name: "ceph-mds"
+    service: "{{ ceph_mds_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_mds_container: "{{ check_ceph_containers|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_mds_container.changed | bool
+  notify:
+    - Checking whether cephfs is created
+    - Creating ceph new filesystem
+
+- name: Checking whether cephfs is created
+  command: docker exec ceph_mon ceph fs get cephfs
+  register: cephfs_stat
+  failed_when: false
+  changed_when: false
+  run_once: true
+
+- name: Creating ceph new filesystem
+  command: docker exec ceph_mon ceph fs new cephfs cephfs_metadata cephfs_data
+  run_once: true
+  when: cephfs_stat.rc != 0
+
+- name: Restart ceph-nfs container
+  vars:
+    service_name: "ceph-nfs"
+    service: "{{ ceph_nfs_service[service_name] }}"
+    config_json: "{{ ceph_config_jsons|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_conf: "{{ ceph_confs|selectattr('item.key', 'equalto', service_name)|first }}"
+    ceph_nfs_container: "{{ check_ceph_containers|selectattr('item.key', 'equalto', service_name)|first }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ceph_conf.changed | bool
+      or ceph_nfs_container.changed | bool
