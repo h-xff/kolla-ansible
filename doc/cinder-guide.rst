@@ -162,5 +162,23 @@ In order to use external storage system (like one from EMC or NetApp)
 the following parameter must be specified in ``globals.yml`` ::
 
     enable_cinder_backend_iscsi: "yes"
-
 Also ``enable_cinder_backend_lvm`` should be set to "no" in this case.
+
+ceph
+===
+
+When using the ``ceph`` backend, a volume group will only need to be created on a
+storage node.
+Create a volume as follows:
+
+::
+
+    $ cinder create <--option> <size>
+
+ceph creation of the volume. ::
+$cinder list
++--------------------------------------+-----------+---------------+------+-------------+----------+----------------------------+
+|                  ID                  |   Status  |  Display Name | Size | Volume Type | Bootable |      Attached to           |
++--------------------------------------+-----------+---------------+------+-------------+----------+----------------------------+
+| 24473c0e-a30c-43e5-b9b6-ee7a828592ba | available |  NAMED-xxxxxx | num  |     ceph    |  false   |                           	|
++--------------------------------------+-----------+---------------+------+-------------+----------+----------------------------+
