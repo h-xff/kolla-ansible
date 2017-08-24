@@ -84,15 +84,9 @@ that Kolla uses throughout that should be followed.
 
 * Logrotation
 
-  - For OpenStack services there should be a ``cron-logrotate-PROJECT.conf.j2``
-    template file in ``ansible/roles/common/templates`` with the following
-    content:
-
-    .. code::
-
-       "/var/log/kolla/PROJECT/*.log"
-       {
-       }
+  - All OpenStack services should be declared in the items list from
+    ``Generating openstack service logrotate config files`` ansible task in
+    ``ansible/roles/common/tasks/config.yml`` file.
 
   - For OpenStack services there should be an entry in the ``services`` list
     in the ``cron.json.j2`` template file in ``ansible/roles/common/templates``.

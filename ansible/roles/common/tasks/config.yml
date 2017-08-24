@@ -84,14 +84,29 @@
   notify:
     - Restart fluentd container
 
-- name: Copying over cron logrotate config files
+- name: Copying over logrotate config files
   template:
     src: "cron-logrotate-{{ item.name }}.conf.j2"
     dest: "{{ node_config_directory }}/cron/logrotate/{{ item.name }}.conf"
-  register: cron_confs
+  register: logrotate_confs
   when: item.enabled | bool
   with_items:
     - { name: "ansible", enabled: "yes" }
+    - { name: "global", enabled: "yes" }
+    - { name: "haproxy", enabled: "{{ enable_haproxy }}" }
+  notify:
+    - Restart cron container
+
+- name: Generating openstack service logrotate config files
+  copy:
+    content: |
+      "/var/log/kolla/{{ item.name }}/*.log"
+      {
+      }
+    dest: "{{ node_config_directory }}/cron/logrotate/{{ item.name }}.conf"
+  register: openstack_logrotate_confs
+  when: item.enabled | bool
+  with_items:
     - { name: "aodh", enabled: "{{ enable_aodh }}" }
     - { name: "barbican", enabled: "{{ enable_barbican }}" }
     - { name: "ceilometer", enabled: "{{ enable_ceilometer }}" }
@@ -106,10 +121,8 @@
     - { name: "etcd", enabled: "{{ enable_etcd }}" }
     - { name: "freezer", enabled: "{{ enable_freezer }}" }
     - { name: "glance", enabled: "{{ enable_glance }}" }
-    - { name: "global", enabled: "yes" }
     - { name: "gnocchi", enabled: "{{ enable_gnocchi }}" }
     - { name: "grafana", enabled: "{{ enable_grafana }}" }
-    - { name: "haproxy", enabled: "{{ enable_haproxy }}" }
     - { name: "heat", enabled: "{{ enable_heat }}" }
     - { name: "influxdb", enabled: "{{ enable_influxdb }}" }
     - { name: "ironic", enabled: "{{ enable_ironic }}" }
