@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7f287b81_52d0e91f",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 14
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2017-08-24T14:22:59Z",
+      "side": 1,
+      "message": "tbh, i do not like this. this make the whole more complicated.\n\nafter this patch, we have\n\nneutron_bridge_name\nneutron_external_interface\ntenant_vlan_bridge\ntenant_vlan_interface \n\nfour variables. is there anyone can tell how to use these variables? without check this whole complicated code? And i do not think this cover all case too.\n\nSo why not use simple /etc/kolla/config override feature?\nif you wanna to use vlan with br-ex bridge, \n\njust add following. isn\u0027t this more powerful and simple?\n\n# /etc/kolla/config/neutron/ml2_conf.ini\n[ml2]\ntype_drivers \u003d flat,vlan\ntenant_network_types \u003d vlan\n\n[ml2_type_vlan]\nnetwork_vlan_ranges \u003d physnet1:100:200",
+      "revId": "a328c613b0986547bdefea0939dd14180f4260ea",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
