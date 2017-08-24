@@ -58,6 +58,14 @@ ceph_pool = {{ gnocchi_pool_name }}
 ceph_username = gnocchi
 ceph_keyring = /etc/ceph/ceph.client.gnocchi.keyring
 ceph_conffile = /etc/ceph/ceph.conf
+{% elif gnocchi_backend_storage == 'swift' %}
+driver = swift
+swift_url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ swift_proxy_server_port }}/v1/AUTH_
+swift_authurl={{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}/v2.0/
+swift_auth_version=2
+swift_user=admin
+swift_key={{ keystone_admin_password }}
+swift_tenant_name=admin
 {% endif %}
 
 {% if enable_grafana | bool %}
