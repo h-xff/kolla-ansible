@@ -32,3 +32,17 @@
     module_extra_vars:
       openstack_gnocchi_auth: "{{ openstack_gnocchi_auth }}"
   run_once: True
+
+- name: Associate the ResellerAdmin role and gnocchi user
+  kolla_toolbox:
+    module_name: "os_user_role"
+    module_args:
+      project: "service"
+      user: "{{ gnocchi_keystone_user }}"
+      role: "ResellerAdmin"
+      region_name: "{{ openstack_region_name }}"
+      auth: "{{ '{{ openstack_gnocchi_auth }}' }}"
+    module_extra_vars:
+     openstack_gnocchi_auth: "{{ openstack_gnocchi_auth }}"
+  when: enable_swift | bool
+  run_once: True
