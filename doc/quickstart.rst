@@ -440,6 +440,12 @@ to include the MTU size to be used for Docker containers.
      --mtu 1400
 
 .. note::
+    Please don't copy this configuration to your environment directly, it
+    may cause docker start failures because docker has different ExecStart
+    commands on different versions and different distros. The default ExecStart
+    command for your system can be obtained from ``/usr/lib/systemd/system/docker.service``.
+
+.. note::
 
     The MTU size should be less than or equal to the MTU size allowed on the
     network interfaces of the host machine. If the MTU size allowed on the
