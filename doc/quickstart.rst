@@ -415,6 +415,9 @@ deployment. Optionally, the passwords may be populated in the file by hand.
 
     kolla-genpwd
 
+If you modified ``/etc/kolla/globals.yml`` file after password generation,
+you should run ``kolla-genpwd`` again.
+
 To quickly prepare hosts, playbook bootstrap-servers can be used. This is an
 Ansible playbook which works on Ubuntu 16.04 and CentOS 7 hosts to
 install and prepare the cluster for OpenStack installation.
