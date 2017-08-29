@@ -1,0 +1,50 @@
+[DEFAULT]
+debug = {{ almanach_logging_debug }}
+
+log_dir = /var/log/kolla/almanach
+
+{% if service_name == 'almanach-collector' %}
+num_engine_workers = {{ openstack_service_workers }}
+transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
+{% endif %}
+
+{% if service_name == 'almanach-api' %}
+[almanach_api]
+bind_ip = {{ api_interface_address }}
+bind_port = {{ almanach_api_port }}
+{% endif %}
+
+[authentication]
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+service_username = {{ almanach_keystone_user }}
+service_password = {{ almanach_keystone_password }}
+service_project_name = service
+service_user_domain = default
+service_project_domain = default
+
+[keystone_authtoken]
+auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+auth_type = password
+project_domain_id = {{ default_project_domain_id }}
+user_domain_id = {{ default_user_domain_id }}
+project_name = service
+username = {{ almanach_keystone_user }}
+password = {{ almanach_keystone_password }}
+service_token_roles_required = False
+
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+[database]
+driver = mongodb
+connection_url = mongodb://{{ almanach_database_user }}:{{ almanach_database_password }}@{{ almanach_database_mongodb_address }}/{{ almanach_database_name }}
+
+[oslo_messaging_notifications]
+{% if enable_ceilometer | bool %}
+driver = messagingv2
+topics = 'notifications'
+{% else %}
+driver = noop
+{% endif %}
