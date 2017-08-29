@@ -1,0 +1,25 @@
+{
+    "command": "almanach-collector --config-file /etc/almanach/almanach.conf",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/almanach.conf",
+            "dest": "/etc/almanach/almanach.conf",
+            "owner": "almanach",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/policy.json",
+            "dest": "/etc/almanach/policy.json",
+            "owner": "almanach",
+            "perm": "0600",
+            "optional": true
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/almanach",
+            "owner": "almanach:almanach",
+            "recurse": true
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+---
+- include: register.yml
+  when: inventory_hostname in groups['almanach-api']
+
+- include: config.yml
+  when: inventory_hostname in groups['almanach-api'] or
+        inventory_hostname in groups['almanach-collector']
+
+- include: bootstrap.yml
+  when: inventory_hostname in groups['almanach-api']
+
+- name: Flush handlers
+  meta: flush_handlers
