@@ -141,6 +141,10 @@ neutron_plugin_agent: "openvswitch"
 
 # The default ports used by each service.
 # The list should be in alphabetical order
+
+#NOTE(blallau): Almanach defautl port is 8000, but it's already used by heat_api_cfn_port
+almanach_api_port: "8002"
+
 aodh_api_port: "8042"
 
 barbican_api_port: "9311"
@@ -346,6 +350,7 @@ enable_rabbitmq: "yes"
 enable_outward_rabbitmq: "{{ enable_murano | bool }}"
 
 # Additional optional OpenStack features and services are specified here
+enable_almanach: "no"
 enable_aodh: "no"
 enable_barbican: "no"
 enable_cadf_notifications: "no"
@@ -402,7 +407,7 @@ enable_manila: "no"
 enable_manila_backend_generic: "no"
 enable_manila_backend_hnas: "no"
 enable_mistral: "no"
-enable_mongodb: "no"
+enable_mongodb: "{{ enable_almanach | bool }}"
 enable_multipathd: "no"
 enable_murano: "no"
 enable_neutron_vpnaas: "no"
