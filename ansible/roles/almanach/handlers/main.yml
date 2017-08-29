@@ -1,0 +1,46 @@
+---
+- name: Restart almanach-api container
+  vars:
+    service_name: "almanach-api"
+    service: "{{ almanach_services[service_name] }}"
+    config_json: "{{ almanach_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    almanach_conf: "{{ almanach_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    policy_json: "{{ almanach_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    almanach_api_container: "{{ check_almanach_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or almanach_conf.changed | bool
+      or policy_json.changed | bool
+      or almanach_api_container.changed | bool
+
+- name: Restart almanach-collector container
+  vars:
+    service_name: "almanach-collector"
+    service: "{{ almanach_services[service_name] }}"
+    config_json: "{{ almanach_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    almanach_conf: "{{ almanach_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    policy_json: "{{ almanach_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    almanach_collector_container: "{{ check_almanach_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or almanach_conf.changed | bool
+      or policy_json.changed | bool
+      or almanach_collector_container.changed | bool

@@ -716,3 +716,14 @@
     - { role: skydive,
         tags: skydive,
         when: enable_skydive | bool }
+
+- name: Apply role almanach
+  gather_facts: false
+  hosts:
+    - almanach-api
+    - almanach-collector
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: almanach,
+        tags: almanach,
+        when: enable_almanach | bool }

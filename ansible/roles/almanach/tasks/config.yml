@@ -1,0 +1,79 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ almanach_services }}"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: almanach_config_jsons
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ almanach_services }}"
+  notify:
+    - Restart almanach-api container
+    - Restart almanach-collector container
+
+- name: Copying over almanach.conf
+  vars:
+    service_name: "{{ item.key }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/almanach.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/almanach.conf"
+      - "{{ node_custom_config }}/almanach/{{ item.key }}.conf"
+      - "{{ node_custom_config }}/almanach/{{ inventory_hostname }}/almanach.conf"
+    dest: "{{ node_config_directory }}/{{ item.key }}/almanach.conf"
+  register: almanach_confs
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ almanach_services }}"
+  notify:
+    - Restart almanach-api container
+    - Restart almanach-collector container
+
+- name: Check if policies shall be overwritten
+  local_action: stat path="{{ node_custom_config }}/almanach/policy.json"
+  run_once: True
+  register: almanach_policy
+
+- name: Copying over existing policy.json
+  template:
+    src: "{{ node_custom_config }}/almanach/policy.json"
+    dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+  register: almanach_policy_jsons
+  when:
+    - almanach_policy.stat.exists
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ almanach_services }}"
+  notify:
+    - Restart almanach-api container
+    - Restart almanach-collector container
+
+- name: Check almanach containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_almanach_containers
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ almanach_services }}"
+  notify:
+    - Restart almanach-api container
+    - Restart almanach-collector container
