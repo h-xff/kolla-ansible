@@ -1,0 +1,7 @@
+- name: Creating Almanach MongoDB database
+  command: docker exec -t mongodb mongo --host {{ almanach_database_mongodb_address }} --eval 'db = db.getSiblingDB("{{ almanach_database_name }}"); db.createUser({user':' "{{ almanach_database_user }}", pwd':' "{{ almanach_database_password }}", roles':' [ "readWrite", "dbAdmin" ]})'
+  register: mongodb_almanach_database
+  run_once: true
+  changed_when: mongodb_almanach_database.stdout.find('already') == -1
+  failed_when: mongodb_almanach_database.stdout.split()[4] != 'connecting'
+  delegate_to: "{{ groups['mongodb'][0] }}"
