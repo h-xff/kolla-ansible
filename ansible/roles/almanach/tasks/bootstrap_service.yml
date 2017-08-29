@@ -1,0 +1,19 @@
+---
+- name: Running Almanach bootstrap container
+  vars:
+    almanach_api: "{{ almanach_services['almanach-api'] }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ almanach_api.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_almanach"
+    restart_policy: "never"
+    volumes: "{{ almanach_api.volumes }}"
+  run_once: True
+  delegate_to: "{{ groups[almanach_api.group][0] }}"

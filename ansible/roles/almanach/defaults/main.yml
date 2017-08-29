@@ -1,0 +1,59 @@
+---
+project_name: "almanach"
+
+almanach_services:
+  almanach-api:
+    container_name: almanach_api
+    group: almanach-api
+    enabled: true
+    image: "{{ almanach_api_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/almanach-api/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+  almanach-collector:
+    container_name: almanach_collector
+    group: almanach-collector
+    enabled: true
+    image: "{{ almanach_collector_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/almanach-collector/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+
+####################
+# Database
+####################
+almanach_database_name: "almanach"
+almanach_database_user: "almanach"
+almanach_database_address: "{{ kolla_internal_fqdn }}:{{ database_port }}"
+almanach_database_mongodb_address: "{% for host in groups['mongodb'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ panko_database_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+
+
+####################
+# Docker
+####################
+almanach_install_type: "{{ kolla_install_type }}"
+almanach_tag: "{{ openstack_release }}"
+
+almanach_collector_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ almanach_install_type }}-almanach-collector"
+almanach_collector_tag: "{{ almanach_tag }}"
+almanach_collector_image_full: "{{ almanach_collector_image }}:{{ almanach_collector_tag }}"
+
+almanach_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ almanach_install_type }}-almanach-api"
+almanach_api_tag: "{{ almanach_tag }}"
+almanach_api_image_full: "{{ almanach_api_image }}:{{ almanach_api_tag }}"
+
+
+####################
+# OpenStack
+####################
+almanach_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ almanach_api_port }}"
+almanach_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ almanach_api_port }}"
+almanach_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ almanach_api_port }}"
+
+almanach_logging_debug: "{{ openstack_logging_debug }}"
+
+almanach_keystone_user: "almanach"
+
+openstack_almanach_auth: "{{ openstack_auth }}"
