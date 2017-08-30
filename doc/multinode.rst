@@ -108,9 +108,14 @@ section:
     # Ubuntu
     [Service]
     MountFlags=shared
-    EnvironmentFile=-/etc/default/docker
+    EnvironmentFile=/etc/default/docker
     ExecStart=
-    ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS
+    ExecStart=/usr/bin/docker bin -H fd:// $DOCKER_OPTS
+
+..note::
+    Depending on docker version /usr/bin/docker bin -H fd:// $DOCKER_OPTS
+    may not work and use /usr/bin/dockerd -H fd:// $DOCKER_OPTS for docker 1.3
+    or higher.
 
 Restart Docker by executing the following commands:
 
