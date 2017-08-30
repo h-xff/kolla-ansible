@@ -92,7 +92,7 @@ Copy Docker's systemd unit file to ``/etc/systemd/system/`` directory:
 
     cp /lib/systemd/system/docker.service /etc/systemd/system/docker.service
 
-Next, modify ``/etc/systemd/system/docker.service``, add ``environmentFile``
+Next, modify ``/usr/lib/systemd/system/docker.service``, add ``environmentFile``
 variable and add ``$DOCKER_OPTS`` to the end of ExecStart in ``[Service]``
 section:
 
