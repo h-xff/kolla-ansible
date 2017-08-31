@@ -47,7 +47,7 @@ enable_instance_metrics_collection = false
 
 [rdp]
 enabled = true
-html5_proxy_base_url = {{ public_protocol }}://{{ ansible_fqdn }}:{{ rdp_port }}
+html5_proxy_base_url = {{ public_protocol }}://{% for host in groups['hyperv'] %}{% for ip in hostvars[inventory_hostname]['ansible_ip_addresses'] %}{% if host == ip %}{{ ip }}{% endif %}{% endfor %}{% endfor %}:{{ rdp_port }}
 
 [neutron]
 url = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ neutron_server_port }}
