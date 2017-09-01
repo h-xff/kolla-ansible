@@ -32,20 +32,19 @@ To prepare an OSD as a storage drive, execute the following operations:
     # where $DISK is /dev/sdb or something similar
     parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP 1 -1
 
-The following shows an example of using parted to configure ``/dev/sdb`` for
-usage with Kolla.
+.. note::
 
-::
+    If tearing down a deployment and redeploying, remember to re-run the above
+    step on each disk.
 
-    parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP 1 -1
-    parted /dev/sdb print
-    Model: VMware, VMware Virtual S (scsi)
-    Disk /dev/sdb: 10.7GB
-    Sector size (logical/physical): 512B/512B
-    Partition Table: gpt
-    Number  Start   End     Size    File system  Name                      Flags
-         1      1049kB  10.7GB  10.7GB               KOLLA_CEPH_OSD_BOOTSTRAP
+.. note::
 
+    Loopback devices cannot be used with Kolla Ceph, however, virtual disks
+    work when testing in a virtualised environment. For example, the following
+    commands can be used to attach a block device to a libvirt guest::
+
+    qemu-img create -f raw /tmp/ceph-disk.img 10G
+    virsh attach-disk storage01 --source /tmp/ceph-disk.img --target vdb
 
 Using an external journal drive
 -------------------------------
