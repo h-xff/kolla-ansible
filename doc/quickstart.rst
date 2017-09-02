@@ -215,7 +215,7 @@ the drop-in unit file as follows, reload and restart the Docker service:
     mkdir -p /etc/systemd/system/docker.service.d
 
     # Create the drop-in unit file
-    tee /etc/systemd/system/docker.service.d/kolla.conf <<-'EOF'
+    tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
     [Service]
     MountFlags=shared
     EOF
