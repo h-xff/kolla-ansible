@@ -89,6 +89,9 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-volume/nfs_shares"
+  when:
+    - inventory_hostname in groups['cinder-volume']
+    - enable_cinder_backend_nfs | bool or enable_cinder_backend_hnas_nfs | bool
   with_first_found:
     - files:
         - "{{ node_custom_config }}/nfs_shares.j2"
@@ -99,7 +102,6 @@
         - "{{ node_custom_config }}/cinder/nfs_shares"
         - "{{ node_custom_config }}/cinder/cinder-volume/nfs_shares"
         - "{{ node_custom_config }}/cinder/{{ inventory_hostname }}/nfs_shares"
-      skip: "{{ not enable_cinder_backend_nfs | bool and not enable_cinder_backend_hnas_nfs | bool }}"
 
 - name: Check cinder containers
   kolla_docker:
