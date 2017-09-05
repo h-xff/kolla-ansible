@@ -60,6 +60,15 @@
   when:
     - "item.stdout.find(hostvars[item['item']]['ansible_' ~ hostvars[item['item']]['api_interface']]['ipv4']['address']) == -1"
 
+- name: Get container facts for outward RabbitMQ
+  kolla_container_facts:
+    name:
+      - outward_rabbitmq
+  when:
+    - enable_outward_rabbitmq | bool
+    - inventory_hostname in groups['outward-rabbitmq']
+  register: container_facts_outward
+
 - name: Checking free port for outward RabbitMQ
   wait_for:
     host: "{{ api_interface_address }}"
@@ -69,6 +78,7 @@
   when:
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
+    - container_facts_outward['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ Management
   wait_for:
@@ -79,6 +89,7 @@
   when:
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
+    - container_facts_outward['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ Cluster
   wait_for:
@@ -89,6 +100,7 @@
   when:
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
+    - container_facts_outward['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ EPMD
   wait_for:
@@ -99,6 +111,7 @@
   when:
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
+    - container_facts_outward['outward_rabbitmq'] is not defined
 
 - name: Check if all outward rabbit hostnames are resolvable
   command: "getent ahostsv4 {{ hostvars[item]['ansible_hostname'] }}"
