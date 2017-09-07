@@ -116,6 +116,34 @@
     - Restart designate-backend-bind9 container
     - Restart designate-worker container
 
+- name: Copying over rndc.conf (designate_backend_external)
+  template:
+    src: "rndc.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/rndc.conf"
+  register: designate_rndc_conf
+  when:
+    - designate_backend_external == 'bind9'
+    - item.key in [ "designate-worker" ]
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ designate_services }}"
+  notify:
+    - Restart designate-worker container
+
+- name: Copying over rndc.key (designate_backend_external)
+  template:
+    src: "rndc.key.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/rndc.key"
+  register: designate_rndc_key_file
+  when:
+    - designate_backend_external == 'bind9'
+    - item.key in [ "designate-worker" ]
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ designate_services }}"
+  notify:
+    - Restart designate-worker container
+
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ node_custom_config }}/designate/policy.json"
   run_once: True
