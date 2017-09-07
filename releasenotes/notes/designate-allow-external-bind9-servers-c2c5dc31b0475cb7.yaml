@@ -1,0 +1,30 @@
+---
+features:
+    Update designate to allow use of external bind9 dns servers.
+
+    kolla designate DNSaaS makes use of containerised bind9 servers
+    as it's default designate_backend. These can be disabled by
+    setting designate_backend to "no" (default: 'bind9')
+
+    This commit adds two new properties: designate_backend_external
+    which can be enabled by setting it to 'bind9'. (default: "no")
+    and
+    designate_backend_external_bind9_nameservers, which can
+    accept a csv list of all the external server addresses.
+    (default: "")
+
+    These attributes should either be set:
+    'internal' (the default)
+    designate_backend: "bind9"
+    designate_backend_external: "no"
+    (designate_backend_external_bind9_nameservers is ignored)
+    or
+    'external'
+    designate_backend: "no"
+    designate_backend_external: "bind9"
+    (designate_backend_external_bind9_nameservers must be populated)
+
+    It is a manual process to ensure the external servers are
+    aligned with the kolla settings (designate_rndc_key as an example)
+    - as the configuration of these external servers is not handled
+    by kolla.
