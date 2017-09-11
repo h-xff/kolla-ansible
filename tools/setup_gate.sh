@@ -158,6 +158,7 @@ function setup_logging {
 }
 
 function prepare_images {
+    sudo docker images  > /tmp/logs/system_logs/dockerimages
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
     # NOTE(Jeffrey4l): Zuul adds all changes depend on to ZUUL_CHANGES
