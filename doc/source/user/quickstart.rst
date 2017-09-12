@@ -28,8 +28,7 @@ the instructions in this document to get started with deploying OpenStack on
 bare metal or a virtual machine with Kolla.
 
 If developing Kolla on a system that provides VirtualBox or Libvirt in addition
-to Vagrant, use the Vagrant virtual environment documented in
-:doc:`/contributor/vagrant-dev-env`.
+to Vagrant, use the Vagrant or VirtualBox environment.
 
 Prerequisites
 =============
