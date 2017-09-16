@@ -1,0 +1,21 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Stop glance containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove glance containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts 
