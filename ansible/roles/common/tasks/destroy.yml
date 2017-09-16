@@ -1,0 +1,52 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ common_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+  when:
+    - tags == 'all' or
+      tags == 'common'
+
+- name: Stop common containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ common_services.values()|map(attribute='container_name')|list }}"
+  when:
+    - item in container_facts
+    - tags == 'all' or
+      tags == 'common'
+
+- name: Remove common containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ common_services.values()|map(attribute='container_name')|list }}"
+  when:
+    - item in container_facts
+    - tags == 'all' or
+      tags == 'common'
+
+# TODO: Remove volumes, databases, images
+- name: Remove common volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ common_services.values()|map(attribute='container_name')|list }}"
+  when:
+    - item in container_facts
+    - tags == 'all' or
+      tags == 'common'
+
+- name: Remove common images
+  kolla_docker:
+    action: "remove_images"
+    common_options: "{{ docker_common_options }}"
+    name: "common-*"
+  when:
+    - enable_destroy_images | bool
+    - tags == 'all' or
+      tags == 'common'

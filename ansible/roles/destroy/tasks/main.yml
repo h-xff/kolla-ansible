@@ -1,8 +1,34 @@
 ---
 - include: copy_tools.yml
 
-- include: cleanup_containers.yml
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - nova_libvirt
+  register: container_facts
 
+- name: Register qemu PIDs
+  shell: pgrep -l qemu | awk '!/qemu-ga/  && !/qemu-img/ {print $1}'
+  register: qemu_pids
+
+- name: Check qemu procsesses
+  shell: ps --no-headers wwwup {{ qemu_pids }} | grep --invert-match '\-xen\-domid 0'
+  register: qemu_processes
+
+- name: Fail if instances are running
+  fail: |
+        Some qemu processes were detected.
+        Docker will not be able to stop the nova_libvirt container with
+        those running.
+        Please clean them up before rerunning this script.
+  any_error_fatal: True
+  when:
+    - qemu_processes # Check what this return
+    - inventory_hostname in groups['compute']
+    - container_facts['nova_libvirt'] is defined
+
+
+# Check how to deal with container removal first
 - include: cleanup_images.yml
 
 - include: cleanup_host.yml

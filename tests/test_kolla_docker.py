@@ -45,8 +45,8 @@ class ModuleArgsTest(base.BaseTestCase):
                          'get_container_env', 'get_container_state',
                          'pull_image', 'recreate_or_restart_container',
                          'remove_container', 'remove_volume',
-                         'restart_container', 'start_container',
-                         'stop_container']),
+                         'remove_image', 'restart_container',
+                         'start_container', 'stop_container']),
             api_version=dict(required=False, type='str', default='auto'),
             auth_email=dict(required=False, type='str'),
             auth_password=dict(required=False, type='str', no_log=True),
@@ -89,6 +89,7 @@ class ModuleArgsTest(base.BaseTestCase):
             ['action', 'recreate_or_restart_container', ['name']],
             ['action', 'remove_container', ['name']],
             ['action', 'remove_volume', ['name']],
+            ['action', 'remove_image', ['name']],
             ['action', 'restart_container', ['name']],
             ['action', 'stop_container', ['name']]
         ]
@@ -574,6 +575,41 @@ class TestImage(base.BaseTestCase):
             msg="Unknown error message: unexpected error",
             failed=True)
 
+    def test_remove_image(self):
+        self.dw = get_DockerWorker(
+            {'name': 'myregistrydomain.com:5000/ubuntu:16.04',
+             'action': 'remove_image'})
+        self.dw.dc.images.return_value = self.images
+
+        self.dw.remove_images()
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.remove_images.assert_called_once_with(name='glance-api')
+
+    def test_remove_image_not_exists(self):
+        self.dw = get_DockerWorker(
+            {'name': 'myregistrydomain.com:5000/ubuntu:16.04',
+             'action': 'remove_image'})
+        self.dw.dc.images.return_value = self.images
+
+        self.dw.remove_image()
+        self.assertFalse(self.dw.changed)
+
+#TODO: Verify docker image exception
+    # def test_remove_image_exception(self):
+    #     resp = mock.MagicMock()
+    #     resp.status_code = 409
+    #     docker_except = docker_error.APIError('test error', resp)
+    #     self.dw = get_DockerWorker({'name': 'nova_compute',
+    #                                 'action': 'remove_volume'})
+    #     self.dw.dc.volumes.return_value = self.volumes
+    #     self.dw.dc.remove_volume.side_effect = docker_except
+    #
+    #     self.assertRaises(docker_error.APIError, self.dw.remove_volume)
+    #     self.assertTrue(self.dw.changed)
+    #     self.dw.module.fail_json.assert_called_once_with(
+    #         failed=True,
+    #         msg="Volume named 'nova_compute' is currently in-use"
+    #     )
 
 class TestVolume(base.BaseTestCase):
 

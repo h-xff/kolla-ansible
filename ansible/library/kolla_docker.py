@@ -41,6 +41,7 @@ options:
       - pull_image
       - remove_container
       - remove_volume
+      - remove_image
       - recreate_or_restart_container
       - restart_container
       - start_container
@@ -188,10 +189,14 @@ EXAMPLES = '''
     - name: Remove named volume
         action: remove_volume
         name: name_of_volume
+    - name: Remove image
+        action: remove_image
+        name: name_of_image
 '''
 
 import json
 import os
+import re
 import traceback
 
 import docker
@@ -700,6 +705,20 @@ class DockerWorker(object):
                     )
                 raise
 
+    def remove_image(self): #No idea if this work at all, flying w/o env access
+        if self.check_image():
+            self.changed = True
+            try:
+                self.dc.remove_image(name=self.params.get('name'))
+            # except docker.errors.APIError as e:
+            #     if e.response.status_code == 409:
+            #         self.module.fail_json(
+            #             failed=True,
+            #             msg="Volume named '{}' is currently in-use".format(
+            #                 self.params.get('name')
+            #             )
+            #         )
+            #     raise
 
 def generate_module():
     # NOTE(jeffrey4l): add empty string '' to choices let us use
@@ -712,8 +731,8 @@ def generate_module():
                              'get_container_state', 'pull_image',
                              'recreate_or_restart_container',
                              'remove_container', 'remove_volume',
-                             'restart_container', 'start_container',
-                             'stop_container']),
+                             'remove_image', 'restart_container',
+                             'start_container', 'stop_container']),
         api_version=dict(required=False, type='str', default='auto'),
         auth_email=dict(required=False, type='str'),
         auth_password=dict(required=False, type='str', no_log=True),
@@ -756,6 +775,7 @@ def generate_module():
         ['action', 'recreate_or_restart_container', ['name']],
         ['action', 'remove_container', ['name']],
         ['action', 'remove_volume', ['name']],
+        ['action', 'remove_image', ['name']],
         ['action', 'restart_container', ['name']],
         ['action', 'stop_container', ['name']]
     ]
