@@ -1,0 +1,37 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ tacker_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Stop tacker containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ tacker_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove tacker containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ tacker_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+# TODO: Remove volumes, databases, images
+- name: Remove tacker volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ tacker_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove tacker images
+  kolla_docker:
+    action: "remove_images"
+    common_options: "{{ docker_common_options }}"
+    name: "tacker-*"
+  when: enable_destroy_images | bool
