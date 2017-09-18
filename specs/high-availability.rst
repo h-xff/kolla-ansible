@@ -51,11 +51,12 @@ with multiple active writers, a few OpenStack services cause database
 deadlocks in this scenario. This is because these services use the
 SELECT... FOR UPDATE SQL construct, even though it's [documented][]
 not to. It appears that [Nova][] has recently fixed the issue and
-[Neutron][] is making progress
+[Neutron][Cinder][] is making progress
 
 [documented]: https://github.com/openstack/nova/blob/da59d3228125d7e7427c0ba70180db17c597e8fb/nova/openstack/common/db/sqlalchemy/session.py#L180-196
 [Nova]: http://specs.openstack.org/openstack/nova-specs/specs/kilo/approved/lock-free-quota-management.html
 [Neutron]: https://bugs.launchpad.net/neutron/+bug/1364358 https://bugs.launchpad.net/neutron/+bug/1331564
+[Cinder]: https://docs.openstack.org/releasenotes/cinder/ocata.html
 
 Testing should be performed as part of the Galera implementation to verify
 whether the recent patches address the deadlock issues. If so, multiple
@@ -65,10 +66,10 @@ work around until the issue is completely resolved.
 
 Several OpenStack services utilize a message queuing system to send and
 receive messages between software components. The intention of this
-spec is to leverage RabbitMQ as the messaging system since it is most
-commonly used within the OpenStack community. Clustering and RabbitMQ
-Mirrored Queues provide active/active and highly scalable message
-queuing for OpenStack services.
+spec is to leverage RabbitMQ as the messaging system since it is widely
+used in the OpenStack community. Clustering and RabbitMQ Mirrored Queues
+provide active/active and highly scalable message queuing for OpenStack
+services.
 
 * RabbitMQ Clustering: If the RabbitMQ broker consists of a single node,
   then a failure of that node will cause downtime, temporary
