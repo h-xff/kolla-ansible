@@ -110,7 +110,7 @@ function unbind_nic {
 }
 
 function list_dpdk_nics {
-    for nic in $(crudini --get $CONFIG_FILE ovs port_mappings | cut -d : -f 1); do
+    for nic in $(crudini --get $CONFIG_FILE ovs port_mappings | tr ',' '\n' | cut -d : -f 1); do
         echo $nic;
     done
 }
