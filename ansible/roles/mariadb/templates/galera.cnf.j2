@@ -30,7 +30,12 @@ wsrep_provider_options=gmcast.listen_addr=tcp://{{ api_interface_address }}:{{ m
 wsrep_node_address={{ api_interface_address }}:{{ mariadb_wsrep_port }}
 wsrep_sst_receive_address={{ api_interface_address }}:{{ mariadb_sst_port }}
 
+{% if (groups['mariadb'] | length) > 1 % }
 wsrep_provider={{ wsrep_driver }}
+{% else %}
+wsrep_provider=none
+{% endif %}
+
 wsrep_cluster_name="{{ database_cluster_name }}"
 wsrep_node_name={{ ansible_hostname }}
 wsrep_sst_method=xtrabackup-v2
