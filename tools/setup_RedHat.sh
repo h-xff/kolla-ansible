@@ -81,4 +81,6 @@ sudo systemctl daemon-reload
 sudo systemctl start docker
 sudo docker info
 
+sudo setenforce Permissive
+
 echo "Completed $0."
