@@ -111,17 +111,15 @@
 
 - name: Enable docker repo yum
   become: True
-  template:
-    src: docker_yum_repo.j2
-    dest: /etc/yum.repos.d/docker.repo
+  command: yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
   when: ansible_os_family == 'RedHat'
 
-- name: Install docker rpm gpg key
-  rpm_key:
-    state: present
-    key: "{{ docker_yum_url }}/gpg"
-  become: True
-  when: ansible_os_family == 'RedHat'
+#- name: Install docker rpm gpg key
+#  rpm_key:
+#    state: present
+#    key: "{{ docker_yum_url }}/gpg"
+#  become: True
+#  when: ansible_os_family == 'RedHat'
 
 - name: Ensure node_config_directory directory exists
   file:
