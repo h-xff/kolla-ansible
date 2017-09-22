@@ -90,6 +90,8 @@ deb http://repo.percona.com/apt xenial main
 deb http://packages.elastic.co/elasticsearch/2.x/debian stable main
 deb http://packages.elastic.co/kibana/4.6/debian stable main
 EOF
+    else
+        sudo setenforce 0
     fi
 }
 
