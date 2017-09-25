@@ -8,3 +8,4 @@ Developer Docs
    vagrant-dev-env
    running-tests
    bug-triage
+   release-process
