@@ -23,6 +23,15 @@ zun_services:
       - "kolla_logs:/var/log/kolla/"
       - "/run:/run:shared"
       - "/usr/lib/docker:/usr/lib/docker"
+  zun-wsproxy:
+    container_name: zun_wsproxy
+    group: zun-wsproxy
+    enabled: true
+    image: "{{ zun_wsproxy_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/zun-wsproxy/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
 
 ####################
 ## Database
@@ -46,6 +55,9 @@ zun_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 zun_api_tag: "{{ zun_tag }}"
 zun_api_image_full: "{{ zun_api_image }}:{{ zun_api_tag }}"
 
+zun_wsproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ zun_install_type }}-zun-wsproxy"
+zun_wsproxy_tag: "{{ zun_tag }}"
+zun_wsproxy_image_full: "{{ zun_wsproxy_image }}:{{ zun_wsproxy_tag }}"
 
 ####################
 ## OpenStack

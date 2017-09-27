@@ -95,3 +95,10 @@ hmac_keys = {{ osprofiler_secret }}
 connection_string = elasticsearch://{{ elasticsearch_address }}:{{ elasticsearch_port }}
 {% endif %}
 {% endif %}
+
+[websocket_proxy]
+wsproxy_host = {{ api_interface_address }}
+wsproxy_port = {{ zun_wsproxy_port }}
+{% if inventory_hostname in groups['compute'] %}
+base_url = ws://{{ kolla_external_vip_address }}:{{ zun_wsproxy_port }}/
+{% endif %}
