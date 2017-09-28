@@ -55,6 +55,15 @@
     - role: prechecks
       when: action == "precheck"
 
+- name: Apply role nova-xenapi
+  gather_facts: false
+  hosts: compute
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: nova-xenapi,
+        tags: nova-xenapi,
+        when: nova_compute_virt_type == "xenapi" }
+
 - name: Apply role chrony
   gather_facts: false
   hosts:

@@ -32,6 +32,18 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Gather json data for XenAPI facts
+  command: /usr/bin/xenapi_get_facts
+  environment:
+    XENSERVER_IP: "{{ xenserver_himn_ip }}"
+  register: xenapi_facts_json
+  when: nova_compute_virt_type == "xenapi"
+
+- name: Set XenAPI facts
+  set_fact:
+    xenapi_facts: "{{ (xenapi_facts_json.stdout | from_json).xenapi_facts }}"
+  when: nova_compute_virt_type == "xenapi"
+
 - name: Copying over nova.conf
   vars:
     services_require_nova_conf:
