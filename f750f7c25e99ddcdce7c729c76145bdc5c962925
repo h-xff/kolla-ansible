@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7f515b1d_ce3729ff",
+        "filename": "ansible/roles/trove/tasks/config.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2017-09-28T13:16:01Z",
+      "side": 1,
+      "message": "will this work?\nhttp://paste.openstack.org/show/622150/\n\n- name: Copying over trove conf files\n  vars:\n    services_need_confs:\n      - trove-1\n      - trove-2\n  merge_configs:\n    sources:\n      - \"{{ role_path }}/templates/{{ item.key }}.conf.j2\"\n      - \"{{ node_custom_config }}/global.conf\"\n      - \"{{ node_custom_config }}/{{ item.key }}.conf\"\n      - \"{{ node_custom_config }}/trove/{{ item.key }}.conf\"\n      - \"{{ node_custom_config }}/trove/{{ inventory_hostname }}/{{ item.key }}.conf\"\n    dest: \"{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.conf\"\n  register: trove_confs\n  when:\n    - item.key in services_need_confs\n    - inventory_hostname in groups[item.value.group]\n    - item.value.enabled | bool\n  with_dict: \"{{ trove_services }}\"\n  notify:\n- \"Restart {{ item.key }} container\"",
+      "range": {
+        "startLine": 24,
+        "startChar": 0,
+        "endLine": 56,
+        "endChar": 44
+      },
+      "revId": "f750f7c25e99ddcdce7c729c76145bdc5c962925",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
