@@ -1,0 +1,11 @@
+---
+- name: Bootstrap for XenAPI
+  command: /usr/bin/xenapi_bootstrap -a "{{ item.action }}"
+  environment:
+    XENSERVER_IP: "{{ xenserver_himn_ip }}"
+  with_items:
+    - { action: "detect_himn_interface" }
+    - { action: "install_ssh_keys" }
+    - { action: "config_iptables" }
+    - { action: "install_plugins" }
+    - { action: "enable_conntrack" }
