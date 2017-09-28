@@ -407,6 +407,12 @@ Edit the ``/etc/kolla/globals.yml`` file to configure interfaces.
     network_interface: "ens3"
     neutron_external_interface: "ens4"
 
+If doing ``all-in-one`` deployment also edit below parameter.
+
+::
+
+    enable_haproxy: "no"
+
 Generate passwords. This will populate all empty fields in the
 ``/etc/kolla/passwords.yml`` file using randomly generated values to secure the
 deployment. Optionally, the passwords may be populated in the file by hand.
@@ -663,6 +669,15 @@ Generate the ``admin-openrc.sh`` file. The file will be created in
 ::
 
     kolla-ansible post-deploy
+
+Install the python-openstackclient as per followed installation.
+
+::
+    #centos
+    pip install python-openstackclient
+
+    #ubuntu
+    apt-get install python-openstackclient
 
 To test your deployment, run the following commands to initialize the network
 with a glance image and neutron networks.
