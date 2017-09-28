@@ -1,4 +1,10 @@
 # ml2_conf.ini
+{% if nova_compute_virt_type == 'xenapi' and service_name == "neutron-openvswitch-agent-xenapi" %}
+# use the dom0's hostname.
+[DEFAULT]
+host = {{ xenapi_facts.dom0_hostname }}
+log_file = {{ service_name }}.log
+{% endif %}
 [ml2]
 # Changing type_drivers after bootstrap can lead to database inconsistencies
 type_drivers = {{ neutron_type_drivers }}
@@ -61,7 +67,12 @@ firewall_driver = neutron.agent.linux.iptables_firewall.IptablesFirewallDriver
 {% if not enable_hyperv | bool %}
 [agent]
 tunnel_types = vxlan
+{% if nova_compute_virt_type != 'xenapi' %}
 l2_population = true
+{% else %}
+root_helper_daemon = xenapi_root_helper
+root_helper =
+{% endif %}
 arp_responder = true
 {% endif %}
 
@@ -74,11 +85,19 @@ extensions = {{ neutron_agent_extensions|map(attribute='name')|join(',') }}
 {% endif %}
 
 [ovs]
+{% if service_name == "neutron-openvswitch-agent-xenapi" %}
+of_listen_address = {{ xenapi_facts.local_himn_ip }}
+ovsdb_connection = tcp:{{ xenserver_himn_ip }}:{{ ovsdb_port }}
+bridge_mappings =
+tunnel_bridge = br-tun
+local_ip = {{ xenserver_himn_ip }}
+{% else %}
 {% if inventory_hostname in groups["network"] or (inventory_hostname in groups["compute"] and computes_need_external_bridge ) %}
 bridge_mappings = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
 
 ovsdb_connection = tcp:127.0.0.1:{{ ovsdb_port }}
+{% endif %}
 {% if enable_nova_fake | bool %}
 integration_bridge = br-int-{{ item }}
 {% endif %}
@@ -86,12 +105,21 @@ integration_bridge = br-int-{{ item }}
 [linux_bridge]
 physical_interface_mappings = physnet1:{{ neutron_external_interface }}
 
-{% if not enable_hyperv | bool %}
+{% if not enable_hyperv | bool or nova_compute_virt_type != 'xenapi' %}
 [vxlan]
 l2_population = true
 {% endif %}
 {% endif %}
 
+{% if service_name != "neutron-openvswitch-agent-xenapi" %}
 {% if inventory_hostname in groups["network"] or inventory_hostname in groups["compute"] %}
 local_ip = {{ tunnel_interface_address }}
+{% endif %}
+{% endif %}
+
+{% if nova_compute_virt_type == 'xenapi' and service_name == "neutron-openvswitch-agent-xenapi" %}
+[xenapi]
+connection_password = {{ xenserver_password }} 
+connection_username = {{ xenserver_username }}
+connection_url = {{ xenserver_connect_protocol }}://{{ xenserver_himn_ip }}
 {% endif %}

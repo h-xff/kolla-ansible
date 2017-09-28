@@ -1,0 +1,13 @@
+---
+- name: Bootstrap for XenAPI
+  command: /usr/bin/xenapi_bootstrap -a "{{ item.action }}"
+  environment:
+    DEPLOYMENT_TYPE: "KOLLA-ANSIBLE"
+    XENSERVER_IP: "{{ xenserver_himn_ip }}"
+    NOVA_COMPUTE_IMAGE: "{{ nova_compute_image_full }}"
+  with_items:
+    - { action: "detect_himn_interface" }
+    - { action: "install_ssh_keys" }
+    - { action: "configure_dom0_iptables" }
+    - { action: "install_dom0_plugins" }
+    - { action: "enable_dom0_conntrack" }
