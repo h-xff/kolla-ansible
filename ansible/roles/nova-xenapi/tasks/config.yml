@@ -1,0 +1,11 @@
+---
+- include: "bootstrap.yml"
+
+- name: Get dom0 facts json
+  command: /usr/bin/xenapi_get_dom0_facts -i {{ xenserver_himn_ip }}
+  register: dom0_facts_json
+
+- name: Set facts for xenapi
+  set_fact:
+    xenapi_dom0_facts: "{{ (dom0_facts_json.stdout | from_json).dom0_facts }}"
+    xenapi_local_himn_ip: "{{ local_himn_ip_return.stdout }}"

@@ -1,5 +1,8 @@
 # nova.conf
 [DEFAULT]
+{% if nova_compute_virt_type == 'xenapi' and service_name == "nova-compute" %}
+host = {{ xenapi_dom0_facts.hostname }}
+{% endif %}
 debug = {{ nova_logging_debug }}
 
 log_dir = /var/log/kolla/nova
@@ -33,6 +36,8 @@ host = {{ ansible_hostname }}_{{ service_name }}
 compute_driver = fake.FakeDriver
 {% elif nova_compute_virt_type == 'vmware' %}
 compute_driver = vmwareapi.VMwareVCDriver
+{% elif nova_compute_virt_type == 'xenapi' %}
+compute_driver = xenapi.XenAPIDriver
 {% else %}
 compute_driver = libvirt.LibvirtDriver
 {% endif %}
@@ -254,5 +259,18 @@ trace_sqlalchemy = true
 hmac_keys = {{ osprofiler_secret }}
 {% if enable_elasticsearch | bool %}
 connection_string = elasticsearch://{{ elasticsearch_address }}:{{ elasticsearch_port }}
+{% endif %}
+{% endif %}
+
+{% if nova_compute_virt_type == "xenapi" %}
+[xenserver]
+ovs_integration_bridge = br-int
+vif_driver = nova.virt.xenapi.vif.XenAPIOpenVswitchDriver
+connection_password = {{ xenserver_password }}
+connection_username = {{ xenserver_username }}
+{% if xenserver_insecure | bool %}
+connection_url = http://{{ xenserver_himn_ip }}
+{% else %}
+connection_url = https://{{ xenserver_himn_ip }}
 {% endif %}
 {% endif %}

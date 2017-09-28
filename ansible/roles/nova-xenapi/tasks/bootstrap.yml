@@ -1,0 +1,12 @@
+---
+- name: Detect local HIMN ip
+  command: /usr/bin/xenapi_detect_local_himn_ip -i {{ xenserver_himn_ip }}
+  register: local_himn_ip_return
+
+- name: Bootstrap for XenAPI
+  command: /usr/bin/xenapi_bootstrap -i "{{ xenserver_himn_ip }}" -a "{{ item.action }}"
+  with_items:
+    - { action: "install_ssh_keys" }
+    - { action: "config_iptables" }
+    - { action: "install_plugins" }
+    - { action: "enable_conntrack" }
