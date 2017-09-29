@@ -437,7 +437,7 @@ to include the MTU size to be used for Docker containers.
     ExecStart=
     ExecStart=/usr/bin/docker daemon \
      -H fd:// \
-     --mtu 1400
+     --mtu 1500
 
 .. note::
 
