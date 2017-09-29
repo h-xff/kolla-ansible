@@ -68,6 +68,7 @@ neutron_services:
     container_name: "neutron_dhcp_agent"
     image: "{{ neutron_dhcp_agent_image_full }}"
     privileged: True
+    pid_mode: "host"
     enabled: "{{ neutron_plugin_agent != 'vmware_nsxv' }}"
     group: "neutron-dhcp-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-dhcp-agent'] }}"
@@ -82,6 +83,7 @@ neutron_services:
     image: "{{ neutron_l3_agent_image_full }}"
     privileged: True
     enabled: "{{ not enable_neutron_vpnaas | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_dvs'] and not enable_opendaylight_l3 | bool }}"
+    pid_mode: "host"
     host_in_groups: >-
       {{
       inventory_hostname in groups['neutron-l3-agent']
