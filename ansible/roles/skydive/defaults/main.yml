@@ -14,9 +14,10 @@ skydive_services:
   skydive-agent:
     container_name: skydive_agent
     group: skydive-agent
-    enabled: true
-    image: "{{ skydive_agent_image_full }}"
     privileged: True
+    enabled: true
+    pid_mode: "host"
+    image: "{{ skydive_agent_image_full }}"
     volumes:
       - "{{ node_config_directory }}/skydive-agent/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
