@@ -24,3 +24,4 @@ Reference
    skydive-guide
    vmware-guide
    tacker-guide
+   xenserver-guide
