@@ -1,0 +1,92 @@
+---
+
+- hosts: all
+  vars:
+    kolla_inventory_path: "/tmp/kolla_inventory"
+  tasks:
+    - set_fact:
+        nodes: |
+          {% for host in hostvars %}
+          {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_become=true ansible_user={{ hostvars[host]['ansible_user'] }}
+          {% endfor %}
+
+    - name: ensure /tmp/kolla exists
+      file:
+        path: "/tmp/kolla"
+        state: "directory"
+
+    - name: copy default ansible kolla-ansible inventory
+      copy:
+        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/ansible/inventory/all-in-one"
+        dest: "{{ kolla_inventory_path }}"
+
+    - name: replace localhost with IPs
+      replace:
+        path: "{{ kolla_inventory_path }}"
+        regexp: "localhost.*$"
+        replace: "{{ nodes }}"
+
+    - name: get api interface name
+      shell: "ip l | grep {{ hostvars['primary']['nodepool']['private_ipv4'] }} | awk '{print $2}'"
+      register: api_interface_name
+      delegate_to: "primary"
+
+    - name: ensure /etc/kolla exists
+      file:
+        path: "/etc/kolla"
+        state: "directory"
+        mode: 0777
+      become: true
+
+    - name: generate global.yml file
+      vars:
+        api_interface_name: "{{ api_interface_name.stdout }}"
+        api_interface_address: "{{ hostvars['primary']['nodepool']['private_ipv4'] }}"
+      template:
+        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/tests/templates/globals-default.j2"
+        dest: /etc/kolla/global.yml
+      delegate_to: "primary"
+
+    - name: copy passwords.yml file
+      copy:
+        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/etc/kolla/passwords.yml"
+        dest: /etc/kolla/passwords.yml
+      delegate_to: "primary"
+
+    - name: copy requirements file
+      copy:
+        src: "{{zuul.executor.work_root }}/{{ zuul.project.src_dir }}/requirements.txt"
+        dest: /etc/kolla/requirements.txt
+      delegate_to: "primary"
+
+    - name: install kolla-ansible requirements
+      pip:
+        requirements: /etc/kolla/requirements.txt
+      become: true
+      delegate_to: "primary"
+    - name: debug
+      shell:
+        cmd: |
+          pwd
+          ls -alh
+      register: debug_shell
+      become: true
+
+    - debug: var=debug_shell
+
+    - name: generate passwords
+      shell: "{{ zuul.project.src_dir }}/tools/generate_passwords.py"
+      delegate_to: "primary"
+
+    - shell:
+        cmd: |
+          set -e
+          set -x
+          export BASE_DISTRO={{ base_distro }}
+          export INSTALL_TYPE={{ install_type }}
+          export IN_PROJECT_JOB=1
+
+          tools/setup_gate.sh
+        executable: /bin/bash
+        chdir: "{{ zuul.project.src_dir }}"
+      environment: '{{ zuul | zuul_legacy_vars }}'
