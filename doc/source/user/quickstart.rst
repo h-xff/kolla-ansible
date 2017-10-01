@@ -435,7 +435,7 @@ to include the MTU size to be used for Docker containers.
     [Service]
     MountFlags=shared
     ExecStart=
-    ExecStart=/usr/bin/docker daemon \
+    ExecStart=/usr/bin/dockerd \
      -H fd:// \
      --mtu 1400
 

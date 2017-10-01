@@ -103,14 +103,14 @@ section:
     MountFlags=shared
     EnvironmentFile=/etc/sysconfig/docker
     ExecStart=
-    ExecStart=/usr/bin/docker daemon $INSECURE_REGISTRY
+    ExecStart=/usr/bin/dockerd $INSECURE_REGISTRY
 
     # Ubuntu
     [Service]
     MountFlags=shared
     EnvironmentFile=-/etc/default/docker
     ExecStart=
-    ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS
+    ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS
 
 Restart Docker by executing the following commands:
 
