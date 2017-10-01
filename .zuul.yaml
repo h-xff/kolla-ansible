@@ -1,0 +1,22 @@
+- project:
+    name: openstack/kolla-ansible
+    check:
+      jobs:
+        - kolla-ansible-centos-source
+    gate:
+      jobs:
+        - kolla-ansible-centos-source
+
+- job:
+    name: kolla-ansible-centos-source
+    run: tools/run
+    post-run: tools/post
+    nodeset: centos-7
+    timeout: 5400
+    attempts: 1
+    vars:
+      base_distro: centos
+      install_type: source
+    required-projects:
+      - openstack/kolla
+      - openstack/requirements
