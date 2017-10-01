@@ -1,0 +1,51 @@
+---
+- hosts: all
+  vars:
+    logs_dir: "/tmp/logs"
+  tasks:
+    - name: Ensure /tmp/logs/ dir
+      file:
+        path: "{{ logs_dir }}"
+        state: "directory"
+
+    - name: Ensure primary node directories
+      file:
+        path: "{{ logs_dir }}/{{ item }}"
+        state: "directory"
+        mode: 0777
+      with_items:
+        - "docker_logs"
+        - "kolla_configs"
+        - "system_logs"
+        - "kolla"
+
+    - name: Run diagnostics script
+      script: get_logs.sh
+      register: get_logs_result
+      become: true
+      failed_when: false
+
+    - name: Print get_logs output
+      debug:
+        msg: "{{ get_logs_result.stdout }}"
+
+    - name: Copy inventory file to logs
+      synchronize:
+        src: "/tmp/kolla/inventory"
+        dest: "{{ logs_dir }}/inventory"
+        mode: pull
+      when:
+        - inventory_hostname == "primary"
+
+    - name: Download logs to executor
+      synchronize:
+        dest: "{{ zuul.executor.log_root }}/{{ inventory_hostname }}"
+        mode: pull
+        src: "{{ logs_dir }}"
+
+    # TODO collect dump info 
+
+    - name: Fail if get_logs has failed
+      fail:
+        msg: "{{ get_logs_result.stdout }}"
+      when: get_logs_result.rc != 0
