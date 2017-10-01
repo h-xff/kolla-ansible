@@ -2,7 +2,7 @@
 
 copy_logs() {
     set +o errexit
-    LOG_DIR=$(readlink -f /tmp/logs)
+    LOG_DIR=$(readlink -f /tmp/logs)/kolla
 
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* ${LOG_DIR}/kolla/
     cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
