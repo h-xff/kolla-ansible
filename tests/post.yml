@@ -1,30 +1,25 @@
 ---
 - hosts: all
   tasks:
-    - name: Check node role
-      command: "cat /etc/nodepool/role"
-      register: node_role
-
-    - set_fact: node_role="{{ node_role.stdout }}"
-
-    - name: Ensure /tmp/logs dir
+    - name: Ensure /tmp/logs/kolla dir
       file:
-        path: "/tmp/logs"
+        path: "/tmp/logs/kolla"
         state: "directory"
-      when:
-        - node_role == "sub"
 
     - name: Get /tmp/logs symlink target
       command: "readlink -f /tmp/logs"
       register: logs_target
 
+    - set_fact:
+        logs_dir: "{{ logs_target.stdout }}/kolla"
+
     - name: Ensure primary node directories
       file:
-        path: "{{ logs_target.stdout }}/{{ item }}"
+        path: "{{ logs_dir }}/{{ item }}"
         state: "directory"
         mode: 0777
       when:
-        - node_role == "primary"
+        - inventory_hostname == "primary"
       with_items:
         - "subnodes"
         - "docker_logs"
@@ -38,7 +33,7 @@
         state: "directory"
         mode: 0777
       when:
-        - node_role == "sub"
+        - inventory_hostname != "primary"
       with_items:
         - "docker_logs"
         - "kolla_configs"
@@ -48,6 +43,7 @@
     - name: Run diagnostics script
       script: get_logs.sh
       register: get_logs_result
+      become: true
       failed_when: false
 
     - name: Print get_logs output
@@ -55,18 +51,15 @@
         msg: "{{ get_logs_result.stdout }}"
 
     - name: Run dump_info script
-      script: ../tools/dump_info.sh
+      script: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/tools/dump_info.sh"
 
     - name: Download logs from all subnodes
       synchronize:
         src: "/tmp/logs"
-        dest: "{{ logs_target.stdout }}/subnodes/{{ ansible_hostname }}"
+        dest: "{{ logs_dir }}/subnodes/{{ ansible_hostname }}"
         mode: "pull"
       when:
-        - node_role == "sub"
-
-    - name: Change permission of all log files
-      command: "chmod -R 777 {{ logs_target.stdout }}"
+        - inventory_hostname != "primary"
 
     - name: Fail if get_logs has failed
       fail:
@@ -75,14 +68,13 @@
 
     - name: Copy inventory file to logs
       copy:
-        src: "/tmp/kolla/raw_inventory"
-        dest: "{{ logs_target.stdout }}/ansible/inventory"
+        src: "{{ zuul.executor.work_root }}/inventory"
+        dest: "{{ logs_dir }}/ansible/inventory"
       when:
-        - node_role == "primary"
+        - inventory_hostname != "primary"
 
-    - name: Copy hosts file to logs
-      copy:
-        src: "/etc/hosts"
-        dest: "{{ logs_target.stdout }}/system_logs/hosts"
-      when:
-        - node_role == "primary"
+    - name: Download logs to executor
+      synchronize:
+        dest: "{{ zuul.executor.log_root }}/{{ inventory_hostname }}"
+        mode: pull
+        src: "{{ logs_dir }}"
