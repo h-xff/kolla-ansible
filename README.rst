@@ -50,6 +50,7 @@ Kolla-Ansible deploys containers for the following OpenStack projects:
 - `CloudKitty <https://docs.openstack.org/cloudkitty/latest/>`__
 - `Congress <https://docs.openstack.org/congress/latest/>`__
 - `Designate <https://docs.openstack.org/designate/latest/>`__
+- `EC2API <https://wiki.openstack.org/wiki/EC2API>`__
 - `Freezer <https://wiki.openstack.org/wiki/Freezer-docs>`__
 - `Glance <https://docs.openstack.org/glance/latest/>`__
 - `Heat <https://docs.openstack.org/heat/latest/>`__
