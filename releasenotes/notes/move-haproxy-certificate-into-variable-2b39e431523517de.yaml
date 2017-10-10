@@ -1,0 +1,12 @@
+---
+upgrade:
+  - |
+    The parameter kolla_external_fqdn_cert now contains the entire certificate
+    as content. Not as before the path to a file containing the certificate.
+
+    This change is necessary to be able to encrypt the certificate already
+    before Ansible 2.4 with Vault as a parameter. The decryption of entire
+    files using the copy task was introduced with Ansible 2.4.
+
+    When upgrading, when using TLS for the HAProxy service, this parameter
+    must be adjusted.
