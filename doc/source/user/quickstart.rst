@@ -115,8 +115,8 @@ before proceeding:
 ::
 
     #CentOS
-    yum install epel-release
-    yum install python-pip
+    yum install -y epel-release
+    yum install -y python-pip
     pip install -U pip
 
     #Ubuntu
@@ -129,7 +129,7 @@ Install dependencies needed to build the code with ``pip`` package manager.
 ::
 
     #CentOS
-    yum install python-devel libffi-devel gcc openssl-devel libselinux-python
+    yum install -y python-devel libffi-devel gcc openssl-devel libselinux-python
 
     #Ubuntu
     apt-get install python-dev libffi-dev gcc libssl-dev python-selinux
@@ -149,7 +149,7 @@ On CentOS or RHEL systems, this can be done using:
 
 ::
 
-    yum install ansible
+    yum install -y ansible
 
 Many DEB based systems do not meet Kolla's Ansible version requirements. It is
 recommended to use pip to install Ansible >2.0. Finally Ansible >2.0 may be
@@ -251,7 +251,7 @@ To install, start, and enable ntp on CentOS execute the following:
 ::
 
     # CentOS 7
-    yum install ntp
+    yum install -y ntp
     systemctl enable ntpd.service
     systemctl start ntpd.service
 
