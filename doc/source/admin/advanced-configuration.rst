@@ -163,6 +163,9 @@ editing ``/etc/kolla/globals.yml`` and adding the following line.
 
 Kolla allows the operator to override configuration of services. Kolla will
 look for a file in ``/etc/kolla/config/<< service name >>/<< config file >>``.
+
+.. note:: With policy.json file, Kolla just copy it.
+
 This can be done per-project, per-service or per-service-on-specified-host.
 For example to override scheduler_max_attempts in nova scheduler, the operator
 needs to create ``/etc/kolla/config/nova/nova-scheduler.conf`` with content:
