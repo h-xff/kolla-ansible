@@ -192,6 +192,13 @@ operator needs to create ``/etc/kolla/config/global.conf`` with content:
    [database]
    max_pool_size = 100
 
+In case the operators want to customize **policy.json** file, they should
+create a full policy.json file for specific project in the same directory
+like bellow and Kolla will overwrite default policy.json file with it.
+For example to overwrite policy.json file of nova project, the operator
+needs to grab policy.json from nova project source code, update rules and
+then put it to ``/etc/kolla/config/nova/policy.json``.
+
 The operator can make these changes after services were already deployed by
 using following command:
 
