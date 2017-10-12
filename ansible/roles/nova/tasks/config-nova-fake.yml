@@ -46,7 +46,7 @@
       - "kolla_logs:/var/log/kolla/"
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
   when:
-    - action != "config"
+    - method != "config"
     - inventory_hostname in groups['compute']
     - enable_nova_fake | bool
   notify:
