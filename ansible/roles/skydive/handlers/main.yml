@@ -13,7 +13,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
   when:
-    - action != "config"
+    - method != "config"
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -35,10 +35,9 @@
     privileged: "{{ service.privileged }}"
     volumes: "{{ service.volumes }}"
   when:
-    - action != "config"
+    - method != "config"
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
       or skydive_conf.changed |bool
       or skydive_agent_container.changed | bool
-
