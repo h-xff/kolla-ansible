@@ -483,7 +483,8 @@ View the images.
 
 Developers running from master are required to build container images as the
 Docker Hub does not contain built images for the master branch. Reference the
-`Building Container Images`_ for more advanced build configuration.
+`Building Container Images <https://docs.openstack.org/kolla/latest/admin/image-building.html>`_
+for more advanced build configuration.
 
 To build images using default parameters run:
 
