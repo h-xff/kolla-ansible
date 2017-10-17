@@ -2,9 +2,10 @@
     name: openstack/kolla-ansible
     check:
       jobs:
-        - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
+          # - kolla-ansible-centos-source
+          # - kolla-ansible-ubuntu-source
+          # - kolla-ansible-oraclelinux-source
+        - kolla-ansible-ubuntu-source-ceph
 
 - nodeset:
     name: kolla-ansible-centos
@@ -18,13 +19,31 @@
       - name: primary
         label: ubuntu-xenial
 
+- nodeset:
+    name: kolla-ansible-xenial-multi
+    nodes:
+      - name: primary
+        label: ubuntu-xenial
+      - name: secondary1
+        label: ubuntu-xenial
+      - name: secondary2
+        label: ubuntu-xenial
+    groups:
+      - name: switch
+        nodes:
+          - primary
+      - name: peers
+        nodes:
+          - secondary1
+          - secondary2
+
 - job:
     name: kolla-ansible-base
     pre-run: tests/pre
     run: tests/run
     post-run: tests/post
     attempts: 1
-    timeout: 10800
+    timeout: 5400
     required-projects:
       - openstack/kolla
       - openstack/requirements
@@ -85,3 +104,12 @@
     vars:
       base_distro: oraclelinux
       install_type: binary
+
+- job:
+    name: kolla-ansible-ubuntu-source-ceph
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-xenial-multi
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      scenario: ceph
