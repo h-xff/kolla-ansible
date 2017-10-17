@@ -1,9 +1,11 @@
 ---
-- hosts: all
+- hosts: primary
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
   tasks:
+    - setup:
+
     - name: ensure /etc/kolla exists
       file:
         path: "/etc/kolla"
@@ -11,15 +13,9 @@
         mode: 0777
       become: true
 
-    - set_fact:
-        nodes: |
-          {% for host in hostvars %}
-          {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_become=true ansible_user={{ hostvars[host]['ansible_user'] }}
-          {% endfor %}
-
     - name: copy default ansible kolla-ansible inventory
-      copy:
-        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/ansible/inventory/all-in-one"
+      template:
+        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/tests/templates/inventory.j2"
         dest: "{{ kolla_inventory_path }}"
       delegate_to: "primary"
 
@@ -32,8 +28,9 @@
 
     - name: generate global.yml file
       vars:
-        api_interface_name: "{{ hostvars['primary']['ansible_default_ipv4'].alias }}"
+        api_interface_name: "brinfra"
         api_interface_address: "{{ hostvars['primary']['nodepool']['private_ipv4'] }}"
+        floating_ip: "172.24.4.250"
       template:
         src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/tests/templates/globals-default.j2"
         dest: /etc/kolla/globals.yml
