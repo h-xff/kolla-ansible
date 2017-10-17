@@ -1,11 +1,13 @@
 ---
-- hosts: all
+- hosts: primary
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
   tasks:
+    - setup:
+
     - name: ensure /etc/kolla exists
       file:
         path: "/etc/kolla"
@@ -13,40 +15,17 @@
         mode: 0777
       become: true
 
-    - set_fact:
-        nodes: |
-          {% for host in hostvars %}
-          {{ host }} ansible_host={{ hostvars[host]['nodepool']['private_ipv4'] }} ansible_become=true ansible_user={{ hostvars[host]['ansible_user'] }}
-          {% endfor %}
-
     - name: copy default ansible kolla-ansible inventory
-      copy:
-        src: "{{ kolla_ansible_full_src_dir }}/ansible/inventory/all-in-one"
+      template:
+        src: "{{ zuul.executor.work_root }}/{{ zuul.project.src_dir }}/tests/templates/inventory.j2"
         dest: "{{ kolla_inventory_path }}"
       delegate_to: "primary"
 
-    - name: replace localhost with IPs
-      replace:
-        path: "{{ kolla_inventory_path }}"
-        regexp: "localhost.*$"
-        replace: "{{ nodes }}"
-      delegate_to: "primary"
-
-    # FIXME: in multi node env, api_interface may be different on each node.
-    - name: detect api_interface_name variable
-      vars:
-        ansible_interface_name: "ansible_{{ item.replace('-', '_') }}"
-        api_interface_address: "{{ hostvars[inventory_hostname]['nodepool']['private_ipv4'] }}"
-      set_fact:
-        api_interface_name: "{{ item }}"
-        api_interface_address: "{{ api_interface_address }}"
-      when:
-        - hostvars[inventory_hostname][ansible_interface_name]['ipv4'] is defined
-        - hostvars[inventory_hostname][ansible_interface_name]['ipv4']['address'] == api_interface_address
-      with_items: "{{ ansible_interfaces }}"
-      delegate_to: "primary"
-
     - name: generate global.yml file
+      vars:
+        api_interface_name: "brinfra"
+        api_interface_address: "{{ hostvars['primary']['nodepool']['private_ipv4'] }}"
+        floating_ip: "172.24.4.250"
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
         dest: /etc/kolla/globals.yml
@@ -80,6 +59,12 @@
     - name: generate passwords
       shell: "{{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
       delegate_to: "primary"
+
+    - name: remove original /etc/hosts
+      file:
+        path: /etc/hosts
+        state: absent
+      become: true
 
     - shell:
         cmd: |
