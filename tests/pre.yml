@@ -18,3 +18,71 @@
         - "system_logs"
         - "kolla"
         - "ansible"
+
+
+- name: Configure a multi node environment
+  hosts: all
+  tasks:
+    # TODO: Add groups['all'] | length > 1 conditional when the truncated JSON
+    # issue is resolved, see:
+    # - https://github.com/ansible/ansible/issues/30385
+    # - https://review.openstack.org/#/c/504238/
+    - name: Set up multi-node known hosts
+      include_role:
+        name: multi-node-known-hosts
+
+    - name: Set up multi-node hosts file
+      include_role:
+        name: multi-node-hosts-file
+
+    - name: Set up multi-node firewall
+      include_role:
+        name: multi-node-firewall
+
+- name: Configure multi-node networking switch and peer nodes
+  hosts:
+    - switch
+    - peers
+  roles:
+    - multi-node-bridge
+  vars:
+    bridge_name: "brinfra"
+    bridge_mtu: 1400
+
+- name: Confirm connection is working
+  hosts:
+    - switch
+    - peers
+  vars:
+    testing_iface: "brinfra"
+    testing_port: 4567
+  become: true
+  tasks:
+    - setup:
+
+    - apt:
+        name: netcat
+
+    - name: start nc
+      shell: "nc -l {{ testing_port }} -k >> ~/nc & echo $!"
+      register: nc_pid
+      when: inventory_hostname in groups['switch']
+
+    - name: send netcat test message
+      shell: 'echo {{ ansible_hostname }} | nc -w10 {{ hostvars[groups["switch"][0]]["ansible_" + testing_iface]["ipv4"]["address"] }} {{ testing_port }}'
+      when: inventory_hostname in groups['peers']
+
+    - name: kill netcat
+      shell: 'kill -9 {{ nc_pid.stdout }}'
+      when: inventory_hostname in groups['switch']
+
+    - name: check hostnames that made successful connection
+      shell: 'cat ~/nc'
+      register: nc_result
+      when: inventory_hostname in groups['switch']
+
+    - name: print successfull connections
+      debug:
+        msg: '{{ nc_result.stdout }}'
+      when: inventory_hostname in groups['switch']
+
