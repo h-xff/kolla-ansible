@@ -103,7 +103,7 @@ section:
     MountFlags=shared
     EnvironmentFile=/etc/sysconfig/docker
     ExecStart=
-    ExecStart=/usr/bin/docker daemon $INSECURE_REGISTRY
+    ExecStart=/usr/bin/dockerd $INSECURE_REGISTRY
 
     # Ubuntu
     [Service]
