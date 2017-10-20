@@ -5,6 +5,9 @@
         - kolla-ansible-centos-source
         - kolla-ansible-ubuntu-source
         - kolla-ansible-oraclelinux-source
+        - kolla-ansible-centos-binary
+        - kolla-ansible-ubuntu-binary
+        - kolla-ansible-oraclelinux-binary
 
 - nodeset:
     name: kolla-ansible-centos
@@ -25,6 +28,7 @@
     post-run: tests/post
     attempts: 1
     timeout: 10800
+    voting: false
     required-projects:
       - openstack/kolla
       - openstack/requirements
@@ -55,3 +59,27 @@
     vars:
       base_distro: oraclelinux
       install_type: source
+
+- job:
+    name: kolla-ansible-centos-binary
+    parent:  kolla-ansible-base
+    nodeset: kolla-ansible-centos
+    vars:
+      base_distro: centos
+      install_type: binary
+
+- job:
+    name: kolla-ansible-ubuntu-binary
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-xenial
+    vars:
+      base_distro: ubuntu
+      install_type: binary
+
+- job:
+    name: kolla-ansible-oraclelinux-binary
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos
+    vars:
+      base_distro: oraclelinux
+      install_type: binary
