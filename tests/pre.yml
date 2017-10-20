@@ -18,3 +18,21 @@
         - "system_logs"
         - "kolla"
         - "ansible"
+
+    - name: generate /etc/hosts file
+      copy:
+        content: |
+          127.0.0.1 localhost
+          {% for host in hostvars %}
+          {{ hostvars[host]['ansible_host'] }} {{ host }}
+          {% if host != hostvars[host]['ansible_hostname'] %}
+          {{ hostvars[host]['ansible_host'] }} {{ hostvars[host]['ansible_hostname'] }}
+          {% endif %}
+          {% endfor %}
+        dest: /etc/hosts
+      become: true
+
+    - name: set new hostname based on ansible inventory file
+      hostname:
+        name: "{{ ansible_host }}"
+      become: true
