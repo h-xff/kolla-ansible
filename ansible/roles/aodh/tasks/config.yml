@@ -60,20 +60,25 @@
     - Restart aodh-api container
 
 - name: Check if policies shall be overwritten
-  local_action: stat path="{{ node_custom_config }}/aodh/policy.json"
+  vars:
+    format: "{{ item }}"
+  local_action: stat path="{{ node_custom_config }}/aodh/policy.{{ format }}"
   run_once: True
   register: aodh_policy
+  with_items: "{ policy_format_list }}"
 
 - name: Copying over existing policy.json
   template:
     src: "{{ node_custom_config }}/aodh/policy.json"
-    dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
+    dest: "{{ node_config_directory }}/{{ item[0].key }}/policy.{{ item[1].value }}"
   register: aodh_policy_jsons
   when:
-    - aodh_policy.stat.exists
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ aodh_services }}"
+    - item[1].stat.exists
+    - inventory_hostname in groups[item[0].value.group]
+    - item[0].value.enabled | bool
+  with_dict:
+    - "{{ aodh_services }}"
+    - "{{ aodh_policy.results }}"
   notify:
     - Restart aodh-api container
     - Restart aodh-evaluator container
