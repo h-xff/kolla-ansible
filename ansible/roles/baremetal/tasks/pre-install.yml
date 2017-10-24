@@ -21,7 +21,7 @@
       dest: /etc/hosts
       marker: "# {mark} ANSIBLE GENERATED HOSTS"
       block: |
-          {% for host in groups['all'] %}
+          {% for host in groups['baremetal'] %}
           {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }} {{ hostvars[host]['ansible_hostname'] }}
           {% endfor %}
   become: True
