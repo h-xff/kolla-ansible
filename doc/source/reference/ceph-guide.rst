@@ -124,6 +124,19 @@ copies for the pools before deployment. Modify the file
     osd pool default size = 1
     osd pool default min size = 1
 
+To build a high performance and security Ceph Storage Cluster, ceph community
+recommend the use of two separate networks: public network and cluster network.
+Edit the ``/etc/kolla/globals.yml`` and enable the ``cluster_interface``:
+
+.. code-block:: ini
+
+   cluster_interface: "{{ network_interface }}"
+
+.. end
+
+For more details, see `NETWORK CONFIGURATION REFERENCE
+<http://docs.ceph.com/docs/master/rados/configuration/network-config-ref/>`_ of
+Ceph Documentation.
 
 Deployment
 ==========
