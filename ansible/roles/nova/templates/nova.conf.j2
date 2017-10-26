@@ -8,8 +8,8 @@ state_path = /var/lib/nova
 
 osapi_compute_listen = {{ api_interface_address }}
 osapi_compute_listen_port = {{ nova_api_port }}
-osapi_compute_workers = {{ openstack_service_workers }}
-metadata_workers = {{ openstack_service_workers }}
+osapi_compute_workers = {{ nova_service_workers }}
+metadata_workers = {{ nova_service_workers }}
 
 metadata_listen = {{ api_interface_address }}
 metadata_listen_port = {{ nova_metadata_port }}
@@ -54,7 +54,7 @@ transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}
 use_forwarded_for = true
 
 [conductor]
-workers = {{ openstack_service_workers }}
+workers = {{ nova_service_workers }}
 
 {% if nova_console == 'novnc' %}
 [vnc]

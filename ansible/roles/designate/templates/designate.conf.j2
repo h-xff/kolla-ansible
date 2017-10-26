@@ -8,13 +8,13 @@ transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}
 
 [service:central]
 default_pool_id = {{ designate_pool_id }}
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 
 [service:api]
 listen = {{ api_interface_address }}:{{ designate_api_port }}
 api_base_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ designate_api_port }}
 enabled_extensions_v2 = 'quotas, reports'
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 
 [keystone_authtoken]
 auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
@@ -34,12 +34,12 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [service:sink]
 enabled_notification_handlers = nova_fixed, neutron_floatingip
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 
 {% if service_name == 'designate-mdns' %}
 [service:mdns]
 listen = {{ hostvars[inventory_hostname]['ansible_' + dns_interface]['ipv4']['address'] }}:{{ designate_mdns_port }}
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 {% endif %}
 
 [service:worker]
@@ -47,12 +47,12 @@ workers = {{ openstack_service_workers }}
 # is fixed. Enabled is deprecated but without explicitly enabling worker service not start
 enabled = True
 notify = True
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 
 [service:pool_manager]
 cache_driver = sqlalchemy
 pool_id = {{ designate_pool_id }}
-workers = {{ openstack_service_workers }}
+workers = {{ designate_service_workers }}
 
 [pool_manager_cache:sqlalchemy]
 connection = mysql+pymysql://{{ designate_pool_manager_database_user }}:{{ designate_pool_manager_database_password }}@{{ designate_pool_manager_database_address }}/{{ designate_pool_manager_database_name }}
