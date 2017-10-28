@@ -394,7 +394,7 @@ source of images. Reference the
 `Multinode Deployment of Kolla <https://docs.openstack.org/project-deploy-guide/kolla-ansible/pike/multinode.html>`_
 for more information on using a local Docker registry.
 Otherwise, the Docker Hub Image Registry contains all
-images from each of Kolla’s major releases. The latest release tag is 5.0.0 for
+images from each of Kolla’s major releases. The latest release tag is 5.0.1 for
 Pike.
 
 Automatic host bootstrap
