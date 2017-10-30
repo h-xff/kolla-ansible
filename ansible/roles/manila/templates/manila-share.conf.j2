@@ -84,3 +84,14 @@ hitachi_hnas_evs_id = {{ hnas_evs_id }}
 hitachi_hnas_evs_ip = {{ hnas_evs_ip }}
 hitachi_hnas_file_system_name = {{ hnas_file_system_name }}
 {% endif %}
+
+{% if enable_manila_backend_cephfs | bool %}
+[cephfs1]
+driver_handles_share_servers = False
+share_backend_name = CEPHFS1
+share_driver = manila.share.drivers.cephfs.cephfs_native.CephFSNativeDriver
+cephfs_conf_path = /etc/ceph/ceph.conf
+cephfs_auth_id = manila
+cephfs_cluster_name = ceph
+cephfs_enable_snapshots = False
+{% endif %}
