@@ -21,7 +21,6 @@ Enable Skydive in ``/etc/kolla/globals.yml``
 .. code-block:: console
 
     enable_skydive: "yes"
-    enable_elasticsearch: "yes"
 
 Verify operation
 ----------------
