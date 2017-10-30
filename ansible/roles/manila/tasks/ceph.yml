@@ -1,0 +1,47 @@
+---
+- name: Ensuring config directory exists
+  vars:
+    services_need_directory:
+      - "manila-share"
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - item.key in services_need_directory
+  with_dict: "{{ manila_services }}"
+
+- name: Copying over ceph.conf(s)
+  vars:
+    services_need_config:
+      - "manila-share"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/../ceph/templates/ceph.conf.j2"
+      - "{{ node_custom_config }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph/{{ inventory_hostname }}/ceph.conf"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - item.key in services_need_config
+  with_dict: "{{ manila_services }}"
+
+- name: Pulling cephx keyring for manila
+  command: docker exec ceph_mon ceph auth get-or-create client.manila mon 'allow r, allow command "auth del", allow command "auth caps", allow command "auth get", allow command "auth get-or-create"' osd 'allow ru' mds 'allow *'
+  register: cephx_key_manila
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  run_once: True
+
+- name: Pushing cephx keyring
+  copy:
+    content: "{{ item.content }}\n\r"
+    dest: "{{ node_config_directory }}/{{ item.service_name }}/ceph.client.{{ item.key_name }}.keyring"
+    mode: "0600"
+  with_items:
+    - { service_name: "manila-share", key_name: "manila", content: "{{ cephx_key_manila.stdout }}" }
+  when:
+    - inventory_hostname in groups[item.service_name]
+    - manila_services[item.service_name].enabled | bool
