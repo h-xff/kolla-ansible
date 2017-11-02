@@ -9,14 +9,23 @@
     - "ceph-osd"
     - "ceph-rgw"
 
-- name: Copying over config.json files for services
+- name: Copying over config.json files for ceph-mon
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  with_items:
-    - "ceph-mon"
-    - "ceph-osd"
-    - "ceph-rgw"
+    src: "ceph-mon.json.j2"
+    dest: "{{ node_config_directory }}/ceph-mon/config.json"
+  when: inventory_hostname in groups['ceph-mon']
+
+- name: Copying over config.json files for ceph-osd
+  template:
+    src: "ceph-osd.json.j2"
+    dest: "{{ node_config_directory }}/ceph-osd/config.json"
+  when: inventory_hostname in groups['ceph-osd']
+
+- name: Copying over config.json files for ceph-rgw
+  template:
+    src: "ceph-rgw.json.j2"
+    dest: "{{ node_config_directory }}/ceph-rgw/config.json"
+  when: inventory_hostname in groups['ceph-rgw']
 
 - name: Copying over ceph.conf
   vars:
