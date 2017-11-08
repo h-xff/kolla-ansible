@@ -53,12 +53,21 @@
             "owner": "{{ fluentd_user }}",
             "perm": "0600"
         },
+{% if kolla_base_distro in ['ubuntu', 'debian'] %}
+        {
+            "source": "{{ container_config_directory }}/filter/01-rewrite.conf",
+            "dest": "{{ fluentd_dir }}/filter/00-rewrite.conf",
+            "owner": "{{ fluentd_user }}",
+            "perm": "0600"
+        }
+{% else %}
         {
             "source": "{{ container_config_directory }}/filter/01-rewrite.conf",
             "dest": "{{ fluentd_dir }}/filter/01-rewrite.conf",
             "owner": "{{ fluentd_user }}",
             "perm": "0600"
-        },
+        }
+{% endif %},
         {
             "source": "{{ container_config_directory }}/format/apache_access.conf",
             "dest": "{{ fluentd_dir }}/format/apache_access.conf",
