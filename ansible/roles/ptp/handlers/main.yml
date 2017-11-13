@@ -1,0 +1,23 @@
+---
+- name: Restart ptp container
+  vars:
+    service_name: "ptp"
+    service: "{{ ptp_services[service_name] }}"
+    config_json: "{{ ptp_config_json.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    start_ptp: "{{ start_ptp-script.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    check_ptp_container: "{{ check_ptp_container.results|selectattr('item.key', 'equalto', service_name)|first }}"
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    privileged: "{{ service.privileged }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - config_json.changed | bool
+      or ptp4l_conf.changed | bool
+      or start-ptp.changed | bool
+      or check_ptp_container.changed | bool
