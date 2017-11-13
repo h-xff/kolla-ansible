@@ -85,19 +85,23 @@
     - Restart designate-backend-bind9 container
 
 - name: Copying over rndc.conf
+  vars:
+    service: "{{ designate_services['designate-backend-bind9'] }}"
   template:
     src: "rndc.conf.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/rndc.conf"
+    dest: "{{ node_config_directory }}/designate-backend-bind9/rndc.conf"
   register: designate_rndc_conf
   when:
     - designate_backend == 'bind9' and designate_backend_external == 'no'
-    - item.key in [ "designate-backend-bind9", "designate-worker" ]
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ designate_services }}"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/designate/designate-backend-bind9/{{ inventory_hostname }}/rndc.conf"
+    - "{{ node_custom_config }}/designate/designate-backend-bind9/rndc.conf"
+    - "{{ node_custom_config }}/designate/rndc.conf"
+    - "{{ role_path }}/templates/rndc.conf.j2"
   notify:
     - Restart designate-backend-bind9 container
-    - Restart designate-worker container
 
 - name: Copying over rndc.key
   template:
