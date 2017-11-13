@@ -735,3 +735,13 @@
     - { role: vitrage,
         tags: vitrage,
         when: enable_vitrage | bool }
+
+- name: Apply role ptp
+  gather_facts: false
+  hosts:
+    - ptp-ordinary
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: ptp,
+        tags: ptp,
+        when: enable_ptp | bool }

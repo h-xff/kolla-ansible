@@ -453,6 +453,7 @@ enable_openvswitch: "{{ neutron_plugin_agent != 'linuxbridge' | bool }}"
 enable_ovs_dpdk: "no"
 enable_osprofiler: "no"
 enable_panko: "no"
+enable_ptp: "no"
 enable_qdrouterd: "{{ 'yes' if om_rpc_transport == 'amqp' else 'no' }}"
 enable_rally: "no"
 enable_redis: "no"
@@ -727,3 +728,13 @@ opendaylight_allowed_network_types: '"flat", "vlan", "vxlan"'
 xenserver_himn_ip: "169.254.0.1"
 xenserver_username: "root"
 xenserver_connect_protocol: "https"
+
+################
+# PTP options
+################
+# ptp network interface name
+ptp4l_network_interface: "{{ network_interface }}"
+# ptp message transport protocol, valid options are [UDPv4, UDPv6, L2]
+ptp4l_network_transport: "UDPv4"
+# ptp delay mechanism, valid options are [E2E, P2P, Auto]
+ptp4l_delay_mechanism: "E2E"
