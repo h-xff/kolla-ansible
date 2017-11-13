@@ -1,0 +1,58 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  with_dict:
+    - "{{ ptp_services }}"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: ptp_config_json
+  with_dict:
+    - "{{ ptp_services }}"
+  notify:
+    - Restart ptp container
+
+- name: Copying over ptp4l.conf
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/ptp/ptp4l.conf"
+  with_first_found:
+    - "{{ node_custom_config }}/ptp/{{ inventory_hostname }}/ptp4l.conf"
+    - "{{ node_custom_config }}/ptp/ptp4l.conf"
+    - "ptp4l.conf.j2"
+  register: ptp4l_conf
+  notify:
+    - Restart ptp container
+
+- name: Copying over start-ptp
+  template:
+    src: "{{ role_path }}/templates/start-ptp.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/start-ptp"
+  register: start-ptp_script
+  with_dict:
+    - "{{ ptp_services }}"
+  notify:
+    - Restart ptp container
+
+- name: Check ptp container
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_ptp_container
+  when:
+    - action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ptp_services }}"
+  notify:
+    - Restart ptp container
+

@@ -461,6 +461,7 @@ enable_openvswitch: "{{ neutron_plugin_agent != 'linuxbridge' | bool }}"
 enable_ovs_dpdk: "no"
 enable_osprofiler: "no"
 enable_panko: "no"
+enable_ptp: "no"
 enable_qdrouterd: "{{ 'yes' if om_rpc_transport == 'amqp' else 'no' }}"
 enable_rally: "no"
 enable_redis: "no"
@@ -749,3 +750,13 @@ use_preconfigured_databases: "no"
 # whether to use a common, preconfigured user
 # for all component databases
 use_common_mariadb_user: "no"
+
+################
+# PTP options
+################
+# ptp network interface name
+ptp4l_network_interface: "{{ network_interface }}"
+# ptp message transport protocol, valid options are [UDPv4, UDPv6, L2]
+ptp4l_network_transport: "UDPv4"
+# ptp delay mechanism, valid options are [E2E, P2P, Auto]
+ptp4l_delay_mechanism: "E2E"
