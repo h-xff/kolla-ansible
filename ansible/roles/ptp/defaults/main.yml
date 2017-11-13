@@ -1,0 +1,33 @@
+---
+project_name: "ptp"
+
+ptp_services:
+  ptp:
+    container_name: "ptp"
+    group: "ptp-ordinary"
+    image: "{{ ptp_image_full }}"
+    enabled: True
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/ptp/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla"
+
+
+####################
+# Docker
+####################
+ptp_install_type: "{{ kolla_install_type }}"
+ptp_tag: "{{ openstack_release }}"
+ptp_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-ptp"
+ptp_image_full: "{{ ptp_image }}:{{ ptp_tag }}"
+
+################
+# PTP options
+################
+# ptp network interface name
+ptp4l_network_interface: "{{ network_interface }}"
+# ptp message transport protocol, valid options are [UDPv4, UDPv6, L2]
+ptp4l_network_transport: "UDPv4"
+# ptp delay mechanism, valid options are [E2E, P2P, Auto]
+ptp4l_delay_mechanism: "E2E"
