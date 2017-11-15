@@ -51,34 +51,4 @@ function setup_disk {
     sudo mount -o noatime,subvol=docker ${DEV} /var/lib/docker
 }
 
-# (SamYaple)TODO: Remove the path overriding
-export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-
-sudo tee /etc/yum.repos.d/docker.repo << EOF
-[docker]
-name=Docker Main Repository
-baseurl=https://yum.dockerproject.org/repo/main/centos/7
-enabled=1
-gpgcheck=1
-gpgkey=https://yum.dockerproject.org/gpg
-EOF
-
-sudo yum -y install libffi-devel openssl-devel docker-engine docker-engine-selinux btrfs-progs
-
 setup_disk
-
-# Setup Docker
-sudo mkdir /etc/systemd/system/docker.service.d
-sudo tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/dockerd --storage-driver btrfs --insecure-registry $(cat /etc/nodepool/primary_node_private):4000
-MountFlags=shared
-EOF
-
-sudo systemctl daemon-reload
-
-sudo systemctl start docker
-sudo docker info
-
-echo "Completed $0."
