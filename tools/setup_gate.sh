@@ -6,6 +6,12 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+ls -alh /etc/ci
+
+if [ -f /etc/ci/mirror_info.sh ]; then
+    . /etc/ci/mirror_info.sh
+fi
+
 GIT_PROJECT_DIR=$(mktemp -d)
 
 function clone_repos {
@@ -108,6 +114,9 @@ function setup_node {
 }
 
 function prepare_images {
+    if [[ ${BUILD_IMAGE} == "false" ]]; then
+        return
+    fi
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
     # NOTE(Jeffrey4l): Zuul adds all changes depend on to ZUUL_CHANGES
@@ -116,17 +125,9 @@ function prepare_images {
     # Otherwise, pull images from tarballs.openstack.org site.
     # NOTE(inc0): Publisher variable is set when Kolla runs publisher jobs.
     # When that happens we don't build images, we download them from temp location.
-    if echo "$ZUUL_CHANGES" | grep -i "openstack/kolla:" && ! [[ $PUBLISHER ]]; then
-        pushd "${GIT_PROJECT_DIR}/kolla"
-        sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
-        popd
-    else
-        BRANCH=$(echo "$ZUUL_BRANCH" | cut -d/ -f2)
-        filename=${BASE_DISTRO}-${INSTALL_TYPE}-registry-${BRANCH}.tar.gz
-        wget -q -c -O "/tmp/$filename" \
-            "${NODEPOOL_TARBALLS_MIRROR}/kolla/images/${TMP_REGISTRY}${filename}"
-        sudo tar xzf "/tmp/$filename" -C /opt/kolla_registry
-    fi
+    pushd "${KOLLA_SRC_DIR}"
+    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
+    popd
 }
 
 function sanity_check {
