@@ -87,6 +87,12 @@ is currently running:
 Restart Docker by executing the following commands:
 
 For CentOS or Ubuntu with systemd:
+    # Ubuntu
+    [Service]
+    MountFlags=shared
+    EnvironmentFile=/etc/default/docker
+    ExecStart=
+    ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS
 
 .. code-block:: console
 
