@@ -1,4 +1,11 @@
 ---
+# This won't work. docker do not support url with path, get following error
+#
+#   invalid value "http://mirror.dfw.rax.openstack.org:8081/registry-1.docker/" for
+#   flag --registry-mirror: Unsupported path/query/fragment at end of the URI
+#docker_registry_mirror: "http://{{ zuul_site_mirror_fqdn }}:8081/registry-1.docker/"
+docker_storage_driver: "{{ "btrfs" if ansible_os_family == "RedHat" else "overlay2" }}"
+
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
 
@@ -11,9 +18,14 @@ kolla_internal_vip_address: "169.254.169.10"
 
 network_interface: "{{ api_interface_name }}"
 docker_restart_policy: "never"
-# NOTE(Jeffrey4l): use different a docker namespace name in case it pull image from hub.docker.io when deplying
+{% if need_build_image %}
 docker_namespace: "lokolla"
 docker_registry: "{{ api_interface_address }}:4000"
+{% else %}
+# use docker hub images
+docker_namespace: "kolla"
+openstack_release: "queens"
+{% endif %}
 neutron_external_interface: "fake_interface"
 enable_horizon: "yes"
 enable_heat: "no"
