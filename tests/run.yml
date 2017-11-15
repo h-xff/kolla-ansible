@@ -46,6 +46,10 @@
       with_items: "{{ ansible_interfaces }}"
       delegate_to: "primary"
 
+    - name: test whether need build images
+      set_fact:
+        need_build_image: "{{ zuul['items'] | length > 1 }}"
+
     - name: generate global.yml file
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
@@ -88,6 +92,9 @@
           export BASE_DISTRO={{ base_distro }}
           export INSTALL_TYPE={{ install_type }}
           export NODEPOOL_TARBALLS_MIRROR=http://{{ zuul_site_mirror_fqdn }}:8080/tarballs
+
+          export BUILD_IMAGE={{ need_build_image }}
+          export KOLLA_SRC_DIR={{ ansible_env.HOME }}/src/git.openstack.org/openstack/kolla
 
           tools/setup_gate.sh
         executable: /bin/bash
