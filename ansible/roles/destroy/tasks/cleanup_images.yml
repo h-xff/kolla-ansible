@@ -3,3 +3,4 @@
   command: /tmp/kolla-cleanup/tools/cleanup-images --all
   when:
     - destroy_include_images | bool
+    - inventory_hostname != 'localhost' or (destroy_include_localhost | bool and inventory_hostname == 'localhost')
