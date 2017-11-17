@@ -12,6 +12,12 @@
             "dest": "/etc/ceph/",
             "owner": "manila",
             "perm": "0600"
+        }{% endif %}{% if enable_manila_backend_glusterfs_native | bool %},
+        {
+            "source": "{{ container_config_directory }}/gluster_key.private",
+            "dest": "/etc/glusterfs/key.private",
+            "owner": "manila",
+            "perm": "0600"
         }{% endif %}{% if manila_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ manila_policy_file }}",
