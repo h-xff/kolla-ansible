@@ -112,3 +112,15 @@
   with_dict: "{{ manila_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over gluster_key.private to manila-share
+  vars:
+    service: "{{ manila_services['manila-share'] }}"
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/manila/gluster_key.private"
+      - "{{ node_custom_config }}/manila/manila-share/gluster_key.private"
+    dest: "{{ node_config_directory }}/manila-share/gluster_key.private"
+  when:
+    - enable_manila_backend_glusterfs_native | bool
+    - service.enabled | bool
