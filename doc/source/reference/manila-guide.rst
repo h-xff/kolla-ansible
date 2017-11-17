@@ -354,3 +354,8 @@ migration process
 For more information about how to manage shares, see the
 `Manage shares
 <https://docs.openstack.org/manila/latest/user/create-and-manage-shares.html>`__.
+
+CephFS Native Backend
+=====================
+
+For details, please see :ref:`external-ceph-guide`.
