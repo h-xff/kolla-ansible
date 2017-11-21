@@ -13,6 +13,10 @@ osapi_share_workers = {{ openstack_service_workers }}
 rootwrap_config = /etc/manila/rootwrap.conf
 api_paste_config = /etc/manila/api-paste.ini
 
+{% if enable_manila_backend_cephfs_native | bool %}
+enabled_share_protocols = NFS,CIFS,CEPHFS
+{% endif %}
+
 auth_strategy = keystone
 
 os_region_name = {{ openstack_region_name }}

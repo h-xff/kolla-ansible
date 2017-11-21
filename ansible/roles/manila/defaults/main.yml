@@ -104,5 +104,11 @@ manila_backends:
   - name: "hnas1"
     driver: "hnas"
     enabled: "{{ enable_manila_backend_hnas | bool }}"
+  - name: "cephfsnative1"
+    driver: "cephfsnative"
+    enabled: "{{ enable_manila_backend_cephfs_native | bool }}"
+  - name: "cephfsnfs1"
+    driver: "cephfsnfs"
+    enabled: "{{ enable_manila_backend_cephfs_nfs | bool }}"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
