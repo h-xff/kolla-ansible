@@ -103,15 +103,10 @@
   become: True
   when: ansible_os_family == 'Debian'
 
-- name: Install docker apt gpg key
-  apt_key:
-    url: "{{ docker_apt_url }}/gpg"
-    id: "{{ docker_apt_key_id }}"
-    state: present
-  become: True
-  when:
-    - ansible_os_family == 'Debian'
-    - ansible_distribution == 'Ubuntu'
+- include: install_apt_key_aarch64.yml
+  when: ansible_os_family == 'Debian' and ansible_distribution == 'Ubuntu' and ansible_architecture == 'aarch64'
+- include: install_apt_key.yml
+  when: ansible_os_family == 'Debian' and ansible_distribution == 'Ubuntu' and ansible_architecture != 'aarch64'
 
 - name: Ensure yum repos directory exists
   file:
