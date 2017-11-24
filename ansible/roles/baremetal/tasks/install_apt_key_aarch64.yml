@@ -1,0 +1,9 @@
+- name: Install docker apt gpg key on AArch64
+  apt_key:
+    url: "{{ docker_apt-url_aarch64 }}/Release.key"
+    state: present
+  become: True
+  when:
+    - ansible_os_family == 'Debian'
+    - ansible_distribution == 'Ubuntu'
+    - ansible_architecture == 'aarch64'
