@@ -1,5 +1,5 @@
 ---
-docker_apt_url: "https://apt.dockerproject.org"
+docker_apt_url: "{{ 'http://obs.linaro.org/ERP:/17.12/Debian_9' if ansible_architecture == 'aarch64' else 'https://apt.dockerproject.org' }}"
 docker_apt_key_id: F76221572C52609D
 
 docker_yum_url: "https://yum.dockerproject.org"
@@ -16,7 +16,7 @@ disable_selinux: True
 docker_storage_driver: ""
 
 debian_pkg_install:
- - docker-engine=1.12.*
+ - "{{ 'docker-ce' if ansible_architecture == 'aarch64' else 'docker-engine=1.12.*' }}"
  - git
  - python-setuptools
  - ntp
