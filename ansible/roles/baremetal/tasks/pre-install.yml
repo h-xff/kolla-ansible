@@ -112,6 +112,16 @@
   when:
     - ansible_os_family == 'Debian'
     - ansible_distribution == 'Ubuntu'
+    - ansible_architecture != 'aarch64'
+
+- name: Install docker apt gpg key on AArch64
+  apt_key:
+    url: "{{ docker_apt_url }}/Release.key"
+    state: present
+  become: True
+  when:
+    - ansible_os_family == 'Debian'
+    - ansible_architecture == 'aarch64'
 
 - name: Ensure yum repos directory exists
   file:
