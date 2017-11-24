@@ -1,4 +1,8 @@
 [Service]
 MountFlags=shared
 ExecStart=
+{% if 'debian' == kolla_base_distro and '9' == distro_version %}
+ExecStart=/usr/bin/dockerd{% if docker_registry %} --insecure-registry {{ docker_registry }}{% endif %}{% if docker_storage_driver %} --stroage-driver {{ docker_storage_driver }}{% endif %}
+{% else %}
 ExecStart=/usr/bin/docker daemon{% if docker_registry %} --insecure-registry {{ docker_registry }}{% endif %}{% if docker_storage_driver %} --storage-driver {{ docker_storage_driver }}{% endif %}
+{% endif %}
