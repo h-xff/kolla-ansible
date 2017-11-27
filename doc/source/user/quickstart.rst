@@ -109,11 +109,11 @@ configuration file ``/etc/ansible/ansible.cfg``:
     pipelining=True
     forks=100
 
-Install Kolla
-~~~~~~~~~~~~~
+Install Kolla-Ansible
+~~~~~~~~~~~~~~~~~~~~~
 
-Install Kolla for deployment or evaluation
-------------------------------------------
+Install Kolla-Ansible for deployment or evaluation
+--------------------------------------------------
 
 Install kolla-ansible and its dependencies using ``pip``.
 
@@ -150,15 +150,26 @@ For Ubuntu, run:
 
    cp /usr/local/share/kolla-ansible/ansible/inventory/* .
 
-Install Kolla for development
------------------------------
+Install Kolla-Ansible for development
+-------------------------------------
 
-Clone the Kolla and Kolla-Ansible repositories from git.
+Clone the Kolla-Ansible repository from ``git``.
 
 ::
 
-    git clone https://github.com/openstack/kolla
     git clone https://github.com/openstack/kolla-ansible
+
+Install the dependencies of kolla-ansible using ``pip``.
+
+::
+
+    pip install -r kolla-ansible/requirements.txt
+
+.. note::
+
+    If you choose this way to install kolla-ansible, the tools will not be installed in
+    $PYTHON_PATH. In the later steps, you have to run the tool commands such as ``kolla-ansible``
+    within "tools/" directory.
 
 Kolla-ansible holds the configuration files (``globals.yml`` and
 ``passwords.yml``) in ``etc/kolla``. Copy the configuration
