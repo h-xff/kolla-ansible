@@ -348,6 +348,12 @@ Clone the Kolla and Kolla-Ansible repositories from git.
     git clone https://github.com/openstack/kolla
     git clone https://github.com/openstack/kolla-ansible
 
+Install kolla-ansible and its dependencies using pip.
+
+::
+
+    pip install -e kolla-ansible/
+
 Kolla-ansible holds configuration files (globals.yml and passwords.yml) in
 etc/kolla.  Copy the configuration files to /etc directory.
 
