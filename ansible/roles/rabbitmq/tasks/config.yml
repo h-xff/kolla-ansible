@@ -26,23 +26,80 @@
   notify:
     - Restart rabbitmq container
 
-- name: Copying over rabbitmq configs
+- name: Copying over rabbitmq-env.conf
+  become: true
   vars:
     service: "{{ rabbitmq_services['rabbitmq'] }}"
   template:
-    src: "{{ item }}.j2"
-    dest: "{{ node_config_directory }}/{{ project_name }}/{{ item }}"
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/rabbitmq-env.conf"
     mode: "0770"
-  become: true
-  register: rabbitmq_confs
+  with_first_found:
+    - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq-env.conf"
+    - "{{ node_custom_config }}/rabbitmq/rabbitmq-env.conf"
+    - "rabbitmq-env.conf.j2"
+  register: rabbitmq_env_conf
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  with_items:
-     - "rabbitmq-env.conf"
-     - "rabbitmq.config"
-     - "rabbitmq-clusterer.config"
-     - "definitions.json"
+  notify:
+    - Restart rabbitmq container
+
+
+- name: Copying over rabbitmq.config
+  become: true
+  vars:
+    service: "{{ rabbitmq_services['rabbitmq'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/rabbitmq.config"
+    mode: "0770"
+  with_first_found:
+    - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq.config"
+    - "{{ node_custom_config }}/rabbitmq/rabbitmq.config"
+    - "rabbitmq.config.j2"
+  register: rabbitmq_config
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart rabbitmq container
+
+- name: Copying over rabbitmq-clusterer.config
+  become: true
+  vars:
+    service: "{{ rabbitmq_services['rabbitmq'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/rabbitmq-clusterer.config"
+    mode: "0770"
+  with_first_found:
+    - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq-clusterer.config"
+    - "{{ node_custom_config }}/rabbitmq/rabbitmq-clusterer.config"
+    - "rabbitmq-clusterer.config.j2"
+  register: rabbitmq_clusterer_config
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart rabbitmq container
+
+- name: Copying over definitions.json
+  become: true
+  vars:
+    service: "{{ rabbitmq_services['rabbitmq'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/definitions.json"
+    mode: "0770"
+  with_first_found:
+    - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/definitions.json"
+    - "{{ node_custom_config }}/rabbitmq/definitions.json"
+    - "definitions.json.j2"
+  register: rabbitmq_definitions
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   notify:
     - Restart rabbitmq container
 
