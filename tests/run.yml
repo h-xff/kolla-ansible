@@ -5,6 +5,7 @@
     logs_dir: "/tmp/logs"
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
+    requirements_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/requirements"
     need_build_image: false
   tasks:
     - name: ensure /etc/kolla exists
@@ -98,8 +99,12 @@
 
     - name: install kolla-ansible requirements
       pip:
-        requirements: "{{ ansible_env.HOME }}/{{ kolla_ansible_src_dir }}/requirements.txt"
+        requirements: "{{ ansible_env.HOME }}/{{ kolla_ansible_src_dir }}/{{ item }}"
+        extra_args: "-c {{ ansible_env.HOME }}/{{ requirements_src_dir }}/upper-constraints.txt"
       become: true
+      with_items:
+        - requirements.txt
+        - test-requirements.txt
 
     - name: generate passwords
       shell: "{{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
