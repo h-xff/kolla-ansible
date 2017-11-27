@@ -153,12 +153,23 @@ For Ubuntu, run:
 Install Kolla for development
 -----------------------------
 
-Clone the Kolla and Kolla-Ansible repositories from git.
+Clone the Kolla-Ansible repository from ``git``.
 
 ::
 
-    git clone https://github.com/openstack/kolla
     git clone https://github.com/openstack/kolla-ansible
+
+Install the dependencies of kolla-ansible using ``pip``.
+
+::
+
+    pip install -r kolla-ansible/requirements.txt -r kolla-ansible/test-requirements.txt
+
+.. note::
+
+    If you choose this way to install kolla-ansible, the tools will not be installed in
+    $PYTHON_PATH. In the later steps, you have to run the tool commands such as ``kolla-ansible``
+    within "tools/" directory.
 
 Kolla-ansible holds the configuration files (``globals.yml`` and
 ``passwords.yml``) in ``etc/kolla``. Copy the configuration
