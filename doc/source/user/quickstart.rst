@@ -310,10 +310,11 @@ For mounting /run and /var/lib/nova/mnt as shared upon startup, edit
 Install Kolla for deployment or evaluation
 ==========================================
 
-Install kolla-ansible and its dependencies using pip.
+Install kolla, kolla-ansible and their dependencies using pip.
 
 ::
 
+    pip install kolla
     pip install kolla-ansible
 
 Copy the configuration files globals.yml and passwords.yml to /etc directory.
@@ -347,6 +348,19 @@ Clone the Kolla and Kolla-Ansible repositories from git.
 
     git clone https://github.com/openstack/kolla
     git clone https://github.com/openstack/kolla-ansible
+
+Install the dependencies of kolla and kolla-ansible using pip.
+
+::
+
+    pip install -r kolla/requirements.txt
+    pip install -r kolla-ansible/requirements.txt
+
+.. note::
+
+    If you choose this way to install kolla and kolla-ansible, the tools will not be installed in PATH.
+    So in the later steps, you have to run those tool commands such as "kolla-ansible", "kolla-genpwd",
+    "kolla-build" and so on, which in the directory of "tools/".
 
 Kolla-ansible holds configuration files (globals.yml and passwords.yml) in
 etc/kolla.  Copy the configuration files to /etc directory.
