@@ -207,6 +207,11 @@ to them:
 
     kolla-ansible prechecks -i <path/to/multinode/inventory/file>
 
+.. note::
+
+   Rabbitmq can't work with IPs, make sure that all rabbit cluster hosts can
+   resolve each others hostnames before running the deployment.
+
 Run the deployment:
 
 ::
