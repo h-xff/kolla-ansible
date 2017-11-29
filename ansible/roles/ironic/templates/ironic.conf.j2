@@ -13,7 +13,27 @@ debug = {{ ironic_logging_debug }}
 
 log_dir = /var/log/kolla/ironic
 
-enabled_drivers = pxe_ipmitool
+# driver documentation: https://docs.openstack.org/ironic/pike/install/enabling-drivers.html
+# enable legacy drivers
+enabled_drivers = {{ ironic_enabled_drivers }}
+
+# enable new-style interfaces
+# full list at: https://git.openstack.org/cgit/openstack/ironic/tree/setup.cfg
+enabled_hardware_types = {{ ironic_enabled_hardware_types }}
+enabled_boot_interfaces = {{ ironic_enabled_boot_interfaces }}
+enabled_deploy_interfaces = {{ ironic_enabled_deploy_interfaces }}
+enabled_inspect_interfaces = {{ ironic_enabled_inspect_interfaces }}
+enabled_management_interfaces = {{ ironic_enabled_management_interfaces }}
+enabled_network_interfaces = {{ ironic_enabled_network_interfaces }}
+enabled_power_interfaces = {{ ironic_enabled_power_interfaces }}
+enabled_raid_interfaces = {{ ironic_enabled_raid_interfaces }}
+enabled_storage_interfaces = {{ ironic_enabled_storage_interfaces }}
+enabled_vendor_interfaces = {{ ironic_enabled_vendor_interfaces }}
+
+# we must set a few defaults here; the other interfaces have defaults built in
+default_deploy_interface = {{ ironic_default_deploy_interface }}
+default_network_interface = {{ ironic_default_network_interface }}
+
 
 transport_url = {{ rpc_transport_url }}
 
@@ -73,6 +93,7 @@ project_name = service
 username = {{ ironic_keystone_user }}
 password = {{ ironic_keystone_password }}
 cleaning_network = {{ ironic_cleaning_network }}
+provisioning_network = {{ ironic_provisioning_network }}
 
 [inspector]
 enabled = true
