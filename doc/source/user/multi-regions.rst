@@ -14,8 +14,6 @@ It also assumes that the operator knows the name of all OpenStack regions
 in advance, and considers as many Kolla deployments as there are regions.
 
 There are specifications of multiple regions deployment at:
-`<http://docs.openstack.org/arch-design/multi-site-architecture.html>`__
-and
 `<https://wiki.openstack.org/wiki/Heat/Blueprints/Multi_Region_Support_for_Heat>`__.
 
 Deployment of the first region with Keystone and Horizon
