@@ -34,6 +34,40 @@
       "revId": "083002e60f6ffe54c4c21090b4975e47d12d22fb",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df87a7cf_1df5cf57",
+        "filename": "ansible/roles/aodh/tasks/config.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2017-12-04T02:07:50Z",
+      "side": 1,
+      "message": "How about use the ansible first found feature, rather than  adding \"policy_format_list\" variable.\n\nlike:\n\n- name: Check if policies shall be overwriten\n  local_action: stat path\u003d\"{{ node_custom_config }}/aodh/{{ item }}\"\n  run_Once: true\n  register: aodh_policy\n  with_first_found:\n    - policy.yml\n    - policy.json\n\n- name: Copying over exist policy file\n  template:\n    src: \"{{ aodh_policy.stat.path }}\"\n    dest: {{ node_config_directory }}/{{ item.key }}/{{ aodh_policy.stat.path|basename }}\"\n  ....",
+      "revId": "083002e60f6ffe54c4c21090b4975e47d12d22fb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df87a7cf_3d4f73be",
+        "filename": "ansible/roles/aodh/templates/aodh-api.json.j2",
+        "patchSetId": 15
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2017-12-04T02:07:50Z",
+      "side": 1,
+      "message": "since it is impossible to support these *.json and *.yaml file at the same time for oslo_policy. \nsee the config.yml comments.",
+      "revId": "083002e60f6ffe54c4c21090b4975e47d12d22fb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
