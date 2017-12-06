@@ -1,4 +1,11 @@
 # ml2_conf.ini
+{% if service_name == "neutron-openvswitch-agent-xenapi" %}
+[DEFAULT]
+# Use service_name as the log file name for neutron-openvswitch-agent-xenapi,
+# so that it will use a different log file from neutron-openvswitch-agent.
+log_file = {{ service_name }}.log
+
+{% endif %}
 [ml2]
 # Changing type_drivers after bootstrap can lead to database inconsistencies
 type_drivers = {{ neutron_type_drivers }}
@@ -60,6 +67,10 @@ firewall_driver = neutron.agent.linux.iptables_firewall.IptablesFirewallDriver
 tunnel_types = vxlan
 l2_population = true
 arp_responder = true
+{% if service_name == "neutron-openvswitch-agent-xenapi" %}
+root_helper_daemon = xenapi_root_helper
+root_helper =
+{% endif %}
 
 {% if enable_neutron_dvr | bool %}
 enable_distributed_routing = True
@@ -74,7 +85,12 @@ extensions = {{ neutron_agent_extensions|map(attribute='name')|join(',') }}
 bridge_mappings = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
 
+{% if service_name == "neutron-openvswitch-agent-xenapi" %}
+of_listen_address = {{ hostvars[inventory_hostname]['ansible_' + local_himn_interface]["ipv4"]["address"] }}
+ovsdb_connection = tcp:{{ xenserver_himn_ip }}:{{ ovsdb_port }}
+{% else %}
 ovsdb_connection = tcp:127.0.0.1:{{ ovsdb_port }}
+{% endif %}
 {% if enable_nova_fake | bool %}
 integration_bridge = br-int-{{ item }}
 {% endif %}
@@ -88,4 +104,11 @@ l2_population = true
 
 {% if inventory_hostname in groups["network"] or inventory_hostname in groups["compute"] %}
 local_ip = {{ tunnel_interface_address }}
+{% endif %}
+
+{% if service_name == "neutron-openvswitch-agent-xenapi" %}
+[xenapi]
+connection_password = {{ xenserver_password }} 
+connection_username = {{ xenserver_username }}
+connection_url = {{ xenserver_connect_protocol }}://{{ xenserver_himn_ip }}
 {% endif %}
