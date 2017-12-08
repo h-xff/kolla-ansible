@@ -1,6 +1,8 @@
 ---
 project_name: "kuryr"
 
+neutron_lib_project_name: "neutron-lib"
+
 # NOTE(huikang, apuimedo): when you request a driver in a docker operation, such
 # as docker network create, docker searches /usr/lib/docker or /etc/docker
 # subdirs for network/storage plugin specs or json definitions. so it's either
@@ -22,6 +24,8 @@ kuryr_services:
       - "/lib/modules:/lib/modules:ro"
       - "/run:/run:shared"
       - "/usr/lib/docker:/usr/lib/docker"
+      - "{{ kolla_dev_repos_directory ~ '/neutron-lib/neutron_lib:/var/lib/kolla/venv/lib/python2.7/site-packages/neutron_lib' if kuryr_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python2.7/site-packages/kuryr' if kuryr_dev_mode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
 
 
@@ -41,3 +45,12 @@ kuryr_logging_debug: "{{ openstack_logging_debug }}"
 kuryr_keystone_user: "kuryr"
 
 openstack_kuryr_auth: "{{ openstack_auth }}"
+
+
+####################
+# Kolla
+####################
+neutron_lib_git_repository: "{{ kolla_dev_repos_git }}/{{ lib_project_name }}"
+kuryr_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+kuryr_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+kuryr_dev_mode: "{{ kolla_dev_mode }}"
