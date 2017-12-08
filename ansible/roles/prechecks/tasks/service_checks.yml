@@ -12,4 +12,5 @@
   run_once: True
   register: result
   changed_when: false
-  failed_when: result.stdout | regex_replace('(.*ssh_key.*)', '') | search(":")
+  failed_when: result | failed
+               or result.stdout | regex_replace('(.*ssh_key.*)', '') | search(":")
