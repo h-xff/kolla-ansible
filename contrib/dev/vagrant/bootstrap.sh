@@ -60,6 +60,8 @@ function prep_work {
     # resolve to the public IP instead of localhost.
     sed -i -r "s,^127\.0\.0\.1\s+.*,127\.0\.0\.1   localhost localhost.localdomain localhost4 localhost4.localdomain4," /etc/hosts
 
+    curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py && python get-pip.py && rm get-pip.py
+
     if is_centos; then
         if [[ "$(systemctl is-enabled firewalld)" == "enabled" ]]; then
             systemctl stop firewalld
