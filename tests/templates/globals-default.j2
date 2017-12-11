@@ -17,8 +17,8 @@ docker_namespace: "lokolla"
 docker_registry: "{{ api_interface_address }}:4000"
 {% else %}
 # use docker hub images
-docker_namespace: "kolla"
-openstack_release: "{{ zuul.branch | basename }}"
+docker_namespace: "falszywekonto"
+openstack_release: "{{ zuul.branch | basename }}{% if publisher_validator %}-staging{% endif %}"
 {% endif %}
 neutron_external_interface: "fake_interface"
 enable_horizon: "yes"
@@ -32,3 +32,5 @@ enable_cinder: "yes"
 ceph_pool_pg_num: 64
 ceph_pool_pgp_num: 64
 {% endif %}
+
+# debug {{ publisher_validator }} {{ need_build_image }}
