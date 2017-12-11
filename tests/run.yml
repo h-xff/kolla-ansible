@@ -6,6 +6,7 @@
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
     need_build_image: false
+    publisher_validator: false
   tasks:
     - name: ensure /etc/kolla exists
       file:
@@ -47,11 +48,14 @@
       with_items: "{{ ansible_interfaces }}"
       delegate_to: "primary"
 
+    - debug:
+        msg: "validator {{ publisher_validator }}"
+
     - name: detect whether need build images
       set_fact:
         need_build_image: true
       when:
-        - item.project.short_name == "kolla"
+        - item.project.short_name == "kolla" and not publisher_validator
       with_items: "{{ zuul['items'] }}"
 
     - name: generate global.yml file
@@ -59,6 +63,10 @@
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
         dest: /etc/kolla/globals.yml
       delegate_to: "primary"
+
+    - fail:
+        msg: "validator - {{ publisher_validator }} need-build - {{ need_build_image }}"
+
 
     - name: ensure nova conf overrides dir exists
       file:
