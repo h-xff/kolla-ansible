@@ -47,18 +47,15 @@
       with_items: "{{ ansible_interfaces }}"
       delegate_to: "primary"
 
-    - name: detect whether need build images
-      set_fact:
-        need_build_image: true
-      when:
-        - item.project.short_name == "kolla"
-      with_items: "{{ zuul['items'] }}"
-
     - name: generate global.yml file
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
         dest: /etc/kolla/globals.yml
       delegate_to: "primary"
+
+    - fail:
+        msg: "validator - {{ publisher_validator }} need-build - {{ need_build_image }}"
+
 
     - name: ensure nova conf overrides dir exists
       file:
