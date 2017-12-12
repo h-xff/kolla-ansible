@@ -3,8 +3,6 @@
     check:
       jobs:
         - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
 
 - nodeset:
     name: kolla-ansible-centos
@@ -25,6 +23,8 @@
     post-run: tests/post.yml
     attempts: 1
     timeout: 10800
+    roles:
+      - zuul: openstack/kolla
     required-projects:
       - openstack/kolla
       - openstack/requirements
