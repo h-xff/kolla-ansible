@@ -7,3 +7,15 @@
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ CONFIG_DIR | default('/etc/kolla') }}/admin-openrc.sh"
       run_once: True
+
+- name: Install client packages required by init-runonce script
+  hosts: all
+  tasks:
+     - package:
+         name: "{{ item }}"
+         state: present
+       with_items:
+         - curl
+         - python-openstackclient
+       run_once: True
+       connection: local
