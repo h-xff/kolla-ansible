@@ -12,6 +12,30 @@
     - item.value.enabled | bool
   with_dict: "{{ mariadb_services }}"
 
+- name: Ensuring database backup config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  with_items:
+    - "xtrabackup"
+  when:
+    - enable_xtrabackup | bool
+
+- name: Copying over my.cnf for xtrabackup
+  become: true
+  template:
+    src: "backup.my.cnf.j2"
+    dest: "{{ node_config_directory }}xtrabackup/my.cnf"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0660"
+  when:
+    - enable_xtrabackup | bool
+
 - name: Copying over config.json files for services
   vars:
     service_name: "mariadb"
