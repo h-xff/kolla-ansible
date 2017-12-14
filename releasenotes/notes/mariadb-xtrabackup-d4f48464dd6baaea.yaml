@@ -1,0 +1,16 @@
+---
+prelude: >
+  Added a new option which enables operators to be able to take either an incremental or full backup of their database using Percona XtraBackup.
+features:
+  - |
+    - Supports taking a backup of all MariaDB-hosted databases using Percona XtraBackup.
+    - Includes documentation which provides basic backup and restore procedures.
+issues:
+  - |
+    - Doesn't support taking backups of individual databases - it's all or nothing
+    - Doesn't configure any scheduling
+    - Doesn't support encrypting backups or transfer elsewhere
+    - Doesn't support taking backups via a mechanism other than XtraBackup (such as via mysqldump)
+security:
+  - |
+    When enabled, it introduces a new database which is used to keep track of backup-related metadata.  It also creates a new backup user with a specific set of permissions, limited to backup-related actions only.
