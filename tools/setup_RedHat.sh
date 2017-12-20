@@ -73,10 +73,14 @@ sudo tee /etc/systemd/system/docker.service.d/kolla.conf << EOF
 [Service]
 ExecStart=
 ExecStart=/usr/bin/dockerd --storage-driver btrfs --insecure-registry $(cat /etc/nodepool/primary_node_private):4000
+ExecStartPost=
+ExecStartPost=/sbin/iptables -P FORWARD ACCEPT
 MountFlags=shared
 EOF
 
 sudo systemctl daemon-reload
+
+sudo systemctl cat docker | sudo tee /etc/kolla/config/systemd.docker.txt
 
 sudo systemctl start docker
 sudo docker info
