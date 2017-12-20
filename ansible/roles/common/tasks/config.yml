@@ -230,3 +230,8 @@
   with_dict: "{{ common_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Ensuring container inter-host communication
+  iptables:
+    chain: FORWARD
+    policy: ACCEPT
