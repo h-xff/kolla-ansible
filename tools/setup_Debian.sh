@@ -91,6 +91,7 @@ else
 [Service]
 ExecStart=
 ExecStart=/usr/bin/dockerd --storage-driver overlay2 --insecure-registry 0.0.0.0/0
+ExecStartPost=/sbin/iptables -P FORWARD ACCEPT
 MountFlags=shared
 EOF
     sudo systemctl daemon-reload
