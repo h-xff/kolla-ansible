@@ -185,8 +185,12 @@ When running with systemd, setup docker-engine with the appropriate information
 in the Docker daemon to launch with. This means setting up the following
 information in the ``docker.service`` file. If you do not set the MountFlags
 option correctly then ``kolla-ansible`` will fail to deploy the
-``neutron-dhcp-agent`` container and throws APIError/HTTPError. After adding
-the drop-in unit file as follows, reload and restart the Docker service:
+``neutron-dhcp-agent`` container and throws APIError/HTTPError. Also newer
+Docker versions (>=1.13) add DROP policy to FORWARD chain and containers cannot
+communicate between hosts at all, see
+`Container communication between hosts <https://docs.docker.com/engine/userguide/networking/default_network/container-communication/#container-communication-between-hosts>`_
+for detail. After adding the drop-in unit file as follows, reload and restart
+the Docker service:
 
 ::
 
@@ -196,6 +200,7 @@ the drop-in unit file as follows, reload and restart the Docker service:
     # Create the drop-in unit file
     tee /etc/systemd/system/docker.service.d/kolla.conf <<-'EOF'
     [Service]
+    ExecPostStart=/sbin/iptables -P FORWARD ACCEPT
     MountFlags=shared
     EOF
 
