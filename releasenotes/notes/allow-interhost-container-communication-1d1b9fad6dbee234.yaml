@@ -1,0 +1,19 @@
+---
+fixes:
+  - |
+    With release 17 of Docker inter-host communication between containers
+    has been prohibited by default. This is accomplished by setting policy
+    of FORWARD chain in iptables to DROP. To fix that kolla deployers have
+    to ensure the firewall rule is ajusted after docker daemon start. More
+    information on the change can be found in
+    https://docs.docker.com/network/bridge/#enable-forwarding-from-docker-containers-to-the-outside-world
+    Since it is not possible to revert such change in software a proper fix
+    is described via documentation and in baremetal preparation scripts. For
+    systemd distributions this can be handled by adding
+    ``ExecStartPost=/sbin/iptables -P FORWARD ACCEPT``
+    line to a corresponding systemd unit file.
+upgrade:
+  - |
+    On Docker daemon upgrade from 1.12 version and earlier deployer needs to
+    correct systemd unit file to include the firewall rule change. Note that
+    the rule will not change anything if applied to previous Docker versions.

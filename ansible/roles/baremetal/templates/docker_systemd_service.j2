@@ -2,3 +2,5 @@
 MountFlags=shared
 ExecStart=
 ExecStart=/usr/bin/{{ docker_binary_name|default("docker daemon", true) }}{% if docker_registry %} --insecure-registry {{ docker_registry }}{% endif %}{% if docker_storage_driver %} --storage-driver {{ docker_storage_driver }}{% endif %}
+
+ExecStartPost=/sbin/iptables -P FORWARD ACCEPT

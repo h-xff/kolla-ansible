@@ -117,6 +117,18 @@ section:
    If your docker version is >=1.13.0, the ``docker daemon`` should be replaced
    with ``dockerd``.
 
+.. note::
+
+   Newer Docker versions (>=1.13.0) add DROP policy to FORWARD chain and
+   containers cannot directly communicate from host to host, see
+   `Container communication between hosts <https://docs.docker.com/network/bridge/#enable-forwarding-from-docker-containers-to-the-outside-world>`_.
+   To fix that please add the following to [Service] section of
+   ``/etc/systemd/system/docker.service``:
+
+::
+
+    ExecPostStart=/sbin/iptables -P FORWARD ACCEPT
+
 
 Restart Docker by executing the following commands:
 
