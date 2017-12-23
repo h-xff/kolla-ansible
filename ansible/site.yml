@@ -148,6 +148,14 @@
         tags: mariadb,
         when: enable_mariadb | bool }
 
+- name: Apply role external mariadb
+  gather_facts: false
+  hosts: mariadb
+  roles:
+    - { role: external-mariadb,
+        tags: external-mariadb,
+        when: not enable_mariadb | bool }
+
 - name: Apply role iscsi
   gather_facts: false
   hosts:

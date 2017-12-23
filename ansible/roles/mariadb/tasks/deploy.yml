@@ -1,12 +1,18 @@
 ---
 - include: config.yml
+  when:
+    - enable_mariadb | bool
 
 - include: bootstrap.yml
+  when:
+    - enable_mariadb | bool
 
 - name: Flush handlers
   meta: flush_handlers
 
 - include: register.yml
+  when:
+    - enable_mariadb | bool
 
 # Test haproxy user through VIP
 - include: check.yml
