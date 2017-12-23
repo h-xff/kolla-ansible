@@ -858,7 +858,6 @@ defaults
   timeout server 1m
   timeout check 10s
 
-{% if enable_mariadb | bool %}
 listen mariadb
   mode tcp
   timeout client 3600s
@@ -867,10 +866,16 @@ listen mariadb
   option tcpka
   option mysql-check user haproxy post-41
   bind {{ kolla_internal_vip_address }}:{{ mariadb_port }}
+{% if enable_mariadb | bool %}
 {% for host in groups['mariadb'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5 {% if not loop.first %}backup{% endif %}
 
 {% endfor %}
+{% if not enable_mariadb | bool %}
+{% for host in {{ external_mariradb_servers }} %}
+  server {{ host.name }} {{ host.ip }}:{ mariadb_port }} check inter 2000 rise 2 fall 5 {% if not loop.first %}backup{% endif %}
+
+{% end for %}
 {% endif %}
 
 {% if enable_opendaylight | bool %}
