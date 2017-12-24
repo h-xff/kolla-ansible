@@ -40,6 +40,18 @@ service in ``/etc/kolla/globals.yml``:
 The combination of ``enable_ceph: "no"`` and ``<service>_backend_ceph: "yes"``
 triggers the activation of external ceph mechanism in Kolla.
 
+Edit the Inventory File
+=======================
+
+Using external Ceph means it could be no hosts in the storage group, it will cause
+Cinder service deploying failed because of ``cinder_volume`` container missing,
+specified compute hosts to the storage group is necessary:
+
+::
+
+  [storage]
+  compute01
+
 Configuring External Ceph
 =========================
 
