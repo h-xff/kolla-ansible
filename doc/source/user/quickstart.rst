@@ -109,9 +109,6 @@ configuration file ``/etc/ansible/ansible.cfg``:
     pipelining=True
     forks=100
 
-Install Kolla
-~~~~~~~~~~~~~
-
 Install Kolla for deployment or evaluation
 ------------------------------------------
 
