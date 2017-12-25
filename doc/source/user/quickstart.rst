@@ -219,26 +219,17 @@ OpenStack, RabbitMQ, and Ceph require all hosts to have matching times to
 ensure proper message delivery. In the case of Ceph, it will complain if the
 hosts differ by more than 0.05 seconds. Some OpenStack services have timers as
 low as 2 seconds by default. For these reasons it is highly recommended to
-setup an NTP service of some kind. While ``ntpd`` will achieve more accurate
-time for the deployment if the NTP servers are running in the local deployment
+enable ``chrony`` service of some kind. While ``chrony`` will achieve more accurate
+time for the deployment if the chrony container are running in the local deployment
 environment, `chrony <http://chrony.tuxfamily.org>`_ is more accurate when
 syncing the time across a WAN connection. When running Ceph it is recommended
-to setup ``ntpd`` to sync time locally due to the tight time constraints.
+to enable ``chrony`` to sync time locally due to the tight time constraints.
 
-To install, start, and enable ntp on CentOS execute the following:
-
-::
-
-    # CentOS 7
-    yum install ntp
-    systemctl enable ntpd.service
-    systemctl start ntpd.service
-
-To install and start on Debian based systems execute the following:
+Enable chrony deployment in ``/etc/kolla/globals.yml``:
 
 ::
 
-    apt-get install ntp
+    enable_chrony: "yes"
 
 Libvirt is started by default on many operating systems. Please disable
 ``libvirt`` on any machines that will be deployment targets. Only one copy of
