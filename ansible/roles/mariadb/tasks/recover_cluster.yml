@@ -47,6 +47,8 @@
     with_items: "{{ groups['mariadb'] }}"
     changed_when: false
     register: seqno_compare
+    args:
+      executable: /bin/bash
 
   - name: Writing hostname of host with the largest seqno to temp file
     local_action: copy content={{ inventory_hostname }} dest=/tmp/kolla_mariadb_recover_inventory_name mode=0644
