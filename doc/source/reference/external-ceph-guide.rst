@@ -57,6 +57,9 @@ Step 1 is done by using Kolla's INI merge mechanism: Create a file in
 
 ::
 
+  [DEFAULT]
+  show_multiple_locations = True
+
   [glance_store]
   stores = rbd
   default_store = rbd
