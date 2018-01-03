@@ -33,6 +33,13 @@ for i in curl openstack; do
     fi
 done
 
+OPENSTACKCLIENTVER="$(openstack --version 2>&1| cut -d' ' -f2)"
+
+if ! [ 3.12 = "`echo -e "3.12\n$OPENSTACKCLIENTVER" | sort -V | head -n1`" ]; then
+    echo "Please install python-openstackclient 3.12 or newer before proceeding"
+    exit
+fi
+
 # Test for credentials set
 if [[ "${OS_USERNAME}" == "" ]]; then
     echo "No Keystone credentials specified.  Try running source openrc"
