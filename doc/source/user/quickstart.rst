@@ -239,6 +239,7 @@ To install and start on Debian based systems execute the following:
 ::
 
     apt-get install ntp
+    service ntp start
 
 Libvirt is started by default on many operating systems. Please disable
 ``libvirt`` on any machines that will be deployment targets. Only one copy of
