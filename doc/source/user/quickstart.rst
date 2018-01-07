@@ -307,8 +307,8 @@ For mounting /run and /var/lib/nova/mnt as shared upon startup, edit
     the back-end storage driver must not be AUFS (see the known issues in
     `Building Container Images`_).
 
-Install Kolla for deployment or evaluation
-==========================================
+Install Kolla for deployment
+============================
 
 Install kolla-ansible and its dependencies using pip.
 
@@ -337,30 +337,6 @@ to the current directory.
 
    #Ubuntu
    cp /usr/local/share/kolla-ansible/ansible/inventory/* .
-
-Install Kolla for development
-=============================
-
-Clone the Kolla and Kolla-Ansible repositories from git.
-
-::
-
-    git clone https://github.com/openstack/kolla
-    git clone https://github.com/openstack/kolla-ansible
-
-Kolla-ansible holds configuration files (globals.yml and passwords.yml) in
-etc/kolla.  Copy the configuration files to /etc directory.
-
-::
-
-    cp -r kolla-ansible/etc/kolla /etc/kolla/
-
-Kolla-ansible holds the inventory files (all-in-one and multinode) in
-ansible/inventory. Copy the configuration files to the current directory.
-
-::
-
-    cp kolla-ansible/ansible/inventory/* .
 
 Local Registry
 ==============
