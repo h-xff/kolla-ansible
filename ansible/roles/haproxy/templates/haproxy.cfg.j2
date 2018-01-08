@@ -16,7 +16,6 @@ global
 defaults
   log global
   option redispatch
-  option httplog
   option forwardfor
   retries 3
   timeout http-request 10s
@@ -29,6 +28,7 @@ defaults
 listen stats
    bind {{ api_interface_address }}:{{ haproxy_stats_port }}
    mode http
+   option httplog
    stats enable
    stats uri /
    stats refresh 15s
