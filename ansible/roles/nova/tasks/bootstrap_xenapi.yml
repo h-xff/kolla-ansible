@@ -1,0 +1,8 @@
+- name: Install os-xenapi for XenAPI
+  pip:
+    name: os-xenapi
+    state: latest
+  become: True
+
+- name: Boostrap XenAPI compute node
+  command: /usr/bin/xenapi_bootstrap -i {{ xenserver_himn_ip }} -u {{ xenserver_username }} -p {{ xenserver_password }} -f {{ xenapi_facts_file }}
