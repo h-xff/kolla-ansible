@@ -6,6 +6,13 @@
     recurse: yes
   become: True
 
+- name: Get the docker storage driver
+  shell: docker info|awk '/Storage Driver/ {print $3}'
+  register: command_output
+
+- set_fact:
+  docker_storage_driver: "{{ command_output.stdout }}"
+
 - name: Configure docker service
   become: True
   template:
