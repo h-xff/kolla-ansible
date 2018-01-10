@@ -4,7 +4,7 @@
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
     recurse: yes
-  when: inventory_hostname in groups['compute']
+  when: inventory_hostname in groups['multipathd']
   with_items:
     - "multipathd"
 
@@ -12,7 +12,7 @@
   template:
     src: "{{ item }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item }}/config.json"
-  when: inventory_hostname in groups['compute']
+  when: inventory_hostname in groups['multipathd']
   with_items:
     - "multipathd"
 
