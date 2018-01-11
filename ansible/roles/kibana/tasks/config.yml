@@ -24,8 +24,12 @@
 - name: Copying over Kibana configuration file
   template:
     src: "{{ item.key }}.yml.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.yml"
+    dest: "{{ node_config_directory }}/kibana/{{ item.key }}.yml"
   register: kibana_confs
+  with_first_found:
+    - "{{ node_custom_config }}/kibana/{{ inventory_hostname }}/{{ item.key }}.yml"
+    - "{{ node_custom_config }}/kibana/{{ item.key }}.yml"
+    - "{{ item.key }}.yml.j2"
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
