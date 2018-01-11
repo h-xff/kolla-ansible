@@ -36,18 +36,19 @@
     - Restart elasticsearch container
 
 - name: Copying over elasticsearch.yml
+  vars:
+    elasticsearch: "{{ elasticsearch_services.elasticsearch }}"
   template:
     src: "elasticsearch.yml.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.yml"
-    mode: "0660"
-  become: true
+    dest: "{{ node_config_directory }}/elasticsearch/elasticsearch.yml"
   register: elasticsearch_confs
+  with_first_found:
+    - "{{ node_custom_config }}/elasticsearch/{{ inventory_hostname }}/elasticsearch.yml"
+    - "{{ node_custom_config }}/elasticsearch/elasticsearch.yml"
+    - "elasticsearch.yml.j2"
   when:
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ elasticsearch_services }}"
-  notify:
-    - Restart elasticsearch container
+    - inventory_hostname in groups[elasticsearch.group]
+    - elasticsearch.enabled | bool
 
 - name: Check elasticsearch containers
   become: true
