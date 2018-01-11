@@ -33,8 +33,12 @@
 - name: Copying over elasticsearch.yml
   template:
     src: "elasticsearch.yml.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.yml"
+    dest: "{{ node_config_directory }}/elasticsearch/{{ item.key }}.yml"
   register: elasticsearch_confs
+  with_first_found:
+    - "{{ node_custom_config }}/elasticsearch/{{ inventory_hostname }}/{{ item.key }}.yml"
+    - "{{ node_custom_config }}/elasticsearch/{{ item.key }}.yml"
+    - "{{ item.key }}.yml.j2"
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
