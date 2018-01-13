@@ -479,6 +479,10 @@ class DockerWorker(object):
                     return
                 elif 'Image is up to date for' in status['status']:
                     return
+                # NOTE(jeffrey4l): use for docker from redhat
+                elif 'Digest: sha256:' in status['status']:
+                    self.changed = True
+                    return
                 else:
                     self.module.fail_json(
                         msg="Unknown status message: {}".format(
