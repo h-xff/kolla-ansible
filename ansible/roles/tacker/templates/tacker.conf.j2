@@ -26,7 +26,12 @@ monitor_driver = ping,http_ping
 alarm_monitor_driver = ceilometer
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ tacker_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ tacker_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ tacker_database_user }}:{{ tacker_database_password }}@{{ tacker_database_address }}/{{ tacker_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [keystone_authtoken]
