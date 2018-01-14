@@ -5,5 +5,10 @@ use_stderr = False
 log_dir = /var/log/kolla/rally/
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ rally_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ rally_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ rally_database_user }}:{{ rally_database_password }}@{{ rally_database_address }}/{{ rally_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1

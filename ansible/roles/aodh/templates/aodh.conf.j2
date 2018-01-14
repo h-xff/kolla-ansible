@@ -12,7 +12,12 @@ port = {{ aodh_api_port }}
 host = {{ api_interface_address }}
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ aodh_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ aodh_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ aodh_database_user }}:{{ aodh_database_password }}@{{ aodh_database_address }}/{{ aodh_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 
 
 [keystone_authtoken]

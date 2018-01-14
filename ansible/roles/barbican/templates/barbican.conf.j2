@@ -10,7 +10,12 @@ max_allowed_secret_in_bytes = 10000
 max_allowed_request_size_in_bytes = 1000000
 
 db_auto_create = False
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+sql_connection  = mysql+pymysql://{{ barbican_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ barbican_database_name }}
+{% else %}
 sql_connection = mysql+pymysql://{{ barbican_database_user }}:{{ barbican_database_password }}@{{ barbican_database_address }}/{{ barbican_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 
 transport_url = {{ rpc_transport_url }}
 

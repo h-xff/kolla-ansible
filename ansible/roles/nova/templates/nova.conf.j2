@@ -139,13 +139,23 @@ username = {{ neutron_keystone_user }}
 password = {{ neutron_keystone_password }}
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ nova_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ nova_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ nova_database_user }}:{{ nova_database_password }}@{{ nova_database_address }}/{{ nova_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_pool_size = 50
 max_overflow = 1000
 max_retries = -1
 
 [api_database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ nova_api_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ nova_api_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ nova_api_database_user }}:{{ nova_api_database_password }}@{{ nova_api_database_address }}/{{ nova_api_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [cache]
