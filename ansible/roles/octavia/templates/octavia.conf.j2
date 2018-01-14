@@ -19,7 +19,12 @@ server_ca = /etc/octavia/certs/ca_01.pem
 client_cert = /etc/octavia/certs/client.pem
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ octavia_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ octavia_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ octavia_database_user }}:{{ octavia_database_password }}@{{ octavia_database_address }}/{{ octavia_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [service_auth]

@@ -16,7 +16,12 @@ auth_mode = keystone
 
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ gnocchi_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ gnocchi_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ gnocchi_database_user }}:{{ gnocchi_database_password }}@{{ gnocchi_database_address }}/{{ gnocchi_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_pool_size = 50
 max_overflow = 1000
 max_retries = -1
@@ -33,7 +38,11 @@ flush_delay=10
 workers = {{ openstack_service_workers }}
 
 [indexer]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+url  = mysql+pymysql://{{ gnocchi_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ gnocchi_database_name }}
+{% else %}
 url = mysql+pymysql://{{ gnocchi_database_user }}:{{ gnocchi_database_password }}@{{ gnocchi_database_address }}/{{ gnocchi_database_name }}
+{% endif %}
 
 
 [keystone_authtoken]
