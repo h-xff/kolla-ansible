@@ -28,7 +28,12 @@ host = {{ api_interface_address }}
 {% endif %}
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ mistral_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ mistral_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ mistral_database_user }}:{{ mistral_database_password }}@{{ mistral_database_address }}/{{ mistral_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [keystone_authtoken]
