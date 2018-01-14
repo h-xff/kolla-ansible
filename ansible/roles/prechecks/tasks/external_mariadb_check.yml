@@ -1,0 +1,6 @@
+- name: Check if external mariadb hosts are reachable from all hosts but database
+  when: inventory_hostname not in groups['database'] and not enable_mariadb | bool
+  wait_for:
+    host: "{{ item }}"
+    port: "{{ database_port }}"
+  with_items: "{{ groups['mariadb'] }}"
