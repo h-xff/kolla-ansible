@@ -14,7 +14,12 @@ transport_url = {{ rpc_transport_url }}
 engine_workers = {{ openstack_service_workers }}
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ murano_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ murano_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ murano_database_user }}:{{ murano_database_password }}@{{ murano_database_address }}/{{ murano_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [keystone]

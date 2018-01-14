@@ -64,7 +64,12 @@ workers = {{ openstack_service_workers }}
 endpoint_type = internalURL
 
 [pool_manager_cache:sqlalchemy]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ designate_pool_manager_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ designate_pool_manager_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ designate_pool_manager_database_user }}:{{ designate_pool_manager_database_password }}@{{ designate_pool_manager_database_address }}/{{ designate_pool_manager_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = 10
 idle_timeout = 3600
 
@@ -72,7 +77,12 @@ idle_timeout = 3600
 memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
 [storage:sqlalchemy]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ designate_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ designate_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password }}@{{ designate_database_address }}/{{ designate_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = 10
 idle_timeout = 3600
 
