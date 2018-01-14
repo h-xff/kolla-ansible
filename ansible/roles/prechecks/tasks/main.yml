@@ -11,3 +11,8 @@
 - include: package_checks.yml
 
 - include: user_checks.yml
+
+- include: external_mariadb_checks
+  when:
+    - not enable_mariadb | bool and
+      inventory_hostname not in groups['database']
