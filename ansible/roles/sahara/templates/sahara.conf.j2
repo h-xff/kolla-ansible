@@ -11,7 +11,12 @@ use_namespaces = True
 use_rootwrap = True
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ sahara_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ sahara_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ sahara_database_user }}:{{ sahara_database_password }}@{{ sahara_database_address }}/{{ sahara_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 
 [keystone_authtoken]
 auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
