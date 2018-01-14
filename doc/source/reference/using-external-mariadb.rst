@@ -1,0 +1,159 @@
+.. _using-external-mariadb:
+
+================
+External MariaDB
+================
+
+Sometimes, from various reasons (Redundancy, organisational policies, etc.),
+it might be necessary to use an externally managed database.
+This use case can be achieved by simply taking some extra steps
+in configuring kolla-ansible
+
+Requirements
+============
+
+* An existing MariaDB cluster / server, reachable from all of your 
+  nodes.
+* Existing users and databases, if you choose to use preconfigured
+  databases and users (**use_preconfigured_databases** set to "yes").
+  The existing databases will just be populated
+* If you do have root user access, you can leave the
+  **use_preconfigured_databases** flag alone, and the databases will
+  be both populated and created
+
+Enabling External MariaDB support
+=================================
+
+In order to enable external mariadb support,
+you will first need to disable mariadb deployment,
+by changing the following flag within ``/etc/kolla/globals.yml`` :
+
+code-block:: yaml
+
+  enable_mariadb: "no"
+
+Then, you will need to change your inventory file as below:
+
+code-block:: ini
+
+  [mariadb:children]
+  myexternaldbserver1.com
+  myexternaldbserver2.com
+  myexternaldbserver3.com
+  ...
+
+If you choose to use haproxy for load balancing between multiple
+external mariadb hosts (members of a galera cluster for instance),
+all the nodes within this group need to be resolvable
+and reachable and resolvable from all the hosts within the
+**[haproxy:children]** group of your inventory.
+
+In addition to that, you also need to set the following within
+``/etc/kolla/globals.yml``:
+
+code-block:: yaml
+
+  enable_external_mariadb_load_balancer: yes
+
+However, if your external database already has a
+load balancer(**recommended**), you will need to do the following:
+
+* Within your inventory file, just add the hostname
+  of the load balancer within the mariadb group:
+
+code-block:: ini
+
+  [mariadb:children]
+  myexternalmariadbloadbalancer.com
+
+* Define **database_address** within ``/etc/kolla/globals.yml``
+
+code-block:: yaml
+
+  database_address: myexternalloadbalancer.com
+
+
+
+Please note that if **enable_external_mariadb_load_balancer** is
+set to "no" - **default**, the load balancer will need to be
+accessible from all nodes within your deployment, which might
+connect to it.
+
+
+Using External MariaDB with a privileged user
+=============================================
+
+In case your MariaDB's user username is root, just leave
+everything as it is within globals.yml (Except the
+internal mariadb deployment, which should be disabled),
+and set the **database_password** field within
+``/etc/kolla/passwords.yml``
+
+code-block:: yaml
+
+  database_password: mySuperSecurePassword
+
+
+In case your username is other than **root**, you will
+need to also set it, within ``/etc/kolla/globals.yml``
+
+code-block:: yaml
+
+  database_username: "privillegeduser"
+
+Using preconfigured databases / users:
+======================================
+
+The first step you need to take is the following:
+
+Within ``/etc/kolla/globals.yml``, set the following::
+
+  use_preconfigured_databases: "yes"
+
+Using External MariaDB with separated, preconfigured users and databases
+========================================================================
+
+In order to achieve this, you will need to define the user names within
+``/etc/kolla/globals.yml``, as illustrated by the example below:
+
+
+code-block:: yaml
+
+  keystone_database_user: preconfigureduser1
+  nova_database_user: preconfigureduser2
+
+
+
+You will need to also set the passwords for all databases within
+``/etc/kolla/passwords.yml``
+
+
+However, fortunately, using a common user across
+all databases is also possible.
+
+
+Using External MariaDB with a common user across databases
+==========================================================
+
+In order to use a common, preconfigured user across all databases,
+all you need to do is the following:
+
+* Within ``/etc/kolla/globals.yml``, add the following:
+
+code-block:: yaml
+
+  use_common_mariadb_user: "yes"
+
+* Set the database_user within ``/etc/kolla/globals.yml`` to
+  the one provided to you:
+
+code-block:: yaml
+
+  database_user: mycommondatabaseuser
+
+* Set the common password for all components within ``/etc/kolla/passwords.yml```.
+  In order to achieve that you could use the following command:
+
+code-block:: bash
+
+  ``sed -i -r -e 's/([a-z_]{0,}database_password:+)$/\1 mycommonpass/gi' /etc/kolla/passwords.yml``
