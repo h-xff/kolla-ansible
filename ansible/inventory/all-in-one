@@ -3,6 +3,28 @@
 [control]
 localhost       ansible_connection=local
 
+# This allows specifying a list of mariadb hosts belonging to a cluster,
+# or even a single host.
+# By default, this should be the same with the control group
+# when the enable_mariadb flag is set to "yes".
+# Please note that the default value of it is "yes".
+# If external hosts are used, and enable_mariadb shall be set to be set to "no",
+# database_username  will also be required to be specified within the globals.yml file,
+# and the database_password will need to be specified within the passwords.yml file,
+# as it is provided to you.
+# In addition to that, the enable_external_mariadb_load_balancer flag should be set to "yes".
+# In the event that pre-configured databases / database users / passwords are already in place,
+# the use_preconfigured_databases flag needs to be set to "yes".
+# In addition to that, you need to also update / specify
+# the username / passwords within passwords.yml.
+# In addition to the above, the database name, username and database name will need to be specified
+# for every component, within globals.yml.
+# For more details, please read the comments below.
+# The database password for each component database will also need to be specified
+# within passwords.yml.
+[database]
+localhost
+
 [network]
 localhost       ansible_connection=local
 
@@ -82,7 +104,7 @@ network
 #ansible_winrm_server_cert_validation=ignore
 
 [mariadb:children]
-control
+database
 
 [rabbitmq:children]
 control
