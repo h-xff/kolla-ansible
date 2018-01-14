@@ -1,0 +1,5 @@
+- name: Check if external mariadb hosts are reachable from all hosts but database
+  wait_for:
+    host: "{{ item }}"
+    port: "{{ database_port }}"
+  with_items: "{{ groups['database'] }}"
