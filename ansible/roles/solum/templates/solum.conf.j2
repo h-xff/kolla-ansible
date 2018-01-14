@@ -39,7 +39,12 @@ port = {{ solum_image_builder_public_endpoint }}
 host = {{ ansible_hostname }}_{{ item }}
 
 [database]
+{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}
+connection  = mysql+pymysql://{{ solum_database_user }}:{{ database_password }}@{{ sahara_database_address }}/{{ solum_database_name }}
+{% else %}
 connection = mysql+pymysql://{{ solum_database_user }}:{{ solum_database_password }}@{{ solum_database_address }}/{{ solum_database_name }}
+{% endif %}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = -1
 
 [keystone_authtoken]
@@ -58,4 +63,3 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-
