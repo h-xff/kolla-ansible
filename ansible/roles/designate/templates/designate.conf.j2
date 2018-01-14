@@ -65,6 +65,7 @@ endpoint_type = internalURL
 
 [pool_manager_cache:sqlalchemy]
 connection = mysql+pymysql://{{ designate_pool_manager_database_user }}:{{ designate_pool_manager_database_password }}@{{ designate_pool_manager_database_address }}/{{ designate_pool_manager_database_name }}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = 10
 idle_timeout = 3600
 
@@ -73,6 +74,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [storage:sqlalchemy]
 connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password }}@{{ designate_database_address }}/{{ designate_database_name }}
+mysql_sql_mode = TRADITIONAL,ANSI
 max_retries = 10
 idle_timeout = 3600
 
