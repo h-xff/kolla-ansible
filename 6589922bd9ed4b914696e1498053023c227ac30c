@@ -37,6 +37,42 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_81e9431b",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 735,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "Well, sure, it could be use_external_database. However, this feature only affects MySQL / MariaDB. I could rename it to use_external_mysql, but as you know, panko can also use MongoDB, and when it is configured to use mongodb, Panko is not affected by this change at all.",
+      "parentUuid": "7f96bb07_0113f35d",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_c16d0b99",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 735,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "Yes, that is all it does. Maybe load_balance_external_mariadb would work best as a name ? What do you think ?\n\nRegarding the override of database_address, from what I can see, the definition of each default looks like this:\n\naodh_database_address: \"{{ kolla_internal_fqdn }}:{{ database_port }}\"\n\nAnother reason for me going for the load balancing provided by haproxy is that it requires less changes to a specific instalation",
+      "parentUuid": "7f96bb07_c1542bcd",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_c11c2b6c",
         "filename": "ansible/inventory/all-in-one",
         "patchSetId": 1
@@ -48,6 +84,24 @@
       "writtenOn": "2018-01-14T18:40:40Z",
       "side": 1,
       "message": "How about [database]",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_01dd336f",
+        "filename": "ansible/inventory/all-in-one",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "As previously specified, only the mariadb / mysql database hosts are affected by this change, but not MongoDB, which can be used by Panko. Please let me know if you agree with that.",
+      "parentUuid": "7f96bb07_c11c2b6c",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -71,6 +125,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_61cf57b0",
+        "filename": "ansible/roles/aodh/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "Well, the group_vars / all.yml file specifically states at the top:\n\n\"# The options in this file can be overridden in \u0027globals.yml\u0027\"\n\nI figure that would make it easier for somebody new to override the variables rather than following the procedure described at the url below, wouldn\u0027t you agree ?\n\nhttps://github.com/openstack/kolla-ansible/blob/master/doc/source/admin/advanced-configuration.rst#openstack-service-configuration-in-kolla\n\nThanks!",
+      "parentUuid": "7f96bb07_81286386",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_a150ff0b",
         "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
         "patchSetId": 1
@@ -82,6 +154,24 @@
       "writtenOn": "2018-01-14T18:40:40Z",
       "side": 1,
       "message": "Would an external database cluster not come with its own load balancer?",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_21462f23",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 880,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "Well, What I tried to do while implementing this patch is create an as friction-less experience as possible, Plus, it could be that you have a DB cluster configured exactly as kolla-ansible would configure it for you, just managed / monitored by somebody else. In that case, you would want all of the members of the cluster listed here. In addition to that, there\u0027s also a task within haproxy\u0027s main handler which waits for the mysql port (3306) to be available on the Virtual IP. I guess I could set a when flag for that task, but are we sure we want to do that ?\n\nThanks!",
+      "parentUuid": "7f96bb07_a150ff0b",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -105,6 +195,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_a1631fb1",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "In most cases it does, but in other cases, it does not. I think it is fair to leave this up to the user though, right ? An user would not have to require a load-balance database address, if the company decides to manage the db externally. Wouldn\u0027t you agree?\n\nThanks!",
+      "parentUuid": "7f96bb07_615af72a",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_c1350bdc",
         "filename": "releasenotes/notes/external-mariadb-support-131440d3c984dd67.yaml",
         "patchSetId": 1
@@ -116,6 +224,24 @@
       "writtenOn": "2018-01-14T18:40:40Z",
       "side": 1,
       "message": "This was already possible - role defaults can be overridden.",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_21938fa5",
+        "filename": "releasenotes/notes/external-mariadb-support-131440d3c984dd67.yaml",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-14T22:22:25Z",
+      "side": 1,
+      "message": "Hi Mark,\n\nSure, it was possible, but as far as I know, the db names and users were each hardcoded within the main.yml files for each component, and from what I\u0027ve read, the only way to override them would have been to create a conf file within /etc/kolla. By having them straight as variables, it becomes much easier to overwrite / override them.",
+      "parentUuid": "7f96bb07_c1350bdc",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
