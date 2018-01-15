@@ -23,6 +23,8 @@
     - "nova-compute"
     - "nova-libvirt"
   when: inventory_hostname in groups['compute']
+  notify:
+    - "Restart {{ item.key }} container"
 
 - include: ../../ceph_pools.yml
   vars:
@@ -80,6 +82,8 @@
     - uuid: "{{ cinder_rbd_secret_uuid }}"
       name: client.cinder secret
       enabled: "{{ enable_cinder | bool and cinder_backend_ceph | bool}}"
+  notify:
+    - "Restart nova-libvirt container"
 
 - name: Pushing secrets key for libvirt
   copy:
@@ -96,6 +100,8 @@
     - uuid: "{{ cinder_rbd_secret_uuid }}"
       content: "{{ cinder_cephx_raw_key.stdout|default('') }}"
       enabled: "{{ enable_cinder | bool and cinder_backend_ceph | bool}}"
+  notify:
+    - "Restart nova-libvirt container"
 
 - name: Ensuring config directory has correct owner and permission
   become: true
