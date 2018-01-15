@@ -29,6 +29,9 @@
     - inventory_hostname in groups[item.value.group]
     - item.key in services_need_config
   with_dict: "{{ cinder_services }}"
+  notify:
+    - "Restart cinder-volume container"
+    - "Restart cinder-backup container"
 
 - include: ../../ceph_pools.yml
   vars:
@@ -74,3 +77,5 @@
   when:
     - inventory_hostname in groups[item.service_name]
     - cinder_services[item.service_name].enabled | bool
+  notify:
+    - "Restart {{ item.service_name }} container"
