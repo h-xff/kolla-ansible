@@ -73,6 +73,42 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_c9d0c922",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 735,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "It could also be PostgreSQL, although there has been talk within the community of ending support for that. use_external_mariadb seems better than use_external_mysql because kolla-ansible uses mariadb rather than mysql.",
+      "parentUuid": "7f96bb07_81e9431b",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_376418e4",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 735,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "enable_external_mariadb_load_balancer?\n\nOn the database address, it seems the roles use \u003ccomponent\u003e_database_address to set the DB connection string in config files, and database_address when creating the user and database. Odd.",
+      "parentUuid": "7f96bb07_c16d0b99",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_c11c2b6c",
         "filename": "ansible/inventory/all-in-one",
         "patchSetId": 1
@@ -102,6 +138,24 @@
       "side": 1,
       "message": "As previously specified, only the mariadb / mysql database hosts are affected by this change, but not MongoDB, which can be used by Panko. Please let me know if you agree with that.",
       "parentUuid": "7f96bb07_c11c2b6c",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_17d6bc50",
+        "filename": "ansible/inventory/all-in-one",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "See my other comment :)\n\nI guess it also looks a little odd having -hosts as a suffix. I do see the intention however of separating the top level group for the server role from the group to which mariadb is deployed.",
+      "parentUuid": "7f96bb07_01dd336f",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -143,6 +197,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_777e201a",
+        "filename": "ansible/roles/aodh/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "I guess there are two issues here. The first is that the statement is recursive. If aodh_database_name is defined elsewhere then jinja will ignore this, but if it is not there you will get an infinite template recursion error. Of course it\u0027s defined in group_vars/all.yml so you won\u0027t see that error, but my point is that this statement doesn\u0027t really make sense. If you really want to keep it in both places, I\u0027d suggest either keeping the default in both places:\n\naodh_database_name: \"aodh\"\n\nOr leaving it empty (which in python-land ends up as None):\n\naodh_database_name:\n\nHowever, I\u0027d be inclined to just keep the variable here. If every variable was duplicated in group_vars/all.yml it would become hard to manage. An alternative approach which I use in kayobe[1] is to split group_vars/all into multiple files. That\u0027s another conversation though.\n\nCould we maybe just improve documentation to make it clear that role variables can be overridden in just the same way as group variables?\n\n[1] https://github.com/stackhpc/kayobe/tree/master/ansible/group_vars/all",
+      "parentUuid": "7f96bb07_61cf57b0",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_a150ff0b",
         "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
         "patchSetId": 1
@@ -172,6 +244,24 @@
       "side": 1,
       "message": "Well, What I tried to do while implementing this patch is create an as friction-less experience as possible, Plus, it could be that you have a DB cluster configured exactly as kolla-ansible would configure it for you, just managed / monitored by somebody else. In that case, you would want all of the members of the cluster listed here. In addition to that, there\u0027s also a task within haproxy\u0027s main handler which waits for the mysql port (3306) to be available on the Virtual IP. I guess I could set a when flag for that task, but are we sure we want to do that ?\n\nThanks!",
       "parentUuid": "7f96bb07_a150ff0b",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_77d140fb",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 880,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "I guess they are two separate use cases, and we should decide which will be supported here.\n\nOn the port check, if both of these variables are false, we should probably not be checking the VIP for port 3306, as haproxy will not be configured to listen on that port.",
+      "parentUuid": "7f96bb07_21462f23",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -213,6 +303,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_97f5ec85",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "I think I was just trying to work out how this is expected to be used. A documentation change would help there. It looks like it is expected to add the database hosts to the mariadb group.",
+      "parentUuid": "7f96bb07_a1631fb1",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_c1350bdc",
         "filename": "releasenotes/notes/external-mariadb-support-131440d3c984dd67.yaml",
         "patchSetId": 1
@@ -242,6 +350,24 @@
       "side": 1,
       "message": "Hi Mark,\n\nSure, it was possible, but as far as I know, the db names and users were each hardcoded within the main.yml files for each component, and from what I\u0027ve read, the only way to override them would have been to create a conf file within /etc/kolla. By having them straight as variables, it becomes much easier to overwrite / override them.",
       "parentUuid": "7f96bb07_c1350bdc",
+      "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_772860e1",
+        "filename": "releasenotes/notes/external-mariadb-support-131440d3c984dd67.yaml",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-15T19:23:51Z",
+      "side": 1,
+      "message": "That\u0027s not quite true I\u0027m afraid. There\u0027s a reasonable explanation here [1]. Role defaults and group variables both end up setting the same thing. There are two differences - role defaults have a lower precedence, and they are only in scope during the execution of the role. In either case, they should be overridden by variables in /etc/kolla/globals.yml.\n\n[1] http://docs.ansible.com/ansible/latest/playbooks_variables.html#variable-precedence-where-should-i-put-a-variable",
+      "parentUuid": "7f96bb07_21938fa5",
       "revId": "6589922bd9ed4b914696e1498053023c227ac30c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
