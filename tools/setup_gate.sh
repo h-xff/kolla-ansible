@@ -183,6 +183,8 @@ tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/po
 # TODO(jeffrey4l): need run a real upgrade
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
 
+cp -r /etc/kolla /tmp/logs/etc_kolla
+
 # run prechecks again
 tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
 
