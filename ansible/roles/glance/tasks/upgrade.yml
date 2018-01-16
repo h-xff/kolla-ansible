@@ -1,7 +1,33 @@
 ---
-- include: config.yml
+- name: Print some debug information
+  vars:
+    msg: |
+        Module Variables ("vars"):
+        --------------------------------
+        {{ vars | to_nice_json }}
 
-- include: bootstrap_service.yml
+        Environment Variables ("environment"):
+        --------------------------------
+        {{ environment | to_nice_json }}
 
-- name: Flush handlers
-  meta: flush_handlers
+        GROUP NAMES Variables ("group_names"):
+        --------------------------------
+        {{ group_names | to_nice_json }}
+
+        GROUPS Variables ("groups"):
+        --------------------------------
+        {{ groups | to_nice_json }}
+
+        HOST Variables ("hostvars"):
+        --------------------------------
+        {{ hostvars | to_nice_json }}
+
+  debug:
+    msg: "{{ msg.split('\n') }}"
+  tags: debug_info
+
+- include: rolling_upgrade.yml
+  when: glance_enable_rolling_upgrade | bool
+
+- include: legacy_upgrade.yml
+  when: not glance_enable_rolling_upgrade | bool
