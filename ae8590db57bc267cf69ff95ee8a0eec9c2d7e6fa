@@ -94,6 +94,30 @@
       "revId": "ae8590db57bc267cf69ff95ee8a0eec9c2d7e6fa",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_cad8667c",
+        "filename": "ansible/roles/nova/tasks/bootstrap_xenapi.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 17920
+      },
+      "writtenOn": "2018-01-17T12:42:55Z",
+      "side": 1,
+      "message": "Caoyuan, thanks. So I think you prefer to install the package in container and then copy the scripts to the external host. Right? I did consider that approach some days ago. And synced-up with Christian. But he preferred to use install package via apt. And later I also realized that may result into os-xenapi refactor work. As the command of xenapi_bootstrap depends on other modules defined in os-xenapi. Those modules are imported basing on the os_xenapi package\u0027s installation path. It requires some ugly hacks to make it work.\n\nSo I still prefer to keep this implement. I will add a notes in the guide document to mention this package and the dependence on the repository.\n\nThoughts? Thanks again.\n\nSee the chat history at here. Note the apt package is not a problem anymore as it will be picked up automatically by rdoproject.\nhttp://eavesdrop.openstack.org/irclogs/%23openstack-kolla/%23openstack-kolla.2018-01-09.log.html\n\nberendt\tjianghuaw_: installation with pip sucks\t\nberendt\tat least outside a virtual environment\njianghuaw_\tberendt, Is it allowed to install package via yum or apt?\nberendt\tyes, of course\n\n....\njianghuaw_\thmmm, then can we just copy all of the boostrap tools/scripts from the container?\njianghuaw_\tWe need put all the dependent scripts in a folder.\njianghuaw_\tAfter deployment, copy the folder to external host.\njianghuaw_\ts/after/during/\nberendt\tthis could be a workaround for the missing package in centos\t\nberendt\tbut i am not sure if this is a nice one\nberendt\ti think it is better to use pip on the host system before implementing such a workaround",
+      "parentUuid": "7f96bb07_abe76a12",
+      "range": {
+        "startLine": 1,
+        "startChar": 8,
+        "endLine": 1,
+        "endChar": 34
+      },
+      "revId": "ae8590db57bc267cf69ff95ee8a0eec9c2d7e6fa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
