@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_cd04d917",
+        "filename": "ansible/roles/aodh/templates/aodh.conf.j2",
+        "patchSetId": 18
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-18T14:41:07Z",
+      "side": 1,
+      "message": "Well, while doing a deployment using an external DB, we got a MySQL syntax error, while, when executing the query that was throwing the error (SHOW FULL TABLES FROM \"keystone\") from the mysql console, everything was fine. Turns out, that was due to the fact that by default, the default client sql_mode within all the components of OS is TRADITIONAL, and apparently it needs to be ANSI as well.\n\nPlease also see https://bugs.launchpad.net/keystone/+bug/1603121\n\n\nThe MariaDB version running on the server was  10.1.22-MariaDB-1~jessie.\n\nPlease note that we got that error for pretty much every component using a database connection during bootstrap, thus,\nI added this line in every place where a DB connection is set.\n\nIn case this needs to somehow be documented, please let me know where would be a good place to put a note about this.\n\nHope this explaination helps.\n\nThanks!",
+      "parentUuid": "7f96bb07_65159f3f",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_8aaf9a28",
         "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
         "patchSetId": 18
@@ -30,6 +48,24 @@
       "writtenOn": "2018-01-18T09:34:19Z",
       "side": 1,
       "message": "else would be sufficient.",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_4a92ef58",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 18
+      },
+      "lineNbr": 895,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-18T14:41:07Z",
+      "side": 1,
+      "message": "Done. Initially I thought this would be more explicit having the elif statement. However, it was an extra check, so thanks!",
+      "parentUuid": "7f96bb07_8aaf9a28",
       "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -53,6 +89,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_eaee5beb",
+        "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
+        "patchSetId": 18
+      },
+      "lineNbr": 896,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-18T14:41:07Z",
+      "side": 1,
+      "message": "Done. I\u0027ve added a comment inside the globals.yml file that specifies this.",
+      "parentUuid": "7f96bb07_ea65fe1e",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_ca3cc2e2",
         "filename": "ansible/roles/prechecks/tasks/external_mariadb_checks.yml",
         "patchSetId": 18
@@ -64,6 +118,24 @@
       "writtenOn": "2018-01-18T09:34:19Z",
       "side": 1,
       "message": "Only the load balancers are required to reach these hosts, and then only when enable_external_mariadb_load_balancer is True. Other hosts must be able to reach *_database_address.",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_cd65b9b6",
+        "filename": "ansible/roles/prechecks/tasks/external_mariadb_checks.yml",
+        "patchSetId": 18
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 27569
+      },
+      "writtenOn": "2018-01-18T14:41:07Z",
+      "side": 1,
+      "message": "Well, sure, that is true as long as you want to load balance the mariadb server. However, If you check ansible/roles/prechecks/tasks/main.yml, there is a \"when\" condition on the statement which includes this file.\n\nThis check only occurs on hosts not being within the database group, and only when enable_mariadb is set to no, because one might also choose not to balance his external database servers, correct ? so why not check that an external DB host with its own load balancer is reachable as long as it is meant to be accessible by all the components using a database ? correct ? \n\nThat is my opinion though, If you have any other suggestions, or if I am missing something, please let me know.\n\nThanks,\n\nAlex.",
+      "parentUuid": "7f96bb07_ca3cc2e2",
       "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
