@@ -150,27 +150,34 @@ cinder-volume and cinder-backup by adding ceph.conf files to
 will be merged with /etc/kolla/config/cinder/ceph.conf.
 
 Ceph keyrings are deployed per service and placed into
-cinder-volume and cinder-backup directories:
+cinder-volume and cinder-backup directories, put the keyring files
+to these directories, for example:
 
 .. note::
 
     ``cinder-backup`` requires two keyrings for accessing volumes
     and backup pool.
 
+/etc/kolla/config/cinder/cinder-backup/ceph.client.cinder.keyring
+
 ::
 
-  root@deploy:/etc/kolla/config# cat
-  cinder/cinder-backup/ceph.client.cinder.keyring
   [client.cinder]
-          key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
-  root@deploy:/etc/kolla/config# cat
-  cinder/cinder-backup/ceph.client.cinder-backup.keyring
+  key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
+
+/etc/kolla/config/cinder/cinder-backup/ceph.client.cinder-backup.keyring
+
+::
+
   [client.cinder-backup]
-          key = AQC9wNBYrD8MOBAAwUlCdPKxWZlhkrWIDE1J/w==
-  root@deploy:/etc/kolla/config# cat
-  cinder/cinder-volume/ceph.client.cinder.keyring
+  key = AQC9wNBYrD8MOBAAwUlCdPKxWZlhkrWIDE1J/w==
+
+/etc/kolla/config/cinder/cinder-volume/ceph.client.cinder.keyring
+
+::
+
   [client.cinder]
-          key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
+  key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
 
 It is important that the files are named ceph.client*.
 
