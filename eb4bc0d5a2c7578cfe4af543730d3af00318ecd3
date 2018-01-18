@@ -37,6 +37,24 @@
     },
     {
       "key": {
+        "uuid": "7f96bb07_67103901",
+        "filename": "ansible/roles/aodh/templates/aodh.conf.j2",
+        "patchSetId": 18
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-18T15:58:19Z",
+      "side": 1,
+      "message": "I\u0027ll leave it up to others to comment on this. It feels a bit like a change in its own right, but I\u0027m not going to push that if no one else minds including it here.",
+      "parentUuid": "7f96bb07_cd04d917",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7f96bb07_8aaf9a28",
         "filename": "ansible/roles/haproxy/templates/haproxy.cfg.j2",
         "patchSetId": 18
@@ -136,6 +154,24 @@
       "side": 1,
       "message": "Well, sure, that is true as long as you want to load balance the mariadb server. However, If you check ansible/roles/prechecks/tasks/main.yml, there is a \"when\" condition on the statement which includes this file.\n\nThis check only occurs on hosts not being within the database group, and only when enable_mariadb is set to no, because one might also choose not to balance his external database servers, correct ? so why not check that an external DB host with its own load balancer is reachable as long as it is meant to be accessible by all the components using a database ? correct ? \n\nThat is my opinion though, If you have any other suggestions, or if I am missing something, please let me know.\n\nThanks,\n\nAlex.",
       "parentUuid": "7f96bb07_ca3cc2e2",
+      "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_a765e1b6",
+        "filename": "ansible/roles/prechecks/tasks/external_mariadb_checks.yml",
+        "patchSetId": 18
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-01-18T15:58:19Z",
+      "side": 1,
+      "message": "I think that if an external load balancer is in use, we should not assume anything about access to the individual database hosts. However, if they really are externally managed, then I suppose the proper configuration would be to not include any hosts in the database group, and this task would then pass.",
+      "parentUuid": "7f96bb07_cd65b9b6",
       "revId": "eb4bc0d5a2c7578cfe4af543730d3af00318ecd3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
