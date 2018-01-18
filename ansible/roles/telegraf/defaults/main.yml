@@ -12,6 +12,7 @@ telegraf_services:
       - "{{ node_config_directory }}/telegraf/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+      - "{{ kolla_dev_repos_directory ~ '/telegraf/telegraf:/var/lib/kolla/venv/lib/python2.7/site-packages/telegraf' if telegraf_dev_mode | bool else '' }}"
       - "/sys:/rootfs/sys:ro"
       - "/proc:/rootfs/proc:ro"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
@@ -34,3 +35,11 @@ influxdb_proto: "http"
 rabbitmq_proto: "http"
 mariadb_proto: "tcp"
 outward_rabbitmq_proto: "http"
+
+
+####################
+# Kolla
+####################
+telegraf_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+telegraf_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+telegraf_dev_mode: "{{ kolla_dev_mode }}"
