@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7f96bb07_046b5df0",
+        "filename": "ansible/roles/manila/tasks/deploy.yml",
+        "patchSetId": 14
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2018-01-19T07:20:07Z",
+      "side": 1,
+      "message": "why not split it like\n\n- enable_ceph|bool\n- enable_ceph_mds | bool\n- (enable_manila_backend_cephfs_native | bool or enable_manila_backend_cephfs_nfs | bool)",
+      "revId": "9d069cd056297221a7d54dbb8c72287facc4c558",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_e473d1e5",
+        "filename": "ansible/roles/manila/tasks/deploy.yml",
+        "patchSetId": 14
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2018-01-19T07:20:07Z",
+      "side": 1,
+      "message": "ditto. and missing a ) at last.",
+      "revId": "9d069cd056297221a7d54dbb8c72287facc4c558",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_c461f506",
+        "filename": "ansible/roles/manila/tasks/external_ceph.yml",
+        "patchSetId": 14
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2018-01-19T07:20:07Z",
+      "side": 1,
+      "message": "only ceph.client.manila.keyring is needed. no need copy all of them.",
+      "revId": "9d069cd056297221a7d54dbb8c72287facc4c558",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f96bb07_3e7309b4",
+        "filename": "ansible/roles/manila/templates/manila.conf.j2",
+        "patchSetId": 14
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2018-01-19T07:20:07Z",
+      "side": 1,
+      "message": "seems not correct. try this\n\n{{ manila_backends|selectattr(\u0027enabled\u0027, \u0027equalto\u0027, true)|sum(attribute\u003d\u0027protocols\u0027, start\u003d[]) | unique  | join(\u0027,\u0027) }}",
+      "revId": "9d069cd056297221a7d54dbb8c72287facc4c558",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
