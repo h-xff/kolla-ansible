@@ -16,14 +16,3 @@
     - "{{ node_custom_config }}/glance/ceph*"
   notify:
     - Restart glance-api container
-
-- name: Ensuring config directory has correct owner and permission
-  become: true
-  file:
-    path: "{{ node_config_directory }}/{{ item }}"
-    recurse: yes
-    owner: "{{ config_owner_user }}"
-    group: "{{ config_owner_group }}"
-  when: inventory_hostname in groups['glance-api']
-  with_items:
-    - "glance-api"
