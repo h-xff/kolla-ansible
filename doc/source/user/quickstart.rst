@@ -367,7 +367,7 @@ There are a few options that are required to deploy Kolla-Ansible:
 
   Kolla now supports many OpenStack services, there is
   `a list of available services
-  <https://github.com/openstack/kolla-ansible/blob/master/README.rst#openstack-services>`_.
+  <https://github.com/openstack/kolla-ansible/blob/master/README.rst>`_.
   For more information about service configuration, Please refer to the
   `Services Reference Guide
   <https://docs.openstack.org/kolla-ansible/latest/reference/index.html>`_.
