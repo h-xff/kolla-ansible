@@ -17,6 +17,8 @@ services:
 
 * ``neutron-openvswitch-agent-xenapi``
 
+* ``ceilometer-compute``
+
 
 In XenServer, there is a privileged domain which is known as dom0;
 and it can run a number of un-privileged domains which are known as
