@@ -60,3 +60,9 @@
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
     port: "{{ database_port }}"
+    connection_timeout: 1
+    timeout: 60
+  register: check_vip
+  until: check_vip | success
+  retries: 10
+  delay: 6
