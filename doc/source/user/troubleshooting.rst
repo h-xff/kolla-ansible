@@ -95,3 +95,12 @@ values are overridden, in ``/etc/kolla/globals.yml``. The value of
 ``<kibana_password>`` can be found in ``/etc/kolla/passwords.yml``.
 
 .. _launchpad bug: https://bugs.launchpad.net/kolla-ansible/+filebug
+
+Known Issues
+============
+
+This section contains some known issues which will cause Kolla deployment
+failed, and the corresponding solutions for them.
+
+#. The ``nscd`` service will keep the kolla-toolbox container stuck in restart
+   loop. Stoping this service on the hosts can solve it.
