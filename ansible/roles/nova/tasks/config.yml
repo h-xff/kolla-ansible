@@ -71,6 +71,23 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Generate a random UUID for libvirtd service
+  become: true
+    vars:
+        service: "{{ nova_services['nova-libvirt'] }}"
+  shell: cat /proc/sys/kernel/random/uuid
+  register: nova_libvrit_uuid
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Set HOST_UUID variable(s)
+  set_fact:
+      HOST_UUID: "{{ nova_libvrit_uuid.stdout }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
 - name: Copying over libvirt configuration
   become: true
   vars:
