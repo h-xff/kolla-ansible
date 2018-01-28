@@ -1,0 +1,16 @@
+version: '2'
+services:
+  memcached:
+    container_name: memcached
+    image: "{{ memcached_image_full }}"
+    network_mode: host
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    {% if docker_restart_policy == 'on-failure' %}
+    restart: "{{ docker_restart_policy }}:{{ docker_restart_policy_retry }}"
+    {% else %}
+    restart: "{{ docker_restart_policy }}"
+    {% endif %}
+    volumes:
+      - "{{ node_config_directory }}/memcached:{{ container_config_directory }}:ro"
+      - /etc/localtime:/etc/localtime:ro
