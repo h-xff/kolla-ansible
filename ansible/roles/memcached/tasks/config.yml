@@ -9,6 +9,9 @@
   become: true
   with_items:
     - "memcached"
+  tags:
+    - config
+    - memcached:config
 
 - name: Copying over config.json files for services
   template:
@@ -19,22 +22,19 @@
   become: true
   with_items:
     - "memcached"
-  notify: Restart memcached container
+  notify:
+    - Restart memcached container
+  tags:
+    - config
+    - memcached:config
 
-- name: Check memcached container
-  vars:
-    service: "{{ memcached_services.memcached }}"
-  kolla_docker:
-    action: "compare_container"
-    common_options: "{{ docker_common_options }}"
-    name: "{{ service.container_name }}"
-    image: "{{ service.image }}"
-    volumes: "{{ service.volumes }}"
-  become: true
-  register: check_memcached_container
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-    - action != "config"
-  notify: Restart memcached container
-
+- name: copying memcached-compose file
+  template:
+    src: "memcached-compose.yml"
+    dest: "{{ node_config_directory }}/memcached/memcached-compose.yml"
+    mode: "0660"
+  notify:
+    - Restart memcached container
+  tags:
+    - service
+    - memcached:service
