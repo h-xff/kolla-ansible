@@ -115,13 +115,14 @@
     - ansible_os_family == "RedHat"
     - enable_host_ntp | bool
 
-- name: Disable selinux
+- name: Put selinux in permissive mode
   selinux:
-    policy: target
+    policy: targeted
     state: permissive
   become: true
   when:
-    - disable_selinux | bool
+    - enable_selinux | bool
+    - selinux_permissive | bool
     - ansible_os_family == "RedHat"
 
 - name: Reboot
