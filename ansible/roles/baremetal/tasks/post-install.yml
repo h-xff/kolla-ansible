@@ -25,7 +25,9 @@
 
 - name: Reload docker service file
   become: True
-  command: systemctl daemon-reload
+  service:
+    name: docker
+    state: reloaded
 
 - name: Get stat of libvirtd apparmor profile
   stat:
