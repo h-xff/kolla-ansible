@@ -19,6 +19,11 @@ openstack:
   domain_name: Default
   endpoint_type: internal
 
+analyzers:
+{% for host in groups['skydive-analyzer'] %}
+  - {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ skydive_analyzer_port }}
+{% endfor %}
+
 etcd:
   client_timeout: 100
 {% if enable_etcd == "yes" %}
