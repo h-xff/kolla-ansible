@@ -14,14 +14,21 @@ logging:
 
 openstack:
   auth_url: {{ keystone_public_url }}/v3
+  username: {{ openstack_auth['username'] }}
+  password: {{ openstack_auth['password'] }}
   tenant_name: {{ openstack_auth['project_name'] }}
   region_name: {{ openstack_region_name }}
   domain_name: Default
   endpoint_type: internal
 
+analyzers:
+{% for host in groups['skydive-analyzer'] %}
+  - {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ skydive_analyzer_port }}
+{% endfor %}
+
 etcd:
   client_timeout: 100
-{% if enable_etcd == "yes" %}
+{% if enable_etcd | bool %}
   embedded: false
   servers:
 {% for host in groups['etcd'] %}
