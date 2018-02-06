@@ -310,7 +310,7 @@ class DockerWorker(object):
         if not current_ipc_mode:
             current_ipc_mode = None
 
-        if new_ipc_mode != current_ipc_mode:
+        if new_ipc_mode is not None and new_ipc_mode != current_ipc_mode:
             return True
 
     def compare_cap_add(self, container_info):
