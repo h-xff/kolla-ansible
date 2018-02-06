@@ -311,6 +311,16 @@ class DockerWorker(object):
             current_ipc_mode = None
 
         if new_ipc_mode != current_ipc_mode:
+            # NOTE:If you do not specify a type, the default value for
+            # versions prior to 17.09.0 was empty, since version 17.09.0,
+            # the default value became 'shareable' or 'private'. So, if
+            # nobody uses the lower version of docker, we can remove the
+            # following judgment and change the above judgment to
+            # "new_ipc_mode is not None and new_ipc_mode != current_ipc_mode".
+            if (new_ipc_mode is None and
+                    (current_ipc_mode == 'private' or
+                        current_ipc_mode == 'shareable')):
+                return False
             return True
 
     def compare_cap_add(self, container_info):
@@ -744,7 +754,7 @@ def generate_module():
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
         image=dict(required=False, type='str'),
-        ipc_mode=dict(required=False, type='str', choices=['host', '']),
+        ipc_mode=dict(required=False, type='str'),
         cap_add=dict(required=False, type='list', default=list()),
         security_opt=dict(required=False, type='list', default=list()),
         pid_mode=dict(required=False, type='str', choices=['host', '']),
