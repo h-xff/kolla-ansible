@@ -37,7 +37,7 @@
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-volume/"
   with_fileglob:
-    - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
+    - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client.{{ cinder_rbd_user }}.keyring"
   when:
     - external_ceph_cephx_enabled | bool
     - inventory_hostname in groups['cinder-volume']
@@ -50,7 +50,7 @@
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-backup/"
   with_fileglob:
-    - "{{ node_custom_config }}/cinder/cinder-backup/ceph.client*"
+    - "{{ node_custom_config }}/cinder/cinder-backup/ceph.client.{{ cinder_backup_rbd_user }}.keyring"
   when:
     - external_ceph_cephx_enabled | bool
     - inventory_hostname in groups['cinder-backup']

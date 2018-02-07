@@ -584,7 +584,7 @@ panko_database_type: "mysql"
 #################
 # Valid options are [file, ceph]
 gnocchi_backend_storage: "{{ 'ceph' if enable_ceph|bool else 'file' }}"
-
+gnocchi_rbd_user: "gnocchi"
 
 #################################
 # Cinder options
@@ -592,6 +592,8 @@ gnocchi_backend_storage: "{{ 'ceph' if enable_ceph|bool else 'file' }}"
 cinder_backend_ceph: "{{ enable_ceph }}"
 cinder_backend_vmwarevc_vmdk: "no"
 cinder_volume_group: "cinder-volumes"
+cinder_rbd_user: "cinder"
+cinder_backup_rbd_user: "cinder-backup"
 
 # Valid options are [ nfs, swift, ceph ]
 cinder_backup_driver: "ceph"
@@ -631,8 +633,14 @@ computes_need_external_bridge: "{{ enable_neutron_dvr | bool or enable_neutron_p
 #######################
 nova_backend_ceph: "{{ enable_ceph }}"
 nova_backend: "{{ 'rbd' if nova_backend_ceph | bool else 'default' }}"
+nova_rbd_user: "nova"
 # Valid options are [ kvm, qemu, vmware, xenapi ]
 nova_compute_virt_type: "kvm"
+
+#######################
+# Manila options
+#######################
+manila_rbd_user: "manila"
 
 #######################
 # Murano options

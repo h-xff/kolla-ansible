@@ -25,8 +25,8 @@
 
 - name: Copy over ceph gnocchi keyring
   copy:
-    src: "{{ node_custom_config }}/{{ item }}/ceph.client.gnocchi.keyring"
-    dest: "{{ node_config_directory }}/{{ item }}/ceph.client.gnocchi.keyring"
+    src: "{{ node_custom_config }}/{{ item }}/ceph.client.{{ gnocchi_rbd_user }}.keyring"
+    dest: "{{ node_config_directory }}/{{ item }}/ceph.client.{{ gnocchi_rbd_user }}.keyring"
   when: inventory_hostname in groups[item]
   with_items:
     - "gnocchi-api"
