@@ -1,0 +1,22 @@
+---
+- name: Prepare
+  hosts: all
+  gather_facts: false
+  vars:
+    molecule_ephemeral_directory: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+    node_custom_config: "{{ molecule_ephemeral_directory }}/etc/kolla/config"
+  tasks:
+    - name: Ensure ironic custom config directory exists
+      local_action:
+        module: file
+        path: "{{ node_custom_config }}/ironic"
+        state: directory
+
+    - name: Touch IPA kernel and ramdisk images
+      local_action:
+        module: file
+        path: "{{ node_custom_config }}/ironic/{{ item }}"
+        state: touch
+      with_items:
+        - ironic-agent.kernel
+        - ironic-agent.initramfs

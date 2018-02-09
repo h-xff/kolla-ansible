@@ -1,0 +1,73 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: docker
+lint:
+  name: yamllint
+platforms:
+  # TODO: Add other platforms.
+  - name: instance
+    image: centos:7
+    groups:
+      - ironic-api
+      - ironic-conductor
+      - ironic-inspector
+      - ironic-pxe
+provisioner:
+  name: ansible
+  inventory:
+    #links:
+    #  group_vars: ../../../../../group_vars
+    group_vars:
+      all:
+        action: config
+        container_config_directory: /var/lib/kolla/config_files
+        enable_ironic_pxe_uefi: False
+        node_config_directory: /etc/kolla
+        node_custom_config: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/etc/kolla/config"
+        supported_policy_format_list:
+          - policy.yaml
+          - policy.json
+        # TODO:
+        enable_keystone: False
+        rpc_transport_url:
+        notify_transport_url:
+        api_interface_address:
+        api_interface: eth0
+        openstack_service_workers:
+        internal_protocol:
+        kolla_internal_fqdn:
+        ironic_api_port:
+        ironic_inspector_port:
+        admin_protocol:
+        keystone_public_port:
+        keystone_admin_port:
+        glance_api_port:
+        neutron_server_port:
+        kolla_internal_vip_address:
+        ironic_console_serial_speed:
+        ironic_keystone_user: ironic
+        ironic_keystone_password:
+        ironic_database_password:
+        ironic_inspector_keystone_user:
+        ironic_inspector_keystone_password:
+        ironic_inspector_database_password:
+        memcache_secret_key:
+        default_project_domain_id: default
+        default_user_domain_id: default
+        memcached_port:
+        openstack_logging_debug: False
+        use_preconfigured_databases: False
+        use_common_mariadb_user: False
+        database_address:
+        database_port:
+        database_user: root
+  lint:
+    name: ansible-lint
+scenario:
+  name: default
+verifier:
+  name: testinfra
+  lint:
+    name: flake8
