@@ -79,6 +79,11 @@ username = {{ nova_keystone_user }}
 password = {{ nova_keystone_password }}
 endpoint_type = internal
 
+{% if public_protocol != internal_protocol and kolla_external_fqdn != kolla_internal_fqdn %}
+[oslo_middleware]
+enable_proxy_headers_parsing = True
+{% endif %}
+
 [oslo_concurrency]
 lock_path = /var/lib/neutron/tmp
 

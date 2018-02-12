@@ -68,6 +68,11 @@ topics = notifications
 driver = noop
 {% endif %}
 
+{% if public_protocol != internal_protocol and kolla_external_fqdn != kolla_internal_fqdn %}
+[oslo_middleware]
+enable_proxy_headers_parsing = True
+{% endif %}
+
 {% if cinder_policy_file is defined %}
 [oslo_policy]
 policy_file = {{ cinder_policy_file }}
