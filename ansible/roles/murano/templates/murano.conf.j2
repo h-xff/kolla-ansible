@@ -41,6 +41,11 @@ api_workers = {{ openstack_service_workers }}
 transport_url = {{ notify_transport_url }}
 driver = messagingv2
 
+{% if public_protocol != internal_protocol and kolla_external_fqdn != kolla_internal_fqdn %}
+[oslo_middleware]
+enable_proxy_headers_parsing = True
+{% endif %}
+
 {% if murano_policy_file is defined %}
 [oslo_policy]
 policy_file = {{ murano_policy_file }}
