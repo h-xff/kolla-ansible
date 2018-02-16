@@ -121,8 +121,8 @@ def get_docker_client():
 def main():
     specs = dict(
         module_name=dict(required=True, type='str'),
-        module_args=dict(type='str'),
-        module_extra_vars=dict(type='json'),
+        module_args=dict(type='str', no_log=True),
+        module_extra_vars=dict(type='json', no_log=True),
         api_version=dict(required=False, type='str', default='auto'),
         timeout=dict(required=False, type='int', default=180),
     )
