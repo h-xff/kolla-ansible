@@ -60,6 +60,7 @@
   when:
     - "host_running_keepalived == 'None'"
     - enable_haproxy | bool
+    - enable_keepalived | bool
 
 - name: Checking free port for HAProxy stats
   wait_for:
@@ -83,6 +84,7 @@
      kolla_internal_vip_address | ipaddr(ip_addr_output.stdout.split()[3]) is none)
   when:
     - enable_haproxy | bool
+    - enable_keepalived | bool
     - container_facts['keepalived'] is not defined
     - inventory_hostname in groups['haproxy']
 
