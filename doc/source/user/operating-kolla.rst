@@ -14,36 +14,46 @@ Kolla implements a one command operation for upgrading an existing deployment
 consisting of a set of containers and configuration data to a new deployment.
 
 Kolla uses the ``x.y.z`` semver nomenclature for naming versions. Kolla's
-Liberty version is ``1.0.0`` and the Mitaka version is ``2.0.0``. The Kolla
+Pike version is ``5.0.0`` and the Queens version is ``6.0.0``. The Kolla
 community commits to release z-stream updates every 45 days that resolve
 defects in the stable version in use and publish those images to the Docker Hub
 registry. To prevent confusion, the Kolla community recommends using an alpha
 identifier ``x.y.z.a`` where ``a`` represents any customization done on the
 part of the operator. For example, if an operator intends to modify one of the
 Docker files or the repos from the originals and build custom images for the
-Liberty version, the operator should start with version 1.0.0.0 and increase
+Pike version, the operator should start with version 5.0.0.0 and increase
 alpha for each release. Alpha tag usage is at discretion of the operator. The
 alpha identifier could be a number as recommended or a string of the operator's
 choosing.
 
 If the alpha identifier is not used, Kolla will deploy or upgrade using the
 version number information contained in the release. To customize the
-version number uncomment openstack_version in globals.yml and specify
+version number uncomment openstack_release in globals.yml and specify
 the version number desired.
 
-For example, to deploy a custom built Liberty version built with the
-``kolla-build --tag 1.0.0.0`` operation, change globals.yml::
+For example, to deploy a custom built Pike version built with the
+``kolla-build --tag 5.0.0.0`` operation, change globals.yml::
 
-    openstack_version: 1.0.0.0
+    openstack_release: 5.0.0.0
 
 Then run the command to deploy::
 
     kolla-ansible deploy
 
-If using Liberty and a custom alpha number of 0, and upgrading to 1, change
+If using Pike and a custom alpha number of 0, and upgrading to 1, change
 globals.yml::
 
-    openstack_version: 1.0.0.1
+    openstack_release: 5.0.0.1
+
+The operator may first want to 'pull' the images to stage the ``5.0.0.1`` versions.
+This can be done safely ahead of time, and saves times during the upgrade itself.
+
+Run the command to pull the ``5.0.0.1`` images for staging::
+
+    kolla-ansible pull
+
+At a convenient time, the upgrade can now be run (it will complete more
+quickly if the images have been staged ahead of time).
 
 Then run the command to upgrade::
 
@@ -66,6 +76,62 @@ Then run the command to upgrade::
 .. note:: Please note that when the ``use_preconfigured_databases`` flag is
   set to ``"yes"``, you need to have the ``log_bin_trust_function_creators``
   set to ``1`` by your database administrator before performing the upgrade.
+
+While there may be some straightforward cases where it is possible to upgrade
+in this manner, (i.e. by upgrading only the openstack_release version) - generally,
+when looking at a more comprehensive upgrade, the kolla-ansible release itself
+should be upgraded first. This will include reviewing some of the configuration
+and inventory files. (on the operator/master node, a backup of the ``/etc/kolla``
+directory may be desirable)
+
+If upgrading from ``5.0.0`` to ``6.0.0``, upgrade the kolla-ansible release::
+
+    pip install --upgrade kolla-ansible==6.0.0
+
+The inventory file for the deployment should be updated, as the newer sample
+inventory files may have updated layout or other relevant changes.
+Use the newer ``6.0.0`` one as a starting template, and merge your existing
+inventory layout into a copy of the one from here::
+
+    /usr/share/kolla-ansible/ansible/inventory/
+
+In addition the ``6.0.0`` sample configuration files should be taken from::
+
+    #CentOS
+    /usr/share/kolla-ansible/etc_examples/kolla
+
+    #Ubuntu
+    /usr/local/share/kolla-ansible/etc_examples/kolla
+
+At this stage, files that are still at the ``5.0.0`` version - which need manual
+updating are:
+
+- ``/etc/kolla/globals.yml``
+- ``/etc/kolla/passwords.yml``
+
+For ``globals.yml`` relevant changes should be merged into a copy of the new
+template, and then replace the file in ``/etc/kolla`` with the updated version.
+For ``passwords.yml``, see the ``kolla-mergepwd`` instructions in `Tips and Tricks`.
+
+For the kolla docker images, the ``openstack_release`` is updated to ``6.0.0``::
+
+    openstack_release: 6.0.0
+
+Once the kolla release, the inventory file, and the relevant configuration
+files have been updated in this way, the operator may first want to 'pull'
+down the images to stage the ``6.0.0`` versions. This can be done safely
+ahead of time, and does not impact the existing services. (optional)
+
+Run the command to pull the ``6.0.0`` images for staging::
+
+    kolla-ansible pull
+
+At a convenient time, the upgrade can now be run (it will complete more
+quickly if the images have been staged ahead of time).
+
+Then run the command to upgrade::
+
+    kolla-ansible upgrade
 
 
 Tips and Tricks
@@ -131,3 +197,4 @@ For example::
   cp kolla-ansible/etc/kolla/passwords.yml passwords.yml.new
   kolla-genpwd -p passwords.yml.new
   kolla-mergepwd --old passwords.yml.old --new passwords.yml.new --final /etc/kolla/passwords.yml
+
