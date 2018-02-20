@@ -4,9 +4,8 @@
 Operating Kolla
 ===============
 
-Upgrading
-~~~~~~~~~
-
+Introduction
+============
 Kolla's strategy for upgrades is to never make a mess and to follow consistent
 patterns during deployment such that upgrades from one environment to the next
 are simple to automate.
@@ -14,83 +13,112 @@ are simple to automate.
 Kolla implements a one command operation for upgrading an existing deployment
 consisting of a set of containers and configuration data to a new deployment.
 
+Versioning
+==========
 Kolla uses the ``x.y.z`` semver nomenclature for naming versions. Kolla's
-Liberty version is ``1.0.0`` and the Mitaka version is ``2.0.0``. The Kolla
+Pike version is ``5.0.0`` and the Queens version is ``6.0.0``. The Kolla
 community commits to release z-stream updates every 45 days that resolve
 defects in the stable version in use and publish those images to the Docker Hub
 registry. To prevent confusion, the Kolla community recommends using an alpha
 identifier ``x.y.z.a`` where ``a`` represents any customization done on the
 part of the operator. For example, if an operator intends to modify one of the
 Docker files or the repos from the originals and build custom images for the
-Liberty version, the operator should start with version 1.0.0.0 and increase
+Pike version, the operator should start with version 5.0.0.0 and increase
 alpha for each release. Alpha tag usage is at discretion of the operator. The
 alpha identifier could be a number as recommended or a string of the operator's
 choosing.
 
-If the alpha identifier is not used, Kolla will deploy or upgrade using the
-version number information contained in the release. To customize the
-version number uncomment ``openstack_release`` in ``globals.yml`` and specify
-the version number desired.
+To customize the version number uncomment ``openstack_release`` in globals.yml
+and specify the version number desired. If the alpha identifier is not used,
+Kolla will deploy or upgrade using the version number information contained in
+the kolla-ansible package.
 
-For example, to deploy a custom built ``Liberty`` version built with the
-:command:`kolla-build --tag 1.0.0.0` operation, configure the ``globals.yml``
-file:
+Limitations and Recommendations
+===============================
+.. note:: Varying degrees of success have been reported with upgrading
+  the libvirt container with a running virtual machine in it. The libvirt
+  upgrade still needs a bit more validation, but the Kolla community feels
+  confident this mechanism can be used with the correct Docker graph driver.
 
-.. code-block:: none
+.. note:: The Kolla community recommends the btrfs or aufs graph drivers for
+  storing data as sometimes the LVM graph driver loses track of its reference
+  counting and results in an unremovable container.
 
-   openstack_release: 1.0.0.0
+.. note:: Because of system technical limitations, upgrade of a libvirt
+  container when using software emulation (``virt_type = qemu`` in nova.conf),
+  does not work at all. This is acceptable because KVM is the recommended
+  virtualization driver to use with Nova.
 
-.. end
+.. note:: Please note that when the ``use_preconfigured_databases`` flag is
+  set to ``"yes"``, you need to have the ``log_bin_trust_function_creators``
+  set to ``1`` by your database administrator before performing the upgrade.
 
-Then run the following command to deploy:
+Preparation
+===========
+While there may be some cases where it is possible to upgrade by skipping this
+step (i.e. by upgrading only the ``openstack_release`` version) - generally,
+when looking at a more comprehensive upgrade, the kolla-ansible package itself
+should be upgraded first. This will include reviewing some of the configuration
+and inventory files. On the operator/master node, a backup of the ``/etc/kolla``
+directory may be desirable.
 
-.. code-block:: console
+If upgrading from ``5.0.0`` to ``6.0.0``, upgrade the kolla-ansible package::
 
-   kolla-ansible deploy
+    pip install --upgrade kolla-ansible==6.0.0
 
-.. end
+If this is a minor upgrade, and you do not wish do upgrade kolla-ansible itself,
+you may skip this step.
 
-If using Liberty and a custom alpha number of 0, and upgrading to 1,
-configure the ``globals.yml`` file:
+The inventory file for the deployment should be updated, as the newer sample
+inventory files may have updated layout or other relevant changes.
+Use the newer ``6.0.0`` one as a starting template, and merge your existing
+inventory layout into a copy of the one from here::
 
-.. code-block:: none
+    /usr/share/kolla-ansible/ansible/inventory/
 
-   openstack_release: 1.0.0.1
+In addition the ``6.0.0`` sample configuration files should be taken from::
 
-.. end
+    #CentOS
+    /usr/share/kolla-ansible/etc_examples/kolla
 
-Then run the command to upgrade:
+    #Ubuntu
+    /usr/local/share/kolla-ansible/etc_examples/kolla
 
-.. code-block:: console
+At this stage, files that are still at the ``5.0.0`` version - which need manual
+updating are:
 
-   kolla-ansible upgrade
+- ``/etc/kolla/globals.yml``
+- ``/etc/kolla/passwords.yml``
 
-.. end
+For ``globals.yml`` relevant changes should be merged into a copy of the new
+template, and then replace the file in ``/etc/kolla`` with the updated version.
+For ``passwords.yml``, see the ``kolla-mergepwd`` instructions in `Tips and Tricks`.
 
-.. note::
+For the kolla docker images, the ``openstack_release`` is updated to ``6.0.0``::
 
-   Varying degrees of success have been reported with upgrading
-   the libvirt container with a running virtual machine in it. The libvirt
-   upgrade still needs a bit more validation, but the Kolla community feels
-   confident this mechanism can be used with the correct Docker graph driver.
+    openstack_release: 6.0.0
 
-.. note::
+Once the kolla release, the inventory file, and the relevant configuration
+files have been updated in this way, the operator may first want to 'pull'
+down the images to stage the ``6.0.0`` versions. This can be done safely
+ahead of time, and does not impact the existing services. (optional)
 
-   The Kolla community recommends the btrfs or aufs graph drivers for
-   storing data as sometimes the LVM graph driver loses track of its reference
-   counting and results in an unremovable container.
+Run the command to pull the ``6.0.0`` images for staging::
 
-.. note::
+    kolla-ansible pull
 
-   Because of system technical limitations, upgrade of a libvirt
-   container when using software emulation (``virt_type = qemu`` in
-   ``nova.conf`` file), does not work at all. This is acceptable because
-   KVM is the recommended virtualization driver to use with Nova.
+At a convenient time, the upgrade can now be run (it will complete more
+quickly if the images have been staged ahead of time).
+
+Upgrade procedure
+=================
+Then run the command to upgrade::
+
+    kolla-ansible upgrade
 
 
 Tips and Tricks
-~~~~~~~~~~~~~~~
-
+===============
 Kolla ships with several utilities intended to facilitate ease of operation.
 
 ``tools/cleanup-containers`` is used to remove deployed containers from the
@@ -134,26 +162,21 @@ Environment.
 tests.
 
 .. note::
-
-   In order to do smoke tests, requires ``kolla_enable_sanity_checks=yes``.
+  In order to do smoke tests, requires ``kolla_enable_sanity_checks=yes``.
 
 ``kolla-mergepwd --old OLD_PASSWDS --new NEW_PASSWDS --final FINAL_PASSWDS``
 is used to merge passwords from old installation with newly generated
 passwords during upgrade of Kolla release. The workflow is:
 
-#. Save old passwords from ``/etc/kolla/passwords.yml`` into
-   ``passwords.yml.old``.
-#. Generate new passwords via ``kolla-genpwd`` as ``passwords.yml.new``.
-#. Merge ``passwords.yml.old`` and ``passwords.yml.new`` into
-   ``/etc/kolla/passwords.yml``.
+- Save old passwords from ``/etc/kolla/passwords.yml`` into
+  ``passwords.yml.old``
+- Generate new passwords via ``kolla-genpwd`` as ``passwords.yml.new``
+- Merge ``passwords.yml.old`` and ``passwords.yml.new`` into
+  ``/etc/kolla/passwords.yml``
 
-For example:
+For example::
 
-.. code-block:: console
-
-   mv /etc/kolla/passwords.yml passwords.yml.old
-   cp kolla-ansible/etc/kolla/passwords.yml passwords.yml.new
-   kolla-genpwd -p passwords.yml.new
-   kolla-mergepwd --old passwords.yml.old --new passwords.yml.new --final /etc/kolla/passwords.yml
-
-.. end
+  mv /etc/kolla/passwords.yml passwords.yml.old
+  cp kolla-ansible/etc/kolla/passwords.yml passwords.yml.new
+  kolla-genpwd -p passwords.yml.new
+  kolla-mergepwd --old passwords.yml.old --new passwords.yml.new --final /etc/kolla/passwords.yml
