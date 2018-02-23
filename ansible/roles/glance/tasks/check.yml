@@ -9,6 +9,8 @@
       endpoint_type: "{{ openstack_interface }}"
   delegate_to: "{{ groups['glance-api'][0] }}"
   run_once: True
+  retries: 10
+  delay: 3
   when: kolla_enable_sanity_glance | bool
 
 - name: Glance sanity check - cleanup
