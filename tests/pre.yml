@@ -1,3 +1,4 @@
+---
 - hosts: all
   vars:
     logs_dir: "/tmp/logs"
@@ -31,3 +32,9 @@
       become: true
   roles:
     - multi-node-firewall
+    # TODO(inc0): we're dropping iptables rules but in fact we should create
+    # linuxbridge-managed tunnels for control and dataplane
+
+    - name: Drop iptables rules
+      command: "iptables -F"
+      become: true
