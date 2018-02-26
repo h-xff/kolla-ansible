@@ -1,0 +1,11 @@
+---
+- name: Stopping glance containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+  when:
+    - inventory_hostname in glance_api_hosts
+    - item.value.enabled | bool
+    - item.value.container_name not in skip_stop_containers
+  with_dict: "{{ glance_services }}"
