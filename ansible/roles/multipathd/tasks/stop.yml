@@ -1,0 +1,9 @@
+---
+- name: Stopping multipathd containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "multipathd"
+  when:
+    - inventory_hostname in groups['compute']
+    - "'multipathd' not in skip_stop_containers"
