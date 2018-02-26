@@ -1,0 +1,45 @@
+---
+- name: Stopping ironic-pxe container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_pxe"
+  when:
+    - inventory_hostname in groups['ironic-pxe']
+    - "'ironic_pxe' not in skip_stop_containers"
+
+- name: Stopping ironic-api container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_api"
+  when:
+    - inventory_hostname in groups['ironic-api']
+    - "'ironic_api' not in skip_stop_containers"
+
+- name: Stopping ironic-conductor container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_conductor"
+  when:
+    - inventory_hostname in groups['ironic-conductor']
+    - "'ironic_conductor' not in skip_stop_containers"
+
+- name: Stopping ironic-inspector container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_inspector"
+  when:
+    - inventory_hostname in groups['ironic-inspector']
+    - "'ironic_inspector' not in skip_stop_containers"
+
+- name: Stopping ironic-dnsmasq container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_dnsmasq"
+  when:
+    - inventory_hostname in groups['ironic-inspector']
+    - "'ironic_dnsmasq' not in skip_stop_containers"
