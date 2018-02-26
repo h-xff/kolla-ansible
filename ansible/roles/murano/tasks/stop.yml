@@ -1,0 +1,14 @@
+---
+- name: Stopping murano-engine container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "murano_engine"
+  when: inventory_hostname in groups['murano-engine']
+
+- name: Stopping murano-api container
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "murano_api"
+  when: inventory_hostname in groups['murano-api']
