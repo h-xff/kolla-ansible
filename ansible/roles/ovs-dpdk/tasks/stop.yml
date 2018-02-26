@@ -1,0 +1,11 @@
+---
+- name: Stopping ovsdpdk containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+  when:
+    - item.value.host_in_groups | bool
+    - item.value.enabled | bool
+    - item.value.container_name not in skip_stop_containers
+  with_dict: "{{ ovsdpdk_services }}"
