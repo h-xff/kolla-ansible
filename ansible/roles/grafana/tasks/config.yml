@@ -38,6 +38,26 @@
   notify:
     - Restart grafana container
 
+- name: Check if extra configuration file exists
+  local_action: find path="{{ node_custom_config }}/grafana/"
+  run_once: True
+  register: check_extra_conf_grafana
+
+- name: Copying over extra configuration file
+  become: true
+  vars:
+    service_name: "{{ item.0 }}"
+  template:
+    src: "{{ item.path }}"
+    dest: "{{ node_config_directory }}/grafana/{{ item.path | basename }}"
+    mode: "0660"
+  when:
+    - item is defined
+  with_items:
+    - "{{ check_extra_conf_grafana.files }}"
+  notify:
+    - Restart grafana container
+
 - name: Check if custom grafana home dashboard exists
   local_action: "stat path={{ node_custom_config }}/grafana/grafana_home_dashboard.json"
   register: grafana_custom_dashboard_file
