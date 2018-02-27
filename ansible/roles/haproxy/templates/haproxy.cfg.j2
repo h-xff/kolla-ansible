@@ -72,12 +72,14 @@ listen mongodb
 {% endif %}
 
 {% if enable_keystone | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen keystone_internal
   bind {{ kolla_internal_vip_address }}:{{ keystone_public_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['keystone'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen keystone_external
@@ -104,6 +106,7 @@ listen glance_registry
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ glance_registry_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
+{% if kolla_insecure_internal_endpoints | bool %}
 listen glance_api
   bind {{ kolla_internal_vip_address }}:{{ glance_api_port }}
   timeout client {{ haproxy_glance_api_client_timeout }}
@@ -111,6 +114,7 @@ listen glance_api
 {% for host in groups['glance-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ glance_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen glance_api_external
@@ -124,6 +128,7 @@ listen glance_api_external
 {% endif %}
 
 {% if enable_nova | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen nova_api
   bind {{ kolla_internal_vip_address }}:{{ nova_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
@@ -173,6 +178,7 @@ listen nova_serialconsole_proxy
 {% for host in groups['nova-serialproxy'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_serialproxy_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
@@ -231,12 +237,14 @@ listen nova_serialconsole_proxy_external
 {% endif %}
 
 {% if enable_neutron | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen neutron_server
   option http-tunnel
   bind {{ kolla_internal_vip_address }}:{{ neutron_server_port }}
 {% for host in groups['neutron-server'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ neutron_server_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen neutron_server_external
@@ -249,6 +257,7 @@ listen neutron_server_external
 {% endif %}
 
 {% if enable_horizon | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen horizon
   bind {{ kolla_internal_vip_address }}:{{ horizon_port }}
   balance source
@@ -256,6 +265,7 @@ listen horizon
 {% for host in groups['horizon'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ horizon_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 
 {% if haproxy_enable_external_vip | bool %}
 {% if kolla_enable_tls_external | bool %}
@@ -282,12 +292,14 @@ listen horizon_external
 {% endif %}
 
 {% if enable_cinder | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen cinder_api
   bind {{ kolla_internal_vip_address }}:{{ cinder_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['cinder-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ cinder_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen cinder_api_external
@@ -301,12 +313,14 @@ listen cinder_api_external
 {% endif %}
 
 {% if enable_cloudkitty | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen cloudkitty_api
   bind {{ kolla_internal_vip_address }}:{{ cloudkitty_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['cloudkitty-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ cloudkitty_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen cloudkitty_api_external
@@ -320,12 +334,14 @@ listen cloudkitty_api_external
 {% endif %}
 
 {% if enable_octavia | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen octavia_api
   bind {{ kolla_internal_vip_address }}:{{ octavia_api_port }}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['octavia-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ octavia_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 
 {% if haproxy_enable_external_vip | bool %}
 listen octavia_api_external
@@ -339,12 +355,14 @@ listen octavia_api_external
 {% endif %}
 
 {% if enable_panko | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen panko_api
   bind {{ kolla_internal_vip_address }}:{{ panko_api_port }}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['panko-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ panko_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen panko_api_external
@@ -358,6 +376,7 @@ listen panko_api_external
 {% endif %}
 
 {% if enable_heat | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen heat_api
   bind {{ kolla_internal_vip_address }}:{{ heat_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
@@ -371,6 +390,7 @@ listen heat_api_cfn
 {% for host in groups['heat-api-cfn'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ heat_api_cfn_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen heat_api_external
@@ -392,6 +412,7 @@ listen heat_api_cfn_external
 {% endif %}
 
 {% if enable_grafana | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen grafana_server
   bind {{ kolla_internal_vip_address }}:{{ grafana_server_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
@@ -399,6 +420,7 @@ listen grafana_server
 {% for host in groups['grafana'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ grafana_server_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen grafana_server_external
@@ -412,6 +434,7 @@ listen grafana_server_external
 {% endif %}
 
 {% if enable_ironic | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen ironic_api
   bind {{ kolla_internal_vip_address }}:{{ ironic_api_port }}
 {% for host in groups['ironic-api'] %}
@@ -422,6 +445,7 @@ listen ironic_inspector
 {% for host in groups['ironic-inspector'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ ironic_inspector_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen ironic_api_external
@@ -440,11 +464,13 @@ listen ironic_inspector_external
 {% endif %}
 
 {% if enable_karbor | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen karbor_api
   bind {{ kolla_internal_vip_address }}:{{ karbor_api_port }}
 {% for host in groups['karbor-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ karbor_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen karbor_api_external
@@ -457,11 +483,13 @@ listen karbor_api_external
 
 
 {% if enable_freezer | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen freezer_api
   bind {{ kolla_internal_vip_address }}:{{ freezer_api_port }}
 {% for host in groups['freezer-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ freezer_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen freezer_api_external
@@ -474,11 +502,13 @@ listen freezer_api_external
 
 
 {% if enable_senlin | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen senlin_api
   bind {{ kolla_internal_vip_address }}:{{ senlin_api_port }}
 {% for host in groups['senlin-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ senlin_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen senlin_api_external
@@ -490,6 +520,7 @@ listen senlin_api_external
 {% endif %}
 
 {% if enable_solum | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen solum_application_deployment
   bind {{ kolla_internal_vip_address }}:{{ solum_application_deployment_port }}
 {% for host in groups['solum-application-deployment'] %}
@@ -501,6 +532,7 @@ listen solum_image_builder
 {% for host in groups['solum-image-builder'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ solum_image_builder_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen solum_application_deployment_external
@@ -518,11 +550,13 @@ listen solum_image_builder_external
 {% endif %}
 
 {% if enable_swift | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen swift_api
   bind {{ kolla_internal_vip_address }}:{{ swift_proxy_server_port }}
 {% for host in groups['swift-proxy-server'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ swift_proxy_server_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen swift_api_external
@@ -534,11 +568,13 @@ listen swift_api_external
 {% endif %}
 
 {% if enable_murano | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen murano_api
   bind {{ kolla_internal_vip_address }}:{{ murano_api_port }}
 {% for host in groups['murano-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ murano_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen murano_api_external
@@ -550,11 +586,13 @@ listen murano_api_external
 {% endif %}
 
 {% if enable_manila | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen manila_api
   bind {{ kolla_internal_vip_address }}:{{ manila_api_port }}
 {% for host in groups['manila-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ manila_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen manila_api_external
@@ -566,11 +604,13 @@ listen manila_api_external
 {% endif %}
 
 {% if enable_magnum | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen magnum_api
   bind {{ kolla_internal_vip_address }}:{{ magnum_api_port }}
 {% for host in groups['magnum-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ magnum_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen magnum_api_external
@@ -582,11 +622,13 @@ listen magnum_api_external
 {% endif %}
 
 {% if enable_watcher | bool and enable_ceilometer | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen watcher_api
   bind {{ kolla_internal_vip_address }}:{{ watcher_api_port }}
 {% for host in groups['watcher-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ watcher_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen watcher_api_external
@@ -598,11 +640,13 @@ listen watcher_api_external
 {% endif %}
 
 {% if enable_sahara | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen sahara_api
   bind {{ kolla_internal_vip_address }}:{{ sahara_api_port }}
 {% for host in groups['sahara-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ sahara_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen sahara_api_external
@@ -614,11 +658,13 @@ listen sahara_api_external
 {% endif %}
 
 {% if enable_searchlight | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen searchlight_api
   bind {{ kolla_internal_vip_address }}:{{ searchlight_api_port }}
 {% for host in groups['searchlight-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ searchlight_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen searchlight_api_external
@@ -630,11 +676,13 @@ listen searchlight_api_external
 {% endif %}
 
 {% if enable_ceph | bool and enable_ceph_rgw | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen radosgw
   bind {{ kolla_internal_vip_address }}:{{ rgw_port }}
 {% for host in groups['ceph-rgw'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rgw_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen radosgw_external
@@ -650,6 +698,7 @@ listen radosgw_external
 userlist kibanauser
   user {{ kibana_user }} insecure-password {{ kibana_password }}
 
+{% if kolla_insecure_internal_endpoints | bool %}
 listen kibana
   bind {{ kolla_internal_vip_address }}:{{ kibana_server_port }}
   acl auth_acl http_auth(kibanauser)
@@ -657,6 +706,7 @@ listen kibana
 {% for host in groups['kibana'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ kibana_server_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen kibana_external
@@ -672,11 +722,13 @@ listen kibana_external
 {% endif %}
 
 {% if enable_gnocchi | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen gnocchi_api
   bind {{ kolla_internal_vip_address }}:{{ gnocchi_api_port }}
 {% for host in groups['gnocchi-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ gnocchi_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen gnocchi_api_external
@@ -697,11 +749,13 @@ listen elasticsearch
 {% endif %}
 
 {% if enable_barbican | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen barbican_api
   bind {{ kolla_internal_vip_address }}:{{ barbican_api_port }}
 {% for host in groups['barbican-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ barbican_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen barbican_api_external
@@ -713,11 +767,13 @@ listen barbican_api_external
 {% endif %}
 
 {% if enable_aodh | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen aodh_api
   bind {{ kolla_internal_vip_address }}:{{ aodh_api_port }}
 {% for host in groups['aodh-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ aodh_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen aodh_api_external
@@ -729,11 +785,13 @@ listen aodh_api_external
 {% endif %}
 
 {% if enable_trove | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen trove_api
   bind {{ kolla_internal_vip_address }}:{{ trove_api_port }}
 {% for host in groups['trove-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ trove_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen trove_api_external
@@ -745,12 +803,14 @@ listen trove_api_external
 {% endif %}
 
 {% if enable_congress | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen congress_api
   bind {{ kolla_internal_vip_address }}:{{ congress_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['congress-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ congress_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen congress_api_external
@@ -764,11 +824,13 @@ listen congress_api_external
 {% endif %}
 
 {% if enable_designate | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen designate_api
   bind {{ kolla_internal_vip_address }}:{{ designate_api_port }}
 {% for host in groups['designate-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ designate_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen designate_api_external
@@ -780,11 +842,13 @@ listen designate_api_external
 {% endif %}
 
 {% if enable_mistral | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen mistral_api
   bind {{ kolla_internal_vip_address }}:{{ mistral_api_port }}
 {% for host in groups['mistral-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ mistral_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen mistral_api_external
@@ -796,11 +860,13 @@ listen mistral_api_external
 {% endif %}
 
 {% if enable_tacker | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen tacker_server
   bind {{ kolla_internal_vip_address }}:{{ tacker_server_port }}
 {% for host in groups['tacker'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ tacker_server_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen tacker_server_external
@@ -812,12 +878,14 @@ listen tacker_server_external
 {% endif %}
 
 {% if enable_zun | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen zun_api
   bind {{ kolla_internal_vip_address }}:{{ zun_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['zun-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ zun_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen zun_api_external
@@ -831,11 +899,13 @@ listen zun_api_external
 {% endif %}
 
 {% if enable_skydive | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen skydive_server
   bind {{ kolla_internal_vip_address }}:{{ skydive_analyzer_port }}
 {% for host in groups['skydive-analyzer'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ skydive_analyzer_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen skydive_server_external
@@ -847,12 +917,14 @@ listen skydive_server_external
 {% endif %}
 
 {% if enable_vitrage | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen vitrage_api
   bind {{ kolla_internal_vip_address }}:{{ vitrage_api_port }}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['vitrage-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ vitrage_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen vitrage_api_external
@@ -866,12 +938,14 @@ listen vitrage_api_external
 {% endif %}
 
 {% if enable_blazar | bool %}
+{% if kolla_insecure_internal_endpoints | bool %}
 listen blazar_api
   bind {{ kolla_internal_vip_address }}:{{ blazar_api_port }}
   http-request del-header X-Forwarded-Proto if { ssl_fc }
 {% for host in groups['blazar-api'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ blazar_api_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
+{% endif %}
 {% if haproxy_enable_external_vip | bool %}
 
 listen blazar_api_external
