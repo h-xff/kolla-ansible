@@ -12,6 +12,25 @@ freezer_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "freezer:/var/lib/freezer/"
       - "kolla_logs:/var/log/kolla/"
+  freezer-scheduler:
+    container_name: freezer_scheduler
+    group: freezer-scheduler
+    enabled: true
+    image: "{{ freezer_scheduler_image_full }}"
+    # TODO(caoyuan): freezer-scheduler get the RC info from ENV
+    # https://review.openstack.org/#/c/548610/
+    environment:
+      OS_AUTH_URL: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}/v3"
+      OS_USERNAME: admin
+      OS_PASSWORD: "{{ keystone_admin_password }}"
+      OS_PROJECT_NAME: admin
+      OS_USER_DOMAIN_NAME: Default
+      OS_PROJECT_DOMAIN_NAME: Default
+    volumes:
+      - "{{ node_config_directory }}/freezer-scheduler/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "freezer:/var/lib/freezer/"
+      - "kolla_logs:/var/log/kolla/"
 
 
 ####################
@@ -20,6 +39,9 @@ freezer_services:
 freezer_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-freezer-api"
 freezer_api_tag: "{{ openstack_release }}"
 freezer_api_image_full: "{{ freezer_api_image }}:{{ freezer_api_tag }}"
+freezer_scheduler_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-freezer-scheduler"
+freezer_scheduler_tag: "{{ openstack_release }}"
+freezer_scheduler_image_full: "{{ freezer_scheduler_image }}:{{ freezer_scheduler_tag }}"
 
 
 ####################
