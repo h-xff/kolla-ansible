@@ -41,7 +41,7 @@
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
   notify:
-    - Restart freezer-api container
+    - Restart {{ item.key }} container
 
 - name: Copying over wsgi-freezer-api.conf
   template:
@@ -57,7 +57,7 @@
   notify:
     - Restart freezer-api container
 
-- name: Copying over freezer-api.conf
+- name: Copying over freezer confs
   vars:
     service_name: "{{ item.key }}"
   merge_configs:
@@ -76,7 +76,7 @@
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
   notify:
-    - Restart freezer-api container
+    - Restart {{ item.key }} container
 
 - name: Copying over existing policy file
   template:
@@ -91,7 +91,7 @@
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
   notify:
-    - Restart freezer-api container
+    - Restart {{ item.key }} container
 
 - name: Check freezer containers
   kolla_docker:
@@ -107,4 +107,4 @@
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
   notify:
-    - Restart freezer-api container
+    - Restart {{ item.key }} container
