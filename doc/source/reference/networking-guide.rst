@@ -289,9 +289,10 @@ Modify the configuration file ``/etc/kolla/globals.yml``:
 
     enable_neutron_sriov: "yes"
 
-Modify the file ``/etc/kolla/config/neutron/ml2_conf.ini``.  Add ``sriovnicswitch``
-to the mechanism drivers and add the provider networks for use by SRIOV.  Both
-flat and VLAN are configured with the same physical network name in this example:
+Modify the file ``/etc/kolla/config/neutron/ml2_conf.ini``.
+Add ``sriovnicswitch`` to the mechanism drivers and add the
+provider networks for use by SRIOV.  Both flat and VLAN are
+configured with the same physical network name in this example:
 
 ::
 
@@ -377,7 +378,8 @@ Verify the SRIOV Agent service is present and UP:
 Create a new provider network.  Set ``provider-physical-network`` to the
 physical network name that was configured in ``/etc/kolla/config/nova.conf``.
 Set ``provider-network-type`` to the desired type.  If using VLAN, ensure
-``provider-segment`` is set to the correct VLAN ID.  Type VLAN is used in this example:
+``provider-segment`` is set to the correct VLAN ID.  Type VLAN is used in
+this example:
 
 
 ::
@@ -440,12 +442,12 @@ so in environments that have NICs with multiple ports configured for SRIOV,
 it is impossible to specify a specific NIC port to pull VFs from.
 
 Modify the file ``/etc/kolla/config/nova.conf``.  The Nova Scheduler service
-on the control node requires the ``PciPassthroughFilter`` to be added to the list
-of filters and the Nova Compute service(s) on the compute node(s) need PCI
+on the control node requires the ``PciPassthroughFilter`` to be added to the
+list of filters and the Nova Compute service(s) on the compute node(s) need PCI
 device whitelisting.  The Nova API service on the control node and the Nova
 Compute service on the compute node also require the ``alias`` option under the
-``[pci]`` section.  The alias can be configured as 'type-VF' to pass VFs or 'type-PF'
-to pass the PF. Type-VF is shown in this example:
+``[pci]`` section.  The alias can be configured as 'type-VF' to pass VFs or
+'type-PF' to pass the PF. Type-VF is shown in this example:
 
 ::
 
@@ -462,8 +464,8 @@ Run deployment.
 Verification
 ------------
 
-Create (or use an existing) flavor, and then configure it to request one PCI device
-from the PCI alias:
+Create (or use an existing) flavor, and then configure it to request one
+PCI device from the PCI alias:
 
 ::
 

@@ -60,10 +60,6 @@ Next install the hostmanager plugin so all hosts are recorded in ``/etc/hosts``
 
   vagrant plugin install vagrant-hostmanager
 
-If you are going to use VirtualBox, then install vagrant-vbguest::
-
-  vagrant plugin install vagrant-vbguest
-
 Vagrant supports a wide range of virtualization technologies. If VirtualBox is
 used, the vbguest plugin will be required to install the VirtualBox Guest
 Additions in the virtual machine::
@@ -150,9 +146,10 @@ like ``vagrant destroy``.
 Building images
 ---------------
 
-Once logged on the **operator** VM call the ``kolla-build`` utility::
+Once logged on the **operator** VM call the ``./build.py`` utility::
 
-    kolla-build
+    cd kolla/tools
+    ./build.py -h
 
 ``kolla-build`` accept arguments as documented in `Building Container Images`_.
 It builds Docker images and pushes them to the local registry if the **push**
@@ -161,26 +158,7 @@ option is enabled (in Vagrant this is the default behaviour).
 Deploying OpenStack with Kolla
 ------------------------------
 
-Deploy **all-in-one** with::
-
-    sudo kolla-ansible deploy
-
-Deploy multinode
-On Centos 7::
-
-    sudo kolla-ansible deploy -i /usr/share/kolla-ansible/ansible/inventory/multinode
-
-On Ubuntu 16.04 or later::
-
-    sudo kolla-ansible deploy -i /usr/local/share/kolla-ansible/ansible/inventory/multinode
-
-Validate OpenStack is operational::
-
-    kolla-ansible post-deploy
-    . /etc/kolla/admin-openrc.sh
-    openstack user list
-
-Or navigate to http://172.28.128.254/ with a web browser.
+Get more information about deploying from `Quick Start`_.
 
 Further Reading
 ===============
@@ -189,3 +167,4 @@ All Vagrant documentation can be found at
 `Vagrant documentation` <https://www.vagrantup.com/docs/>`__.
 
 .. _Building Container Images: https://docs.openstack.org/kolla/latest/admin/image-building.html
+.. _Quick Start: https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html
