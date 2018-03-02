@@ -1,4 +1,32 @@
 #jinja2: trim_blocks: False
+{% macro haproxy_config(enable, name, group, port, options=[], balance="source") -%}
+{% if enable | bool -%}
+listen {{ name }}
+  bind {{ kolla_internal_vip_address }}:{{ port }}
+  balance {{ balance }}
+{%- for option in options %}
+  {{ option }}
+{% endfor -%}
+{%- for host in groups[group] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ port }} check inter 2000 rise 2 fall 5
+{%- endfor %}
+{%- endif %}
+{% endmacro %}
+
+
+{% set options = [
+    'http-request del-header X-Forwarded-Proto if { ssl_fc }'
+]%}
+
+{% set horizon_external_options = [
+    'test external'
+]%}
+
+{{ haproxy_config(enable_horizon, "horizon", "horizon", horizon_port, horizon_internal_options|default(options) ) }}
+{{ haproxy_config(enable_horizon and haproxy_enable_external_vip, "horizon_external", "horizon", "443", horizon_external_options|default(options) ) }}
+
+
+
 {% set tls_bind_info = 'ssl crt /etc/haproxy/haproxy.pem' if kolla_enable_tls_external | bool else '' %}
 global
   chroot /var/lib/haproxy
