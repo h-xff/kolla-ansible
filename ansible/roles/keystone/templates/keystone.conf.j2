@@ -40,6 +40,14 @@ expiration = {{ fernet_token_expiry }}
 max_active_keys = {{ (groups['keystone'] | length) + 1 }}
 {% endif %}
 
+[resource]
+{% if keystone_admin_project_domain_name is defined %}
+admin_project_domain_name = {{ keystone_admin_project_domain_name }}
+{% endif %}
+{% if keystone_admin_project_name is defined %}
+admin_project_name = {{ keystone_admin_project_name }}
+{% endif %}
+
 [cache]
 backend = oslo_cache.memcache_pool
 enabled = True
