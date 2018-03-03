@@ -1,6 +1,11 @@
 ---
 - include_tasks: rolling_upgrade.yml
-  when: glance_enable_rolling_upgrade | bool
+  when:
+    - glance_enable_rolling_upgrade | bool
+    - not glance_upgrade_type == "offline"  # This likely may be improved with better logic at the upgrade enablement variable
 
 - include_tasks: legacy_upgrade.yml
   when: not glance_enable_rolling_upgrade | bool
+
+- name: Flush handlers
+  meta: flush_handlers

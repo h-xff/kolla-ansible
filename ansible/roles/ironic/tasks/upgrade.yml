@@ -1,6 +1,8 @@
 ---
 - include_tasks: rolling_upgrade.yml
-  when: ironic_enable_rolling_upgrade | bool
+  when:
+    - ironic_enable_rolling_upgrade | bool
+    - not ironic_upgrade_type == "offline"
 
 - include_tasks: legacy_upgrade.yml
   when: not ironic_enable_rolling_upgrade | bool

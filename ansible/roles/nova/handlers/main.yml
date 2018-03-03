@@ -17,6 +17,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -46,6 +47,7 @@
   until: restart_nova_libvirt is success
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -70,6 +72,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -97,6 +100,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -123,6 +127,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -149,6 +154,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -176,6 +182,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -202,6 +209,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -228,6 +236,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -254,6 +263,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -282,6 +292,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -309,6 +320,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -335,5 +347,6 @@
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and nova_upgrade_type == "offline")
     - inventory_hostname in groups['compute']
     - enable_nova_fake | bool
