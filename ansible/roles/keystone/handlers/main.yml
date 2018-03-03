@@ -41,6 +41,7 @@
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -65,6 +66,7 @@
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -87,6 +89,7 @@
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool

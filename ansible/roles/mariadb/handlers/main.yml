@@ -1,4 +1,6 @@
 ---
+# TODO(egonzalez): mariadb is more complex than just not start containers
+# verify this process, some tasks and required internally
 - name: Starting first MariaDB container
   vars:
     service_name: "mariadb"
@@ -16,6 +18,7 @@
     restart_policy: "never"
     volumes: "{{ service.volumes }}"
   when:
+    - not (action == "upgrade" and mariadb_upgrade_type == "offline")
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
   notify:
@@ -54,6 +57,7 @@
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and mariadb_upgrade_type == "offline")
     - inventory_hostname != master_host
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
@@ -95,6 +99,7 @@
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and mariadb_upgrade_type == "offline")
     - inventory_hostname == master_host
     - inventory_hostname in groups[service.group]
     - service.enabled | bool

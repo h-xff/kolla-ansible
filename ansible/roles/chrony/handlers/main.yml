@@ -12,5 +12,6 @@
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
+    - not (action == "upgrade" and chrony_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool

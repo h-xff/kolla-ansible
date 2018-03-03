@@ -1,4 +1,5 @@
 ---
+# TODO(egonzalez): check if keystone is running before
 - include: register.yml
   when: enable_keystone | bool and
         (inventory_hostname in groups['ironic-api'] or
@@ -10,3 +11,7 @@
 
 - name: Flush handlers
   meta: flush_handlers
+
+# Fix on handlers
+- include: start.yml
+  when: ironic_upgrade_type != "offline"
