@@ -16,6 +16,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and etcd_upgrade_type == "offline")
     - service.enabled | bool
     - service.host_in_groups | bool
     - config_json.changed | bool

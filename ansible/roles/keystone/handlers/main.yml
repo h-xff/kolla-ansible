@@ -45,6 +45,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -71,6 +72,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool
@@ -95,6 +97,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and keystone_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - config_json.changed | bool

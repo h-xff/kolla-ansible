@@ -14,5 +14,6 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - not (kolla_action == "upgrade" and chrony_upgrade_type == "offline")
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
