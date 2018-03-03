@@ -16,6 +16,24 @@
       "revId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f9dbf25_6b68a420",
+        "filename": "specs/fast-forward-upgrade.rst",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 19316
+      },
+      "writtenOn": "2018-03-03T14:20:44Z",
+      "side": 1,
+      "message": "@Borne, regarding \"also keep in mind that not all openstack services actually support offline / fast forward upgrades\".\n\nAll services who support upgrades actually support offline upgrades (is the default mode to). Only a few support rolling-upgrade. Guess s/offline/online/g in the phrase.\n\nProblem with offline upgrade is with services which depends on others (swift requires keystone to auth), or user services requiring some openstack service to work properly (a web service using static files pulled from swift objects). During the offline upgrade the service will be clearly interrupted for the web services, impacting in the user. Others than that, as far i know, every service with the tag support-upgrades can do it offline. (stop services, upgrade packages, do db migrations, start services in an specific order), this is how all upgrades has been done since the beginning.\n\nCan you add which services does not support offline migrations to investigate a bit more about them?",
+      "parentUuid": "1f9dbf25_4e9aa814",
+      "revId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
