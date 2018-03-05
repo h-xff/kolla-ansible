@@ -1,12 +1,14 @@
 - project:
     check:
       jobs:
-        - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
-        - kolla-ansible-ubuntu-source-ceph
-        - kolla-ansible-centos-source-ceph
-        - kolla-ansible-oraclelinux-source-ceph
+        #- kolla-ansible-centos-source
+        #- kolla-ansible-ubuntu-source
+        #- kolla-ansible-oraclelinux-source
+        #- kolla-ansible-ubuntu-source-ceph
+        #- kolla-ansible-centos-source-ceph
+        #- kolla-ansible-oraclelinux-source-ceph
+        - kolla-ansible-bifrost-centos-source
+        - kolla-ansible-bifrost-ubuntu-source
 
 - nodeset:
     name: kolla-ansible-centos
@@ -71,6 +73,13 @@
       - ^doc/.*
     vars:
       scenario: aio
+
+- job:
+    name: kolla-ansible-bifrost-base
+    parent: kolla-ansible-base
+    vars:
+      scenario: bifrost
+      install_type: source
 
 - job:
     name: kolla-ansible-centos-source
@@ -155,3 +164,19 @@
       base_distro: oraclelinux
       install_type: source
       scenario: ceph
+
+- job:
+    name: kolla-ansible-bifrost-centos-source
+    parent: kolla-ansible-bifrost-base
+    nodeset: kolla-ansible-centos
+    voting: false
+    vars:
+      base_distro: centos
+
+- job:
+    name: kolla-ansible-bifrost-ubuntu-source
+    parent: kolla-ansible-bifrost-base
+    nodeset: kolla-ansible-xenial
+    voting: false
+    vars:
+      base_distro: ubuntu
