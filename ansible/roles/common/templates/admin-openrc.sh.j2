@@ -4,6 +4,9 @@ export OS_PROJECT_NAME=admin
 export OS_TENANT_NAME=admin
 export OS_USERNAME=admin
 export OS_PASSWORD={{ keystone_admin_password }}
+{% if enable_gnocchi | bool %}
+export OS_AUTH_TYPE=password
+{% endif %}
 export OS_AUTH_URL={{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}/v3
 export OS_INTERFACE=internal
 export OS_IDENTITY_API_VERSION=3
