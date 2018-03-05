@@ -1,12 +1,13 @@
 - project:
     check:
       jobs:
-        - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
-        - kolla-ansible-ubuntu-source-ceph
-        - kolla-ansible-centos-source-ceph
-        - kolla-ansible-oraclelinux-source-ceph
+        #- kolla-ansible-centos-source
+        #- kolla-ansible-ubuntu-source
+        #- kolla-ansible-oraclelinux-source
+        #- kolla-ansible-ubuntu-source-ceph
+        #- kolla-ansible-centos-source-ceph
+        #- kolla-ansible-oraclelinux-source-ceph
+        - kolla-ansible-bifrost-centos-binary
 
 - nodeset:
     name: kolla-ansible-centos
@@ -155,3 +156,24 @@
       base_distro: oraclelinux
       install_type: source
       scenario: ceph
+
+- job:
+    name: kolla-ansible-bifrost
+    run: tests/run-bifrost.yml
+    attempts: 1
+    timeout: 10800
+    required-projects:
+      - openstack/kolla
+      - openstack/requirements
+    irrelevant-files:
+      - ^.*\.rst$
+      - ^doc/.*
+
+- job:
+    name: kolla-ansible-bifrost-centos-binary
+    parent: kolla-ansible-bifrost
+    nodeset: kolla-ansible-centos
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: binary
