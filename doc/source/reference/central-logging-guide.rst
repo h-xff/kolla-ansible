@@ -176,3 +176,13 @@ than elasticsearch.  This can be done by configuring custom fluentd outputs.
 Configuration of custom fluentd outputs is possible by placing output
 configuration files in ``/etc/kolla/config/fluentd/output/*.conf`` on the
 control host.
+
+Custom log inputs
+=================
+
+In some scenarios it may be useful to input logs from other services, e.g. network
+equipment. This can be done by configuring custom fluentd inputs.
+
+Configuration of custom fluentd inputs is possible by placing input
+configuration files in ``/etc/kolla/config/fluentd/input/*.conf`` on the
+control host.
