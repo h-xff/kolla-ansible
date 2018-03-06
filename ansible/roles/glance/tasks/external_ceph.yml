@@ -7,15 +7,27 @@
   become: true
   when: inventory_hostname in groups['glance-api']
 
-- name: Copy over ceph files
-  copy:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/glance-api/"
+- name: Copy over ceph.conf file
+  template:
+    src: "{{ node_custom_config }}/glance/ceph.conf"
+    dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['glance-api']
-  with_fileglob:
-    - "{{ node_custom_config }}/glance/ceph*"
+  when: inventory_hostname in groups[item]
+  with_items:
+    - "glance-api"
+  notify:
+    - Restart glance-api container
+
+- name: Copy over ceph glance keyring
+  copy:
+     src: "{{ node_custom_config }}/{{ item }}/ceph.client.glance.keyring"
+     dest: "{{ node_config_directory }}/{{ item }}/ceph.client.glance.keyring"
+    mode: "0660"
+  become: true
+  when: inventory_hostname in groups[item]
+  with_items:
+    - "glance-api"
   notify:
     - Restart glance-api container
 
