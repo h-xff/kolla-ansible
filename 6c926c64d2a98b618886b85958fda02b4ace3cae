@@ -104,6 +104,24 @@
       "revId": "6c926c64d2a98b618886b85958fda02b4ace3cae",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df7087c5_58d5b4b8",
+        "filename": "ansible/roles/nova/tasks/bootstrap.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-03-07T09:55:54Z",
+      "side": 1,
+      "message": "Is ansible running with verbose flags? If I run the following playbook without any verbose flags, I see no secrets:\n\n---\n- hosts: localhost\n  tasks:\n    - name: test\n      command: echo hi\n      with_items:\n        - name: x\n          secret: pass\n        - name: y\n          secret: pass\n      loop_control:\n        label: \"{{ item.name }}\"\n      when: False\n      register: result\n\nOutput:\n\nPLAY [localhost] *******************************************************************************************************************************************************************************************\n\nTASK [Gathering Facts] *************************************************************************************************************************************************************************************\nok: [localhost]\n\nTASK [test] ************************************************************************************************************************************************************************************************\nskipping: [localhost] \u003d\u003e (item\u003dx) \nskipping: [localhost] \u003d\u003e (item\u003dy) \n\nPLAY RECAP *************************************************************************************************************************************************************************************************\nlocalhost                  : ok\u003d1    changed\u003d0    unreachable\u003d0    failed\u003d0   \n\nIf I then add a -v, I get:\n\nPLAY [localhost] *******************************************************************************************************************************************************************************************\n\nTASK [Gathering Facts] *************************************************************************************************************************************************************************************\nok: [localhost]\n\nTASK [test] ************************************************************************************************************************************************************************************************\nskipping: [localhost] \u003d\u003e (item\u003dx)  \u003d\u003e {\"changed\": false, \"item\": {\"name\": \"x\", \"secret\": \"pass\"}, \"skip_reason\": \"Conditional result was False\", \"skipped\": true}\nskipping: [localhost] \u003d\u003e (item\u003dy)  \u003d\u003e {\"changed\": false, \"item\": {\"name\": \"y\", \"secret\": \"pass\"}, \"skip_reason\": \"Conditional result was False\", \"skipped\": true}\n\nPLAY RECAP *************************************************************************************************************************************************************************************************\nlocalhost                  : ok\u003d1    changed\u003d0    unreachable\u003d0    failed\u003d0",
+      "parentUuid": "ff6b8bd7_1d07101f",
+      "revId": "6c926c64d2a98b618886b85958fda02b4ace3cae",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
