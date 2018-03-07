@@ -354,9 +354,9 @@ nova_console: "novnc"
 # are changing the admin tenant/project or user.
 openstack_auth:
     auth_url: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}"
-    username: "admin"
+    username: "{{ keystone_admin_user }}"
     password: "{{ keystone_admin_password }}"
-    project_name: "admin"
+    project_name: "{{ keystone_admin_project }}"
     domain_name: "default"
 
 # Endpoint type used to connect with OpenStack services with ansible modules.
@@ -540,6 +540,9 @@ kibana_log_prefix: "flog"
 keystone_admin_url: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}"
 keystone_internal_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}"
 keystone_public_url: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ keystone_public_port }}"
+
+keystone_admin_user: "admin"
+keystone_admin_project: "admin"
 
 default_project_domain_name: "Default"
 default_project_domain_id: "default"
