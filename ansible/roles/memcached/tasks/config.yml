@@ -21,6 +21,20 @@
     - "memcached"
   notify: Restart memcached container
 
+- name: Copying over memcached configuration
+  become: true
+  vars:
+    service: "{{ memcached_services.memcached }}"
+  template:
+    src: "memcached.j2"
+    dest: "{{ node_config_directory }}/memcached/memcached"
+  register: memcached_conf
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  notify:
+    - Restart memcached container
+
 - name: Check memcached container
   vars:
     service: "{{ memcached_services.memcached }}"
