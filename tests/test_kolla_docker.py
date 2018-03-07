@@ -56,6 +56,7 @@ class ModuleArgsTest(base.BaseTestCase):
             labels=dict(required=False, type='dict', default=dict()),
             name=dict(required=False, type='str'),
             environment=dict(required=False, type='dict'),
+            entrypoint=dict(required=False, type='str'),
             image=dict(required=False, type='str'),
             ipc_mode=dict(required=False, type='str', choices=['host', '']),
             cap_add=dict(required=False, type='list', default=list()),
@@ -110,6 +111,7 @@ FAKE_DATA = {
     'params': {
         'detach': True,
         'environment': {},
+        'entrypoint': None,
         'host_config': {
             'network_mode': 'host',
             'ipc_mode': '',

@@ -9,6 +9,7 @@
     - "kolla-toolbox"
     - "cron"
     - "cron/logrotate"
+    - "common"
 
 - name: Ensuring fluentd config directories exist
   file:
@@ -23,6 +24,16 @@
     - "fluentd/format"
     - "fluentd/filter"
   when: enable_fluentd | bool
+
+- name: Copying over common start scripts for containers
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/common/{{ item }}"
+    mode: "0755"
+  become: true
+  with_items:
+    - "start.sh"
+    - "set_configs.py"
 
 - name: Copying over config.json files for services
   template:

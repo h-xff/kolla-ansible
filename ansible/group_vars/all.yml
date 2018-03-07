@@ -107,8 +107,13 @@ docker_common_options:
     auth_username: "{{ docker_registry_username }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    entrypoint: "kolla_start"
     restart_policy: "{{ docker_restart_policy }}"
     restart_retries: "{{ docker_restart_policy_retry }}"
+
+docker_common_volumes:
+    - "{{ node_config_directory }}/common/start.sh:/usr/local/bin/kolla_start:ro"
+    - "{{ node_config_directory }}/common/set_configs.py:/usr/local/bin/kolla_set_configs:ro"
 
 
 ####################
