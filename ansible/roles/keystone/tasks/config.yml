@@ -245,3 +245,38 @@
     - Restart keystone container
     - Restart keystone-ssh container
     - Restart keystone-fernet container
+
+- name: Copying over start scripts for keystone
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone/{{ item }}"
+    mode: "0755"
+  become: true
+  with_items:
+      - "keystone_extend_start.sh"
+      - "keystone_bootstrap.sh"
+  notify:
+    - Restart keystone container
+
+- name: Copying over start scripts for keystone-ssh
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone-ssh/{{ item }}"
+    mode: "0755"
+  become: true
+  with_items:
+      - "keystone_ssh_extend_start.sh"
+  notify:
+      - Restart keystone-ssh container
+
+- name: Copying over start scripts for keystone-fernet
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone-fernet/{{ item }}"
+    mode: "0755"
+  become: true
+  with_items:
+      - "keystone_fernet_extend_start.sh"
+      - "keystone_fernet_bootstrap.sh"
+  notify:
+      - Restart keystone-fernet container
