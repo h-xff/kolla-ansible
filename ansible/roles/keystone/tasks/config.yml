@@ -245,3 +245,15 @@
     - Restart keystone container
     - Restart keystone-ssh container
     - Restart keystone-fernet container
+
+- name: Copying over start scripts for keystone
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone/{{ item }}"
+    mode: "0755"
+  become: true
+  with_items:
+      - "extend_start.sh"
+      - "keystone_bootstrap.sh"
+  notify:
+    - Restart keystone container
