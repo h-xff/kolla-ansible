@@ -13,6 +13,10 @@ keystone_services:
       - "{{ kolla_dev_repos_directory ~ '/keystone/keystone:/var/lib/kolla/venv/lib/python2.7/site-packages/keystone' if keystone_dev_mode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
       - "{% if keystone_token_provider == 'fernet' %}keystone_fernet_tokens:/etc/keystone/fernet-keys{% endif %}"
+      - "{{ node_config_directory }}/keystone/extend_start.sh:/usr/local/bin/kolla_extend_start"
+      - "{{ node_config_directory }}/keystone/keystone_bootstrap.sh:/usr/local/bin/kolla_keystone_bootstrap"
+      - "{{ node_config_directory }}/common/start.sh:/usr/local/bin/kolla_start"
+      - "{{ node_config_directory }}/common/set_configs.py:/usr/local/bin/kolla_set_configs"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
