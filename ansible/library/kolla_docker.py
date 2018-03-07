@@ -87,6 +87,11 @@ options:
       - The environment to set for the container
     required: False
     type: dict
+  entrypoint:
+    description:
+      - The entrypoint to set for the container
+    required: False
+    type: str
   image:
     description:
       - Name of the docker image
@@ -587,6 +592,7 @@ class DockerWorker(object):
             'image': self.params.get('image'),
             'name': self.params.get('name'),
             'volumes': volumes,
+            'entrypoint': self.params.get('entrypoint'),
             'tty': True
         }
 
@@ -743,6 +749,7 @@ def generate_module():
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
+        entrypoint=dict(required=False, type='str'),
         image=dict(required=False, type='str'),
         ipc_mode=dict(required=False, type='str', choices=['host', '']),
         cap_add=dict(required=False, type='list', default=list()),
