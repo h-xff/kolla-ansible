@@ -504,10 +504,18 @@ POLICY_FILES_PATH = '/etc/openstack-dashboard'
 # Change this patch to the appropriate list of tuples containing
 # a key, label and static directory containing two files:
 # _variables.scss and _styles.scss
+{% if horizon_available_themes %}
+AVAILABLE_THEMES = [
+{% for theme_name, list in horizon_available_themes.items() %}
+     ('{{ list.name }}', '{{ theme_name }}', '{{ list.directory }}'),
+{% endfor %}
+]
+{% else %}
 #AVAILABLE_THEMES = [
 #    ('default', 'Default', 'themes/default'),
 #    ('material', 'Material', 'themes/material'),
 #]
+{% endif %}
 
 LOGGING = {
     'version': 1,
