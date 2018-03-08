@@ -317,3 +317,22 @@ By default, Swift and HAProxy use ``local0`` and ``local1``, respectively.
    syslog_haproxy_facility: "local1"
 
 .. end
+
+Extend default local_settings options for horizon
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Is it possible to extend the default configuration options for
+horizon by using a custom python settings file that will override
+the default options set on the local_settings file.
+
+As an example, for setting a different (material) theme as the default one,
+a file named custom_local_settings should be created under the directory
+``node_custom_config/horizon/`` with the following contents:
+
+.. code-block:: python
+
+   AVAILABLE_THEMES = [
+                ('material', 'Material', 'themes/material'),
+   ]
+
+.. end
