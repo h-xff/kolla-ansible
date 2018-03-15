@@ -54,3 +54,13 @@ and store its data in a named volume without the security risk and other
 downsides of host bind mounts. The downside to this is selinux blocks those
 sudo commands and it will do so until we make explicit policies to allow those
 operations.
+
+Kolla-ansbile become
+====================
+Kolla uses ``root`` for connection by default, but this is not recommended for
+any system. Kolla also uses ``root`` as configuration owner in destination
+nodes.
+
+From Rocky release, Kolla support connection using any user which has
+passwordless sudo capability. For setting custom owner user and group, user can
+set ``config_owner_user`` and ``config_owner_group`` in ``globals.yml``
