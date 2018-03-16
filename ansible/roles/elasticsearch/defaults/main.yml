@@ -6,7 +6,7 @@ elasticsearch_services:
     enabled: true
     image: "{{ elasticsearch_image_full }}"
     environment:
-      ES_HEAP_SIZE: "{{ es_heap_size }}"
+      ES_HEAP_SIZE: "{{ es_heap_size|default(([(ansible_memtotal_mb/3)|int|abs, 32*1024]|min|string)+'m') }}"
     volumes:
       - "{{ node_config_directory }}/elasticsearch/:{{ container_config_directory }}/"
       - "/etc/localtime:/etc/localtime:ro"
@@ -17,7 +17,6 @@ elasticsearch_services:
 # Elasticsearch
 ####################
 elasticsearch_cluster_name: "kolla_logging"
-es_heap_size: "1g"
 
 ####################
 # Docker
