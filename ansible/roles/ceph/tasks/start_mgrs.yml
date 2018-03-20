@@ -27,3 +27,10 @@
       - "{{ node_config_directory }}/ceph-mgr/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+
+- name: Enable ceph dashboard
+  command: docker exec ceph_mgr ceph mgr module enable dashboard
+  changed_when: false
+  when:
+    - enable_ceph_dashboard | bool
+    - inventory_hostname in groups['ceph-mgr']
