@@ -1,21 +1,21 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['glance-api']
 
-- include: config.yml
+- import_tasks: config.yml
 
-- include: clone.yml
+- import_tasks: clone.yml
   when:
     - glance_dev_mode | bool
     - inventory_hostname in groups['glance-api'] or
       inventory_hostname in groups['glance-registry']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['glance-api']
 
 - name: Flush handlers
   meta: flush_handlers
 
-- include: check.yml
+- import_tasks: check.yml
   when: inventory_hostname in groups['glance-api'] or
         inventory_hostname in groups['glance-registry']
