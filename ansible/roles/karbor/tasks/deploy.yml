@@ -1,13 +1,13 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['karbor-api']
 
-- include: config.yml
+- import_tasks: config.yml
   when: inventory_hostname in groups['karbor-api'] or
         inventory_hostname in groups['karbor-protection'] or
         inventory_hostname in groups['karbor-operationengine']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['karbor-api']
 
 - name: Flush handlers

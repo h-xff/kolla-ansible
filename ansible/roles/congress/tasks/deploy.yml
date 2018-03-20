@@ -1,13 +1,13 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['congress-api']
 
-- include: config.yml
+- import_tasks: config.yml
   when: inventory_hostname in groups['congress-api'] or
         inventory_hostname in groups['congress-policy-engine'] or
         inventory_hostname in groups['congress-datasource']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['congress-api']
 
 - name: Flush handlers

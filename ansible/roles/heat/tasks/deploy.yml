@@ -1,20 +1,20 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['heat-api']
 
-- include: config.yml
+- import_tasks: config.yml
   when: inventory_hostname in groups['heat-api'] or
         inventory_hostname in groups['heat-api-cfn'] or
         inventory_hostname in groups['heat-engine']
 
-- include: clone.yml
+- import_tasks: clone.yml
   when:
     - heat_dev_mode | bool
     - inventory_hostname in groups['heat-api'] or
       inventory_hostname in groups['heat-api-cfn'] or
       inventory_hostname in groups['heat-engine']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['heat-api']
 
 - name: Flush handlers

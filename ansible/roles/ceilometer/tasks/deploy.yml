@@ -1,12 +1,12 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['ceilometer']
 
-- include: config.yml
+- import_tasks: config.yml
   when: inventory_hostname in groups['ceilometer'] or
         inventory_hostname in groups['compute']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['ceilometer']
 
 - name: Flush handlers

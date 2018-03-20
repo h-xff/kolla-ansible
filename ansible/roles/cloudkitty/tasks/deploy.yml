@@ -1,12 +1,12 @@
 ---
-- include: register.yml
+- import_tasks: register.yml
   when: inventory_hostname in groups['cloudkitty-api']
 
-- include: config.yml
+- import_tasks: config.yml
   when: inventory_hostname in groups['cloudkitty-api'] or
         inventory_hostname in groups['cloudkitty-processor']
 
-- include: bootstrap.yml
+- import_tasks: bootstrap.yml
   when: inventory_hostname in groups['cloudkitty-api']
 
 - name: Flush handlers
