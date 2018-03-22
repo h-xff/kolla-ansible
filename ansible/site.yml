@@ -424,6 +424,35 @@
         tags: kuryr,
         when: enable_kuryr | bool }
 
+# NOTE(donghm): as the Heat upgrade docs at [1], we should create new rabbitmq vhost for
+# the new release Heat components communication, and will be reverted to default
+# vhost "/" after rolling upgrade have finished.
+#
+# [1] https://docs.openstack.org/heat/latest/operating_guides/upgrades_guide.html#procedure
+#
+- name: Add new rabbitmq vhost for Heat when execute rolling upgrade
+  hosts: rabbitmq
+  gather_facts: false
+  tasks:
+    - name: Creating new vhost named /heat_vhost for Heat
+      become: true
+      command: "docker exec -t rabbitmq rabbitmqctl add_vhost heat_vhost"
+      when:
+        - enable_heat | bool
+        - enable_rabbitmq | bool
+        - kolla_action == "upgrade"
+        - heat_enable_rolling_upgrade | bool
+
+    - name: Setting permissions for user openstack in vhost heat_vhost
+      become: true
+      command: "docker exec -t rabbitmq rabbitmqctl set_permissions openstack '.*' '.*' '.*' -p heat_vhost"
+      when:
+        - enable_heat | bool
+        - enable_rabbitmq | bool
+        - kolla_action == "upgrade"
+        - heat_enable_rolling_upgrade | bool
+  tags: heat
+
 - name: Apply role heat
   gather_facts: false
   hosts:
@@ -435,6 +464,20 @@
     - { role: heat,
         tags: heat,
         when: enable_heat | bool }
+
+- name: Remove heat_vhost in rabbitmq after Heat services have upgrated
+  hosts: rabbitmq
+  gather_facts: false
+  tasks:
+    - name: Deleting heat_vhost in rabbitmq
+      become: true
+      command: "docker exec -t rabbitmq rabbitmqctl delete_vhost heat_vhost"
+      when:
+        - enable_heat | bool000
+        - enable_rabbitmq | bool
+        - kolla_action == "upgrade"
+        - heat_enable_rolling_upgrade | bool
+  tags: heat
 
 - name: Apply role horizon
   gather_facts: false
