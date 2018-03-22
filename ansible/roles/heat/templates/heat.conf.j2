@@ -19,7 +19,11 @@ deferred_auth_method = trusts
 num_engine_workers = {{ openstack_service_workers }}
 {% endif %}
 
+{% if use_temporary_transport_url | bool %}
+transport_url = {{ temporary_heat_transport_url }}
+{% else %}
 transport_url = {{ rpc_transport_url }}
+{% endif %}
 
 {% if service_name == 'heat-api' %}
 [heat_api]
