@@ -424,6 +424,33 @@
         tags: kuryr,
         when: enable_kuryr | bool }
 
+# NOTE(donghm): as the Heat upgrade docs at [1], we should create new rabbitmq vhost for
+# the new release Heat components communication.
+#
+# [1] https://docs.openstack.org/heat/latest/operating_guides/upgrades_guide.html#procedure
+- name: Add new rabbitmq vhost for Heat when execute rolling upgrade
+  hosts: rabbitmq
+  gather_facts: false
+  tasks:
+    - name: Creating new vhost named /heat_vhost for Heat
+      become: true
+      command: "docker exec -it rabbitmq rabbitmqctl add_vhost heat_vhost"
+      when:
+        - enable_heat | bool
+        - enable_rabbitmq | bool
+        - kolla_action == "upgrade"
+        - heat_enable_rolling_upgrade | bool
+
+    - name: Setting permissions for user openstack in vhost heat_vhost
+      become: true
+      command: "docker exec -it rabbitmq rabbitmqctl set_permissions openstack '.*' '.*' '.*' -p heat_vhost"
+      when:
+        - enable_heat | bool
+        - enable_rabbitmq | bool
+        - kolla_action == "upgrade"
+        - heat_enable_rolling_upgrade | bool
+  tags: heat
+
 - name: Apply role heat
   gather_facts: false
   hosts:
