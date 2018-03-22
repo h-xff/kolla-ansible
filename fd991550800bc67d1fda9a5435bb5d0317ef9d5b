@@ -2,6 +2,40 @@
   "comments": [
     {
       "key": {
+        "uuid": "df7087c5_328c26d6",
+        "filename": "specs/prometheus.rst",
+        "patchSetId": 2
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 2276
+      },
+      "writtenOn": "2018-03-22T14:46:53Z",
+      "side": 1,
+      "message": "Could you please extend the definition of what a monitoring group is?",
+      "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df7087c5_bdcd67b8",
+        "filename": "specs/prometheus.rst",
+        "patchSetId": 2
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 2276
+      },
+      "writtenOn": "2018-03-22T14:46:53Z",
+      "side": 1,
+      "message": "My understanding from reading through this paragraph is that we would like to enable HAProxy to forward requests to all of the containers [0] that are part of the monitoring group , but we aren\u0027t really implementing HA at the data storage level at this cycle, so each Prometheus server will have it\u0027s own independent dataset unless there is some data replication mechanism on place, which I think isn\u0027t covered by the scope of this proposal.\n\nJust for understanding the scope of this. If we don\u0027t have replication, What would be the benefit on enabling HAProxy for all of the members of the monitoring group? \n\n[0] https://github.com/openstack/kolla/tree/master/docker/prometheus/prometheus-base",
+      "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df7087c5_af0f6d86",
         "filename": "specs/prometheus.rst",
         "patchSetId": 2
@@ -19,6 +53,57 @@
         "endLine": 212,
         "endChar": 11
       },
+      "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df7087c5_fd30bf58",
+        "filename": "specs/prometheus.rst",
+        "patchSetId": 2
+      },
+      "lineNbr": 227,
+      "author": {
+        "id": 2276
+      },
+      "writtenOn": "2018-03-22T14:46:53Z",
+      "side": 1,
+      "message": "Even though I think this would be indeed a valuable addition for the kolla-ansible tooling (as this would prevent operators (like myself) to look for the status of particular docker containers machine by machine), I don\u0027t think this has direct ties to the implementation of the Prometheus exporters, maybe this can be addressed in a independent/different proposal as part of the tooling improvement and potentially allow other monitoring solutions to hook in?",
+      "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df7087c5_7d86efbb",
+        "filename": "specs/prometheus.rst",
+        "patchSetId": 2
+      },
+      "lineNbr": 258,
+      "author": {
+        "id": 2276
+      },
+      "writtenOn": "2018-03-22T14:46:53Z",
+      "side": 1,
+      "message": "In my opinion it would be highly valuable to enable alert-manager through this spec/implementation as it has become a standard way for Prometheus operators to gather alerts to external notification systems. \n\nIn regards to the configuring the alert manager service, initially we could just provide a default configuration + a way to inject a custom configuration (via a file or directly by having a blob-type config in the YAML?) \n\nI am happy to collaborate implementing this functionality if we agree that this is indeed valuable for other operators as well.",
+      "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df7087c5_bd856709",
+        "filename": "specs/prometheus.rst",
+        "patchSetId": 2
+      },
+      "lineNbr": 297,
+      "author": {
+        "id": 2276
+      },
+      "writtenOn": "2018-03-22T14:46:53Z",
+      "side": 1,
+      "message": "Can\u0027t we make this configurable? So users can decide which endpoints (internal, vip , public , etc) is the Prometheus server listening to?  I don\u0027t know if kolla-ansible has a general suggested approach on how to handle the service/endpoint binding.",
       "revId": "fd991550800bc67d1fda9a5435bb5d0317ef9d5b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
