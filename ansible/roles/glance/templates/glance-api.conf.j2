@@ -5,7 +5,11 @@ debug = {{ glance_logging_debug }}
 log_file = /var/log/kolla/glance/glance-api.log
 use_forwarded_for = true
 
+{% if kolla_insecure_internal_endpoints | bool %}
 bind_host = {{ api_interface_address }}
+{% else %}
+bind_host = 127.0.0.1
+{% endif %}
 bind_port = {{ glance_api_port }}
 workers = {{ openstack_service_workers }}
 
