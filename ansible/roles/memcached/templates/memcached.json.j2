@@ -1,4 +1,5 @@
 {
     "command": "/usr/bin/memcached -v -l {{ api_interface_address }} -p {{ memcached_port }} -c {{ memcached_connection_limit }} -U 0",
+    "command": "/usr/bin/memcached -v -l {% if kolla_insecure_endpoints %}{{ api_interface_address }}{% else %}127.0.0.1{% endif %} -p {{ memcached_port }} -c {{ memcached_connection_limit }} -U 0",
     "config_files": []
 }
