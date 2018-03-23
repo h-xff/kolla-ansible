@@ -6,12 +6,18 @@ log_dir = /var/log/kolla/nova
 
 state_path = /var/lib/nova
 
+{% if kolla_insecure_internal_endpoints | bool %}
 osapi_compute_listen = {{ api_interface_address }}
+metadata_listen = {{ api_interface_address }}
+{% else %}
+osapi_compute_listen = 127.0.0.1
+metadata_listen = 127.0.0.1
+{% endif %}
+
 osapi_compute_listen_port = {{ nova_api_port }}
 osapi_compute_workers = {{ openstack_service_workers }}
 metadata_workers = {{ openstack_service_workers }}
 
-metadata_listen = {{ api_interface_address }}
 metadata_listen_port = {{ nova_metadata_port }}
 
 # NOTE(mgoddard): This option has been deprecated but RDO sets a different
@@ -84,8 +90,13 @@ novncproxy_base_url = {{ public_protocol }}://{{ kolla_external_fqdn }}:{{ nova_
 enabled = false
 [spice]
 enabled = true
+{% if kolla_insecure_internal_endpoints | bool %}
 server_listen = {{ api_interface_address }}
 server_proxyclient_address = {{ api_interface_address }}
+{% else %}
+server_listen = 127.0.0.1
+server_proxyclient_address = 127.0.0.1
+{% endif %}
 {% if inventory_hostname in groups['compute'] %}
 html5proxy_base_url = {{ public_protocol }}://{{ kolla_external_fqdn }}:{{ nova_spicehtml5proxy_port }}/spice_auto.html
 {% endif %}

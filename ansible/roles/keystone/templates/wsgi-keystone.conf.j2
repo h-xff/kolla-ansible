@@ -1,8 +1,13 @@
 {% set keystone_log_dir = '/var/log/kolla/keystone' %}
 {% set python_path = '/usr/lib/python2.7/site-packages' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
 {% set binary_path = '/usr/bin' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+{% if kolla_insecure_internal_endpoints | bool %}
 Listen {{ api_interface_address }}:{{ keystone_public_port }}
 Listen {{ api_interface_address }}:{{ keystone_admin_port }}
+{% else %}
+Listen 127.0.0.1:{{ keystone_public_port }}
+Listen 127.0.0.1:{{ keystone_admin_port }}
+{% endif %}
 
 ServerSignature Off
 ServerTokens Prod
