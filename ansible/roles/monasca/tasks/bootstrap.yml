@@ -1,0 +1,37 @@
+---
+- name: Creating monasca database
+  kolla_toolbox:
+    module_name: mysql_db
+    module_args:
+      login_host: "{{ database_address }}"
+      login_port: "{{ database_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ monasca_database_name }}"
+  run_once: True
+  delegate_to: "{{ groups['monasca'][0] }}"
+
+- name: Creating monasca database user and setting permissions
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_host: "{{ database_address }}"
+      login_port: "{{ database_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ monasca_database_user }}"
+      password: "{{ monasca_database_password }}"
+      host: "%"
+      priv: "{{ monasca_database_name }}.*:ALL"
+      append_privs: "yes"
+  run_once: True
+  delegate_to: "{{ groups['monasca'][0] }}"
+
+- name: Create influxdb database for persisting metrics
+  influxdb_database:
+      hostname: "{{ monasca_influxdb_name }}"
+      database_name: "{{ monasca_influxdb }}"
+
+#NOTE(dszumski): The Monasca APIs write logs and messages to Kafka. Since
+#Kafka has automatic topic generation enabled by default we don't need to
+#create topics here.
