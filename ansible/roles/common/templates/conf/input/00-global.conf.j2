@@ -21,6 +21,7 @@
     ( 'magnum', enable_magnum ),
     ( 'manila', enable_manila ),
     ( 'mistral', enable_mistral ),
+    ( 'monasca/monasca-api', enable_monasca ),
     ( 'mongodb', enable_mongodb ),
     ( 'murano', enable_murano ),
     ( 'neutron', enable_neutron ),
@@ -43,7 +44,9 @@
   path {% for service, enabled in services if enabled | bool %}/var/log/kolla/{{ service }}/*.log{% if not loop.last %},{% endif %}{% endfor %}
   exclude_path ["/var/log/kolla/neutron/dnsmasq.log",
                 "/var/log/kolla/*/*-access.log",
-                "/var/log/kolla/*/*-error.log"]
+                "/var/log/kolla/*/*-error.log",
+                "/var/log/kolla/monasca/*/*-access.log",
+                "/var/log/kolla/monasca/*/*-error.log"]
   pos_file /var/run/{{ fluentd_dir }}/kolla-openstack.pos
   tag kolla.*
   format multiline
