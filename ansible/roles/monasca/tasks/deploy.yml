@@ -3,7 +3,8 @@
   when: inventory_hostname in groups['monasca-api']
 
 - include: config.yml
-  when: inventory_hostname in groups['monasca-api']
+  when: inventory_hostname in groups['monasca-api'] or
+        inventory_hostname in groups['monasca-log-api']
 
 - include: bootstrap.yml
   when: inventory_hostname in groups['monasca-api']
@@ -12,4 +13,5 @@
   meta: flush_handlers
 
 - include: check.yml
-  when: inventory_hostname in groups['monasca-api']
+  when: inventory_hostname in groups['monasca-api'] or
+        inventory_hostname in groups['monasca-log-api']

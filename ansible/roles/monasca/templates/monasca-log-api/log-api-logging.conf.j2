@@ -1,0 +1,33 @@
+[loggers]
+keys = root, kafka
+
+[handlers]
+keys = console, file
+
+[formatters]
+keys = context
+
+[logger_root]
+level = {{ 'DEBUG' if monasca_logging_debug|bool else 'INFO' }}
+handlers = console, file
+
+[logger_kafka]
+qualname = kafka
+level = {{ 'DEBUG' if monasca_logging_debug|bool else 'INFO' }}
+handlers = console, file
+propagate = 0
+
+[handler_console]
+class = logging.StreamHandler
+args = (sys.stderr,)
+level = {{ 'DEBUG' if monasca_logging_debug|bool else 'INFO' }}
+formatter = context
+
+[handler_file]
+class = logging.handlers.RotatingFileHandler
+level = {{ 'DEBUG' if monasca_logging_debug|bool else 'INFO' }}
+formatter = context
+args = ('/var/log/kolla/monasca/monasca-log-api/log-api.log', 'a', 104857600, 5)
+
+[formatter_context]
+class = oslo_log.formatters.ContextFormatter

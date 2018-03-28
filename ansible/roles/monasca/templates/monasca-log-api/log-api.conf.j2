@@ -1,0 +1,39 @@
+[DEFAULT]
+log_config_append = /etc/monasca/log-api-logging.conf
+
+[kafka_healthcheck]
+kafka_url = {{ monasca_kafka }}
+
+[dispatcher]
+logs = monasca_log_api.reference.v2.logs:Logs
+logs_v3 = monasca_log_api.reference.v3.logs:Logs
+versions = monasca_log_api.reference.versions:Versions
+healthchecks = monasca_log_api.reference.healthchecks:HealthChecks
+
+[log_publisher]
+kafka_url = {{ monasca_kafka }}
+
+[monitoring]
+# TODO(dszumski): Deploy statsd to use this
+enable = false
+
+[roles_middleware]
+path = /v2.0/log
+path = /v3.0/logs
+default_roles = monasca-user
+agent_roles = monasca-agent
+
+[keystone_authtoken]
+auth_uri = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+auth_type = password
+project_domain_id = default
+user_domain_id = default
+project_name = service
+username = {{ monasca_keystone_user }}
+password = {{ monasca_keystone_password }}
+service_token_roles_required=True
+
+memcache_security_strategy = ENCRYPT
+memcache_secret_key = {{ memcache_secret_key }}
+memcached_servers = {{ monasca_memcached_servers }}
