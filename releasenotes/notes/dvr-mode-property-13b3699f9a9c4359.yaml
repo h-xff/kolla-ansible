@@ -1,0 +1,23 @@
+---
+features:
+  - |
+    [`blueprint Replace inner-/external computes with a dvr mode variable <https://blueprints.launchpad.net/kolla-ansible/+spec/dvr_mode_property>`_]
+    This feature introduces a new variable "neutron_compute_dvr_mode". This
+    variable controls whether a compute host has external connection and is
+    allowed to do full-blown DVR or distributed routing only is used for
+    tenant networking. Corresponding values are "dvr" and "dvr_internal_only"
+upgrade:
+  - |
+    Inventory file can be adjusted - all hosts from "[inner-compute]" and
+    "[external-compute]" can be moved to "[compute]". The variable introduced
+    here has to be set either globally or per group (per host) to get desired
+    behavior.
+deprecations:
+  - |
+    Splitting of compute group into inner and external compute hosts is no
+    longer supported. See https://review.openstack.org/#/c/510326/_ for
+    previous implementation.
+fixes:
+  - |
+    External bridge setup on compute hosts that depends on whether DVR mode
+    is enabled is also accompanied by a check for the new variable.
