@@ -1,0 +1,18 @@
+{
+    "command": "/opt/mysqld_exporter/mysqld_exporter --web.listen-address :{{ prometheus_mysqld_exporter_port }} --config.my-cnf /etc/prometheus_mysqld_exporter/my.cnf",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/my.cnf",
+            "dest": "/etc/prometheus_mysqld_exporter/my.cnf",
+            "owner": "prometheus",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:prometheus",
+            "recurse": true
+        }
+    ]
+}

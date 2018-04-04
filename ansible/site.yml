@@ -157,6 +157,18 @@
         tags: mariadb,
         when: enable_mariadb | bool }
 
+- name: Apply role prometheus
+  gather_facts: false
+  hosts:
+    - promethus-server
+    - prometheus-haproxy-exporter
+    - prometheus-mysqld-exporter
+    - prometheus-node-exporter
+  roles:
+    - { role: prometheus,
+        tags: prometheus,
+        when: enable_prometheus | bool }
+
 - name: Apply role iscsi
   gather_facts: false
   hosts:
