@@ -260,6 +260,9 @@ control
 [blazar:children]
 control
 
+[prometheus:children]
+monitoring
+
 # Additional control implemented here. These groups allow you to control which
 # services run on which hosts at a per-service level.
 #
@@ -654,3 +657,20 @@ blazar
 
 [blazar-manager:children]
 blazar
+
+# Prometheus
+[prometheus-server:children]
+prometheus
+
+[prometheus-haproxy-exporter:children]
+haproxy
+
+[prometheus-mysqld-exporter:children]
+mariadb
+
+[prometheus-node-exporter:children]
+compute
+control
+monitoring
+network
+storage

@@ -7,7 +7,7 @@ global
   daemon
   log {{ syslog_server }}:{{ syslog_udp_port }} {{ syslog_haproxy_facility }}
   maxconn 4000
-  stats socket /var/lib/kolla/haproxy/haproxy.sock
+  stats socket /var/lib/kolla/haproxy/haproxy.sock group kolla mode 660
 {% if kolla_enable_tls_external | bool %}
   ssl-default-bind-ciphers DEFAULT:!MEDIUM:!3DES
   ssl-default-bind-options no-sslv3 no-tlsv10
@@ -1260,4 +1260,13 @@ listen opendaylight_api_backup
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ opendaylight_restconf_port_backup }} check fall 5 inter 2000 rise 2
 {% endfor %}
 
+{% endif %}
+
+{% if enable_prometheus | bool %}
+listen prometheus_server
+  bind {{ kolla_internal_vip_address }}:{{ prometheus_server_port }}
+  http-request del-header X-Forwarded-Proto if { ssl_fc }
+{% for host in groups['prometheus-server'] %}
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ prometheus_server_port }} check inter 2000 rise 2 fall 5
+{% endfor %}
 {% endif %}
