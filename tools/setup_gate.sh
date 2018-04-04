@@ -146,6 +146,7 @@ check_failure() {
         --filter status=dead)
 
     if [[ -n "$failed_containers" ]]; then
+        echo 'sudo docker inspect nova_api' | bash
         exit 1;
     fi
 }
