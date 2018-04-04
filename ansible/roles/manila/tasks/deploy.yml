@@ -28,3 +28,8 @@
 
 - name: Flush handlers
   meta: flush_handlers
+
+- include: check_cephfs.yml
+  when:
+    - enable_manila_backend_cephfs_native | bool
+    - inventory_hostname in groups['manila-share'][0]
