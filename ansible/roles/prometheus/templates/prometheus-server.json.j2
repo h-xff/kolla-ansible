@@ -1,0 +1,23 @@
+{
+    "command": "/opt/prometheus/prometheus --web.listen-address {{ api_interface_address }}:{{ prometheus_server_port }} --config.file /etc/prometheus/prometheus.yml --storage.local.path /var/lib/prometheus/data",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/prometheus.yml",
+            "dest": "/etc/prometheus/prometheus.yml",
+            "owner": "prometheus",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:prometheus",
+            "recurse": true
+        },
+        {
+            "path": "/var/lib/prometheus/data",
+            "owner": "prometheus:prometheus",
+            "recurse": true
+        }
+    ]
+}
