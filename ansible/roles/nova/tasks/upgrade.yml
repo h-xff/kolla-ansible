@@ -1,31 +1,25 @@
 ---
-# Create new set of configs on nodes
-- include_tasks: config.yml
+- name: Check nova upgrade status
+  command: docker exec -t nova_api nova-status upgrade check
+  register: nova_upgrade_check_stdout
+  when: inventory_hostname == groups['nova-api'][0]
 
-- include_tasks: bootstrap_service.yml
+- name: Result of nova-status upgrade check
+  debug:
+    var: nova_upgrade_check_stdout
+  failed_when: nova_upgrade_check_stdout.rc != 0
+  when: inventory_hostname == groups['nova-api'][0]
 
-- name: Checking if conductor container needs upgrading
-  become: true
-  kolla_docker:
-    action: "compare_image"
-    common_options: "{{ docker_common_options }}"
-    name: "nova_conductor"
-    image: "{{ nova_conductor_image_full }}"
-  when: inventory_hostname in groups['nova-conductor']
-  register: conductor_differs
-
-# Short downtime here, but from user perspective his call will just timeout or execute later
-- name: Stopping all nova_conductor containers
-  become: true
-  kolla_docker:
-    action: "stop_container"
-    common_options: "{{ docker_common_options }}"
-    name: "nova_conductor"
+- include_tasks: legacy_upgrade.yml
+  vars:
+    first_nova_api_host: "{{ groups['nova-api'][0] }}"
   when:
-    - inventory_hostname in groups['nova-conductor']
-    - conductor_differs['result']
+    - not nova_enable_rolling_upgrade | bool
+    - hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] == 0
 
-- name: Flush handlers
-  meta: flush_handlers
-
-- include_tasks: reload.yml
+- include_tasks: rolling_upgrade.yml
+  vars:
+    first_nova_api_host: "{{ groups['nova-api'][0] }}"
+  when:
+    - nova_enable_rolling_upgrade | bool
+    - hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] == 0
