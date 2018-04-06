@@ -575,9 +575,8 @@ listen ironic_inspector
   {{ http_option }}
 {% endfor %}
   http-request del-header X-Forwarded-Proto
-{% for host in groups['ironic-inspector'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ ironic_inspector_port }} check inter 2000 rise 2 fall 5
-{% endfor %}
+{% set ironic_inspector_host = groups['ironic-inspector'] | first %}
+  server {{ hostvars[ironic_inspector_host]['ansible_hostname'] }} {{ hostvars[ironic_inspector_host]['ansible_' + hostvars[ironic_inspector_host]['api_interface']]['ipv4']['address'] }}:{{ ironic_inspector_port }} check inter 2000 rise 2 fall 5
 {% if haproxy_enable_external_vip | bool %}
 
 listen ironic_api_external
@@ -595,9 +594,7 @@ listen ironic_inspector_external
 {% for http_option in haproxy_listen_http_extra %}
   {{ http_option }}
 {% endfor %}
-{% for host in groups['ironic-inspector'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ ironic_inspector_port }} check inter 2000 rise 2 fall 5
-{% endfor %}
+  server {{ hostvars[ironic_inspector_host]['ansible_hostname'] }} {{ hostvars[ironic_inspector_host]['ansible_' + hostvars[ironic_inspector_host]['api_interface']]['ipv4']['address'] }}:{{ ironic_inspector_port }} check inter 2000 rise 2 fall 5
 {% endif %}
 {% endif %}
 
