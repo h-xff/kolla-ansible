@@ -361,3 +361,4 @@ For more information about how to manage shares, see the
 For more information about how HNAS driver works, see
 `Hitachi NAS Platform File Services Driver for OpenStack
 <https://docs.openstack.org/manila/latest/admin/hitachi_hnas_driver.html>`__.
+
