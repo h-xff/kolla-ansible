@@ -86,7 +86,9 @@
       - "{{ node_custom_config }}/glance/glance-swift.conf"
       - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/glance-swift.conf"
     dest: "{{ node_config_directory }}/glance-api/glance-swift.conf"
+    mode: "0660"
   register: glance_swift_conf
+  become: true
   when:
     - glance_api.enabled | bool
     - inventory_hostname in groups[glance_api.group]
