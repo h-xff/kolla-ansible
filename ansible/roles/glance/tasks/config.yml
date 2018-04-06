@@ -92,7 +92,7 @@
   when:
     - glance_api.enabled | bool
     - inventory_hostname in groups[glance_api.group]
-    - glance_backend_swift | bool
+    - (glance_backend_swift | bool or glance_backend_swift_ceph | bool)
   notify:
     - Restart glance-api container
 
