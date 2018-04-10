@@ -146,7 +146,7 @@ For CentOS, run:
 
 .. code-block:: console
 
-   cp -r /usr/share/kolla-ansible/etc_examples/kolla /etc/kolla/
+   cp -r /usr/share/kolla-ansible/etc_examples/kolla /etc/
 
 .. end
 
@@ -154,7 +154,7 @@ For Ubuntu, run:
 
 .. code-block:: console
 
-   cp -r /usr/local/share/kolla-ansible/etc_examples/kolla /etc/kolla/
+   cp -r /usr/local/share/kolla-ansible/etc_examples/kolla /etc/
 
 .. end
 
