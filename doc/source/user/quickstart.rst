@@ -261,7 +261,7 @@ To confirm that our inventory is correct, run:
 
 .. code-block:: console
 
-   ansible -m ping all
+   ansible -i multinode -m ping
 
 .. end
 
