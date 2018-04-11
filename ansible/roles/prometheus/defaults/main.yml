@@ -43,6 +43,20 @@ prometheus_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "haproxy_socket:/var/lib/kolla/haproxy"
+  prometheus-cadvisor:
+    container_name: "prometheus_cadvisor"
+    group: "prometheus-cadvisor"
+    enabled: "{{ enable_prometheus_cadvisor | bool }}"
+    image: "{{ prometheus_cadvisor_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/prometheus-cadvisor/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "/:/rootfs:ro"
+      - "/var/run:/var/run:rw"
+      - "/sys:/sys:ro"
+      - "/varlib/docker/:/var/lib/docker:ro"
+      - "/dev/disk/:/dev/disk:ro"
 
 ####################
 # Database
@@ -70,3 +84,7 @@ prometheus_mysqld_exporter_image_full: "{{ prometheus_mysqld_exporter_image }}:{
 prometheus_node_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ prometheus_install_type }}-prometheus-node-exporter"
 prometheus_node_exporter_tag: "{{ prometheus_tag }}"
 prometheus_node_exporter_image_full: "{{ prometheus_node_exporter_image }}:{{ prometheus_node_exporter_tag }}"
+
+prometheus_cadvisor_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-prometheus-cadvisor"
+prometheus_cadvisor_tag: "{{ openstack_release }}"
+prometheus_cadvisor_image_full: "{{ prometheus_cadvisor_image }}:{{ prometheus_cadvisor_tag }}"
