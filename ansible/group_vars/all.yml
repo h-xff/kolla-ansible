@@ -513,7 +513,7 @@ enable_destroy_images: "no"
 ####################
 
 elasticsearch_address: "{{ kolla_internal_fqdn }}"
-enable_elasticsearch: "{{ 'yes' if enable_central_logging | bool or enable_freezer | bool or enable_osprofiler | bool or enable_skydive | bool else 'no' }}"
+enable_elasticsearch: "{{ 'yes' if enable_central_logging | bool or freezer_database_type == 'elasticsearch' or enable_osprofiler | bool or enable_skydive | bool else 'no' }}"
 enable_kibana: "{{ 'yes' if enable_central_logging | bool else 'no' }}"
 
 ####################
@@ -767,3 +767,9 @@ use_preconfigured_databases: "no"
 # whether to use a common, preconfigured user
 # for all component databases
 use_common_mariadb_user: "no"
+
+##################
+## Freezer options
+##################
+# Valid options are [ elasticsearch, mysql ]
+freezer_database_type: "mysql"
