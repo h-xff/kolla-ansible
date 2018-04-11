@@ -46,6 +46,7 @@ enable_proxy_headers_parsing = True
 [paste_deploy]
 config_file = /etc/freezer/freezer-paste.ini
 
+{% if freezer_database_type == 'elasticsearch' %}
 [storage]
 backend = elasticv2
 driver = freezer_api.storage.elasticv2.ElasticSearchEngineV2
@@ -54,4 +55,13 @@ driver = freezer_api.storage.elasticv2.ElasticSearchEngineV2
 hosts = {{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ elasticsearch_port }}
 number_of_replicas = 0
 index = freezer
+{% elif freezer_database_type == 'mysql' %}
+[storage]
+backend = sqlalchemy
+driver = freezer_api.db.sqlalchemy.driver.SQLDriver
+
+[database]
+connection = mysql+pymysql://{{ freezer_database_user }}:{{ freezer_database_password }}@{{ freezer_database_address }}/{{ freezer_database_name }}
+max_retries = -1
+{% endif %}
 {% endif %}
