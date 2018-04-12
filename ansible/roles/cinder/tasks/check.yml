@@ -12,6 +12,28 @@
   delegate_to: "{{ groups['cinder-api'][0] }}"
   when: kolla_enable_sanity_cinder | bool
 
+- name: Waiting for kolla_test_volume to be available
+  command: >
+    docker exec kolla_toolbox openstack
+    --os-interface internal
+    --os-auth-url {{ keystone_admin_url }}
+    --os-identity-api-version 3
+    --os-project-domain-name {{ openstack_auth.domain_name }}
+    --os-tenant-name {{ openstack_auth.project_name }}
+    --os-username {{ openstack_auth.username }}
+    --os-password {{ keystone_admin_password }}
+    --os-user-domain-name {{ openstack_auth.domain_name }}
+    volume list --name kolla_test_volume
+  register: cinder_volume_status
+  changed_when: false
+  run_once: True
+  delegate_to: "{{ groups['cinder-api'][0] }}"
+  retries: 20
+  delay: 10
+  until:
+    - cinder_volume_status is success
+    - cinder_volume_status.stdout.status == "available"
+
 - name: Cinder sanity check - cleanup volume
   kolla_toolbox:
     module_name: os_volume
