@@ -18,6 +18,9 @@
 - include: register.yml
   when: inventory_hostname in groups['nova-api']
 
+- include: clone.yml
+  when: nova_dev_mode | bool
+
 - include: bootstrap_xenapi.yml
   when:
     - inventory_hostname in groups['compute']
