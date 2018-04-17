@@ -1,0 +1,57 @@
+---
+# TODO security risk?
+- name: Make sure pacemaker sub-processes can create named sockets
+  command: >
+    chmod 777 /run
+
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ pacemaker_services }}"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  register: pacemaker_config_jsons
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ pacemaker_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying over corosync.conf
+  template:
+    src: "corosync.conf.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/corosync.conf"
+  register: corosync_conf
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ pacemaker_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+# TODO check the environment change
+- name: Check pacemaker containers
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_pacemaker_containers
+  when:
+    - action != "config"
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ pacemaker_services }}"
+  notify:
+    - "Restart {{ item.key }} container"

@@ -368,6 +368,7 @@ openstack_interface: "admin"
 # These roles are required for Kolla to be operation, however a savvy deployer
 # could disable some of these required roles and run their own services.
 enable_glance: "yes"
+enable_keepalived: "yes"
 enable_haproxy: "yes"
 enable_keystone: "yes"
 enable_mariadb: "yes"
@@ -470,6 +471,7 @@ enable_openvswitch: "{{ neutron_plugin_agent != 'linuxbridge' | bool }}"
 enable_ovs_dpdk: "no"
 enable_osprofiler: "no"
 enable_panko: "no"
+enable_pacemaker: "{{ 'no' if enable_keepalived | bool else 'yes' }}"
 enable_qdrouterd: "{{ 'yes' if om_rpc_transport == 'amqp' else 'no' }}"
 enable_rally: "no"
 enable_redis: "no"
@@ -743,6 +745,11 @@ enable_opendaylight_legacy_netvirt_conntrack: "no"
 opendaylight_port_binding_type: "pseudo-agentdb-binding"
 opendaylight_features: "odl-mdsal-apidocs,odl-netvirt-openstack"
 opendaylight_allowed_network_types: '"flat", "vlan", "vxlan"'
+
+######################
+# Pacemaker
+######################
+pacemaker_cluster_name: "kollacluster"
 
 #######################################
 # XenAPI - Support XenAPI for XenServer
