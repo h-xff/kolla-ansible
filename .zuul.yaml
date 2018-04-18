@@ -2,17 +2,21 @@
 - project:
     check:
       jobs:
-        - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
-        - kolla-ansible-ubuntu-source-ceph
-        - kolla-ansible-centos-source-ceph
-        - kolla-ansible-oraclelinux-source-ceph
+#        - kolla-ansible-centos-source
+#        - kolla-ansible-ubuntu-source
+#        - kolla-ansible-oraclelinux-source
+#        - kolla-ansible-ubuntu-source-ceph
+#        - kolla-ansible-centos-source-ceph
+#        - kolla-ansible-oraclelinux-source-ceph
+#        - kolla-ansible-ubuntu-source-arm64
+        - kolla-ansible-debian-source-arm64
+#        - kolla-ansible-debian-source-ceph-arm64
 
         - openstack-tox-lower-constraints
     gate:
       jobs:
         - openstack-tox-lower-constraints
+
 - nodeset:
     name: kolla-ansible-centos
     nodes:
@@ -24,6 +28,18 @@
     nodes:
       - name: primary
         label: ubuntu-xenial
+
+- nodeset:
+    name: kolla-ansible-xenial-arm64
+    nodes:
+      - name: primary
+        label: ubuntu-xenial-arm64
+
+- nodeset:
+    name: kolla-ansible-debian-arm64
+    nodes:
+      - name: primary
+        label: debian-stretch-arm64
 
 - nodeset:
     name: kolla-ansible-xenial-multi
@@ -52,6 +68,24 @@
         label: centos-7
       - name: secondary2
         label: centos-7
+    groups:
+      - name: switch
+        nodes:
+          - primary
+      - name: peers
+        nodes:
+          - secondary1
+          - secondary2
+
+- nodeset:
+    name: kolla-ansible-debian-multi-arm64
+    nodes:
+      - name: primary
+        label: debian-stretch-arm64
+      - name: secondary1
+        label: debian-stretch-arm64
+      - name: secondary2
+        label: debian-stretch-arm64
     groups:
       - name: switch
         nodes:
@@ -105,6 +139,26 @@
     vars:
       base_distro: oraclelinux
       install_type: source
+
+- job:
+    name: kolla-ansible-ubuntu-source-arm64
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-xenial-arm64
+    voting: false
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      arch: arm64
+
+- job:
+    name: kolla-ansible-debian-source-arm64
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-debian-arm64
+    voting: false
+    vars:
+      base_distro: debian
+      install_type: source
+      arch: arm64
 
 - job:
     name: kolla-ansible-centos-binary
@@ -162,3 +216,14 @@
       base_distro: oraclelinux
       install_type: source
       scenario: ceph
+
+- job:
+    name: kolla-ansible-debian-source-ceph-arm64
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-debian-multi-arm64
+    voting: false
+    vars:
+      base_distro: debian
+      install_type: source
+      scenario: ceph
+      arch: arm64
