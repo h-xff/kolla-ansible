@@ -2,17 +2,19 @@
 - project:
     check:
       jobs:
-        - kolla-ansible-centos-source
+#        - kolla-ansible-centos-source
         - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
-        - kolla-ansible-ubuntu-source-ceph
-        - kolla-ansible-centos-source-ceph
-        - kolla-ansible-oraclelinux-source-ceph
+#        - kolla-ansible-oraclelinux-source
+#        - kolla-ansible-ubuntu-source-ceph
+#        - kolla-ansible-centos-source-ceph
+#        - kolla-ansible-oraclelinux-source-ceph
+        - kolla-ansible-ubuntu-source-arm64
 
         - openstack-tox-lower-constraints
     gate:
       jobs:
         - openstack-tox-lower-constraints
+
 - nodeset:
     name: kolla-ansible-centos
     nodes:
@@ -24,6 +26,12 @@
     nodes:
       - name: primary
         label: ubuntu-xenial
+
+- nodeset:
+    name: kolla-ansible-xenial-arm64
+    nodes:
+      - name: primary
+        label: ubuntu-xenial-arm64
 
 - nodeset:
     name: kolla-ansible-xenial-multi
@@ -104,6 +112,15 @@
     voting: false
     vars:
       base_distro: oraclelinux
+      install_type: source
+
+- job:
+    name: kolla-ansible-ubuntu-source-arm64
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-xenial-arm64
+    voting: false
+    vars:
+      base_distro: ubuntu
       install_type: source
 
 - job:
