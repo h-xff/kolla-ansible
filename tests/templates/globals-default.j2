@@ -21,8 +21,13 @@ docker_namespace: "lokolla"
 docker_registry: "{{ api_interface_address }}:4000"
 {% else %}
 # use docker hub images
+{% if arch == "arm64" %}
+docker_namespace: "linaro"
+openstack_release: "queens-20180207" #hard code TODO:change to variable
+{% else %}
 docker_namespace: "kolla"
 openstack_release: "{{ zuul.branch | basename }}"
+{% endif %}
 {% endif %}
 neutron_external_interface: "fake_interface"
 enable_horizon: "yes"
@@ -32,6 +37,11 @@ openstack_service_workers: "1"
 
 # This is experimental feature, disable if gate fail.
 glance_enable_rolling_upgrade: "yes"
+
+{% if arch == "arm64" %}
+nova_console: "none"
+enable_fluentd: "no"
+{% endif %}
 
 {% if scenario == "ceph" %}
 enable_ceph: "yes"
