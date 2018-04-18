@@ -58,7 +58,7 @@ push = true
 gate = ${GATE_IMAGES}
 EOF
 
-    if [[ "${DISTRO}" == "Debian" ]]; then
+    if [[ "${DISTRO}" == "Debian" && "${BASE_DISTRO}" == "ubuntu" ]]; then
         # Infra does not sign their mirrors so we ignore gpg signing in the gate
         echo "RUN echo 'APT::Get::AllowUnauthenticated \"true\";' > /etc/apt/apt.conf" | sudo tee -a /etc/kolla/header
 
@@ -224,7 +224,8 @@ setup_ansible
 setup_config
 setup_node
 
-tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
+#tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
+tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers | tee /tmp/logs/ansible/bootstrap-servers
 prepare_images
 
 if [[ $ACTION != bifrost ]]; then
