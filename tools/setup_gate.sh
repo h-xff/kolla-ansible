@@ -55,7 +55,7 @@ push = true
 gate = ${GATE_IMAGES}
 EOF
 
-    if [[ "${DISTRO}" == "Debian" ]]; then
+    if [[ "${DISTRO}" == "Debian" && "${BASE_DISTRO}" == "ubuntu" ]]; then
         # Infra does not sign their mirrors so we ignore gpg signing in the gate
         echo "RUN echo 'APT::Get::AllowUnauthenticated \"true\";' > /etc/apt/apt.conf" | sudo tee -a /etc/kolla/header
 

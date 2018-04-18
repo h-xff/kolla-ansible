@@ -9,6 +9,19 @@
         - ansible_os_family == 'Debian'
       become: true
 
+    - name: Install apt packages
+      package:
+        name: "{{ item }}"
+        state: present
+      become: True
+      with_items:
+        - python-dev
+        - libffi-dev
+        - gcc
+        - libssl-dev
+        - python-selinux
+      when: ansible_os_family == 'Debian'
+
     - name: Ensure /tmp/logs/ dir
       file:
         path: "{{ logs_dir }}"
