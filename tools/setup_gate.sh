@@ -58,7 +58,7 @@ push = true
 gate = ${GATE_IMAGES}
 EOF
 
-    if [[ "${DISTRO}" == "Debian" ]]; then
+    if [[ "${DISTRO}" == "Debian" && "${BASE_DISTRO}" == "ubuntu" ]]; then
         # Infra does not sign their mirrors so we ignore gpg signing in the gate
         echo "RUN echo 'APT::Get::AllowUnauthenticated \"true\";' > /etc/apt/apt.conf" | sudo tee -a /etc/kolla/header
 
@@ -144,11 +144,18 @@ function test_openstack {
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
     # Actually do the deployment
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
+    #tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
+    tools/kolla-ansible -i ${RAW_INVENTORY} prechecks | tee /tmp/logs/ansible/prechecks1
     # TODO(jeffrey4l): add pull action when we have a local registry
     # service in CI
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
+    mount
+    df -h
+    tools/kolla-ansible -i ${RAW_INVENTORY} pull | tee /tmp/logs/ansible/pull
+    df -h
+    tools/kolla-ansible -i ${RAW_INVENTORY} deploy | tee /tmp/logs/ansible/deploy
+    df -h
+    tools/kolla-ansible -i ${RAW_INVENTORY} post-deploy | tee /tmp/logs/ansible/post-deploy
+    df -h
 
     # Test OpenStack Environment
     # TODO: use kolla-ansible check when it's ready
@@ -224,7 +231,8 @@ setup_ansible
 setup_config
 setup_node
 
-tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
+#tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
+tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers | tee /tmp/logs/ansible/bootstrap-servers
 prepare_images
 
 if [[ $ACTION != bifrost ]]; then
