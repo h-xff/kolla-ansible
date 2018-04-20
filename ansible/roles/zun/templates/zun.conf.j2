@@ -104,3 +104,12 @@ lock_path = /var/lib/zun/tmp
 [oslo_policy]
 policy_file = {{ zun_policy_file }}
 {% endif %}
+
+[websocket_proxy]
+{% if service_name == 'zun-wsproxy' %}
+wsproxy_host = {{ api_interface_address }}
+wsproxy_port = {{ zun_wsproxy_port }}
+{% elif service_name == 'zun-compute' %}
+base_url = ws://{{ kolla_internal_fqdn }}:{{ zun_wsproxy_port }}
+{% endif %}
+{% endif %}
