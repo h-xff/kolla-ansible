@@ -45,6 +45,30 @@
       "revId": "436345de85129d6ae806145d3a5a7152b0ee0124",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f6a8fd7_a8ad15ea",
+        "filename": "ansible/roles/zun/templates/zun.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 11536
+      },
+      "writtenOn": "2018-04-20T17:11:01Z",
+      "side": 1,
+      "message": "FYI,\n\nBelow is the workflow of using this url. If end-users (using CLI or Horizon) want to access the console of the container, they performs the following steps:\n\n* End-users send a HTTP request (POST /containers/\u003cid\u003e/attach) to zun-api.\n* Zun-api looks up the compute node where the container resides, and do a RPC call to the zun-compute in that compute node.\n* Zun-compute returns a websocket URL for end-users to access the console of the container. The returned URL is generated based on this \u0027base_url\u0027\n* Zun-api returns the websocket URL to end-users (CLI or Horizon).\n* End-users connect to the zun-wsproxy via the URL returned by zun-api.\n* Zun-wsproxy proxy the request to the compute node\u0027s docker daemon that contains the container.\n\nThe current design is to have \u0027base_url\u0027 configured in compute node so that zun-compute will use it to generate the websocket URL for end-users. Potential improvement is to move this config to the controller node so that administrators don\u0027t need to repeat this configuration step in every compute node.\n\nHope I explains everything clearly. Please feel free to ping me if you still have question.",
+      "parentUuid": "9f6a8fd7_e2afae7a",
+      "range": {
+        "startLine": 115,
+        "startChar": 0,
+        "endLine": 115,
+        "endChar": 8
+      },
+      "revId": "436345de85129d6ae806145d3a5a7152b0ee0124",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
