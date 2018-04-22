@@ -8,6 +8,13 @@ if ! [ -f "$IMAGE" ]; then
     curl -L -o ./$IMAGE $IMAGE_URL/$IMAGE
 fi
 
+if ! [ -f "/etc/kolla/admin-openrc.sh" ]; then
+    echo "Creating admin openrc file on the deploy node"
+    kolla-ansible post-deploy
+fi
+
+. /etc/kolla/admin-openrc.sh
+
 NIC_ID=$(openstack network show public1 | awk '/ id /{print $4}')
 
 openstack image delete ${IMAGE_NAME} 2> /dev/null
