@@ -1,0 +1,40 @@
+---
+- name: Checking if shared folder exists on all hosts
+  stat: path="{{ shared_folder }}"
+  register: shared_folder_test
+
+- name: Fail if shared folder is absent
+  fail: msg="Check if {{ shared_folder }} exists on host"
+  when: shared_folder_test.stat.exists == false or
+        shared_folder_test.stat.isdir == false
+
+- name: Cleaning temporary files if any
+  file:
+    state: absent
+    path: "{{ shared_folder }}/{{ test_file }}"
+  failed_when: false
+
+- name: Creating a temporary file in "{{ shared_folder }}"
+  file:
+    state: touch
+    path: "{{ shared_folder }}/{{ test_file }}"
+  run_once: true
+
+- name: Invalidating file cache
+  find:
+    paths: "{{ shared_folder }}"
+
+- name: Checking if the temporary file is seen by all hosts
+  stat: path="{{ shared_folder }}/{{ test_file }}"
+  register: file_ha_test
+
+- name: Cleaning up
+  file:
+    state: absent
+    path: "{{ shared_folder}}/{{ test_file }}"
+  failed_when: false
+
+- name: Fail if the temporary file is not found on any host
+  fail: msg="Check if {{ shared_folder }} is mounted to a shared storage"
+  when: file_ha_test.stat.exists == false
+  
