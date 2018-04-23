@@ -1,0 +1,20 @@
+---
+features:
+  - |
+    Glance file backend uses local file system and by default is not highly
+    available. This leads to problems while running multinode clusters and
+    trying to fetch images. A workaround for this problem was to setup
+    a shared storage for Glance data folder. This feature introduces
+    possibility to define an NFS share so that such shared storage will be
+    automatically used by Glance API servers. Two options for the storage are
+    introduced - 'glance_nfs_share' and 'glance_nfs_mount_options'. These will
+    be used together with 'glance_backend_file' set to 'yes'. Also an operator
+    can configure shared storage old way via manual editing of '/etc/fstab'.
+    For the latter case a new precheck is created. This precheck will test
+    if all Glance API hosts can see a temporary file created in
+    'glance_file_datadir_volume'. This will prevent image misses discovered
+    with such backend after deployment.
+upgrade:
+  - |
+    If NFS storage already is setup on Glance hosts by operator there is
+    no need to configure 'glance_nfs_share'.
