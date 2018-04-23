@@ -25,3 +25,10 @@
   when:
     - inventory_hostname in groups[glance_services['glance-registry']['group']]
     - container_facts['glance_registry'] is not defined
+
+- name: Checking HA for Glance 'file' backend 
+  include: precheck_file_ha.yml
+  when:
+    - glance_backend_file | bool
+    - glance_nfs_share == ""
+    - groups[glance_services['glance-api']['group']] | count > 1

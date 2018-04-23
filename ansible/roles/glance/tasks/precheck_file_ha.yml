@@ -1,0 +1,32 @@
+- name: Cleaning temporary file in Glance 'file' backend 
+  file:
+    state: absent
+    path: "{{ glance_file_datadir_volume }}/glance_ha_test"
+  when:
+    - inventory_hostname in glance_api_hosts
+
+- name: Creating temporary file in Glance 'file' backend 
+  file:   
+    state: touch
+    path: "{{ glance_file_datadir_volume }}/glance_ha_test"
+  delegate_to: "{{ glance_api_hosts[0] }}"
+  run_once: true
+
+- name: Checking high availability of Glance 'file' backend 
+  stat: path="{{ glance_file_datadir_volume }}/glance_ha_test"
+  register: glance_ha_test
+  when:
+    - inventory_hostname in glance_api_hosts
+
+- name: Cleaning temporary file in Glance 'file' backend 
+  file:
+    state: absent
+    path: "{{ glance_file_datadir_volume }}/glance_ha_test"
+  when:
+    - inventory_hostname in groups[glance_services['glance-api']['group']]
+
+- name: Fail if temporary file is not seen in Glance 'file' backend 
+  fail: msg="Shared storage is not configured for {{ glance_file_datadir_volume }}"
+  when:
+    - glance_ha_test.stat.exists == false
+    - inventory_hostname in glance_api_hosts
