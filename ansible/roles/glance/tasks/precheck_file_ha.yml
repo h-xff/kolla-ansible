@@ -1,0 +1,31 @@
+- name: Cleaning temporary files if any
+  file:
+    state: absent
+    path: "{{ glance_temp_file }}"
+  failed_when: false
+
+- name: Creating temporary file in Glance 'file' backend
+  file:
+    state: touch
+    path: "{{ glance_temp_file }}"
+  delegate_to: "{{ glance_api_hosts[0] }}"
+  run_once: true
+
+- name: Invalidating file cache
+  find:
+    paths: "{{ glance_file_datadir_volume }}"
+
+- name: Checking if temporary file is seen by all hosts
+  stat: path="{{ glance_temp_file }}"
+  register: glance_ha_test
+
+- name: Cleaning up
+  file:
+    state: absent
+    path: "{{ glance_temp_file }}"
+  delegate_to: "{{ glance_api_hosts[0] }}"
+  run_once: true
+
+- name: Fail if temporary file is not found
+  fail: msg="Check if {{ glance_file_datadir_volume }} is mounted to a shared storage"
+  when: glance_ha_test.stat.exists == false
