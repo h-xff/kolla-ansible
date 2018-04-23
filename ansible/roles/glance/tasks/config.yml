@@ -127,3 +127,18 @@
   notify:
     - Restart glance-api container
     - Restart glance-registry container
+
+- name: Mount NFS share for 'file' backend
+  mount:
+    src: "{{ glance_nfs_share }}"
+    path: "{{ glance_file_datadir_volume }}"
+    fstype: nfs
+    opts: "{{ glance_nfs_mount_options }}"
+    state: mounted
+  register: glance_nfs
+  when:
+    - inventory_hostname in glance_api_hosts
+    - glance_backend_file | bool
+    - glance_nfs_share != ""
+  notify:
+    - Restart glance-api container
