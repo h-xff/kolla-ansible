@@ -181,8 +181,6 @@ tasks we will implement per role (i.e. OpenStack Service):
  * main - Does the main job of orchestrating the role
  * config - Joins the default configuration and the user augmented
    configuration and saves the resulting file to be bind-mounted
- * start - Similar in nature to a docker compose YAML file - defines the
-   defaults for the container start operation.
  * stop - Stops the container
  * upgrade - Upgrades to the latest container content
 
@@ -250,9 +248,8 @@ roles for all of the deployed containers.  The initial supported
 commands are:
 
 1. kolla-ansible deploy
-2. kolla-ansible start
-3. kolla-ansible stop
-4. kolla-ansible upgrade
+2. kolla-ansible stop
+3. kolla-ansible upgrade
 
 Ansible supports a model of deployment using an inventory file.  The inventory
 file specifies which nodes get assigned which roles.  For an example of an
