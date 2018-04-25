@@ -83,7 +83,8 @@ class ModuleArgsTest(base.BaseTestCase):
             tls_key=dict(required=False, type='str'),
             tls_cacert=dict(required=False, type='str'),
             volumes=dict(required=False, type='list'),
-            volumes_from=dict(required=False, type='list')
+            volumes_from=dict(required=False, type='list'),
+            dimensions=dict(required=False, type='list')
             )
         required_if = [
             ['action', 'pull_image', ['image']],
@@ -107,6 +108,7 @@ class ModuleArgsTest(base.BaseTestCase):
             required_if=required_if,
             bypass_checks=False
         )
+
 
 FAKE_DATA = {
 
@@ -191,12 +193,32 @@ class TestContainer(base.BaseTestCase):
         super(TestContainer, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
 
-    def test_create_container(self):
+    def test_create_container_without_dimensions(self):
+        self.fake_data['params']['dimensions'] = [
+            {'blkio_weight': ''}, {'cpu_period': ''}, {'cpu_quota': ''},
+            {'cpu_shares': ''}, {'cpuset_cpus': ''}, {'cpuset_mems': ''},
+            {'mem_limit': ''}, {'mem_reservation': ''}, {'memswap_limit': ''},
+            {'kernel_memory': ''}]
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
         self.assertTrue(self.dw.changed)
+        # As we pop the keys which have empty strings as values.
+        self.fake_data['params'].pop('dimensions')
+        self.dw.dc.create_container.assert_called_once_with(
+            **self.fake_data['params'])
+
+    def test_create_container_with_dimensions(self):
+        self.fake_data['params']['dimensions'] = [
+            {'blkio_weight': '10'}]
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_host_config = mock.MagicMock(
+            return_value=self.fake_data['params']['host_config'])
+        self.dw.create_container()
+        self.assertTrue(self.dw.changed)
+        self.fake_data['params'].pop('dimensions')
+        self.fake_data['params']['blkio_weight'] = '10'
         self.dw.dc.create_container.assert_called_once_with(
             **self.fake_data['params'])
 

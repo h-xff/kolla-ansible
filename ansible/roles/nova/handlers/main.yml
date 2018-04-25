@@ -13,6 +13,17 @@
     pid_mode: "{{ service.pid_mode | default('') }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_ssh_blkio_weight | default('')}}"
+      - cpu_period: "{{ n_ssh_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_ssh_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_ssh_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_ssh_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_ssh_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_ssh_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_ssh_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_ssh_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_ssh_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -35,6 +46,17 @@
     pid_mode: "{{ service.pid_mode | default('') }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_libvirt_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_libvirt_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_libvirt_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_libvirt_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_libvirt_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_libvirt_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_libvirt_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_libvirt_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_libvirt_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_libvirt_kernel_memory | default('') }}"
   register: restart_nova_libvirt
   # NOTE(Jeffrey4l): retry 5 to remove nova_libvirt container because when
   # guests running, nova_libvirt will raise error even though it is removed.
@@ -62,6 +84,17 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_placement_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_placement_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_placement_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_placement_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_placement_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_placement_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_placement_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_placement_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_placement_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_placement_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -87,6 +120,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_api_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_api_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_api_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_api_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_api_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_api_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_api_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_api_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_api_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_api_kernel_memory  | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -111,6 +155,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_scheduler_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_scheduler_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_scheduler_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_scheduler_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_scheduler_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_scheduler_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_scheduler_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_scheduler_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_scheduler_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_scheduler_kernel_memory  | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -135,6 +190,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_conductor_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_conductor_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_conductor_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_conductor_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_conductor_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_conductor_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_conductor_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_conductor_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_conductor_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_conductor_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -160,6 +226,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_console_auth_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_console_auth_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_console_auth_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_console_auth_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_console_auth_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_console_auth_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_console_auth_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_console_auth_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_console_auth_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_console_auth_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -184,6 +261,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_novncproxy_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_novncproxy_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_novncproxy_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_novncproxy_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_novncproxy_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_novncproxy_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_novncproxy_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_novncproxy_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_novncproxy_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_novncproxy_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -208,6 +296,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_spice_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_spice_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_spice_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_spice_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_spice_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_spice_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_spice_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_spice_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_spice_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_spice_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -232,6 +331,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_serial_proxy_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_serial_proxy_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_serial_proxy_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_serial_proxy_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_serial_proxy_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_serial_proxy_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_serial_proxy_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_serial_proxy_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_serial_proxy_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_serial_proxy_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -258,6 +368,17 @@
     privileged: "{{ service.privileged | default(False) }}"
     ipc_mode: "{{ service.ipc_mode | default(omit) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_compute_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_compute_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_compute_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_compute_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_compute_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_compute_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_compute_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_compute_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_compute_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_compute_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -283,6 +404,17 @@
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions:
+      - blkio_weight: "{{ n_compute_ironic_blkio_weight | default('') }}"
+      - cpu_period: "{{ n_compute_ironic_cpu_period | default('') }}"
+      - cpu_quota: "{{ n_compute_ironic_cpu_quota | default('') }}"
+      - cpu_shares: "{{ n_compute_ironic_cpu_shares | default('') }}"
+      - cpuset_cpus: "{{ n_compute_ironic_cpuset_cpus | default('') }}"
+      - cpuset_mems: "{{ n_compute_ironic_cpuset_mems | default('') }}"
+      - mem_limit: "{{ n_compute_ironic_mem_limit | default('') }}"
+      - mem_reservation: "{{ n_compute_ironic_mem_reservation | default('') }}"
+      - memswap_limit: "{{ n_compute_ironic_memswap_limit | default('') }}"
+      - kernel_memory: "{{ n_compute_ironic_kernel_memory | default('') }}"
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
