@@ -552,6 +552,30 @@ class DockerWorker(object):
             'volumes_from': self.params.get('volumes_from')
         }
 
+        if self.params.get('dimensions') is not None:
+            options.update({
+                'blkio_weight': self.params.get('dimensions').
+                get('blkio_weight'),
+                'cpuset_cpus': self.params.get('dimensions').
+                get('cpuset_cpus'),
+                'cpuset_mems': self.params.get('dimensions').
+                get('cpuset_mems'),
+                'cpu_shares': self.params.get('dimensions').
+                get('cpu_shares'),
+                'mem_limit': self.params.get('dimensions').
+                get('mem_limit'),
+                'mem_reservation': self.params.get('dimensions').
+                get('mem_reservation'),
+                'memswap_limit': self.params.get('dimensions').
+                get('memswap_limit'),
+                'cpu_period': self.params.get('dimensions').
+                get('cpu_period'),
+                'cpu_quota': self.params.get('dimensions').
+                get('cpu_quota'),
+                'kernel_memory': self.params.get('dimensions').
+                get('kernel_memory')
+            })
+
         if self.params.get('restart_policy') in ['on-failure',
                                                  'always',
                                                  'unless-stopped']:
@@ -772,7 +796,8 @@ def generate_module():
         tls_key=dict(required=False, type='str'),
         tls_cacert=dict(required=False, type='str'),
         volumes=dict(required=False, type='list'),
-        volumes_from=dict(required=False, type='list')
+        volumes_from=dict(required=False, type='list'),
+        dimensions=dict(required=False, type='dict', default=dict())
     )
     required_if = [
         ['action', 'pull_image', ['image']],
