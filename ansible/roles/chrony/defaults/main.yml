@@ -12,6 +12,16 @@ chrony_services:
       - "{{ node_config_directory }}/chrony/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+  chrony-server:
+    container_name: "chrony_server"
+    group: "chrony-server"
+    image: "{{ chrony_image_full }}"
+    enabled: True
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/chrony/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla"
 
 
 ####################
