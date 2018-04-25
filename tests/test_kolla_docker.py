@@ -83,7 +83,8 @@ class ModuleArgsTest(base.BaseTestCase):
             tls_key=dict(required=False, type='str'),
             tls_cacert=dict(required=False, type='str'),
             volumes=dict(required=False, type='list'),
-            volumes_from=dict(required=False, type='list')
+            volumes_from=dict(required=False, type='list'),
+            dimensions=dict(required=False, type='dict', default=dict())
             )
         required_if = [
             ['action', 'pull_image', ['image']],
@@ -107,6 +108,7 @@ class ModuleArgsTest(base.BaseTestCase):
             required_if=required_if,
             bypass_checks=False
         )
+
 
 FAKE_DATA = {
 
@@ -176,6 +178,12 @@ FAKE_DATA = {
 
 }
 
+FAKE_DIMENSIONS = {'cpu_period': None, 'cpuset_mems': None,
+                   'memswap_limit': None, 'kernel_memory': None,
+                   'cpuset_cpus': None, 'blkio_weight': None,
+                   'mem_limit': None, 'mem_reservation': None,
+                   'cpu_quota': None, 'cpu_shares': None}
+
 
 @mock.patch("docker.APIClient")
 def get_DockerWorker(mod_param, mock_dclient):
@@ -191,12 +199,27 @@ class TestContainer(base.BaseTestCase):
         super(TestContainer, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
 
-    def test_create_container(self):
+    def test_create_container_without_dimensions(self):
+        self.fake_data['params']['dimensions'] = FAKE_DIMENSIONS
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
         self.assertTrue(self.dw.changed)
+        self.fake_data['params'].pop('dimensions')
+        self.dw.dc.create_container.assert_called_once_with(
+            **self.fake_data['params'])
+
+    def test_create_container_with_dimensions(self):
+        FAKE_DIMENSIONS['blkio_weight'] = 10
+        self.fake_data['params']['dimensions'] = FAKE_DIMENSIONS
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_host_config = mock.MagicMock(
+            return_value=self.fake_data['params']['host_config'])
+        self.dw.create_container()
+        self.assertTrue(self.dw.changed)
+        self.fake_data['params'].pop('dimensions')
+        self.fake_data['params']['host_config']['blkio_weight'] = '10'
         self.dw.dc.create_container.assert_called_once_with(
             **self.fake_data['params'])
 
