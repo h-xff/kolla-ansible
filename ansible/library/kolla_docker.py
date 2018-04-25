@@ -581,7 +581,8 @@ class DockerWorker(object):
 
     def build_container_options(self):
         volumes, binds = self.generate_volumes()
-        return {
+        dimens = self.params.get('dimensions')
+        options = {
             'detach': self.params.get('detach'),
             'environment': self._format_env_vars(),
             'host_config': self.build_host_config(binds),
@@ -591,6 +592,10 @@ class DockerWorker(object):
             'volumes': volumes,
             'tty': True
         }
+        for dimen in dimens:
+            if dimen.values()[0] is not '':
+                options.update(dimen)
+        return options
 
     def create_container(self):
         self.changed = True
@@ -772,7 +777,8 @@ def generate_module():
         tls_key=dict(required=False, type='str'),
         tls_cacert=dict(required=False, type='str'),
         volumes=dict(required=False, type='list'),
-        volumes_from=dict(required=False, type='list')
+        volumes_from=dict(required=False, type='list'),
+        dimensions=dict(required=False, type='list')
     )
     required_if = [
         ['action', 'pull_image', ['image']],
