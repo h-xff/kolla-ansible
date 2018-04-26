@@ -4,6 +4,7 @@
     path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     recurse: yes
+  become: true
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
@@ -25,6 +26,7 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+  become: true
   register: sensu_config_jsons
   when:
     - item.value.enabled | bool
@@ -43,6 +45,7 @@
   template:
     src: "{{ lookup('first_found', config_files) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/sensu.json"
+  become: true
   register: sensu_confs
   when:
     - item.value.enabled | bool
@@ -60,6 +63,7 @@
   template:
     src: "{{ lookup('first_found', config_files) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/checks.json"
+  become: true
   register: sensu_check_confs
   when:
     - service.enabled | bool
@@ -74,6 +78,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/sensu-client/standalone-checks.json"
+  become: true
   register: sensu_standalone_check_confs
   when:
     - service.enabled | bool
@@ -91,6 +96,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/sensu-server/handlers.json"
+  become: true
   register: sensu_handler_confs
   when:
     - service.enabled | bool
@@ -107,6 +113,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/sensu-server/mutators.json"
+  become: true
   register: sensu_mutator_confs
   when:
     - service.enabled | bool
@@ -123,6 +130,7 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/sensu-server/filters.json"
+  become: true
   register: sensu_filter_confs
   when:
     - service.enabled | bool
@@ -139,6 +147,7 @@
   template:
     src: "{{ mail_template.stat.path }}"
     dest: "{{ node_config_directory }}/sensu-server/mail-template.erb"
+  become: true
   register: sensu_mail_template
   when:
     - mail_template.stat.exists
@@ -153,6 +162,7 @@
   template:
     src: "{{ slack_payload_template.stat.path }}"
     dest: "{{ node_config_directory }}/sensu-server/slack-payload-template.erb"
+  become: true
   register: sensu_slack_payload_template
   when:
     - slack_payload_template.stat.exists
@@ -167,6 +177,7 @@
   template:
     src: "{{ slack_message_template.stat.path }}"
     dest: "{{ node_config_directory }}/sensu-server/slack-message-template.erb"
+  become: true
   register: sensu_slack_message_template
   when:
     - slack_message_template.stat.exists
