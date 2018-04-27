@@ -4,9 +4,9 @@
     "reconnect_on_error": true
   },
   "rabbitmq": [
-{% for host in groups['rabbitmq'] %}
+{% for host in sensu_rabbitmq_hosts %}
     {
-      "host": "{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}",
+      "host": "{{ host }}",
       "port": {{ rabbitmq_port }},
       "vhost": "{{ sensu_rabbitmq_vhost }}",
       "user": "{{ sensu_rabbitmq_user }}",
