@@ -1247,7 +1247,7 @@ listen prometheus_server
 {% for http_option in haproxy_listen_http_extra %}
   {{ http_option }}
 {% endfor %}
-{% for host in groups['prometheus'] %}
+{% for host in groups['prometheus-server'] %}
   server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ prometheus_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
