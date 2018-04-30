@@ -1,4 +1,12 @@
 {
+{% if scenario == "zun" %}
+  "cluster-store": "etcd://{{ docker_service_ip }}:2379",
+  "cluster-advertise": "{{ docker_service_ip }}:2375",
+  "hosts": [
+    "unix:///var/run/docker.sock",
+    "tcp://{{ docker_service_ip }}:2375"
+  ],
+{% endif %}
   "debug": true,
   "registry-mirrors": [
     "{{ infra_dockerhub_mirror }}"
