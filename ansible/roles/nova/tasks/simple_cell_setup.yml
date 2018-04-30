@@ -46,11 +46,11 @@
   delay: 10
   until:
     - nova_compute_services | success
-    - nova_compute_services.stdout | from_json | length != 0
+    - (nova_compute_services.stdout | from_json | length) == (groups['compute'] | length)
 
 - name: Discovering nova hosts
   command: >
-    docker exec nova_api nova-manage cell_v2 discover_hosts
+    docker exec nova_api nova-manage cell_v2 discover_hosts --by-service
   register: discover_hosts
   changed_when: False
   run_once: True
