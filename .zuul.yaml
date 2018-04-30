@@ -9,6 +9,7 @@
         - kolla-ansible-centos-source-ceph
         - kolla-ansible-oraclelinux-source-ceph
         - kolla-ansible-bifrost-centos-source
+        - kolla-ansible-ubuntu-source-zun
 
         - openstack-tox-lower-constraints
     gate:
@@ -180,3 +181,13 @@
     voting: false
     vars:
       base_distro: centos
+
+- job:
+    name: kolla-ansible-ubuntu-source-zun
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-xenial
+    voting: false
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      scenario: zun
