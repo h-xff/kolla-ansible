@@ -110,6 +110,14 @@
         dest: "/etc/docker/daemon.json"
       become: true
 
+    - name: create systemd drop-in file for Zun
+      vars:
+        docker_service_ip: "{{ hostvars[inventory_hostname]['nodepool']['private_ipv4'] }}"
+      template:
+        src: "{{ kolla_ansible_full_src_dir }}/tests/templates/docker_drop_in.conf.j2"
+        dest: "/etc/systemd/system/docker.service.d/docker.conf"
+      when: scenario == "zun"
+      become: true
 
     - name: install kolla-ansible requirements
       pip:
