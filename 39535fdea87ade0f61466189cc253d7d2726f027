@@ -34,6 +34,42 @@
       "revId": "39535fdea87ade0f61466189cc253d7d2726f027",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f6a8fd7_72d5f1b6",
+        "filename": "ansible/roles/nova/tasks/simple_cell_setup.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-01T09:32:01Z",
+      "side": 1,
+      "message": "There are some virt drivers for which this will not work. \n\nIronic does not have any hosts in the compute group, but instead runs compute services on the controller that proxy requests to the ironic API.\n\nVMWare is also weird - the compute service forwards requests to the VMware API, although I don\u0027t know if it uses the compute group.\n\nI guess something like this should work for those cases:\n\n- (nova_compute_services.stdout | from_json | length) \u003e\u003d (groups[\u0027compute\u0027] | length)\n- (nova_compute_services.stdout | from_json | length) !\u003d 0",
+      "parentUuid": "9f6a8fd7_08a6d354",
+      "revId": "39535fdea87ade0f61466189cc253d7d2726f027",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f6a8fd7_f2c021e3",
+        "filename": "ansible/roles/nova/tasks/simple_cell_setup.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-01T09:32:01Z",
+      "side": 1,
+      "message": "Do you have an idea of how much slower the process would be if we block to wait for all compute services?\n\nI\u0027m a bit concerned about this check becoming a problem if some compute nodes are not in the list for some reason - perhaps we might use --limit to roll the deployment out in phases.",
+      "parentUuid": "9f6a8fd7_28dab7e8",
+      "revId": "39535fdea87ade0f61466189cc253d7d2726f027",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
