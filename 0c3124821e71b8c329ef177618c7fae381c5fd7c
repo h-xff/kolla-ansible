@@ -16,6 +16,24 @@
       "revId": "0c3124821e71b8c329ef177618c7fae381c5fd7c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_02bfbdfb",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 26598
+      },
+      "writtenOn": "2018-05-04T06:39:38Z",
+      "side": 1,
+      "message": "Hi Jeffrey\n\nOn aarch64, we can not enable elasticsearch, since no such image, and elasticsearch is only supported on x86.\nhttps://launchpad.net/ubuntu/xenial/arm64/elasticsearch\n\nAs a result, when we can not enable_elasticsearch when (enable_osprofiler | bool), which is removed in this patch.\nBut set #enable_elasticsearch: \"no\" in globals.\nOtherwise, osprofiler can not be used on aarch64 as well.\n\nansible/group_vars/all.yml\n-enable_elasticsearch: \"{{ \u0027yes\u0027 if enable_central_logging | bool or enable_freezer | bool or enable_osprofiler | bool or enable_skydive | bool else \u0027no\u0027 }}\"\n\nIs that make sense?",
+      "parentUuid": "5f7c97a3_efd70a23",
+      "revId": "0c3124821e71b8c329ef177618c7fae381c5fd7c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
