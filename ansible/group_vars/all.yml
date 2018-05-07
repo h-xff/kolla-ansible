@@ -158,9 +158,6 @@ tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_i
 # Valid options are [ openvswitch, linuxbridge, vmware_nsxv, vmware_dvs, opendaylight ]
 neutron_plugin_agent: "openvswitch"
 
-# Valid options are [ internal, infoblox ]
-neutron_ipam_driver: "internal"
-
 # The default ports used by each service.
 # The list should be in alphabetical order
 aodh_api_port: "8042"
@@ -265,11 +262,6 @@ panko_api_port: "8977"
 
 placement_api_port: "8780"
 
-prometheus_port: "9091"
-prometheus_node_exporter_port: "9100"
-prometheus_mysqld_exporter_port: "9104"
-prometheus_haproxy_exporter_port: "9101"
-
 qdrouterd_port: "31459"
 
 rabbitmq_port: "5672"
@@ -328,7 +320,6 @@ opendaylight_tomcat_redirect_port: "8663"
 opendaylight_karaf_ssh_port: "8101"
 opendaylight_openflow_port: "6653"
 opendaylight_ovsdb_port: "6641"
-opendaylight_websocket_port: "8185"
 
 vitrage_api_port: "8999"
 
@@ -476,7 +467,6 @@ enable_neutron_bgp_dragent: "no"
 enable_neutron_provider_networks: "no"
 enable_neutron_segments: "no"
 enable_neutron_sfc: "no"
-enable_neutron_infoblox_ipam_agent: "no"
 enable_nova_serialconsole_proxy: "no"
 enable_octavia: "no"
 enable_opendaylight: "no"
@@ -518,7 +508,6 @@ num_nova_fake_per_node: 5
 
 # Monitoring options are specified here
 enable_collectd: "no"
-enable_prometheus: "no"
 
 # Clean images options are specified here
 enable_destroy_images: "no"
@@ -574,8 +563,8 @@ default_project_domain_id: "default"
 default_user_domain_name: "Default"
 default_user_domain_id: "default"
 
-# Valid options are [ fernet ]
-keystone_token_provider: "fernet"
+# Valid options are [ uuid, fernet ]
+keystone_token_provider: "uuid"
 fernet_token_expiry: 86400
 
 keystone_default_user_role: "_member_"
@@ -658,9 +647,6 @@ neutron_tenant_network_types: "vxlan"
 neutron_compute_dvr_mode: "dvr"
 computes_need_external_bridge: "{{ enable_neutron_dvr | bool and (neutron_compute_dvr_mode == 'dvr' or inventory_hostname in groups['external-compute']) or enable_neutron_provider_networks | bool or enable_opendaylight | bool and neutron_plugin_agent != 'vmware_dvs' }}"
 
-# Default DNS resolvers for virtual networks
-neutron_dnsmasq_dns_servers: "1.1.1.1,8.8.8.8,8.8.4.4"
-
 #######################
 # Nova options
 #######################
@@ -737,11 +723,8 @@ ceph_rule: "default host {{ 'indep' if ceph_pool_type == 'erasure' else 'firstn'
 ceph_cache_rule: "cache host firstn"
 
 # Set the pgs and pgps for pool
-# WARNING! These values are dependant on the size and shape of your cluster -
-# the default values are not suitable for production use. Please refer to the
-# Kolla Ceph documentation for more information.
-ceph_pool_pg_num: 8
-ceph_pool_pgp_num: 8
+ceph_pool_pg_num: 128
+ceph_pool_pgp_num: 128
 
 #####################
 # VMware support
@@ -795,3 +778,37 @@ use_common_mariadb_user: "no"
 enable_prometheus_haproxy_exporter: "{{ enable_haproxy | bool }}"
 enable_prometheus_mysqld_exporter: "{{ enable_mariadb | bool }}"
 enable_prometheus_node_exporter: "yes"
+
+
+###################
+# Dimension options
+###################
+# This is to provide an extra option to deploy containers with dimensions.
+# Following are the options available
+
+
+# blkio_weight (int): Block IO (relative weight), between 10 and 1000
+# cpu_period (int): Limit CPU CFS (Completely Fair Scheduler) period
+# cpu_quota (int): Limit CPU CFS (Completely Fair Scheduler) quota
+# cpu_shares (int): CPU shares (relative weight)
+# cpuset_cpus (str): CPUs in which to allow execution
+# cpuset_mems (str): MEMs in which to allow execution
+# mem_limit (int or str): Memory limit
+# mem_reservation (int or str): Memory soft limit
+# memswap_limit (int or str): Total memory (memory + swap), -1 to disable swap
+# kernel_memory (int or str): Kernel memory limit
+
+################################
+# Nova Compute Dimension options
+################################
+container_default_dimensions:
+    blkio_weight:
+    cpu_period:
+    cpu_quota:
+    cpu_shares:
+    cpuset_cpus:
+    cpuset_mems:
+    mem_limit:
+    mem_reservation:
+    memswap_limit:
+    kernel_memory:
