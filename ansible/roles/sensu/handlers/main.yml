@@ -11,6 +11,8 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
@@ -32,6 +34,8 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
     volumes: "{{ service.volumes }}"
   when:
     - action != "config"
@@ -61,7 +65,8 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
-    pid_mode: "{{ service.pid_mode }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    pid_mode: "{{ service.pid_mode | default('') }}"
     environment:
       HOST_PROC: "/rootfs/proc"
       HOST_SYS: "/rootfs/sys"
