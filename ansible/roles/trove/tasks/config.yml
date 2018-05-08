@@ -50,6 +50,26 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over trove-guestagent.conf
+  vars:
+    service: "{{ trove_services['trove-taskmanager'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/trove-guestagent.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/trove-guestagent.conf"
+      - "{{ node_custom_config }}/trove/trove-guestagent.conf"
+      - "{{ node_custom_config }}/trove/{{ inventory_hostname }}/trove-guestagent.conf"
+    dest: "{{ node_config_directory }}/trove-taskmanager/trove-guestagent.conf"
+    mode: "0660"
+  become: true
+  register: trove_guestagent_confs
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart trove-taskmanager container"
+
 - name: Copying over trove.conf
   vars:
     service_name: "{{ item.key }}"
