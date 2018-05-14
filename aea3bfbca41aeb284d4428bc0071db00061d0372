@@ -1,0 +1,140 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f7c97a3_f4c3bf55",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "Where did the term \u0027dimensions\u0027 come from? I can\u0027t see any mention of it in docker documentation. Would \u0027constraints\u0027 or \u0027resources\u0027 or \u0027resource_contraints\u0027 be a better term?",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_14999bc2",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "Why not just an empty dict?",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_745ecf76",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 10
+      },
+      "lineNbr": 555,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "We set a default for dimensions below, so you can do:\n\n if self.params.get[\u0027dimensions\u0027]:",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_5432b35f",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 10
+      },
+      "lineNbr": 576,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "Are we trying to limit the possible constraints that can be set here? What should happen if a user specifies a dimension that is not supported by kolla? I think there are two approaches:\n\n1. Pass all constraints through to docker, allow docker to perform error handling\n2. Define which constraints are supported, and pass only these (this is done above). If an unsupported constraint is passed, return an error (catches typos, unsupported constraints, etc.).\n\nYou can use sets to check supported constraints:\n\n supported \u003d {\u0027blkio_weight\u0027, ..., \u0027kernel_memory\u0027}\n unsupported \u003d set(self.params[\u0027dimensions\u0027]) - supported\n if unsupported:\n     raise Error(...)\n\nThen once all options are supported, you can just update directly:\n\n options.update(self.params[\u0027dimensions\u0027])",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_b4cd4732",
+        "filename": "ansible/roles/nova/defaults/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "Maybe move these into a section of their own, maybe below the Docker image config (L247)?",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_b4f6a762",
+        "filename": "ansible/roles/nova/defaults/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "nit: these options are mostly alphabetical. Perhaps this isn\u0027t too important.",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_94612bac",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "These should not be here.",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_d4a80321",
+        "filename": "tests/test_kolla_docker.py",
+        "patchSetId": 10
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-14T09:13:50Z",
+      "side": 1,
+      "message": "Why None everywhere?\n\nFAKE_DIMENSIONS \u003d {}",
+      "revId": "aea3bfbca41aeb284d4428bc0071db00061d0372",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
