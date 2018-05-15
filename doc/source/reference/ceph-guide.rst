@@ -15,8 +15,8 @@ Requirements
 * A minimum of 3 hosts for a vanilla deploy
 * A minimum of 1 block device per host
 
-Preparation
-~~~~~~~~~~~
+FileStore Preparation
+~~~~~~~~~~~~~~~~~~~~~
 
 To prepare a disk for use as a
 `Ceph OSD <http://docs.ceph.com/docs/master/man/8/ceph-osd/>`_ you must add a
@@ -95,6 +95,85 @@ To prepare the journal external drive execute the following command:
    suffixes (``_42``, ``_FOO``, ``_FOO42``, ..). If you want to setup only one
    storage drive with one external journal drive it is also necessary to use a suffix.
 
+BlueStore Preparation
+~~~~~~~~~~~~~~~~~~~~~
+
+.. warning::
+
+   ALL DATA ON $DISK will be LOST! Where $DISK is /dev/sdb or something similar.
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
+
+.. end
+
+The following shows an example of using parted to configure ``/dev/sdb`` for
+usage with Kolla.
+
+.. code-block:: console
+
+   parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
+   parted /dev/sdb print
+   Model: VMware, VMware Virtual S (scsi)
+   Disk /dev/sdb: 10.7GB
+   Sector size (logical/physical): 512B/512B
+   Partition Table: gpt
+   Number  Start   End     Size    File system  Name                      Flags
+        1      1049kB  10.7GB  10.7GB               KOLLA_CEPH_OSD_BOOTSTRAP_BS
+
+.. end
+
+Using external drive as db and wal devices
+------------------------------------------
+
+The steps documented specify that the entire driver is bluestore osd, which is
+divided into two partitions after initialization. A small partition (100M) is
+formatted with XFS and contains basic metadata for the OSD. This data directory
+includes information about the OSD (its identifier, which cluster it belongs
+to, and its private keyring). The rest of the device is normally a large
+partition occupying the rest of the device that is managed directly by
+BlueStore contains all of the actual data. This primary device is normally
+identifed by a block symlink in data directory.
+
+If there is only a small amount of fast storage available (e.g., less than a
+gigabyte), we recommend using it as a WAL device. If there is more,
+provisioning a DB device makes more sense. The BlueStore journal will always be
+placed on the fastest device available, so using a DB device will provide the
+same benefit that the WAL device would while also allowing additional metadata
+to be stored there (if it will fix).
+
+For more details, see `BLUESTORE CONFIG REFERENCE
+<http://docs.ceph.com/docs/master/rados/configuration/bluestore-config-ref/>`_
+of Ceph Documentation.
+
+Prepare the storage drive in the same way as documented above:
+
+.. warning::
+
+   ALL DATA ON $DISK will be LOST! Where $DISK is /dev/sdb or something similar.
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO 1 -1
+   
+.. end
+
+To prepare the WAL external drive execute the following command:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_W 1 -1
+
+.. end
+
+To prepare the DB external drive execute the following command:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_D 1 -1
+
+.. end
 
 Configuration
 ~~~~~~~~~~~~~
@@ -317,6 +396,8 @@ from each Ceph monitor node:
    ansible -i ansible/inventory/multinode \
        -a 'docker volume rm ceph_mon_config' \
        ceph-mon
+
+.. end
 
 Simple 3 Node Example
 ~~~~~~~~~~~~~~~~~~~~~
