@@ -34,7 +34,7 @@
               ceph_osd_wipe_disk: 'yes-i-really-really-mean-it' within globals.yml)
   with_items: "{{ osds_bootstrap|default([]) }}"
   when:
-    - not item.external_journal | bool
+    - item.use_entire_disk | bool
     - item.device.split('/')[2] in ansible_devices  # if there is no device in setup (like loopback, we don't need to warn user
     - ansible_devices[item.device.split('/')[2]].partitions|count > 1
     - ceph_osd_wipe_disk != "yes-i-really-really-mean-it"
@@ -47,13 +47,26 @@
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      STORE_TYPE: "{{ item.1.store_type | default('filestore') }}"
       OSD_DEV: "{{ item.1.device }}"
       OSD_PARTITION: "{{ item.1.partition }}"
       OSD_PARTITION_NUM: "{{ item.1.partition_num }}"
-      JOURNAL_DEV: "{{ item.1.journal_device }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
-      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num }}"
-      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | bool }}"
+      OSD_PARTITION_UUID: "{{ item.1.partition_uuid | default('') }}"
+      JOURNAL_DEV: "{{ item.1.journal_device | default('') }}"
+      JOURNAL_PARTITION: "{{ item.1.journal | default('') }}"
+      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num | default('') }}"
+      JOURNAL_PARTITION_UUID: "{{ item.1.journal_partition_uuid | default('') }}"
+      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | default('') | bool }}"
+      BLOCK_PARTITION: "{{ item.1.block | default('') }}"
+      BLOCK_PARTITION_NUM: "{{ item.1.block_num | default('') }}"
+      BLOCK_DB_DEV: "{{ item.1.block_db_device | default('')  }}"
+      BLOCK_DB_PARTITION: "{{ item.1.block_db | default('') }}"
+      BLOCK_DB_PARTITION_NUM: "{{ item.1.block_db_num | default('') }}"
+      BLOCK_DB_PARTITION_UUID: "{{ item.1.block_db_partition_uuid | default('') }}"
+      BLOCK_WAL_DEV: "{{ item.1.block_wal_device | default('') }}"
+      BLOCK_WAL_PARTITION: "{{ item.1.block_wal | default('') }}"
+      BLOCK_WAL_PARTITION_NUM: "{{ item.1.block_wal_num | default('') }}"
+      BLOCK_WAL_PARTITION_UUID: "{{ item.1.block_wal_partition_uuid | default('') }}"
       OSD_FILESYSTEM: "{{ ceph_osd_filesystem }}"
       OSD_INITIAL_WEIGHT: "{{ osd_initial_weight }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
@@ -81,7 +94,7 @@
               ceph_osd_wipe_disk: 'yes-i-really-really-mean-it' within globals.yml)
   with_items: "{{ osds_cache_bootstrap|default([]) }}"
   when:
-    - not item.external_journal | bool
+    - item.use_entire_disk | bool
     - ansible_devices[item.device.split('/')[2]].partitions|count > 1
     - ceph_osd_wipe_disk != "yes-i-really-really-mean-it"
 
@@ -97,10 +110,22 @@
       OSD_DEV: "{{ item.1.device }}"
       OSD_PARTITION: "{{ item.1.partition }}"
       OSD_PARTITION_NUM: "{{ item.1.partition_num }}"
-      JOURNAL_DEV: "{{ item.1.journal_device }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
-      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num }}"
-      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | bool }}"
+      OSD_PARTITION_UUID: "{{ item.1.partition_uuid | default('') }}"
+      JOURNAL_DEV: "{{ item.1.journal_device | default('') }}"
+      JOURNAL_PARTITION: "{{ item.1.journal | default('') }}"
+      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num | default('') }}"
+      JOURNAL_PARTITION_UUID: "{{ item.1.journal_partition_uuid | default('') }}"
+      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | default('') | bool }}"
+      BLOCK_PARTITION: "{{ item.1.block | default('') }}"
+      BLOCK_PARTITION_NUM: "{{ item.1.block_num | default('') }}"
+      BLOCK_DB_DEV: "{{ item.1.block_db_device | default('')  }}"
+      BLOCK_DB_PARTITION: "{{ item.1.block_db | default('') }}"
+      BLOCK_DB_PARTITION_NUM: "{{ item.1.block_db_num | default('') }}"
+      BLOCK_DB_PARTITION_UUID: "{{ item.1.block_db_partition_uuid | default('') }}"
+      BLOCK_WAL_DEV: "{{ item.1.block_wal_device | default('') }}"
+      BLOCK_WAL_PARTITION: "{{ item.1.block_wal | default('') }}"
+      BLOCK_WAL_PARTITION_NUM: "{{ item.1.block_wal_num | default('') }}"
+      BLOCK_WAL_PARTITION_UUID: "{{ item.1.block_wal_partition_uuid | default('') }}"
       OSD_FILESYSTEM: "{{ ceph_osd_filesystem }}"
       OSD_INITIAL_WEIGHT: "{{ osd_initial_weight }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
