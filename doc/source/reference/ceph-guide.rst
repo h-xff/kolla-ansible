@@ -24,7 +24,8 @@ special partition label to the disk. This partition label is how Kolla detects
 the disks to format and bootstrap. Any disk with a matching partition label
 will be reformatted so use caution.
 
-To prepare an OSD as a storage drive, execute the following operations:
+To prepare a filestore OSD as a storage drive, execute the following
+operations:
 
 .. warning::
 
@@ -52,8 +53,45 @@ usage with Kolla.
 
 .. end
 
+To prepare a bluestore OSD driver, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
+
+.. end
+
+If only one deivce is offered, Kolla Ceph will create the bluestore OSD on the
+device.
+
+To prepare a bluestore OSD block.wal driver, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_W 1 -1
+
+.. end
+
+To prepare a bluestore OSD block.db driver, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_D 1 -1
+
+.. end
+
+Kolla Ceph will handle the bluestore OSD according to the above up to three
+disk lables. In Ceph bluestore OSD, the block.wal and block.db devices are not
+mandatory.
+
 Using an external journal drive
 -------------------------------
+
+.. note::
+
+   The section is only meaningful for Ceph filestore OSD.
+
+.. end
 
 The steps documented above created a journal partition of 5 GByte
 and a data partition with the remaining storage capacity on the same tagged
@@ -126,6 +164,14 @@ RadosGW is optional, enable it in ``/etc/kolla/globals.yml``:
 
 .. end
 
+Configure the Ceph store type in ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+   ceph_osd_store_type: "bluestore"
+
+.. end
+
 .. note::
 
     Regarding number of placement groups (PGs)
@@ -187,11 +233,20 @@ An optional `cache tiering <http://docs.ceph.com/docs/jewel/rados/operations/cac
 can be deployed by formatting at least one cache device and enabling cache.
 tiering in the globals.yml configuration file.
 
-To prepare an OSD as a cache device, execute the following operations:
+To prepare an filestore OSD as a cache device, execute the following
+operations:
 
 .. code-block:: console
 
    parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_CACHE_BOOTSTRAP 1 -1
+
+.. end
+
+.. note::
+
+   To prepare an bluestore OSD as a cache device, change the partition name in
+   the above command to "KOLLA_CEPH_OSD_CACHE_BOOTSTRAP_BS". The deployment of
+   bluestore cache OSD is same as bluestore OSD.
 
 .. end
 
@@ -414,6 +469,7 @@ It is now time to enable Ceph in the environment by editing the
    enable_cinder: "yes"
    glance_backend_file: "no"
    glance_backend_ceph: "yes"
+   ceph_osd_store_type: "filestore"
 
 .. end
 
