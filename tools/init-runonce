@@ -68,6 +68,13 @@ echo Creating glance image.
 openstack image create --disk-format qcow2 --container-format bare --public \
     --property os_type=${IMAGE_TYPE} ${EXTRA_PROPERTIES} --file ${IMAGE_PATH}/${IMAGE} ${IMAGE_NAME}
 
+# FIXME: Check for ironic.
+echo Creating IPA images
+openstack image create --disk-format aki --container-format aki --private \
+    --file /etc/kolla/config/ironic/ironic-agent.kernel ipa.vmlinuz
+openstack image create --disk-format ari --container-format ari --private \
+    --file /etc/kolla/config/ironic/ironic-agent.initramfs ipa.initramfs
+
 echo Configuring neutron.
 openstack network create --external --provider-physical-network physnet1 \
     --provider-network-type flat public1
