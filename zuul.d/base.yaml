@@ -37,7 +37,7 @@
       address_family: 'ipv4'
       neutron_external_network_prefix: "198.51.100."
       neutron_external_network_prefix_length: "24"
-      neutron_external_bridge_name: br0
+      neutron_external_bridge_name: nbr0
       neutron_external_interface_name: "veth-{{ neutron_external_bridge_name }}-ext"
       neutron_external_vxlan_interface_name: vxlan1
       tls_enabled: false
@@ -79,11 +79,13 @@
 - job:
     name: kolla-ansible-ironic-base
     parent: kolla-ansible-base
-    voting: false
+    voting: true
     files:
       - ^ansible/roles/(ironic|neutron|nova|nova-cell)/
       - ^tests/test-ironic.sh
       - ^tests/test-dashboard.sh
+    required-projects:
+      - openstack/tenks
     vars:
       scenario: ironic
 
