@@ -145,6 +145,30 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
+    - block:
+        - name: ensure ironic config overrides directory exists
+          file:
+            path: "/etc/kolla/config/ironic"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: generate ironic config overrides
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/ironic-overrides.j2"
+            dest: "/etc/kolla/config/ironic.conf"
+
+        - name: download Ironic Python Agent (IPA) images
+          get_url:
+            url: "https://tarballs.openstack.org/ironic-python-agent/tinyipa/files/{{ item.src }}"
+            dest: "/etc/kolla/config/ironic/{{ item.dest }}"
+          with_items:
+            - src: tinyipa-master.gz
+              dest: ironic-agent.initramfs
+            - src: tinyipa-master.vmlinuz
+              dest: ironic-agent.kernel
+      when: scenario == "ironic"
+
     - name: Run setup_gate.sh script
       shell:
         cmd: tools/setup_gate.sh
@@ -167,6 +191,30 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        - block:
+            - name: Ensure tenks configuration exists
+              template:
+                src: "{{ kolla_ansible_full_src_dir }}/tests/templates/tenks-deploy-config.yml.j2"
+                dest: "{{ ansible_env.HOME }}/tenks.yml"
+
+            # FIXME: The bare metal nodes need to be plumbed into the network somehow.
+            - name: Ensure ironic network bridge exists
+              command: "{{ item }}"
+              become: true
+              with_items:
+                - "ip l add breth1 type bridge"
+                - "ip l set breth1 up"
+
+            - name: Run deploy-tenks.sh script
+              shell:
+                cmd: tests/deploy-tenks.sh
+                executable: /bin/bash
+                chdir: "{{ kolla_ansible_src_dir }}"
+              environment:
+                TENKS_VENV_PATH: "{{ ansible_env.HOME }}/tenks-venv"
+                TENKS_SRC_PATH: "{{ ansible_env.HOME }}/src/git.openstack.org/openstack/tenks"
+          when: scenario == "ironic"
+
         - name: Run test-openstack.sh script
           shell:
             cmd: tests/test-openstack.sh
@@ -174,7 +222,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-          when: scenario not in ['scenario_nfv']
+          when: scenario not in ['scenario_nfv', 'ironic']
 
         - name: Run test-scenario-nfv.sh script
           shell:
@@ -182,6 +230,13 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "scenario_nfv"
+
+        - name: Run test-ironic.sh script
+          shell:
+            cmd: tests/test-ironic.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "ironic"
 
         - name: Run reconfigure.sh script
           shell:
