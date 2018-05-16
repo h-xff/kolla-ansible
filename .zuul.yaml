@@ -1,18 +1,22 @@
 ---
 - project:
-    check:
-      jobs:
-        - kolla-ansible-centos-source
-        - kolla-ansible-ubuntu-source
-        - kolla-ansible-oraclelinux-source
-        - kolla-ansible-ubuntu-source-ceph
-        - kolla-ansible-centos-source-ceph
-        - kolla-ansible-oraclelinux-source-ceph
+    #check:
+      #jobs:
+        #- kolla-ansible-centos-source
+        #- kolla-ansible-ubuntu-source
+        #- kolla-ansible-oraclelinux-source
+        #- kolla-ansible-ubuntu-source-ceph
+        #- kolla-ansible-centos-source-ceph
+        #- kolla-ansible-oraclelinux-source-ceph
 
-        - openstack-tox-lower-constraints
+        #- openstack-tox-lower-constraints
     gate:
       jobs:
         - openstack-tox-lower-constraints
+    experimental:
+      jobs:
+        - kolla-ansible-centos-source-ironic
+
 - nodeset:
     name: kolla-ansible-centos
     nodes:
@@ -164,3 +168,13 @@
       base_distro: oraclelinux
       install_type: source
       scenario: ceph
+
+- job:
+    name: kolla-ansible-centos-source-ironic
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: ironic
