@@ -93,6 +93,19 @@ copy_logs() {
     sudo cephadm shell -- ceph --connect-timeout 5 -s > ${LOG_DIR}/ceph/ceph_s.txt
     sudo cephadm shell -- ceph --connect-timeout 5 osd tree > ${LOG_DIR}/ceph/ceph_osd_tree.txt
 
+    # openvswitch related logs
+    if [[ $(docker ps --filter name=openvswitch_vswitchd --format "{{.Names}}") ]]; then
+        (
+            docker exec openvswitch_vswitchd ovs-vsctl show
+            echo
+            for br in $(docker exec openvswitch_vswitchd ovs-vsctl list-br); do
+                echo "Flows for $br"
+                docker exec openvswitch_vswitchd ovs-ofctl dump-flows $br
+                echo
+            done
+        ) > ${LOG_DIR}/system_logs/openvswitch.txt
+    fi
+
     # bifrost related logs
     if [[ $(docker ps --filter name=bifrost_deploy --format "{{.Names}}") ]]; then
         for service in dnsmasq ironic ironic-api ironic-conductor ironic-inspector mariadb nginx; do
