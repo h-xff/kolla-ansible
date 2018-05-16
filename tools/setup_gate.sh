@@ -51,6 +51,9 @@ EOF
     if [[ $ACTION == "scenario_nfv" ]]; then
         GATE_IMAGES+=",tacker,mistral,redis,barbican"
     fi
+    if [[ $ACTION == "ironic" ]]; then
+        GATE_IMAGES+=",dnsmasq,ironic,iscsid"
+    fi
 
     # Use the kolla-ansible tag rather than the kolla tag, since this is what
     # kolla-ansible will use by default.
@@ -132,7 +135,6 @@ function prepare_images {
     sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
 }
-
 
 clone_repos
 setup_ansible
