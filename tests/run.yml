@@ -30,7 +30,6 @@
         dest: "{{ kolla_inventory_path }}"
       delegate_to: "primary"
 
-    # FIXME: in multi node env, api_interface may be different on each node.
     - name: detect api_interface_name variable
       vars:
         ansible_interface_name: "ansible_{{ item.replace('-', '_') }}"
@@ -43,6 +42,31 @@
         - hostvars[inventory_hostname][ansible_interface_name]['ipv4']['address'] == api_interface_address
       with_items: "{{ ansible_interfaces }}"
       delegate_to: "primary"
+
+    - name: Create a bridge for forwarding traffic from ironic nodes
+      vars:
+        ansible_interface_name: "ansible_{{ api_interface_name.replace('-', '_') }}"
+        api_interface_netmask: "{{ hostvars[inventory_hostname][ansible_interface_name]['ipv4']['netmask'] }}"
+        api_interface_cidr: "{{ (api_interface_address ~ '/' ~ api_interface_netmask) | ipaddr }}"
+      shell:
+        cmd: >-
+          nohup bash -c '
+          ip link add br0 type bridge &&
+          ip link set br0 up &&
+          ip address del {{ api_interface_cidr }} dev {{ api_interface_name }} &&
+          ip link set {{ api_interface_name }} master br0 &&
+          ip address add {{ api_interface_cidr }} dev br0'
+      become: true
+
+    - name: Create a virtual ethernet pair to link neutron networking
+      shell:
+        cmd: >-
+          ip link add dev p-br0-phy type veth peer name p-br0-ovs &&
+          ip link set p-br0-phy up &&
+          ip link set p-br0-ovs up &&
+          ip link set p-br0-phy master br0
+        executable: /bin/bash
+      become: true
 
     - name: detect whether need build images
       set_fact:
@@ -145,6 +169,30 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
+    - block:
+        - name: ensure ironic config overrides directory exists
+          file:
+            path: "/etc/kolla/config/ironic"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: generate ironic config overrides
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/ironic-overrides.j2"
+            dest: "/etc/kolla/config/ironic.conf"
+
+        - name: download Ironic Python Agent (IPA) images
+          get_url:
+            url: "https://tarballs.openstack.org/ironic-python-agent/tinyipa/files/{{ item.src }}"
+            dest: "/etc/kolla/config/ironic/{{ item.dest }}"
+          with_items:
+            - src: tinyipa-master.gz
+              dest: ironic-agent.initramfs
+            - src: tinyipa-master.vmlinuz
+              dest: ironic-agent.kernel
+      when: scenario == "ironic"
+
     - name: Run setup_gate.sh script
       shell:
         cmd: tools/setup_gate.sh
@@ -174,7 +222,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-          when: scenario not in ['scenario_nfv']
+          when: scenario not in ['scenario_nfv', 'ironic']
 
         - name: Run test-scenario-nfv.sh script
           shell:
@@ -182,6 +230,37 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "scenario_nfv"
+
+        - block:
+            - name: Ensure tenks configuration exists
+              template:
+                src: "{{ kolla_ansible_full_src_dir }}/tests/templates/tenks-deploy-config.yml.j2"
+                dest: "{{ ansible_env.HOME }}/tenks.yml"
+
+            # FIXME: The bare metal nodes need to be plumbed into the network somehow.
+            - name: Ensure ironic network bridge exists
+              command: "{{ item }}"
+              become: true
+              with_items:
+                - "ip l add breth1 type bridge"
+                - "ip l set breth1 up"
+
+            - name: Run deploy-tenks.sh script
+              shell:
+                cmd: tests/deploy-tenks.sh
+                executable: /bin/bash
+                chdir: "{{ kolla_ansible_src_dir }}"
+              environment:
+                TENKS_VENV_PATH: "{{ ansible_env.HOME }}/tenks-venv"
+                TENKS_SRC_PATH: "{{ ansible_env.HOME }}/src/git.openstack.org/openstack/tenks"
+
+            - name: Run test-ironic.sh script
+              shell:
+                cmd: tests/test-ironic.sh
+                executable: /bin/bash
+                chdir: "{{ kolla_ansible_src_dir }}"
+
+          when: scenario == "ironic"
 
         - name: Run reconfigure.sh script
           shell:
