@@ -44,6 +44,10 @@ EOF
         GATE_IMAGES+=",ceph,cinder"
     fi
 
+    if [[ $ACTION == "ironic" ]]; then
+        GATE_IMAGES+=",dnsmasq,ironic,iscsid"
+    fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
@@ -87,6 +91,13 @@ function setup_ansible {
 
     # TODO(SamYaple): Move to virtualenv
     sudo -H pip install -U "ansible>=2.4" "docker>=2.0.0" "python-openstackclient" "python-neutronclient" "ara" "cmd2<0.9.0"
+    if [[ $ACTION = ironic ]]; then
+        # NOTE(mgoddard): Installing python-ironicclient to site-packages fails
+        # due to pip 10 distutils issue with ipaddress package.
+        virtualenv ~/ironic-venv
+        ~/ironic-venv/bin/pip install -U pip
+        ~/ironic-venv/bin/pip install python-openstackclient python-ironicclient
+    fi
     detect_distro
 
     sudo mkdir /etc/ansible
@@ -137,6 +148,57 @@ function sanity_check {
         cinder create --name test_volume 2
         openstack server add volume kolla_boot_test test_volume --device /dev/vdb
     fi
+    openstack server delete kolla_boot_test --wait
+}
+
+function sanity_check_ironic {
+    # Assumes init-runonce has been executed.
+    . /etc/kolla/admin-openrc.sh
+    ~/ironic-venv/bin/openstack baremetal node list
+    ~/ironic-venv/bin/openstack baremetal port list
+    ~/ironic-venv/bin/openstack baremetal node create \
+        --name node-0 \
+        --driver fake-hardware \
+        --boot-interface fake \
+        --deploy-interface fake \
+        --management-interface fake \
+        --network-interface noop \
+        --power-interface fake \
+        --property cpu_arch=x86_64 \
+        --resource-class rc0
+    node_uuid=$(~/ironic-venv/bin/openstack baremetal node show node-0 -f value -c uuid)
+    ~/ironic-venv/bin/openstack baremetal port create \
+        00:11:22:33:44:55 \
+        --node $node_uuid
+    ~/ironic-venv/bin/openstack baremetal node power off node-0
+    ~/ironic-venv/bin/openstack baremetal node manage node-0
+    ~/ironic-venv/bin/openstack baremetal node provide node-0
+    ~/ironic-venv/bin/openstack baremetal node validate node-0
+    # Wait for the nova hypervisor’s resources to be populated:
+    until openstack hypervisor show $node_uuid >/dev/null 2>&1; do
+        echo "Waiting for node to appear as a nova hypervisor"
+        sleep 10
+    done
+
+    until [[ $(openstack hypervisor show $node_uuid -f value -c free_ram_mb) -ne 0 ]]; do
+        echo "Waiting for node's nova hypervisor to become schedulable"
+        sleep 10
+    done
+    openstack flavor create \
+        baremetal \
+        --vcpus 1 \
+        --ram 1024 \
+        --disk 10 \
+        --property resources:CUSTOM_RC0=1 \
+        --property resources:VCPUS=0 \
+        --property resources:MEMORY_MB=0 \
+        --property resources:DISK_GB=0 \
+        --public
+    openstack --debug server create --wait --image $(openstack image list | awk '/cirros/ {print $2}') --network demo-net --flavor baremetal kolla_bm_boot_test
+    openstack --debug server list
+    # If the status is not ACTIVE, print info and exit 1
+    openstack --debug server show kolla_bm_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    openstack server delete kolla_bm_boot_test --wait
 }
 
 function test_openstack {
@@ -156,6 +218,9 @@ function test_openstack {
     # TODO: use kolla-ansible check when it's ready
 
     sanity_check
+    if [[ $ACTION = ironic ]]; then
+        sanity_check_ironic
+    fi
 
     # TODO(jeffrey4l): make some configure file change and
     # trigger a real reconfigure
