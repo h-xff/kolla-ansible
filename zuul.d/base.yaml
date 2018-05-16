@@ -79,11 +79,13 @@
 - job:
     name: kolla-ansible-ironic-base
     parent: kolla-ansible-base
-    voting: false
+    voting: true
     files:
       - ^ansible/roles/(ironic|neutron|nova|nova-cell)/
       - ^tests/test-ironic.sh
       - ^tests/test-dashboard.sh
+    required-projects:
+      - openstack/tenks
     vars:
       scenario: ironic
 
