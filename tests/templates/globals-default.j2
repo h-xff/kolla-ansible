@@ -1,7 +1,7 @@
 ---
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
-network_interface: "{{ api_interface_name }}"
+network_interface: "br0"
 docker_restart_policy: "never"
 
 # Use a random router id, otherwise it may result in the same router id
@@ -11,7 +11,7 @@ keepalived_virtual_router_id: "{{ 250 | random(1) }}"
 {% if enable_core_openstack | bool %}
 kolla_internal_vip_address: "{{ api_interface_address if hostvars | length > 2 else '169.254.169.10' }}"
 enable_haproxy: "{{ 'no' if hostvars | length > 2 else 'yes' }}"
-neutron_external_interface: "fake_interface"
+neutron_external_interface: "p-br0-ovs"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
 {% endif %}
@@ -50,4 +50,11 @@ enable_neutron_sfc: "yes"
 enable_mistral: "yes"
 enable_redis: "yes"
 enable_barbican: "yes"
+{% endif %}
+
+{% if scenario == "ironic" %}
+enable_ironic: "yes"
+ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254"
+# TODO(mgoddard): Remove after testing of dnsmasq PXE filter.
+ironic_inspector_pxe_filter: "dnsmasq"
 {% endif %}
