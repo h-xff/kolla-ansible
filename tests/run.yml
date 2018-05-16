@@ -109,6 +109,25 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
+    - block:
+        - name: ensure nova conf overrides dir exists
+          file:
+            path: "/etc/kolla/config/ironic"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: download Ironic Python Agent (IPA) images
+          get_url:
+            url: "https://tarballs.openstack.org/ironic-python-agent/tinyipa/files/{{ item.src }}"
+            dest: "/etc/kolla/config/ironic/{{ item }}"
+          with_items:
+            - src: tinyipa-master.gz
+              dest: ironic-agent.initramfs
+            - src: tinyipa-master.vmlinuz
+              dest: ironic-agent.kernel
+      when: scenario == "ironic"
+
     - shell:
         cmd: |
           set -e
