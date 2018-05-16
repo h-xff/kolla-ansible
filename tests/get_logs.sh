@@ -7,6 +7,8 @@ copy_logs() {
 
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* ${LOG_DIR}/kolla/
     cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    # Don't save the IPA images.
+    rm ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
 
 
@@ -25,6 +27,10 @@ copy_logs() {
     parted -l > ${LOG_DIR}/system_logs/parted-l.txt
     mount > ${LOG_DIR}/system_logs/mount.txt
     env > ${LOG_DIR}/system_logs/env.txt
+    ip address > ${LOG_DIR}/system_logs/ip-address.txt
+    ip route > ${LOG_DIR}/system_logs/ip-route.txt
+    ip -s link > ${LOG_DIR}/system_logs/ip-stats.txt
+    iptables-save > ${LOG_DIR}/system_logs/iptables.txt
 
     if [ `command -v dpkg` ]; then
         dpkg -l > ${LOG_DIR}/system_logs/dpkg-l.txt
@@ -38,6 +44,19 @@ copy_logs() {
 
     # docker related information
     (docker info && docker images && docker ps -a && docker network ls) > ${LOG_DIR}/system_logs/docker-info.txt
+
+    # openvswitch related logs
+    if [[ $(docker ps --filter name=ovs_vswitchd --format "{{.Names}}") ]]; then
+        (
+            docker exec openvswitch_vswitchd ovs-vsctl show
+            echo
+            for br in $(docker exec openvswitch_vswitchd ovs-vsctl list-br); do
+                echo "Flows for $br"
+                docker exec openvswitch_vswitchd ovs-ofctl dump-flows $br
+                echo
+            done
+        ) > ${LOG_DIR}/system_logs/openvswitch.txt
+    fi
 
     # ceph related logs
     if [[ $(docker ps --filter name=ceph_mon --format "{{.Names}}") ]]; then
