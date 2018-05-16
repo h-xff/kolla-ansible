@@ -145,6 +145,30 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
+    - block:
+        - name: ensure nova config overrides directory exists
+          file:
+            path: "/etc/kolla/config/ironic"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: generate ironic config overrides
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/ironic-overrides.j2"
+            dest: "/etc/kolla/config/ironic.conf"
+
+        - name: download Ironic Python Agent (IPA) images
+          get_url:
+            url: "https://tarballs.openstack.org/ironic-python-agent/tinyipa/files/{{ item.src }}"
+            dest: "/etc/kolla/config/ironic/{{ item.dest }}"
+          with_items:
+            - src: tinyipa-master.gz
+              dest: ironic-agent.initramfs
+            - src: tinyipa-master.vmlinuz
+              dest: ironic-agent.kernel
+      when: scenario == "ironic"
+
     - name: Run setup_gate.sh script
       shell:
         cmd: tools/setup_gate.sh
