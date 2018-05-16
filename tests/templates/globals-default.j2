@@ -1,7 +1,7 @@
 ---
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
-network_interface: "{{ api_interface_name }}"
+network_interface: "br0"
 docker_restart_policy: "never"
 
 # Use a random router id, otherwise it may result in the same router id
@@ -14,7 +14,7 @@ enable_haproxy: "{{ 'no' if hostvars | length > 2 else 'yes' }}"
 # TODO(mgoddard): Remove this in the Train cycle when heat is enabled in the
 # initial deployment.
 enable_heat: "{{ scenario != 'upgrade' or previous_release != 'rocky' }}"
-neutron_external_interface: "fake_interface"
+neutron_external_interface: "p-br0-ovs"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
 {% endif %}
@@ -74,4 +74,5 @@ enable_barbican: "yes"
 {% if scenario == "ironic" %}
 enable_ironic: "yes"
 ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254"
+neutron_tenant_network_types: "flat,vlan,vxlan"
 {% endif %}

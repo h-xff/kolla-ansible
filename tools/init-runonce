@@ -68,10 +68,18 @@ echo Creating glance image.
 openstack image create --disk-format qcow2 --container-format bare --public \
     --property os_type=${IMAGE_TYPE} ${EXTRA_PROPERTIES} --file ${IMAGE_PATH}/${IMAGE} ${IMAGE_NAME}
 
+if openstack service show ironic >/dev/null 2>&1; then
+    echo Creating IPA images for ironic
+    openstack image create --disk-format aki --container-format aki --private \
+        --file /etc/kolla/config/ironic/ironic-agent.kernel ipa.vmlinuz
+    openstack image create --disk-format ari --container-format ari --private \
+        --file /etc/kolla/config/ironic/ironic-agent.initramfs ipa.initramfs
+fi
+
 echo Configuring neutron.
 openstack network create --external --provider-physical-network physnet1 \
     --provider-network-type flat public1
-openstack subnet create --no-dhcp \
+openstack subnet create \
     --allocation-pool ${EXT_NET_RANGE} --network public1 \
     --subnet-range ${EXT_NET_CIDR} --gateway ${EXT_NET_GATEWAY} public1-subnet
 
