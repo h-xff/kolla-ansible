@@ -51,6 +51,9 @@ EOF
     if [[ $ACTION == "scenario_nfv" ]]; then
         GATE_IMAGES+=",tacker,mistral,redis,barbican"
     fi
+    if [[ $ACTION == "ironic" ]]; then
+        GATE_IMAGES+=",dnsmasq,ironic,iscsid"
+    fi
 
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
@@ -128,7 +131,6 @@ function prepare_images {
     sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
 }
-
 
 clone_repos
 setup_ansible
