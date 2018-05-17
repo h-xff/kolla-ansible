@@ -15,7 +15,7 @@
       OS_PASSWORD: "{{ openstack_auth.password }}"
       OS_PROJECT_NAME: "{{ openstack_auth.project_name }}"
       HEAT_DOMAIN_ADMIN_PASSWORD: "{{ heat_domain_admin_password }}"
-    image: "{{ heat_api.image }}"
+    image: "{{ heat_api.image|reject('equalto', '')|list }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_heat"
