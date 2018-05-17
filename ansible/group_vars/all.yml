@@ -15,6 +15,17 @@ project: ""
 # The directory to store the config files on the destination node
 node_config_directory: "/etc/kolla/{{ project }}"
 
+# The list of V2 cellls and their configuration details. Only rabbitmq_group
+# and name is required to vary by cell. This variable need only be set if
+# you have more than one cell.
+cells:
+  - name: null
+    rabbitmq_group: rabbitmq
+    rabbitmq_port: "{{ rabbitmq_port }}"
+    rabbitmq_management_port: "{{ rabbitmq_management_port }}"
+    rabbitmq_cluster_port: "{{ rabbitmq_cluster_port }}"
+    rabbitmq_epmd_port: "{{ rabbitmq_epmd_port }}"
+
 # The group which own node_config_directory, you can use a non-root
 # user to deploy kolla
 config_owner_user: "root"
