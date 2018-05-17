@@ -209,6 +209,14 @@
         role_rabbitmq_user: '{{ rabbitmq_user }}',
         when: enable_rabbitmq | bool }
 
+- name: Apply role rabbitmq for cells
+  gather_facts: false
+  hosts: cells-rabbitmq
+  roles:
+    - { role: cell-rabbitmq,
+        tags: rabbitmq,
+        when: enable_rabbitmq | bool }
+
 - name: Apply role rabbitmq (outward)
   gather_facts: false
   hosts: outward-rabbitmq

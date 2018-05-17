@@ -1,0 +1,17 @@
+- name: Apply rabbitmq role to Cell RabbitMQ servers
+  include_role:
+    role: rabbitmq
+  vars:
+    role_rabbitmq_groups: '{{ cell.rabbitmq_group }}'
+    role_rabbitmq_cluster_cookie: '{{ cell.rabbitmq_cluster_cookie }}'
+    role_rabbitmq_cluster_port: '{{ cell.rabbitmq_cluster_port }}'
+    role_rabbitmq_epmd_port: '{{ cell.rabbitmq_epmd_port }}'
+    role_rabbitmq_management_port: '{{ cell.rabbitmq_management_port }}'
+    role_rabbitmq_monitoring_password: '{{ cell.rabbitmq_monitoring_password }}'
+    role_rabbitmq_monitoring_user: '{{ cell.rabbitmq_monitoring_user }}'
+    role_rabbitmq_password: '{{ cell.rabbitmq_password }}'
+    role_rabbitmq_port: '{{ cell.rabbitmq_port }}'
+    role_rabbitmq_user: '{{ cell.rabbitmq_user }}'
+  with_items: "{{ cells }}"
+  loop_control:
+    loop_var: cell
