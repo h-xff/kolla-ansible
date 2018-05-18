@@ -30,6 +30,16 @@ network:
 
 .. end
 
+In the same file, specify the bootfile which located from the tftp folder
+By default, pxelinux.0 is used for x86, on other platform like aarch64
+ironic_dnsmasq_boot_file: "debian-installer/arm64/bootnetaa64.efi"
+
+.. code-block:: yaml
+
+   #ironic_dnsmasq_boot_file: pxelinux.0
+
+.. end
+
 Ironic inspector also requires a deploy kernel and ramdisk to be placed in
 ``/etc/kolla/config/ironic/``. The following example uses coreos which is
 commonly used in Ironic deployments, though any compatible kernel/ramdisk may
