@@ -1,6 +1,47 @@
 ---
 project_name: "iscsi"
 
+iscsi_services:
+  iscsid:
+    container_name: iscsid
+    group: iscsid
+    enabled: true
+    image: "{{ iscsid_image_full }}"
+    ipc_mode: "host"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/iscsid/:{{ container_config_directory }}/:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/run/:/run/:shared"
+      - "/sys/fs/cgroup:/sys/fs/cgroup:ro"
+      - "/lib/modules:/lib/modules:ro"
+      - "/sys/kernel/config:/configfs"
+      - "cinder:/var/lib/cinder"
+      - "iscsi_info:/etc/iscsi"
+    dimensions: "{{ iscsid_dimensions }}"
+  tgtd:
+    container_name: tgtd
+    group: tgtd
+    enabled: true
+    image: "{{ tgtd_image_full }}"
+    ipc_mode: "host"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/tgtd/:{{ container_config_directory }}/:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/run/:/run/:shared"
+      - "/sys/fs/cgroup:/sys/fs/cgroup:ro"
+      - "/lib/modules:/lib/modules:ro"
+      - "/sys/kernel/config:/configfs"
+      - "cinder:/var/lib/cinder"
+      - "iscsi_info:/etc/iscsi"
+    dimensions: "{{ tgtd_dimensions }}"
+
+
 ####################
 # Docker
 ####################
@@ -14,3 +55,6 @@ iscsid_image_full: "{{ iscsid_image }}:{{ iscsid_tag }}"
 tgtd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ iscsi_install_type }}-tgtd"
 tgtd_tag: "{{ iscsi_tag }}"
 tgtd_image_full: "{{ tgtd_image }}:{{ tgtd_tag }}"
+
+iscsid_dimensions: "{{ default_container_dimensions }}"
+tgtd_dimensions: "{{ default_container_dimensions }}"
