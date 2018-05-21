@@ -1,0 +1,16 @@
+---
+features:
+  - |
+    This feature adds possibility to use Gnocchi 'file' backend in multinode
+    deployments. Before operators had to use Ceph for multinode setup or
+    would meet issues because of statistics and metrics splitted among
+    control nodes. The latter happens due to use of Docker volumes for
+    Gnocchi data folders and there was no way to mount shared storage
+    devices to the folders. A new variable is introduced -
+    'gnocchi_file_datadir_volume'. It is set to 'gnocchi' by default and
+    will instruct Ansible scripts to run the services only on the first node
+    in 'gnocchi-api' group unless Ceph backend is deployed too. Without Ceph
+    an operator can mount a host folder on Gnocchi nodes instead of volumes
+    while mounting the folder before deploying to a shared storage, e.g. to
+    an NFS server. This way all Gnocchi nodes will share data with each other
+    and will operate correctly with both backends in multinode environment.
