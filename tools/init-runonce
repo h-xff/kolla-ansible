@@ -68,6 +68,17 @@ echo Creating glance image.
 openstack image create --disk-format qcow2 --container-format bare --public \
     --property os_type=${IMAGE_TYPE} ${EXTRA_PROPERTIES} --file ${IMAGE_PATH}/${IMAGE} ${IMAGE_NAME}
 
+# Test for 'cirros' image created
+if [[ -z "$(openstack image list --name ${IMAGE_NAME})" ]]; then
+    echo "Creating glance image failed, check the above output. Fix it and run this script again."
+    exit
+else
+    while [[ -z "$(openstack image list --name ${IMAGE_NAME} --status active)" ]]; do
+        echo "Waiting for ${IMAGE_NAME} image to become active..."
+        sleep 10
+    done
+fi
+
 echo Configuring neutron.
 openstack network create --external --provider-physical-network physnet1 \
     --provider-network-type flat public1
