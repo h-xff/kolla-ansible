@@ -68,6 +68,20 @@ echo Creating glance image.
 openstack image create --disk-format qcow2 --container-format bare --public \
     --property os_type=${IMAGE_TYPE} ${EXTRA_PROPERTIES} --file ${IMAGE_PATH}/${IMAGE} ${IMAGE_NAME}
 
+# Test for 'cirros' image created
+if [[ -z "$(openstack image list | grep cirros)" ]]; then
+    echo "Creating glance image failed, check the above output. Fix it and run this script again."
+    exit
+else
+    while true; do
+        if [[ "$(openstack image list --name cirros --status active)" == "" ]]; then
+            echo "Waiting for cirros image being active..."
+        else
+            break
+        fi
+    done
+fi
+
 echo Configuring neutron.
 openstack network create --external --provider-physical-network physnet1 \
     --provider-network-type flat public1
