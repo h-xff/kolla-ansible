@@ -15,7 +15,7 @@
     volumes: "{{ service.volumes }}"
   when:
     - kolla_action != "config"
-    - inventory_hostname in groups[service.group]
+    - inventory_hostname in service.hosts
     - service.enabled | bool
     - config_json.changed | bool
       or gnocchi_conf.changed | bool
@@ -39,7 +39,7 @@
     volumes: "{{ service.volumes }}"
   when:
     - kolla_action != "config"
-    - inventory_hostname in groups[service.group]
+    - inventory_hostname in service.hosts
     - service.enabled | bool
     - config_json.changed | bool
       or gnocchi_conf.changed | bool
@@ -62,7 +62,7 @@
     volumes: "{{ service.volumes }}"
   when:
     - kolla_action != "config"
-    - inventory_hostname in groups[service.group]
+    - inventory_hostname in service.hosts
     - service.enabled | bool
     - config_json.changed | bool
       or gnocchi_conf.changed | bool
