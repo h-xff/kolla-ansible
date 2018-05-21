@@ -10,15 +10,15 @@
     - gnocchi_backend_storage == 'ceph'
 
 - include: register.yml
-  when: inventory_hostname in groups['gnocchi-api']
+  when: inventory_hostname in gnocchi_services['gnocchi-api'].hosts
 
 - include: config.yml
-  when: inventory_hostname in groups['gnocchi-statsd'] or
-        inventory_hostname in groups['gnocchi-api'] or
-        inventory_hostname in groups['gnocchi-metricd']
+  when: inventory_hostname in gnocchi_services['gnocchi-statsd'].hosts or
+        inventory_hostname in gnocchi_services['gnocchi-api'].hosts or
+        inventory_hostname in gnocchi_services['gnocchi-metricd'].hosts
 
 - include: bootstrap.yml
-  when: inventory_hostname in groups['gnocchi-api']
+  when: inventory_hostname in gnocchi_services['gnocchi-api'].hosts
 
 - name: Flush handlers
   meta: flush_handlers

@@ -4,33 +4,33 @@ project_name: "gnocchi"
 gnocchi_services:
   gnocchi-api:
     container_name: gnocchi_api
-    group: gnocchi-api
+    hosts: "{{ [groups['gnocchi-api'] | first] if gnocchi_backend_storage == 'file' and gnocchi_file_datadir_volume == 'gnocchi' else groups['gnocchi-api'] }}"
     enabled: true
     image: "{{ gnocchi_api_image_full }}"
     volumes:
       - "{{ node_config_directory }}/gnocchi-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "gnocchi:/var/lib/gnocchi/"
+      - "{{ gnocchi_file_datadir_volume }}:/var/lib/gnocchi/"
       - "kolla_logs:/var/log/kolla/"
   gnocchi-metricd:
     container_name: gnocchi_metricd
-    group: gnocchi-metricd
+    hosts: "{{ [groups['gnocchi-api'] | first] if gnocchi_backend_storage == 'file' and gnocchi_file_datadir_volume == 'gnocchi' else groups['gnocchi-metricd'] }}"
     enabled: true
     image: "{{ gnocchi_metricd_image_full }}"
     volumes:
       - "{{ node_config_directory }}/gnocchi-metricd/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "gnocchi:/var/lib/gnocchi/"
+      - "{{ gnocchi_file_datadir_volume }}:/var/lib/gnocchi/"
       - "kolla_logs:/var/log/kolla/"
   gnocchi-statsd:
     container_name: gnocchi_statsd
-    group: gnocchi-statsd
+    hosts: "{{ [groups['gnocchi-api'] | first] if gnocchi_backend_storage == 'file' and gnocchi_file_datadir_volume == 'gnocchi' else groups['gnocchi-api'] }}"
     enabled: true
     image: "{{ gnocchi_statsd_image_full }}"
     volumes:
       - "{{ node_config_directory }}/gnocchi-statsd/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "gnocchi:/var/lib/gnocchi/"
+      - "{{ gnocchi_file_datadir_volume }}:/var/lib/gnocchi/"
       - "kolla_logs:/var/log/kolla/"
 
 
