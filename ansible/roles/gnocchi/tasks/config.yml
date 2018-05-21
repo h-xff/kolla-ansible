@@ -8,7 +8,7 @@
     mode: "0770"
   become: true
   when:
-    - inventory_hostname in groups[item.value.group]
+    - inventory_hostname in item.value.hosts
     - item.value.enabled | bool
   with_dict: "{{ gnocchi_services }}"
 
@@ -38,7 +38,7 @@
   register: gnocchi_config_jsons
   when:
     - item.value.enabled | bool
-    - inventory_hostname in groups[item.value.group]
+    - inventory_hostname in item.value.hosts
   with_dict: "{{ gnocchi_services }}"
   notify:
     - Restart gnocchi-api container
@@ -61,7 +61,7 @@
   register: gnocchi_confs
   when:
     - item.value.enabled | bool
-    - inventory_hostname in groups[item.value.group]
+    - inventory_hostname in item.value.hosts
   with_dict: "{{ gnocchi_services }}"
   notify:
     - Restart gnocchi-api container
@@ -78,7 +78,7 @@
   become: true
   register: gnocchi_wsgi_conf
   when:
-    - inventory_hostname in groups['gnocchi-api']
+    - inventory_hostname in service.hosts
     - service.enabled | bool
   with_items:
     - "gnocchi-api"
@@ -92,7 +92,7 @@
   register: gnocchi_policy_overwriting
   when:
     - gnocchi_policy_file is defined
-    - inventory_hostname in groups[item.value.group]
+    - inventory_hostname in item.value.hosts
     - item.value.enabled | bool
   with_dict: "{{ gnocchi_services }}"
   notify:
@@ -110,7 +110,7 @@
   register: check_gnocchi_containers
   when:
     - kolla_action != "config"
-    - inventory_hostname in groups[item.value.group]
+    - inventory_hostname in item.value.hosts
     - item.value.enabled | bool
   with_dict: "{{ gnocchi_services }}"
   notify:
