@@ -7,16 +7,20 @@
 {% for host in sensu_rabbitmq_hosts %}
     {
       "host": "{{ host }}",
-      "port": {{ rabbitmq_port }},
+      "port": {{ sensu_rabbitmq_port }},
       "vhost": "{{ sensu_rabbitmq_vhost }}",
       "user": "{{ sensu_rabbitmq_user }}",
       "password": "{{ sensu_rabbitmq_password }}",
+      {% if sensu_rabbitmq_ssl | bool %}
+      "ssl": {},
+      {% endif %}
       "heartbeat": 10,
       "prefetch": 20
     }{% if not loop.last %},{% endif %}
 {% endfor %}
 
-  ],
+  ]{% if (inventory_hostname in groups['sensu-api']) or (inventory_hostname in groups['sensu-server']) or (inventory_hostname in groups['sensu-client']) %},{% endif %}
+{% if (inventory_hostname in groups['sensu-api']) or (inventory_hostname in groups['sensu-server']) %}
   "redis": {
     "password": "{{ redis_master_password }}",
     "master": "kolla",
@@ -33,8 +37,10 @@
   "api": {
     "host": "{{ kolla_external_vip_address }}",
     "bind": "{{ api_interface_address }}",
-    "port": "{{ sensu_api_port }}"
-  }{% if inventory_hostname in groups['sensu-client'] %},
+    "port": {{ sensu_api_internal_port }}
+  }{% if inventory_hostname in groups['sensu-client'] %},{% endif %}
+{% endif %}
+{% if inventory_hostname in groups['sensu-client'] %}
   "client": {
     "name": "{{ inventory_hostname }}",
     "address": "{{ api_interface_address }}",
@@ -43,7 +49,7 @@
     "safe_mode": true,
     "socket": {
       "bind": "{{ api_interface_address }}",
-      "port": "{{ sensu_client_port }}"
+      "port": {{ sensu_client_port }}
     }
   }
 {% endif %}
