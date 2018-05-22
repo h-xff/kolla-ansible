@@ -619,6 +619,11 @@ gnocchi_backend_storage: "{{ 'ceph' if enable_ceph|bool else 'file' }}"
 # For file HA this must be a host folder connected to shared storage
 gnocchi_file_datadir_volume: "gnocchi"
 
+# If using 'file' backend a non-empty NFS share will be mounted
+# to gnocchi_file_datadir_volume
+gnocchi_nfs_share: ""
+gnocchi_nfs_mount_options: "defaults"
+
 # Valid options are [redis, '']
 gnocchi_incoming_storage: "{{ 'redis' if enable_redis | bool else '' }}"
 
