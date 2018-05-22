@@ -117,3 +117,23 @@
     - Restart gnocchi-api container
     - Restart gnocchi-metricd container
     - Restart gnocchi-statsd container
+
+
+- name: Mount NFS share for 'file' backend
+  mount:
+    src: "{{ gnocchi_nfs_share }}"
+    path: "{{ gnocchi_file_datadir_volume }}"
+    fstype: nfs
+    opts: "{{ gnocchi_nfs_mount_options }}"
+    state: mounted
+  register: gnocchi_nfs
+  when:
+    - inventory_hostname in item.value.hosts
+    - item.value.enabled | bool
+    - gnocchi_backend_storage == "file"
+    - gnocchi_nfs_share != ""
+  with_dict: "{{ gnocchi_services }}"
+  notify:
+    - Restart gnocchi-api container
+    - Restart gnocchi-metricd container
+    - Restart gnocchi-statsd container

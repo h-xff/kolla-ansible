@@ -57,6 +57,11 @@ if [[ "$glance_file_datadir_volume" != "glance" && -d "$glance_file_datadir_volu
 fi
 
 if [[ "$gnocchi_file_datadir_volume" != "gnocchi" && -d "$gnocchi_file_datadir_volume" ]]; then
+    if [[ -n "$gnocchi_nfs_share" ]]; then
+        echo "Removing gnocchi references from fstab..."
+        umount $gnocchi_nfs_share
+        sed -i "\@$gnocchi_nfs_share@d" /etc/fstab
+    fi
     echo "Removing gnocchi volume if it is customized"
     rm -rfv  $gnocchi_file_datadir_volume
 fi
