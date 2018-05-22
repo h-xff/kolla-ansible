@@ -15,8 +15,8 @@
     - kolla_action != "config"
     - service.enabled | bool
     - service.host_in_groups | bool
-    - config_json | changed
-      or ovsdpdk_db_container | changed
+    - config_json.changed | bool
+      or ovsdpdk_db_container.changed | bool
   notify:
     - Waiting the ovs db service to be ready
     - Ensuring ovsdpdk bridges are properly setup indexed
@@ -31,7 +31,7 @@
     service: "{{ ovsdpdk_services[service_name] }}"
   command: docker exec "{{ service.container_name }}" ovs-vsctl --no-wait show
   register: check_result
-  until: check_result | success
+  until: check_result is success
   changed_when: False
   retries: 30
   delay: 2
