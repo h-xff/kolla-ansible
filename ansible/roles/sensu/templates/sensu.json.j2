@@ -7,10 +7,13 @@
 {% for host in sensu_rabbitmq_hosts %}
     {
       "host": "{{ host }}",
-      "port": {{ rabbitmq_port }},
+      "port": {{ sensu_rabbitmq_port }},
       "vhost": "{{ sensu_rabbitmq_vhost }}",
       "user": "{{ sensu_rabbitmq_user }}",
       "password": "{{ sensu_rabbitmq_password }}",
+      {% if sensu_rabbitmq_ssl %}
+      "ssl": {},
+      {% endif %}
       "heartbeat": 10,
       "prefetch": 20
     }{% if not loop.last %},{% endif %}
