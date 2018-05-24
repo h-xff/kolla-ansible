@@ -2,6 +2,57 @@
   "comments": [
     {
       "key": {
+        "uuid": "5f7c97a3_9bfe7c36",
+        "filename": "ansible/roles/ironic/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-24T12:00:01Z",
+      "side": 1,
+      "message": "Looks like we lost ironic_ipxe_port somewhere?",
+      "revId": "6054b4491a6bfe7f7f0b3750d5e3ea3d0b8f524e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_7b0da03c",
+        "filename": "ansible/roles/ironic/templates/ironic-dnsmasq.conf.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-24T12:00:01Z",
+      "side": 1,
+      "message": "Hmm, this doesn\u0027t really work with the new {{ ironic_dnsmasq_boot_file }} variable.\n\nHow about we change the default to:\n\n ironic_dnsmasq_boot_file: \"{% if enable_ironic_ipxe %}undionly.kpxe{% else %}pxelinux.0{% endif %}\n\nThen reference it here outside the else (still at the bottom to preserve ordering).\n\n {% endif %}\n\n dhcp-option\u003doption:bootfile-name,{{ ironic_dnsmasq_boot_file }}",
+      "revId": "6054b4491a6bfe7f7f0b3750d5e3ea3d0b8f524e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_ae08d427",
+        "filename": "ansible/roles/ironic/templates/ironic-pxe.json.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-24T12:00:01Z",
+      "side": 1,
+      "message": "Replace space between 0 and %?",
+      "revId": "6054b4491a6bfe7f7f0b3750d5e3ea3d0b8f524e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "5f7c97a3_9b675c52",
         "filename": "doc/source/reference/ironic-guide.rst",
         "patchSetId": 4
@@ -42,6 +93,23 @@
         "endLine": 86,
         "endChar": 51
       },
+      "revId": "6054b4491a6bfe7f7f0b3750d5e3ea3d0b8f524e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_ee4c8c77",
+        "filename": "releasenotes/notes/support-ironic-ipxe-boot-2ea7f598748403bd.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-05-24T12:00:01Z",
+      "side": 1,
+      "message": "Adds support for booting bare metal nodes with Ironic using iPXE. This is enabled via the ``enable_ironic_ipxe`` flag.",
       "revId": "6054b4491a6bfe7f7f0b3750d5e3ea3d0b8f524e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
