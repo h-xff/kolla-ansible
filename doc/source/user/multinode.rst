@@ -12,7 +12,7 @@ Deploy a registry
 A Docker registry is a locally hosted registry that replaces the need to pull
 from the Docker Hub to get images. Kolla can function with or without a local
 registry, however for a multinode deployment some type of registry is
-mandatory.  Only one registry must be deployed, although HA features exist for
+mandatory. Only one registry must be deployed, although HA features exist for
 registry services.
 
 The Docker registry prior to version 2.3 has extremely bad performance because
@@ -21,12 +21,12 @@ Docker layering to optimize push operations. For more information reference
 `pokey registry <https://github.com/docker/docker/issues/14018>`__.
 
 Edit the ``/etc/kolla/globals.yml`` and add the following where 192.168.1.100
-is the IP address of the machine and 5000 is the port where the registry is
+is the IP address of the machine and 4000 is the port where the registry is
 currently running:
 
 .. code-block:: none
 
-   docker_registry = 192.168.1.100:5000
+   docker_registry = 192.168.1.100:4000
 
 .. end
 
@@ -78,7 +78,7 @@ is currently running:
 .. path /etc/sysconfig/docker
 .. code-block:: ini
 
-   INSECURE_REGISTRY="--insecure-registry 192.168.1.100:5000"
+   INSECURE_REGISTRY="--insecure-registry 192.168.1.100:4000"
 
 .. end
 
@@ -94,7 +94,7 @@ Edit ``/etc/default/docker`` and add the following configuration:
 .. path /etc/default/docker
 .. code-block:: ini
 
-   DOCKER_OPTS="--insecure-registry 192.168.1.100:5000"
+   DOCKER_OPTS="--insecure-registry 192.168.1.100:4000"
 
 .. end
 
