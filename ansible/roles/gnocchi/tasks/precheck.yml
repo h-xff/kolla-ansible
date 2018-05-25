@@ -15,3 +15,20 @@
   when:
     - container_facts['gnocchi_api'] is not defined
     - inventory_hostname in groups['gnocchi-api']
+
+- name: Gathering Gnocchi hosts with 'file' backend
+  set_fact:
+    gnocchi_hosts: "{{ gnocchi_hosts | default([]) | union(item.value.hosts) }}"
+  run_once: True
+  with_dict: "{{ gnocchi_services }}"
+
+- name: Checking HA for Gnocchi 'file' backend
+  vars:
+    shared_folder: "{{ gnocchi_file_datadir_volume }}"
+    test_file: "{{ gnocchi_ha_test_file }}"
+  include: ../../precheck_file_ha.yml
+  when:
+    - gnocchi_backend_storage == "file"
+    - gnocchi_nfs_share == ""
+    - gnocchi_hosts | count > 1
+    - inventory_hostname in gnocchi_hosts
