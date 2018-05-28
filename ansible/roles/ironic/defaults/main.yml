@@ -11,6 +11,7 @@ ironic_services:
       - "{{ node_config_directory }}/ironic-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+      - "{{ kolla_dev_repos_directory ~ '/irnoic/ironic:/var/lib/kolla/venv/lib/python2.7/site-packages/irnoic' if ironic_dev_mode | bool else '' }}"
   ironic-conductor:
     container_name: ironic_conductor
     group: ironic-conductor
@@ -27,6 +28,7 @@ ironic_services:
       - "kolla_logs:/var/log/kolla"
       - "ironic:/var/lib/ironic"
       - "ironic_pxe:/tftpboot/"
+      - "{{ kolla_dev_repos_directory ~ '/ironic/ironic:/var/lib/kolla/venv/lib/python2.7/site-packages/ironic' if ironic_dev_mode | bool else '' }}"
   ironic-inspector:
     container_name: ironic_inspector
     group: ironic-inspector
@@ -37,6 +39,7 @@ ironic_services:
       - "{{ node_config_directory }}/ironic-inspector/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+      - "{{ kolla_dev_repos_directory ~ '/ironic/ironic:/var/lib/kolla/venv/lib/python2.7/site-packages/ironic' if ironic_dev_mode | bool else '' }}"
   ironic-pxe:
     container_name: ironic_pxe
     group: ironic-pxe
@@ -47,6 +50,7 @@ ironic_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "ironic_pxe:/tftpboot/"
       - "kolla_logs:/var/log/kolla"
+      - "{{ kolla_dev_repos_directory ~ '/ironic/ironic:/var/lib/kolla/venv/lib/python2.7/site-packages/ironic' if ironic_dev_mode | bool else '' }}"
   ironic-dnsmasq:
     container_name: ironic_dnsmasq
     group: ironic-inspector
@@ -58,6 +62,7 @@ ironic_services:
       - "{{ node_config_directory }}/ironic-dnsmasq/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+      - "{{ kolla_dev_repos_directory ~ '/ironic/ironic:/var/lib/kolla/venv/lib/python2.7/site-packages/ironic' if ironic_dev_mode | bool else '' }}"
 
 
 ####################
@@ -128,3 +133,11 @@ ironic_dnsmasq_dhcp_range:
 ironic_dnsmasq_boot_file: "pxelinux.0"
 ironic_cleaning_network:
 ironic_console_serial_speed: "115200n8"
+
+
+####################
+## Kolla
+#####################
+ironic_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+ironic_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+ironic_dev_mode: "{{ kolla_dev_mode }}"
