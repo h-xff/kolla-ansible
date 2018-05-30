@@ -1,5 +1,6 @@
 ---
 - name: Creating rabbitmq volume
+  become: true
   kolla_docker:
     action: "create_volume"
     common_options: "{{ docker_common_options }}"
@@ -7,6 +8,7 @@
   register: rabbitmq_volume
 
 - name: Running RabbitMQ bootstrap container
+  become: true
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
