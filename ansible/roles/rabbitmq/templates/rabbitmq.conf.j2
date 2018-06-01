@@ -12,3 +12,19 @@ cluster_formation.peer_discovery_backend = rabbit_peer_discovery_classic_config
 {% for host in groups[role_rabbitmq_groups] %}
 cluster_formation.classic_config.nodes.{{ loop.index0 }} = rabbit@{{ hostvars[host]['ansible_hostname'] }}
 {% endfor %}
+
+{% if role_rabbitmq_enable_ssl %}
+listeners.ssl.default = {{ role_rabbitmq_ssl_port }}
+    {% if role_rabbitmq_ssl_cacert_file %}
+ssl_options.cacertfile = /etc/rabbitmq/rabbitmq_ca.crt
+    {% endif %}
+    {% if role_rabbitmq_ssl_cert_file %}
+ssl_options.certfile = /etc/rabbitmq/rabbitmq.crt
+    {% endif %}
+    {% if role_rabbitmq_ssl_key_file %}
+ssl_options.keyfile = /etc/rabbitmq/rabbitmq.key
+    {% endif %}
+    {% for ssl_option, ssl_value in role_rabbitmq_ssl_options.items() %}
+ssl_options.{{ ssl_option }} = {{ ssl_value }}
+    {% endfor %}
+{% endif %}
