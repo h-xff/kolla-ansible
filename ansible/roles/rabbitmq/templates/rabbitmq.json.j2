@@ -18,6 +18,29 @@
             "dest": "/etc/rabbitmq/definitions.json",
             "owner": "rabbitmq",
             "perm": "0600"
+{%- if role_rabbitmq_enable_ssl %}
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq_ca.crt",
+            "dest": "/etc/rabbitmq/rabbitmq_ca.crt",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ role_rabbitmq_enable_ssl | bool | string | lower }}
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq.crt",
+            "dest": "/etc/rabbitmq/rabbitmq.crt",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ role_rabbitmq_enable_ssl | bool | string | lower }}
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq.key",
+            "dest": "/etc/rabbitmq/rabbitmq.key",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ role_rabbitmq_enable_ssl | bool | string | lower }}
+{%- endif %}
         }
     ],
     "permissions": [

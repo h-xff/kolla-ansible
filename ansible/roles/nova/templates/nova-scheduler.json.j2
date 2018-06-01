@@ -12,6 +12,13 @@
             "dest": "/etc/nova/{{ nova_policy_file }}",
             "owner": "nova",
             "perm": "0600"
+        }{% endif %}{%- if role_rabbitmq_enable_ssl %},
+        {
+            "source": "{{ container_config_directory }}/rabbitmq_ca.crt",
+            "dest": "/etc/nova/rabbitmq_ca.crt",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ enable_rabbitmq_ssl | bool | string | lower }}
         }{% endif %}
     ],
     "permissions": [

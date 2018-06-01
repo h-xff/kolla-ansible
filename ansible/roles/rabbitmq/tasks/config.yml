@@ -84,6 +84,42 @@
     - Restart rabbitmq container (first node)
     - Restart rabbitmq container (rest of nodes)
 
+- name: Copying over RabbitMQ CA cert
+  copy:
+    src: "{{ role_rabbitmq_ssl_cacert_file }}"
+    dest: "{{ node_config_directory }}/rabbitmq/rabbitmq_ca.crt"
+    mode: "0660"
+  become: true
+  when:
+    - role_rabbitmq_enable_ssl | bool
+    - role_rabbitmq_ssl_cacert_file != ''
+  notify:
+    - Restart rabbitmq container
+
+- name: Copying over RabbitMQ cert
+  copy:
+    src: "{{ role_rabbitmq_ssl_cert_file }}"
+    dest: "{{ node_config_directory }}/rabbitmq/rabbitmq.crt"
+    mode: "0660"
+  become: true
+  when:
+    - role_rabbitmq_enable_ssl | bool
+    - role_rabbitmq_ssl_cert_file != ''
+  notify:
+    - Restart rabbitmq container
+
+- name: Copying over RabbitMQ key
+  copy:
+    src: "{{ role_rabbitmq_ssl_key_file }}"
+    dest: "{{ node_config_directory }}/rabbitmq/rabbitmq.key"
+    mode: "0660"
+  become: true
+  when:
+    - role_rabbitmq_enable_ssl | bool
+    - role_rabbitmq_ssl_key_file != ''
+  notify:
+    - Restart rabbitmq container
+
 - name: Check rabbitmq containers
   become: true
   kolla_docker:

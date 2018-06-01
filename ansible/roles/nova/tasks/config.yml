@@ -201,6 +201,19 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over RabbitMQ CA cert
+  copy:
+    src: "{{ rabbitmq_ssl_cacert_file }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/rabbitmq_ca.crt"
+    mode: "0660"
+  become: true
+  when:
+    - enable_rabbitmq_ssl | bool
+    - rabbitmq_ssl_cacert_file != ''
+  with_dict: "{{ nova_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 # check whether the containers parameter is changed. If yes, trigger the handler
 - name: Check nova containers
   become: true
