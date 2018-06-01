@@ -24,7 +24,21 @@
             "dest": "/etc/rabbitmq/definitions.json",
             "owner": "rabbitmq",
             "perm": "0600"
-        }
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq.crt",
+            "dest": "/etc/rabbitmq/rabbitmq.crt",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ rabbitmq_ssl_listeners | bool | string | lower }}
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq.key",
+            "dest": "/etc/rabbitmq/rabbitmq.key",
+            "owner": "rabbitmq",
+            "perm": "0600",
+            "optional": {{ rabbitmq_ssl_listeners | bool | string | lower }}
+        },
     ],
     "permissions": [
         {
