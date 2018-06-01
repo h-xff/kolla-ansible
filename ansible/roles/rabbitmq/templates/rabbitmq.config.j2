@@ -11,6 +11,18 @@
     {tcp_listeners, [
       {"{{ api_interface_address }}", {{ role_rabbitmq_port }}}
     ]},
+{% if rabbitmq_ssl_listeners %}
+    {ssl_listeners, [ {{rabbitmq_ssl_listeners }}]},
+{% endif %}
+{% if rabbitmq_ssl_listeners %}
+    {ssl_options, [
+      {certfile,"/etc/rabbitmq/rabbitmq.crt"},
+      {keyfile,"/etc/rabbitmq/rabbitmq.key"},
+{%   for ssl_option in rabbitmq_ssl_options %}
+      {{ "{" + ssl_option.name + "," + ssl_option.value + "}," }}
+{%   endfor %}
+    ]},
+{% endif %}
     {cluster_partition_handling, autoheal}
   ]},
   {rabbitmq_management, [

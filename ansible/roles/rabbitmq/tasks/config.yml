@@ -46,6 +46,20 @@
   notify:
     - Restart rabbitmq container
 
+- name: Copying over RabbitMQ cert/key
+  copy:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/rabbitmq/{{ item | basename }}"
+    mode: "0660"
+  become: true
+  when:
+    - rabbitmq_ssl_listeners
+  with_items:
+    - "{{ rabbitmq_ssl_cert_file }}"
+    - "{{ rabbitmq_ssl_key_file }}"
+  notify:
+    - Restart rabbitmq container
+
 - name: Check rabbitmq containers
   kolla_docker:
     action: "compare_container"
