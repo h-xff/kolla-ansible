@@ -9,8 +9,22 @@
     {hipe_compile, true},
 {% endif %}
     {tcp_listeners, [
+{% if not enable_rabbitmq_ssl | bool %}
       {"{{ api_interface_address }}", {{ role_rabbitmq_port }}}
+{% endif %}
     ]},
+{% if enable_rabbitmq_ssl | bool %}
+    {ssl_listeners, [
+      {"{{ api_interface_address }}", {{ role_rabbitmq_ssl_port }}}
+    ]},
+    {ssl_options, [
+      {certfile,"/etc/rabbitmq/rabbitmq.crt"},
+      {keyfile,"/etc/rabbitmq/rabbitmq.key"}{% if rabbitmq_ssl_options | bool %},{% endif %}
+{%   for ssl_option, ssl_value in rabbitmq_ssl_options.items() %}
+      {{ "{" + ssl_option + "," + ssl_value + "}" }}{% if not loop.last %},{% endif %}
+{%   endfor %}
+    ]},
+{% endif %}
     {cluster_partition_handling, autoheal}
   ]},
   {rabbitmq_management, [

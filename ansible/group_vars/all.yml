@@ -291,6 +291,7 @@ prometheus_alertmanager_cluster_port: "9094"
 qdrouterd_port: "31459"
 
 rabbitmq_port: "5672"
+rabbitmq_ssl_port: "5671"
 rabbitmq_management_port: "15672"
 rabbitmq_cluster_port: "25672"
 rabbitmq_epmd_port: "4369"
@@ -398,6 +399,7 @@ enable_memcached: "yes"
 enable_neutron: "yes"
 enable_nova: "yes"
 enable_rabbitmq: "{{ 'yes' if om_rpc_transport == 'rabbit' or om_notify_transport == 'rabbit' else 'no' }}"
+enable_rabbitmq_ssl: "no"
 enable_outward_rabbitmq: "{{ enable_murano | bool }}"
 
 # Most memcache clients handle load-balancing via client side
@@ -573,6 +575,10 @@ rabbitmq_user: "openstack"
 rabbitmq_monitoring_user: ""
 rabbitmq_version: "rabbitmq_server-3.6/plugins/rabbitmq_clusterer-3.6.x.ez/rabbitmq_clusterer-3.6.x-667f92b0/ebin"
 outward_rabbitmq_user: "openstack"
+rabbitmq_ssl_ca_cert_file: "{{ node_config_directory }}/certificates/rabbitmq_ca.crt"
+rabbitmq_ssl_cert_file: "{{ node_config_directory }}/certificates/rabbitmq.crt"
+rabbitmq_ssl_key_file: "{{ node_config_directory }}/certificates/rabbitmq.key"
+rabbitmq_ssl_options: {}
 
 ####################
 # Qdrouterd options
