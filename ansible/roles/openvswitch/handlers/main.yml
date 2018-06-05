@@ -35,7 +35,7 @@
   register: status
   changed_when: status.stdout.find('changed') != -1
   when:
-    - inventory_hostname in groups["network"]
+    - inventory_hostname in groups["network"] | and not enable_neutron_onos | bool
       or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"

@@ -7,6 +7,8 @@ tenant_network_types = {{ neutron_tenant_network_types }}
 {% if neutron_plugin_agent == "openvswitch" %}
 {% if enable_hyperv | bool %}
 mechanism_drivers = openvswitch,hyperv
+{% elif enable_onos | bool %}
+mechanism_drivers = onos_ml2
 {% else %}
 mechanism_drivers = openvswitch,l2population
 {% endif %}
@@ -39,6 +41,13 @@ port_binding_controller = {{ opendaylight_port_binding_type }}
 network_vlan_ranges = physnet1
 {% else %}
 network_vlan_ranges =
+{% endif %}
+
+{% if enable_neutron_onos | bool %}
+[onos]
+url_path = {{ onos_url }}
+username = {{ onos_username }}
+password = {{ onos_password }}
 {% endif %}
 
 [ml2_type_flat]
