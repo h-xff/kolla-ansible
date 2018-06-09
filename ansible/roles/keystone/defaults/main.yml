@@ -12,11 +12,11 @@ keystone_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "{{ kolla_dev_repos_directory ~ '/keystone/keystone:/var/lib/kolla/venv/lib/python2.7/site-packages/keystone' if keystone_dev_mode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
-      - "{% if keystone_token_provider == 'fernet' %}keystone_fernet_tokens:/etc/keystone/fernet-keys{% endif %}"
+      - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
-    enabled: "{{ keystone_token_provider == 'fernet' }}"
+    enabled: true
     image: "{{ keystone_ssh_image_full }}"
     volumes:
       - "{{ node_config_directory }}/keystone-ssh/:{{ container_config_directory }}/:ro"
@@ -26,7 +26,7 @@ keystone_services:
   keystone-fernet:
     container_name: "keystone_fernet"
     group: "keystone"
-    enabled: "{{ keystone_token_provider == 'fernet' }}"
+    enabled: true
     image: "{{ keystone_fernet_image_full }}"
     volumes:
       - "{{ node_config_directory }}/keystone-fernet/:{{ container_config_directory }}/:ro"
