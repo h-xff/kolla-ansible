@@ -279,36 +279,13 @@ Put ceph.conf and gnocchi client keyring file in
 Manila
 ------
 
-Configuring Manila for Ceph includes four steps:
-
-#. Configure CephFS backend, setting ``enable_manila_backend_cephfs_native``
-#. Create Ceph configuration file in ``/etc/ceph/ceph.conf``
-#. Create Ceph keyring file in ``/etc/ceph/ceph.client.<username>.keyring``
-#. Setup Manila in the usual way
-
-Step 1 is done by using setting ``enable_manila_backend_cephfs_native=true``
-
-Now put ceph.conf and the keyring file (name depends on the username created
-in Ceph) into the same directory, for example:
-
-.. path /etc/kolla/config/manila/ceph.conf
-.. code-block:: ini
-
-   [global]
-   fsid = 1d89fec3-325a-4963-a950-c4afedd37fe3
-   mon_host = 192.168.0.56
-   auth_cluster_required = cephx
-   auth_service_required = cephx
-   auth_client_required = cephx
-
-.. end
+Put ceph.conf and manila client keyring file in
+``/etc/kolla/config/manila``:
 
 .. code-block:: console
 
-   $ cat /etc/kolla/config/manila/ceph.client.manila.keyring
-
-   [client.manila]
-   key = AQAg5YRXS0qxLRAAXe6a4R1a15AoRx7ft80DhA==
+   $ ls /etc/kolla/config/manila
+   ceph.client.manila.keyring ceph.conf
 
 .. end
 
