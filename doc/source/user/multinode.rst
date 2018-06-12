@@ -58,112 +58,6 @@ Docker Hub.
    For more information, Reference the `Docker Documentation
    <https://docs.docker.com/registry/configuration/>`__.
 
-.. _configure_docker_all_nodes:
-
-Configure Docker on all nodes
-=============================
-
-.. note::
-
-   As the subtitle for this section implies, these steps should be
-   applied to all nodes, not just the deployment node.
-
-After starting the registry, it is necessary to instruct Docker that
-it will be communicating with an insecure registry.
-For example, To enable insecure registry communication on CentOS,
-modify the ``/etc/sysconfig/docker`` file to contain the following where
-``192.168.1.100`` is the IP address of the machine where the registry
-is currently running:
-
-.. path /etc/sysconfig/docker
-.. code-block:: ini
-
-   INSECURE_REGISTRY="--insecure-registry 192.168.1.100:5000"
-
-.. end
-
-For Ubuntu, check whether its using upstart or systemd.
-
-.. code-block:: console
-
-   # stat /proc/1/exe
-   File: '/proc/1/exe' -> '/lib/systemd/systemd'
-
-Edit ``/etc/default/docker`` and add the following configuration:
-
-.. path /etc/default/docker
-.. code-block:: ini
-
-   DOCKER_OPTS="--insecure-registry 192.168.1.100:5000"
-
-.. end
-
-If Ubuntu is using systemd, additional settings needs to be configured.
-Copy Docker's systemd unit file to ``/etc/systemd/system/`` directory:
-
-.. code-block:: console
-
-   cp /lib/systemd/system/docker.service /etc/systemd/system/docker.service
-
-.. end
-
-Next, modify ``/etc/systemd/system/docker.service``, add ``environmentFile``
-variable and add ``$DOCKER_OPTS`` to the end of ExecStart in ``[Service]``
-section.
-
-For CentOS:
-
-.. path /etc/systemd/system/docker.service
-.. code-block:: ini
-
-    [Service]
-    MountFlags=shared
-    EnvironmentFile=/etc/sysconfig/docker
-    ExecStart=
-    ExecStart=/usr/bin/docker daemon $INSECURE_REGISTRY
-
-.. end
-
-For Ubuntu:
-
-.. path /etc/systemd/system/docker.service
-.. code-block:: ini
-
-   [Service]
-   MountFlags=shared
-   EnvironmentFile=-/etc/default/docker
-   ExecStart=
-   ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS
-
-.. end
-
-.. note::
-
-   If your docker version is >=1.13.0, the ``docker daemon`` should be replaced
-   with ``dockerd``.
-
-
-Restart Docker by executing the following commands:
-
-For CentOS or Ubuntu with systemd:
-
-.. code-block:: console
-
-   systemctl daemon-reload
-   systemctl restart docker
-
-.. end
-
-For Ubuntu with upstart or sysvinit:
-
-.. code-block:: console
-
-   service docker restart
-
-.. end
-
-.. _edit-inventory:
-
 Edit the Inventory File
 =======================
 
@@ -237,25 +131,33 @@ Deploying Kolla
    container will be started. ``File`` is enabled by default when no other
    backend is specified in globals.yml
 
-First, check that the deployment targets are in a state where Kolla may deploy
+#. Bootstrap servers with kolla deploy dependencies:
+
+   .. code-block:: console
+
+      kolla-ansible bootstrap-servers -i <path/to/multinode/inventory/file>
+
+   .. end
+
+#. Check that the deployment targets are in a state where Kolla may deploy
 to them:
 
-.. code-block:: console
+   .. code-block:: console
 
-   kolla-ansible prechecks -i <path/to/multinode/inventory/file>
+      kolla-ansible prechecks -i <path/to/multinode/inventory/file>
 
-.. end
+   .. end
 
-.. note::
+   .. note::
 
-   RabbitMQ doesn't work with IP addresses, hence the IP address of
-   ``api_interface`` should be resolvable by hostnames to make sure that all
-   RabbitMQ Cluster hosts can resolve each others hostnames beforehand.
+      RabbitMQ doesn't work with IP addresses, hence the IP address of
+      ``api_interface`` should be resolvable by hostnames to make sure that all
+      RabbitMQ Cluster hosts can resolve each others hostnames beforehand.
 
-Run the deployment:
+#. Run the deployment:
 
-.. code-block:: console
+   .. code-block:: console
 
-   kolla-ansible deploy -i <path/to/multinode/inventory/file>
+      kolla-ansible deploy -i <path/to/multinode/inventory/file>
 
-.. end
+   .. end
