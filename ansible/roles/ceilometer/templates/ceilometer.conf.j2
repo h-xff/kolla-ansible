@@ -5,15 +5,14 @@ log_dir = /var/log/kolla/ceilometer
 
 transport_url = {{ rpc_transport_url }}
 
-{% if enable_aodh | bool %}
-evaluation_interval = 300
-{% endif %}
-
 {% if nova_compute_virt_type == 'vmware' %}
 hypervisor_inspector = vsphere
 {% elif nova_compute_virt_type == 'xenapi' %}
 hypervisor_inspector = xenapi
 {% endif %}
+
+[dispatcher_gnocchi]
+archive_policy = {{ gnocchi_archive_policy }}
 
 [service_credentials]
 auth_url = {{ internal_protocol  }}://{{ kolla_internal_fqdn }}:{{ keystone_public_port }}/v3

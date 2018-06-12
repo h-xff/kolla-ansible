@@ -7,6 +7,14 @@ notification_topics = notifications
 
 transport_url = {{ rpc_transport_url }}
 
+{% if gnocchi_archive_policy == 'low' %}
+evaluation_interval = 300
+{% elif gnocchi_archive_policy == 'medium' %}
+evaluation_interval = 60
+{% elif gnocchi_archive_policy == 'high' %}
+evaluation_interval = 1
+{% endif %}
+
 [api]
 port = {{ aodh_api_port }}
 host = {{ api_interface_address }}
