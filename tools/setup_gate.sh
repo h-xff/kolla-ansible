@@ -8,6 +8,10 @@ export PYTHONUNBUFFERED=1
 
 GIT_PROJECT_DIR=$(mktemp -d)
 
+sudo kolla-cli help
+sudo kolla-cli host add primary
+
+
 function clone_repos {
     cat > /tmp/clonemap <<EOF
 clonemap:
@@ -166,24 +170,24 @@ ansible -m shell -i ${RAW_INVENTORY} -a "ip l a fake_interface type dummy" all
 #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
 sudo chmod -R 777 /etc/kolla
 # Actually do the deployment
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
 # TODO(jeffrey4l): add pull action when we have a local registry
 # service in CI
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
 
 # Test OpenStack Environment
 # TODO: use kolla-ansible check when it's ready
 
-sanity_check
+#sanity_check
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/post-deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/post-deploy
 # TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
 
 # run prechecks again
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
 
-check_failure
+#check_failure
