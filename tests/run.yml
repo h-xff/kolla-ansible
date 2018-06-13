@@ -11,10 +11,12 @@
 
 - hosts: primary
   vars:
-    kolla_inventory_path: "/etc/kolla/inventory"
+#    kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
+    kollac_cli_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-cli"
+    kolla_cli_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_cli_src_dir }}"
     need_build_image: false
   tasks:
     - name: ensure /etc/kolla exists
@@ -24,11 +26,11 @@
         mode: 0777
       become: true
 
-    - name: copy default ansible kolla-ansible inventory
-      template:
-        src: "{{ kolla_ansible_full_src_dir }}/tests/templates/inventory.j2"
-        dest: "{{ kolla_inventory_path }}"
-      delegate_to: "primary"
+#    - name: copy default ansible kolla-ansible inventory
+#      template:
+#        src: "{{ kolla_ansible_full_src_dir }}/tests/templates/inventory.j2"
+#        dest: "{{ kolla_inventory_path }}"
+#      delegate_to: "primary"
 
     # FIXME: in multi node env, api_interface may be different on each node.
     - name: detect api_interface_name variable
