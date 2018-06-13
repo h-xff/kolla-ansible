@@ -41,6 +41,10 @@ if echo $ACTION | grep -q "ceph"; then
 GATE_IMAGES+=",ceph,cinder"
 fi
 
+if echo $ACTION | grep -q "scenario001"; then
+GATE_IMAGES+=",heat,tacker,mistral,redis,barbican"
+fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
@@ -123,15 +127,33 @@ function sanity_check {
     nova --debug service-list
     neutron --debug agent-list
     tools/init-runonce
-    nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
+    if ! echo $ACTION | grep -q "scenario001" ; then
+        nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
 
-    nova --debug list
-    # If the status is not ACTIVE, print info and exit 1
-    nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+        nova --debug list
+        # If the status is not ACTIVE, print info and exit 1
+        nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    fi
+
     if echo $ACTION | grep -q "ceph"; then
         openstack volume create --size 2 test_volume
         openstack server add volume kolla_boot_test test_volume --device /dev/vdb
     fi
+
+    if echo $ACTION | grep -q "scenario001" ; then
+        # tackerclient have ipaddress as requirement, but is installed in distutils.
+        # pip >=10 fails if this happens, add an --ignore-installed to force installation.
+        sudo -H pip install --ignore-installed -U "python-tackerclient" "python-heatclient" "networking-sfc"
+        sh contrib/demos/tacker/deploy-tacker-demo
+        sleep 30
+        tacker vim-list
+        tacker vnf-list
+        tacker vnfd-list
+        openstack server list
+        openstack stack list
+        tacker --debug vnf-show kolla-sample-vnf | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    fi
+
 }
 
 check_failure() {
@@ -157,7 +179,7 @@ setup_ansible
 setup_config
 setup_node
 
-tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
+tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers 2>&1 | tee /tmp/logs/ansible/bootstrap-servers
 prepare_images
 
 # Create dummy interface for neutron
@@ -166,11 +188,11 @@ ansible -m shell -i ${RAW_INVENTORY} -a "ip l a fake_interface type dummy" all
 #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
 sudo chmod -R 777 /etc/kolla
 # Actually do the deployment
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks 2>&1 | tee /tmp/logs/ansible/prechecks1
 # TODO(jeffrey4l): add pull action when we have a local registry
 # service in CI
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy 2>&1 | tee /tmp/logs/ansible/deploy
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy 2>&1 | tee /tmp/logs/ansible/post-deploy
 
 # Test OpenStack Environment
 # TODO: use kolla-ansible check when it's ready
@@ -179,11 +201,11 @@ sanity_check
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/post-deploy
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure 2>&1 | tee /tmp/logs/ansible/post-deploy
 # TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade 2>&1 | tee /tmp/logs/ansible/upgrade
 
 # run prechecks again
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
+tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks 2>&1 | tee /tmp/logs/ansible/prechecks2
 
 check_failure
