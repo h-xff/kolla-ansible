@@ -8,17 +8,49 @@ export PYTHONUNBUFFERED=1
 
 GIT_PROJECT_DIR=$(mktemp -d)
 
+# install and setup the kolla-cli
+function install_kollacli {
+    kolla_ansible_src=$(pwd)
+    cd ${GIT_PROJECT_DIR}/kolla-cli
+    sudo python setup.py install > /tmp/logs/ansible/kollacli_install
+    sudo ./cli_setup.py $kolla_ansible_src > /tmp/logs/ansible/kollacli_setup
+    cd -
+}
+
+# configure the kolla-cli inventory & some properties
+function config_kollacli {
+    HOST=primary
+    sudo kolla-cli host add $HOST
+    sudo kolla-cli host check $HOST >> /tmp/logs/ansible/kollacli.log
+    sudo kolla-cli group addhost control $HOST
+    sudo kolla-cli group addhost compute $HOST
+    sudo kolla-cli group addhost storage $HOST
+    sudo kolla-cli group addhost network $HOST
+    sudo kolla-cli group addhost database $HOST
+    sudo kolla-cli setdeploy local
+    sudo kolla-cli host check --predeploy $HOST >> /tmp/logs/ansible/kollacli.log
+    sudo kolla-cli property list >> /tmp/logs/ansible/kollacli.log
+}
+
+function run_kollacli_tests {
+    sudo kolla-cli host stop primary >> /tmp/logs/ansible/kollacli.log
+    sudo kolla-cli host destroy primary >> /tmp/logs/ansible/kollacli.log
+    sudo kolla-cli deploy >> /tmp/logs/ansible/kollacli.log
+}
+
 function clone_repos {
     cat > /tmp/clonemap <<EOF
 clonemap:
  - name: openstack/kolla
    dest: ${GIT_PROJECT_DIR}/kolla
+ - name: openstack/kolla-cli
+   dest: ${GIT_PROJECT_DIR}/kolla-cli
  - name: openstack/requirements
    dest: ${GIT_PROJECT_DIR}/requirements
 EOF
     /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
         --cache-dir /opt/git git://git.openstack.org \
-        openstack/kolla openstack/requirements
+        openstack/kolla openstack/requirements openstack/kolla-cli
 }
 
 function setup_config {
@@ -157,33 +189,38 @@ setup_ansible
 setup_config
 setup_node
 
+install_kollacli
+config_kollacli
+
 tools/kolla-ansible -i ${RAW_INVENTORY} bootstrap-servers > /tmp/logs/ansible/bootstrap-servers
 prepare_images
 
 # Create dummy interface for neutron
 ansible -m shell -i ${RAW_INVENTORY} -a "ip l a fake_interface type dummy" all
 
+run_kollacli_tests
+
 #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
 sudo chmod -R 777 /etc/kolla
 # Actually do the deployment
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks1
 # TODO(jeffrey4l): add pull action when we have a local registry
 # service in CI
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
 
 # Test OpenStack Environment
 # TODO: use kolla-ansible check when it's ready
 
-sanity_check
+#sanity_check
 
 # TODO(jeffrey4l): make some configure file change and
 # trigger a real reconfigure
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/post-deploy
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure >  /tmp/logs/ansible/post-deploy
 # TODO(jeffrey4l): need run a real upgrade
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
 
 # run prechecks again
-tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
+#tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks > /tmp/logs/ansible/prechecks2
 
-check_failure
+#check_failure
