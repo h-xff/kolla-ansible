@@ -9,7 +9,7 @@
         - kolla-ansible-centos-source-ceph
         - kolla-ansible-oraclelinux-source-ceph
         - kolla-ansible-bifrost-centos-source
-
+        - kolla-ansible-centos-source-scenario001
         - openstack-tox-lower-constraints
     gate:
       jobs:
@@ -180,3 +180,18 @@
     voting: false
     vars:
       base_distro: centos
+
+- job:
+    name: kolla-ansible-centos-source-scenario001
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos-multi
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: scenario001
+    files:
+      - ^ansible\/roles\/tacker\/.*
+      - ^ansible\/roles\/mistral\/.*
+      - ^ansible\/roles\/barbican\/.*
+      - ^ansible\/roles\/redis\/.*
