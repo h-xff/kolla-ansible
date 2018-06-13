@@ -41,6 +41,10 @@ if echo $ACTION | grep -q "ceph"; then
 GATE_IMAGES+=",ceph,cinder"
 fi
 
+if echo $ACTION | grep -q "scenario001"; then
+GATE_IMAGES+=",heat,tacker,mistral,redis,barbican"
+fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
@@ -123,15 +127,33 @@ function sanity_check {
     nova --debug service-list
     neutron --debug agent-list
     tools/init-runonce
-    nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
+    if ! echo $ACTION | grep -q "scenario001" ; then
+        nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
 
-    nova --debug list
-    # If the status is not ACTIVE, print info and exit 1
-    nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+        nova --debug list
+        # If the status is not ACTIVE, print info and exit 1
+        nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    fi
+
     if echo $ACTION | grep -q "ceph"; then
         openstack volume create --size 2 test_volume
         openstack server add volume kolla_boot_test test_volume --device /dev/vdb
     fi
+
+    if echo $ACTION | grep -q "scenario001" ; then
+        # tackerclient have ipaddress as requirement, but is installed in distutils.
+        # pip >=10 fails if this happens, add an --ignore-installed to force installation.
+        sudo -H pip install --ignore-installed -U "python-tackerclient" "networking-sfc"
+        sh ../contrib/demos/tacker/deploy-tacker-demo
+        sleep 30
+        tacker vim-list
+        tacker vnf-list
+        tacker vnfd-list
+        openstack server list
+        openstack stack list
+        tacker --debug vnf-show kolla-sample-vnf | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
+    fi
+
 }
 
 check_failure() {
