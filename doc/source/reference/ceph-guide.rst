@@ -15,8 +15,8 @@ Requirements
 * A minimum of 3 hosts for a vanilla deploy
 * A minimum of 1 block device per host
 
-Preparation
-~~~~~~~~~~~
+Preparation for filestore
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To prepare a disk for use as a
 `Ceph OSD <http://docs.ceph.com/docs/master/man/8/ceph-osd/>`_ you must add a
@@ -52,60 +52,6 @@ usage with Kolla.
         1      1049kB  10.7GB  10.7GB               KOLLA_CEPH_OSD_BOOTSTRAP
 
 .. end
-
-To prepare a bluestore OSD partition, execute the following operations:
-
-.. code-block:: console
-
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
-
-.. end
-
-If only one device is offered, Kolla Ceph will create the bluestore OSD on the
-device. Kolla Ceph will create two partitions for OSD and block separately.
-
-If more than one devices are offered for one bluestore OSD, Kolla Ceph will
-create partitions for block, block.wal and block.db according to the partition
-labels.
-
-To prepare a bluestore OSD block partition, execute the following operations:
-
-.. code-block:: console
-
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_B 1 -1
-
-.. end
-
-To prepare a bluestore OSD block.wal partition, execute the following
-operations:
-
-.. code-block:: console
-
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_W 1 -1
-
-.. end
-
-To prepare a bluestore OSD block.db partition, execute the following
-operations:
-
-.. code-block:: console
-
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_D 1 -1
-
-.. end
-
-Kolla Ceph will handle the bluestore OSD according to the above up to four
-partition labels. In Ceph bluestore OSD, the block.wal and block.db partitions
-are not mandatory.
-
-.. note::
-
-   In the case there are more than one devices in one bluestore OSD and there
-   are more than one bluestore OSD in one node, it is required to use suffixes
-   (``_42``, ``_FOO``, ``_FOO42``, ..). Kolla Ceph will gather all the
-   partition labels and deploy bluestore OSD on top of the devices which have
-   the same suffix in the partition label.
-
 
 Using an external journal drive
 -------------------------------
@@ -156,6 +102,117 @@ To prepare the journal external drive execute the following command:
    suffixes (``_42``, ``_FOO``, ``_FOO42``, ..). If you want to setup only one
    storage drive with one external journal drive it is also necessary to use a suffix.
 
+Preparation for bluestore
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The bluestore consists of four partitions, OSD DATA, BLOCK, WAL and DB. So
+there are three deployment methods depending on the partlabel:
+
+- Only deploy OSD DATA and BLOCK, no WAL and DB
+
+This is the easiest way to deploy, you only need to execute the following
+operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
+
+.. end
+
+In this case, the KOLLA CEPH initializes the entire disk to two partitions, the
+OSD DATA partition and the BLOCK partition.
+
+- Deploy OSD DATA and BLOCK automatically, and specify WAL and DB
+
+In this case, you need to specify a disk to execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO 1 -1
+
+.. end
+
+Same as above, KOLLA CEPH will automatically initialize the disk to two
+partitions, the OSD DATA partition and the BLOCK partition.
+
+If you have other higher performance disks, you can specify the WAL (optional):
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_W 1 1024
+
+.. end
+
+Similarly you can specify the DB partition (optional):
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_D 1 1024
+
+.. end
+
+- Deploy the specified OSD DATA and BLOCK, and specify WAL and DB
+
+In this case, you can specify the OSD DATA partition and BLOCK partition you
+want to deploy. You can specify the partition arbitrarily. For example, define
+four partitions on four disks or one disk.
+
+To prepare a bluestore OSD DATA partition, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO 1 100
+
+.. end
+
+To prepare a bluestore OSD BLOCK partition, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_B 1 -1
+
+.. end
+
+To prepare a bluestore OSD WAL partition, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_W 1 1024
+
+.. end
+
+To prepare a bluestore OSD DB partition, execute the following operations:
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_D 1 1024
+
+.. end
+
+Kolla Ceph will handle the bluestore OSD according to the above up to four
+partition labels. In Ceph bluestore OSD, the block.wal and block.db partitions
+are not mandatory.
+
+.. note::
+
+   In the above three deployment methods, if you don't want to use WAL and DB
+   devices, you can use the first deployment method. If you have better
+   performance WAL and DB devices, you can use the second deployment method.
+   Finally, if you want to customize the deployment partition, you can choose
+   the third method, please refer to the ceph documentation to specify the
+   appropriate disk size and consider the performance impact.
+
+.. note::
+
+   In the second and third deployment methods, it is required to use suffixes
+   (``_42``, ``_FOO``, ``_FOO42``, ..). Kolla Ceph will use label to collect
+   disk information belonging to the same osd. The suffix of the label of
+   different osd on the same host must be different. The suffix of osd between
+   different hosts can be the same. The partition labels
+   ``KOLLA_CEPH_OSD_BOOTSTRAP_BS_B`` and ``KOLLA_CEPH_OSD_BOOTSTRAP_BS_D`` and
+   ``KOLLA_CEPH_OSD_BOOTSTRAP_BS_W`` are not working, If you specify the
+   partition label as ``KOLLA_CEPH_OSD_BOOTSTRAP_BS``, then KOLLA will only
+   initialize the disk for the OSD DATA and BLOCK partitions.
 
 Configuration
 ~~~~~~~~~~~~~
