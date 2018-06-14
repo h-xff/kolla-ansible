@@ -29,3 +29,20 @@
   meta: flush_handlers
 
 - include: reload.yml
+
+# TODO(mriedem): Make this generic to run it for post-install on greenfield
+# deployments.
+- name: Run nova-status upgrade check
+  command: >
+    docker exec nova_api nova-status upgrade check
+  register: nova_status_upgrade_check
+  # The nova-status upgrade check command has three standard return codes:
+  # 0: all checks were successful
+  # 1: warning: there might be some checks that require investigation, but
+  #    generally will not block an automated install/upgrade; digging into
+  #    warnings is useful for debugging post-install/upgrade issues
+  # 2: at least one check failed and must stop the install/upgrade because
+  #    something was not setup properly
+  failed_when: "nova_status_upgrade_check.rc not in [0, 1]"
+  changed_when: false
+  delegate_to: "{{ groups['nova-api'][0] }}"
