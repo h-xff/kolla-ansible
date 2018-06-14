@@ -38,10 +38,9 @@
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       OSD_ID: "{{ item.0.stdout }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
+      JOURNAL_PARTITION: "{{ item.1.journal_partition | default('') }}"
       TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
-      OSD_STORETYPE: "{{ ceph_osd_store_type }}"
-      OSD_BS_FSUUID: "{{ item.1['fs_uuid'] }}"
+      OSD_STORETYPE: "{{ item.1.store_type }}"
     image: "{{ ceph_osd_image_full }}"
     name: "ceph_osd_{{ item.0.stdout }}"
     pid_mode: "host"
