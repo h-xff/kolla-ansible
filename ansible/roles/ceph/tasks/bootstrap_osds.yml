@@ -2,7 +2,7 @@
 - name: Looking up disks to bootstrap for Ceph OSDs
   command: docker exec -t kolla_toolbox sudo -E ansible localhost
     -m find_disks
-    -a "partition_name='KOLLA_CEPH_OSD_BOOTSTRAP' match_mode='prefix' use_udev={{ kolla_ceph_use_udev }}"
+    -a "partition_name={{ partition_name_osd_bootstrap }} match_mode='prefix' use_udev={{ kolla_ceph_use_udev }}"
   register: osd_lookup
   changed_when: osd_lookup.stdout.find('localhost | SUCCESS => ') != -1 and (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed
   failed_when: osd_lookup.stdout.split()[2] != 'SUCCESS'
@@ -14,7 +14,7 @@
 - name: Looking up disks to bootstrap for Ceph Cache OSDs
   command: docker exec -t kolla_toolbox sudo -E ansible localhost
     -m find_disks
-    -a "partition_name='KOLLA_CEPH_OSD_CACHE_BOOTSTRAP' match_mode='prefix' use_udev={{ kolla_ceph_use_udev }}"
+    -a "partition_name={{ partition_name_osd_cache_bootstrap }} match_mode='prefix' use_udev={{ kolla_ceph_use_udev }}"
   register: osd_cache_lookup
   changed_when: osd_cache_lookup.stdout.find('localhost | SUCCESS => ') != -1 and (osd_cache_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed
   failed_when: osd_cache_lookup.stdout.split()[2] != 'SUCCESS'
@@ -26,7 +26,8 @@
 - pause:
     prompt: |
      WARNING: It seems {{ item.device }} is marked to be wiped and partitioned for Ceph data and
-              a co-located journal, but appears to contain other existing partitions (>1).
+              a co-located journal in filestore ( or block partition in bluestore ), but appears
+              to contain other existing partitions (>1).
 
               If you are sure you want this disk to be *wiped* for use with Ceph, press enter.
 
@@ -34,7 +35,7 @@
               ceph_osd_wipe_disk: 'yes-i-really-really-mean-it' within globals.yml)
   with_items: "{{ osds_bootstrap|default([]) }}"
   when:
-    - not item.external_journal | bool
+    - not item.use_entire_disk | bool
     - item.device.split('/')[2] in ansible_devices  # if there is no device in setup (like loopback, we don't need to warn user
     - ansible_devices[item.device.split('/')[2]].partitions|count > 1
     - ceph_osd_wipe_disk != "yes-i-really-really-mean-it"
@@ -51,10 +52,19 @@
       OSD_DEV: "{{ item.1.device }}"
       OSD_PARTITION: "{{ item.1.partition }}"
       OSD_PARTITION_NUM: "{{ item.1.partition_num }}"
-      JOURNAL_DEV: "{{ item.1.journal_device }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
-      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num }}"
-      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | bool }}"
+      JOURNAL_DEV: "{{ item.1.journal_device | default('') }}"
+      JOURNAL_PARTITION: "{{ item.1.journal | default('') }}"
+      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num | default('') }}"
+      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | default('') | bool }}"
+      BS_BLOCK_DEV: "{{ item.1.bs_block_device | default('') }}"
+      BS_BLOCK_PARTITION_NUM: "{{ item.1.bs_block_num | default('') }}"
+      BS_WAL_DEV: "{{ item.1.bs_wal_device | default('') }}"
+      BS_WAL_PARTITION_NUM: "{{ item.1.bs_wal_partition_num | default('') }}"
+      BS_WAL_PARTITION_UUID: "{{ item.1.bs_wal_partition_uuid | default('') }}"
+      BS_DB_DEV: "{{ item.1.bs_db_device | default('') }}"
+      BS_DB_PARTITION_NUM: "{{ item.1.bs_db_partition_num | default('') }}"
+      BS_DB_PARTITION_UUID: "{{ item.1.bs_db_partition_uuid | default('') }}"
+      OSD_STORETYPE: "{{ item.1.store_type }}"
       OSD_FILESYSTEM: "{{ ceph_osd_filesystem }}"
       OSD_INITIAL_WEIGHT: "{{ osd_initial_weight }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
@@ -74,7 +84,8 @@
 - pause:
     prompt: |
      WARNING: It seems {{ item.device }} is marked to be wiped and partitioned for Ceph data and
-              a co-located journal, but appears to contain other existing partitions (>1).
+              a co-located journal in filestore ( or block partition in bluestore ), but appears
+              to contain other existing partitions (>1).
 
               If you are sure you want this disk to be *wiped* for use with Ceph, press enter.
 
@@ -82,7 +93,7 @@
               ceph_osd_wipe_disk: 'yes-i-really-really-mean-it' within globals.yml)
   with_items: "{{ osds_cache_bootstrap|default([]) }}"
   when:
-    - not item.external_journal | bool
+    - not item.use_entire_disk | bool
     - ansible_devices[item.device.split('/')[2]].partitions|count > 1
     - ceph_osd_wipe_disk != "yes-i-really-really-mean-it"
 
@@ -99,10 +110,19 @@
       OSD_DEV: "{{ item.1.device }}"
       OSD_PARTITION: "{{ item.1.partition }}"
       OSD_PARTITION_NUM: "{{ item.1.partition_num }}"
-      JOURNAL_DEV: "{{ item.1.journal_device }}"
-      JOURNAL_PARTITION: "{{ item.1.journal }}"
-      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num }}"
-      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | bool }}"
+      JOURNAL_DEV: "{{ item.1.journal_device | default('') }}"
+      JOURNAL_PARTITION: "{{ item.1.journal | default('') }}"
+      JOURNAL_PARTITION_NUM: "{{ item.1.journal_num | default('') }}"
+      USE_EXTERNAL_JOURNAL: "{{ item.1.external_journal | default('') | bool  }}"
+      BS_BLOCK_DEV: "{{ item.1.bs_block_device | default('') }}"
+      BS_BLOCK_PARTITION_NUM: "{{ item.1.bs_block_num | default('') }}"
+      BS_WAL_DEV: "{{ item.1.bs_wal_device | default('') }}"
+      BS_WAL_PARTITION_NUM: "{{ item.1.bs_wal_partition_num | default('') }}"
+      BS_WAL_PARTITION_UUID: "{{ item.1.bs_wal_partition_uuid | default('') }}"
+      BS_DB_DEV: "{{ item.1.bs_db_device | default('') }}"
+      BS_DB_PARTITION_NUM: "{{ item.1.bs_db_partition_num | default('') }}"
+      BS_DB_PARTITION_UUID: "{{ item.1.bs_db_partition_uuid | default('') }}"
+      OSD_STORETYPE: "{{ item.1.store_type }}"
       OSD_FILESYSTEM: "{{ ceph_osd_filesystem }}"
       OSD_INITIAL_WEIGHT: "{{ osd_initial_weight }}"
       HOSTNAME: "{{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}"
