@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "5f7c97a3_9ffd5f3d",
+        "filename": "ansible/roles/nova/tasks/upgrade.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 6873
+      },
+      "writtenOn": "2018-06-15T22:46:28Z",
+      "side": 1,
+      "message": "\u003e and before upgrade compute. Is that correct? If need to execute before computes, may need to change the task into the handlers file.\n\nI wouldn\u0027t take it as literal as that. I can really be run at any point, including after base install:\n\nhttps://docs.openstack.org/nova/latest/install/verify.html\n\nThere is at least one check that looks to see if placement is upgraded before nova and restarted, so I know we\u0027ll need placement upgraded by now and restarted (but that\u0027s control plane). Otherwise the checks are kind of per-release in how they work. But the idea is you deploy this from the new code before to make sure you\u0027re ready to go and then yeah restart once you\u0027re good.\n\nIf you look at how grenade uses this it\u0027s the standard pattern we want to follow:\n\nhttps://github.com/openstack-dev/grenade/blob/dc7f4a4ba5697d5a73a1e656d4a1717964324eab/projects/60_nova/upgrade.sh#L96\n\n1. deploy new code\n2. sync db and run data migrations\n3. restart placement\n4. run nova-status upgrade check\n5. restart nova services with new code",
+      "parentUuid": "5f7c97a3_a3005902",
+      "revId": "1f523841826fa313a7ce1135e21e1c85019fd605",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "5f7c97a3_233529dc",
         "filename": "ansible/roles/nova/tasks/upgrade.yml",
         "patchSetId": 1
