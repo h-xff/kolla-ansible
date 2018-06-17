@@ -73,6 +73,9 @@ def check_json_j2():
     def basename_filter(text):
         return text.split('\\')[-1]
 
+    def kolla_first_intf_address(interface):
+        return '1.1.1.1'
+
     # Mock ansible hostvars variable, which is a nested dict
     def hostvars():
         return collections.defaultdict(hostvars)
@@ -86,6 +89,7 @@ def check_json_j2():
             loader=jinja2.FileSystemLoader(root))
         env.filters['bool'] = bool_filter
         env.filters['basename'] = basename_filter
+        env.filters['kolla_first_intf_address'] = kolla_first_intf_address
         template = env.get_template(filename)
         # Mock ansible variables.
         context = {
