@@ -12,7 +12,7 @@
   when: check_cephfs.rc != 0
 
 - name: Get cephfs addr
-  set_fact: cephfs_addr={% for host in groups['ceph-mon'] %}{{ hostvars[host]['ansible_' + hostvars[host]['storage_interface']]['ipv4']['address'] }}{% if loop.last %}:6789:/{% else %},{% endif %}{% endfor %}
+  set_fact: cephfs_addr={% for host in groups['ceph-mon'] %}{{ hostvars[host]['ansible_' + hostvars[host]['storage_interface']] | kolla_first_intf_address }}{% if loop.last %}:6789:/{% else %},{% endif %}{% endfor %}
   run_once: True
 
 - name: Pulling cephx keyring for manila

@@ -21,7 +21,7 @@ openstack:
 
 analyzers:
 {% for host in groups['skydive-analyzer'] %}
-  - {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ skydive_analyzer_port }}
+  - {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ skydive_analyzer_port }}
 {% endfor %}
 
 etcd:
@@ -30,13 +30,13 @@ etcd:
   embedded: false
   servers:
 {% for host in groups['etcd'] %}
-    - http://{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ etcd_client_port }}
+    - http://{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ etcd_client_port }}
 {% endfor %}
 {% else %}
   embedded: true
   servers:
 {% for host in groups['skydive-analyzer'] %}
-  - http://{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ etcd_client_port }}
+  - http://{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ etcd_client_port }}
 {% endfor %}
   listen: {{ api_interface_address }}:{{ etcd_client_port }}
 {% endif %}

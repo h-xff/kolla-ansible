@@ -10,7 +10,7 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups['prometheus'] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ prometheus_port }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ prometheus_port }}'
 {% endfor %}
 
 {% if enable_prometheus_node_exporter | bool %}
@@ -18,7 +18,7 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups['prometheus-node-exporter'] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_node_exporter_port'] }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ hostvars[host]['prometheus_node_exporter_port'] }}'
 {% endfor %}
 {% endif %}
 
@@ -27,7 +27,7 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups['prometheus-mysqld-exporter'] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_mysqld_exporter_port'] }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ hostvars[host]['prometheus_mysqld_exporter_port'] }}'
 {% endfor %}
 {% endif %}
 
@@ -36,7 +36,7 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups['prometheus-haproxy-exporter'] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_haproxy_exporter_port'] }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ hostvars[host]['prometheus_haproxy_exporter_port'] }}'
 {% endfor %}
 {% endif %}
 
@@ -45,7 +45,7 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups['prometheus-memcached-exporter'] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_memcached_exporter_port'] }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ hostvars[host]['prometheus_memcached_exporter_port'] }}'
 {% endfor %}
 {% endif %}
 
@@ -54,6 +54,6 @@ scrape_configs:
     static_configs:
       - targets:
 {% for host in groups["prometheus-cadvisor"] %}
-        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_cadvisor_port'] }}'
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']] | kolla_first_intf_address }}:{{ hostvars[host]['prometheus_cadvisor_port'] }}'
 {% endfor %}
 {% endif %}

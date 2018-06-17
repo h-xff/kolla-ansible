@@ -195,7 +195,7 @@ template for Keystone is:
     verbose = {{ keystone_verbose }}
     debug = {{ keystone_debug }}
 
-    bind_host = {{ ansible_br_mgmt['ipv4']['address'] }}
+    bind_host = {{ ansible_br_mgmt | kolla_first_intf_address  }}
 
     admin_token = {{ keystone_admin_token }}
 
