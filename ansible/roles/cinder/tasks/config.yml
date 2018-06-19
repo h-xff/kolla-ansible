@@ -119,6 +119,23 @@
       skip: "{{ not enable_cinder_backend_nfs | bool and not enable_cinder_backend_hnas_nfs | bool }}"
   when: inventory_hostname in groups['cinder-volume']
 
+- name: Copying over cinder haproxy config
+  vars:
+    service: "{{ item.value }}"
+  template:
+    src: "haproxy_single_service.cfg.j2"
+    dest: "{{ node_config_directory }}/haproxy/services.d/{{ item.key }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[haproxy_group_name]
+    - service.enabled | bool
+    - enable_haproxy | bool
+    - item.value.haproxy is defined
+  with_dict: "{{ cinder_services }}"
+  notify:
+    - Restart haproxy container
+
 - name: Check cinder containers
   become: true
   kolla_docker:

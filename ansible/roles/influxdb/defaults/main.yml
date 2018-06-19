@@ -12,6 +12,21 @@ influxdb_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "influxdb:/var/lib/influxdb"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      influxdb_admin:
+        enabled: "{{ enable_influxdb }}"
+        mode: "http" # TODO: is this http?
+        external: false
+        secure: false
+        port: "{{ influxdb_admin_port }}"
+        host_group: "influxdb"
+      influxdb_http:
+        enabled: "{{ enable_influxdb }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ influxdb_http_port }}"
+        host_group: "influxdb"
 
 
 ####################

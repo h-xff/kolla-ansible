@@ -1,6 +1,25 @@
 ---
 project_name: "ceph"
 
+ceph_services:
+  ceph-rgw:
+    enabled: "{{ enable_ceph_rgw|bool }}"
+    haproxy:
+      radosgw:
+        enabled: "{{ enable_ceph|bool and enable_ceph_rgw|bool }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ rgw_port }}"
+        host_group: "ceph-rgw"
+      radosgw_external:
+        enabled: "{{ enable_ceph|bool and enable_ceph_rgw|bool }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ rgw_port }}"
+        host_group: "ceph-rgw"
+
 
 ####################
 # Docker

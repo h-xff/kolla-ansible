@@ -9,6 +9,21 @@ monasca_services:
       - "{{ node_config_directory }}/monasca-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+    haproxy:
+      monasca_api:
+        enabled: "{{ enable_monasca }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ monasca_api_port }}"
+        host_group: "monasca-api"
+      monasca_api_external:
+        enabled: "{{ enable_monasca }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ monasca_api_port }}"
+        host_group: "monasca-api"
   monasca-log-api:
     container_name: monasca_log_api
     group: monasca-log-api
@@ -18,6 +33,21 @@ monasca_services:
       - "{{ node_config_directory }}/monasca-log-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla"
+    haproxy:
+      monasca_log_api:
+        enabled: "{{ enable_monasca }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ monasca_log_api_port }}"
+        host_group: "monasca-log-api"
+      monasca_log_api_external:
+        enabled: "{{ enable_monasca }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ monasca_log_api_port }}"
+        host_group: "monasca-log-api"
 
 ####################
 # Databases

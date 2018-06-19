@@ -12,6 +12,21 @@ cinder_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "{{ kolla_dev_repos_directory ~ '/cinder/cinder:/var/lib/kolla/venv/lib/python2.7/site-packages/cinder' if cinder_dev_mode | bool else '' }}"
+    haproxy:
+      cinder_api:
+        enabled: "{{ enable_cinder }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ cinder_api_port }}"
+        host_group: "cinder-api"
+      cinder_api_external:
+        enabled: "{{ enable_cinder }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ cinder_api_port }}"
+        host_group: "cinder-api"
   cinder-scheduler:
     container_name: cinder_scheduler
     group: cinder-scheduler

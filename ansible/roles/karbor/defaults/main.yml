@@ -11,6 +11,21 @@ karbor_services:
       - "{{ node_config_directory }}/karbor-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      karbor_api:
+        enabled: "{{ enable_karbor }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ karbor_api_port }}"
+        host_group: "karbor-api"
+      karbor_api_external:
+        enabled: "{{ enable_karbor }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ karbor_api_port }}"
+        host_group: "karbor-api"
   karbor-protection:
     container_name: karbor_protection
     group: karbor-protection
