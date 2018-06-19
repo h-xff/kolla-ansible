@@ -46,6 +46,24 @@
   notify:
     - Restart rabbitmq container
 
+- name: Copying over rabbitmq haproxy config
+  vars:
+    service: "{{ item.value }}"
+#    haproxy_service: "{{ haproxy_services['haproxy_services']['haproxy'] }}"
+  template:
+    src: "haproxy_single_service.cfg.j2"
+    dest: "{{ node_config_directory }}/haproxy/services.d/{{ item.key }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[haproxy_group_name]
+    - service.enabled | bool
+    - enable_haproxy | bool
+    - item.value.haproxy is defined
+  with_dict: "{{ rabbitmq_services }}"
+#  notify:
+#    - Restart haproxy container
+
 - name: Check rabbitmq containers
   become: true
   kolla_docker:
