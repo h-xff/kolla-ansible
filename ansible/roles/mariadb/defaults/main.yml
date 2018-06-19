@@ -12,6 +12,29 @@ mariadb_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "mariadb:/var/lib/mysql"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      mariadb:
+        enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
+        mode: "tcp"
+        port: "{{ mariadb_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+          - "option mysql-check user haproxy post-41"
+      mariadb_external_lb:
+        enabled: "{{ enable_mariadb|bool and enable_external_mariadb_load_balancer|bool }}"
+        mode: "tcp"
+        port: "{{ mariadb_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{% for host in groups['mariadb'] %}    server {{ host }} {{ host }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
 
 
 ####################
