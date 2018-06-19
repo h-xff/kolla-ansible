@@ -11,6 +11,12 @@ elasticsearch_services:
       - "{{ node_config_directory }}/elasticsearch/:{{ container_config_directory }}/"
       - "/etc/localtime:/etc/localtime:ro"
       - "elasticsearch:/var/lib/elasticsearch/data"
+    haproxy:
+      elasticsearch:
+        enabled: "{{ enable_elasticsearch }}"
+        mode: "http"
+        external: false
+        port: "{{ elasticsearch_port }}"
 
 
 ####################
