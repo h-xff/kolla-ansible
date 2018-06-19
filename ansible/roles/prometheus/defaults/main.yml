@@ -12,6 +12,12 @@ prometheus_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "prometheus:/var/lib/prometheus"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      prometheus_server:
+        enabled: "{{ enable_prometheus }}"
+        mode: "http"
+        external: false
+        port: "{{ prometheus_port }}"
   prometheus-node-exporter:
     container_name: prometheus_node_exporter
     group: prometheus-node-exporter

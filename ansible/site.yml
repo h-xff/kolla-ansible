@@ -55,6 +55,15 @@
     - role: prechecks
       when: kolla_action == "precheck"
 
+- name: Apply role haproxy
+  gather_facts: false
+  hosts:
+    - haproxy
+  roles:
+    - { role: haproxy,
+        tags: haproxy,
+        when: enable_haproxy | bool }
+
 - name: Apply role chrony
   gather_facts: false
   hosts:
@@ -121,15 +130,6 @@
     - { role: redis,
         tags: redis,
         when: enable_redis | bool }
-
-- name: Apply role haproxy
-  gather_facts: false
-  hosts:
-    - haproxy
-  roles:
-    - { role: haproxy,
-        tags: haproxy,
-        when: enable_haproxy | bool }
 
 - name: Apply role kibana
   gather_facts: false
