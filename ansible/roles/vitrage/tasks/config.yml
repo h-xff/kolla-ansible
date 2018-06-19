@@ -103,6 +103,23 @@
     - Restart vitrage-notifier container
     - Restart vitrage-ml container
 
+- name: Copying over vitrage haproxy config
+  vars:
+    service: "{{ item.value }}"
+  template:
+    src: "{{ haproxy_service_template }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/{{ item.key }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[haproxy_group_name]
+    - service.enabled | bool
+    - enable_haproxy | bool
+    - item.value.haproxy is defined
+  with_dict: "{{ vitrage_services }}"
+  notify:
+    - Restart haproxy container
+
 - name: Check vitrage containers
   become: true
   kolla_docker:
