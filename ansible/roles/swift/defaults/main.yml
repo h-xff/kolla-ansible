@@ -1,6 +1,24 @@
 ---
 project_name: "swift"
 
+swift_services:
+  swift-api:
+    group: swift-proxy-server
+    enabled: true
+    haproxy:
+      swift_api:
+        enabled: "{{ enable_swift }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ swift_proxy_server_port }}"
+      swift_api_external:
+        enabled: "{{ enable_swift }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ swift_proxy_server_port }}"
+
 ####################
 # Docker
 ####################

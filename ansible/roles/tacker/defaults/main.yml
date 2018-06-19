@@ -12,6 +12,21 @@ tacker_services:
       - "{{ kolla_dev_repos_directory ~ '/tacker/tacker:/var/lib/kolla/venv/lib/python2.7/site-packages/tacker' if tacker_dev_mode | bool else '' }}"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      tacker_server:
+        enabled: "{{ enable_tacker }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ tacker_server_port }}"
+        host_group: "tacker"
+      tacker_server_external:
+        enabled: "{{ enable_tacker }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ tacker_server_port }}"
+        host_group: "tacker"
   tacker-conductor:
     container_name: "tacker_conductor"
     group: "tacker-conductor"

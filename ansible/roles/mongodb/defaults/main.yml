@@ -13,6 +13,13 @@ mongodb_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "mongodb:/var/lib/mongodb"
+    haproxy:
+      mongodb:
+        enabled: "{{ enable_mongodb }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ mongodb_port }}"
 
 
 ####################

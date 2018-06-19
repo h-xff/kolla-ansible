@@ -12,6 +12,19 @@ grafana_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "grafana:/var/lib/grafana/"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      grafana_server:
+        enabled: "{{ enable_grafana }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ grafana_server_port }}"
+      grafana_server_external:
+        enabled: "{{ enable_grafana }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ grafana_server_port }}"
 
 ####################
 # Database

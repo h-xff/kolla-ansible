@@ -12,6 +12,19 @@ zun_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      zun_api:
+        enabled: "{{ enable_zun }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ zun_api_port }}"
+      zun_api_external:
+        enabled: "{{ enable_zun }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ zun_api_port }}"
   zun-compute:
     container_name: zun_compute
     group: zun-compute

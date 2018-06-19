@@ -12,6 +12,19 @@ trove_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "trove:/var/lib/trove/"
+    haproxy:
+      trove_api:
+        enabled: "{{ enable_trove }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ trove_api_port }}"
+      trove_api_external:
+        enabled: "{{ enable_trove }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ trove_api_port }}"
   trove-conductor:
     container_name: trove_conductor
     group: trove-conductor

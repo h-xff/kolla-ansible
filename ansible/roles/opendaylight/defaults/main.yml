@@ -13,6 +13,25 @@ opendaylight_services:
       - "{{ node_config_directory }}/opendaylight/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      opendaylight_api:
+        enabled: "{{ enable_opendaylight }}"
+        mode: "http"
+        port: "{{ opendaylight_haproxy_restconf_port }}"
+        backend_http_extra:
+         - "balance source"
+      opendaylight_api_backup:
+        enabled: "{{ enable_opendaylight }}"
+        mode: "http"
+        port: "{{ opendaylight_haproxy_restconf_port_backup }}"
+        backend_http_extra:
+         - "balance source"
+      opendaylight_websocket:
+        enabled: "{{ enable_opendaylight }}"
+        mode: "http"
+        port: "{{ opendaylight_websocket_port }}"
+        backend_http_extra:
+         - "balance source"
 
 ####################
 # Docker
