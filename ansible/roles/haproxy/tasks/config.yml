@@ -20,6 +20,20 @@
     - item.value.enabled | bool
   with_dict: "{{ haproxy_services }}"
 
+- name: Ensuring service config subdir exists
+  vars:
+    service: "{{ haproxy_services['haproxy'] }}"
+  file:
+    path: "{{ node_config_directory }}/haproxy/services.d"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - enable_haproxy | bool
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -48,9 +62,9 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   with_first_found:
-    - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy.cfg"
-    - "{{ node_custom_config }}/haproxy/haproxy.cfg"
-    - "haproxy.cfg.j2"
+    - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_main.cfg"
+    - "{{ node_custom_config }}/haproxy/haproxy_main.cfg"
+    - "haproxy_main.cfg.j2"
   notify:
     - Restart haproxy container
     - Ensuring latest haproxy config is used
