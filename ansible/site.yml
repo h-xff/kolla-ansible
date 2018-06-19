@@ -56,6 +56,15 @@
     - role: prechecks
       when: kolla_action == "precheck"
 
+- name: Apply role haproxy
+  gather_facts: false
+  hosts:
+    - haproxy
+  roles:
+    - { role: haproxy,
+        tags: haproxy,
+        when: enable_haproxy | bool }
+
 - name: Apply role chrony
   gather_facts: false
   hosts:
@@ -123,15 +132,6 @@
         tags: redis,
         when: enable_redis | bool }
 
-- name: Apply role haproxy
-  gather_facts: false
-  hosts:
-    - haproxy
-  roles:
-    - { role: haproxy,
-        tags: haproxy,
-        when: enable_haproxy | bool }
-
 - name: Apply role kibana
   gather_facts: false
   hosts: kibana
@@ -141,6 +141,14 @@
         tags: kibana,
         when: enable_kibana | bool }
 
+- name: Apply role mariadb
+  gather_facts: false
+  hosts: mariadb
+  roles:
+    - { role: mariadb,
+        tags: mariadb,
+        when: enable_mariadb | bool }
+
 - name: Apply role memcached
   gather_facts: false
   hosts: memcached
@@ -149,14 +157,6 @@
     - { role: memcached,
         tags: [memcache, memcached],
         when: enable_memcached | bool }
-
-- name: Apply role mariadb
-  gather_facts: false
-  hosts: mariadb
-  roles:
-    - { role: mariadb,
-        tags: mariadb,
-        when: enable_mariadb | bool }
 
 - name: Apply role prometheus
   gather_facts: false

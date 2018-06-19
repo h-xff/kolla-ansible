@@ -1,10 +1,11 @@
 ---
 project_name: "haproxy"
+haproxy_group_name: "haproxy"
 
 haproxy_services:
   haproxy:
     container_name: haproxy
-    group: haproxy
+    group: "{{ haproxy_group_name }}"
     enabled: true
     image: "{{ haproxy_image_full }}"
     privileged: True
@@ -26,6 +27,35 @@ haproxy_services:
       - "haproxy_socket:/var/lib/kolla/haproxy/"
     dimensions: "{{ keepalived_dimensions }}"
 
+haproxy_service_template: "haproxy_single_service_listen.cfg.j2"
+
+# Extra frontend/backend options (additive with locally defined options)
+haproxy_frontend_http_extra:
+  - "option httplog"
+  - "option forwardfor"
+haproxy_frontend_tcp_extra:
+  - "option tcplog"
+haproxy_backend_http_extra: []
+haproxy_backend_tcp_extra: []
+
+haproxy_health_check: "check inter 2000 rise 2 fall 5"
+
+# Default timeout values
+haproxy_http_request_timeout: "10s"
+haproxy_queue_timeout: "1m"
+haproxy_connect_timeout: "10s"
+haproxy_client_timeout: "1m"
+haproxy_server_timeout: "1m"
+haproxy_check_timeout: "10s"
+
+# Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
+haproxy_defaults_balance: "roundrobin"
+
+# Service specific haproxy options
+haproxy_glance_api_client_timeout: "6h"
+haproxy_glance_api_server_timeout: "6h"
+haproxy_outward_rabbitmq_client_timeout: "1h"
+haproxy_outward_rabbitmq_server_timeout: "1h"
 
 ####################
 # Docker
@@ -38,26 +68,11 @@ haproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 haproxy_tag: "{{ openstack_release }}"
 haproxy_image_full: "{{ haproxy_image }}:{{ haproxy_tag }}"
 
-haproxy_client_timeout: "1m"
-haproxy_server_timeout: "1m"
-
-# Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
-haproxy_defaults_balance: "roundrobin"
-
-haproxy_glance_api_client_timeout: "6h"
-haproxy_glance_api_server_timeout: "6h"
-
-haproxy_outward_rabbitmq_client_timeout: "1h"
-haproxy_outward_rabbitmq_server_timeout: "1h"
-
 syslog_server: "{{ api_interface_address }}"
 syslog_haproxy_facility: "local1"
 
 # Traffic mode. Valid options are [ multicast, unicast ]
 keepalived_traffic_mode: "multicast"
-
-haproxy_listen_tcp_extra: []
-haproxy_listen_http_extra: []
 
 # Extended global configuration, optimization options.
 haproxy_max_connections: 4000
