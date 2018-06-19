@@ -32,6 +32,31 @@ solum_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "{{ kolla_dev_repos_directory ~ '/solum/solum:/var/lib/kolla/venv/lib/python2.7/site-packages/solum' if solum_dev_mode | bool else '' }}"
+    haproxy:
+      solum_application_deployment:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: false
+        port: "{{ solum_application_deployment_port }}"
+        host_group: "solum-application-deployment"
+      solum_application_deployment_external:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: true
+        port: "{{ solum_application_deployment_port }}"
+        host_group: "solum-application-deployment"
+      solum_image_builder:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: false
+        port: "{{ solum_image_builder_port }}"
+        host_group: "solum-image-builder"
+      solum_image_builder_external:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: true
+        port: "{{ solum_image_builder_port }}"
+        host_group: "solum-image-builder"
   solum-conductor:
     container_name: solum_conductor
     group: solum-conductor
@@ -42,7 +67,6 @@ solum_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
       - "{{ kolla_dev_repos_directory ~ '/solum/solum:/var/lib/kolla/venv/lib/python2.7/site-packages/solum' if solum_dev_mode | bool else '' }}"
-
 
 ####################
 # Database
