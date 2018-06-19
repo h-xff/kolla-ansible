@@ -1,0 +1,16 @@
+---
+- name: "Copying over {{ project_name }} haproxy config"
+  vars:
+    service: "{{ item.value }}"
+  template:
+    src: "{{ haproxy_service_template }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/{{ item.key }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - service.enabled | bool
+    - service.haproxy is defined
+    - enable_haproxy | bool
+  with_dict: "{{ project_services }}"
+  notify:
+    - Restart haproxy container

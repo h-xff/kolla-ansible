@@ -12,6 +12,17 @@ kibana_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ kibana_dimensions }}"
+    haproxy:
+      kibana:
+        enabled: "{{ enable_kibana }}"
+        mode: "http"
+        external: false
+        port: "{{ kibana_server_port }}"
+      kibana_external:
+        enabled: "{{ enable_kibana }}"
+        mode: "http"
+        external: true
+        port: "{{ kibana_server_port }}"
 
 
 ####################
