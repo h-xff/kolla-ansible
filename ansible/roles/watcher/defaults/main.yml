@@ -12,6 +12,19 @@ watcher_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "{{ kolla_dev_repos_directory ~ '/watcher/watcher:/var/lib/kolla/venv/lib/python2.7/site-packages/watcher' if watcher_dev_mode | bool else '' }}"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      watcher_api:
+        enabled: "{{ enable_watcher }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ watcher_api_port }}"
+      watcher_api_external:
+        enabled: "{{ enable_watcher }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ watcher_api_port }}"
   watcher-applier:
     container_name: watcher_applier
     group: watcher-applier

@@ -11,6 +11,19 @@ panko_services:
       - "{{ node_config_directory }}/panko-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      panko_api:
+        enabled: "{{ enable_panko }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ panko_api_port }}"
+      panko_api_external:
+        enabled: "{{ enable_panko }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ panko_api_port }}"
 
 
 ####################

@@ -11,6 +11,19 @@ octavia_services:
       - "{{ node_config_directory }}/octavia-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      octavia_api:
+        enabled: "{{ enable_octavia }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ octavia_api_port }}"
+      octavia_api_external:
+        enabled: "{{ enable_octavia }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ octavia_api_port }}"
   octavia-health-manager:
     container_name: octavia_health_manager
     group: octavia-health-manager

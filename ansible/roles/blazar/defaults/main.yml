@@ -11,6 +11,19 @@ blazar_services:
       - "{{ node_config_directory }}/blazar-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      blazar_api:
+        enabled: "{{ enable_blazar }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ blazar_api_port }}"
+      blazar_api_external:
+        enabled: "{{ enable_blazar }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ blazar_api_port }}"
   blazar-manager:
     container_name: blazar_manager
     group: blazar-manager

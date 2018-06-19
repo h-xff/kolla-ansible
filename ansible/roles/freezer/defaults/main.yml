@@ -12,6 +12,19 @@ freezer_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "freezer:/var/lib/freezer/"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      freezer_api:
+        enabled: "{{ enable_freezer }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ freezer_api_port }}"
+      freezer_api_external:
+        enabled: "{{ enable_freezer }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ freezer_api_port }}"
   freezer-scheduler:
     container_name: freezer_scheduler
     group: freezer-scheduler

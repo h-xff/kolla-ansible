@@ -38,6 +38,38 @@ solum_services:
       - "{{ node_config_directory }}/solum-conductor/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+  solum-image-builder: # TODO(rm_work): Is this supposed to be something else?
+    group: solum-image-builder
+    enabled: true
+    haproxy:
+      solum_image_builder:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ solum_image_builder_port }}"
+      solum_image_builder_external:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ solum_image_builder_port }}"
+  solum-application-deployment: # TODO(rm_work): Is this supposed to be solum-deployer?
+    group: solum-application-deployment
+    enabled: true
+    haproxy:
+      solum_application_deployment:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: false
+        secure: false
+        port: "{{ solum_application_deployment_port }}"
+      solum_application_deployment_external:
+        enabled: "{{ enable_solum }}"
+        mode: "http"
+        external: true
+        secure: true
+        port: "{{ solum_application_deployment_port }}"
 
 
 ####################
