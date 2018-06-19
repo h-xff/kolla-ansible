@@ -42,6 +42,23 @@
     - Restart skydive-analyzer container
     - Restart skydive-agent container
 
+- name: Copying over skydive haproxy config
+  vars:
+    service: "{{ item.value }}"
+  template:
+    src: "{{ haproxy_service_template }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/{{ item.key }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[haproxy_group_name]
+    - service.enabled | bool
+    - enable_haproxy | bool
+    - item.value.haproxy is defined
+  with_dict: "{{ skydive_services }}"
+  notify:
+    - Restart haproxy container
+
 - name: Check skydive containers
   become: true
   kolla_docker:
