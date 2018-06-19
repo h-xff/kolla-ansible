@@ -11,6 +11,17 @@ searchlight_services:
       - "{{ node_config_directory }}/searchlight-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
+    haproxy:
+      searchlight_api:
+        enabled: "{{ enable_searchlight }}"
+        mode: "http"
+        external: false
+        port: "{{ searchlight_api_port }}"
+      searchlight_api_external:
+        enabled: "{{ enable_searchlight }}"
+        mode: "http"
+        external: true
+        port: "{{ searchlight_api_port }}"
   searchlight-listener:
     container_name: searchlight_listener
     group: searchlight-listener
