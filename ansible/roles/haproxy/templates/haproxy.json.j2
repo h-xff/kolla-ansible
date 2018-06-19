@@ -1,6 +1,6 @@
 {% set haproxy_cmd='/usr/sbin/haproxy -W -db' if kolla_base_distro in ['ubuntu']  else '/usr/sbin/haproxy-systemd-wrapper' %}
 {
-    "command": "{{ haproxy_cmd }} -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid",
+    "command": "bash -c 'find {{ container_config_directory }}/services.d/ -mindepth 1 -print0 | xargs -0 -Icfg echo -f cfg | xargs {{ haproxy_cmd }} -p /run/haproxy.pid -f /etc/haproxy/haproxy.cfg'",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/haproxy.cfg",
