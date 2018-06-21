@@ -12,10 +12,9 @@
 - include: bootstrap_service.yml
   vars:
     neutron_lbaas_agent: "{{ neutron_services['neutron-lbaas-agent'] }}"
-    neutron_vpnaas_agent: "{{ neutron_services['neutron-vpnaas-agent'] }}"
     neutron_server: "{{ neutron_services['neutron-server'] }}"
   when: (neutron_lbaas_agent.enabled | bool)
-        or (neutron_vpnaas_agent.enabled | bool)
+        or (neutron_vpnaas_agent | bool)
         or (enable_neutron_sfc | bool and neutron_server.enabled | bool)
 
 - name: Flush Handlers
