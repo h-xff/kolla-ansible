@@ -11,16 +11,35 @@
   run_once: True
   when: check_cephfs.rc != 0
 
-- name: Get cephfs addr
-  set_fact: cephfs_addr={% for host in groups['ceph-mon'] %}{{ hostvars[host]['ansible_' + hostvars[host]['storage_interface']]['ipv4']['address'] }}{% if loop.last %}:6789:/{% else %},{% endif %}{% endfor %}
-  run_once: True
+- name: create temporary file
+  tempfile:
+    state: file
+    suffix: ceph.conf
+  register: ceph_conf
+  run_once: true
 
-- name: Pulling cephx keyring for manila
-  command: docker exec ceph_mon ceph auth get-key client.manila
+- name: fetch ceph.conf
+  fetch:
+    src: "{{ node_config_directory }}/manila-share/ceph.conf"
+    dest: "{{ ceph_conf.path }}"
+    flat: true
+  run_once: true
+
+- name: Get cephfs addr
+  set_fact:
+    cephfs_addr: "{{ lookup('ini', 'mon_host section=global file={{ ceph_conf.path }}') | trim }}:/"
+  run_once: true
+
+- name: Get cephfs secret
+  command: docker exec manila_share ceph-authtool -p /etc/ceph/ceph.client.manila.keyring -n client.manila
   register: manila_keyring
-  delegate_to: "{{ groups['ceph-mon'][0] }}"
   changed_when: False
   run_once: True
+
+- name: remove temporary file
+  file:
+    name: "{{ ceph_conf.path }}"
+    state: absent
 
 - name: Umount cephfs
   command: "docker exec -u 0 manila_share umount /tmp/cephfs/"
