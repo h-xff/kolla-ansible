@@ -30,7 +30,6 @@
 
 - include: fix_cephfs_owner.yml
   when:
-    - enable_ceph | bool
-    - enable_ceph_mds | bool
+    - (enable_ceph_mds | bool and enable_ceph | bool) or not enable_ceph | bool
     - enable_manila_backend_cephfs_native | bool
     - inventory_hostname in groups['manila-share']
