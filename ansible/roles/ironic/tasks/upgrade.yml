@@ -4,6 +4,50 @@
         (inventory_hostname in groups['ironic-api'] or
         inventory_hostname in groups['ironic-inspector'])
 
+# Pin release version
+- include: config.yml
+  vars:
+    pin_release_version: "queens"
+    config_service: "ironic-conductor"
+
+# Upgrade ironic-conductor
+# Pull new image
+- name: Pulling ironic-conductor images
+  vars:
+    ironic_conductor: ironic_services["ironic-conductor"]
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ ironic_conductor.image }}"
+  when:
+    - inventory_hostname in groups[ironic_conductor.group]
+    - ironic_conductor.enabled | bool
+
+- name: Flush handlers
+  meta: flush_handlers
+
+
+# Upgrade ironic-api
+- include: config.yml
+  vars:
+    pin_release_version: "queens"
+    config_service: "ironic-api"
+# Pull new image
+- name: Pulling ironic-api images
+  vars:
+    ironic_api: ironic_services["ironic-api"]
+  kolla_docker:
+    action: "pull_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ ironic_api.image }}"
+  when:
+    - inventory_hostname in groups[ironic_api.group]
+    - ironic_api.enabled | bool
+
+- name: Flush handlers
+  meta: flush_handlers
+
+# Unpin version
 - include: config.yml
 
 - include: bootstrap_service.yml

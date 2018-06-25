@@ -61,6 +61,7 @@
     - item.key in [ "ironic-api", "ironic-conductor" ]
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - (config_service is defined) and (item.key == config_service)
   with_dict: "{{ ironic_services }}"
   notify:
     - "Restart {{ item.key }} container"
@@ -82,6 +83,7 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+    - (config_service is defined) and (config_service == "ironic_inspector")
   notify:
     - Restart ironic-inspector container
 
