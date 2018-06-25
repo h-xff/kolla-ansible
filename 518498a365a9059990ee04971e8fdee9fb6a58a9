@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f7c97a3_3c8d9530",
+        "filename": "ansible/roles/ironic/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-06-25T13:16:25Z",
+      "side": 1,
+      "message": "The logic is wrong here. Should be:\n\nconfig_service is not defined or item.key \u003d\u003d config_service",
+      "revId": "518498a365a9059990ee04971e8fdee9fb6a58a9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_dc7fc114",
+        "filename": "ansible/roles/ironic/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-06-25T13:16:25Z",
+      "side": 1,
+      "message": "As above. Also, should be ironic-inspector. Also, we don\u0027t need to do a rolling upgrade for inspector so this isn\u0027t required at all.",
+      "revId": "518498a365a9059990ee04971e8fdee9fb6a58a9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_fc339d5f",
+        "filename": "ansible/roles/ironic/tasks/upgrade.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-06-25T13:16:25Z",
+      "side": 1,
+      "message": "There should be 5 phases to the upgrade.\n\n1. Old api, old conductor\n2. Old api, new conductor (pinned)\n3. New api (pinned), new conductor (pinned)\n4. New api (pinned), new conductor\n5. New api, new conductor.\n\nHow about swapping the order of the api and conductor restarts in handlers to make conductor restart first? Then you could just do.\n\n* Config both, pinned\n* Flush handlers\n* Config both, unpinned\n* Flush handlers\n\nDoes that make sense?",
+      "revId": "518498a365a9059990ee04971e8fdee9fb6a58a9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_dc302158",
+        "filename": "ansible/roles/ironic/tasks/upgrade.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-06-25T13:16:25Z",
+      "side": 1,
+      "message": "Why are we pulling images here? Also, we\u0027re only pulling ironic conductor and api images, what about the rest?",
+      "revId": "518498a365a9059990ee04971e8fdee9fb6a58a9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
