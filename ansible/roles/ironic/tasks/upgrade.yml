@@ -1,12 +1,44 @@
 ---
-- include: register.yml
-  when: enable_keystone | bool and
-        (inventory_hostname in groups['ironic-api'] or
-        inventory_hostname in groups['ironic-inspector'])
-
+# Pin release version
 - include: config.yml
+  vars:
+    pin_release_version: "queens"
+
+- include: pull.yml
+  when: inventory_hostname == groups["ironic-api"][0] or
+        inventory_hostname == groups["ironic-inspector"][0]
 
 - include: bootstrap_service.yml
+  when: inventory_hostname == groups["ironic-api"][0] or
+        inventory_hostname == groups["ironic-inspector"][0]
+
+- include: pull.yml
 
 - name: Flush handlers
   meta: flush_handlers
+
+# Unpin version
+- include: config.yml
+
+- name: Flush handlers
+  meta: flush_handlers
+
+- name: Running Ironic online data migration
+  vars:
+    ironic_api: "{{ ironic_services['ironic-api'] }}"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_OSM:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ ironic_api.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_ironic"
+    restart_policy: "never"
+    volumes: "{{ ironic_api.volumes }}"
+  run_once: True
+  delegate_to: "{{ groups[ironic_api.group][0] }}"
+  when: inventory_hostname in groups[ironic_api.group]
