@@ -452,6 +452,12 @@ the correct versions.
 
      .. end
 
+     .. note::
+
+        Kolla allows users to extend or override the docker daemon options.
+        For example, customize the MTU of container: :command:`kolla-ansible
+        -i ./multinode bootstrap-servers  -e "docker_custom_option=--mtu 1400"`.
+
   #. Do pre-deployment checks for hosts:
 
      .. code-block:: console
