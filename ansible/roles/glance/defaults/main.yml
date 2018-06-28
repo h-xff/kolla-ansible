@@ -51,6 +51,11 @@ glance_services:
         mode: "http"
         external: false
         port: "{{ glance_registry_port }}"
+      glance_registry_tls:
+        enabled: "{{ enable_glance|bool and not kolla_insecure_internal_endpoints|bool }}"
+        mode: "http"
+        external: true
+        port: "{{ glance_registry_port }}"
 
 ####################
 # Notification
