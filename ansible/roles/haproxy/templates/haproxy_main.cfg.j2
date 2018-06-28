@@ -18,6 +18,9 @@ global
     ssl-default-bind-options no-sslv3 no-tlsv10
     tune.ssl.default-dh-param 4096
     {% endif %}
+    {% if not kolla_insecure_internal_endpoints | bool %}
+    ca-base /etc/ssl/certs
+    {% endif %}
 
 defaults
     log global

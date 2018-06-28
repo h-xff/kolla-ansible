@@ -57,8 +57,10 @@ listen {{ service_name }}
 {%- for haproxy_name, haproxy_service in haproxy.items() %}
     {# External defaults to false #}
     {% set external = haproxy_service.external|default(false) %}
+    {% set external_and_enabled = haproxy_service.enabled|bool and external and haproxy_enable_external_vip|bool %}
+    {% set internal_and_enabled = haproxy_service.enabled|bool and not external and kolla_insecure_internal_endpoints|bool %}
     {# Skip anything that is external when the external vip is not enabled #}
-    {% if haproxy_service.enabled|bool and (not external or haproxy_enable_external_vip|bool)%}
+    {% if internal_and_enabled or external_and_enabled %}
         {# Here we define variables and their defaults #}
         {# Custom member list can use jinja to generate a semicolon separated list #}
         {% set custom_member_list = haproxy_service.custom_member_list|default() %}
