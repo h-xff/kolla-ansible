@@ -16,6 +16,11 @@ function check_config {
     for f in $(sudo find /etc/kolla \
                 -not -regex /etc/kolla/config.* \
                 -not -path /etc/kolla \
+                -not -path /etc/kolla/certificates \
+                -not -path /etc/kolla/certificates/private \
+                -not -name openssl-kolla.cnf \
+                -not -name haproxy.crt \
+                -not -name haproxy-ca.crt \
                 -not -name admin-openrc.sh \
                 -not -name globals.yml \
                 -not -name header \
