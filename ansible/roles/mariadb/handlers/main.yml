@@ -28,7 +28,7 @@
 # https://github.com/ansible/ansible-modules-core/issues/2788
 - name: wait first mariadb container
   wait_for:
-    host: "{{ api_interface_address }}"
+    host: "{{ mariadb_interface_address }}"
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
@@ -63,7 +63,7 @@
 # https://github.com/ansible/ansible-modules-core/issues/2788
 - name: wait for slave mariadb
   wait_for:
-    host: "{{ api_interface_address }}"
+    host: "{{ mariadb_interface_address }}"
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
@@ -90,7 +90,7 @@
     environment:
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      DB_HOST: "{{ api_interface_address }}"
+      DB_HOST: "{{ mariadb_interface_address }}"
       DB_PORT: "{{ mariadb_port }}"
       DB_ROOT_PASSWORD: "{{ database_password }}"
     image: "{{ service.image }}"
@@ -126,7 +126,7 @@
 # https://github.com/ansible/ansible-modules-core/issues/2788
 - name: Waiting for master mariadb
   wait_for:
-    host: "{{ api_interface_address }}"
+    host: "{{ mariadb_interface_address }}"
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
@@ -153,7 +153,7 @@
     environment:
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      DB_HOST: "{{ api_interface_address }}"
+      DB_HOST: "{{ mariadb_interface_address }}"
       DB_PORT: "{{ mariadb_port }}"
       DB_ROOT_PASSWORD: "{{ database_password }}"
     image: "{{ service.image }}"
