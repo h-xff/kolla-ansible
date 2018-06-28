@@ -29,6 +29,11 @@ keystone_services:
         mode: "http"
         external: false
         port: "{{ keystone_admin_port }}"
+      keystone_admin_tls:
+        enabled: "{{ enable_keystone|bool and not kolla_insecure_internal_endpoints|bool }}"
+        mode: "http"
+        external: true
+        port: "{{ keystone_admin_port }}"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
