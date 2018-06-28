@@ -70,31 +70,17 @@ Configure Docker on all nodes
 
 After starting the registry, it is necessary to instruct Docker that
 it will be communicating with an insecure registry.
-For example, To enable insecure registry communication on CentOS,
-modify the ``/etc/sysconfig/docker`` file to contain the following where
+For example, To enable insecure registry communication,
+modify the ``/etc/docker/daemon.json`` file to contain the following where
 ``192.168.1.100`` is the IP address of the machine where the registry
 is currently running:
 
-.. path /etc/sysconfig/docker
-.. code-block:: ini
+.. path /etc/docker/daemon.json
+.. code-block:: json
 
-   INSECURE_REGISTRY="--insecure-registry 192.168.1.100:5000"
-
-.. end
-
-For Ubuntu, check whether its using upstart or systemd.
-
-.. code-block:: console
-
-   # stat /proc/1/exe
-   File: '/proc/1/exe' -> '/lib/systemd/systemd'
-
-Edit ``/etc/default/docker`` and add the following configuration:
-
-.. path /etc/default/docker
-.. code-block:: ini
-
-   DOCKER_OPTS="--insecure-registry 192.168.1.100:5000"
+   {
+     "insecure-registries" : ["192.168.1.100:5000"]
+   }
 
 .. end
 
