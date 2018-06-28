@@ -2,6 +2,9 @@
 - name: Waiting for nova-compute service up
   command: >
     docker exec kolla_toolbox openstack
+    {% if not kolla_verify_tls %}
+    --insecure
+    {% endif %}
     --os-interface internal
     --os-auth-url {{ keystone_admin_url }}
     --os-identity-api-version 3

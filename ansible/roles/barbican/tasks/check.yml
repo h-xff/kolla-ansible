@@ -2,6 +2,9 @@
 - name: Barbican sanity - storing a secret
   shell: >
     docker exec -t barbican_api openstack \
+    {% if not kolla_verify_tls|bool %}
+    --insecure
+    {% endif %}
     --os-auth-url={{ openstack_auth.auth_url }} \
     --os-password={{ openstack_auth.password }} \
     --os-username={{ openstack_auth.username }} \
@@ -14,6 +17,9 @@
 - name: Barbican sanity - fetch secret
   command: >
     docker exec -t barbican_api openstack
+    {% if not kolla_verify_tls|bool %}
+    --insecure
+    {% endif %}
     --os-auth-url={{ openstack_auth.auth_url }}
     --os-password={{ openstack_auth.password }}
     --os-username={{ openstack_auth.username }}
@@ -27,6 +33,9 @@
 - name: Barbican sanity - cleaning up
   command: >
     docker exec -t barbican_api openstack
+    {% if not kolla_verify_tls|bool %}
+    --insecure
+    {% endif %}
     --os-auth-url={{ openstack_auth.auth_url }}
     --os-password={{ openstack_auth.password }}
     --os-username={{ openstack_auth.username }}
