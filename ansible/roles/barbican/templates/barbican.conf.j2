@@ -55,6 +55,7 @@ user_domain_id = {{ default_user_domain_id }}
 username = {{ barbican_keystone_user }}
 password = {{ barbican_keystone_password }}
 auth_url = {{ keystone_admin_url }}
+insecure = {{ not kolla_verify_tls|bool }}
 auth_type = password
 
 memcache_security_strategy = ENCRYPT
@@ -63,6 +64,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [service_credentials]
 auth_url = {{ keystone_internal_url }}
+insecure = {{ not kolla_verify_tls|bool }}
 region_name = {{ openstack_region_name }}
 password = {{ barbican_keystone_password }}
 username = {{ barbican_keystone_user }}
