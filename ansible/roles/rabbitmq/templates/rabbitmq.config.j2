@@ -1,6 +1,6 @@
 [
   {kernel, [
-    {inet_dist_use_interface, {% raw %}{{% endraw %}{{ api_interface_address | regex_replace('\.', ',') }}}},
+    {inet_dist_use_interface, {% raw %}{{% endraw %}{{ rabbit_interface_address | regex_replace('\.', ',') }}}},
     {inet_dist_listen_min, {{ role_rabbitmq_cluster_port }}},
     {inet_dist_listen_max, {{ role_rabbitmq_cluster_port }}}
   ]},
@@ -9,13 +9,13 @@
     {hipe_compile, true},
 {% endif %}
     {tcp_listeners, [
-      {"{{ api_interface_address }}", {{ role_rabbitmq_port }}}
+      {"{{ rabbit_interface_address }}", {{ role_rabbitmq_port }}}
     ]},
     {cluster_partition_handling, autoheal}
   ]},
   {rabbitmq_management, [
     {listener, [
-      {ip, "{{ api_interface_address }}"},
+      {ip, "{{ rabbit_interface_address }}"},
       {port, {{ role_rabbitmq_management_port }}}
     ]},
     {load_definitions, "/etc/rabbitmq/definitions.json"}
