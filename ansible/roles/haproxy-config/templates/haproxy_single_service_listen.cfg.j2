@@ -44,6 +44,9 @@ listen {{ service_name }}
         {% set vip_address = kolla_internal_vip_address %}
     {% endif %}
     {{ "bind %s:%s %s"|e|format(vip_address, service_port, tls_option)|trim() }}
+    {% if not kolla_insecure_internal_endpoints|bool and service_mode != 'tcp' %}
+    {{ "bind %s:%s %s"|e|format(hostvars[inventory_hostname]['ansible_' + kolla_external_vip_interface]['ipv4']['address'], service_port, tls_option)|trim() }}
+    {% endif %}
     {# Redirect mode sets a redirect scheme instead of members #}
     {% if service_mode == 'redirect' %}
     redirect scheme https code 301 if !{ ssl_fc }
@@ -56,8 +59,19 @@ listen {{ service_name }}
             {% for host in groups[host_group] %}
                 {% set api_interface = "ansible_%s"|format(hostvars[host]['api_interface']) %}
                 {% set host_name = hostvars[host]['ansible_hostname'] %}
-                {% set host_ip = hostvars[host][api_interface]['ipv4']['address'] %}
-    server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check }}
+                {% if not kolla_insecure_internal_endpoints|bool and host == inventory_hostname and service_mode != 'tcp' %}
+                    {% set host_name = ansible_hostname %}
+                    {% set host_ip = "127.0.0.1" %}
+                {% elif not kolla_insecure_internal_endpoints|bool and service_mode != 'tcp' %}
+                    {% set host_ip = hostvars[host]['ansible_' + kolla_external_vip_interface]['ipv4']['address'] %}
+                    {% if kolla_verify_tls %}
+                        {% set extra_server_args = "backup ssl verify required ca-file %s verifyhost %s"|format(haproxy_ca_certs_bundle, kolla_external_vip_address) %}
+                    {% endif %}
+                        {% set extra_server_args = "backup ssl verify none" %}
+                {% else %}
+                    {% set host_ip = hostvars[host][api_interface]['ipv4']['address'] %}
+                {% endif %}
+    server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check }} {{ extra_server_args|default() }}
             {% endfor %}
         {% endif %}
     {% endif %}
@@ -65,17 +79,19 @@ listen {{ service_name }}
 
 {%- set haproxy = service.haproxy|default({}) %}
 {%- for haproxy_name, haproxy_service in haproxy.items() %}
+    {# Mode defaults to http #}
+    {% set mode = haproxy_service.mode|default('http') %}
     {# External defaults to false #}
     {% set external = haproxy_service.external|default(false)|bool %}
+    {% set external_and_enabled = haproxy_service.enabled|bool and external and haproxy_enable_external_vip|bool %}
+    {% set internal_and_enabled = haproxy_service.enabled|bool and not external and (kolla_insecure_internal_endpoints|bool or mode != 'http') %}
     {# Skip anything that is external when the external vip is not enabled #}
-    {% if haproxy_service.enabled|bool and (not external or haproxy_enable_external_vip|bool)%}
+    {% if internal_and_enabled or external_and_enabled %}
         {# Here we define variables and their defaults #}
         {# services can be listening on a different port than haproxy #}
         {% set listen_port = haproxy_service.listen_port|default(haproxy_service.port) %}
         {# Custom member list can use jinja to generate a semicolon separated list #}
         {% set custom_member_list = haproxy_service.custom_member_list|default(none) %}
-        {# Mode defaults to http #}
-        {% set mode = haproxy_service.mode|default('http') %}
         {# Use the parent host group but allow it to be overridden #}
         {% set host_group = haproxy_service.host_group|default(service.group) %}
         {# Additional options can be defined in config, and are additive to the global extras #}
