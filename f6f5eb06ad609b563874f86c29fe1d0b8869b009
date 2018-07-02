@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f7c97a3_f7a3259a",
+        "filename": "ansible/roles/aodh/tasks/config.yml",
+        "patchSetId": 17
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-02T11:31:07Z",
+      "side": 1,
+      "message": "Just a thought: This could be done with an include_role, something I\u0027ve been thinking about for a while as a way of reducing the duplication of code in kolla ansible. Something like this:\n\n- name: Copying over aodh haproxy config\n  include_role:\n    name: haproxy_service\n  vars:\n    haproxy_service_name: \"{{ item.key }}\"\n    haproxy_service: \"{{ item.value }}\"\n  with_dict: \"{{ aodh_services }}\"",
+      "revId": "f6f5eb06ad609b563874f86c29fe1d0b8869b009",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_177341ea",
+        "filename": "ansible/roles/haproxy/templates/haproxy_run.sh.j2",
+        "patchSetId": 17
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-02T11:31:07Z",
+      "side": 1,
+      "message": "Could add a short comment to say what this is doing - it wasn\u0027t immediately obvious to me whether this was generating  multiple -f arguments to a single command, or running multiple commands (it\u0027s the former).",
+      "revId": "f6f5eb06ad609b563874f86c29fe1d0b8869b009",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
