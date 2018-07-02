@@ -10,6 +10,20 @@
     - item.value.enabled | bool
   with_dict: "{{ sensu_services }}"
 
+- name: Ensure GD OMSA volume paths exist
+  vars:
+    service: "{{ sensu_services['sensu-client'] }}"
+  file:
+    path: "{{ item }}"
+    state: "directory"
+  become: true
+  when:
+    - service.enabled | bool
+    - inventory_hostname in groups[service.group]
+  with_items:
+    - /opt/dell/srvadmin/var/lib/openmanage/.ipc/
+    - /opt/dell/srvadmin/var/lib/openmanage/shrsvc/
+
 - name: Check if user-provided payload template for email exists
   local_action: stat path="{{ node_custom_config }}/sensu/slack-mail-template.erb"
   register: mail_template
