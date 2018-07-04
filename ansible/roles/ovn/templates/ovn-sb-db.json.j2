@@ -1,0 +1,19 @@
+{% set commands = [
+    '/usr/sbin/ovsdb-server',
+    '/var/lib/openvswitch/ovnsb.db',
+    '--pidfile=/run/openvswitch/ovnsb_db.pid',
+    '-vconsole:emer -vsyslog:err -vfile:info',
+    '--remote=punix:/run/openvswitch/ovnsb_db.sock',
+    '--unixctl=/run/openvswitch/ovnsb_db.ctl',
+    '--log-file=/var/log/kolla/openvswitch/ovsdb-server-sb.log'
+] %}
+{#
+    '--remote=db:OVN_Southbound,SB_Global,connections',
+    '--private-key=db:OVN_Southbound,SSL,private_key',
+    '--certificate=db:OVN_Southbound,SSL,certificate',
+    '--ca-cert=db:OVN_Southbound,SSL,ca_cert',
+#}
+{
+    "command": "{{ commands | join(' ') }}",
+    "config_files": []
+}

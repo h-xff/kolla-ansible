@@ -155,8 +155,9 @@ bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
 tunnel_interface_address: "{{ hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address'] }}"
 
-# Valid options are [ openvswitch, linuxbridge, vmware_nsxv, vmware_nsxv3, vmware_dvs, opendaylight ]
-neutron_plugin_agent: "openvswitch"
+# Valid options are [ openvswitch, linuxbridge, vmware_nsxv, vmware_nsxv3, vmware_dvs, opendaylight ovn]
+#neutron_plugin_agent: "openvswitch"
+neutron_plugin_agent: "ovn"
 
 # Valid options are [ internal, infoblox ]
 neutron_ipam_driver: "internal"
@@ -492,7 +493,8 @@ enable_neutron_infoblox_ipam_agent: "no"
 enable_nova_serialconsole_proxy: "no"
 enable_octavia: "no"
 enable_opendaylight: "no"
-enable_openvswitch: "{{ neutron_plugin_agent != 'linuxbridge' | bool }}"
+enable_openvswitch: "{{ neutron_plugin_agent == 'openvswitch' | bool }}"
+enable_ovn: "{{ neutron_plugin_agent == 'ovn' | bool }}"
 enable_ovs_dpdk: "no"
 enable_osprofiler: "no"
 enable_panko: "no"
