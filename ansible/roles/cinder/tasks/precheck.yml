@@ -38,3 +38,12 @@
     - enable_cinder | bool
     - enable_cinder_backend_lvm | bool
     - inventory_hostname in groups['cinder-volume']
+
+- name: Sanity check the cinder backup driver
+  run_once: true
+  local_action: fail msg="cinder_backup_driver is set to '{{ cinder_backup_driver }}' but '{{ item.0 }}' is not enabled"
+  when:
+    - enable_cinder_backup | bool
+    - cinder_backup_driver == item.0
+    - not item.1 | bool
+  loop: "{{ ['ceph', 'swift', 'nfs'] | zip([enable_ceph, enable_swift, enable_cinder_backend_nfs ]) | list }}"
