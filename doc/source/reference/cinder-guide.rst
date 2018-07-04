@@ -7,7 +7,7 @@ Cinder in Kolla
 Overview
 ~~~~~~~~
 
-Cinder can be deploying using Kolla and supports the following storage
+Cinder can be deployed using Kolla and supports the following storage
 backends:
 
 * ceph
