@@ -2,6 +2,57 @@
   "comments": [
     {
       "key": {
+        "uuid": "5f7c97a3_75eb3f11",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 733,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-06T16:02:09Z",
+      "side": 1,
+      "message": "This is the standard upgrade procedure for ironic, should we not use it by default?\n\nAlso, normally per-service options go in defaults/main.yml.",
+      "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_c58a8b63",
+        "filename": "ansible/roles/ironic/handlers/main.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-06T16:02:09Z",
+      "side": 1,
+      "message": "This will take all services down simultaneously, which is not really a rolling upgrade - there could be service downtime.\n\nDo we need something like https://review.openstack.org/#/c/482863 to support serial execution of these handlers?",
+      "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_8c55a5fb",
+        "filename": "ansible/roles/ironic/tasks/rolling_upgrade.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-06T16:02:09Z",
+      "side": 1,
+      "message": "Ironic inspector is still using KOLLA_BOOTSTRAP, right?",
+      "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "5f7c97a3_559883ca",
         "filename": "ansible/roles/ironic/tasks/rolling_upgrade.yml",
         "patchSetId": 8
@@ -31,6 +82,41 @@
       "side": 1,
       "message": "Because i just update in the depend_on patch-set at https://review.openstack.org/#/c/575594/\nThe bootstrap_service.yml pass the variable KOLLA_BOOTSTRAP in environment, that implement \n    ironic-dbsync upgrade\n    ironic-dbsync online_data_migration\nBut in rolling upgrade, we need pass the variable KOLLA_UPGRADE in environment to only run\n    ironic-dbsync upgrade",
       "parentUuid": "5f7c97a3_559883ca",
+      "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_11b69226",
+        "filename": "ansible/roles/ironic/tasks/rolling_upgrade.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-06T16:02:09Z",
+      "side": 1,
+      "message": "I see, thanks for explaining. I think we should still keep the db syncs in bootstrap_service.yml, then they can be used during deploy as well. There are two ways we could make it conditional:\n\n- old bootstrap\n  when: not rolling upgrade\n\n- new bootstrap\n  when: rolling upgrade\n\nOR\n\n- bootstrap\n  vars:\n    old_environment:\n    new_environment:\n  kolla_docker:\n    environment: \"{{ new_environment if rolling upgrade else old_environment }}\"",
+      "parentUuid": "5f7c97a3_da3917a3",
+      "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_850253b9",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 404,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-06T16:02:09Z",
+      "side": 1,
+      "message": "How about:\n\nEnable rolling upgrade of Ironic services. Setting this to false causes the legacy upgrade procedure to be used.",
       "revId": "77bde0519c68d06f1464ab1128a46e2e3b2ca2ed",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
