@@ -95,6 +95,18 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copy cell_specifications.yaml
+  become: true
+  copy:
+    content: "{{ cell_specifications | to_nice_yaml }}"
+    dest: "{{ node_config_directory }}/nova-api/cell_specifications.yaml"
+    mode: "0660"
+  when:
+    - cell_specifications is defined
+    - inventory_hostname in groups['nova-api']
+  notify:
+    - Restart nova-api container
+
 - name: Copying over libvirt configuration
   become: true
   vars:
