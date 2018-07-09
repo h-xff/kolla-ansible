@@ -3,6 +3,8 @@
   vars:
     nova_api: "{{ nova_services['nova-api'] }}"
   become: true
+    nova_bootstrap_image: "{{ nova_api.image }}"
+    nova_bootstrap_delegate_host: "{{ groups[nova_api.group][0] }}"
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
@@ -10,11 +12,11 @@
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ nova_api.image }}"
+    image: "{{ nova_bootstrap_image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_nova"
     restart_policy: "never"
     volumes: "{{ nova_api.volumes }}"
   run_once: True
-  delegate_to: "{{ groups[nova_api.group][0] }}"
+  delegate_to: "{{ nova_bootstrap_delegate_host }}"
