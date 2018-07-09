@@ -1,1 +1,20 @@
 ---
+- block:
+    - stat:
+        path: "{{ node_config_directory }}/nova-api/cell_specifications.yaml"
+      register: p
+    - fail:
+        msg: "File {{ node_config_directory }}/cell_specifications.yaml is missing or of the wrong type"
+      when: p.stat is not defined or p.stat.isreg is not defined or not p.stat.isreg
+    - shell: "docker exec nova_api nova-manage cell_v2 list_cells | awk '!/^+/ {print $2}' | tail -n +2"
+      register: applied_cells
+    - assert:
+        that:
+          - item.name in applied_cells.stdout_lines
+        msg: "Missing name {{ item.name }} from nova managed cells list."
+      with_items: "{{ cell_specifications }}"
+      no_log: True
+  become: true
+  when: cell_specifications is defined
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
