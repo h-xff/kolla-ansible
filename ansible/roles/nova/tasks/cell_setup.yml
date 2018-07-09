@@ -1,5 +1,6 @@
 ---
 - name: Create cell0 mappings
+  # Simple cell setup
   command: >
     docker exec nova_api nova-manage cell_v2 map_cell0
   register: map_cell0
@@ -15,6 +16,7 @@
   when: map_cell0.changed
 
 - name: Create base cell for legacy instances
+  # Simple cell setup
   command: >
     docker exec nova_api nova-manage cell_v2 create_cell
   register: base_cell
@@ -25,6 +27,27 @@
     - '"already exists" not in base_cell.stdout'
   run_once: True
   delegate_to: "{{ groups['nova-api'][0] }}"
+  when: cell_specifications is not defined
+
+- name: Create cell mappings from specs
+  # Automated cell_specifications setup
+  command: >
+    docker exec nova_api nova-manage cell_v2 apply_cells --cell-specs-file /etc/nova/cell_specifications.yaml
+  register: apply_cells
+  changed_when:
+    - apply_cells is success
+    - '"changes applied to your cells" in apply_cells.stdout'
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+  when: cell_specifications is defined
+
+- include: bootstrap_service.yml
+  vars:
+    nova_api: "{{ nova_services['nova-conductor'] }}"
+    nova_bootstrap_image: "{{ nova_services['nova-api'].image }}"
+    nova_bootstrap_delegate_host: "{{ groups[item.rabbitmq_group][0] }}"
+  with_items: "{{ cells }}"
+  when: apply_cells.changed
 
 - name: Waiting for nova-compute service up
   command: >
@@ -38,6 +61,7 @@
     --os-password {{ keystone_admin_password }}
     --os-user-domain-name {{ openstack_auth.domain_name }}
     compute service list -f json --service nova-compute
+  no_log: True
   register: nova_compute_services
   changed_when: false
   run_once: True
