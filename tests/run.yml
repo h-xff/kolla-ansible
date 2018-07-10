@@ -127,7 +127,8 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
-    - shell:
+    - name: Run setup_gate.sh script
+      shell:
         cmd: |
           set -e
           set -x
@@ -142,4 +143,22 @@
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       delegate_to: "primary"
-      environment: '{{ zuul | zuul_legacy_vars }}'
+
+    - name: Run test-openstack.sh script
+      script: tests/test-openstack.sh
+      args:
+        chdir: "{{ ansible_env.PWD ~ kolla_ansible_src_dir }}"
+      when: scenario != "bifrost"
+      environment:
+        ACTION: "{{ scenario }}"
+
+    - name: Run test-bifrost.sh script
+      script: tests/test-bifrost.sh
+      args:
+        chdir: "{{ ansible_env.PWD ~ kolla_ansible_src_dir }}"
+      when: scenario == "bifrost"
+
+    - name: Run check-failure.sh script
+      script: tests/check-failure.sh
+      args:
+        chdir: "{{ ansible_env.PWD ~ kolla_ansible_src_dir }}"
