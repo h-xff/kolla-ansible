@@ -60,6 +60,8 @@ copy_logs() {
         docker logs --tail all ${container} > ${LOG_DIR}/docker_logs/${container}.txt
     done
 
+    docker inspect $(docker ps -a | grep nova-ssh | awk '{print $1}') > ${LOG_DIR}/docker-inspect-nova-ssh.txt
+
     # Rename files to .txt; this is so that when displayed via
     # logs.openstack.org clicking results in the browser shows the
     # files, rather than trying to send it to another app or make you
