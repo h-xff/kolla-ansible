@@ -104,6 +104,8 @@
 
     - name: create deamon.json for nodepool cache
       vars:
+        # FIXME(mgoddard): Docker CE does not start when a registry mirror has
+        # a path (the /registry-1.docker/ here).
         infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8081/registry-1.docker/"
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/docker_daemon.json.j2"
