@@ -60,6 +60,17 @@ partition_name_osd_bootstrap: "{{ 'KOLLA_CEPH_OSD_BOOTSTRAP_BS' if ceph_osd_stor
 partition_name_cache_bootstrap: "{{ 'KOLLA_CEPH_OSD_CACHE_BOOTSTRAP_BS' if ceph_osd_store_type == 'bluestore' else 'KOLLA_CEPH_OSD_CACHE_BOOTSTRAP' }}"
 partition_name_osd_data: "{{ 'KOLLA_CEPH_BSDATA' if ceph_osd_store_type == 'bluestore' else 'KOLLA_CEPH_DATA' }}"
 
+##########################
+## Ceph_upgrade_one_by_one
+##########################
+
+ceph_upgrade_one_by_one: "false"
+ceph_serial: "{{ '1' if ceph_upgrade_one_by_one | bool else '0' }}"
+ceph_upgrade_mon_only: "false"
+ceph_state_change_time: 3
+ceph_health_check_retries: 15
+ceph_health_check_delay: 20
+
 ####################
 ## Ceph_rgw_keystone
 ####################

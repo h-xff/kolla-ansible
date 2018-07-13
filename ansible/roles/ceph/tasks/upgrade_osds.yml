@@ -1,0 +1,40 @@
+---
+- name: Looking up OSDs for Ceph
+  command: docker exec -t kolla_toolbox sudo -E ansible localhost
+    -m find_disks
+    -a "partition_name={{ partition_name_osd_data }} match_mode='prefix' use_udev={{ kolla_ceph_use_udev }}"
+  register: osd_lookup
+  changed_when: osd_lookup.stdout.find('localhost | SUCCESS => ') != -1 and (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed
+  failed_when: osd_lookup.stdout.split()[2] != 'SUCCESS'
+
+- name: Parsing disk info for Ceph OSDs
+  set_fact:
+    osds: "{{ (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
+
+- name: Mounting Ceph OSD volumes
+  become: true
+  mount:
+    src: "UUID={{ item.fs_uuid }}"
+    fstype: "{{ ceph_osd_filesystem }}"
+    state: mounted
+    name: "/var/lib/ceph/osd/{{ item['fs_uuid'] }}"
+    opts: "{{ ceph_osd_mount_options }}"
+  with_items: "{{ osds }}"
+  become_method: sudo
+
+- name: Gathering OSD IDs
+  become: true
+  command: "cat /var/lib/ceph/osd/{{ item['fs_uuid'] }}/whoami"
+  with_items: "{{ osds }}"
+  register: id
+  changed_when: False
+  failed_when: id.rc != 0
+
+- include: upgrade_osd_with_check.yml
+  vars:
+    osd_id: "{{ item.0 }}"
+    osd_disk: "{{ item.1 }}"
+  with_together:
+    - "{{ id.results }}"
+    - "{{ osds }}"
+  when: osds
