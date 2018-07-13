@@ -1,6 +1,10 @@
 ---
 - include: config.yml
 
+- include: distribute_keyrings.yml
+  vars:
+    delegate_host: "{{ groups['ceph-mon'][0] }}"
+
 # NOTE(jeffrey4l): client.admin caps should be update when upgrade from Jewel
 # to Luminous
 - name: configuring client.admin caps
@@ -10,34 +14,8 @@
   run_once: True
   delegate_to: "{{ groups['ceph-mon'][0] }}"
 
-- include: start_mons.yml
-  when: inventory_hostname in groups['ceph-mon']
+- include: upgrade_in_serial.yml
+  when: ceph_upgrade_in_serial | bool
 
-- include: start_mgrs.yml
-  when: inventory_hostname in groups['ceph-mgr']
-
-- include: start_osds.yml
-  when: inventory_hostname in groups['ceph-osd']
-
-- include: start_rgws.yml
-  when:
-    - enable_ceph_rgw | bool
-    - inventory_hostname in groups['ceph-rgw']
-
-- include: start_mdss.yml
-  when:
-    - enable_ceph_mds | bool
-    - inventory_hostname in groups['ceph-mds']
-
-- include: start_nfss.yml
-  when:
-    - enable_ceph_nfs | bool
-    - inventory_hostname in groups['ceph-nfs']
-
-# NOTE(chenxing): Disallowing pre-luminous OSDs and enabling all
-# new Luminous-only functionality
-- name: Enabling all new Luminous-only functionality
-  command: docker exec ceph_mon ceph osd require-osd-release luminous
-  delegate_to: "{{ groups['ceph-mon'][0] }}"
-  changed_when: False
-  run_once: True
+- include: upgrade_in_parallel.yml
+  when: not ceph_upgrade_in_serial | bool

@@ -1,0 +1,75 @@
+---
+- name: Check ceph health when upgrading mon
+  include: check_ceph_health.yml
+  when:
+    - inventory_hostname in groups['ceph-mon']
+    - ceph_upgrade_mon_only | bool
+
+- include: start_mons.yml
+  when:
+    - inventory_hostname in groups['ceph-mon']
+    - ceph_upgrade_mon_only | bool
+
+- name: Check ceph health when upgrading mgr
+  include: check_ceph_health.yml
+  when:
+    - inventory_hostname in groups['ceph-mgr']
+    - not ceph_upgrade_mon_only | bool
+
+- include: start_mgrs.yml
+  when:
+    - inventory_hostname in groups['ceph-mgr']
+    - not ceph_upgrade_mon_only | bool
+
+- include: start_osds.yml
+  when:
+    - inventory_hostname in groups['ceph-osd']
+    - not ceph_upgrade_mon_only | bool
+
+- name: Enabling all new Luminous-only functionality
+  command: docker exec ceph_mon ceph osd require-osd-release luminous
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  run_once: True
+  when:
+    - not ceph_upgrade_mon_only | bool
+    - inventory_hostname == groups['ceph-osd'][-1]
+
+- name: Check ceph health when upgrading rgw
+  include: check_ceph_health.yml
+  when:
+    - enable_ceph_rgw | bool
+    - inventory_hostname in groups['ceph-rgw']
+    - not ceph_upgrade_mon_only | bool
+
+- include: start_rgws.yml
+  when:
+    - enable_ceph_rgw | bool
+    - inventory_hostname in groups['ceph-rgw']
+    - not ceph_upgrade_mon_only | bool
+
+- name: Check ceph health when upgrading mds
+  include: check_ceph_health.yml
+  when:
+    - enable_ceph_mds | bool
+    - inventory_hostname in groups['ceph-mds']
+    - not ceph_upgrade_mon_only | bool
+
+- include: start_mdss.yml
+  when:
+    - enable_ceph_mds | bool
+    - inventory_hostname in groups['ceph-mds']
+    - not ceph_upgrade_mon_only | bool
+
+- name: Check ceph health when upgrading nfs
+  include: check_ceph_health.yml
+  when:
+    - enable_ceph_nfs | bool
+    - inventory_hostname in groups['ceph-nfs']
+    - not ceph_upgrade_mon_only | bool
+
+- include: start_nfss.yml
+  when:
+    - enable_ceph_nfs | bool
+    - inventory_hostname in groups['ceph-nfs']
+    - not ceph_upgrade_mon_only | bool

@@ -512,3 +512,278 @@ Finally deploy the Ceph-enabled configuration:
    kolla-ansible deploy -i path/to/inventory-file
 
 .. end
+
+Deploy ceph individually and upgrade securely
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In this section, it will show how to install ceph individually and perform a
+secure image upgrade.
+
+For a simple example, if need to install ceph, horizon, keystone and cinder.
+It is recommended to install ceph first, then install other openstack
+components. The configuration path and file are as follows:
+
+.. code-block:: ini
+
+   [root@deploy-node deploy-sample]# tree -L 4
+   .
+   └── kolla-deploy
+       └── config-test
+           ├── custom
+           │   ├── ceph.conf
+           │   ├── cinder.conf
+           │   └── keystone.conf
+           ├── globals.yml
+           ├── kolla-build.conf
+           ├── multinode-inventory
+           └── passwords.yml
+
+.. end
+
+Build ceph image
+----------------
+
+First, build the ceph images independently, the kolla-build.conf can be
+configured as follows:
+
+.. code-block:: yaml
+
+   [DEFAULT]
+   base = centos
+   profile = image_ceph
+   registry = "docker_registry_address"
+   username =
+   password =
+   namespace = kolla
+   install_type = source
+
+   [profiles]
+   image_openstack = cron,kolla-toolbox,fluentd,horizon,keystone,memcached,rabbitmq,cinder
+   image_ceph = cron,kolla-toolbox,fluentd,ceph
+
+.. end
+
+Then run the following command to build the ceph image:
+
+.. code-block:: console
+
+   kolla-build --config-file config-test/kolla-build.conf --push --tag ceph-4.0.2.0001
+
+.. end
+
+Configuration
+-------------
+
+Prepare the disk reference example above.
+
+Configure the multinode-inventory file as follows:
+
+.. code-block:: ini
+
+   [storage-mon]
+   ceph-node-1 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+   ceph-node-2 ansible_user=userA network_interface=eth1 api_interface=eth1 storage_interface=eth1 cluster_interface=eth1
+   ceph-node-3 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+
+   [storage-osd]
+   ceph-node-1 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+   ceph-node-2 ansible_user=userA network_interface=eth1 api_interface=eth1 storage_interface=eth1 cluster_interface=eth1
+   ceph-node-3 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+
+   [storage-rgw]
+   ceph-node-1 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+
+   [storage-mgr]
+   ceph-node-1 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+   ceph-node-2 ansible_user=userA network_interface=eth1 api_interface=eth1 storage_interface=eth1 cluster_interface=eth1
+
+   [storage-mds]
+   ceph-node-1 ansible_user=userA network_interface=eth0 api_interface=eth0 storage_interface=eth0 cluster_interface=eth0
+   ceph-node-2 ansible_user=userA network_interface=eth1 api_interface=eth1 storage_interface=eth1 cluster_interface=eth1
+
+   [storage-nfs]
+
+   [ceph-mon:children]
+   storage-mon
+
+   [ceph-rgw:children]
+   storage-rgw
+
+   [ceph-osd:children]
+   storage-osd
+
+   [ceph-mgr:children]
+   storage-mgr
+
+   [ceph-mds:children]
+   storage-mds
+
+   [ceph-nfs:children]
+   storage-nfs
+
+.. end
+
+.. note::
+
+   If the NIC name is different between ceph hosts, please configure the
+   NIC name as above.
+
+.. end
+
+Configure the globals.yml file as follows:
+
+.. code-block:: yaml
+
+   node_custom_config: "{{ CONFIG_DIR }}/custom"
+   kolla_install_type: "source"
+   kolla_internal_vip_address: "your_vip_address"
+   docker_registry: "docker_registry_address"
+   docker_namespace: "kolla"
+
+   enable_keystone: "yes"
+   enable_horizon: "yes"
+   enable_ceph: "yes"
+   enable_cinder: "yes"
+
+   enable_ceph_rgw: "yes"
+   enable_ceph_mds: "yes"
+
+   osd_initial_weight: "auto"
+
+.. end
+
+Deploy ceph individually
+------------------------
+
+Run the following command to pull ceph images：
+
+.. code-block:: console
+
+   kolla-ansible pull --configdir config-test/ -i config-test/multinode-inventory --passwords config-test/passwords.yml --tags ceph -e openstack_release=ceph-4.0.2.0001
+
+.. end
+
+Run the following command to deploy ceph：
+
+.. code-block:: console
+
+   kolla-ansible deploy --configdir config-test/ -i config-test/multinode-inventory --passwords config-test/passwords.yml --tags ceph -e openstack_release=ceph-4.0.2.0001
+
+.. end
+
+
+Upgrade ceph image securely
+---------------------------
+
+When the version of the kolla changes, such as some new feature additions or
+ceph version upgrades, users need to update the ceph cluster from the old
+image to the new image, which provides a secure upgrade method "serial mode".
+
+In the ocata and pike version, the ceph version used by the kolla is jewel,
+and in the queens version, it was upgraded to luminous. To upgrade from jewel
+to luminous, it need to upgrade the mon component before upgrading other
+components.
+
+So the "serial mode" upgrade is divided into two phases. The first phase
+upgrades all mon containers in turn. For example, there are three mon nodes,
+so the upgrade process is:
+
+.. code-block:: console
+
+   Start-->ceph-node-1-->check status-->HEALTH_OK-->upgrade mon.1-->next node
+           ceph-node-2-->check status-->HEALTH_OK-->upgrade mon.2-->next node
+           ceph-node-3-->check status-->HEALTH_OK-->upgrade mon.3-->End
+
+.. end
+
+In the second phase, other components are upgraded in turn, the mgr, rgw, mds,
+and nfs upgrade process is similar to mon, as follows:
+
+.. code-block:: console
+
+   mgr/rgw/mds/nfs upgrade process: check status-->HEALTH_OK-->upgrade mgr/rgw/mds/nfs
+
+.. end
+
+The osd upgrade process requires two additional commands to prevent data
+migration, as follows:
+
+.. code-block:: console
+
+   osd upgrade process: check status-->HEALTH_OK-->run "ceph osd set noout && ceph osd set norebalance"-->upgrade one osd -->run "ceph osd unset noout && ceph osd unset norebalance"
+
+.. end
+
+For example, there are two nodes, each with mgr, rgw, mds, nfs and two osd.
+Then the upgrade process is as follows:
+
+.. code-block:: console
+
+   Start-->ceph-node-1-->mgr upgrade process-->osd.1 upgrade process-->osd.2 upgrade process-->rgw upgrade process-->mds upgrade process-->nfs upgrade process-->next node
+           ceph-node-2-->mgr upgrade process-->osd.3 upgrade process-->osd.4 upgrade process-->rgw upgrade process-->mds upgrade process-->nfs upgrade process-->End
+
+.. end
+
+Configuration
+-------------
+
+Configure the following parameters in globals.yml:
+
+.. code-block:: yaml
+
+   ##########################
+   ## Ceph_upgrade_in_serial
+   ##########################
+
+   ceph_upgrade_in_serial: "false"
+   ceph_serial: "{{ '1' if kolla_action == 'upgrade' and ceph_upgrade_in_serial | bool else '0' }}"
+   ceph_upgrade_mon_only: "true"
+   ceph_health_check_retries: 15
+   ceph_health_check_delay: 20
+
+.. end
+
+``ceph_upgrade_in_serial`` represents whether to enable the serial mode
+upgrade. ``ceph_serial`` represents how many hosts are executed concurrently,
+``0`` means no limit, this parameter doesn't need to be set.
+``ceph_upgrade_mon_only`` represents whether to upgrade the mon component,
+``false`` means to upgrade other components.
+``ceph_health_check_retries`` and ``ceph_health_check_delay`` represents the
+number of attempts and intervals for obtaining ceph health. During this time,
+if the ceph status doesn't return to ``HEALTH_OK``, the upgrade will be
+aborted. Please set the appropriate value according to the actual situation.
+
+.. note::
+
+   The default value of ``ceph_upgrade_in_serial`` is ``false``. In this case,
+   the upgrade of ceph will use the parallel mode. The process of upgrading
+   each component is running at the same time on multiple nodes. The order of
+   upgrading components is ``mon->mgr->osd->rgw->mds->nfs``. When using serial
+   mode, the default value of ``ceph_upgrade_mon_only`` is ``true``, so
+   running the upgrade task will upgrade mon first. After the mon upgrade is
+   complete, need to change this value to ``false``, and then re-execute the
+   upgrade task to upgrade other components.
+
+.. end
+
+Upgrade ceph securely
+---------------------
+
+Please build a new ceph image, for example the tag is "ceph-4.0.2.0002".
+Then execute the following command to upgrade：
+
+.. code-block:: console
+
+   kolla-ansible upgrade --configdir config-test/ -i config-test/multinode-inventory --passwords config-test/passwords.yml --tags ceph -e openstack_release=ceph-4.0.2.0002
+
+.. end
+
+Further, if the user wants to manually check after upgrading a node and then
+upgrade the next node, can use "--limit", this parameter will limit the task
+to run on the corresponding node.
+
+.. code-block:: console
+
+   kolla-ansible upgrade --configdir config-test/ -i config-test/multinode-inventory --passwords config-test/passwords.yml --tags ceph -e openstack_release=ceph-4.0.2.0002 --limit ceph-node-1
+
+.. end

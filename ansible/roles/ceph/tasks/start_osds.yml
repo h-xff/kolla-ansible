@@ -55,4 +55,17 @@
   with_together:
     - "{{ id.results }}"
     - "{{ osds }}"
-  when: osds
+  when:
+    - osds
+    - not (kolla_action == "upgrade" and ceph_upgrade_in_serial | bool)
+
+- include: upgrade_osd_in_serial.yml
+  vars:
+    osd_id_serial: "{{ item.0 }}"
+    osd_disk_serial: "{{ item.1 }}"
+  with_together:
+    - "{{ id.results }}"
+    - "{{ osds }}"
+  when:
+    - osds
+    - kolla_action == "upgrade" and ceph_upgrade_in_serial | bool

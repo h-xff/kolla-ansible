@@ -1,0 +1,38 @@
+---
+- name: Check ceph health when upgrading osd
+  include: check_ceph_health.yml
+
+- name: Run command "ceph osd set noout && ceph osd set norebalance"
+  become: true
+  shell: docker exec ceph_mon ceph osd set noout && docker exec ceph_mon ceph osd set norebalance
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+
+- name: Upgrading ceph-osd-{{ osd_id_serial.stdout }} container
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      OSD_ID: "{{ osd_id_serial.stdout }}"
+      JOURNAL_PARTITION: "{{ osd_disk_serial.journal }}"
+      TCMALLOC_MAX_TOTAL_THREAD_CACHE_BYTES: "{{ ceph_tcmalloc_tc_bytes }}"
+      OSD_STORETYPE: "{{ ceph_osd_store_type }}"
+      OSD_BS_FSUUID: "{{ osd_disk_serial['fs_uuid'] }}"
+    image: "{{ ceph_osd_image_full }}"
+    name: "ceph_osd_{{ osd_id_serial.stdout }}"
+    pid_mode: "host"
+    privileged: True
+    volumes:
+      - "{{ node_config_directory }}/ceph-osd/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/dev/:/dev/"
+      - "/var/lib/ceph/osd/{{ osd_disk_serial['fs_uuid'] }}:/var/lib/ceph/osd/ceph-{{ osd_id_serial.stdout }}"
+      - "kolla_logs:/var/log/kolla/"
+
+- name: Run command "ceph osd unset noout && ceph osd unset norebalance"
+  become: true
+  shell: docker exec ceph_mon ceph osd unset noout && docker exec ceph_mon ceph osd unset norebalance
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
