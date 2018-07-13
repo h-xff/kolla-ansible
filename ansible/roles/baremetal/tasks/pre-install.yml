@@ -95,11 +95,14 @@
   become: True
   when: ansible_os_family == 'RedHat'
 
-- name: Enable docker repo yum
+- name: Enable docker yum repository
   become: True
-  template:
-    src: docker_yum_repo.j2
-    dest: /etc/yum.repos.d/docker.repo
+  yum_repository:
+    name: Docker main Repository
+    baseurl: "{{ docker_yum_baseurl }}"
+    gpgcheck: "{{ docker_yum_gpgcheck | bool }}"
+    gpgkey: "{{ docker_yum_gpgkey }}"
+    file: /etc/yum.repos.d/docker.repo
   when: ansible_os_family == 'RedHat'
 
 - name: Install docker rpm gpg key
@@ -107,4 +110,6 @@
     state: present
     key: "{{ docker_yum_url }}/gpg"
   become: True
-  when: ansible_os_family == 'RedHat'
+  when:
+    - ansible_os_family == 'RedHat'
+    - docker_yum_gpgcheck | bool
