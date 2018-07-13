@@ -301,7 +301,8 @@ class DockerWorker(object):
             self.compare_volumes(container_info) or
             self.compare_volumes_from(container_info) or
             self.compare_environment(container_info) or
-            self.compare_container_state(container_info)
+            self.compare_container_state(container_info) or
+            self.compare_dimensions(container_info)
         )
 
     def compare_ipc_mode(self, container_info):
@@ -437,6 +438,26 @@ class DockerWorker(object):
         current_state = container_info['State'].get('Status')
         if new_state != current_state:
             return True
+
+    def compare_dimensions(self, container_info):
+        changes = {'mem_limit', 'mem_reservation', 'memswap_limit'}
+        dimensions = self.params.get('dimensions')
+        for dimen in dimensions:
+            if dimen not in changes:
+                val = dimen.title()
+                val = val.replace("_", "")
+                if container_info['HostConfig'].get(val) != dimensions.\
+                        get(dimen):
+                    return True
+            elif dimensions.get('mem_limit') != container_info['HostConfig']. \
+                    get('Memory'):
+                return True
+            elif dimensions['mem_reservation'] != container_info['HostConfig']. \
+                    get['MemoryReservation']:
+                return True
+            elif dimensions[dimen] != container_info['HostConfig']. \
+                    get['MemorySwap']:
+                return True
 
     def parse_image(self):
         full_image = self.params.get('image')

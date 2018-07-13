@@ -39,7 +39,16 @@ Pre-deployment Configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Dimensions are defined as a mapping from a Docker resource name
-(e.g. ``cpu_period``) to a string constraint value.
+(e.g. ``cpu_period``) to a integer constraint value.
+(e.g. ``blkio_weight``) to a integer constraint value.
+(e.g. ``cpu_quota``) to a integer constraint value.
+(e.g. ``cpu_shares``) to a integer constraint value.
+(e.g. ``mem_limit``) to a integer constraint value.
+(e.g. ``memswap_limit``) to a integer constraint value.
+(e.g. ``mem_reservation``) to a integer constraint value.
+(e.g. ``cpuset_cpus``) to a string constraint value.
+(e.g. ``cpuset_mems``) to a string constraint value.
+
 
 The variable ``default_container_dimensions`` sets the default dimensions
 for all supported containers, and by default these are unconstrained.
