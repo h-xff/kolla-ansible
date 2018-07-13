@@ -301,7 +301,8 @@ class DockerWorker(object):
             self.compare_volumes(container_info) or
             self.compare_volumes_from(container_info) or
             self.compare_environment(container_info) or
-            self.compare_container_state(container_info)
+            self.compare_container_state(container_info) or
+            self.compare_dimensions(container_info)
         )
 
     def compare_ipc_mode(self, container_info):
@@ -437,6 +438,30 @@ class DockerWorker(object):
         current_state = container_info['State'].get('Status')
         if new_state != current_state:
             return True
+
+    def compare_dimensions(self, container_info):
+        dimensions = self.params.get('dimensions')
+        dimension_map = {
+            'mem_limit': 'Memory', 'mem_reservation': 'MemoryReservation',
+            'memswap_limit': 'MemorySwap', 'cpu_period': 'CpuPeriod',
+            'cpu_quota': 'CpuQuota', 'cpu_shares': 'CpuShares',
+            'cpuset_cpus': 'CpusetCpus', 'cpuset_mems': 'CpusetMems',
+            'kernel_memory': 'KernelMemory', 'blkio_weight': 'BlkioWeight'}
+        unsupported = set(dimensions.keys()) - set(dimension_map.keys())
+        if unsupported:
+            self.module.exit_json(
+                failed=True, msg=repr("Unsupported dimensions"),
+                unsupported_dimensions=unsupported)
+        for dimen in dimensions:
+            val = dimension_map.get(dimen)
+            if container_info['HostConfig'].get(val) != dimensions.\
+                    get(dimen):
+                return True
+        if not dimensions:
+            for dimen in dimension_map:
+                val = dimension_map.get(dimen)
+                if container_info['HostConfig'].get(val):
+                    return True
 
     def parse_image(self):
         full_image = self.params.get('image')
