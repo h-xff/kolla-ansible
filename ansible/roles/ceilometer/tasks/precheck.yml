@@ -6,3 +6,11 @@
   when:
     - enable_ceilometer | bool
     - not enable_gnocchi | bool
+
+- name: Ensure ceilometer enabled for ceilometer-ipmi
+  run_once: True
+  local_action: fail msg="ceilometer is required  when enable ceilometer-ipmi but not enabled"
+  changed_when: false
+  when:
+    - not enable_ceilometer | bool
+    - enable_ceilometer_ipmi | bool
