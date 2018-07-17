@@ -13,17 +13,6 @@ manila_services:
       - "kolla_logs:/var/log/kolla/"
       - "{{ kolla_dev_repos_directory ~ '/manila/manila:/var/lib/kolla/venv/lib/python2.7/site-packages/manila' if manila_dev_mode | bool else '' }}"
     dimensions: "{{ manila_api_dimensions }}"
-    haproxy:
-      manila_api:
-        enabled: "{{ enable_manila }}"
-        mode: "http"
-        external: false
-        port: "{{ manila_api_port }}"
-      manila_api_external:
-        enabled: "{{ enable_manila }}"
-        mode: "http"
-        external: true
-        port: "{{ manila_api_port }}"
   manila-scheduler:
     container_name: "manila_scheduler"
     group: "manila-scheduler"
@@ -46,7 +35,6 @@ manila_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "/run/:/run/:shared"
       - "kolla_logs:/var/log/kolla/"
-      - "/lib/modules:/lib/modules:ro"
       - "{{ kolla_dev_repos_directory ~ '/manila/manila:/var/lib/kolla/venv/lib/python2.7/site-packages/manila' if manila_dev_mode | bool else '' }}"
     dimensions: "{{ manila_share_dimensions }}"
   manila-data:
@@ -58,7 +46,6 @@ manila_services:
     volumes:
       - "{{ node_config_directory }}/manila-data/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "/dev/:/dev/"
       - "/run/:/run/:shared"
       - "kolla_logs:/var/log/kolla/"
       - "{{ kolla_dev_repos_directory ~ '/manila/manila:/var/lib/kolla/venv/lib/python2.7/site-packages/manila' if manila_dev_mode | bool else '' }}"
@@ -172,4 +159,3 @@ manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', tr
 manila_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 manila_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 manila_dev_mode: "{{ kolla_dev_mode }}"
-manila_source_version: "{{ kolla_source_version }}"

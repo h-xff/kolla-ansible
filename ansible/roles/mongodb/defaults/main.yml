@@ -14,19 +14,12 @@ mongodb_services:
       - "kolla_logs:/var/log/kolla/"
       - "mongodb:/var/lib/mongodb"
     dimensions: "{{ mongodb_dimensions }}"
-    haproxy:
-      mongodb:
-        enabled: "{{ enable_mongodb }}"
-        mode: "http"
-        external: false
-        port: "{{ mongodb_port }}"
 
 
 ####################
 # Docker
 ####################
-mongodb_install_type: "{{ kolla_install_type }}"
-mongodb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ mongodb_install_type }}-mongodb"
+mongodb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-mongodb"
 mongodb_tag: "{{ openstack_release }}"
 mongodb_image_full: "{{ mongodb_image }}:{{ mongodb_tag }}"
 mongodb_dimensions: "{{ default_container_dimensions }}"

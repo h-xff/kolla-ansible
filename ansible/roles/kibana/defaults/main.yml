@@ -1,5 +1,5 @@
 ---
-project_name: "kibana"
+project_name: "Kibana"
 
 kibana_services:
   kibana:
@@ -12,21 +12,6 @@ kibana_services:
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ kibana_dimensions }}"
-    haproxy:
-      kibana:
-        enabled: "{{ enable_kibana }}"
-        mode: "http"
-        external: false
-        port: "{{ kibana_server_port }}"
-        auth_user: "{{ kibana_user }}"
-        auth_pass: "{{ kibana_password }}"
-      kibana_external:
-        enabled: "{{ enable_kibana }}"
-        mode: "http"
-        external: true
-        port: "{{ kibana_server_port }}"
-        auth_user: "{{ kibana_user }}"
-        auth_pass: "{{ kibana_password }}"
 
 
 ####################
@@ -51,8 +36,7 @@ kibana_default_index_options:
 ####################
 # Docker
 ####################
-kibana_install_type: "{{ kolla_install_type }}"
-kibana_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kibana_install_type }}-kibana"
+kibana_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-kibana"
 kibana_tag: "{{ openstack_release }}"
 kibana_image_full: "{{ kibana_image }}:{{ kibana_tag }}"
 kibana_dimensions: "{{ default_container_dimensions }}"
