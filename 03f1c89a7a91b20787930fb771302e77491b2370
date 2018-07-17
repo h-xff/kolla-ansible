@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f7c97a3_04975bed",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 305,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-17T08:52:20Z",
+      "side": 1,
+      "message": "Good spot.",
+      "revId": "03f1c89a7a91b20787930fb771302e77491b2370",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_04c99b23",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 442,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-17T08:52:20Z",
+      "side": 1,
+      "message": "At this point, do we need to validate that the requested dimensions are valid?\n\nThis could be extracted from the other function and shared.",
+      "revId": "03f1c89a7a91b20787930fb771302e77491b2370",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_a776a991",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 445,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-17T08:52:20Z",
+      "side": 1,
+      "message": "This won\u0027t find cases where a dimension has been applied then removed from the config, e.g.:\n\nnova_api_dimensions:\n  foo: 1\n\nDeploy nova_api\n\nnova_api_dimensions: {}\n\nReconfigure nova_api\n\nWe need to iterate over all of the supported dimensions.\n\nIt would be good to TDD this -\u003e add a failing unit test for this case, fix the bug, then show that the test passes.",
+      "revId": "03f1c89a7a91b20787930fb771302e77491b2370",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_844febbc",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 460,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-17T08:52:20Z",
+      "side": 1,
+      "message": "nit: This could be simplified somewhat. For example:\n\ndimension_map \u003d {\n    \u0027mem_limit\u0027: \u0027Memory\u0027,\n    \u0027mem_reservation\u0027: \u0027MemoryReservation\u0027,\n    \u0027memswap_limit\u0027: \u0027MemorySwap\u0027,\n}\n\n# Default to using the same name.\nval \u003d dimension_map.get(dimension, dimension)\nval \u003d info_dimension.title()\nval \u003d info_dimension.replace(\u0027_\u0027, \u0027\u0027)\n\n# Do we need to check that the dimension is in container_info[\u0027HostConfig\u0027] here?\n\nif container_info[\u0027HostConfig\u0027].get(val) !\u003d dimensions.get(\u0027dimension\u0027):\n    return True",
+      "revId": "03f1c89a7a91b20787930fb771302e77491b2370",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_472b157b",
+        "filename": "doc/source/reference/resource-constraints.rst",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-17T08:52:20Z",
+      "side": 1,
+      "message": "This isn\u0027t really a sentence any more. How about:\n\nDimensions are defined as a mapping from a Docker resource name to a constraint value. The constraints should use the following types:\n\n* ``cpu_period``: ``integer``\n* ``blkio_weight``: ``integer``\n\n...\n\n\nAlternatively you could add a table, I forget the ReST syntax for that.",
+      "revId": "03f1c89a7a91b20787930fb771302e77491b2370",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
