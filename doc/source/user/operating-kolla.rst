@@ -110,18 +110,19 @@ template, and then replace the file in ``/etc/kolla`` with the updated version.
 For ``passwords.yml``, see the ``kolla-mergepwd`` instructions in
 `Tips and Tricks`.
 
-For the kolla docker images, the ``openstack_release`` is updated to ``6.0.0``:
+For the kolla docker images, the ``openstack_release`` is updated to
+``master``:
 
 .. code-block:: yaml
 
-   openstack_release: 6.0.0
+   openstack_release: master
 
 Once the kolla release, the inventory file, and the relevant configuration
 files have been updated in this way, the operator may first want to 'pull'
-down the images to stage the ``6.0.0`` versions. This can be done safely
+down the images to stage the ``master`` versions. This can be done safely
 ahead of time, and does not impact the existing services. (optional)
 
-Run the command to pull the ``6.0.0`` images for staging:
+Run the command to pull the ``master`` images for staging:
 
 .. code-block:: console
 
