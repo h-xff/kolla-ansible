@@ -1,4 +1,13 @@
 ---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ kolla_dev_repos_directory }}/{{ project_name }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+
 - name: Cloning keystone source repository for development
   git:
     repo: "{{ keystone_git_repository }}"
