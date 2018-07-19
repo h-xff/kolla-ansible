@@ -266,7 +266,11 @@ password = {{ placement_keystone_password }}
 user_domain_name = {{ default_user_domain_name }}
 project_name = service
 project_domain_name = {{ default_project_domain_name }}
+{% if openstack_release in ("ocata", "pike") %}
+os_region_name = {{ openstack_region_name }}
+{% else %}
 region_name = {{ openstack_region_name }}
+{% endif %}
 os_interface = internal
 
 [notifications]
