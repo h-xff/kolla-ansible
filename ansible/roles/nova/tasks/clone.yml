@@ -1,0 +1,16 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ kolla_dev_repos_directory }}/{{ project_name }}"
+    state: "directory"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+
+- name: Cloning nova source repository for development
+  git:
+    repo: "{{ nova_git_repository }}"
+    dest: "{{ kolla_dev_repos_directory }}/{{ project_name }}"
+    update: "{{ nova_dev_repos_pull }}"
