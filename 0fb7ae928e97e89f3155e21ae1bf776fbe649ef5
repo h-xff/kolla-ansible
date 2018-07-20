@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "5f7c97a3_1ac99858",
+        "filename": "ansible/roles/ceph/tasks/check_ceph_health.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 24250
+      },
+      "writtenOn": "2018-07-20T10:18:41Z",
+      "side": 1,
+      "message": "When upgrading osd, it will set \"ceph osd set noout \u0026\u0026 ceph osd set norebalance\". When the osd container is upgraded, it will be released. Because the program is executed very fast, I am worried that the state of ceph is not updated in time, for example, some warning messages are not updated in time, which causes the next task to obtain \"HEALTH_OK\" to upgrade directly, so this sleep time is added. I will continue to test, if I confirm the ceph update status is timely, I will remove this task.\n\nThe following task is to get the status of ceph,it has a certain number of retries and intervals, which will better get the state of ceph.",
+      "parentUuid": "5f7c97a3_ebddf112",
+      "range": {
+        "startLine": 4,
+        "startChar": 8,
+        "endLine": 4,
+        "endChar": 43
+      },
+      "revId": "0fb7ae928e97e89f3155e21ae1bf776fbe649ef5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "5f7c97a3_4bce655b",
         "filename": "ansible/roles/ceph/tasks/check_ceph_health.yml",
         "patchSetId": 3
@@ -36,6 +60,24 @@
       "writtenOn": "2018-07-20T08:35:49Z",
       "side": 1,
       "message": "can we add an failure when something gets wrong, except for passing an OK for every status?",
+      "revId": "0fb7ae928e97e89f3155e21ae1bf776fbe649ef5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_9a76080c",
+        "filename": "ansible/roles/ceph/tasks/check_ceph_health.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 24250
+      },
+      "writtenOn": "2018-07-20T10:18:41Z",
+      "side": 1,
+      "message": "hi, this is just not prompted to change, not ignoring errors \"failed_when: False\". If the ceph state is not \"HEALTH_OK\" after the number of retries arrives, then the task will fail and the deployment will be interrupted.",
+      "parentUuid": "5f7c97a3_4bce655b",
       "revId": "0fb7ae928e97e89f3155e21ae1bf776fbe649ef5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
