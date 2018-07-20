@@ -15,14 +15,34 @@
 
 - include_tasks: config.yml
 
-- name: Flush handlers
-  meta: flush_handlers
+- name: Stopping non-gospel nodes
+  become: true
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ project_name }}"
   when:
-    - rabbitmq_hostname == (gospel_node.stdout | from_json).hostname
+    - inventory_hostname != groups[role_rabbitmq_groups]|first
     - rabbitmq_differs['result']
 
-- name: Flush handlers
+- name: Stopping gospel node
+  become: true
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ project_name }}"
+  when:
+    - inventory_hostname == groups[role_rabbitmq_groups]|first
+    - rabbitmq_differs['result']
+
+- name: Flush handlers (gospel node)
   meta: flush_handlers
   when:
-    - rabbitmq_hostname != (gospel_node.stdout | from_json).hostname
+    - inventory_hostname == groups[role_rabbitmq_groups]|first
+    - rabbitmq_differs['result']
+
+- name: Flush handlers (non-gospel nodes)
+  meta: flush_handlers
+  when:
+    - inventory_hostname != groups[role_rabbitmq_groups]|first
     - rabbitmq_differs['result']
