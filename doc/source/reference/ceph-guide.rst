@@ -15,6 +15,23 @@ Requirements
 * A minimum of 3 hosts for a vanilla deploy
 * A minimum of 1 block device per host
 
+Choosing an OSD backends
+~~~~~~~~~~~~~~~~~~~~~~~~
+After Ceph Luminous 12.2.z release, there are two ways that OSDs can manage
+the data they store:
+- `BlueStore <http://docs.ceph.com/docs/mimic/rados/configuration/storage-devices/#bluestore>`__
+- `FileStore <http://docs.ceph.com/docs/mimic/rados/configuration/storage-devices/#filestore>`__
+
+Kolla uses the new ``BlueStore`` backend as default. If using ``FileStore``
+backend, edit the ``/etc/kolla/globals.yml`` file and set ``enable_ceph_bluestore_osd``
+to ``no``:
+
+.. code-block:: yaml
+
+   enable_ceph_bluestore_osd: "no"
+
+.. end
+
 Preparation
 ~~~~~~~~~~~
 
@@ -24,8 +41,10 @@ special partition label to the disk. This partition label is how Kolla detects
 the disks to format and bootstrap. Any disk with a matching partition label
 will be reformatted so use caution.
 
-To prepare a filestore OSD as a storage drive, execute the following
-operations:
+BlueStore
+---------
+
+To prepare a bluestore OSD partition, execute the following operations:
 
 .. warning::
 
@@ -33,7 +52,7 @@ operations:
 
 .. code-block:: console
 
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP 1 -1
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
 
 .. end
 
@@ -42,22 +61,14 @@ usage with Kolla.
 
 .. code-block:: console
 
-   parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP 1 -1
+   parted /dev/sdb -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
    parted /dev/sdb print
    Model: VMware, VMware Virtual S (scsi)
    Disk /dev/sdb: 10.7GB
    Sector size (logical/physical): 512B/512B
    Partition Table: gpt
    Number  Start   End     Size    File system  Name                      Flags
-        1      1049kB  10.7GB  10.7GB               KOLLA_CEPH_OSD_BOOTSTRAP
-
-.. end
-
-To prepare a bluestore OSD partition, execute the following operations:
-
-.. code-block:: console
-
-   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS 1 -1
+        1      1049kB  10.7GB  10.7GB                KOLLA_CEPH_OSD_BOOTSTRAP_BS
 
 .. end
 
@@ -106,6 +117,21 @@ are not mandatory.
    partition labels and deploy bluestore OSD on top of the devices which have
    the same suffix in the partition label.
 
+FileStore
+---------
+
+To prepare a filestore OSD as a storage drive, execute the following
+operations:
+
+.. warning::
+
+   ALL DATA ON $DISK will be LOST! Where $DISK is /dev/sdb or something similar.
+
+.. code-block:: console
+
+   parted $DISK -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP 1 -1
+
+.. end
 
 Using an external journal drive
 -------------------------------
@@ -184,15 +210,6 @@ RadosGW is optional, enable it in ``/etc/kolla/globals.yml``:
 .. code-block:: yaml
 
    enable_ceph_rgw: "yes"
-
-.. end
-
-Configure the Ceph store type in ``ansible/group_vars/all.yml``, the default
-value is ``bluestore`` in Rocky:
-
-.. code-block:: yaml
-
-   ceph_osd_store_type: "bluestore"
 
 .. end
 
