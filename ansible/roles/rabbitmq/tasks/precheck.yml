@@ -28,17 +28,6 @@
     - container_facts['rabbitmq'] is not defined
     - inventory_hostname in groups['rabbitmq']
 
-- name: Checking free port for RabbitMQ Cluster
-  wait_for:
-    host: "{{ api_interface_address }}"
-    port: "{{ rabbitmq_cluster_port }}"
-    connect_timeout: 1
-    timeout: 1
-    state: stopped
-  when:
-    - container_facts['rabbitmq'] is not defined
-    - inventory_hostname in groups['rabbitmq']
-
 - name: Checking free port for RabbitMQ EPMD
   wait_for:
     host: "{{ api_interface_address }}"
@@ -76,17 +65,6 @@
   wait_for:
     host: "{{ api_interface_address }}"
     port: "{{ outward_rabbitmq_management_port }}"
-    connect_timeout: 1
-    state: stopped
-  when:
-    - enable_outward_rabbitmq | bool
-    - inventory_hostname in groups['outward-rabbitmq']
-    - container_facts['outward_rabbitmq'] is not defined
-
-- name: Checking free port for outward RabbitMQ Cluster
-  wait_for:
-    host: "{{ api_interface_address }}"
-    port: "{{ outward_rabbitmq_cluster_port }}"
     connect_timeout: 1
     state: stopped
   when:
