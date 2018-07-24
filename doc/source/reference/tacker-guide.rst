@@ -145,7 +145,7 @@ Verify tacker VNF status is ACTIVE.
 
 .. code-block:: console
 
-   $ tacker vnf-list
+   $ openstack vnf list
 
    +--------------------------------------+------------------+-----------------------+--------+--------------------------------------+--------------------------------------+
    | id                                   | name             | mgmt_url              | status | vim_id                               | vnfd_id                              |
