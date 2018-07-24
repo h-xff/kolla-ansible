@@ -99,7 +99,7 @@ Create base neutron networks and glance images.
 
 .. code-block:: console
 
-   $ sh tools/init-runonce
+   $ ./tools/init-runonce
 
 .. end
 
@@ -129,7 +129,7 @@ Execute ``deploy-tacker-demo`` script to initialize the VNF creation.
 
 .. code-block:: console
 
-   $ sh deploy-tacker-demo
+   $ ./deploy-tacker-demo
 
 .. end
 
@@ -145,7 +145,7 @@ Verify tacker VNF status is ACTIVE.
 
 .. code-block:: console
 
-   $ tacker vnf-list
+   $ openstack vnf list
 
    +--------------------------------------+------------------+-----------------------+--------+--------------------------------------+--------------------------------------+
    | id                                   | name             | mgmt_url              | status | vim_id                               | vnfd_id                              |
@@ -188,6 +188,6 @@ can be cleaned up executing ``cleanup-tacker`` script.
 
 .. code-block:: console
 
-   $ sh cleanup-tacker
+   $ ./cleanup-tacker
 
 .. end
