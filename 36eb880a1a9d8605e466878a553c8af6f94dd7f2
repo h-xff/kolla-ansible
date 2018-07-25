@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5f7c97a3_f41b281a",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 443,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-25T15:38:06Z",
+      "side": 1,
+      "message": "This naming is backwards - the container_info has the current dimensions.\n\nFollowing the pattern in the other compare methods, this could be new_dimensions.",
+      "revId": "36eb880a1a9d8605e466878a553c8af6f94dd7f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_34d76025",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 444,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-25T15:38:06Z",
+      "side": 1,
+      "message": "Could use a short comment to explain why the mapping is required.",
+      "revId": "36eb880a1a9d8605e466878a553c8af6f94dd7f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_f4c9e879",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 456,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-25T15:38:06Z",
+      "side": 1,
+      "message": "nit: Change this to current_dimensions for consistency?\n\ncurrent \u003d\u003d existing :)",
+      "revId": "36eb880a1a9d8605e466878a553c8af6f94dd7f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "5f7c97a3_34e1a0d0",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 463,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-07-25T15:38:06Z",
+      "side": 1,
+      "message": "This will fail if I explicitly set any dimensions to \u0027\u0027 or 0.\n\ne.g.\n\nnova_api_dimensions:\n  cpu_quota: 0\n\nIt will be different because the cpu_quota\u003d0 will be filtered out of existing_dimensions.\n\nHow about doing it by iterating over the dimension_map. Something like:\n\nfor key1, key2 in dimension_map.items():\n    if key1 in new_dimensions:\n        if new_dimensions[key1] !\u003d current_dimensions[key2]:\n            return True\n    elif current_dimensions[key2]:\n        return True",
+      "revId": "36eb880a1a9d8605e466878a553c8af6f94dd7f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
