@@ -187,6 +187,16 @@ RadosGW is optional, enable it in ``/etc/kolla/globals.yml``:
 
 .. end
 
+.. note::
+
+    Regarding RadosGW supports both Swift and S3 API, it does not support
+    RefStack "Object Storage" test by default. The optione
+    `ceph_rgw_tempest_test` in ``ansible/group_vars/all.yml`` is used to
+    change the behaviour. After change the value, please run "reconfigure“
+    command to make it available.
+
+.. end
+
 Configure the Ceph store type in ``ansible/group_vars/all.yml``, the default
 value is ``bluestore`` in Rocky:
 
