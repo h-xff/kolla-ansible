@@ -1,0 +1,34 @@
+---
+- name: Creating the {{ item.name }} service and {{ item.type }} endpoint
+  kolla_toolbox:
+    module_name: "kolla_keystone_service"
+    module_args:
+      service_name: "{{ item.name }}"
+      service_type: "{{ item.type }}"
+      description: "{{ item.description }}"
+      url: "{{ item.url }}"
+      interface: "{{ item.interface }}"
+      endpoint_region: "{{ service_ks_register_endpoint_region }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      endpoint_type: "{{ service_ks_register_endpoint_type }}"
+  run_once: True
+  with_subelements:
+    - "{{ service_ks_register_services }}"
+    - endpoints
+  delegate_to: "{{ service_ks_register_delegate_host }}"
+
+- name: Creating the {{ item.project }} project, {{ item.user }} user, and {{ item.role }} role
+  kolla_toolbox:
+    module_name: "kolla_keystone_user"
+    module_args:
+      project: "{{ item.project }}"
+      user: "{{ item.user }}"
+      password: "{{ item.password }}"
+      role: "{{ item.role }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      endpoint_type: "{{ service_ks_register_endpoint_type }}"
+  run_once: True
+  with_items: "{{ service_ks_register_users }}"
+  delegate_to: "{{ service_ks_register_delegate_host }}"
