@@ -132,3 +132,21 @@ gnocchi_metricd_workers: "{{ openstack_service_workers }}"
 gnocchi_keystone_user: "gnocchi"
 
 openstack_gnocchi_auth: "{{ openstack_auth }}"
+
+####################
+# Keystone
+####################
+goncchi_ks_services:
+  - name: "goncchi"
+    type: "metric"
+    description: "OpenStack Metric Service"
+    endpoints:
+      - {'interface': 'admin', 'url': '{{ goncchi_admin_endpoint }}'}
+      - {'interface': 'internal', 'url': '{{ goncchi_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ goncchi_public_endpoint }}'}
+
+goncchi_ks_users:
+  - project: "service"
+    user: "{{ goncchi_keystone_user }}"
+    password: "{{ goncchi_keystone_password }}"
+    role: "admin"
