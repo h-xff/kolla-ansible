@@ -1,0 +1,54 @@
+---
+- name: Creating the {{ project_name }} service
+  become: true
+  kolla_toolbox:
+    module_name: "os_keystone_service"
+    module_args:
+      name: "{{ item.name }}"
+      service_type: "{{ item.type }}"
+      description: "{{ item.description }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      endpoint_type: "{{ service_ks_register_endpoint_type }}"
+      cacert: "{{ service_ks_cacert }}"
+  run_once: True
+  loop: "{{ service_ks_register_services }}"
+  delegate_to: "{{ service_ks_register_delegate_host }}"
+
+- name: Creating the {{ project_name }} endpoints
+  become: true
+  kolla_toolbox:
+    module_name: "os_keystone_endpoint"
+    module_args:
+      service: "{{ item.0.name }}"
+      url: "{{ item.1.url }}"
+      # FIXME: This is both the auth interface and the endpoint's interface in the upstream module.
+      interface: "{{ item.1.interface }}"
+      region: "{{ service_ks_register_endpoint_region }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      endpoint_type: "{{ service_ks_register_endpoint_type }}"
+      cacert: "{{ service_ks_cacert }}"
+  run_once: True
+  with_subelements:
+    - "{{ service_ks_register_services }}"
+    - endpoints
+  delegate_to: "{{ service_ks_register_delegate_host }}"
+
+# FIXME: Use upstream modules.
+- name: Creating the {{ project_name }} project, user, and role
+  become: true
+  kolla_toolbox:
+    module_name: "kolla_keystone_user"
+    module_args:
+      project: "{{ item.project }}"
+      user: "{{ item.user }}"
+      password: "{{ item.password }}"
+      role: "{{ item.role }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      endpoint_type: "{{ service_ks_register_endpoint_type }}"
+      cacert: "{{ service_ks_cacert }}"
+  run_once: True
+  with_items: "{{ service_ks_register_users }}"
+  delegate_to: "{{ service_ks_register_delegate_host }}"
