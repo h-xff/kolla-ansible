@@ -35,7 +35,9 @@ sinks:
     - name: meter_sink
       transformers:
       publishers:
-          - gnocchi://
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
     - name: cpu_sink
       transformers:
           - name: "rate_of_change"
@@ -46,7 +48,9 @@ sinks:
                     type: "gauge"
                     scale: "100.0 / (10**9 * (resource_metadata.cpu_number or 1))"
       publishers:
-          - gnocchi://
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
     - name: cpu_delta_sink
       transformers:
           - name: "delta"
@@ -55,7 +59,9 @@ sinks:
                     name: "cpu.delta"
                 growth_only: True
       publishers:
-          - gnocchi://
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
     - name: disk_sink
       transformers:
           - name: "rate_of_change"
@@ -70,7 +76,9 @@ sinks:
                         unit: "\\1/s"
                     type: "gauge"
       publishers:
-          - gnocchi://
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
     - name: network_sink
       transformers:
           - name: "rate_of_change"
@@ -85,4 +93,6 @@ sinks:
                         unit: "\\1/s"
                     type: "gauge"
       publishers:
-          - gnocchi://
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
