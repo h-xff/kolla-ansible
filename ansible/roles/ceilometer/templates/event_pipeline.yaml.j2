@@ -9,9 +9,9 @@ sinks:
     - name: event_sink
       transformers:
       publishers:
-{% if enable_gnocchi | bool %}
-          - gnocchi://
-{% endif %}
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
 {% if enable_panko | bool %}
           - panko://
 {% endif %}
