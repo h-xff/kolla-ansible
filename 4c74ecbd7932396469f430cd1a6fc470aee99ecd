@@ -22,6 +22,30 @@
       "revId": "4c74ecbd7932396469f430cd1a6fc470aee99ecd",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_46a205fe",
+        "filename": "ansible/roles/zun/templates/zun.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 11536
+      },
+      "writtenOn": "2018-08-14T02:34:56Z",
+      "side": 1,
+      "message": "Hi @Eduardo,\n\nIn Zun, we do have a strict requirement on the docker API version. By default, Zun requires docker API version 1.26. Since Kolla is using 1.24, we do some re-working to make Zun work with version 1.24. Besides 1.26 and 1.24, we do not recommend users to use any other API version.\n\nWe require certain API versions because these are the versions we are testing against and we know they will work.\n\nActually, we know it will break if users are using api version 1.23 or lower because we are using certain features that were introduced in 1.24. Using 1.25 or 1.27 or higher might or might not work but we don\u0027t recommend using it this way because we are not testing these versions.\n\nFor above reasons, we probably won\u0027t switch to \u0027auto\u0027 api version.\n\nBTW, the choice of docker API version is scoped inside the Zun container and it should not affect any other kolla containers or kolla itself, so I think kolla should be safe with this change.\n\nLet me know if it makes sense to you.",
+      "parentUuid": "3f79a3b5_ef745ed1",
+      "range": {
+        "startLine": 111,
+        "startChar": 0,
+        "endLine": 111,
+        "endChar": 32
+      },
+      "revId": "4c74ecbd7932396469f430cd1a6fc470aee99ecd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
