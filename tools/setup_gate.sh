@@ -248,4 +248,7 @@ else
     test_bifrost
 fi
 
+sudo docker logs etcd
+sudo docker inspect etcd
+
 check_failure
