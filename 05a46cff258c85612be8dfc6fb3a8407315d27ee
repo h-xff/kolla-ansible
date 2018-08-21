@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3f79a3b5_34a8acd9",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq-env.conf.j2",
+        "patchSetId": 10
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 14119
+      },
+      "writtenOn": "2018-08-21T16:29:06Z",
+      "side": 1,
+      "message": "all of these bugs are all saying \"your version of erlang is too old!\"\n\nThis works with a semi recent version of erlang. But ideally you want to use the latest version of erlang for your version of rabbitmq to resolve *alot* of these bugs.\n\nAs of 3.7.x erlang \u003e\u003d19.3 is *required* and this TODO isn\u0027t a problem anymore. Set the ERL_EPMD_ADDRESS and get that added security of not advertising your cluster on all 0.0.0.0 interfaces! Yay for removing an attack surface.\n\nhttps://www.rabbitmq.com/which-erlang.html",
+      "revId": "05a46cff258c85612be8dfc6fb3a8407315d27ee",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_14cc90ba",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq.conf.j2",
+        "patchSetId": 10
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 14119
+      },
+      "writtenOn": "2018-08-21T16:29:06Z",
+      "side": 1,
+      "message": "be *very* careful here. clusterer did more than just cluster nodes. It also had the \"gospel\" node which ensured that the cluster would not start from a complete stop *without* that node.\n\nIn this new configuration, full cluster rabbitmq stops must be coordinated so the last stopping node is the first to start or you will lose messages and/or process old messages again.\n\nI would probably vote -1 on this without the appropriate upgrade code based on the \"stable\" assumption.",
+      "revId": "05a46cff258c85612be8dfc6fb3a8407315d27ee",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
