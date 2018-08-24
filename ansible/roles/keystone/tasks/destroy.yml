@@ -1,0 +1,36 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ keystone_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Remove keystone containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ keystone_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove keystone volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ keystone_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove keystone images
+  kolla_docker:
+    action: "remove_image"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ item }}"
+  with_items: "{{ keystone_services.values()|map(attribute='image')|list }}"
+  when: enable_destroy_images | bool
+
+# TODO(pbourke): make idempotent
+# TODO(pbourke): reference variable for container name
+- name: Remove keystone database
+  shell: "docker exec mariadb mysql -uroot -p{{ database_password }} -e \"drop database keystone;\""
+  no_log: True
+  run_once: True
