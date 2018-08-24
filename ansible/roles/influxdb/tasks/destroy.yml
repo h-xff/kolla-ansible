@@ -1,0 +1,37 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ influxdb_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Stop influxdb containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ influxdb_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove influxdb containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ influxdb_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+# TODO: Remove volumes, databases, images
+- name: Remove influxdb volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ influxdb_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove influxdb images
+  kolla_docker:
+    action: "remove_images"
+    common_options: "{{ docker_common_options }}"
+    name: "influxdb-*"
+  when: enable_destroy_images | bool

@@ -1,0 +1,37 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ ironic_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Stop ironic containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ ironic_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove ironic containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ ironic_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+# TODO: Remove volumes, databases, images
+- name: Remove ironic volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ ironic_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove ironic images
+  kolla_docker:
+    action: "remove_images"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic-*"
+  when: enable_destroy_images | bool

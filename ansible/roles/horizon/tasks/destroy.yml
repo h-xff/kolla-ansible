@@ -1,0 +1,37 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name: "{{ horizon_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts
+
+- name: Stop horizon containers
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ horizon_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove horizon containers
+  kolla_docker:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items: "{{ horizon_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+# TODO: Remove volumes, databases, images
+- name: Remove horizon volumes
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "container_facts.{{ item }}.Volumes"
+  with_items: "{{ horizon_services.values()|map(attribute='container_name')|list }}"
+  when: item in container_facts
+
+- name: Remove horizon images
+  kolla_docker:
+    action: "remove_images"
+    common_options: "{{ docker_common_options }}"
+    name: "horizon-*"
+  when: enable_destroy_images | bool
