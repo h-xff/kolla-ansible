@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3f79a3b5_1c574e5a",
+        "filename": "ansible/roles/rabbitmq/handlers/main.yml",
+        "patchSetId": 12
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 14119
+      },
+      "writtenOn": "2018-08-27T21:07:52Z",
+      "side": 1,
+      "message": "just another FYI, while this is a significant step in the right direction, alas even this will cause you to lose messages.\n\nEx:\nHostA is master to queue1 (mirror/slave of queue2)\nHostB is master to queue2 (mirrors/slave of queue1)\n\nHostA stops and HostB becomes master of queue1 and queue2.\nHostA starts and rejoins the cluster, but as slave to queue1 and queue2. The slave does not synchronize with the master, it only mirrors *new* messages. So there is a gap where HostB has a message (or many messages) that HostA doesn\u0027t know about. When you then stop HostB, HostA becomes master and those messages are lost.\n\nYou must wait until all messages in all queues are older than the second oldest node in the cluster to ensure no messages are lost with a rolling upgrade like this. (Does not affect full-stop upgrades, but you technically rolling upgrade every time you run this restart handler.)",
+      "revId": "a4c4fc318cc6fd33af5dfa20ba746e713eca1028",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_fceb72a0",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq-env.conf.j2",
+        "patchSetId": 12
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14119
+      },
+      "writtenOn": "2018-08-27T21:07:52Z",
+      "side": 1,
+      "message": "for shame! did you remove the export thinking it was pointless?! alas, no. It is required (ERL_* veriables need it and the export is since its the easiest way to get it to trickle down to erlang)",
+      "revId": "a4c4fc318cc6fd33af5dfa20ba746e713eca1028",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
