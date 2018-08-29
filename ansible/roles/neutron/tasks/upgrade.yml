@@ -6,6 +6,16 @@
     - inventory_hostname in groups['compute']
     - enable_nova_fake | bool
 
+- name: Checking neutron current alembic revision
+  become: true
+  command: docker exec -t neutron_server neutron-db-manage current
+  when: inventory_hostname == groups['neutron-server'][0]
+
+- name: Checking neutron pending contract scripts
+  become: true
+  command: docker exec -t neutron_server neutron-db-manage has_offline_migrations
+  when: inventory_hostname == groups['neutron-server'][0]
+
 - include_tasks: bootstrap_service.yml
   when: inventory_hostname in groups['neutron-server']
 
