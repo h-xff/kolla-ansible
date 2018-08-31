@@ -26,6 +26,12 @@ function test_openstack_logged {
     echo "TESTING: Server creation"
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test
     openstack --debug server list
+    sleep 30
+    nova console-log kolla_boot_test
+    sudo docker exec openvswitch_vswitchd ovs-vsctl show
+    sudo docker exec openvswitch_vswitchd ovs-ofctl dump-flows --protocols=OpenFlow13 br-int
+    sudo docker exec openvswitch_vswitchd ovs-ofctl dump-flows --protocols=OpenFlow13 br-ex
+
     # If the status is not ACTIVE, print info and exit 1
     if [[ $(openstack server show kolla_boot_test -f value -c status) != "ACTIVE" ]]; then
         echo "FAILED: Instance is not active"
