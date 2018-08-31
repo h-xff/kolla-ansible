@@ -40,7 +40,7 @@ EOF
     fi
 
     if [[ $ACTION == "scenario_nfv" ]]; then
-        GATE_IMAGES+=",tacker,mistral,redis,barbican"
+        GATE_IMAGES+=",tacker,mistral,redis,barbican,opendaylight"
     fi
 
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
