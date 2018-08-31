@@ -35,7 +35,7 @@ EOF
     rm ${PIP_CONF}
 
     if [[ $ACTION != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony"
+        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,opendaylight"
     else
         GATE_IMAGES="bifrost"
     fi
@@ -141,6 +141,8 @@ function test_openstack {
     # Create dummy interface for neutron
     ansible -m shell -i ${RAW_INVENTORY} -a "ip l a fake_interface type dummy" all
 
+    ss -antupo > /tmp/logs/ss-before
+ 
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
     # Actually do the deployment
@@ -150,6 +152,7 @@ function test_openstack {
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv check > /tmp/logs/ansible/check-deploy
+    ss -antupo > /tmp/logs/ss-after
 
     # Test OpenStack Environment
     # TODO: use kolla-ansible check when it's ready
