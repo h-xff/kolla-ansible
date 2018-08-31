@@ -21,6 +21,12 @@ function test_openstack {
     nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
 
     nova --debug list
+    sleep 30
+    nova console-log kolla_boot_test
+    sudo docker exec openvswitch_vswitchd ovs-vsctl show
+    sudo docker exec openvswitch_vswitchd ovs-ofctl dump-groups -O OpenFlow11 br-int
+    sudo docker exec openvswitch_vswitchd ovs-ofctl dump-groups -O OpenFlow11 br-tun
+    sudo docker exec openvswitch_vswitchd ovs-ofctl dump-groups -O OpenFlow11 br-ex
     # If the status is not ACTIVE, print info and exit 1
     nova --debug show kolla_boot_test | awk '{buf=buf"\n"$0} $2=="status" && $4!="ACTIVE" {failed="yes"}; END {if (failed=="yes") {print buf; exit 1}}'
     if echo $ACTION | grep -q "ceph"; then
