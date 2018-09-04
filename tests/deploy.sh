@@ -71,6 +71,7 @@ function deploy {
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
         kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+        kolla-ansible -i ${RAW_INVENTORY} -vvv check &> /tmp/logs/ansible/check
     fi
 }
 
