@@ -71,6 +71,8 @@ function deploy {
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
         kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+        #TODO(r-krcek) check can be moved out of the if statement in the epoxy cycle
+        kolla-ansible -i ${RAW_INVENTORY} -vvv check &> /tmp/logs/ansible/check
     fi
 }
 
