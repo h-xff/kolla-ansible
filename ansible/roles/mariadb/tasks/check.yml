@@ -1,4 +1,10 @@
 ---
+- name: Checking Mariadb containers
+  import_role:
+    role: service-check
+  vars:
+    service_check_services: "{{ mariadb_services }}"
+
 - name: Waiting for MariaDB service to be ready through VIP
   become: true
   command: "docker exec mariadb mysql -h {{ database_address }} -P {{ database_port }} -u haproxy -e 'show databases;'"
