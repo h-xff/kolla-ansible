@@ -1,4 +1,11 @@
 ---
+- name: Checking Glance containers
+  import_role:
+    role: service-check
+  vars:
+    service_check_services: "{{ glance_services }}"
+  when: inventory_hostname in glance_api_hosts
+
 - name: Glance sanity check - create image
   become: true
   kolla_toolbox:

@@ -1,0 +1,37 @@
+---
+- hosts: localhost
+  vars:
+    foo: false
+    bar: false
+    service:
+      container_name: c1
+      enabled: true
+      host_in_groups: true
+    service_disabled1:
+      container_name: c2
+      enabled: "{{ bar }}"
+      host_in_groups: true
+    service_disabled2:
+      container_name: c3
+      enabled: true
+      host_in_groups: "{{ foo }}"
+    services:
+      s-enabled: "{{ service }}"
+      s-disabled1: "{{ service_disabled1 }}"
+      s-disabled2: "{{ service_disabled2 }}"
+  tasks:
+    - name: Check service_enabled filter
+      debug:
+        msg: "{{ service | service_enabled }}"
+
+    - name: Check service_mapped_to_host filter
+      debug:
+        msg: "{{ service | service_mapped_to_host }}"
+
+    - name: Check service_enabled_and_mapped_to_host filter
+      debug:
+        msg: "{{ service | service_enabled_and_mapped_to_host }}"
+
+    - name: Show services enabled and mapped to this host
+      debug:
+        msg: "{{ services | select_services_enabled_and_mapped_to_host }}"
