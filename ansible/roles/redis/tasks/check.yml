@@ -1,4 +1,10 @@
 ---
+- name: Checking Redis containers
+  import_role:
+    role: service-check
+  vars:
+    service_check_services: "{{ redis_services }}"
+
 - name: Redis ping pong check
   become: true
   command: "docker exec redis redis-cli -h {{ api_interface_address }} -a {{ redis_master_password }} ping"
