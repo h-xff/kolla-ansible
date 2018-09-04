@@ -9,6 +9,7 @@ common_services:
   fluentd:
     container_name: fluentd
     enabled: "{{ enable_fluentd | bool }}"
+    group: all
     image: "{{ fluentd_image_full }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
@@ -20,6 +21,7 @@ common_services:
   kolla-toolbox:
     container_name: kolla_toolbox
     enabled: True
+    group: all
     image: "{{ kolla_toolbox_image_full }}"
     environment:
       ANSIBLE_NOCOLOR: "1"
@@ -36,6 +38,7 @@ common_services:
   cron:
     container_name: cron
     enabled: True
+    group: all
     image: "{{ cron_image_full }}"
     environment:
       DUMMY_ENVIRONMENT: kolla_useless_env
