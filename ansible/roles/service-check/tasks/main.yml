@@ -1,0 +1,15 @@
+---
+# Check whether all necessary containers are running.
+- name: Get {{ project_name }} container facts
+  kolla_container_facts:
+    name: "{{ service_enabled_container_names }}"
+  register: container_facts
+  when: service_enabled_container_names | length > 0
+
+- name: Fail if {{ project_name }} containers are not running
+  fail:
+    msg: Container {{ item }} is not running
+  when:
+    - container_facts is defined
+    - item not in container_facts
+  with_dict: "{{ service_enabled_container_names }}"
