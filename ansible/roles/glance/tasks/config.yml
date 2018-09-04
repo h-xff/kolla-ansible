@@ -7,10 +7,8 @@
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
-  when:
-    - item.value.host_in_groups | bool
-    - item.value.enabled | bool
-  with_dict: "{{ glance_services }}"
+  # FIXME: remove.
+  with_dict: "{{ glance_services | select_services_enabled_and_mapped_to_host }}"
 
 - include_tasks: ceph.yml
   when:
