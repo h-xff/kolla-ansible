@@ -1,0 +1,8 @@
+---
+# List of names of containers to check that are enabled and mapped to this
+# host.
+service_enabled_container_names: >-
+  {{ service_check_services |
+     select_services_enabled_and_mapped_to_host |
+     map(attribute='container_name') |
+     list }}
