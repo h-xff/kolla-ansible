@@ -116,6 +116,57 @@ are not mandatory.
    partition labels and deploy bluestore OSD on top of the devices which have
    the same suffix in the partition label.
 
+Bluestore for mutilpath disks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+There are two ways to install osd on a multipath disk. One is to not specify
+the block partition, Kolla will automatically initialize the disk to two
+partitions. The other is that users need to divide the osd data partition and
+the block partition in advance.
+
+.. note::
+
+   In general, Kolla supports both ways, but if the first way fails, you can
+   try the second way, because sometimes there are some unpredictable problems
+   with partitioning a multipath disk in the osd container.
+
+The following is an example of the second way, installing an osd on the
+mpatha, mpathb, mpathc disks:
+
+To prepare a 100M bluestore OSD data partition on the mpatha disk, then use
+the remaining disk space as a block partition, execute the following
+operations:
+
+.. code-block:: console
+
+   parted /dev/mapper/mpatha -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO  1  100
+   parted /dev/mapper/mpatha -s mkpart  KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_B  101 100%
+
+To prepare a 2000M bluestore OSD block.wal partition on the mpathb disk,
+execute the following operations:
+
+.. code-block:: console
+
+   parted /dev/mapper/mpathb -s  -- mklabel  gpt  mkpart  KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_W  1  2000
+
+To prepare a 2000M bluestore OSD block.db partition on the mpathc disk,
+execute the following operations:
+
+.. code-block:: console
+
+   parted /dev/mapper/mpathc -s  -- mklabel  gpt  mkpart  KOLLA_CEPH_OSD_BOOTSTRAP_BS_FOO_D  1  2000
+
+Kolla Ceph will initialize a bluestore osd with the above four partitions,
+block.wal and block.db partitions are optional.
+
+.. note::
+
+   The multipath disks can be combined with regular disks to form an osd.
+   That is, you can replace one of the above parts with any regular disk.
+   After osd is initialized, the disks that make up the multipath will have
+   the same label as the multipath disk. This is normal. Kolla will
+   distinguish this situation and filter out the same lable disk as the
+   multipath disk.
 
 Using an external journal drive
 -------------------------------
