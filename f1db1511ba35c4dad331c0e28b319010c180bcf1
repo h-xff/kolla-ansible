@@ -167,6 +167,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_97bedf62",
+        "filename": "ansible/roles/aodh/defaults/main.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Wait, so are you saying you\u0027re fine with leaving them like this, or that we should change them all to \"true\"?",
+      "parentUuid": "3f79a3b5_beb42483",
+      "range": {
+        "startLine": 19,
+        "startChar": 17,
+        "endLine": 19,
+        "endChar": 36
+      },
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_59f5ea4f",
         "filename": "ansible/roles/aodh/tasks/config.yml",
         "patchSetId": 29
@@ -178,6 +202,24 @@
       "writtenOn": "2018-09-07T12:47:04Z",
       "side": 1,
       "message": "This isn\u0027t necessarily going to work. We can\u0027t guarantee that the hosts this role has been applied to includes all the haproxy hosts. I work with some systems where the load balancers are on separate servers.\n\nI\u0027m not sure what the right solution is here. Some options:\n\n* Use with_inventory_hostnames with the haproxy group, and delegate_to. This would be slow, since it would be serialised. That might not be such a bad thing for haproxy updates though.\n\n* Add haproxy to the hosts list of every play in site.yml, and ensure we have the appropriate checks in place to ensure we don\u0027t get random services deployed to it. This would add noise to the ansible output, with additional hosts.\n\n* Add a new play prior to each existing play in site.yml that executes on the haproxy group, and sets kolla_action to \u0027haproxy\u0027 or \u0027load-balancer\u0027.\n\nGiven this could be a big change, perhaps the time is ripe to move this to a common role? I did it for a recent change, and I think it\u0027s cleaner: https://review.openstack.org/#/c/599735/.",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_37202bb0",
+        "filename": "ansible/roles/aodh/tasks/config.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Is this a comment for specifically aodh, or do you mean for any of these config-copy tasks? \nI\u0027m definitely open to making this a common role, but I\u0027m actually not an ansible expert yet, so maybe if you have a little time at the summit we could sit down and look at some of the more \"advanced\" recommendations you\u0027ve made and get them done in a mini working session?",
+      "parentUuid": "3f79a3b5_59f5ea4f",
       "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -255,6 +297,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_f7fe3304",
+        "filename": "ansible/roles/aodh/tasks/config.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "I thought that if this task runs with exit status \"CHANGED\", then this will be notified and guaranteed to run?",
+      "parentUuid": "3f79a3b5_59ebaaa2",
+      "range": {
+        "startLine": 121,
+        "startChar": 6,
+        "endLine": 121,
+        "endChar": 31
+      },
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_b9051e12",
         "filename": "ansible/roles/glance/defaults/main.yml",
         "patchSetId": 29
@@ -272,6 +338,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_17b2cf94",
+        "filename": "ansible/roles/glance/defaults/main.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Ah, kk, if it\u0027s legacy and can safely be removed, I will do so.",
+      "parentUuid": "3f79a3b5_b9051e12",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_19677227",
         "filename": "ansible/roles/haproxy-common/defaults/main.yml",
         "patchSetId": 29
@@ -283,6 +367,24 @@
       "writtenOn": "2018-09-07T12:47:04Z",
       "side": 1,
       "message": "haproxy_group_name?",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_f7a2b33e",
+        "filename": "ansible/roles/haproxy-common/defaults/main.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Ah, yeah I should change that here to match.",
+      "parentUuid": "3f79a3b5_19677227",
       "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -360,6 +462,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_b7667b28",
+        "filename": "ansible/roles/haproxy-common/defaults/main.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "K, I\u0027ll give that a shot.",
+      "parentUuid": "3f79a3b5_f9ff16fe",
+      "range": {
+        "startLine": 54,
+        "startChar": 0,
+        "endLine": 58,
+        "endChar": 45
+      },
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_d47d3f6d",
         "filename": "ansible/roles/haproxy-common/handlers/main.yml",
         "patchSetId": 29
@@ -377,6 +503,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_d77c57b7",
+        "filename": "ansible/roles/haproxy-common/handlers/main.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "It\u0027s been a while, but I remember an issue in our environment I believe because we don\u0027t use the mariadb role (we use our own static DBs set up elsewhere) and I think this was my solution to that... I will admit though that looking at it now I don\u0027t 100% remember why this was the solution.",
+      "parentUuid": "3f79a3b5_d47d3f6d",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_59896a6c",
         "filename": "ansible/roles/haproxy/tasks/config.yml",
         "patchSetId": 29
@@ -388,6 +532,24 @@
       "writtenOn": "2018-09-07T12:47:04Z",
       "side": 1,
       "message": "This should always be true at this point. Better to check service.enabled?",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_57e607b2",
+        "filename": "ansible/roles/haproxy/tasks/config.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Ah yeah I think I moved this over from a different file I\u0027d started, but now service.enabled would work fine.",
+      "parentUuid": "3f79a3b5_59896a6c",
       "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
@@ -428,6 +590,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_b798bb1a",
+        "filename": "ansible/site.yml",
+        "patchSetId": 29
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "Yeah, I think that would be OK.",
+      "parentUuid": "3f79a3b5_b93d1e8f",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_793c66c7",
         "filename": "releasenotes/notes/split-haproxy-config-by-service-90c2d89de1829e8a.yaml",
         "patchSetId": 29
@@ -439,6 +619,24 @@
       "writtenOn": "2018-09-07T12:47:04Z",
       "side": 1,
       "message": "nit: double backticks for monospace",
+      "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_17896fc8",
+        "filename": "releasenotes/notes/split-haproxy-config-by-service-90c2d89de1829e8a.yaml",
+        "patchSetId": 29
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 10273
+      },
+      "writtenOn": "2018-09-07T21:50:29Z",
+      "side": 1,
+      "message": "I don\u0027t think I\u0027ve ever seen that. Is that the preferred style for this sort of name-emphasis?",
+      "parentUuid": "3f79a3b5_793c66c7",
       "revId": "f1db1511ba35c4dad331c0e28b319010c180bcf1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
