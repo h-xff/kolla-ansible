@@ -339,9 +339,9 @@ required by The Nova Scheduler service on the controller node.
 .. path /etc/kolla/config/nova.conf
 .. code-block:: ini
 
-   [DEFAULT]
-   scheduler_default_filters = <existing filters>, PciPassthroughFilter
-   scheduler_available_filters = nova.scheduler.filters.all_filters
+   [filter_scheduler]
+   enabled_filters = <existing filters>, PciPassthroughFilter
+   available_filters = nova.scheduler.filters.all_filters
 
 .. end
 
