@@ -23,6 +23,6 @@ featuresRepositories = mvn:org.apache.karaf.features/standard/${karaf.version}/x
     mvn:org.apache.karaf.features/spring/${karaf.version}/xml/features, \
     mvn:org.opendaylight.integration/features-integration-index/${project.version}/xml/features
 
-featuresBoot=config,standard,region,package,kar,ssh,management{% if not opendaylight_features == '' %},{% endif %}{{ opendaylight_features }}
+featuresBoot={{ opendaylight_enabled_features|map(attribute='name')|join(',') }}
 
 featuresBootAsynchronous=false

@@ -24,3 +24,22 @@ opendaylight_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ do
 opendaylight_tag: "{{ openstack_release }}"
 opendaylight_image_full: "{{ opendaylight_image }}:{{ opendaylight_tag }}"
 opendaylight_dimensions: "{{ default_container_dimensions }}"
+
+####################
+# Features
+####################
+opendaylight_feature_list:
+  - description: "Core Opendaylight features"
+    name: "config,standard,region,package,kar,ssh,management"
+    enabled: yes
+  - description: "OpenStack netvirt features"
+    name: "odl-mdsal-apidocs,odl-netvirt-openstack"
+    enabled: "{{ enable_opendaylight_openstack_features | bool }}"
+  - description: "Opendaylight web services for DLUX"
+    name: "odl-l2switch-switch-ui,odl-openflowplugin-flow-services-ui,odl-dluxapps-applications"
+    enabled: "{{ enable_opendaylight_web_features | bool }}"
+  - description: "Extra features enabled by user"
+    name: "{{ opendaylight_features }}"
+    enabled: "{{ opendaylight_features != '' }}"
+
+opendaylight_enabled_features: "{{ opendaylight_feature_list|selectattr('enabled', 'equalto', true)|list }}"
