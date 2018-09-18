@@ -37,6 +37,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_91795294",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-09-18T09:24:03Z",
+      "side": 1,
+      "message": "This role is supposed to be generic, to allow deployment of a single instance of RabbitMQ. It does this by using the role_rabbitmq_* variables, which are set to either the outward or normal (inward?) variables in site.yml.\n\nAlthough the design proposed here doesn\u0027t fit the existing pattern, we could probably get away with it if it weren\u0027t for the upcoming change for multiple additional instances of rabbitmq for cells v2. We\u0027ll need a management API for each of those.\n\nI suggest we have management and external ports here, and use a role_rabbitmq_ flag to determine whether the external port is required. I suppose the fiddly part is that the names of the haproxy services will need to be different in each execution of this role. You might be able to do that with something like this:\n\nhaproxy: \u003e-\n  {{ {rabbitmq_management_haproxy_name: rabbitmq_management_haproxy,\n      rabbitmq_external_haproxy_name: rabbitmq_external_haproxy} }}\"",
+      "parentUuid": "3f79a3b5_309f26b5",
+      "revId": "126ad9ea6c90466b534ea02bd302e24199728945",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_4a71d50c",
         "filename": "ansible/templates/haproxy_single_service_listen.cfg.j2",
         "patchSetId": 6
@@ -118,6 +136,24 @@
       "side": 1,
       "message": "I don\u0027t think it\u0027s necessary, but I guess it\u0027s safer so sure",
       "parentUuid": "3f79a3b5_4a02350e",
+      "revId": "126ad9ea6c90466b534ea02bd302e24199728945",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_f1ac46ef",
+        "filename": "ansible/templates/haproxy_single_service_listen.cfg.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-09-18T09:24:03Z",
+      "side": 1,
+      "message": "It catches the case where a user specifies \"no\". Without |bool this evaluates to true.",
+      "parentUuid": "3f79a3b5_f021ae9f",
       "revId": "126ad9ea6c90466b534ea02bd302e24199728945",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
