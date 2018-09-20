@@ -8,6 +8,7 @@ transport_url = {{ rpc_transport_url }}
 [api_settings]
 bind_host = {{ api_interface_address }}
 bind_port = {{ octavia_api_port }}
+api_v1_enabled = {{ enable_neutron_lbaas|bool }}
 
 [certificates]
 ca_private_key_passphrase = {{ octavia_ca_password }}
@@ -52,8 +53,9 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 [health_manager]
 bind_port = {{ octavia_health_manager_port }}
 bind_ip = {{ api_interface_address }}
-controller_ip_port_list = {{ api_interface_address }}:{{ octavia_health_manager_port }}
-heartbeat_key =insecure
+controller_ip_port_list = {% for host in groups['octavia-health-manager'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ octavia_health_manager_port }}{% if not loop.last %},{% endif %}{% endfor %}
+spare_amphora_pool_size = {{ octavia_spare_amphora_pool_size | default(0) }}
+heartbeat_key = {{ octavia_heartbeat_key }}
 
 [controller_worker]
 amp_boot_network_list = {{ octavia_amp_boot_network_list }}
