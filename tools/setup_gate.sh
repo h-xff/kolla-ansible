@@ -44,7 +44,9 @@ EOF
         GATE_IMAGES+=",ceph,cinder"
     fi
 
+    mkdir -p /tmp/logs/build
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
+
 [DEFAULT]
 include_header = /etc/kolla/header
 namespace = lokolla
@@ -53,6 +55,7 @@ install_type = ${INSTALL_TYPE}
 profile = gate
 registry = 127.0.0.1:4000
 push = true
+logs_dir = /tmp/logs/build
 
 [profiles]
 gate = ${GATE_IMAGES}
@@ -111,7 +114,7 @@ function prepare_images {
     fi
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
     pushd "${KOLLA_SRC_DIR}"
-    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
+    sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}" > /tmp/logs/build/kolla-build.log
     popd
 }
 
