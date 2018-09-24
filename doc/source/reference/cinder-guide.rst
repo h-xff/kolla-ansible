@@ -151,6 +151,47 @@ A ``/dev/vdb`` should appear in the console log, at least when booting cirros.
 If the disk stays in the available state, something went wrong during the
 iSCSI mounting of the volume to the guest VM.
 
+Quobyte
+~~~~~~~
+
+To use the ``Quobyte`` backend, enable and configure the ``Quobyte`` cinder driver in
+``/etc/kolla/config/cinder.conf``. For minimal configuration, set ``volume_driver``
+to ``cinder.volume.drivers.quobyte.QuobyteDriver`` and ``quobyte_volume_url``
+to the URL of the ``Quobyte`` volume. For all available options see here_.
+
+.. _here: https://wiki.openstack.org/wiki/Cinder/Quobyte
+
+.. code-block:: ini
+
+   [DEFAULT]
+   enabled_backends=QuobyteHD
+
+   [QuobyteHD]
+   volume_driver = cinder.volume.drivers.quobyte.QuobyteDriver
+   quobyte_volume_url = quobyte://<quobyte_host>/<quobyte_cinder_volume>
+
+.. end
+
+Next configure ``Nova`` to include the path to the ``Quobyte`` client configuration
+file as well as the mount point for the volume. To do this add the following
+to ``/etc/kolla/config/nova.conf``.
+
+.. code-block:: ini
+
+   [DEFAULT]
+   quobyte_client_cfg = /etc/quobyte/client.cfg
+   quobyte_mount_point_base = /mnt/openstack/quobytemnt
+
+.. end
+
+Finally enable the ``Quobyte`` backend in ``/etc/kolla/globals.yml``
+
+.. code-block:: yaml
+
+   enable_cinder_backend_quobyte: "yes"
+
+.. end
+
 Cinder LVM2 backend with iSCSI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
