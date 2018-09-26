@@ -38,18 +38,6 @@ options:
       - The extra variables used by the module
     required: False
     type: str or dict
-  api_version:
-    description:
-      - The version of the API for docker-py to use when contacting Docker
-    required: False
-    type: str
-    default: auto
-  timeout:
-    description:
-      - The default timeout for docker-py client when contacting Docker API
-    required: False
-    type: int
-    default: 180
 author: Jeffrey Zhang
 '''
 
@@ -84,7 +72,6 @@ EXAMPLES = '''
 '''
 
 
-import docker
 import json
 import re
 
@@ -114,31 +101,32 @@ def gen_commandline(params):
     return command
 
 
-def get_docker_client():
-    return docker.APIClient
-
-
 def main():
     specs = dict(
         module_name=dict(required=True, type='str'),
         module_args=dict(type='str'),
-        module_extra_vars=dict(type='json'),
-        api_version=dict(required=False, type='str', default='auto'),
-        timeout=dict(required=False, type='int', default=180),
-    )
+        module_extra_vars=dict(type='json')
+        )
     module = AnsibleModule(argument_spec=specs, bypass_checks=True)
-    client = get_docker_client()(
-        version=module.params.get('api_version'),
-        timeout=module.params.get('timeout'))
-    command_line = gen_commandline(module.params)
-    kolla_toolbox = client.containers(filters=dict(name='kolla_toolbox',
-                                                   status='running'))
-    if not kolla_toolbox:
+
+    check_container_cmd = ['docker', 'inspect', 'kolla_toolbox',
+                           '--format', '{{index .State.Status}}']
+    try:
+        stdout = subprocess.check_output(check_container_cmd,  # nosec
+                                         stderr=subprocess.STDOUT)
+    except subprocess.CalledProcessError as ex:
+        msg = ex.output
+        if ex.returncode == 1 and ex.output.find('No such object') != -1:
+            msg = 'kolla_toolbox container is not found.'
+        module.fail_json(msg=msg)
+    if stdout.find('running') == -1:
         module.fail_json(msg='kolla_toolbox container is not running.')
 
-    kolla_toolbox = kolla_toolbox[0]
-    job = client.exec_create(kolla_toolbox, command_line)
-    output = client.exec_start(job)
+    command_line = gen_commandline(module.params)
+
+    cmds = ['docker', 'exec', 'kolla_toolbox']
+    cmds.extend(command_line)
+    output = subprocess.check_output(cmds, stderr=subprocess.STDOUT)  # nosec
 
     for exp in [JSON_REG, NON_JSON_REG]:
         m = exp.match(output)
