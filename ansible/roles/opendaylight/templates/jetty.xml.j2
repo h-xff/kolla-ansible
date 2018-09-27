@@ -25,7 +25,7 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
         <Arg>
             <New class="org.eclipse.jetty.server.nio.SelectChannelConnector">
                 <Set name="host">
-                    <Property name="jetty.host" />
+                    <Property name="jetty.host" default="{{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}" />
                 </Set>
                 <Set name="port">
                     <Property name="jetty.port" default="{{ opendaylight_restconf_port }}" />
@@ -43,7 +43,7 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
       <Arg>
         <New class="org.eclipse.jetty.server.nio.SelectChannelConnector">
           <Set name="host">
-            <Property name="jetty.host" />
+            <Property name="jetty.host" default="{{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}"/>
           </Set>
           <Set name="port">
             <Property name="jetty.port" default="{{ opendaylight_restconf_port_backup }}" />
@@ -58,6 +58,24 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
       </Arg>
     </Call>
 
+    <Call name="addConnector">
+        <Arg>
+            <New class="org.eclipse.jetty.server.nio.SelectChannelConnector">
+                <Set name="host">
+                    <Property name="jetty.host" default="{{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}"/>
+                </Set>
+                <Set name="port">
+                    <Property name="jetty.port" default="{{ opendaylight_pax_port }}" />
+                </Set>
+                <Set name="maxIdleTime">300000</Set>
+                <Set name="Acceptors">2</Set>
+                <Set name="statsOn">false</Set>
+                <Set name="confidentialPort">8543</Set>
+                <Set name="lowResourcesConnections">20000</Set>
+                <Set name="lowResourcesMaxIdleTime">5000</Set>
+            </New>
+        </Arg>
+    </Call>
     <Call name="addBean">
         <Arg>
             <New class="org.eclipse.jetty.plus.jaas.JAASLoginService">
