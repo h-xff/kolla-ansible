@@ -25,7 +25,7 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
         <Arg>
             <New class="org.eclipse.jetty.server.nio.SelectChannelConnector">
                 <Set name="host">
-                    <Property name="jetty.host" />
+                    <Property name="jetty.host" default="{{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}" />
                 </Set>
                 <Set name="port">
                     <Property name="jetty.port" default="{{ opendaylight_restconf_port }}" />
@@ -43,7 +43,7 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
       <Arg>
         <New class="org.eclipse.jetty.server.nio.SelectChannelConnector">
           <Set name="host">
-            <Property name="jetty.host" />
+            <Property name="jetty.host" default="{{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}"/>
           </Set>
           <Set name="port">
             <Property name="jetty.port" default="{{ opendaylight_restconf_port_backup }}" />
@@ -57,7 +57,6 @@ DTD Configure//EN" "http://jetty.mortbay.org/configure.dtd">
         </New>
       </Arg>
     </Call>
-
     <Call name="addBean">
         <Arg>
             <New class="org.eclipse.jetty.plus.jaas.JAASLoginService">
