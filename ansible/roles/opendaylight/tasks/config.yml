@@ -66,6 +66,42 @@
   notify:
     - Restart opendaylight container
 
+- name: Copying over org.apache.karaf.shell.cfg
+  register: opendaylight_config_shell
+  template:
+    src: "{{ role_path }}/templates/org.apache.karaf.shell.cfg.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/org.apache.karaf.shell.cfg"
+    mode: "0660"
+  become: true
+  with_items:
+    - "opendaylight"
+  notify:
+    - Restart opendaylight container
+
+- name: Copying over org.ops4j.pax.web.cfg
+  register: opendaylight_config_pax_web
+  template:
+    src: "{{ role_path }}/templates/org.ops4j.pax.web.cfg.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/org.ops4j.pax.web.cfg"
+    mode: "0660"
+  become: true
+  with_items:
+    - "opendaylight"
+  notify:
+    - Restart opendaylight container
+
+- name: Copying over org.opendaylight.restconf.cfg
+  register: opendaylight_config_restconf
+  template:
+    src: "{{ role_path }}/templates/org.opendaylight.restconf.cfg.j2"
+    dest: "{{ node_config_directory }}/{{ item }}/org.opendaylight.restconf.cfg"
+    mode: "0660"
+  become: true
+  with_items:
+    - "opendaylight"
+  notify:
+    - Restart opendaylight container
+
 - name: Copying over org.apache.karaf.features.cfg
   register: opendaylight_config_features
   template:
