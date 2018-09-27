@@ -55,6 +55,22 @@
     - Restart haproxy container
     - Ensuring latest haproxy config is used
 
+- name: Check whether /etc/modules-load.d exists
+  stat:
+    path: /etc/modules-load.d
+  register: modules_load_stat
+
+- name: Load and persist ip_vs module
+  modprobe:
+    name: "{{ mod_name }}"
+    state: present
+  notify:
+    - Check whether /etc/modules-load.d exists
+    - "Persist {{ mod_name }} module via modules-load.d"
+    - "Persist {{ mod_name }} module via /etc/modules"
+  vars:
+    mod_name: ip_vs
+
 - name: Copying over keepalived.conf
   vars:
     service: "{{ haproxy_services['keepalived'] }}"

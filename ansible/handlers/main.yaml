@@ -1,0 +1,21 @@
+---
+# Allow to get a clean way to load and persist kernel modules
+
+- name: Check whether /etc/modules-load.d exists
+  stat:
+    path: /etc/modules-load.d
+  register: modules_load_stat
+
+- name: "Persist {{ mod_name }} module via modules-load.d"
+  copy:
+    dest: "/etc/modules-load.d/{{ mod_name }}.conf"
+    content: |
+      # {{ ansible_managed }}
+      {{ mod_name }}
+  when: modules_load_stat.stat.exists
+
+- name: "Persist {{ mod_name }} module via /etc/modules"
+  lineinfile:
+    dest: /etc/modules
+    line: "{{ mod_name }}"
+  when: not modules_load_stat.stat.exists
