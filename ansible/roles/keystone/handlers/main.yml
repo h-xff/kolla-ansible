@@ -35,6 +35,8 @@
     keystone_conf: "{{ keystone_confs.results|selectattr('item.key', 'equalto', service_name)|first  }}"
     policy_overwriting: "{{ keystone_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
     keystone_container: "{{ check_keystone_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' else 'false' }}"
+    serial_ratio: "{{ keystone_rolling_upgrade_host_batch }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -61,6 +63,8 @@
     service: "{{ keystone_services[service_name] }}"
     config_json: "{{ keystone_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     keystone_ssh_container: "{{ check_keystone_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' else 'false' }}"
+    serial_ratio: "{{ keystone_rolling_upgrade_host_batch }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -85,6 +89,8 @@
     keystone_conf: "{{ keystone_confs.results|selectattr('item.key', 'equalto', service_name)|first  }}"
     policy_overwriting: "{{ keystone_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
     keystone_fernet_container: "{{ check_keystone_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' else 'false' }}"
+    serial_ratio: "{{ keystone_rolling_upgrade_host_batch }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"

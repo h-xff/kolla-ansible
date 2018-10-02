@@ -487,6 +487,7 @@
 - name: Apply role keystone
   gather_facts: false
   hosts: keystone
+  strategy: "{{ 'not_run_all' if kolla_action == 'upgrade' else 'linear' }}"
   serial: '{{ kolla_serial|default("0") }}'
   roles:
     - { role: keystone,
