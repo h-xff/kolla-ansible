@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_212faca7",
+        "filename": "ansible/roles/heat/handlers/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 28176
+      },
+      "writtenOn": "2018-10-15T03:27:22Z",
+      "side": 1,
+      "message": "Yeah, agreed. Although I explained in /default/main.yml, the variable name \"use_temporary_transport_url\" can make a confuse. I think I will change it to \"use_temporary_transport_url_in_upgrade_process\". :) What do you think?",
+      "parentUuid": "3f79a3b5_7f69f823",
+      "range": {
+        "startLine": 20,
+        "startChar": 4,
+        "endLine": 20,
+        "endChar": 44
+      },
+      "revId": "2c352e1e2dc3bad43db718c3fabf7228c6b8ee9b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_bf7b10f1",
         "filename": "ansible/roles/heat/handlers/main.yml",
         "patchSetId": 10
@@ -36,6 +60,30 @@
       "writtenOn": "2018-10-11T11:01:20Z",
       "side": 1,
       "message": "reason of this order change?",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 45
+      },
+      "revId": "2c352e1e2dc3bad43db718c3fabf7228c6b8ee9b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_8fa36a44",
+        "filename": "ansible/roles/heat/handlers/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 28176
+      },
+      "writtenOn": "2018-10-15T03:27:22Z",
+      "side": 1,
+      "message": "This order follow as the docs. I though the reason is making sure that have no api downtime, if heat-api restart first with new_vhost, and have a request come to heat-api, it will be no heat-engine process this request.",
+      "parentUuid": "3f79a3b5_bf7b10f1",
       "range": {
         "startLine": 2,
         "startChar": 0,
@@ -94,6 +142,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_c137d84a",
+        "filename": "ansible/roles/heat/tasks/rolling_upgrade.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 28176
+      },
+      "writtenOn": "2018-10-15T03:27:22Z",
+      "side": 1,
+      "message": "No, after I the variable \"use_temporary_transport_url\" from \"true\" to \"false\", the config tasks will change new_vhost to old_vhost in heat.conf.j2, hence it will notify to restart all Heat services again. So after this second flush handlers, all apis and engines are upgraded and used the old vhost.",
+      "parentUuid": "3f79a3b5_7f24980e",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 82,
+        "endChar": 42
+      },
+      "revId": "2c352e1e2dc3bad43db718c3fabf7228c6b8ee9b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_ff750801",
         "filename": "ansible/roles/heat/tasks/rolling_upgrade.yml",
         "patchSetId": 10
@@ -105,6 +177,24 @@
       "writtenOn": "2018-10-11T11:01:20Z",
       "side": 1,
       "message": "in the link at commit message states a big warning at the end:\n\nWith the convergence architecture, whenever a resource completes the engine will send RPC messages to another (or the same) engine to start work on the next resource(s) to be processed. If the last engine is going to be shut down gracefully, it will finish what it is working on, which may post more messages to queues. It means the graceful shutdown does not wait for queues to drain. The shutdown leaves some messages unprocessed and any IN_PROGRESS stacks would get stuck without any forward progress. The operator must be careful when shutting down the last engine, make sure queues have no unprocessed messages before doing it. The operator can check the queues directly with RabbitMQ’s management plugin.\n\nHave you looked at it?",
+      "revId": "2c352e1e2dc3bad43db718c3fabf7228c6b8ee9b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_e1e3f49e",
+        "filename": "ansible/roles/heat/tasks/rolling_upgrade.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 28176
+      },
+      "writtenOn": "2018-10-15T03:27:22Z",
+      "side": 1,
+      "message": "Yes, I have read it, then I wrote the tasks to upgrade all heat-engines to use new_vhost except one, so that it processes any remaining IN_PROGRESS stacks while the other heat engines and apis are upgrading.\n\nBut I was thinking more carefully, maybe we need tasks to check if there are no unprocessed messages in queues. In that case, we will upgrade the last heat-engine later.",
+      "parentUuid": "3f79a3b5_ff750801",
       "revId": "2c352e1e2dc3bad43db718c3fabf7228c6b8ee9b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
