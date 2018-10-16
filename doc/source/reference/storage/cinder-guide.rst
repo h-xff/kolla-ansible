@@ -17,6 +17,81 @@ backends:
 * lvm
 * nfs
 
+CEPH
+~~~~
+
+When deploying cinder, Kolla will automatically create the relevant pool of
+cinder. If you want to customize the relevant pool parameters, you can add the
+following options to your ``/etc/kolla/globals.yml`` configuration file:
+
+.. code-block:: yaml
+
+   cinder_pools:
+     cinder_volume:
+       pool_name: "{{ ceph_cinder_pool_name }}"
+       pool_type: "erasure"
+       pool_pg_num: 512
+       pool_pgp_num: 512
+       pool_erasure_name: "erasure-profile-cinder"
+       pool_erasure_profile: "k=2 m=1 ruleset-failure-domain=host crush-device-class=hdd"
+       pool_cache_enable: "true"
+       pool_cache_mode: "writeback"
+       pool_cache_rule_name: "cache-cinder"
+       pool_cache_rule: "cache host ssd"
+       pool_cache_pg_num: 128
+       pool_cache_pgp_num: 128
+       pool_application: "rbd"
+     cinder_backup:
+       pool_name: "{{ ceph_cinder_backup_pool_name }}"
+       pool_type: "replicated"
+       pool_pg_num: 128
+       pool_pgp_num: 128
+       pool_rule_name: "disks-cinder-backup"
+       pool_rule: "default host hdd"
+       pool_application: "rbd"
+
+A complete pool definition contains the following items:
+
+ +----------------------+---------------------------------------------------+
+ | item name            | required                                          |
+ +======================+===================================================+
+ | pool_name            | Required                                          |
+ +----------------------+---------------------------------------------------+
+ | pool_type            | Required                                          |
+ +----------------------+---------------------------------------------------+
+ | pool_pg_num          | Required                                          |
+ +----------------------+---------------------------------------------------+
+ | pool_pgp_num         | Required                                          |
+ +----------------------+---------------------------------------------------+
+ | pool_erasure_name    | Optional, required when pool_type is erasure      |
+ +----------------------+---------------------------------------------------+
+ | pool_erasure_profile | Optional, required when pool_type is erasure      |
+ +----------------------+---------------------------------------------------+
+ | pool_rule_name       | Optional, required when pool_type is replicated   |
+ +----------------------+---------------------------------------------------+
+ | pool_rule            | Optional, required when pool_type is replicated   |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_enable    | Optional, default is false                        |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_mode      | Optional, required when pool_cache_enable is true |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_rule_name | Optional, required when pool_cache_enable is true |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_rule      | Optional, required when pool_cache_enable is true |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_pg_num    | Optional, required when pool_cache_enable is true |
+ +----------------------+---------------------------------------------------+
+ | pool_cache_pgp_num   | Optional, required when pool_cache_enable is true |
+ +----------------------+---------------------------------------------------+
+ | pool_application     | Required                                          |
+ +----------------------+---------------------------------------------------+
+
+.. note::
+
+    For erasure pool, just specify the erasure profile name, ceph will
+    automatically generate the corresponding crush rule name which is the same
+    as the pool name.
+
 LVM
 ~~~
 
