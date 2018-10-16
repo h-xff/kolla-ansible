@@ -315,6 +315,118 @@ To enable erasure coded pools add the following options to your
    # Optionally, you can change the profile
    #ceph_erasure_profile: "k=4 m=2 ruleset-failure-domain=host"
 
+Using Device Classes
+--------------------
+
+`Device classes <https://ceph.com/community/new-luminous-crush-device-classes/>`_
+is a new property of OSD. This feature allows the data in the ceph pool to be
+placed in the specified OSDs. Only need to specify the corresponding device
+class in the crush rule. In ceph deployed with Kolla, OSD does not have a
+default device class.
+
+To enable device class add the following options to your
+``/etc/kolla/globals.yml`` configuration file:
+
+.. code-block:: yaml
+
+   # Kolla uses the device class feature of ceph. You can divide the device
+   # class of osd by host. In other words, the osds on the same host can only
+   # be the same device class. The format of the configuration is as follows:
+   # ceph_device_class:
+   #   {device class name1}:
+   #     - {osd hostname1}
+   #     - {osd hostname2}
+   #   {device class name2}:
+   #     - {osd hostname3}
+   #     - {osd hostname4}
+   #   ...
+   #
+   ceph_device_class:
+     ssd:
+       - "ceph-osd-node1"
+       - "ceph-osd-node2"
+       - "ceph-osd-node3"
+     hdd:
+       - "ceph-osd-node4"
+       - "ceph-osd-node5"
+
+After enabling the device class configuration, you need to re-execute the
+deployment of osd so that the device class will take effect. Then you can
+specify the device class when creating the pool:
+
+.. code-block:: yaml
+
+   ceph_erasure_profile: "k=2 m=1 ruleset-failure-domain=host crush-device-class=ssd"
+   ceph_rule: "default host hdd"
+
+.. note::
+
+   You can also define ``device_class`` in the multinode inventory file.
+   The Ceph OSD device class is unique in one storage node. For example:
+
+.. code-block:: ini
+
+   [storage]
+   storage_node1_hostname device_class=hdd
+   storage_node2_hostname device_class=hdd
+   storage_node3_hostname device_class=sdd
+   storage_node4_hostname device_class=sdd
+
+Setting up the Cephfs Pool
+--------------------------
+
+When deploying ceph-mds, Kolla will automatically create the relevant pool of
+cephfs. If you want to customize the relevant pool parameters, you can add the
+following options to your ``/etc/kolla/globals.yml`` configuration file:
+
+.. code-block:: yaml
+
+   cephfs_pools:
+     cephfs_data:
+       pool_name: "cephfs_data"
+       pool_type: "erasure"
+       pool_pg_num: 1024
+       pool_pgp_num: 1024
+       pool_erasure_name: "erasure-profile-cephfs"
+       pool_erasure_profile: "k=2 m=1 ruleset-failure-domain=host crush-device-class=ssd"
+       pool_application: "cephfs"
+     cephfs_metadata:
+       pool_name: "cephfs_metadata"
+       pool_type: "replicated"
+       pool_pg_num: "256"
+       pool_pgp_num: "256"
+       pool_rule_name: "disk1"
+       pool_rule: "default host hdd"
+       pool_application: "cephfs"
+
+.. note::
+
+    A complete pool definition contains the following items:
+
+    ======================  ==================================================
+    item name               required
+    ======================  ==================================================
+    pool_name               Required
+    pool_type               Required
+    pool_pg_num             Required
+    pool_pgp_num            Required
+    pool_erasure_name       Optional, required when pool_type is erasure
+    pool_erasure_profile    Optional, required when pool_type is erasure
+    pool_rule_name          Optional, required when pool_type is replicated
+    pool_rule               Optional, required when pool_type is replicated
+    pool_cache_enable       Optional, default is false
+    pool_cache_mode         Optional, required when pool_cache_enable is true
+    pool_cache_rule_name    Optional, required when pool_cache_enable is true
+    pool_cache_rule         Optional, required when pool_cache_enable is true
+    pool_cache_pg_num       Optional, required when pool_cache_enable is true
+    pool_cache_pgp_num      Optional, required when pool_cache_enable is true
+    pool_application        Required
+    ======================  ==================================================
+
+    For erasure pool, just specify the erasure profile name, ceph will
+    automatically generate the corresponding crush rule name which is the same
+    as the pool name.
+
 Managing Ceph
 -------------
 

@@ -30,12 +30,22 @@
 
 - include_tasks: ../../ceph_pools.yml
   vars:
-    pool_name: "{{ nova_pool_name }}"
-    pool_type: "{{ nova_pool_type }}"
-    cache_mode: "{{ nova_cache_mode }}"
-    pool_pg_num: "{{ nova_pool_pg_num }}"
-    pool_pgp_num: "{{ nova_pool_pgp_num }}"
-    pool_application: "rbd"
+    pool_name: "{{ item.value.pool_name }}"
+    pool_type: "{{ item.value.pool_type }}"
+    pool_pg_num: "{{ item.value.pool_pg_num }}"
+    pool_pgp_num: "{{ item.value.pool_pgp_num }}"
+    pool_erasure_name: "{{ item.value.pool_erasure_name | default('') }}"
+    pool_erasure_profile: "{{ item.value.pool_erasure_profile | default('') }}"
+    pool_rule_name: "{{ item.value.pool_rule_name | default('') }}"
+    pool_rule: "{{ item.value.pool_rule | default('') }}"
+    pool_cache_enable: "{{ item.value.pool_cache_enable | default('false') | bool }}"
+    pool_cache_mode: "{{ item.value.pool_cache_mode | default('') }}"
+    pool_cache_rule_name: "{{ item.value.pool_cache_rule_name | default('') }}"
+    pool_cache_rule: "{{ item.value.pool_cache_rule | default('') }}"
+    pool_cache_pg_num: "{{ item.value.pool_cache_pg_num | default('') }}"
+    pool_cache_pgp_num: "{{ item.value.pool_cache_pgp_num | default('') }}"
+    pool_application: "{{ item.value.pool_application }}"
+  with_dict: "{{ nova_pools }}"
 
 - name: Pulling cephx keyring for nova
   kolla_ceph_keyring:

@@ -76,24 +76,42 @@ cinder_services:
 ####################
 # Ceph
 ####################
-ceph_cinder_pool_type: "{{ ceph_pool_type }}"
-ceph_cinder_cache_mode: "{{ ceph_cache_mode }}"
-ceph_cinder_backup_pool_type: "{{ ceph_pool_type }}"
-ceph_cinder_backup_cache_mode: "{{ ceph_cache_mode }}"
-
-# Due to Ansible issues on include, you cannot override these variables. Please
-# override the variables they reference instead.
-cinder_pool_name: "{{ ceph_cinder_pool_name }}"
-cinder_pool_type: "{{ ceph_cinder_pool_type }}"
-cinder_cache_mode: "{{ ceph_cinder_cache_mode }}"
-cinder_pool_pg_num: "{{ ceph_pool_pg_num }}"
-cinder_pool_pgp_num: "{{ ceph_pool_pgp_num }}"
-
-cinder_backup_pool_name: "{{ ceph_cinder_backup_pool_name }}"
-cinder_backup_pool_type: "{{ ceph_cinder_backup_pool_type }}"
-cinder_backup_cache_mode: "{{ ceph_cinder_backup_cache_mode }}"
-cinder_backup_pool_pg_num: "{{ ceph_pool_pg_num }}"
-cinder_backup_pool_pgp_num: "{{ ceph_pool_pgp_num }}"
+# If you don't want to use the default configuration, you can customize the
+# cinder_pools with the same name in global.yml, it will override the dict
+# definition here.
+cinder_pools:
+  cinder_volume:
+    pool_name: "{{ ceph_cinder_pool_name }}"
+    pool_type: "{{ ceph_pool_type }}"
+    pool_pg_num: "{{ ceph_pool_pg_num }}"
+    pool_pgp_num: "{{ ceph_pool_pgp_num }}"
+    pool_erasure_name: "{{ ceph_erasure_name }}"
+    pool_erasure_profile: "{{ ceph_erasure_profile }}"
+    pool_rule_name: "{{ ceph_rule_name }}"
+    pool_rule: "{{ ceph_rule }}"
+    pool_cache_enable: "{{ ceph_enable_cache | bool }}"
+    pool_cache_mode: "{{ ceph_cache_mode }}"
+    pool_cache_rule_name: "{{ ceph_cache_rule_name }}"
+    pool_cache_rule: "{{ ceph_cache_rule }}"
+    pool_cache_pg_num: 128
+    pool_cache_pgp_num: 128
+    pool_application: "rbd"
+  cinder_backup:
+    pool_name: "{{ ceph_cinder_backup_pool_name }}"
+    pool_type: "{{ ceph_pool_type }}"
+    pool_pg_num: "{{ ceph_pool_pg_num }}"
+    pool_pgp_num: "{{ ceph_pool_pgp_num }}"
+    pool_erasure_name: "{{ ceph_erasure_name }}"
+    pool_erasure_profile: "{{ ceph_erasure_profile }}"
+    pool_rule_name: "{{ ceph_rule_name }}"
+    pool_rule: "{{ ceph_rule }}"
+    pool_cache_enable: "{{ ceph_enable_cache | bool }}"
+    pool_cache_mode: "{{ ceph_cache_mode }}"
+    pool_cache_rule_name: "{{ ceph_cache_rule_name }}"
+    pool_cache_rule: "{{ ceph_cache_rule }}"
+    pool_cache_pg_num: 128
+    pool_cache_pgp_num: 128
+    pool_application: "rbd"
 
 ceph_client_cinder_keyring_caps:
   mon: 'allow r'
@@ -234,12 +252,6 @@ zfssa_iscsi_project:
 zfssa_iscsi_initiator_group:
 zfssa_iscsi_target_portal:
 zfssa_iscsi_target_interfaces:
-
-#########################
-# Quobyte Storage Driver
-#########################
-quobyte_storage_host:
-quobyte_storage_volume:
 
 
 ####################
