@@ -290,6 +290,7 @@
 
 - name: Apply role swift
   gather_facts: false
+  strategy: "{{ 'not_run_all' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'linear' }}"
   hosts:
     - swift-account-server
     - swift-container-server
