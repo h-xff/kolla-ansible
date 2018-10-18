@@ -1,16 +1,10 @@
 ---
-- include_tasks: pull.yml
-
 # Pin release version
 - include_tasks: config.yml
   vars:
     pin_release_version: "{{ openstack_previous_release_name }}"
 
 - include_tasks: bootstrap_service.yml
-
-# TODO(donghm): Flush_handlers to restart ironic services
-# should be run in serial nodes to decrease downtime. Update when
-# the module ansible strategy for rolling upgrade is finished.
 
 # Restart ironic services with pinned release version
 - name: Flush handlers

@@ -7,6 +7,8 @@
     ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_conductor_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -33,6 +35,8 @@
     ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_api_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -57,6 +61,8 @@
     config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_inspector_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -81,6 +87,8 @@
     service: "{{ ironic_services[service_name] }}"
     config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_pxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -105,6 +113,8 @@
     service: "{{ ironic_services[service_name] }}"
     config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_ipxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
@@ -128,6 +138,8 @@
     service: "{{ ironic_services[service_name] }}"
     config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
     ironic_dnsmasq_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and ironic_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: 0.1
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
