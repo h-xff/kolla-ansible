@@ -1,7 +1,4 @@
 ---
-# Create new set of configs on nodes
-- include_tasks: pull.yml
-
 - include_tasks: config.yml
 
 - include_tasks: bootstrap_service.yml
@@ -18,11 +15,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
     - nova_safety_upgrade | bool
-
-# TODO(donghm): Flush_handlers to restart nova services
-# should be run in serial nodes to decrease downtime if
-# the previous task did not run. Update when the
-# Ansible strategy module for rolling upgrade is finished.
 
 - name: Flush handlers
   meta: flush_handlers
