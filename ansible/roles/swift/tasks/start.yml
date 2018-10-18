@@ -34,8 +34,11 @@
 
 - name: Starting swift-rsyncd container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_rsyncd_image_full }}"
     name: "swift_rsyncd"
@@ -49,8 +52,11 @@
 
 - name: Starting swift-account-server container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "swift_account_server"
     image: "{{ swift_account_image_full }}"
@@ -63,8 +69,11 @@
 
 - name: Starting swift-account-auditor container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_account_image_full }}"
     name: "swift_account_auditor"
@@ -77,8 +86,11 @@
 
 - name: Starting swift-account-replicator container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     environment:
       RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
@@ -93,8 +105,11 @@
 
 - name: Starting swift-account-reaper container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_account_image_full }}"
     name: "swift_account_reaper"
@@ -107,8 +122,11 @@
 
 - name: Starting swift-container-server container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_container_image_full }}"
     name: "swift_container_server"
@@ -121,8 +139,11 @@
 
 - name: Starting swift-container-auditor container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_container_image_full }}"
     name: "swift_container_auditor"
@@ -135,8 +156,11 @@
 
 - name: Starting swift-container-replicator container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     environment:
       RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
@@ -151,8 +175,11 @@
 
 - name: Starting swift-container-updater container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_container_image_full }}"
     name: "swift_container_updater"
@@ -165,8 +192,11 @@
 
 - name: Starting swift-object-server container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_object_image_full }}"
     name: "swift_object_server"
@@ -179,8 +209,11 @@
 
 - name: Starting swift-object-auditor container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_object_image_full }}"
     name: "swift_object_auditor"
@@ -193,8 +226,11 @@
 
 - name: Starting swift-object-replicator container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     environment:
       RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
@@ -209,8 +245,11 @@
 
 - name: Starting swift-object-updater container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_object_image_full }}"
     name: "swift_object_updater"
@@ -223,8 +262,11 @@
 
 - name: Starting swift-object-expirer container
   become: true
+  vars:
+    not_run_all: "{{ 'true' if kolla_action == 'upgrade' and swift_enable_rolling_upgrade | bool else 'false' }}"
+    serial_ratio: "{{ swift_rolling_upgrade_host_batch }}"
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_object_expirer_image_full }}"
     name: "swift_object_expirer"
@@ -238,7 +280,7 @@
 - name: Starting swift-proxy-server container
   become: true
   kolla_docker:
-    action: "start_container"
+    action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     image: "{{ swift_proxy_server_image_full }}"
     name: "swift_proxy_server"
