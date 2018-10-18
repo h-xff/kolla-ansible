@@ -178,7 +178,6 @@ ironic_dnsmasq_boot_file: "{% if enable_ironic_ipxe | bool %}undionly.kpxe{% els
 ironic_cleaning_network:
 ironic_console_serial_speed: "115200n8"
 ironic_ipxe_url: http://{{ api_interface_address }}:{{ ironic_ipxe_port }}
-ironic_enable_rolling_upgrade: "yes"
 ironic_inspector_kernel_cmdline_extras: []
 
 ####################
@@ -189,3 +188,15 @@ ironic_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 ironic_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 ironic_dev_mode: "{{ kolla_dev_mode }}"
 ironic_source_version: "{{ kolla_source_version }}"
+
+##################
+# Ironic upgrade
+##################
+ironic_enable_rolling_upgrade: "yes"
+
+# The percentage applied to the total number of hosts that were
+# determined to run a task. It determines the number of hosts
+# to run this task in parallel.
+# NOTE: No matter how small the percentage, the number of hosts
+# per pass will always be 1 or greater.
+ironic_rolling_upgrade_host_batch: 0.1
