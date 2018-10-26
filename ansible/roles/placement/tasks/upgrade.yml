@@ -1,0 +1,26 @@
+---
+# TODO(egonzalez): Perform DB migrations from rocky to stein
+# container is called equal, so flush_handlers will replace it,
+# just need to stop them before running schema migrations.
+# Once in Stein, just use deploy.yml and remove the other tasks.
+
+# - include_tasks: deploy.yml
+- include_tasks: register.yml
+  when: inventory_hostname in groups['placement-api']
+
+- include_tasks: clone.yml
+  when: placement_dev_mode | bool
+
+- include_tasks: config.yml
+
+- name: "Stopping old placement-api containers"
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "placement_api"
+
+- include_tasks: bootstrap.yml
+  when: inventory_hostname in groups['placement-api']
+
+- name: Flush handlers
+  meta: flush_handlers
