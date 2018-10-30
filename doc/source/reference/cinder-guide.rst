@@ -173,7 +173,9 @@ targeted for nova compute role.
 
   :: note::
 
-     There is currently an issue with the folder /sys/kernel/config as it is either empty or does not exist in several operating systems, see bug `_https://bugs.launchpad.net/kolla/+bug/1631072`__ for more info
+     There is currently an issue with the folder /sys/kernel/config as it is 
+     either empty or does not exist in several operating systems, 
+     see bug `_https://bugs.launchpad.net/kolla/+bug/1631072`__ for more info
 
 
 Cinder backend with external iSCSI storage
