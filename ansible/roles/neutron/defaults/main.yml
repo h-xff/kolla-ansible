@@ -307,8 +307,6 @@ extension_drivers:
     enabled: true
   - name: "dns"
     enabled: "{{ enable_designate | bool }}"
-  - name: "sfc"
-    enabled: "{{ enable_neutron_sfc | bool }}"
 
 neutron_extension_drivers: "{{ extension_drivers|selectattr('enabled', 'equalto', true)|list }}"
 
@@ -326,8 +324,6 @@ service_plugins:
     enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v1' }}"
   - name: "firewall_v2"
     enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v2' }}"
-  - name: "flow_classifier"
-    enabled: "{{ enable_neutron_sfc | bool }}"
   - name: "lbaasv2"
     enabled: "{{ enable_neutron_lbaas | bool and not enable_octavia | bool }}"
   - name: "lbaasv2-proxy"
@@ -340,8 +336,6 @@ service_plugins:
     enabled: "{{ not enable_opendaylight_l3 | bool }}"
   - name: "segments"
     enabled: "{{ enable_neutron_segments | bool }}"
-  - name: "sfc"
-    enabled: "{{ enable_neutron_sfc | bool }}"
   - name: "vpnaas"
     enabled: "{{ enable_neutron_vpnaas | bool }}"
   - name: "{{ opendaylight_l3_service_plugin }}"
@@ -366,8 +360,6 @@ neutron_enabled_notification_topics: "{{ neutron_notification_topics | selectatt
 agent_extensions:
   - name: "qos"
     enabled: "{{ enable_neutron_qos | bool }}"
-  - name: "sfc"
-    enabled: "{{ enable_neutron_sfc | bool }}"
 
 neutron_agent_extensions: "{{ agent_extensions | selectattr('enabled', 'equalto', true) | list }}"
 
