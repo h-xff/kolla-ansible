@@ -181,6 +181,11 @@
           tags: mariadb
           when: enable_mariadb | bool
         - include_role:
+            role: masakari
+            tasks_from: loadbalancer
+          tags: masakari
+          when: enable_masakari | bool
+        - include_role:
             role: memcached
             tasks_from: loadbalancer
           tags: memcached
@@ -1053,3 +1058,15 @@
     - { role: blazar,
         tags: blazar,
         when: enable_blazar | bool }
+
+- name: Apply role masakari
+  gather_facts: false
+  hosts:
+    - masakari-api
+    - masakari-engine
+    - masakari-monitors
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: masakari,
+        tags: masakari,
+        when: enable_masakari | bool }
