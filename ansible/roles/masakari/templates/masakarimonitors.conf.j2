@@ -1,0 +1,36 @@
+[DEFAULT]
+debug = {{ masakari_logging_debug }}
+log_dir = /var/log/kolla/masakari
+
+monkey_patch = false
+host = {{ ansible_hostname }}
+
+instancemonitor_manager = masakarimonitors.instancemonitor.instance.InstancemonitorManager
+processmonitor_manager = masakarimonitors.processmonitor.process.ProcessmonitorManager
+hostmonitor_manager = masakarimonitors.hostmonitor.host.HostmonitorManager
+
+[api]
+region = {{ openstack_region_name }}
+api_version = v1
+api_interface = public
+auth_url = {{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ keystone_admin_port }}
+domain_id = {{ default_user_domain_id }}
+domain_name = {{ default_user_domain_name }}
+project_name = service
+project_domain_id = {{ default_project_domain_id }}
+project_domain_name = {{ default_project_domain_name }}
+username = {{ masakari_keystone_user }}
+password = {{ masakari_keystone_password }}
+
+[callback]
+retry_max = 12
+retry_interval = 10
+
+[host]
+monitoring_driver = default
+monitoring_interval = 60
+api_retry_max = 12
+api_retry_interval = 10
+
+[libvirt]
+connection_uri = "qemu+tcp://{{ migration_interface_address }}/system"
