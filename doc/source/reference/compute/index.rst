@@ -10,6 +10,7 @@ compute services like HyperV, XenServer and so on.
 
    hyperv-guide
    nova-fake-driver
+   masakari-guide
    qinling-guide
    vmware-guide
    xenserver-guide
