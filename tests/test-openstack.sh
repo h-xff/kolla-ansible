@@ -33,6 +33,7 @@ function test_openstack {
         # TODO(hongbin): Run a Zun container and assert the container becomes
         # Running
     fi
+    openstack --debug segment list
 }
 
 test_openstack
