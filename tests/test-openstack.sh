@@ -7,12 +7,11 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 
+<<<<<<< HEAD
 function test_openstack_logged {
     # Wait for service ready
     sleep 15
-
     . /etc/kolla/admin-openrc.sh
-
     openstack --debug compute service list
     openstack --debug network agent list
 
