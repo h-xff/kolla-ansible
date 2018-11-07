@@ -57,6 +57,7 @@ install_type = ${INSTALL_TYPE}
 profile = gate
 registry = 127.0.0.1:4000
 push = true
+logs_dir = /tmp/logs/build
 
 [profiles]
 gate = ${GATE_IMAGES}
