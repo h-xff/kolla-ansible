@@ -92,6 +92,15 @@ function test_openstack_logged {
         openstack appcontainer delete --force --stop test
         echo "SUCCESS: Zun"
     fi
+
+    if echo $ACTION | grep -q "masakari"; then
+        echo "TESTING: Masakari"
+        hypervisor=$(openstack hypervisor list -f value -c 'Hypervisor Hostname' | head -n1)
+        openstack segment create test_segment auto COMPUTE
+        openstack segment host create $hypervisor COMPUTE SSH test_segment
+        openstack segment delete test_segment
+        echo "SUCCESS: Masakari"
+    fi
 }
 
 function test_openstack {
