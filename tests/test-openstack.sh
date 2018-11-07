@@ -8,8 +8,6 @@ export PYTHONUNBUFFERED=1
 
 
 function test_openstack {
-    # Wait for service ready
-    sleep 15
     . /etc/kolla/admin-openrc.sh
     # TODO(Jeffrey4l): Restart the memcached container to cleanup all cache.
     # Remove this after this bug is fixed
@@ -17,7 +15,6 @@ function test_openstack {
     sudo docker restart memcached
     nova --debug service-list
     openstack --debug network agent list
-    tools/init-runonce
     nova --debug boot --poll --image $(openstack image list | awk '/cirros/ {print $2}') --nic net-id=$(openstack network list | awk '/demo-net/ {print $2}') --flavor 1 kolla_boot_test
 
     nova --debug list
