@@ -167,6 +167,14 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        - name: Run init-runonce script
+          shell:
+            cmd: tools/init-runonce
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
         - name: Run test-openstack.sh script
           shell:
             cmd: tests/test-openstack.sh
@@ -174,6 +182,14 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+          when: scenario not in ['scenario_nfv']
+
+        - name: Run test-scenario-nfv.sh script
+          shell:
+            cmd: tests/test-scenario-nfv.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "scenario_nfv"
 
         - name: Run reconfigure.sh script
           shell:
@@ -211,6 +227,7 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
       when: scenario == "bifrost"
+
 
     - name: Run check-failure.sh script
       shell:
