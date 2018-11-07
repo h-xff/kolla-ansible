@@ -19,6 +19,9 @@ function setup_openstack_clients {
     if [[ $ACTION == ironic ]]; then
         ~/openstackclient-venv/bin/pip install python-ironicclient
     fi
+    if [[ $ACTION == "masakari" ]]; then
+        ~/openstackclient-venv/bin/pip install python-masakariclient
+    fi
 }
 
 function setup_config {
@@ -57,6 +60,9 @@ EOF
     fi
     if [[ $ACTION == "ironic" ]]; then
         GATE_IMAGES+=",dnsmasq,ironic,iscsid"
+    fi
+    if [[ $ACTION == "masakari" ]]; then
+        GATE_IMAGES+=",masakari"
     fi
 
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
@@ -111,6 +117,7 @@ function setup_ansible {
     else
         ANSIBLE_VERSION="<2.6"
     fi
+<<<<<<< HEAD
 
     # TODO(SamYaple): Move to virtualenv
     sudo pip install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
