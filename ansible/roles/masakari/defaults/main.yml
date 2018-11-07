@@ -42,6 +42,8 @@ masakari_services:
     enabled: true
     image: "{{ masakari_monitors_image_full }}"
     privileged: True
+    cap_add:
+      - SYS_ADMIN
     volumes:
       - "{{ node_config_directory }}/masakari-hostmonitor/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
