@@ -45,6 +45,9 @@ EOF
     if [[ $ACTION == "ironic" ]]; then
         GATE_IMAGES+=",dnsmasq,ironic,iscsid"
     fi
+    if [[ $ACTION == "masakari" ]]; then
+        GATE_IMAGES+=",masakari"
+    fi
 
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
@@ -103,6 +106,13 @@ function setup_ansible {
         virtualenv ~/ironic-venv
         ~/ironic-venv/bin/pip install -U pip
         ~/ironic-venv/bin/pip install python-openstackclient python-ironicclient
+    fi
+    if [[ $ACTION == "masakari" ]]; then
+        # NOTE(gtrellu): Installing python-masakariclient to site-packages fails
+        # due to pip 10 distutils issue with ipaddress package.
+        virtualenv ~/masakari-venv
+        ~/masakari-venv/bin/pip install -U pip
+        ~/masakari-venv/bin/pip install python-openstackclient python-masakariclient
     fi
     detect_distro
 
