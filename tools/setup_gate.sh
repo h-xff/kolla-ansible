@@ -48,6 +48,8 @@ EOF
         GATE_IMAGES+=",zun,kuryr"
     fi
 
+    GATE_IMAGES+=",masakari"
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
@@ -90,7 +92,7 @@ function setup_ansible {
     RAW_INVENTORY=/etc/kolla/inventory
 
     # TODO(SamYaple): Move to virtualenv
-    sudo -H pip install -U "ansible>=2.4" "docker>=2.0.0" "python-openstackclient" "ara" "cmd2<0.9.0"
+    sudo -H pip install -U "ansible>=2.4" "docker>=2.0.0" "python-openstackclient" "ara" "cmd2<0.9.0" "python-masakariclient"
     if [[ $ACTION == "zun" ]]; then
         sudo -H pip install -U "python-zunclient"
     fi
@@ -148,6 +150,9 @@ function sanity_check {
         # TODO(hongbin): Run a Zun container and assert the container becomes
         # Running
     fi
+    # Test masakari
+    openstack --debug segment host list
+    openstack --debug segment list
 }
 
 function test_openstack {
