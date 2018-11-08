@@ -16,14 +16,16 @@ openstack_logging_debug: "True"
 openstack_service_workers: "1"
 {% endif %}
 
-{% if need_build_image %}
+{% if need_build_image and not is_previous_release %}
 # NOTE(Jeffrey4l): use different a docker namespace name in case it pull image from hub.docker.io when deplying
 docker_namespace: "lokolla"
 docker_registry: "{{ api_interface_address }}:4000"
 {% else %}
 # use docker hub images
 docker_namespace: "kolla"
+{% if not is_previous_release %}
 openstack_release: "{{ zuul.branch | basename }}"
+{% endif %}
 {% endif %}
 
 {% if scenario == "ceph" %}
