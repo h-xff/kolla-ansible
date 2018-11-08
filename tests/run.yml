@@ -16,6 +16,7 @@
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
     need_build_image: false
+    previous_kolla_ansible_src_dir: "{{ ansible_env.PWD ~ '/previous-kolla-ansible' }}"
   tasks:
     - name: ensure /etc/kolla exists
       file:
@@ -28,7 +29,6 @@
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/inventory.j2"
         dest: "{{ kolla_inventory_path }}"
-      delegate_to: "primary"
 
     # FIXME: in multi node env, api_interface may be different on each node.
     - name: detect api_interface_name variable
@@ -42,7 +42,6 @@
         - hostvars[inventory_hostname][ansible_interface_name]['ipv4'] is defined
         - hostvars[inventory_hostname][ansible_interface_name]['ipv4']['address'] == api_interface_address
       with_items: "{{ ansible_interfaces }}"
-      delegate_to: "primary"
 
     - name: detect whether need build images
       set_fact:
@@ -51,43 +50,26 @@
         - item.project.short_name == "kolla"
       with_items: "{{ zuul['items'] }}"
 
-    - name: generate global.yml file
+    - name: generate globals.yml file
       template:
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
         dest: /etc/kolla/globals.yml
-      delegate_to: "primary"
+      vars:
+        is_previous_release: "{{ scenario == 'upgrade' }}"
 
-    - name: ensure nova conf overrides dir exists
-      file:
-        path: "/etc/kolla/config/nova"
-        state: "directory"
-        mode: 0777
+    - block:
+        - name: ensure nova conf overrides dir exists
+          file:
+            path: "/etc/kolla/config/nova"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: generate nova config overrides
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/nova-compute-overrides.j2"
+            dest: /etc/kolla/config/nova/nova-compute.conf
       when: scenario != "bifrost"
-      become: true
-      delegate_to: "primary"
-
-    - name: generate nova config overrides
-      template:
-        src: "{{ kolla_ansible_full_src_dir }}/tests/templates/nova-compute-overrides.j2"
-        dest: /etc/kolla/config/nova/nova-compute.conf
-      when: scenario != "bifrost"
-      delegate_to: "primary"
-
-    - name: ensure bifrost conf overrides dir exists
-      file:
-        path: "/etc/kolla/config/bifrost"
-        state: "directory"
-        mode: 0777
-      when: scenario == "bifrost"
-      become: true
-      delegate_to: "primary"
-
-    - name: generate bifrost DIB config overrides
-      template:
-        src: "{{ kolla_ansible_full_src_dir }}/tests/templates/bifrost-dib-overrides.j2"
-        dest: /etc/kolla/config/bifrost/dib.yml
-      when: scenario == "bifrost"
-      delegate_to: "primary"
 
     - name: ensure /etc/docker exists
       file:
@@ -96,7 +78,7 @@
         mode: 0777
       become: true
 
-    - name: create deamon.json for nodepool cache
+    - name: create daemon.json for nodepool cache
       vars:
         infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8081/registry-1.docker/"
       template:
@@ -104,10 +86,30 @@
         dest: "/etc/docker/daemon.json"
       become: true
 
+    - block:
+        - name: ensure previous kolla-ansible directory exists
+          file:
+            path: "{{ previous_kolla_ansible_src_dir }}"
+            state: "directory"
+            mode: 0777
+
+        - name: Ensure previous kolla-ansible repository is cloned
+          git:
+            repo: https://git.openstack.org/openstack/kolla-ansible
+            dest: "{{ previous_kolla_ansible_src_dir }}"
+            version: "stable/{{ previous_release | lower }}"
+
+        - name: install previous kolla-ansible requirements
+          pip:
+            requirements: "{{ previous_kolla_ansible_src_dir }}/requirements.txt"
+          become: true
+      when: scenario == "upgrade"
+
     - name: install kolla-ansible requirements
       pip:
         requirements: "{{ ansible_env.HOME }}/{{ kolla_ansible_src_dir }}/requirements.txt"
       become: true
+      when: scenario != "upgrade"
 
     - name: copy passwords.yml file
       copy:
@@ -143,7 +145,6 @@
         src: "{{ kolla_ansible_full_src_dir }}/tests/templates/ceph-overrides.j2"
         dest: /etc/kolla/config/ceph.conf
       when: scenario == "ceph"
-      delegate_to: "primary"
 
     - name: Run setup_gate.sh script
       shell:
@@ -158,10 +159,72 @@
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/git.openstack.org/openstack/kolla"
         ACTION: "{{ scenario }}"
 
+    # Deploy previous release prior to upgrading.
     - block:
         - name: Run deploy.sh script
           shell:
             cmd: tests/deploy.sh
+            executable: /bin/bash
+            # FIXME(mgoddard): Use old kolla-ansible in T release when this script exists.
+            # chdir: "{{ previous_kolla_ansible_src_dir }}"
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
+        - name: Run test-openstack.sh script
+          shell:
+            cmd: tests/test-openstack.sh
+            executable: /bin/bash
+            # FIXME(mgoddard): Use old kolla-ansible in T release when this script exists.
+            # chdir: "{{ previous_kolla_ansible_src_dir }}"
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
+        - name: Run reconfigure.sh script
+          shell:
+            cmd: tests/reconfigure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+          when: scenario != "upgrade"
+      when: scenario != "bifrost"
+
+    # Upgrade: update config.
+    - block:
+        - name: Run check-failure.sh script
+          shell:
+            cmd: tests/check-failure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: copy default ansible kolla-ansible inventory
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/inventory.j2"
+            dest: "{{ kolla_inventory_path }}"
+
+        - name: generate globals.yml file
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/globals-default.j2"
+            dest: /etc/kolla/globals.yml
+          vars:
+            is_previous_release: false
+
+        - name: upgrade kolla-ansible requirements
+          pip:
+            requirements: "{{ ansible_env.HOME }}/{{ kolla_ansible_src_dir }}/requirements.txt"
+          become: true
+
+        # TODO(mgoddard): Merge passwords
+
+      when: scenario == "upgrade"
+
+    # Perform an upgrade to the in-development code.
+    - block:
+        - name: Run upgrade.sh script
+          shell:
+            cmd: tests/upgrade.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
@@ -174,25 +237,21 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-
-        - name: Run reconfigure.sh script
-          shell:
-            cmd: tests/reconfigure.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            ACTION: "{{ scenario }}"
-
-        - name: Run upgrade.sh script
-          shell:
-            cmd: tests/upgrade.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            ACTION: "{{ scenario }}"
-      when: scenario != "bifrost"
+      when: scenario == "upgrade"
 
     - block:
+        - name: ensure bifrost conf overrides dir exists
+          file:
+            path: "/etc/kolla/config/bifrost"
+            state: "directory"
+            mode: 0777
+          become: true
+
+        - name: generate bifrost DIB config overrides
+          template:
+            src: "{{ kolla_ansible_full_src_dir }}/tests/templates/bifrost-dib-overrides.j2"
+            dest: /etc/kolla/config/bifrost/dib.yml
+
         - name: Run deploy-bifrost.sh script
           shell:
             cmd: tests/deploy-bifrost.sh
