@@ -1,0 +1,27 @@
+---
+# Template sources must be on localhost, so first fetch the remote template
+# file.
+- name: "ensure temporary file exists"
+  tempfile:
+    state: file
+  register: tempfile_result
+  delegate_to: localhost
+
+- name: "fetch remote template {{ remote_template_src | basename }}"
+  fetch:
+    src: "{{ remote_template_src }}"
+    dest: "{{ tempfile_result.path }}"
+    flat: true
+
+- name: "ensure {{ remote_template_dest | dirname }} exists"
+  file:
+    path: "{{ remote_template_dest | dirname }}"
+    state: "directory"
+    mode: 0777
+  become: "{{ remote_template_become }}"
+
+- name: "template {{ remote_template_src | basename }}"
+  template:
+    src: "{{ tempfile_result.path }}"
+    dest: "{{ remote_template_dest }}"
+  become: "{{ remote_template_become }}"
