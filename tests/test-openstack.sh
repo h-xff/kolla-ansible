@@ -19,6 +19,8 @@ function test_openstack {
     openstack --debug network agent list
     if ! openstack image show cirros >/dev/null 2>&1; then
         tools/init-runonce
+    else
+        echo "Not running init-runonce - resources exist"
     fi
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test
 
