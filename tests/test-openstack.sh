@@ -30,8 +30,17 @@ function test_openstack {
     if echo $ACTION | grep -q "zun"; then
         openstack --debug appcontainer service list
         openstack --debug appcontainer host list
-        # TODO(hongbin): Run a Zun container and assert the container becomes
-        # Running
+        openstack image delete cirros
+        openstack subnet set --no-dhcp demo-subnet
+        sudo docker pull cirros
+        sudo docker save cirros | openstack image create cirros --public --container-format docker --disk-format raw
+        openstack --debug appcontainer create --name test cirros echo works
+        sleep 15
+        openstack appcontainer list
+        openstack --debug appcontainer start test
+        sleep 15
+        openstack --debug appcontainer logs test
+        sudo docker network ls
     fi
 }
 
