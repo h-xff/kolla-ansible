@@ -28,10 +28,18 @@ function test_openstack {
         openstack server add volume kolla_boot_test test_volume --device /dev/vdb
     fi
     if echo $ACTION | grep -q "zun"; then
-        openstack --debug appcontainer service list
-        openstack --debug appcontainer host list
-        # TODO(hongbin): Run a Zun container and assert the container becomes
-        # Running
+        openstack appcontainer service list
+        openstack appcontainer host list
+        openstack subnet set --no-dhcp demo-subnet
+        sudo docker pull hello-world
+        sudo docker save hello-world | openstack image create hello-world --public --container-format docker --disk-format raw
+        openstack appcontainer run --name test hello-world
+        sleep 15
+        openstack appcontainer list
+        sleep 15
+        openstack appcontainer logs test
+        openstack --debug appcontainer delete --force --stop test
+        sudo docker network ls
     fi
 }
 
