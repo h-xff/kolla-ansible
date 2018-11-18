@@ -36,15 +36,9 @@
   hosts: all
   gather_facts: false
   tasks:
-    - name: Get current kolla-ansible version number
-      local_action: command python -c "import pbr.version; print(pbr.version.VersionInfo('kolla-ansible'))"
-      register: kolla_ansible_version
-      changed_when: false
-      when: openstack_release == "auto"
-
     - name: Set openstack_release variable
       set_fact:
-        openstack_release: "{{ kolla_ansible_version.stdout }}"
+        openstack_release: "master"
       when: openstack_release == "auto"
   tags: always
 
