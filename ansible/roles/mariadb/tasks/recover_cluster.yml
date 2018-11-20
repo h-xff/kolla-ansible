@@ -12,7 +12,7 @@
   local_action: file path=/tmp/kolla_mariadb_recover_inventory_name state=absent
   changed_when: false
   check_mode: no
-  run_once: true
+  when: inventory_hostname in groups[role_mariadb_group][0]
 
 - block:
     - name: Stop MariaDB containers
@@ -65,7 +65,7 @@
           if [[ ! -z {{ hostvars[inventory_hostname]['seqno'] }} && ! -z {{ hostvars[item]['seqno'] }} &&
           {{ hostvars[inventory_hostname]['seqno'] }} =~ ^[0-9]+$ && {{ hostvars[item]['seqno'] }} =~ ^[0-9]+$ &&
           {{ hostvars[inventory_hostname]['seqno'] }} -lt {{ hostvars[item]['seqno'] }} ]]; then echo {{ hostvars[item]['seqno'] }}; fi
-      with_items: "{{ groups['mariadb'] }}"
+      with_items: "{{ groups[role_mariadb_group] }}"
       register: seqno_compare
       args:
         executable: /bin/bash
@@ -132,7 +132,7 @@
 - name: Wait for first MariaDB container
   wait_for:
     host: "{{ api_interface_address }}"
-    port: "{{ mariadb_port }}"
+    port: "{{ role_mariadb_port }}"
     connect_timeout: 1
     timeout: 60
     search_regex: "MariaDB"
@@ -145,7 +145,7 @@
     - bootstrap_host == inventory_hostname
 
 - name: Set first MariaDB container as primary
-  shell: "docker exec {{ mariadb_service.container_name }} mysql -uroot -p{{ database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
+  shell: "docker exec {{ mariadb_service.container_name }} mysql -uroot -p{{ mariadb_database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
   no_log: True
   when:
     - bootstrap_host is defined
@@ -172,7 +172,7 @@
 - name: Wait for slave MariaDB
   wait_for:
     host: "{{ api_interface_address }}"
-    port: "{{ mariadb_port }}"
+    port: "{{ role_mariadb_port }}"
     connect_timeout: 1
     timeout: 60
     search_regex: "MariaDB"

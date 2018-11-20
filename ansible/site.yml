@@ -193,6 +193,9 @@
             role: mariadb
             tasks_from: loadbalancer
           tags: mariadb
+          vars:
+            role_mariadb_port: '{{ mariadb_port }}'
+            role_mariadb_group: '{{ mariadb_group }}'
           when: enable_mariadb | bool
         - include_role:
             role: memcached
@@ -387,6 +390,11 @@
   roles:
     - { role: mariadb,
         tags: mariadb,
+        mariadb_internal_fqdn: '{{ kolla_internal_fqdn }}',
+        mariadb_database_user: '{{ database_user }}',
+        mariadb_database_password: '{{ database_password }}',
+        role_mariadb_port: '{{ mariadb_port }}',
+        role_mariadb_group: '{{ mariadb_group }}',
         when: enable_mariadb | bool }
 
 - name: Apply role memcached
