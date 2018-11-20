@@ -4,14 +4,14 @@
     module_name: mysql_user
     module_args:
       login_host: "{{ api_interface_address }}"
-      login_port: "{{ mariadb_port }}"
-      login_user: "{{ database_user }}"
-      login_password: "{{ database_password }}"
+      login_port: "{{ role_mariadb_port }}"
+      login_user: "{{ mariadb_database_user }}"
+      login_password: "{{ mariadb_database_password }}"
       name: "haproxy"
       password: ""
       host: "%"
       priv: "*.*:USAGE"
-  run_once: True
+  when: inventory_hostname in groups[mariadb_group][0]
 
 - name: Creating the Percona XtraBackup database
   kolla_toolbox:

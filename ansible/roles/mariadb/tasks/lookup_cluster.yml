@@ -3,13 +3,13 @@
   local_action: file path=/tmp/kolla_mariadb_cluster state=absent
   changed_when: False
   check_mode: no
-  run_once: True
+  when: inventory_hostname in groups[mariadb_group][0]
 
 - name: Creating temp file on localhost
   local_action: copy content='' dest=/tmp/kolla_mariadb_cluster mode=0644
   changed_when: False
   check_mode: no
-  run_once: True
+  when: inventory_hostname in groups[mariadb_group][0]
 
 - name: Creating mariadb volume
   become: true
@@ -33,4 +33,4 @@
   local_action: file path=/tmp/kolla_mariadb_cluster state=absent
   changed_when: False
   check_mode: no
-  run_once: True
+  when: inventory_hostname in groups[mariadb_group][0]
