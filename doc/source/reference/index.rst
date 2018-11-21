@@ -1,32 +1,18 @@
-Projects Deployment References
-==============================
+===========================================
+Projects Deployment Configuration Reference
+===========================================
 
 .. toctree::
    :maxdepth: 2
 
-   ceph-guide
-   external-ceph-guide
-   central-logging-guide
-   external-mariadb-guide
-   cinder-guide
-   cinder-guide-hnas
-   designate-guide
-   hyperv-guide
-   ironic-guide
-   manila-guide
-   manila-hnas-guide
-   monasca-guide
-   nova-fake-driver
-   swift-guide
-   bifrost
-   networking-guide
-   kuryr-guide
-   zun-guide
-   osprofiler-guide
-   skydive-guide
-   vmware-guide
-   tacker-guide
-   xenserver-guide
-   horizon-guide
-   resource-constraints
-   glance-guide
+   shared-services/index
+   compute/index
+   networking/index
+   storage/index
+   logging-and-monitoring/index
+   containers/index
+   orchestration-and-nfv/index
+   databases/index
+   deployment-config/index
+   bare-metal/index
+   deployment-and-bootstrapping/index
