@@ -27,6 +27,10 @@ function test_openstack {
         openstack volume create --size 2 test_volume
         openstack server add volume kolla_boot_test test_volume --device /dev/vdb
     fi
+    openstack server delete --wait kolla_boot_test
+    if echo $ACTION | grep -q "ceph"; then
+        openstack volume delete test_volume
+    fi
     if echo $ACTION | grep -q "zun"; then
         openstack --debug appcontainer service list
         openstack --debug appcontainer host list
