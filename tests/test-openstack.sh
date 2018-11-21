@@ -46,6 +46,10 @@ function test_openstack_logged {
     openstack server delete --wait kolla_boot_test
     echo "SUCCESS: Server deletion"
 
+    if echo $ACTION | grep -q "ceph"; then
+        openstack volume delete test_volume
+    fi
+
     if echo $ACTION | grep -q "zun"; then
         echo "TESTING: Zun"
         openstack --debug appcontainer service list
