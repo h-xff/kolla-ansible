@@ -1,0 +1,15 @@
+=======
+Compute
+=======
+
+This section describes configuring nova hypervisors and
+compute services like HyperV, Ironic and so on.
+
+.. toctree::
+   :maxdepth: 1
+
+   hyperv-guide
+   ironic-guide
+   nova-fake-driver
+   vmware-guide
+   xenserver-guide
