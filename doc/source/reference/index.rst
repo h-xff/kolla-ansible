@@ -4,6 +4,7 @@ Projects Deployment References
 .. toctree::
    :maxdepth: 2
 
+   bootstrap-servers
    ceph-guide
    external-ceph-guide
    central-logging-guide
