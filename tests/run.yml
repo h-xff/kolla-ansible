@@ -177,6 +177,62 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        - name: Check running containers before docker upgrade
+          shell:
+            cmd: docker ps --format {% raw %}{{.Names}}{% endraw %}
+            executable: /bin/bash
+          register: running_containers
+          become: true
+
+        - name: Dump running containers before docker upgrade
+          shell:
+            cmd: >
+              mkdir -p /tmp/logs/docker-containers-pre-upgrade/ &&
+              docker inspect {{ item }} > /tmp/logs/docker-containers-pre-upgrade/{{ item }}.txt;
+            executable: /bin/bash
+          with_items: "{{ running_containers.stdout_lines }}"
+          become: true
+
+        - name: Update Docker to Community Edition
+          shell:
+            cmd: tools/kolla-ansible -i /etc/kolla/inventory -e ansible_user=$USER -e docker_legacy_packages=no bootstrap-servers > /tmp/logs/ansible/bootstrap-servers-2
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Dump running containers after docker upgrade
+          shell:
+            cmd: >
+              mkdir -p /tmp/logs/docker-containers-post-upgrade/ &&
+              docker inspect {{ item }} > /tmp/logs/docker-containers-post-upgrade/{{ item }}.txt;
+            executable: /bin/bash
+          with_items: "{{ running_containers.stdout_lines }}"
+          become: true
+
+        - name: Start containers after docker upgrade
+          shell:
+            cmd: "docker start {{ item.1 }}"
+            executable: /bin/bash
+          # Delegate to each host in turn. If more tasks require execution on all
+          # hosts in future, break out into a separate play.
+          with_nested:
+            - "{{ query('inventory_hostnames', 'all') }}"
+            - "{{ running_containers.stdout_lines }}"
+          delegate_to: "{{ item.0 }}"
+          become: true
+
+        - name: wait for containers to start
+          pause:
+            seconds: 90
+
+        # Test again.
+        - name: Run test-openstack.sh script
+          shell:
+            cmd: tests/test-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
         - name: Run reconfigure.sh script
           shell:
             cmd: tests/reconfigure.sh
