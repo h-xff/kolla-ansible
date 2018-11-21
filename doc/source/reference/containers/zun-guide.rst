@@ -1,6 +1,6 @@
-============
-Zun in Kolla
-============
+===
+Zun
+===
 
 "Zun is an OpenStack Container service. It aims to provide an
 OpenStack API for provisioning and managing containerized
