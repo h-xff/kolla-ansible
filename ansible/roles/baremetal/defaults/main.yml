@@ -4,7 +4,8 @@ enable_docker_repo: true
 
 # Whether to use the legacy Docker packages at dockerproject.org instead of the
 # newer packages at docker.com.
-docker_legacy_packages: "{{ ansible_os_family == 'RedHat' }}"
+# NOTE(mgoddard): Test upgrading Docker from legacy to CE.
+docker_legacy_packages: true
 
 # Docker APT repository configuration.
 docker_apt_url: "{% if docker_legacy_packages | bool %}{{ docker_legacy_apt_url }}{% else %}{{ docker_new_apt_url }}{% endif %}"
