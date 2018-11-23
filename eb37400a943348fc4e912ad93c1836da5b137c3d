@@ -84,6 +84,23 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_ce83ab4e",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 5
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 7488
+      },
+      "writtenOn": "2018-11-23T06:14:30Z",
+      "side": 1,
+      "message": "another option is use different inventory and playbooks for deploying nova cell. for example\n\noperator should prepare a separate inventory file like \u0027nova-cell1\u0027 with following content\n\n```\n[cell-infra]\nnode1\nnode2\nnode3\n\n[haproxy:children]\ncell-infra\n\n[rabbitmq:children]\ncell-infra\n\n[mariadb:children]\ncell-infra\n\n[nova-compute]\ncompute[1:10]\n```\n\nand kolla provides another playbooks like \u0027deploy-nova-cell.yml\u0027 with following content:\n\n```\n- hosts: haproxy\n  roles:\n     - haproxy\n\n- hosts: mariadb\n  roles:\n     - mariadb\n\n- hosts: nova-compute\n  roles:\n     - nova\n```\n\nThen when user wanna to deploy a new cell, just create a new inventory from the example one and make some change. then run\n\nkolla-ansible -i nova-cell2 -p deploy-nova-cell.yml\n\n\nThe benefit for this is: \n\n1. no need maintain cell inventory file in groups/all.yml with a magic \"cells\" variables\n2. The current roles may not need a big changes.\n3. operators could deployment new cells without know the existing nodes. like \"facts\"",
+      "revId": "eb37400a943348fc4e912ad93c1836da5b137c3d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_9b48c82b",
         "filename": "specs/nova_cells.rst",
         "patchSetId": 5
