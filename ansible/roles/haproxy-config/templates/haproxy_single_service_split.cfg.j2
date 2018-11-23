@@ -34,7 +34,7 @@ frontend {{ service_name }}_front
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
         {% endif %}
     {% else %}
-        {% set vip_address = kolla_internal_vip_address %}
+        {% set vip_address = role_kolla_internal_vip_address %}
     {% endif %}
     {{ "bind %s:%s %s"|e|format(vip_address, service_port, tls_option)|trim() }}
     {# Redirect mode sets a redirect scheme instead of a backend #}
