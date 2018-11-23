@@ -20,6 +20,12 @@ function deploy {
     # TODO(jeffrey4l): add pull action when we have a local registry
     # service in CI
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy > /tmp/logs/ansible/deploy
+
+    # deploy Kolla Ceph filestore OSD
+    if [[ $ACTION == "ceph" ]]; then
+        tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy --tags ceph -e ceph_osd_store_type=filestore > /tmp/logs/ansible/deploy-ceph-filestore
+    fi
+
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy > /tmp/logs/ansible/post-deploy
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv check > /tmp/logs/ansible/check-deploy
 }
