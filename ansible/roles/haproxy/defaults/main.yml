@@ -3,8 +3,8 @@ project_name: "haproxy"
 
 haproxy_services:
   haproxy:
-    container_name: haproxy
-    group: haproxy
+    container_name: "{{ project_name }}"
+    group: "{{ haproxy_group }}"
     enabled: true
     image: "{{ haproxy_image_full }}"
     privileged: True
@@ -14,8 +14,8 @@ haproxy_services:
       - "haproxy_socket:/var/lib/kolla/haproxy/"
     dimensions: "{{ haproxy_dimensions }}"
   keepalived:
-    container_name: keepalived
-    group: haproxy
+    container_name: "{{ haproxy_keepalived_name | default('keepalived') }}"
+    group: "{{ haproxy_group }}"
     enabled: true
     image: "{{ keepalived_image_full }}"
     privileged: True
