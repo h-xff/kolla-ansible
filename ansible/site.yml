@@ -1084,3 +1084,25 @@
         role_rabbitmq_port: '{{ cell_rabbitmq_port | default(rabbitmq_port) }}',
         role_rabbitmq_user: '{{ cell_rabbitmq_user | default(rabbitmq_user)}}',
         when: enable_cells | bool }
+
+- name: Deploy mariadb with haproxy and keepalived on nova cells servers
+  gather_facts: false
+  hosts:
+    - cells-mariadb
+  tags: cells-mariadb
+  roles:
+    - { role: haproxy,
+        haproxy_group: '{{ cell_haproxy_group_name }}',
+        haproxy_internal_vip_address: "{{ cell_haproxy_internal_vip_address }}",
+        haproxy_enable_external_vip: False,
+        keepalived_virtual_router_id: '{{ cell_keepalived_virtual_router_id }}',
+        when: enable_cells | bool }
+    - { role: mariadb,
+        haproxy_group: 'cells-mariadb',
+        haproxy_internal_vip_address: "{{ cell_haproxy_internal_vip_address }}",
+        mariadb_internal_fqdn: '{{ cell_haproxy_internal_vip_address }}',
+        mariadb_database_user: '{{ cell_mariadb_database_user | default(database_user) }}',
+        mariadb_database_password: '{{ cell_mariadb_database_password | default(database_password) }}',
+        role_mariadb_port: '{{ cell_mariadb_port | default(mariadb_port) }}',
+        role_mariadb_group: '{{ cell_mariadb_group_name }}',
+        when: enable_cells | bool }
