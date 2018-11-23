@@ -27,12 +27,22 @@ openstack_release: "{{ zuul.branch | basename }}"
 {% endif %}
 
 {% if scenario == "ceph" %}
+ceph_osd_store_type: "bluestore"
 enable_ceph: "yes"
 enable_cinder: "yes"
 ceph_pool_pg_num: 8
 ceph_pool_pgp_num: 8
 # This is experimental feature, disable if gate fail.
 # In multinode jobs without ceph rolling upgrade fails.
+glance_enable_rolling_upgrade: "yes"
+{% endif %}
+
+{% if scenario == "ceph-filestore" %}
+ceph_osd_store_type: "filestore"
+enable_ceph: "yes"
+enable_cinder: "yes"
+ceph_pool_pg_num: 8
+ceph_pool_pgp_num: 8
 glance_enable_rolling_upgrade: "yes"
 {% endif %}
 
