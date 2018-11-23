@@ -1054,3 +1054,23 @@
     - { role: blazar,
         tags: blazar,
         when: enable_blazar | bool }
+
+- name: Apply rabbitmq role to nova cells servers
+  gather_facts: false
+  hosts:
+    - cells-rabbitmq
+  roles:
+    - { role: rabbitmq,
+        tags: cells-rabbitmq,
+        project_name: '{{ cell_rabbitmq_instance_name }}',
+        role_rabbitmq_groups: '{{ cell_rabbitmq_group_name }}',
+        role_rabbitmq_cluster_cookie: '{{ cell_rabbitmq_cluster_cookie | default(rabbitmq_cluster_cookie) }}',
+        role_rabbitmq_cluster_port: '{{ cell_rabbitmq_cluster_port | default(rabbitmq_cluster_port) }}',
+        role_rabbitmq_epmd_port: '{{ cell_rabbitmq_epmd_port | default(rabbitmq_epmd_port) }}',
+        role_rabbitmq_management_port: '{{ cell_rabbitmq_management_port | default(rabbitmq_management_port) }}',
+        role_rabbitmq_monitoring_password: '{{ cell_rabbitmq_monitoring_password | default(rabbitmq_monitoring_password) }}',
+        role_rabbitmq_monitoring_user: '{{ cell_rabbitmq_monitoring_user | default(rabbitmq_monitoring_user) }}',
+        role_rabbitmq_password: '{{ cell_rabbitmq_password | default(rabbitmq_password) }}',
+        role_rabbitmq_port: '{{ cell_rabbitmq_port | default(rabbitmq_port) }}',
+        role_rabbitmq_user: '{{ cell_rabbitmq_user | default(rabbitmq_user)}}',
+        when: enable_cells | bool }
