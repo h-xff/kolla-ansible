@@ -1,11 +1,21 @@
 ---
-- hosts: all
+- hosts: secondary1
   vars:
     kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
   tasks:
-    - name: Prepare ceph disks
-      script: "{{ kolla_ansible_full_src_dir }}/tests/setup_ceph_disks.sh"
+    - name: Prepare ceph disks for bluestore OSD
+      script: "{{ kolla_ansible_full_src_dir }}/tests/setup_ceph_bluestore_disks.sh"
+      when: scenario == "ceph"
+      become: true
+
+- hosts: secondary2
+  vars:
+    kolla_ansible_src_dir: "src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+    kolla_ansible_full_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_src_dir }}"
+  tasks:
+    - name: Prepare ceph disks for filestore OSD
+      script: "{{ kolla_ansible_full_src_dir }}/tests/setup_ceph_filestore_disks.sh"
       when: scenario == "ceph"
       become: true
 
