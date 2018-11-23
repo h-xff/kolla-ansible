@@ -84,6 +84,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_22d34e65",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 5
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2018-11-23T11:29:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3f79a3b5_3b465458",
+      "revId": "eb37400a943348fc4e912ad93c1836da5b137c3d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_ce83ab4e",
         "filename": "specs/nova_cells.rst",
         "patchSetId": 5
@@ -101,6 +119,24 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_6222a655",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 5
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2018-11-23T11:29:27Z",
+      "side": 1,
+      "message": "Thanks Jeffrey, you raise some interesting points. I have proposed something not too dissimilar. I have a prototype where the roles are invoked against the cells from site.yml. By overriding group variables, the roles can run with minimal changes (so far I tested HAProxy, MariaDB and RabbitMQ). What do you think?",
+      "parentUuid": "3f79a3b5_ce83ab4e",
+      "revId": "eb37400a943348fc4e912ad93c1836da5b137c3d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_9b48c82b",
         "filename": "specs/nova_cells.rst",
         "patchSetId": 5
@@ -112,6 +148,30 @@
       "writtenOn": "2018-11-20T11:48:03Z",
       "side": 1,
       "message": "We need to consider how we\u0027ll execute playbooks against these hosts.\n\nThe current cells-rabbitmq patch uses a top-level cells-rabbitmq group that the play is targeted against. All cells rabbitmq hosts are added to this group:\n\n[cells-rabbitmq:children]\ncell1-rabbitmq\ncell2-rabbitmq\n\n[cell1-rabbitmq]\ncell1-rmq1\ncell1-rmq2\ncell1-rmq3\n\n[cell2-rabbitmq]\ncell2-rmq1\ncell2-rmq2\ncell2-rmq3\n\nThen the play does something like this:\n\n- hosts: cells-rabbitmq\n  tasks:\n    - include_role: rabbitmq\n      with_items: cells\n      vars:\n        rabbitmq_var: \"{{ item.rabbitmq.var }}\"\n\nThe downside of this approach is that RabbitMQ cluster creation is serialised for each cell, and that every cell iteration will have all hosts in cells-rabbitmq, with many just skipped. The upside is that it\u0027s conceptually quite simple, as only one cluster is deployed at a time, and you could deploy multiple rabbitmq services per host, if you desire.",
+      "range": {
+        "startLine": 131,
+        "startChar": 0,
+        "endLine": 131,
+        "endChar": 37
+      },
+      "revId": "eb37400a943348fc4e912ad93c1836da5b137c3d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_623b8699",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 5
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2018-11-23T11:29:27Z",
+      "side": 1,
+      "message": "Agreed - I have updated the spec to use a different approach where roles can be applied to cells directly from site.yml. This avoids the looping approach. As soon as you have a few cells defined the looping approach becomes confusing and inefficient. It isn\u0027t obvious if a task was skipped because a host wasn\u0027t in the current iteration of the loop, or for some other reason.",
+      "parentUuid": "3f79a3b5_9b48c82b",
       "range": {
         "startLine": 131,
         "startChar": 0,
