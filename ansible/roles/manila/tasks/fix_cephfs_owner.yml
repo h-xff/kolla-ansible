@@ -49,7 +49,7 @@
   when: check_volume.rc != 0
 
 - name: Change the owner and group of /tmp/cephfs/volumes
-  command: "docker exec -u 0 manila_share chown manila:manila /tmp/cephfs/volumes"
+  command: "docker exec -u 0 manila_share chown -R manila:manila /tmp/cephfs/volumes"
   register: chown_volume
   run_once: True
   when: check_volume.rc != 0 and create_volume.rc == 0
