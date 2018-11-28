@@ -9,7 +9,7 @@ tacker_services:
     image: "{{ tacker_server_image_full }}"
     volumes:
       - "{{ node_config_directory }}/tacker-server/:{{ container_config_directory }}/:ro"
-      - "{{ kolla_dev_repos_directory ~ '/tacker/tacker:/var/lib/kolla/venv/lib/python2.7/site-packages/tacker' if tacker_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/tacker/tacker:/var/lib/kolla/venv/lib/python2.7/site-packages/tacker' if tacker_dev_mode | bool else omit }}"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ tacker_server_dimensions }}"
@@ -31,7 +31,7 @@ tacker_services:
     image: "{{ tacker_conductor_image_full }}"
     volumes:
       - "{{ node_config_directory }}/tacker-conductor/:{{ container_config_directory }}/:ro"
-      - "{{ kolla_dev_repos_directory ~ '/tacker/tacker:/var/lib/kolla/venv/lib/python2.7/site-packages/tacker' if tacker_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/tacker/tacker:/var/lib/kolla/venv/lib/python2.7/site-packages/tacker' if tacker_dev_mode | bool else omit }}"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ tacker_conductor_dimensions }}"

@@ -10,7 +10,7 @@ zun_services:
     volumes:
       - "{{ node_config_directory }}/zun-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else omit }}"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ zun_api_dimensions }}"
     haproxy:
@@ -32,7 +32,7 @@ zun_services:
     volumes:
       - "{{ node_config_directory }}/zun-wsproxy/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
-      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else omit }}"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ zun_wsproxy_dimensions }}"
     haproxy:
@@ -56,7 +56,7 @@ zun_services:
       - "{{ node_config_directory }}/zun-compute/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
-      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/zun/zun:/var/lib/kolla/venv/lib/python2.7/site-packages/zun' if zun_dev_mode | bool else omit }}"
       - "/run:/run:shared"
       - "/usr/lib/docker:/usr/lib/docker"
     dimensions: "{{ zun_compute_dimensions }}"

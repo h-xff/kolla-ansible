@@ -11,7 +11,7 @@ trove_services:
       - "{{ node_config_directory }}/trove-api/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
-      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else omit }}"
       - "trove:/var/lib/trove/"
     dimensions: "{{ trove_api_dimensions }}"
     haproxy:
@@ -34,7 +34,7 @@ trove_services:
       - "{{ node_config_directory }}/trove-conductor/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
-      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else omit }}"
       - "trove:/var/lib/trove/"
     dimensions: "{{ trove_conductor_dimensions }}"
   trove-taskmanager:
@@ -46,7 +46,7 @@ trove_services:
       - "{{ node_config_directory }}/trove-taskmanager/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "kolla_logs:/var/log/kolla/"
-      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else '' }}"
+      - "{{ kolla_dev_repos_directory ~ '/trove/trove:/var/lib/kolla/venv/lib/python2.7/site-packages/trove' if trove_dev_mode | bool else omit }}"
       - "trove:/var/lib/trove/"
     dimensions: "{{ trove_taskmanager_dimensions }}"
 
