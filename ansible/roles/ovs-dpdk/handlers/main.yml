@@ -3,8 +3,8 @@
   vars:
     service_name: "ovsdpdk-db"
     service: "{{ ovsdpdk_services[service_name] }}"
-    config_json: "{{ ovsdpdk_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ovsdpdk_db_container: "{{ check_ovsdpdk_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ovsdpdk_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ovsdpdk_db_container: "{{ check_ovsdpdk_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -57,8 +57,8 @@
   vars:
     service_name: "ovsdpdk-vswitchd"
     service: "{{ ovsdpdk_services[service_name] }}"
-    config_json: "{{ ovsdpdk_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ovsdpdk_vswitchd_container: "{{ check_ovsdpdk_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ovsdpdk_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ovsdpdk_vswitchd_container: "{{ check_ovsdpdk_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"

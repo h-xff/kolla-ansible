@@ -3,8 +3,8 @@
   vars:
     service_name: "fluentd"
     service: "{{ common_services[service_name] }}"
-    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    fluentd_container: "{{ check_common_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    fluentd_container: "{{ check_common_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -32,8 +32,8 @@
   vars:
     service_name: "kolla-toolbox"
     service: "{{ common_services[service_name] }}"
-    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    kolla_toolbox_container: "{{ check_common_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    kolla_toolbox_container: "{{ check_common_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -60,8 +60,8 @@
   vars:
     service_name: "cron"
     service: "{{ common_services[service_name] }}"
-    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    cron_container: "{{ check_common_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ common_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    cron_container: "{{ check_common_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
