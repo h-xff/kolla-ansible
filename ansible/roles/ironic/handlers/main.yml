@@ -3,10 +3,10 @@
   vars:
     service_name: "ironic-conductor"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_conductor_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_conductor_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -14,7 +14,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
-    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    volumes: "{{ service.volumes|reject('match', '')|list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -29,17 +29,17 @@
   vars:
     service_name: "ironic-api"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_api_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_conf: "{{ ironic_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_api_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    volumes: "{{ service.volumes|reject('match', '')|list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -54,9 +54,9 @@
   vars:
     service_name: "ironic-inspector"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_inspector_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_json: "{{ ironic_policy_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_inspector_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -64,7 +64,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     privileged: "{{ service.privileged | default(False) }}"
-    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    volumes: "{{ service.volumes|reject('match', '')|list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -79,8 +79,8 @@
   vars:
     service_name: "ironic-pxe"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_pxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_pxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -103,8 +103,8 @@
   vars:
     service_name: "ironic-ipxe"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_ipxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_ipxe_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
@@ -126,8 +126,8 @@
   vars:
     service_name: "ironic-dnsmasq"
     service: "{{ ironic_services[service_name] }}"
-    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    ironic_dnsmasq_container: "{{ check_ironic_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ ironic_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    ironic_dnsmasq_container: "{{ check_ironic_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"

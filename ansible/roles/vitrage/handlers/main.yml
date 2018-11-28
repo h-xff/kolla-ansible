@@ -3,17 +3,17 @@
   vars:
     service_name: "vitrage-api"
     service: "{{ vitrage_services[service_name] }}"
-    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_api_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_api_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    volumes: "{{ service.volumes | reject('match', '') | list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -28,17 +28,17 @@
   vars:
     service_name: "vitrage-collector"
     service: "{{ vitrage_services[service_name] }}"
-    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_collector_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_collector_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    volumes: "{{ service.volumes | reject('match', '') | list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -53,17 +53,17 @@
   vars:
     service_name: "vitrage-notifier"
     service: "{{ vitrage_services[service_name] }}"
-    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_notifier_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_notifier_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    volumes: "{{ service.volumes | reject('match', '') | list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -78,17 +78,17 @@
   vars:
     service_name: "vitrage-graph"
     service: "{{ vitrage_services[service_name] }}"
-    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_graph_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_graph_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    volumes: "{{ service.volumes | reject('match', '') | list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -103,17 +103,17 @@
   vars:
     service_name: "vitrage-ml"
     service: "{{ vitrage_services[service_name] }}"
-    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'equalto', service_name)|first }}"
-    vitrage_ml_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'equalto', service_name)|first }}"
+    config_json: "{{ vitrage_config_jsons.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_conf: "{{ vitrage_confs.results|selectattr('item.key', 'match', service_name)|first }}"
+    policy_overwriting: "{{ vitrage_policy_overwriting.results|selectattr('item.key', 'match', service_name)|first }}"
+    vitrage_ml_container: "{{ check_vitrage_containers.results|selectattr('item.key', 'match', service_name)|first }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    volumes: "{{ service.volumes | reject('match', '') | list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"

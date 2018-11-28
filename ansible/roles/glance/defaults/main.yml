@@ -60,7 +60,7 @@ glance_notification_topics:
   - name: notifications
     enabled: "{{ enable_ceilometer | bool or enable_searchlight | bool }}"
 
-glance_enabled_notification_topics: "{{ glance_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
+glance_enabled_notification_topics: "{{ glance_notification_topics | selectattr('enabled', 'match', true) | list }}"
 
 ####################
 # Ceph
@@ -134,7 +134,7 @@ glance_backends:
   - name: "swift"
     enabled: "{{ glance_backend_swift | bool }}"
 
-glance_store_backends: "{{ glance_backends|selectattr('enabled', 'equalto', true)|list }}"
+glance_store_backends: "{{ glance_backends|selectattr('enabled', 'match', true)|list }}"
 
 ####################
 # OpenStack
