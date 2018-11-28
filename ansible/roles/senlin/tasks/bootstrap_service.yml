@@ -15,6 +15,6 @@
       BOOTSTRAP:
     name: "bootstrap_senlin"
     restart_policy: "never"
-    volumes: "{{ senlin_api.volumes|reject('equalto', '')|list }}"
+    volumes: "{{ senlin_api.volumes|reject('match', omit)|list }}"
   run_once: True
   delegate_to: "{{ groups[senlin_api.group][0] }}"

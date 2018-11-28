@@ -10,7 +10,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     environment: "{{ service.environment }}"
-    volumes: "{{ service.volumes }}"
+    volumes: "{{ service.volumes|reject('match', omit)|list }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"

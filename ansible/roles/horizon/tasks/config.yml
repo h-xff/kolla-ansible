@@ -143,7 +143,7 @@
     name: "{{ horizon.container_name }}"
     image: "{{ horizon.image }}"
     environment: "{{ horizon.environment }}"
-    volumes: "{{ horizon.volumes }}"
+    volumes: "{{ horizon.volumes|reject('match', omit)|list }}"
     dimensions: "{{ horizon.dimensions }}"
   register: check_horizon_container
   when:

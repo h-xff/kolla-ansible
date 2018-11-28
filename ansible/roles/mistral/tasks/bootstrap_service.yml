@@ -15,6 +15,6 @@
       BOOTSTRAP:
     name: "bootstrap_mistral"
     restart_policy: "never"
-    volumes: "{{ mistral_api.volumes|reject('equalto', '')|list }}"
+    volumes: "{{ mistral_api.volumes|reject('match', omit)|list }}"
   run_once: True
   delegate_to: "{{ groups[mistral_api.group][0] }}"

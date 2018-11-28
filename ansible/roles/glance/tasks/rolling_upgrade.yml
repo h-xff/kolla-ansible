@@ -46,7 +46,7 @@
       BOOTSTRAP:
     name: "bootstrap_glance"
     restart_policy: "never"
-    volumes: "{{ glance_api.volumes }}"
+    volumes: "{{ glance_api.volumes|reject('match', omit)|list }}"
   run_once: True
   delegate_to: "{{ groups[glance_api.group][0] }}"
 
@@ -67,7 +67,7 @@
       BOOTSTRAP:
     name: "bootstrap_glance"
     restart_policy: "never"
-    volumes: "{{ glance_api.volumes }}"
+    volumes: "{{ glance_api.volumes|reject('match', omit)|list }}"
   run_once: True
   delegate_to: "{{ groups[glance_api.group][0] }}"
   notify:
@@ -100,7 +100,7 @@
       BOOTSTRAP:
     name: "bootstrap_glance"
     restart_policy: "never"
-    volumes: "{{ glance_api.volumes }}"
+    volumes: "{{ glance_api.volumes|reject('match', omit)|list }}"
   run_once: True
   delegate_to: "{{ groups[glance_api.group][0] }}"
 
