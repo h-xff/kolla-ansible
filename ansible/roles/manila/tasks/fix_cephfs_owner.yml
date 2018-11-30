@@ -42,17 +42,11 @@
   failed_when: False
   run_once: True
 
-- name: Create /tmp/cephfs/volumes path
-  command: "docker exec -u 0 manila_share mkdir /tmp/cephfs/volumes"
+- name: Create /tmp/cephfs/volumes/_nogroup with manila user
+  command: "docker exec -u 0 manila_share sudo -u manila mkdir -p /tmp/cephfs/volumes/_nogroup"
   register: create_volume
   run_once: True
   when: check_volume.rc != 0
-
-- name: Change the owner and group of /tmp/cephfs/volumes
-  command: "docker exec -u 0 manila_share chown manila:manila /tmp/cephfs/volumes"
-  register: chown_volume
-  run_once: True
-  when: check_volume.rc != 0 and create_volume.rc == 0
 
 - name: Umount cephfs
   command: "docker exec -u 0 manila_share umount /tmp/cephfs"
