@@ -17,12 +17,7 @@
 #
 ################################################################################
 
-featuresRepositories = mvn:org.apache.karaf.features/standard/${karaf.version}/xml/features, \
-    mvn:org.apache.karaf.features/enterprise/${karaf.version}/xml/features, \
-    mvn:org.ops4j.pax.web/pax-web-features/3.2.9/xml/features, \
-    mvn:org.apache.karaf.features/spring/${karaf.version}/xml/features, \
-    mvn:org.opendaylight.integration/features-integration-index/${project.version}/xml/features
+featuresBoot=config,standard,framework,region,package,kar,ssh,management{% if not opendaylight_features == '' %},{% endif %}{{ opendaylight_features }}
 
-featuresBoot=config,standard,region,package,kar,ssh,management{% if not opendaylight_features == '' %},{% endif %}{{ opendaylight_features }}
-
+featuresRepositories = file:${karaf.home}/etc/kolla_odl_repos.xml
 featuresBootAsynchronous=false

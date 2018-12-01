@@ -180,16 +180,16 @@
   notify:
     - Restart opendaylight container
 
-- name: Copying over 10-rest-connector.xml
+- name: Copying over org.opendaylight.restconf.cfg
   template:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/opendaylight/10-rest-connector.xml"
+    dest: "{{ node_config_directory }}/opendaylight/org.opendaylight.restconf.cfg"
     mode: "0660"
   become: true
   with_first_found:
-    - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/10-rest-connector.xml"
-    - "{{ node_custom_config }}/opendaylight/10-rest-connector.xml"
-    - "10-rest-connector.xml.j2"
+    - "{{ node_custom_config }}/opendaylight/{{ inventory_hostname }}/org.opendaylight.restconf.cfg"
+    - "{{ node_custom_config }}/opendaylight/org.opendaylight.restconf.cfg"
+    - "org.opendaylight.restconf.cfg.j2"
   notify:
     - Restart opendaylight container
 
