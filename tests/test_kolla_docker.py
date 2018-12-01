@@ -156,6 +156,7 @@ FAKE_DATA = {
 
     'containers': [
         {'Created': 1463578194,
+        {'Created': 1463578194,
          'Status': 'Up 23 hours',
          'HostConfig': {'NetworkMode': 'default'},
          'Id': 'e40d8e7187',
