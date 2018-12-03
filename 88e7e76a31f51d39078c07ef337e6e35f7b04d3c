@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_3cbe79b0",
+        "filename": "ansible/site.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-12-03T08:25:18Z",
+      "side": 1,
+      "message": "Yeah, needs a rebase now that change has merged.",
+      "parentUuid": "3f79a3b5_c1e0dc96",
+      "range": {
+        "startLine": 121,
+        "startChar": 0,
+        "endLine": 121,
+        "endChar": 41
+      },
+      "revId": "88e7e76a31f51d39078c07ef337e6e35f7b04d3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_81fae442",
         "filename": "ansible/site.yml",
         "patchSetId": 5
@@ -36,6 +60,30 @@
       "writtenOn": "2018-11-30T13:32:14Z",
       "side": 1,
       "message": "I\u0027m not familiar with group_by, but just curious why these need to still be here, are all the selected hosts not already in \u0027\u0026enable_chrony_True\u0027?",
+      "range": {
+        "startLine": 146,
+        "startChar": 0,
+        "endLine": 147,
+        "endChar": 12
+      },
+      "revId": "88e7e76a31f51d39078c07ef337e6e35f7b04d3c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f79a3b5_1c361d52",
+        "filename": "ansible/site.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-12-03T08:25:18Z",
+      "side": 1,
+      "message": "Group by creates new groups, with names that can be Jinja templated, so different hosts end up in different groups.\n\nWhat this is saying is, apply this play to hosts that are in the chrony-server or chrony groups, AND have enable_chrony set to True. We still need the first two groups because enable_chrony_True includes all hosts, if enable_chrony is True, or none otherwise.\n\nAnother approach could work as you suggest, but we\u0027d need a bunch of new plays, rather than the big one at the top. Something like this:\n\n- hosts:\n    - chrony-server\n    - chrony\n  gather_facts: false\n  tasks:\n    - group_by:\n        key: \"enable_chrony_{{ enable_chrony | bool }}\"\n\n- hosts: enable_chrony_True\n  roles:\n    - chrony",
+      "parentUuid": "3f79a3b5_81fae442",
       "range": {
         "startLine": 146,
         "startChar": 0,
