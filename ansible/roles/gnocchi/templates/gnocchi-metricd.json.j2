@@ -18,13 +18,13 @@
             "dest": "/etc/ceph/ceph.conf",
             "owner": "gnocchi",
             "perm": "0600"
-        },
+        }{% if external_ceph_cephx_enabled | bool %},
         {
             "source": "{{ container_config_directory }}/ceph.client.gnocchi.keyring",
             "dest": "/etc/ceph/ceph.client.gnocchi.keyring",
             "owner": "gnocchi",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% endif %}
     ],
     "permissions": [
         {

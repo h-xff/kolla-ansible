@@ -19,7 +19,9 @@
     src: "{{ node_custom_config }}/gnocchi/ceph.client.gnocchi.keyring"
     dest: "{{ node_config_directory }}/{{ item }}/ceph.client.gnocchi.keyring"
   become: true
-  when: inventory_hostname in groups[item]
+  when:
+    - external_ceph_cephx_enabled | bool
+    - inventory_hostname in groups[item]
   with_items:
     - "gnocchi-api"
     - "gnocchi-metricd"
