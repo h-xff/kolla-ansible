@@ -128,6 +128,7 @@ Modify the ``/etc/kolla/globals.yml`` file as the following example shows:
 .. code-block:: yaml
 
    enable_opendaylight: "yes"
+   neutron_plugin_agent: "opendaylight"
 
 .. end
 
