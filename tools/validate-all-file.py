@@ -80,7 +80,10 @@ def check_json_j2():
 
     # Mock ansible hostvars variable, which is a nested dict
     def hostvars():
-        return collections.defaultdict(hostvars)
+        host_vars = collections.defaultdict(hostvars)
+        host_vars['storage_interface_fact_name'] = 'ansible_storage_interface'
+        host_vars['cluster_interface_fact_name'] = 'ansible_cluster_interface'
+        return host_vars
 
     # Mock Ansible groups variable, which is a dict of lists.
     def groups():
@@ -96,8 +99,6 @@ def check_json_j2():
         context = {
             'hostvars': hostvars(),
             'groups': groups(),
-            'cluster_interface': 'cluster_interface',
-            'storage_interface': 'storage_interface',
             'inventory_hostname': 'hostname'
         }
         data = template.render(**context)
