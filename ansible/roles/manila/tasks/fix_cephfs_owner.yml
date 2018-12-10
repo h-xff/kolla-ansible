@@ -11,10 +11,8 @@
   run_once: True
   when: check_cephfs.rc != 0
 
-- name: Get monitor dump
-  command: docker exec manila_share ceph mon dump -c /etc/ceph/ceph.conf --name client.manila -f json
-  register: ceph_monitor_dump
-  changed_when: False
+- name: Get cephfs addr
+  set_fact: cephfs_addr={% for host in groups['ceph-mon'] %}{{ hostvars[host][hostvars[host]['storage_interface_fact_name']]['ipv4']['address'] }}{% if loop.last %}:6789:/{% else %},{% endif %}{% endfor %}
   run_once: True
 
 - name: Get cephfs addr
