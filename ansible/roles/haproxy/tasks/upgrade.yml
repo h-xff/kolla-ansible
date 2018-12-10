@@ -1,7 +1,7 @@
 ---
 - include_tasks: config.yml
 
-- set_fact: secondary_addresses={{ hostvars[inventory_hostname]['ansible_' + api_interface].get('ipv4_secondaries', []) | map(attribute='address') | list }}
+- set_fact: secondary_addresses={{ hostvars[inventory_hostname][hostvars[inventory_hostname]['api_interface_fact_name']].get('ipv4_secondaries', []) | map(attribute='address') | list }}
 
 - name: Stopping all slave keepalived containers
   become: true
