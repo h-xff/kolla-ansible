@@ -12,6 +12,17 @@
         disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
+    # Allow VIP.
+    - name: Accept traffic to the VIP
+      become: yes
+      iptables:
+        state: present
+        action: insert
+        chain: INPUT
+        ip_version: ipv4
+        destination: "169.254.169.10/32"
+        jump: ACCEPT
+
 - hosts: primary
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
