@@ -9,8 +9,8 @@ docker_restart_policy: "never"
 keepalived_virtual_router_id: "{{ 250 | random(1) }}"
 
 {% if enable_core_openstack | bool %}
-kolla_internal_vip_address: "{{ api_interface_address if hostvars | length > 2 else '169.254.169.10' }}"
-enable_haproxy: "{{ 'no' if hostvars | length > 2 else 'yes' }}"
+kolla_internal_vip_address: "169.254.169.10"
+enable_haproxy: "yes"
 neutron_external_interface: "fake_interface"
 openstack_logging_debug: "True"
 openstack_service_workers: "1"
@@ -74,4 +74,13 @@ enable_barbican: "yes"
 {% if scenario == "ironic" %}
 enable_ironic: "yes"
 ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254"
+{% endif %}
+
+{% if scenario == "scenario_nfv" %}
+glance_api_hosts: ["{{ inventory_hostname }}"]
+enable_tacker: "yes"
+enable_neutron_sfc: "yes"
+enable_mistral: "yes"
+enable_redis: "yes"
+enable_barbican: "yes"
 {% endif %}
