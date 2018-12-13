@@ -208,18 +208,6 @@
           with_items: "{{ running_containers.stdout_lines }}"
           become: true
 
-        - name: Start containers after docker upgrade
-          shell:
-            cmd: "docker start {{ item.1 }}"
-            executable: /bin/bash
-          # Delegate to each host in turn. If more tasks require execution on all
-          # hosts in future, break out into a separate play.
-          with_nested:
-            - "{{ query('inventory_hostnames', 'all') }}"
-            - "{{ running_containers.stdout_lines }}"
-          delegate_to: "{{ item.0 }}"
-          become: true
-
         - name: wait for containers to start
           pause:
             seconds: 90
