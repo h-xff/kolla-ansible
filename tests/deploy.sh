@@ -6,6 +6,8 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+# Enable debug strategy in Ansible
+export ANSIBLE_ENABLE_TASK_DEBUGGER=True
 
 function deploy {
     RAW_INVENTORY=/etc/kolla/inventory
