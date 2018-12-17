@@ -1,7 +1,13 @@
 #jinja2: trim_blocks: False
 include "/etc/rndc.key";
 options {
+        {% if api_interface != dns_interface %}
+        {% for interface in ['api_interface', 'dns_interface'] %}
+        listen-on port {{ designate_bind_port }} { {{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname][interface]]['ipv4']['address'] }}; };
+        {% endfor %}
+        {% else %}
         listen-on port {{ designate_bind_port }} { {{ hostvars[inventory_hostname]['ansible_' + hostvars[inventory_hostname]['api_interface']]['ipv4']['address'] }}; };
+        {% endif %}
         directory       "/var/lib/named";
         allow-new-zones yes;
         dnssec-validation {{ designate_dnssec_validation }};
