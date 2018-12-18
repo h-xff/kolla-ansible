@@ -377,6 +377,6 @@ References
 .. [3] https://blueprints.launchpad.net/kolla/+spec/container-health-check
 .. [4] https://docs.openstack.org/developer/performance-docs/methodologies/monitoring/influxha.html
 .. [5] https://grafana.com/plugins/jdbranham-diagram-panel
-.. [6] http://lists.openstack.org/pipermail/openstack-dev/2018-March/128561.html
+.. [6] http://lists.openstack.org/pipermail/openstack-dev/2018-March/128561.html (pre December 2018) and http://lists.openstack.org/pipermail/openstack-discuss/2018-March/128561.html for current
 .. [7] https://prometheus.io/docs/operating/security/
 .. [8] https://prometheus.io/docs/introduction/comparison/
