@@ -43,6 +43,10 @@ EOF
         GATE_IMAGES+=",tacker,mistral,redis,barbican"
     fi
 
+    if [[ $ACTION == "scenario_telemetry" ]]; then
+    GATE_IMAGES+=",aodh,ceilometer,gnocchi,panko"
+    fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
