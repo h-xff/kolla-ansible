@@ -6,11 +6,15 @@ Multiple Regions Deployment with Kolla
 
 This section describes how to perform a basic multiple regions deployment
 with Kolla. A basic multiple regions deployment consists of separate
-OpenStack installation in two or more regions (RegionOne, RegionTwo, ...)
-with a shared Keystone and Horizon. The rest of this documentation assumes
-Keystone and Horizon are deployed in RegionOne, and other regions have
-access to the admin endpoint (for example, ``kolla_internal_fqdn``) of
-RegionOne.
+OpenStack installations in two or more regions (RegionOne, RegionTwo, ...)
+with two scenarios:
+* Shared Horizon and Keystone
+  - Other regions have access to the admin endpoint (for example,
+    ``kolla_internal_fqdn``) of RegionOne.
+* Shared Horizon but separate Keystone
+  - The first region needs to access the external fqdn of the other regions.
+The rest of this documentation assumes that Horizon (and Keystone for the first
+scenario) is deployed in RegionOne.
 It also assumes that the operator knows the name of all OpenStack regions
 in advance, and considers as many Kolla deployments as there are regions.
 
@@ -18,8 +22,8 @@ There is specifications of multiple regions deployment at
 `Multi Region Support for Heat
 <https://wiki.openstack.org/wiki/Heat/Blueprints/Multi_Region_Support_for_Heat>`__.
 
-Deployment of the first region with Keystone and Horizon
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Deployment of the first region with shared Keystone and Horizon
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Deployment of the first region results in a typical Kolla deployment
 whenever, it is an *all-in-one* or *multinode* deployment (see
@@ -32,17 +36,19 @@ Keystone and Horizon are enabled:
    enable_keystone: "yes"
    enable_horizon: "yes"
 
-Then, change the value of ``multiple_regions_names`` to add names of other
-regions. In this example, we consider two regions. The current one,
-formerly knows as RegionOne, that is hided behind
-``openstack_region_name`` variable, and the RegionTwo:
+Then, change the value of ``multiple_regions_names`` to add names and urls
+of other regions (urls are the same in this case of a shared Keystone). In this
+example, we consider two regions. The current one, formerly known as RegionOne,
+that is hidden behind ``openstack_region_name`` variable, and the RegionTwo:
 
 .. code-block:: yaml
 
    openstack_region_name: "RegionOne"
    multiple_regions_names:
-       - "{{ openstack_region_name }}"
-       - "RegionTwo"
+       - url: "{{ keystone_internal_url }}"
+         name: "{{ openstack_region_name }}"
+       - url: "{{ keystone_internal_url }}"
+         name: "RegionTwo"
 
 .. note::
 
@@ -56,8 +62,8 @@ Finally, note the value of ``kolla_internal_fqdn`` and run
 regions to contact Keystone. For the sake of this example, we assume the
 value of ``kolla_internal_fqdn`` is ``10.10.10.254``.
 
-Deployment of other regions
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Deployment of other regions with shared Keystone and Horizon
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Deployment of other regions follows an usual Kolla deployment except that
 OpenStack services connect to the RegionOne's Keystone. This implies to
@@ -147,3 +153,30 @@ unnecessary in this region and run ``kolla-ansible``:
    enable_horizon: "no"
 
 The configuration is the same for any other region.
+
+Multi-region deployment with shared Horizon, but separate Keystone
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To have a shared Horizon between two regions with separate Keystone, follow the
+same procedure for the first region, but make sure to specify the external fqdn
+of the 2nd region in the ``multiple_regions_names`` list. For the sake of
+this example we assume the external fqdn of the 2nd region is 172.16.0.254, so
+the list will look like this:
+
+.. code-block:: yaml
+
+   openstack_region_name: "RegionOne"
+   kolla_external_fqdn_r2: "172.16.0.254"
+   multiple_regions_names:
+       - url: "{{ keystone_internal_url }}"
+         name: "{{ openstack_region_name }}"
+       - url: "{{ internal_protocol }}://{{ kolla_external_fqdn_r2 }}:{{ keystone_public_port }}"
+         name: "RegionTwo"
+
+For the deployment of the other regions, you just disable the deployment of
+Horizon in ``/etc/kolla/globals.yml`` (leave Keystone enabled):
+
+.. code-block:: yaml
+
+   enable_keystone: "yes"
+   enable_horizon: "no"
