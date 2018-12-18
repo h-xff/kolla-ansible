@@ -98,7 +98,7 @@ listen keystone_internal
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['keystone'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% if haproxy_enable_external_vip | bool %}
 
@@ -110,7 +110,7 @@ listen keystone_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['keystone'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
 
@@ -121,7 +121,7 @@ listen keystone_admin
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['keystone'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_admin_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_admin_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
 
