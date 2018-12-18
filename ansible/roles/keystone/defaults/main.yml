@@ -20,16 +20,19 @@ keystone_services:
         mode: "http"
         external: false
         port: "{{ keystone_public_port }}"
+        custom_member_list: "{{ haproxy_keystone_public_members.split(';') }}"
       keystone_external:
         enabled: "{{ enable_keystone }}"
         mode: "http"
         external: true
         port: "{{ keystone_public_port }}"
+        custom_member_list: "{{ haproxy_keystone_public_members.split(';') }}"
       keystone_admin:
         enabled: "{{ enable_keystone }}"
         mode: "http"
         external: false
         port: "{{ keystone_admin_port }}"
+        custom_member_list: "{{ haproxy_keystone_admin_members.split(';') }}"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
@@ -53,6 +56,12 @@ keystone_services:
       - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
     dimensions: "{{ keystone_fernet_dimensions }}"
 
+
+####################
+# HAProxy
+####################
+haproxy_keystone_public_members: "{% for host in groups['keystone'] %}server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_public_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_keystone_admin_members: "{% for host in groups['keystone'] %}server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ keystone_admin_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
 
 ####################
 # Database
