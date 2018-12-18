@@ -220,7 +220,7 @@ listen nova_api
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['nova-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_api_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_api_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 listen nova_metadata
@@ -230,7 +230,7 @@ listen nova_metadata
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['nova-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_metadata_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_metadata_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 listen placement_api
@@ -240,7 +240,7 @@ listen placement_api
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['placement-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ placement_api_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ placement_api_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 {% if nova_console == 'novnc' %}
@@ -253,7 +253,7 @@ listen nova_novncproxy
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-novncproxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_novncproxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_novncproxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% elif nova_console == 'spice' %}
 listen nova_spicehtml5proxy
@@ -263,7 +263,7 @@ listen nova_spicehtml5proxy
 {% endfor %}
   http-request del-header X-Forwarded-Proto
 {% for host in groups['nova-spicehtml5proxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_spicehtml5proxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_spicehtml5proxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% elif nova_console == 'rdp' %}
 listen nova_rdp
@@ -283,7 +283,7 @@ listen nova_serialconsole_proxy
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-serialproxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_serialproxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_serialproxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
 {% if haproxy_enable_external_vip | bool %}
@@ -296,7 +296,7 @@ listen nova_api_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_api_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_api_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 listen nova_metadata_external
@@ -307,7 +307,7 @@ listen nova_metadata_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_metadata_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_metadata_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 listen placement_api_external
@@ -318,7 +318,7 @@ listen placement_api_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['placement-api'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ placement_api_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ placement_api_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 
 {% if nova_console == 'novnc' %}
@@ -330,7 +330,7 @@ listen nova_novncproxy_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-novncproxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_novncproxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_novncproxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% elif nova_console == 'spice' %}
 listen nova_spicehtml5proxy_external
@@ -341,7 +341,7 @@ listen nova_spicehtml5proxy_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-spicehtml5proxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_spicehtml5proxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_spicehtml5proxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
 
@@ -354,7 +354,7 @@ listen nova_serialconsole_proxy_external
   {{ http_option }}
 {% endfor %}
 {% for host in groups['nova-serialproxy'] %}
-  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_serialproxy_port }} check inter 2000 rise 2 fall 5
+  server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ nova_serialproxy_listen_port }} check inter 2000 rise 2 fall 5
 {% endfor %}
 {% endif %}
 {% endif %}
