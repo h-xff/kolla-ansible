@@ -175,6 +175,13 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        - name: Run test-scenario-telemetry.sh script
+          shell:
+            cmd: tests/test-scenario-telemetry.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "scenario_telemetry"
+
         - name: Run reconfigure.sh script
           shell:
             cmd: tests/reconfigure.sh
