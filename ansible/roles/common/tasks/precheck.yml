@@ -1,1 +1,7 @@
 ---
+- name: Check if the multi-region list has the correct format
+  fail:
+     msg: "The new format of the multiple_regions_names list needs to include
+           both the name and the url for each region"
+  with_items: "{{ multiple_regions_names }}"
+  when: item.url is not defined

@@ -396,9 +396,13 @@ supported_policy_format_list:
   - policy.yaml
   - policy.json
 
-# In the context of multi-regions, list here the name of all your regions.
+# In the context of multi-regions, list here the name and urls of all your regions.
+# NOTE (k_mouza): This list variable has been changed from having just the region
+# name to include the region url as well. This adds these multiple urls in Horizon's
+# local_settings, in the case of a shared Horizon but separate Keystones.
 multiple_regions_names:
-  - "{{ openstack_region_name }}"
+  - url: "{{ internal_protocol }}://{{ keystone_internal_url }}:{{ keystone_public_port }}"
+    name: "{{ openstack_region_name }}"
 
 openstack_service_workers: "{{ [ansible_processor_vcpus, 5]|min }}"
 openstack_service_rpc_workers: "{{ [ansible_processor_vcpus, 3]|min }}"
