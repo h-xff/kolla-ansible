@@ -72,6 +72,30 @@
     },
     {
       "key": {
+        "uuid": "3f79a3b5_00a659a9",
+        "filename": "tests/templates/globals-default.j2",
+        "patchSetId": 19
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2018-12-19T11:13:56Z",
+      "side": 1,
+      "message": "Looks like we have ourselves a bug:\n\nglance_api_hosts: \"{{ groups[\u0027glance-api\u0027]|first if glance_backend_file | bool and glance_file_datadir_volume \u003d\u003d \u0027glance\u0027 else groups[\u0027glance-api\u0027] }}\"\n\nShould be:\n\nglance_api_hosts: \"{{ [groups[\u0027glance-api\u0027]|first] if glance_backend_file | bool and glance_file_datadir_volume \u003d\u003d \u0027glance\u0027 else groups[\u0027glance-api\u0027] }}\"\n\nI\u0027m not sure how this is passing the single node tests though.",
+      "parentUuid": "3f79a3b5_40cbf17d",
+      "range": {
+        "startLine": 46,
+        "startChar": 19,
+        "endLine": 46,
+        "endChar": 45
+      },
+      "revId": "fd325337647b93648db469c049ec50b187e03574",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_200835d5",
         "filename": "tests/test-openstack.sh",
         "patchSetId": 19
