@@ -13,6 +13,7 @@
   with_dict: "{{ prometheus_services }}"
 
 - name: Copying over config.json files
+  become: true
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
