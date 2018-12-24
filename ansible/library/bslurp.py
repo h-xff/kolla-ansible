@@ -17,6 +17,14 @@
 # This module has been relicensed from the source below:
 # https://github.com/SamYaple/yaodu/blob/master/ansible/library/bslurp
 
+import base64
+import hashlib
+import os
+import traceback
+import zlib
+
+from ansible.module_utils import basic
+
 DOCUMENTATION = '''
 ---
 module: bslurp
@@ -107,12 +115,6 @@ permissions on dest:
         sha1: "{{ file_data.sha1 }}"
 '''
 
-import base64
-import hashlib
-import os
-import traceback
-import zlib
-
 
 def copy_from_host(module):
     compress = module.params.get('compress')
@@ -173,7 +175,7 @@ def main():
         sha1=dict(default=None, type='str'),
         src=dict(required=True, type='str')
     )
-    module = AnsibleModule(argument_spec)
+    module = basic.AnsibleModule(argument_spec)
 
     dest = module.params.get('dest')
 
