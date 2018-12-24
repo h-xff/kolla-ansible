@@ -14,6 +14,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
+import docker
+
+
 DOCUMENTATION = '''
 ---
 module: kolla_container_facts
@@ -48,8 +52,6 @@ EXAMPLES = '''
           - glance_api
           - glance_registry
 '''
-
-import docker
 
 
 def get_docker_client():
