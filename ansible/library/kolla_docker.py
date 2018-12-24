@@ -14,6 +14,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
+import os
+import shlex
+import traceback
+
+import docker
+
+from ansible.module_utils import basic
+
 DOCUMENTATION = '''
 ---
 module: kolla_docker
@@ -216,13 +225,6 @@ EXAMPLES = '''
         action: remove_image
         image: name_of_image
 '''
-
-import json
-import os
-import shlex
-import traceback
-
-import docker
 
 
 def get_docker_client():
@@ -895,7 +897,7 @@ def generate_module():
         ['action', 'restart_container', ['name']],
         ['action', 'stop_container', ['name']]
     ]
-    module = AnsibleModule(
+    module = basic.AnsibleModule(
         argument_spec=argument_spec,
         required_if=required_if,
         bypass_checks=False

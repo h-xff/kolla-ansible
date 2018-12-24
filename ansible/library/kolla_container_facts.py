@@ -14,6 +14,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
+import docker
+
+from ansible.module_utils import basic
+
 DOCUMENTATION = '''
 ---
 module: kolla_container_facts
@@ -49,8 +54,6 @@ EXAMPLES = '''
           - glance_registry
 '''
 
-import docker
-
 
 def get_docker_client():
     return docker.APIClient
@@ -62,7 +65,7 @@ def main():
         api_version=dict(required=False, type='str', default='auto')
     )
 
-    module = AnsibleModule(argument_spec=argument_spec)
+    module = basic.AnsibleModule(argument_spec=argument_spec)
 
     results = dict(changed=False, _containers=[])
     client = get_docker_client()(version=module.params.get('api_version'))
