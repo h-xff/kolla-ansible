@@ -1,4 +1,4 @@
-{% set python_path = '/usr/lib/python2.7/site-packages' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
+{% set python_path = '/usr/lib/python3/dist-packages' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python3/dist-packages' %}
 {% set binary_path = '/usr/bin' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
 Listen {{ api_interface_address }}:{{ aodh_api_port }}
 
@@ -23,5 +23,5 @@ TraceEnable off
   WSGIApplicationGroup %{GLOBAL}
   WSGIDaemonProcess aodh group=aodh processes={{ openstack_service_workers }} threads=1 user=aodh python-path={{ python_path }}
   WSGIProcessGroup aodh
-  WSGIScriptAlias / "{{ binary_path }}/aodh-api"
+  WSGIScriptAlias / "{{ binary_path }}/python3-aodh-api"
 </VirtualHost>
