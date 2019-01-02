@@ -1,8 +1,6 @@
 {% set python_path = '/usr/share/openstack-dashboard' if kolla_install_type == 'binary' else '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
 Listen {{ api_interface_address }}:{{ horizon_port }}
 
-ServerSignature Off
-ServerTokens Prod
 TraceEnable off
 
 <VirtualHost *:{{ horizon_port }}>
@@ -22,6 +20,7 @@ TraceEnable off
         Require all granted
     </Location>
 
+    Alias /docs /var/www/docs
 {% if kolla_base_distro == 'ubuntu' and kolla_install_type == 'binary' %}
     Alias /static /var/lib/openstack-dashboard/static
 {% else %}

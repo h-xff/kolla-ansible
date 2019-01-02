@@ -2,9 +2,8 @@
 debug = {{ keystone_logging_debug }}
 {% if enable_cadf_notifications | bool %}
 notification_format = cadf
+transport_url = rabbit://{% for host in groups['rabbitmq'] %}{{ rabbitmq_user }}:{{ rabbitmq_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ rabbitmq_port }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
-
-transport_url = {{ rpc_transport_url }}
 
 # NOTE(elemoine) log_dir alone does not work for Keystone
 log_file = /var/log/kolla/keystone/keystone.log
@@ -12,11 +11,6 @@ use_stderr = True
 
 [oslo_middleware]
 enable_proxy_headers_parsing = True
-
-{% if keystone_policy_file is defined %}
-[oslo_policy]
-policy_file = {{ keystone_policy_file }}
-{% endif %}
 
 [database]
 connection = mysql+pymysql://{{ keystone_database_user }}:{{ keystone_database_password }}@{{ keystone_database_address }}/{{ keystone_database_name }}
@@ -30,20 +24,23 @@ domain_config_dir = /etc/keystone/domains
 
 [token]
 revoke_by_id = False
+{% if keystone_token_provider == 'uuid' %}
+provider = uuid
+{% elif keystone_token_provider == 'fernet' %}
 provider = {{ keystone_token_provider }}
 expiration = {{ fernet_token_expiry }}
 
 [fernet_tokens]
 max_active_keys = {{ (groups['keystone'] | length) + 1 }}
+{% endif %}
 
 [cache]
 backend = oslo_cache.memcache_pool
 enabled = True
 memcache_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
-[oslo_messaging_notifications]
-transport_url = {{ notify_transport_url }}
 {% if enable_cadf_notifications | bool %}
+[oslo_messaging_notifications]
 driver = messagingv2
 {% endif %}
 
@@ -52,7 +49,9 @@ driver = messagingv2
 enabled = true
 trace_sqlalchemy = true
 hmac_keys = {{ osprofiler_secret }}
-connection_string = {{ osprofiler_backend_connection_string }}
+{% if enable_elasticsearch | bool %}
+connection_string = elasticsearch://{{ elasticsearch_address }}:{{ elasticsearch_port }}
+{% endif %}
 {% endif %}
 
 {% if enable_grafana | bool %}

@@ -1,5 +1,4 @@
 {% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
-{% set cron_path = '/var/spool/cron/crontabs/root/fernet-cron' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
 {
     "command": "{{ cron_cmd }}",
     "config_files": [{
@@ -10,7 +9,7 @@
         },
         {
             "source": "{{ container_config_directory }}/crontab",
-            "dest": "{{ cron_path }}",
+            "dest": "/var/spool/cron/crontabs/root/fernet-cron",
             "owner": "root",
             "perm": "0600"
         },
@@ -37,12 +36,13 @@
             "dest": "/var/lib/keystone/.ssh/id_rsa",
             "owner": "keystone",
             "perm": "0600"
-        }{% if keystone_policy_file is defined %},
+        },
         {
-            "source": "{{ container_config_directory }}/{{ keystone_policy_file }}",
-            "dest": "/etc/keystone/{{ keystone_policy_file }}",
+            "source": "{{ container_config_directory }}/policy.json",
+            "dest": "/etc/keystone/policy.json",
             "owner": "keystone",
-            "perm": "0600"
-        }{% endif %}
+            "perm": "0600",
+            "optional": true
+        }
     ]
 }

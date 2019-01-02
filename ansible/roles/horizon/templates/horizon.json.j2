@@ -36,12 +36,13 @@
             "owner": "horizon",
             "perm": "0600"
         },
-{% for path in custom_policy %}
+{% for service, enabled in services if enabled | bool %}
         {
-            "source": "{{ container_config_directory }}/{{ path | basename }}",
-            "dest": "/etc/openstack-dashboard/{{ path | basename }}",
+            "source": "{{ container_config_directory }}/{{ service }}_policy.json",
+            "dest": "/etc/openstack-dashboard/{{ service }}_policy.json",
             "owner": "horizon",
-            "perm": "0600"
+            "perm": "0600",
+            "optional": true
         },
 {% endfor %}
         {
@@ -51,10 +52,10 @@
             "perm": "0600"
         },
         {
-            "source": "{{ container_config_directory }}/custom_local_settings",
-            "dest": "/etc/openstack-dashboard/custom_local_settings",
+           "source": "{{ container_config_directory }}/_99_contrib_settings.py",
+            "dest": "/var/lib/kolla/venv/lib/python2.7/site-packages/openstack_dashboard/local/local_settings.d/_99_contrib_settings.py",
             "owner": "horizon",
-            "perm": "0600"
+            "perm": "0644" 
         }
     ]
 }
