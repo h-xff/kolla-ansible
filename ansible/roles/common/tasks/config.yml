@@ -280,6 +280,23 @@
   notify:
     - Restart cron container
 
+- name: Find custom cron config files
+  local_action:
+    module: find
+    path: "{{ node_custom_config }}/cron"
+    file_type: file
+  run_once: True
+  register: find_custom_cron
+
+- name: Copying over custom cron config files
+  template:
+    src: "{{ item.path }}"
+    dest: "{{ node_config_directory }}/cron/cron.d/{{ item.path | basename }}"
+  register: cron_custom
+  with_items: "{{ find_custom_cron.files }}"
+  notify:
+    - Restart cron container
+
 - name: Ensuring config directories have correct owner and permission
   become: true
   file:
