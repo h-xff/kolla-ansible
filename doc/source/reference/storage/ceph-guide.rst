@@ -184,6 +184,11 @@ RadosGW is optional, enable it in ``/etc/kolla/globals.yml``:
     compatibility with Swift API completely. After changing the value, run the
     "reconfigure“ command to enable.
 
+.. note::
+
+    You can enable ceph-rgw to be registered as Swift in Keystone catalog
+    by using `enable_ceph_rgw_keystone` in ``/etc/kolla/globals.yml``.
+
 Configure the Ceph store type in ``ansible/group_vars/all.yml``, the default
 value is ``bluestore`` in Rocky:
 
