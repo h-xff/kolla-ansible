@@ -55,3 +55,15 @@
     - "ceph-mgr"
     - "ceph-mds"
     - "ceph-nfs"
+
+- name: Copying over ganesha.conf for ceph-nfs
+  template:
+    src: ganesha.conf.j2
+    dest: "{{ node_config_directory }}/{{ item.name }}/ganesha.conf"
+    mode: 0600
+  become: true
+  when:
+   - inventory_hostname in groups[item.group]
+  with_items:
+    - name: "ceph-nfs"
+      group: ceph-nfs
