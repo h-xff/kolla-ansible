@@ -158,6 +158,17 @@
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/git.openstack.org/openstack/kolla"
         ACTION: "{{ scenario }}"
 
+    - name: Create LVM volume group for Cinder
+      shell:
+        cmd: |
+          free_device=$(losetup -f)
+          fallocate -l 5G /var/lib/cinder_data.img
+          losetup $free_device /var/lib/cinder_data.img
+          pvcreate $free_device
+          vgcreate cinder-volumes $free_device
+        executable: /bin/bash
+      become: true
+
     - block:
         - name: Run deploy.sh script
           shell:
