@@ -726,7 +726,7 @@ gnocchi_metric_datadir_volume: "gnocchi"
 cinder_backend_ceph: "{{ enable_ceph }}"
 cinder_backend_vmwarevc_vmdk: "no"
 cinder_volume_group: "cinder-volumes"
-cinder_iscsi_helper: "tgtadm"
+cinder_iscsi_helper: "{{ 'lioadm' if ansible_os_family == 'RedHat' else 'tgtadm' }}"
 
 # Valid options are [ nfs, swift, ceph ]
 cinder_backup_driver: "ceph"
