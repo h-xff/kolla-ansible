@@ -1,0 +1,12 @@
+---
+- name: Check NovaCompute host profile
+  register: tuned_profile
+  changed_when: false
+  command:
+    tuned-adm active
+
+- name: Tuned NovaCompute host profile to virtual-host
+  command:
+    tuned-adm profile virtual-host
+  when:
+    tuned_profile.stdout is not search('virtual-host')
