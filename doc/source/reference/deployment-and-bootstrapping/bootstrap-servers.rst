@@ -221,3 +221,9 @@ Configuration of NTP daemon
 
 This is optional, and enabled by ``enable_host_ntp``, which is ``false`` by
 default.
+
+Configuration of tuned profile
+------------------------------
+
+Config tuned profile to "virtual-host" on Nova Compute node for incresing performance.
+It can be disabled by ``enable_tuned_nova_compute: false``.
