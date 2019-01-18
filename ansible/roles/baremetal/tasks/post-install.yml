@@ -180,6 +180,16 @@
     - ansible_os_family == "RedHat"
     - enable_host_ntp | bool
 
+- name: Start tuned service
+  service:
+    name: tuned
+    state: started
+    enabled: yes
+  become: True
+  when:
+    - enable_tuned | bool
+    - ansible_os_family == 'RedHat'
+
 - name: Change state of selinux
   selinux:
     policy: targeted
