@@ -11,6 +11,12 @@
     - set_sysctl | bool
     - inventory_hostname in groups['compute']
 
+- include_tasks: tuned.yml
+  when:
+    - inventory_hostname in groups['compute']
+    - enable_tuned | bool
+    - ansible_os_family == 'RedHat'
+
 - name: Ensuring config directories exist
   become: true
   file:
