@@ -24,9 +24,7 @@ ErrorLog "{{ keystone_log_dir }}/apache-error.log"
     CustomLog "{{ keystone_log_dir }}/apache-access.log" common
 </IfModule>
 
-{% if keystone_logging_debug | bool %}
-LogLevel info
-{% endif %}
+LogLevel {{ keystone_wsgi_log_level }}
 
 <Directory "{{ binary_path }}">
     <FilesMatch "^keystone-wsgi-(public|admin)$">
@@ -54,6 +52,41 @@ LogLevel info
     SSLEngine on
     SSLCertificateFile /etc/keystone/certs/keystone-cert.pem
     SSLCertificateKeyFile /etc/keystone/certs/keystone-key.pem
+{% endif %}
+
+{% if keystone_enable_federation_openid %}
+    OIDCClaimPrefix "OIDC-"
+    OIDCClaimDelimiter ";"
+    OIDCResponseType "id_token"
+    OIDCScope "openid email profile"
+    OIDCMetadataDir {{ keystone_container_federation_oidc_metadata_folder }}
+{% if certificate_key_ids | length > 0 %}
+    OIDCOAuthVerifyCertFiles {{ certificate_key_ids | join(" ") }}
+{% endif %}
+    OIDCCryptoPassphrase {{ keystone_federation_openid_crypto_password }}
+    OIDCRedirectURI {{ keystone_public_url }}/redirect_uri
+
+    <Location ~ "/redirect_uri">
+      Require valid-user
+      AuthType openid-connect
+      LogLevel {{ keystone_wsgi_log_level }}
+    </Location>
+
+    {# WebSSO authentication endpoint -#}
+    <LocationMatch /v3/auth/OS-FEDERATION/identity_providers/.*?/protocols/openid/websso>
+      Require valid-user
+      AuthType openid-connect
+      LogLevel {{ keystone_wsgi_log_level }}
+    </LocationMatch>
+
+    {# CLI / API authentication endpoint -#}
+    <LocationMatch /v3/OS-FEDERATION/identity_providers/.*?/protocols/openid/auth>
+      Require valid-user
+      {# Note(jasonanderson): `auth-openidc` is a special auth type that can -#}
+      {# additionally handle verifying bearer tokens -#}
+      AuthType auth-openidc
+      LogLevel {{ keystone_wsgi_log_level }}
+    </LocationMatch>
 {% endif %}
 </VirtualHost>
 
