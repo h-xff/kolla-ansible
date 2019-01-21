@@ -243,6 +243,23 @@ OPENSTACK_KEYSTONE_DEFAULT_ROLE = "{{ keystone_default_user_role }}"
 #    "acme_saml2": ("acme", "saml2"),
 #}
 
+{% if identity_providers is defined and identity_providers | length > 0 %}
+WEBSSO_ENABLED = True
+WEBSSO_CHOICES = (
+    ("credentials", _("Keystone Credentials")),
+    {% for idp in identity_providers %}
+    ("{{idp.name}}", "{{idp.public_name}}"),
+    {% endfor %}
+)
+
+
+WEBSSO_IDP_MAPPING = {
+{% for idp in identity_providers %}
+    "{{idp.name}}": ("{{idp.name}}", "{{idp.protocol}}"),
+{% endfor %}
+}
+{% endif %}
+
 # Disable SSL certificate checks (useful for self-signed certificates):
 #OPENSTACK_SSL_NO_VERIFY = True
 
