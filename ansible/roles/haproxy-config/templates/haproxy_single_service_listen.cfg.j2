@@ -70,6 +70,9 @@ listen {{ service_name }}
             {% else %}
                 {% set haproxy_health_check_final = haproxy_health_check %}
             {% endif %}
+            {% if service_name == 'keystone' and haproxy_enable_federation_openid %}
+    balance source
+            {% endif %}
             {% for host in groups[host_group] %}
                 {% set host_name = hostvars[host]['ansible_hostname'] %}
                 {% set host_ip = 'api' | kolla_address(host) %}
