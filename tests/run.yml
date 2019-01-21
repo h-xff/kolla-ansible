@@ -157,6 +157,10 @@
         BUILD_IMAGE: "{{ need_build_image }}"
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/git.openstack.org/openstack/kolla"
         ACTION: "{{ scenario }}"
+        BIFROST_REFERENCE: "{{ zuul_project.checkout }}"
+        BIFROST_LOCATION: "{{ ansible_env.PWD ~ '/' ~ zuul_project.src_dir }}"
+      vars:
+        zuul_project: "{{ zuul.projects['git.openstack.org/openstack/bifrost'] }}"
 
     - block:
         - name: Run deploy.sh script

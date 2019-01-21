@@ -69,6 +69,11 @@ logs_dir = /tmp/logs/build
 
 [profiles]
 gate = ${GATE_IMAGES}
+
+[bifrost-base]
+type = git
+location = ${BIFROST_LOCATION}
+reference = ${BIFROST_REFERENCE}
 EOF
 
 mkdir -p /tmp/logs/build
