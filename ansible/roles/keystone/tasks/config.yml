@@ -1,4 +1,34 @@
 ---
+- name: Check if OpenID Connect and SAML are enabled for OpenStack federation
+  set_fact:
+    keystone_federated_protocol_openid_enabled: "{{ (keystone_federated_protocol_openid_enabled is defined and keystone_federated_protocol_openid_enabled) or item.protocol == 'openid' }}"  # noqa 204
+    keystone_federated_protocol_saml_enabled: "{{ (keystone_federated_protocol_saml_enabled is defined and keystone_federated_protocol_saml_enabled) or item.protocol == 'saml' }}"  # noqa 204
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0)
+  with_items: "{{ identity_providers }}"
+
+- name: Check if the OpenID Connect protocol should be used
+  set_fact:
+    should_use_oidc: "{{ keystone_federated_protocol_openid_enabled is defined and keystone_federated_protocol_openid_enabled }}"
+
+- name: Check if the SAML protocol should be used
+  set_fact:
+    should_use_saml: "{{ keystone_federated_protocol_saml_enabled is defined and keystone_federated_protocol_saml_enabled }}"
+
+# NOTE(pem): Variable used to control the cleanup of attribute mappings that
+# are in OpenStack, but not in Kolla-Ansible configuration files.
+# For security reasons the default is set to False
+- name: Define should_remove_attribute_mappings
+  set_fact: should_remove_attribute_mappings=False
+  when: should_remove_attribute_mappings is not defined
+
+
+# NOTE(pem): Variable used to control the cleanup of identity providers that
+# are integrated with OpenStack, but not in Kolla-Ansible configuration files.
+# For security reasons the default is set to False
+- name: Define should_remove_identity_providers
+  set_fact: should_remove_identity_providers=False
+  when: should_remove_identity_providers is not defined
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
@@ -54,6 +84,61 @@
     - item.value.enabled | bool
   notify:
     - Restart {{ item.key }} container
+
+- name: Remove all metadata and certificate files. They will be added/updated again in the next task.
+  file:
+    state: absent
+    path: "{{ item }}/"
+  when: item is defined and item | trim | length > 0
+  with_items:
+    - "{{ keystone_host_federation_oidc_metadata_folder }}"
+    - "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+
+- name: Creating Identity providers certificates directory
+  file:
+    dest: "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+    state: "directory"
+    mode: "0770"
+  become: true
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0) and item.protocol == 'openid'
+
+- name: Creating Identity providers metadata directory
+  file:
+    dest: "{{ keystone_host_federation_oidc_metadata_folder }}"
+    state: "directory"
+    mode: "0770"
+  become: true
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0) and item.protocol == 'openid'
+
+- name: Copying Identity Providers metadata
+  become: true
+  copy:
+    src: "{{ item.metadata_folder }}/"
+    dest: "{{ keystone_host_federation_oidc_metadata_folder }}"
+    mode: "0660"
+  with_items: "{{ identity_providers }}"
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0) and item.protocol == 'openid'
+
+- name: Copying Identity Providers certificate
+  become: true
+  copy:
+    src: "{{ item.certificate_file }}"
+    dest: "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+    mode: "0660"
+  with_items: "{{ identity_providers }}"
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0) and item.protocol == 'openid'
+
+- name: Setting the certificates files variable
+  find:
+    path: "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+    pattern: "*.pem"
+  register: certificates_path
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0)
+
+- name: Setting the certificates variable
+  set_fact:
+    certificate_key_ids: "{{ certificates_path.files | map(attribute='path') | map('regex_replace', '^.*/(.*)\\.pem$', '\\1#' + keystone_container_federation_oidc_idp_certificate_folder + '/\\1.pem') | join(' ') }}"  # noqa 204
+  when: identity_providers is defined and identity_providers is not none and (identity_providers | length > 0)
 
 - name: Copying over keystone.conf
   vars:
