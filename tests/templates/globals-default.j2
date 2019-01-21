@@ -27,15 +27,18 @@ openstack_release: "{{ zuul.branch | basename }}"
 {% endif %}
 
 {% if scenario == "ceph" %}
-# NOTE: Just for testing iscsid changes..
-enable_ceph: "no"
+enable_ceph: "yes"
 enable_cinder: "yes"
-enable_cinder_backend_lvm: "yes"
 ceph_pool_pg_num: 8
 ceph_pool_pgp_num: 8
 # This is experimental feature, disable if gate fail.
 # In multinode jobs without ceph rolling upgrade fails.
 glance_enable_rolling_upgrade: "yes"
+{% endif %}
+
+{% if scenario == "cinder-lvm" %}
+enable_cinder: "yes"
+enable_cinder_backend_lvm: "yes"
 {% endif %}
 
 {% if scenario == "zun" %}

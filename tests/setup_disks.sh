@@ -1,6 +1,6 @@
 mkdir -p /opt/data/kolla
 
-if true; then
+if [ $1 = 'cinder-lvm' ]; then
     # cinder-volumes volume group
     free_device=$(losetup -f)
     fallocate -l 5G /var/lib/cinder_data.img
