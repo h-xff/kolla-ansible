@@ -1,4 +1,8 @@
 ---
+- include_tasks: config-federation-oidc.yml
+  when:
+    - keystone_enable_federation_openid | bool
+
 - import_tasks: config.yml
 
 - import_tasks: check-containers.yml
@@ -19,3 +23,7 @@
 - import_tasks: register.yml
 
 - import_tasks: check.yml
+
+- include_tasks: register_identity_providers.yml
+  when:
+    - enable_keystone_federation | bool
