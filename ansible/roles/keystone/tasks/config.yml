@@ -55,6 +55,68 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Remove all OpenID metadata and certificate files
+  file:
+    state: absent
+    path: "{{ item }}"
+  with_items:
+    - "{{ keystone_host_federation_oidc_metadata_folder }}"
+    - "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
+- name: Create OpenID configuration directories
+  file:
+    dest: "{{ item }}"
+    state: "directory"
+    mode: "0770"
+  become: true
+  with_items:
+    - "{{ keystone_host_federation_oidc_metadata_folder }}"
+    - "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
+- name: Copying Identity Providers metadata
+  become: true
+  copy:
+    src: "{{ item.metadata_folder }}/"
+    dest: "{{ keystone_host_federation_oidc_metadata_folder }}"
+    mode: "0660"
+  with_items: "{{ identity_providers }}"
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
+- name: Copying Identity Providers certificate
+  become: true
+  copy:
+    src: "{{ item.certificate_file }}"
+    dest: "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+    mode: "0660"
+  with_items: "{{ keystone_identity_providers }}"
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
+- name: Setting the certificates files variable
+  find:
+    path: "{{ keystone_host_federation_oidc_idp_certificate_folder }}"
+    pattern: "*.pem"
+  register: certificates_path
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
+- name: Setting the certificates variable
+  set_fact:
+    certificate_key_ids: "{{ certificates_path.files | map(attribute='path') | map('regex_replace', '^.*/(.*)\\.pem$', '\\1#' + keystone_container_federation_oidc_idp_certificate_folder + '/\\1.pem') | list }}"  # noqa 204
+  when:
+    - keystone_enable_federation_openid | bool
+    - inventory_hostname in groups[keystone.group]
+
 - name: Copying over keystone.conf
   vars:
     service_name: "{{ item.key }}"
