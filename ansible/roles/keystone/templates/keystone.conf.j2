@@ -70,3 +70,22 @@ connection_string = {{ osprofiler_backend_connection_string }}
 [cors]
 allowed_origin = {{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ grafana_server_port }}
 {% endif %}
+
+{% if (keystone_federated_protocol_openid_enabled is defined and keystone_federated_protocol_openid_enabled) or (keystone_federated_protocol_saml_enabled is defined and keystone_federated_protocol_saml_enabled) %}
+#Here we configure which dashboards are allowed to use the identity federated plugin
+[federation]
+#This value may be repeated multiple times
+trusted_dashboard = {{ public_protocol }}://{{kolla_external_fqdn}}/auth/websso/
+sso_callback_template = /etc/keystone/sso_callback_template.html
+
+#SAML configuration
+[mapped]
+remote_id_attribute = {{remote_id_attribute_saml}}
+
+#configuration for OpenID Connect
+[openid]
+remote_id_attribute = {{remote_id_attribute_oidc}}
+
+[auth]
+methods = external,password,token,mapped,openid
+{% endif %}
