@@ -12,4 +12,5 @@ User Guides
    multi-regions
    operating-kolla
    security
+   setup-identity-provider
    troubleshooting
