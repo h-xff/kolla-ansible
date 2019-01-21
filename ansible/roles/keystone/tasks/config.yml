@@ -188,6 +188,10 @@
   notify:
     - Restart keystone container
 
+- include_tasks: config-federation-oidc.yml
+  when:
+    - keystone_enable_federation_openid | bool
+
 - name: Generate the required cron jobs for the node
   command: >
     {{ ansible_playbook_python }} {{ role_path }}/files/fernet_rotate_cron_generator.py
