@@ -145,6 +145,78 @@
       when: scenario == "ceph"
       delegate_to: "primary"
 
+    - block:
+        # Use the kolla-ansible tag for images rather than the kolla tag, since
+        # this is what kolla-ansible will use by default.
+        - name: Determine the version of kolla-ansible
+          command: python -c "import pbr.version; print(pbr.version.VersionInfo('kolla-ansible'))"
+          args:
+            chdir: "{{ kolla_ansible_src_dir }}"
+          register: version_result
+
+        # Generate kolla-build.conf.
+        - import_role:
+            role: kolla-build-config
+          vars:
+            kolla_build_config: "{{ kolla_build_config_default | combine(hostvars[inventory_hostname]['kolla_build_config_' ~ ansible_os_family], recursive=true) }}"
+            kolla_build_config_default:
+              DEFAULT:
+                base: "{{ base_distro }}"
+                include_header: /etc/kolla/header
+                install_type: "{{ install_type }}"
+                logs_dir: /tmp/logs/build
+                namespace: lokolla
+                profile: gate
+                push: true
+                registry: 127.0.0.1:4000
+                tag: "{{ version_result.stdout }}"
+              profiles:
+                gate: "{{ gate_images }}"
+            kolla_build_config_RedHat: {}
+            kolla_build_config_Debian:
+              DEFAULT:
+                # Optimize the repos to take advantage of the Infra provided mirrors for Ubuntu
+                apt_sources_list: /etc/kolla/sources.list
+            gate_images: "{{ gate_images_required | selectattr('required') | map(attribute='images') | flatten | sort | unique | join(',') }}"
+            gate_images_required:
+              - images:
+                  - chrony
+                  - cron
+                  - fluentd
+                  - glance
+                  - haproxy
+                  - heat
+                  - horizon
+                  - keepalived
+                  - keystone
+                  - kolla-toolbox
+                  - mariadb
+                  - memcached
+                  - neutron
+                  - nova
+                  - openvswitch
+                  - rabbitmq
+                required: "{{ scenario != 'bifrost' }}"
+              - images:
+                  - bifrost
+                required: "{{ scenario == 'bifrost' }}"
+              - images:
+                  - ceph
+                  - cinder
+                required: "{{ scenario == 'ceph' }}"
+              - images:
+                  - etcd
+                  - kuryr
+                  - zun
+                required: "{{ scenario == 'zun' }}"
+              - images:
+                  - barbican
+                  - mistral
+                  - redis
+                  - tacker
+                required: "{{ scenario == 'scenario_nfv' }}"
+      when: need_build_image
+
     - name: Run setup_gate.sh script
       shell:
         cmd: tools/setup_gate.sh
