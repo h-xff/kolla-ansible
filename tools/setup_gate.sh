@@ -6,22 +6,10 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-GIT_PROJECT_DIR=$(mktemp -d)
-
-function clone_repos {
-    cat > /tmp/clonemap <<EOF
-clonemap:
- - name: openstack/kolla
-   dest: ${GIT_PROJECT_DIR}/kolla
- - name: openstack/requirements
-   dest: ${GIT_PROJECT_DIR}/requirements
-EOF
-    /usr/zuul-env/bin/zuul-cloner -m /tmp/clonemap --workspace "$(pwd)" \
-        --cache-dir /opt/git git://git.openstack.org \
-        openstack/kolla openstack/requirements
-}
-
 function setup_config {
+    # kolla-build.conf now generated via kolla-build-config role.
+    mkdir -p /tmp/logs/build
+
     # Use Infra provided pypi.
     # Wheel package mirror may be not compatible. So do not enable it.
     PIP_CONF=$(mktemp)
@@ -34,53 +22,10 @@ EOF
     echo "RUN echo $(base64 -w0 ${PIP_CONF}) | base64 -d > /etc/pip.conf" | sudo tee /etc/kolla/header
     rm ${PIP_CONF}
 
-    if [[ $ACTION != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat"
-    else
-        GATE_IMAGES="bifrost"
-    fi
-
-    if [[ $ACTION == "ceph" ]]; then
-        GATE_IMAGES+=",ceph,cinder"
-    fi
-
-    if [[ $ACTION == "zun" ]]; then
-        GATE_IMAGES+=",zun,kuryr,etcd"
-    fi
-
-    if [[ $ACTION == "scenario_nfv" ]]; then
-        GATE_IMAGES+=",tacker,mistral,redis,barbican"
-    fi
-
-    # Use the kolla-ansible tag rather than the kolla tag, since this is what
-    # kolla-ansible will use by default.
-    TAG=$(python -c "import pbr.version; print(pbr.version.VersionInfo('kolla-ansible'))")
-    cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
-[DEFAULT]
-include_header = /etc/kolla/header
-namespace = lokolla
-base = ${BASE_DISTRO}
-install_type = ${INSTALL_TYPE}
-tag = ${TAG}
-profile = gate
-registry = 127.0.0.1:4000
-push = true
-logs_dir = /tmp/logs/build
-
-[profiles]
-gate = ${GATE_IMAGES}
-EOF
-
-mkdir -p /tmp/logs/build
-
     if [[ "${DISTRO}" == "Debian" ]]; then
         # Infra does not sign their mirrors so we ignore gpg signing in the gate
         echo "RUN echo 'APT::Get::AllowUnauthenticated \"true\";' > /etc/apt/apt.conf" | sudo tee -a /etc/kolla/header
 
-        # Optimize the repos to take advantage of the Infra provided mirrors for Ubuntu
-        cat << EOF | sudo tee -a /etc/kolla/kolla-build.conf
-apt_sources_list = /etc/kolla/sources.list
-EOF
         sudo cp /etc/apt/sources.list /etc/kolla/sources.list
         sudo cat /etc/apt/sources.list.available.d/ubuntu-cloud-archive-pike.list | sudo tee -a /etc/kolla/sources.list
         # Append non-infra provided repos to list
