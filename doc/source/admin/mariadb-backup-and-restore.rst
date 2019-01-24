@@ -136,5 +136,5 @@ incremental backup,
    innobackupex --apply-log --redo-only --incremental-dir=/restore/inc/11 /restore/full
    innobackupex --apply-log /restore/full
 
-At this point the backup is prepared and ready to be copied back into place,
+At this point the backup is test prepared and ready to be copied back into place,
 as per the previous example.
