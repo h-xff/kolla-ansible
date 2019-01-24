@@ -82,6 +82,22 @@
   notify:
     - Restart vitrage-api container
 
+- name: Copying over prometheus_conf.yml file for service
+  vars:
+    service: "{{ vitrage_services['vitrage-graph'] }}"
+  template:
+    src: "{{ node_custom_config }}/vitrage/prometheus_conf.yaml"
+    dest: "{{ node_config_directory }}/{{ service.group }}/prometheus_conf.yaml"
+    mode: "0770"
+  become: true
+  register: vitrage_prometheus_file
+  when:
+    - enable_vitrage_prometheus_datasource | bool
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart vitrage-graph container
+
 - name: Copying over existing policy file
   template:
     src: "{{ vitrage_policy_file_path }}"
