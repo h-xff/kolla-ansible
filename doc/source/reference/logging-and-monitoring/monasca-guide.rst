@@ -135,11 +135,13 @@ Building images
 To build any custom images required by Monasca see the instructions in the
 Kolla repo: `kolla/doc/source/admin/template-override/monasca.rst`. The
 remaining images may be pulled from Docker Hub, but if you need to build
-them manually you can use the following commands:
+them manually you can use the following commands (note that Monasca is
+currently only supported in source type image builds, and that a source
+type image for Fluentd must be built to install the Monasca plugin):
 
 .. code-block:: console
 
-   $ kolla-build -t source monasca
+   $ kolla-build -t source monasca fluentd
    $ kolla-build kafka zookeeper storm elasticsearch logstash kibana
 
 If you are deploying Monasca standalone you will also need the following
@@ -147,7 +149,7 @@ images:
 
 .. code-block:: console
 
-   $ kolla-build cron chrony fluentd mariadb kolla-toolbox keystone memcached keepalived haproxy
+   $ kolla-build cron chrony mariadb kolla-toolbox keystone memcached keepalived haproxy
 
 Deployment
 ~~~~~~~~~~
