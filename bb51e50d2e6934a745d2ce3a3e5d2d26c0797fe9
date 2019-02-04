@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "9fdfeff1_18cf4e29",
+        "filename": "ansible/roles/vitrage/templates/vitrage-graph.json.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-02-04T09:39:52Z",
+      "side": 1,
+      "message": "I still don\u0027t think this works. Can you test without a prometheus config file? The variable will always be defined, even if the task was skipped, but the file may not be present.\n\nExample:\n\n---\n- hosts: localhost\n  gather_facts: no\n  tasks:\n    - name: don\u0027t do this\n      command: echo hi\n      register: result\n      when: false\n\n    - name: check if defined\n      debug:\n        msg: \"{{ result is defined }}\"\n\n    - name: check if not skipped\n      debug:\n        msg: \"{{ result is not skipped }}\"\n\n\n\nPLAY [localhost] *******************************************************************************************************************************************************************************************\n\nTASK [don\u0027t do this] ***************************************************************************************************************************************************************************************\nskipping: [localhost]\n\nTASK [check if defined] ************************************************************************************************************************************************************************************\nok: [localhost] \u003d\u003e {\n    \"msg\": true\n}\n\nTASK [check if not skipped] ********************************************************************************************************************************************************************************\nok: [localhost] \u003d\u003e {\n    \"msg\": false\n}\n\nPLAY RECAP *************************************************************************************************************************************************************************************************\nlocalhost                  : ok\u003d2    changed\u003d0    unreachable\u003d0    failed\u003d0",
+      "range": {
+        "startLine": 9,
+        "startChar": 15,
+        "endLine": 9,
+        "endChar": 49
+      },
+      "revId": "bb51e50d2e6934a745d2ce3a3e5d2d26c0797fe9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
