@@ -39,12 +39,14 @@ Enable Monasca in ``/etc/kolla/globals.yml``:
    enable_monasca: "yes"
 
 Currently Monasca is only supported using the ``source`` install type Kolla
-images. If you are using the ``binary`` install type you should set the
-following override in ``/etc/kolla/globals.yml``:
+images. This includes the Fluentd image which uses the Monasca plugin to
+forward logs to the Monasca Log API. If you are using the ``binary`` install
+type you should set the following override in ``/etc/kolla/globals.yml``:
 
 .. code-block:: yaml
 
    monasca_install_type: "source"
+   fluentd_install_type: "source"
 
 Until the Monasca Kafka client is upgraded it is currently required
 to run Kafka in compatibility mode. This can be achieved by adding some
@@ -139,7 +141,7 @@ them manually you can use the following commands:
 
 .. code-block:: console
 
-   $ kolla-build -t source monasca
+   $ kolla-build -t source monasca fluentd
    $ kolla-build kafka zookeeper storm elasticsearch logstash kibana
 
 If you are deploying Monasca standalone you will also need the following
@@ -147,7 +149,7 @@ images:
 
 .. code-block:: console
 
-   $ kolla-build cron chrony fluentd mariadb kolla-toolbox keystone memcached keepalived haproxy
+   $ kolla-build cron chrony mariadb kolla-toolbox keystone memcached keepalived haproxy
 
 Deployment
 ~~~~~~~~~~
