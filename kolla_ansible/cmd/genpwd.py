@@ -36,7 +36,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 
-def generate_RSA(bits=4096):
+def rsa_generate(bits=4096):
     new_key = rsa.generate_private_key(
         public_exponent=65537,
         key_size=bits,
@@ -51,41 +51,112 @@ def generate_RSA(bits=4096):
         encoding=serialization.Encoding.OpenSSH,
         format=serialization.PublicFormat.OpenSSH
     ).decode()
-    return private_key, public_key
+    return {'private_key': private_key, 'public_key': public_key}
 
 
-def genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys, fernet_keys, hmac_md5_keys):
+def rsa_skip(password):
+    no_keys_at_all = not password
+    one_of_keys_empty = any(
+        password.get(x) is None for x in ('private_key', 'public_key')
+    )
+    return not (no_keys_at_all or one_of_keys_empty)
+
+
+def regular_password_generate(length=40):
+    choices = string.ascii_letters + string.digits
+    return ''.join(
+        [random.SystemRandom().choice(choices) for _ in range(length)]
+    )
+
+
+def hmac_generate():
+    return hmac.new(
+        uuidutils.generate_uuid().encode(),
+        ''.encode(),
+        md5
+    ).hexdigest()
+
+
+def password_not_empty(password):
+    return password is not None
+
+
+KOLLA_PASSWORDS_SCHEMAS = {
+    'uuid_keys': {  # These keys should be random uuids
+        'skip': password_not_empty,
+        'generator': uuidutils.generate_uuid,
+        'keys': [
+            'ceph_cluster_fsid',
+            'rbd_secret_uuid',
+            'cinder_rbd_secret_uuid',
+            'gnocchi_project_id',
+            'gnocchi_resource_id',
+            'gnocchi_user_id',
+            'designate_pool_id',
+            'karbor_openstack_infra_id',
+        ]
+    },
+    'ssh_keys': {  # SSH key pair
+        'skip': rsa_skip,
+        'generator': rsa_generate,
+        'keys': [
+            'kolla_ssh_key',
+            'nova_ssh_key',
+            'keystone_ssh_key',
+            'bifrost_ssh_key',
+        ]
+    },
+    'blank_keys': {  # If these keys are None, leave them as None
+        'skip': lambda password: True,
+        'keys': [
+            'docker_registry_password',
+        ]
+    },
+    'hmac_md5_keys': {  # HMAC-MD5 keys
+        'skip': password_not_empty,
+        'generator': hmac_generate,
+        'keys': [
+            'designate_rndc_key',
+            'osprofiler_secret',
+        ]
+    },
+    'fernet_keys': {  # Fernet keys
+        'skip': password_not_empty,
+        'generator': fernet.Fernet.generate_key,
+        'keys': [
+            'barbican_crypto_key',
+        ]
+    },
+    'DEFAULT': {
+        'skip': password_not_empty,
+        'generator': regular_password_generate,
+        'keys': [],
+    }
+}
+
+
+def get_schema_for_key(schemas, key):
+    for schema in schemas.values():
+        for schema_key in schema['keys']:
+            if schema_key == key:
+                return schema
+    return schemas['DEFAULT']
+
+
+def genpwd(passwords, schemas=KOLLA_PASSWORDS_SCHEMAS):
+    for ansible_variable_key, password in passwords.items():
+        key_schema = get_schema_for_key(schemas, ansible_variable_key)
+        if not key_schema['skip'](password):
+            passwords[ansible_variable_key] = key_schema['generator']()
+        else:
+            print('Skipping {}'.format(ansible_variable_key))
+
+
+def genpwd_file(passwords_file, schemas=KOLLA_PASSWORDS_SCHEMAS):
     with open(passwords_file, 'r') as f:
         passwords = yaml.safe_load(f.read())
 
-    for k, v in passwords.items():
-        if (k in ssh_keys and
-                (v is None
-                 or v.get('public_key') is None
-                 and v.get('private_key') is None)):
-            private_key, public_key = generate_RSA()
-            passwords[k] = {
-                'private_key': private_key,
-                'public_key': public_key
-            }
-            continue
-        if v is None:
-            if k in blank_keys and v is None:
-                continue
-            if k in uuid_keys:
-                passwords[k] = uuidutils.generate_uuid()
-            elif k in hmac_md5_keys:
-                passwords[k] = (hmac.new(
-                    uuidutils.generate_uuid().encode(), ''.encode(), md5)
-                    .hexdigest())
-            elif k in fernet_keys:
-                passwords[k] = fernet.Fernet.generate_key()
-            else:
-                passwords[k] = ''.join([
-                    random.SystemRandom().choice(
-                        string.ascii_letters + string.digits)
-                    for n in range(length)
-                ])
+    genpwd(passwords, schemas)
 
     with open(passwords_file, 'w') as f:
         f.write(yaml.safe_dump(passwords, default_flow_style=False))
@@ -100,35 +171,7 @@ def main():
 
     args = parser.parse_args()
     passwords_file = os.path.expanduser(args.passwords)
-
-    # These keys should be random uuids
-    uuid_keys = ['ceph_cluster_fsid',
-                 'rbd_secret_uuid',
-                 'cinder_rbd_secret_uuid',
-                 'gnocchi_project_id',
-                 'gnocchi_resource_id',
-                 'gnocchi_user_id',
-                 'designate_pool_id',
-                 'karbor_openstack_infra_id']
-
-    # SSH key pair
-    ssh_keys = ['kolla_ssh_key', 'nova_ssh_key',
-                'keystone_ssh_key', 'bifrost_ssh_key']
-
-    # If these keys are None, leave them as None
-    blank_keys = ['docker_registry_password']
-
-    # HMAC-MD5 keys
-    hmac_md5_keys = ['designate_rndc_key',
-                     'osprofiler_secret']
-
-    # Fernet keys
-    fernet_keys = ['barbican_crypto_key']
-
-    # length of password
-    length = 40
-
-    genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys, fernet_keys, hmac_md5_keys)
+    genpwd_file(passwords_file, KOLLA_PASSWORDS_SCHEMAS)
 
 
 if __name__ == '__main__':
