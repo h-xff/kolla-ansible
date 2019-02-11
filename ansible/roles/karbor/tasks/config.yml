@@ -51,7 +51,25 @@
     - Restart karbor-protection container
     - Restart karbor-operationengine container
 
-- name: Copying over openstack-infra.conf
+- name: Copying over provider configs
+  vars:
+    service_name: 'karbor-protection'
+    service: "{{ karbor_services[service_name] }}"
+  copy:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ service_name }}/providers.d/"
+    mode: "0660"
+  become: true
+  with_fileglob:
+    - "{{ node_custom_config }}/karbor/{{ service_name }}/providers.d/*"
+  register: providers_conf
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart karbor-protection container
+
+- name: Copying over openstack-infra.conf when no providers available
   vars:
     service_name: 'karbor-protection'
     service: "{{ karbor_services[service_name] }}"
@@ -64,6 +82,7 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+    - providers_conf.results | length == 0
   notify:
     - Restart karbor-protection container
 
