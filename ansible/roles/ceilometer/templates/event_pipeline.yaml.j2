@@ -10,7 +10,7 @@ sinks:
       transformers:
       publishers:
 {% if enable_gnocchi | bool %}
-          - gnocchi://
+          - gnocchi://{{ '?resources_definition_file=%2Fetc%2Fceilometer%2Fcustom_gnocchi_resources.yaml' if using_custom_gnocchi_resources else '' }}
 {% endif %}
 {% if enable_panko | bool %}
           - panko://

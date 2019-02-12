@@ -12,9 +12,32 @@
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
 
-- name: Check custom polling.yaml exists
+- name: Check if custom polling.yaml exists
   local_action: stat path="{{ node_custom_config }}/ceilometer/polling.yaml"
   register: ceilometer_polling_file
+
+- name: Check if custom gnocchi_resources.yaml exists
+  local_action: stat path="{{ node_custom_config }}/ceilometer/custom_gnocchi_resources.yaml"
+  register: ceilometer_custom_gnocchi_resources_file
+
+- name: Copying custom_gnocchi_resources.yaml
+  copy:
+    src: "{{ node_custom_config }}/ceilometer/custom_gnocchi_resources.yaml"
+    dest: "{{ node_config_directory }}/{{ item.key }}/custom_gnocchi_resources.yaml"
+    force: True
+    mode: "0600"
+  become: true
+  when:
+    - ceilometer_custom_gnocchi_resources_file.stat.exists
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ ceilometer_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Are we using custom_gnocchi_resources.yaml?
+  set_fact:
+    using_custom_gnocchi_resources: "{{ ceilometer_custom_gnocchi_resources_file.stat.exists }}"
 
 - name: Copying over polling.yaml
   copy:
