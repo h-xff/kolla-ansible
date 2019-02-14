@@ -46,13 +46,17 @@ following override in ``/etc/kolla/globals.yml``:
 
    monasca_install_type: "source"
 
-Until the Monasca Kafka client is upgraded it is currently required
-to run Kafka in compatibility mode. This can be achieved by adding some
-custom Kafka configuration:
+Until the Monasca Kafka client fork is removed it is currently required
+to run Kafka in compatibility mode. It is also necessary to disable
+an optimisation in the Kafka brokers to clean up idle connections. This
+is because the optimisation was added after the Monasca Kafka client was
+forked, and the client hasn't been updated since. These settings can be
+applied by adding some custom Kafka configuration:
 
 .. code-block:: console
 
    echo "log.message.format.version=0.9.0.0" >> /etc/kolla/config/kafka.server.properties
+   echo "connections.max.idle.ms = 31540000000" >> /etc/kolla/config/kafka.server.properties
 
 Stand-alone configuration (optional)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
