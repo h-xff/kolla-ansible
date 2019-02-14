@@ -276,7 +276,7 @@ in Ceph) into the same directory, for example:
 
 For more details on the rest of the Manila setup, such as creating the share
 type ``default_share_type``, please see:
-https://docs.openstack.org/kolla-ansible/latest/reference/manila-guide.html
+https://docs.openstack.org/kolla-ansible/queens/reference/manila-guide.html
 
 For more details on the CephFS Native driver, please see:
 https://docs.openstack.org/manila/latest/admin/cephfs_driver.html
