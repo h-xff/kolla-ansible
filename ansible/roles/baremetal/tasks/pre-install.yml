@@ -7,6 +7,17 @@
 - name: Gather facts
   setup:
 
+- name: Handle api_interface added to bridge
+  set_fact:
+    "{{'ansible_' + api_interface}}": |
+      {% for i in hostvars[inventory_hostname]['ansible_interfaces'] %}
+      {% if 'interfaces' in hostvars[inventory_hostname]['ansible_' + i|replace("-", "_")] and api_interface in hostvars[inventory_hostname]['ansible_' + i|replace("-", "_")]['interfaces']%}
+      {{hostvars[inventory_hostname]['ansible_' + api_interface]|combine({'ipv4': hostvars[inventory_hostname]['ansible_' + i|replace("-", "_")]['ipv4']} , recursive=True)}}
+      {% endif %}{% endfor %}
+  when:
+    - hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4'] is not defined
+    - neutron_plugin_agent == 'linuxbridge'
+
 - name: Ensure localhost in /etc/hosts
   lineinfile:
     dest: /etc/hosts
