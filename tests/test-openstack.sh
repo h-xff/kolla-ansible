@@ -84,4 +84,32 @@ function test_openstack {
     return $result
 }
 
+function run_tempest {
+    echo "Preparing tempest config"
+    IMAGE_ID=$(openstack image show cirros -c id -f value)
+    FLAVOR_ID=1
+    PUBLIC_NETWORK_ID=$(openstack network show public1 -c id -f value)
+
+    cat >> /etc/kolla/globals.yml <<EOF
+tempest_image_id: ${IMAGE_ID}
+tempest_flavor_ref_id: ${FLAVOR_ID}
+tempest_public_network_id: ${PUBLIC_NETWORK_ID}
+tempest_floating_network_name: public1
+EOF
+
+    TEMPEST_BLACKLIST_FILE=$(mktemp)
+    cat << EOF > "$TEMPEST_BLACKLIST_FILE"
+tempest.api.compute.servers.test_list_server_filters.ListServerFiltersTestJSON
+tempest.api.compute.admin.test_auto_allocate_network.AutoAllocateNetworkTest
+tempest.api.compute.servers.test_create_server.ServersTestManualDisk
+tempest.api.network.test_extensions.ExtensionsTestJSON
+tempest.api.network.test_metering_extensions
+tempest.scenario.test_network_basic_ops.TestNetworkBasicOps
+tempest.scenario.test_security_groups_basic_ops.TestSecurityGroupsBasicOps
+EOF
+    sudo docker cp "$TEMPEST_BLACKLIST_FILE" tempest:/tempest/blacklist
+    sudo docker exec tempest bash -c 'tempest run --config-file /etc/tempest/tempest.conf --parallel --smoke' > /tmp/logs/ansible/run-tempest 2>&1
+}
+
 test_openstack
+run_tempest
