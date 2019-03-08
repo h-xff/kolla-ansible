@@ -90,9 +90,13 @@ In Kolla operators should configure following network interfaces:
 
 .. warning::
 
-   Ansible facts does not recognize interface names containing dashes,
-   in example ``br-ex`` or ``bond-0`` cannot be used because ansible will read
-   them as ``br_ex`` and ``bond_0`` respectively.
+   The ``*_interface`` values are assumed to match their corresponding prefixed
+   fact name in the ``ansible_`` fact namespace. This means that special
+   characters such as ``-`` and ``:`` are replaced by underscores; for example,
+   ``br-ex`` becomes ``br_ex``, ``bond-0`` becomes ``bond_0``, and ``em1:1``
+   becomes ``em1_1``. If, when templating some configuration, you require the
+   real device name, you can use the ``*_device`` variables, or retrieve the
+   name yourself from the Ansible's network facts.
 
 .. _address-family-configuration:
 

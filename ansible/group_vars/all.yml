@@ -197,6 +197,12 @@ octavia_network_interface: "{{ api_interface }}"
 bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
 
+# Device names do not always equal the interface name, particularly
+# when the device name has a hyphen in it (Ansible does not like hyphens
+# in variable names), so we maintain a mapping to the true device here.
+api_interface_device: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['device'] }}"
+kolla_external_vip_interface_device: "{{ hostvars[inventory_hostname]['ansible_' + kolla_external_vip_interface]['device'] }}"
+
 # Configure the address family (AF) per network.
 # Valid options are [ ipv4, ipv6 ]
 network_address_family: "ipv4"
