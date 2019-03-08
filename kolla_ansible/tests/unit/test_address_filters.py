@@ -19,7 +19,8 @@ import unittest
 import jinja2
 
 from kolla_ansible.exception import FilterError
-from kolla_ansible.kolla_address import kolla_address
+from kolla_ansible.kolla_interface import kolla_address
+from kolla_ansible.kolla_interface import kolla_device
 from kolla_ansible.put_address_in_context import put_address_in_context
 
 
@@ -185,3 +186,72 @@ class TestKollaAddressFilter(unittest.TestCase):
             },
         })
         self.assertRaises(FilterError, kolla_address, context, 'api')
+
+
+class TestKollaDeviceFilter(unittest.TestCase):
+
+    def setUp(self):
+        # Bandit complains about Jinja2 autoescaping without nosec.
+        self.env = jinja2.Environment()  # nosec
+
+    def _make_context(self, parent):
+        return self.env.context_class(
+            self.env, parent=parent, name='dummy', blocks={})
+
+    def test_missing_config(self):
+        context = self._make_context({
+            'inventory_hostname': 'primary',
+            'hostvars': {
+                'primary': {
+                }
+            }
+        })
+        self.assertRaises(FilterError, kolla_device, context, 'api')
+
+    def test_ansible_interface_name(self):
+        dev = 'br-em1'
+        context = self._make_context({
+            'inventory_hostname': 'primary',
+            'hostvars': {
+                'primary': {
+                    'api_address_family': 'ipv4',
+                    'api_interface': 'br_em1',
+                    'ansible_br_em1': {
+                        'device': 'br-em1'
+                    },
+                },
+            },
+        })
+        self.assertEqual(dev, kolla_device(context, 'api'))
+
+    def test_real_interface_name(self):
+        dev = 'bond-0'
+        context = self._make_context({
+            'inventory_hostname': 'primary',
+            'hostvars': {
+                'primary': {
+                    'api_address_family': 'ipv4',
+                    'api_interface': 'bond-0',
+                    'ansible_bond_0': {
+                        'device': 'bond-0'
+                    },
+                },
+            },
+        })
+        self.assertEqual(dev, kolla_device(context, 'api'))
+
+    def test_real_interface_name_with_colons(self):
+        dev = 'eno1:1'
+        context = self._make_context({
+            'inventory_hostname': 'primary',
+            'hostvars': {
+                'primary': {
+                    'api_address_family': 'ipv4',
+                    'api_interface': 'eno1:1',
+                    'ansible_eno1_1': {
+                        'device': 'eno1:1'
+                    },
+                },
+            },
+        })
+        self.assertEqual(dev, kolla_device(context, 'api'))

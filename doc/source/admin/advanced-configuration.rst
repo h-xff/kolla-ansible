@@ -42,6 +42,13 @@ networks.
    kolla_external_vip_address: "10.10.20.254"
    kolla_external_vip_interface: "eth1"
 
+.. warning::
+
+   The ``*_interface`` values should not contain special characters such as
+   ``-`` and ``:``; these should be replaced with underscores. For example,
+   ``br-ex`` becomes ``br_ex``, ``bond-0`` becomes ``bond_0``, and ``em1:1``
+   becomes ``em1_1``.
+
 Fully Qualified Domain Name Configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

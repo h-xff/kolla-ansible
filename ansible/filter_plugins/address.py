@@ -14,7 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from kolla_ansible.kolla_address import kolla_address
+from kolla_ansible.kolla_interface import kolla_address
+from kolla_ansible.kolla_interface import kolla_device
 from kolla_ansible.put_address_in_context import put_address_in_context
 
 
@@ -24,5 +25,6 @@ class FilterModule(object):
     def filters(self):
         return {
             'kolla_address': kolla_address,
+            'kolla_device': kolla_device,
             'put_address_in_context': put_address_in_context,
         }
