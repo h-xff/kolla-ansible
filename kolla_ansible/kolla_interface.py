@@ -20,21 +20,7 @@ from jinja2.runtime import Undefined
 from kolla_ansible.exception import FilterError
 
 
-@contextfilter
-def kolla_address(context, network_name, hostname=None):
-    """returns IP address on the requested network
-
-    The output is affected by '<network_name>_*' variables:
-    '<network_name>_interface' sets the interface to obtain address for.
-    '<network_name>_address_family' controls the address family (ipv4/ipv6).
-
-    :param context: Jinja2 Context
-    :param network_name: string denoting the name of the network to get IP
-                         address for, e.g. 'api'
-    :param hostname: to override host which address is retrieved for
-    :returns: string with IP address
-    """
-
+def _host_vars(context, hostname=None):
     # NOTE(yoctozepto): watch out as Jinja2 'context' behaves not exactly like
     # the python 'dict' (but mimics it most of the time)
     # for example it returns a special object of type 'Undefined' instead of
@@ -57,14 +43,50 @@ def kolla_address(context, network_name, hostname=None):
         raise FilterError("'{hostname}' not in 'hostvars'"
                           .format(hostname=hostname))
 
-    del hostvars  # remove for sanity (no 'Undefined' beyond this point)
+    return host
 
+
+def _host_interface_vars(host, network_name, hostname=None):
     interface_name = host.get(network_name + '_interface')
     if interface_name is None:
         raise FilterError("Interface name undefined "
                           "for network '{network_name}' "
                           "(set '{network_name}_interface')"
                           .format(network_name=network_name))
+
+    ansible_interface_name = (
+        interface_name.replace('-', '_').replace(':', '_'))
+    interface = host.get('ansible_' + ansible_interface_name)
+    if interface is None:
+        raise FilterError("Interface '{interface_name}' "
+                          "not present "
+                          "on host '{hostname}'"
+                          .format(interface_name=interface_name,
+                                  hostname=hostname))
+
+    return interface_name, interface
+
+
+@contextfilter
+def kolla_address(context, network_name, hostname=None):
+    """returns IP address on the requested network
+
+    The output is affected by '<network_name>_*' variables:
+    '<network_name>_interface' sets the interface to obtain address for.
+    '<network_name>_address_family' controls the address family (ipv4/ipv6).
+
+    :param context: Jinja2 Context
+    :param network_name: string denoting the name of the network to get IP
+                         address for, e.g. 'api'
+    :param hostname: to override host which address is retrieved for
+    :returns: string with IP address
+    """
+
+    host = _host_vars(context, hostname)
+    interface_name, interface = _host_interface_vars(host, network_name,
+                                                     hostname)
+
+    del context  # remove for sanity
 
     address_family = host.get(network_name + '_address_family')
     if address_family is None:
@@ -78,15 +100,6 @@ def kolla_address(context, network_name, hostname=None):
                           "for network '{network_name}'"
                           .format(address_family=address_family,
                                   network_name=network_name))
-
-    ansible_interface_name = interface_name.replace('-', '_')
-    interface = host.get('ansible_' + ansible_interface_name)
-    if interface is None:
-        raise FilterError("Interface '{interface_name}' "
-                          "not present "
-                          "on host '{hostname}'"
-                          .format(interface_name=interface_name,
-                                  hostname=hostname))
 
     af_interface = interface.get(address_family)
     if af_interface is None:
@@ -120,3 +133,33 @@ def kolla_address(context, network_name, hostname=None):
                                   hostname=hostname))
 
     return address
+
+
+@contextfilter
+def kolla_device(context, network_name, hostname=None):
+    """returns device name for requested network
+
+    The output is affected by '<network_name>_*' variables:
+    '<network_name>_interface' sets the interface to obtain device name for.
+
+    :param context: Jinja2 Context
+    :param network_name: string denoting the name of the network to get device
+                         for, e.g. 'api'
+    :param hostname: to override host which device is retrieved for
+    :returns: string with device name
+    """
+
+    host = _host_vars(context, hostname)
+    interface_name, interface = _host_interface_vars(host, network_name)
+
+    del context  # remove for sanity
+
+    device = interface.get('device')
+
+    if device is None:
+        raise FilterError("Device name missing on interface "
+                          "'{interface_name}' for host '{hostname}'"
+                          .format(interface_name=interface_name,
+                                  hostname=hostname))
+
+    return device

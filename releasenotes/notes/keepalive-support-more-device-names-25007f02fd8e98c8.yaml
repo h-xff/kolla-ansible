@@ -1,0 +1,15 @@
+---
+features:
+  - |
+    A new jinja filter ``kolla_device`` is now available to aid in retrieving
+    the real Linux interface device name for a given network. This can in
+    particular help with networks using devices that contain special
+    characters, such as bridges (e.g., ``br-em1``) or bonded interfaces
+    (``bond-0``). It is utilized similarly to the existing ``kolla_address``
+    filter and can be used in any template that requires looking up the Linux
+    device name. For example, ``{{ 'api' | kolla_device }}`` will retrieve
+    the device name used to serve API traffic.
+fixes:
+  - |
+    Keepalive now supports binding on interfaces that contain hyphens and
+    colons, e.g., bridge and bond devices or secondary interfaces.
