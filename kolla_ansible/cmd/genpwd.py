@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import abc
 import argparse
 import hmac
 import os
@@ -25,6 +26,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
 from hashlib import md5
 from oslo_utils import uuidutils
+import six
 import yaml
 
 # NOTE(SamYaple): Update the search path to prefer PROJECT_ROOT as the source
@@ -36,57 +38,128 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 
-def generate_RSA(bits=4096):
-    new_key = rsa.generate_private_key(
-        public_exponent=65537,
-        key_size=bits,
-        backend=default_backend()
-    )
-    private_key = new_key.private_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PrivateFormat.PKCS8,
-        encryption_algorithm=serialization.NoEncryption()
-    ).decode()
-    public_key = new_key.public_key().public_bytes(
-        encoding=serialization.Encoding.OpenSSH,
-        format=serialization.PublicFormat.OpenSSH
-    ).decode()
-    return private_key, public_key
+@six.add_metaclass(abc.ABCMeta)
+class SecretGenerator(object):
+    @abc.abstractproperty
+    def keys(self):
+        raise NotImplemented()
+
+    @abc.abstractmethod
+    def generate(self):
+        raise NotImplemented()
+
+    def skip(self, field):
+        return field is not None
+
+    @classmethod
+    def get_by_key_name(cls, ansible_variable_key):
+        for generator in (
+                SecretGeneratorRsa,
+                SecretGeneratorHmac,
+                SecretGeneratorUuid,
+                SecretGeneratorFernet,
+        ):
+            if ansible_variable_key in generator.keys:
+                return generator()
+        return SecretGeneratorRegular()
 
 
-def genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys,
-           fernet_keys, hmac_md5_keys):
+class SecretGeneratorRegular(SecretGenerator):
+    keys = None
+
+    def generate(self, length=40):
+        choices = string.ascii_letters + string.digits
+        return ''.join(
+            [random.SystemRandom().choice(choices) for _ in range(length)]
+        )
+
+
+class SecretGeneratorRsa(SecretGenerator):
+    keys = [
+        'bifrost_ssh_key',
+        'keystone_ssh_key',
+        'kolla_ssh_key',
+        'nova_ssh_key',
+    ]
+
+    def generate(self, bits=4096):
+        new_key = rsa.generate_private_key(
+            public_exponent=65537,
+            key_size=bits,
+            backend=default_backend()
+        )
+        private_key = new_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.PKCS8,
+            encryption_algorithm=serialization.NoEncryption()
+        ).decode()
+        public_key = new_key.public_key().public_bytes(
+            encoding=serialization.Encoding.OpenSSH,
+            format=serialization.PublicFormat.OpenSSH
+        ).decode()
+        return {'private_key': private_key, 'public_key': public_key}
+
+    def skip(self, field):
+        no_keys_at_all = not field
+        one_of_keys_empty = any(
+            field.get(x) is None for x in ('private_key', 'public_key')
+        )
+        return not (no_keys_at_all or one_of_keys_empty)
+
+
+class SecretGeneratorHmac(SecretGenerator):
+    keys = [
+        'designate_rndc_key',
+        'osprofiler_secret',
+    ]
+
+    def generate(self):
+        return hmac.new(
+            uuidutils.generate_uuid().encode(),
+            ''.encode(),
+            md5
+        ).hexdigest()
+
+
+class SecretGeneratorUuid(SecretGenerator):
+    keys = [
+        'ceph_cluster_fsid',
+        'cinder_rbd_secret_uuid',
+        'designate_pool_id',
+        'gnocchi_project_id',
+        'gnocchi_resource_id',
+        'gnocchi_user_id',
+        'karbor_openstack_infra_id',
+        'rbd_secret_uuid',
+    ]
+
+    def generate(self):
+        return uuidutils.generate_uuid
+
+
+class SecretGeneratorFernet(SecretGenerator):
+    keys = [
+        'barbican_crypto_key',
+    ]
+
+    def generate(self):
+        return fernet.Fernet.generate_key
+
+
+def genpwd(passwords, generator=SecretGenerator):
+    for ansible_variable_key, password in passwords.items():
+        gen = generator.get_by_key_name(ansible_variable_key)
+        if not gen.skip(password):
+            passwords[ansible_variable_key] = gen.generate()
+        else:
+            print('Skipping {}'.format(ansible_variable_key))
+
+
+def genpwd_file(passwords_file, generator=SecretGenerator):
     with open(passwords_file, 'r') as f:
         passwords = yaml.safe_load(f.read())
 
-    for k, v in passwords.items():
-        if (k in ssh_keys and
-                (v is None
-                 or v.get('public_key') is None
-                 and v.get('private_key') is None)):
-            private_key, public_key = generate_RSA()
-            passwords[k] = {
-                'private_key': private_key,
-                'public_key': public_key
-            }
-            continue
-        if v is None:
-            if k in blank_keys and v is None:
-                continue
-            if k in uuid_keys:
-                passwords[k] = uuidutils.generate_uuid()
-            elif k in hmac_md5_keys:
-                passwords[k] = (hmac.new(
-                    uuidutils.generate_uuid().encode(), ''.encode(), md5)
-                    .hexdigest())
-            elif k in fernet_keys:
-                passwords[k] = fernet.Fernet.generate_key()
-            else:
-                passwords[k] = ''.join([
-                    random.SystemRandom().choice(
-                        string.ascii_letters + string.digits)
-                    for n in range(length)
-                ])
+    genpwd(passwords, generator)
 
     with open(passwords_file, 'w') as f:
         f.write(yaml.safe_dump(passwords, default_flow_style=False))
@@ -101,36 +174,7 @@ def main():
 
     args = parser.parse_args()
     passwords_file = os.path.expanduser(args.passwords)
-
-    # These keys should be random uuids
-    uuid_keys = ['ceph_cluster_fsid',
-                 'rbd_secret_uuid',
-                 'cinder_rbd_secret_uuid',
-                 'gnocchi_project_id',
-                 'gnocchi_resource_id',
-                 'gnocchi_user_id',
-                 'designate_pool_id',
-                 'karbor_openstack_infra_id']
-
-    # SSH key pair
-    ssh_keys = ['kolla_ssh_key', 'nova_ssh_key',
-                'keystone_ssh_key', 'bifrost_ssh_key']
-
-    # If these keys are None, leave them as None
-    blank_keys = ['docker_registry_password']
-
-    # HMAC-MD5 keys
-    hmac_md5_keys = ['designate_rndc_key',
-                     'osprofiler_secret']
-
-    # Fernet keys
-    fernet_keys = ['barbican_crypto_key']
-
-    # length of password
-    length = 40
-
-    genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys,
-           fernet_keys, hmac_md5_keys)
+    genpwd_file(passwords_file, SecretGenerator)
 
 
 if __name__ == '__main__':
