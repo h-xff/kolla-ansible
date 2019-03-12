@@ -57,6 +57,13 @@ grafana_data_sources:
       jsonData:
         esVersion: 5
         timeField: "@timestamp"
+  prometheus:
+    enabled: "{{ enable_prometheus | bool }}"
+    data:
+      name: "prometheus"
+      type: "prometheus"
+      access: "proxy"
+      url: "{{ internal_protocol }}://{{ hostvars[groups['prometheus'][0]]['ansible_' + hostvars[groups['prometheus'][0]]['api_interface']]['ipv4']['address'] }}:{{ prometheus_port }}"
 
 ##########
 # Grafana
