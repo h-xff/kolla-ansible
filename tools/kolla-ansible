@@ -70,6 +70,7 @@ Commands:
     stop                Stop Kolla containers
     certificates        Generate self-signed certificate for TLS *For Development Only*
     upgrade             Upgrades existing OpenStack Environment
+    upgrade-check       Do pre-upgrade checks
     genconfig           Generate configuration files for enabled OpenStack services
 EOF
 }
@@ -106,6 +107,7 @@ reconfigure
 stop
 certificates
 upgrade
+upgrade-check
 genconfig
 EOF
 }
@@ -323,6 +325,10 @@ EOF
 (upgrade)
         ACTION="Upgrading OpenStack Environment"
         EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade -e kolla_serial=${ANSIBLE_SERIAL}"
+        ;;
+(upgrade-check)
+        ACTION="Pre-upgrade checking"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade-check"
         ;;
 (reconfigure)
         ACTION="Reconfigure OpenStack service"
