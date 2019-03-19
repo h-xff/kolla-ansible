@@ -1,4 +1,6 @@
 ---
+- include_tasks: upgrade-check.yml
+
 - include_tasks: register.yml
   when: inventory_hostname in groups['placement-api']
 
@@ -13,7 +15,10 @@
     common_options: "{{ docker_common_options }}"
     name: "placement_api"
 
-- include_tasks: config.yml
+# FIXME(mgoddard): We already generated new config for placement, since the
+# necessary [placement_database] configuration was not present. This should be
+# uncommented in the Train cycle.
+#- include_tasks: config.yml
 
 - include_tasks: bootstrap.yml
   when: inventory_hostname in groups['placement-api']

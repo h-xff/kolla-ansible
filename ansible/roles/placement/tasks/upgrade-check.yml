@@ -1,0 +1,13 @@
+---
+# FIXME(mgoddard): We don't generate new config for placement, so the necessary
+# [placement_database] configuration is not present. This should be removed in
+# the Train cycle.
+- include_tasks: config.yml
+
+- import_role:
+    role: service-upgrade-check
+  vars:
+    service_upgrade_check_project_name: "{{ project_name }}"
+    service_upgrade_check_service: "{{ placement_services['placement-api'] }}"
+    service_upgrade_check_docs_url: https://docs.openstack.org/placement/latest/cli/placement-status.html#placement-status-checks
+  tags: always
