@@ -1,4 +1,19 @@
 ---
+- name: Check placement upgrade status
+  become: true
+  command: docker exec -t placement_api placement-status upgrade check
+  register: placement_upgrade_check_stdout
+  when: inventory_hostname == groups['placement-api'][0]
+
+- name: Upgrade status check result
+  fail:
+    msg:
+      - "There was an upgrade status check warning or failure!"
+      - "See the detail at https://docs.openstack.org/placement/latest/cli/placement-status.html#placement-status-checks"
+  vars:
+    first_placement_api_host: "{{ groups['placement-api'][0] }}"
+  when: hostvars[first_placement_api_host]['placement_upgrade_check_stdout']['rc'] != 0
+
 - include_tasks: register.yml
   when: inventory_hostname in groups['placement-api']
 
