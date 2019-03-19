@@ -15,6 +15,7 @@ function upgrade {
     # TODO(mgoddard): add pull action when we have a local registry service in
     # CI.
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade > /tmp/logs/ansible/upgrade
+    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade-check > /tmp/logs/ansible/upgrade-check
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv check > /tmp/logs/ansible/check-upgrade
 }
 
