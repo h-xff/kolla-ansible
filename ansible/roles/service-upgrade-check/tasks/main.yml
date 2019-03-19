@@ -1,0 +1,43 @@
+---
+# FIXME(mgoddard): Ideally we'd generate and use new config here. In practice
+# it probably doesn't matter too much for these small utilities.
+- name: "Checking {{ service_upgrade_check_project_name }} upgrade status"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    command: bash -c 'sudo -E kolla_set_configs && {{ service_upgrade_check_command }}'
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    image: "{{ service_upgrade_check_service.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "upgrade_check_{{ service_upgrade_check_project_name }}"
+    restart_policy: "never"
+    volumes: "{{ service_upgrade_check_service.volumes | reject('equalto', '') | list }}"
+  run_once: True
+  delegate_to: "{{ service_upgrade_check_host }}"
+  register: upgrade_check_result
+  failed_when:
+    - service_upgrade_check_fatal | bool
+    - upgrade_check_result is failed
+
+- name: "Fail if {{ service_upgrade_check_project_name }} upgrade check was unsuccessful"
+  fail:
+    msg: |-
+      There was an upgrade status check warning or failure!
+      {% if service_upgrade_checks_docs_url is not none %}
+      See the detail at {{ service_upgrade_checks_docs_url }}
+      {% endif %}
+  when:
+    - service_upgrade_check_fatal | bool
+    - hostvars[service_upgrade_check_host]['upgrade_check_result']['rc'] != 0
+
+- name: "Show a message if {{ service_upgrade_check_project_name }} upgrade check was unsuccessful"
+  debug:
+    msg: |-
+      There was an upgrade status check warning or failure!
+      {% if service_upgrade_checks_docs_url is not none %}
+      See the detail at {{ service_upgrade_checks_docs_url }}
+      {% endif %}
+      Continuing anyway because 'service_upgrade_check_fatal' is false.
+  when: hostvars[service_upgrade_check_host]['upgrade_check_result']['rc'] != 0

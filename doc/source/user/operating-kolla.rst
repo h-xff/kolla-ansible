@@ -127,6 +127,20 @@ Run the command to pull the ``6.0.0`` images for staging:
 
    kolla-ansible pull
 
+Prior to performing an upgrade it is recommended to run the upgrade readiness
+checks.  Support for these checks was added in the Train release of Kolla
+Ansible.
+
+.. code-block:: console
+
+   kolla-ansible upgrade-check
+
+If any of the checks fail, all of the issues raised should be addressed prior
+to performing the upgrade. If a check is for some reason and you are confident
+that it will not be a problem, it is possible to set
+``service_upgrade_check_fatal`` to ``false`` in ``globals.yml``. Note that
+these checks are performed again during the ``kolla-ansible upgrade`` command.
+
 At a convenient time, the upgrade can now be run (it will complete more
 quickly if the images have been staged ahead of time).
 
@@ -181,7 +195,10 @@ node to get the admin openrc file.
 ``kolla-ansible -i INVENTORY reconfigure`` is used to reconfigure OpenStack
 service.
 
-``kolla-ansible -i INVENTORY upgrade`` is used to upgrades existing OpenStack
+``kolla-ansible -i INVENTORY upgrade-check`` is used to perform checks prior to
+upgrading an existing OpenStack Environment.
+
+``kolla-ansible -i INVENTORY upgrade`` is used to upgrade an existing OpenStack
 Environment.
 
 ``kolla-ansible -i INVENTORY check`` is used to do post-deployment smoke
