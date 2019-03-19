@@ -7,3 +7,9 @@
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config }}/admin-openrc.sh"
       run_once: True
+
+- name: Creating a soft link of kolla log directory
+  file:
+    src: /var/lib/docker/volumes/kolla_logs/_data
+    dest: /var/log/kolla
+    state: link
