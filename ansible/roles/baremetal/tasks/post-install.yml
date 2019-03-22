@@ -20,6 +20,7 @@
   file:
     path: /etc/sudoers.d/kolla-ansible-users
     state: touch
+    mode: "0640"
   become: True
   when: create_kolla_user_sudoers | bool
 
@@ -58,7 +59,7 @@
     path: "{{ node_config_directory }}"
     state: directory
     recurse: yes
-    mode: 0644
+    mode: 0755
   become: True
   when: not create_kolla_user | bool
 
