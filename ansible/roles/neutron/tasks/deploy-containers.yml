@@ -1,0 +1,57 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    check_fake_neutron_openvswitch_agent: "{{ {} | combine({'changed': true}) }}"
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    dhcp_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    dnsmasq_conf: "{{ {} | combine({'changed': true}) }}"
+    fake_config_json: "{{ {} | combine({'changed': true}) }}"
+    fake_neutron_conf: "{{ {} | combine({'changed': true}) }}"
+    fake_neutron_ml2_conf_ini: "{{ {} | combine({'changed': true}) }}"
+    ironic_neutron_agent_container: "{{ {} | combine({'changed': true}) }}"
+    ironic_neutron_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_bgp_dragent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_bgp_dragent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_conf: "{{ {} | combine({'changed': true}) }}"
+    neutron_dhcp_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_fwaas_driver_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_infoblox_ipam_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_l3_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_l3_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_l3_agent_wrapper: "{{ {} | combine({'changed': true}) }}"
+    neutron_lbaas_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_lbaas_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_lbaas_conf: "{{ {} | combine({'changed': true}) }}"
+    neutron_linuxbridge_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_metadata_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_metadata_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_metering_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_metering_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_ml2_conf: "{{ {} | combine({'changed': true}) }}"
+    neutron_ml2_xenapi_conf: "{{ {} | combine({'changed': true}) }}"
+    neutron_openvswitch_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_openvswitch_agent_xenapi_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_server_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_sriov_agent_container: "{{ {} | combine({'changed': true}) }}"
+    neutron_sriov_agent_ini: "{{ {} | combine({'changed': true}) }}"
+    neutron_vpnaas_conf: "{{ {} | combine({'changed': true}) }}"
+    nsx_ini: "{{ {} | combine({'changed': true}) }}"
+    policy_json: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check neutron containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_neutron_containers
+  when:
+    - kolla_action != "config"
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"
+  notify:
+    - "Restart {{ item.key }} container"

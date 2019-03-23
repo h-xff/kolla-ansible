@@ -1,0 +1,38 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    check_opendaylight_containers: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_10_rest_connector: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_akka: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_custom_props: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_env: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_features: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_jetty: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_json: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_logging: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_module_shards: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_modules: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_netvirt: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_netvirt_acl: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_ovsdb: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_start_odl: "{{ {} | combine({'changed': true}) }}"
+    opendaylight_config_tomcat: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check opendaylight containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+    tty: "{{ item.value.tty }}"
+  register: check_opendaylight_containers
+  when:
+    - kolla_action != "config"
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ opendaylight_services }}"
+  notify:
+    - "Restart {{ item.key }} container"

@@ -1,0 +1,35 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    cron_confs: "{{ {} | combine({'changed': true}) }}"
+    cron_container: "{{ {} | combine({'changed': true}) }}"
+    fluentd_container: "{{ {} | combine({'changed': true}) }}"
+    fluentd_filter: "{{ {} | combine({'changed': true}) }}"
+    fluentd_filter_custom: "{{ {} | combine({'changed': true}) }}"
+    fluentd_format: "{{ {} | combine({'changed': true}) }}"
+    fluentd_format_custom: "{{ {} | combine({'changed': true}) }}"
+    fluentd_input: "{{ {} | combine({'changed': true}) }}"
+    fluentd_input_custom: "{{ {} | combine({'changed': true}) }}"
+    fluentd_output: "{{ {} | combine({'changed': true}) }}"
+    fluentd_output_custom: "{{ {} | combine({'changed': true}) }}"
+    fluentd_td_agent: "{{ {} | combine({'changed': true}) }}"
+    kolla_toolbox_container: "{{ {} | combine({'changed': true}) }}"
+
+- name: Deploy common containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    environment: "{{ item.value.environment }}"
+  register: check_common_containers
+  when:
+    - kolla_action != "config"
+    - item.value.enabled | bool
+  with_dict: "{{ common_services }}"
+  notify:
+    - "Restart {{ item.key }} container"

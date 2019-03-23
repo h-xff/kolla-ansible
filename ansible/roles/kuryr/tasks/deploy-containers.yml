@@ -1,0 +1,27 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    kuryr_conf: "{{ {} | combine({'changed': true}) }}"
+    kuryr_container: "{{ {} | combine({'changed': true}) }}"
+    kuryr_spec: "{{ {} | combine({'changed': true}) }}"
+    policy_overwriting: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check kuryr containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged|default(False) }}"
+    cap_add: "{{ item.value.cap_add }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_kuryr_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ kuryr_services }}"
+  notify:
+    - Restart kuryr container

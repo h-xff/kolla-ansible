@@ -1,0 +1,31 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    policy_overwriting: "{{ {} | combine({'changed': true}) }}"
+    vitrage_api_container: "{{ {} | combine({'changed': true}) }}"
+    vitrage_conf: "{{ {} | combine({'changed': true}) }}"
+    vitrage_graph_container: "{{ {} | combine({'changed': true}) }}"
+    vitrage_ml_container: "{{ {} | combine({'changed': true}) }}"
+    vitrage_notifier_container: "{{ {} | combine({'changed': true}) }}"
+    vitrage_prometheus_conf: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check vitrage containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes | reject('equalto', '') | list }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_vitrage_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ vitrage_services }}"
+  notify:
+    - Restart vitrage-api container
+    - Restart vitrage-graph container
+    - Restart vitrage-notifier container
+    - Restart vitrage-ml container

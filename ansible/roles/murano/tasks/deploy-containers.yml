@@ -1,0 +1,25 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    murano_api_container: "{{ {} | combine({'changed': true}) }}"
+    murano_conductor_container: "{{ {} | combine({'changed': true}) }}"
+    murano_conf: "{{ {} | combine({'changed': true}) }}"
+    policy_overwriting: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check murano containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_murano_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ murano_services }}"
+  notify:
+    - "Restart {{ item.key }} container"

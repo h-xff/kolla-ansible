@@ -1,0 +1,33 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    cinder_api_container: "{{ {} | combine({'changed': true}) }}"
+    cinder_backup_container: "{{ {} | combine({'changed': true}) }}"
+    cinder_conf: "{{ {} | combine({'changed': true}) }}"
+    cinder_scheduler_container: "{{ {} | combine({'changed': true}) }}"
+    cinder_volume_container: "{{ {} | combine({'changed': true}) }}"
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    policy_overwriting: "{{ {} | combine({'changed': true}) }}"
+    wsgi_cinder_api: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check cinder containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes | reject('equalto', '') | list }}"
+    dimensions: "{{ item.value.dimensions }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    ipc_mode: "{{ item.value.ipc_mode | default('') }}"
+  register: check_cinder_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ cinder_services }}"
+  notify:
+    - Restart cinder-api container
+    - Restart cinder-scheduler container
+    - Restart cinder-volume container
+    - Restart cinder-backup container

@@ -1,0 +1,29 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    solum_api_container: "{{ {} | combine({'changed': true}) }}"
+    solum_conductor_container: "{{ {} | combine({'changed': true}) }}"
+    solum_conf: "{{ {} | combine({'changed': true}) }}"
+    solum_deployer_container: "{{ {} | combine({'changed': true}) }}"
+    solum_worker_container: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check solum containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes|reject('equalto', '')|list }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_solum_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ solum_services }}"
+  notify:
+    - Restart solum-api container
+    - Restart solum-conductor container
+    - Restart solum-deployer container
+    - Restart solum-worker container

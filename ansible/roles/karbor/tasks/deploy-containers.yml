@@ -1,0 +1,28 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    karbor_api_container: "{{ {} | combine({'changed': true}) }}"
+    karbor_conf: "{{ {} | combine({'changed': true}) }}"
+    karbor_operationengine_container: "{{ {} | combine({'changed': true}) }}"
+    karbor_protection_container: "{{ {} | combine({'changed': true}) }}"
+    openstack_infra_conf: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check karbor containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_karbor_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ karbor_services }}"
+  notify:
+    - Restart karbor-api container
+    - Restart karbor-protection container
+    - Restart karbor-operationengine container

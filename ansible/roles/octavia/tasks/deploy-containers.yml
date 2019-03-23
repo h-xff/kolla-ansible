@@ -1,0 +1,30 @@
+- name: Set file changed facts so handlers run
+  set_fact:
+    config_json: "{{ {} | combine({'changed': true}) }}"
+    octavia_api_container: "{{ {} | combine({'changed': true}) }}"
+    octavia_conf: "{{ {} | combine({'changed': true}) }}"
+    octavia_health_manager_certificate: "{{ {} | combine({'changed': true}) }}"
+    octavia_health_manager_container: "{{ {} | combine({'changed': true}) }}"
+    octavia_housekeeping_certificate: "{{ {} | combine({'changed': true}) }}"
+    octavia_housekeeping_container: "{{ {} | combine({'changed': true}) }}"
+    octavia_worker_certificate: "{{ {} | combine({'changed': true}) }}"
+    octavia_worker_container: "{{ {} | combine({'changed': true}) }}"
+    policy_overwriting: "{{ {} | combine({'changed': true}) }}"
+
+- name: Check octavia containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    dimensions: "{{ item.value.dimensions }}"
+  register: check_octavia_containers
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ octavia_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
