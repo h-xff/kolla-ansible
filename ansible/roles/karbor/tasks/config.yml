@@ -87,22 +87,5 @@
   notify:
     - Restart karbor-protection container
 
-- name: Check karbor containers
-  become: true
-  kolla_docker:
-    action: "compare_container"
-    common_options: "{{ docker_common_options }}"
-    name: "{{ item.value.container_name }}"
-    image: "{{ item.value.image }}"
-    volumes: "{{ item.value.volumes }}"
-    dimensions: "{{ item.value.dimensions }}"
-  register: check_karbor_containers
-  when:
-    - kolla_action != "config"
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ karbor_services }}"
-  notify:
-    - Restart karbor-api container
-    - Restart karbor-protection container
-    - Restart karbor-operationengine container
+- include_tasks: check-containers.yml
+  when: kolla_action != "config"
