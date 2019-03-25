@@ -53,6 +53,7 @@
       - "{{ node_custom_config }}/kuryr.conf"
       - "{{ node_custom_config }}/kuryr/{{ item.key }}.conf"
       - "{{ node_custom_config }}/kuryr/{{ inventory_hostname }}/{{ item.key }}.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/kuryr.conf"
     mode: "0660"
   become: true

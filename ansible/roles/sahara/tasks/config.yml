@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/sahara.conf"
       - "{{ node_custom_config }}/sahara/{{ item.key }}.conf"
       - "{{ node_custom_config }}/sahara/{{ inventory_hostname }}/sahara.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/sahara.conf"
     mode: "0660"
   become: true

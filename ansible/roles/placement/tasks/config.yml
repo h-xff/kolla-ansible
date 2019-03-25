@@ -53,6 +53,7 @@
       - "{{ node_custom_config }}/placement.conf"
       - "{{ node_custom_config }}/placement/{{ item.key }}.conf"
       - "{{ node_custom_config }}/placement/{{ inventory_hostname }}/placement.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/placement.conf"
     mode: "0660"
   when:

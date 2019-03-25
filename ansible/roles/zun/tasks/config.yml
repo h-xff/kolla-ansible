@@ -55,6 +55,7 @@
       - "{{ node_custom_config }}/zun.conf"
       - "{{ node_custom_config }}/zun/{{ item.key }}.conf"
       - "{{ node_custom_config }}/zun/{{ inventory_hostname }}/zun.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/zun.conf"
     mode: "0660"
   become: true

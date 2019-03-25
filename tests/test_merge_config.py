@@ -27,6 +27,8 @@ MERGE_CONFIG_FILE = os.path.join(PROJECT_DIR,
                                  'ansible/action_plugins/merge_configs.py')
 
 sys.modules['ansible.plugins'] = mock.MagicMock()
+sys.modules['ansible.errors'] = mock.MagicMock()
+sys.modules['ansible.module_utils._text'] = mock.MagicMock()
 
 merge_configs = imp.load_source('merge_configs', MERGE_CONFIG_FILE)
 
@@ -136,6 +138,36 @@ key2 = not_b
 '''
 
 
+TESTA_EXTRA_CONFIGS = '''\
+[DEFAULT]
+key1 = a
+key2 = b
+key3 = c
+'''
+
+TESTB_EXTRA_CONFIGS = {
+    'DEFAULT': {
+        'key3': 'override',
+        'key4': 'd'
+    },
+    'a': {
+        'key1': 'a'
+    }
+}
+
+TESTC_EXTRA_CONFIGS = '''\
+[DEFAULT]
+key1 = a
+key2 = b
+key3 = override
+key4 = d
+
+[a]
+key1 = a
+
+'''
+
+
 class OverrideConfigParserTest(base.BaseTestCase):
 
     def test_read_write(self):
@@ -180,4 +212,13 @@ class OverrideConfigParserTest(base.BaseTestCase):
         output = StringIO()
         parser.write(output)
         self.assertEqual(TESTC_NO_DEFAULT_SECTION, output.getvalue())
+        output.close()
+
+    def test_merge_extra_configs(self):
+        parser = merge_configs.OverrideConfigParser()
+        parser.parse(StringIO(TESTA_EXTRA_CONFIGS))
+        parser.parse_extra_config(TESTB_EXTRA_CONFIGS)
+        output = StringIO()
+        parser.write(output)
+        self.assertEqual(TESTC_EXTRA_CONFIGS, output.getvalue())
         output.close()

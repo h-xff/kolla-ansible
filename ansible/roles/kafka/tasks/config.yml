@@ -32,6 +32,7 @@
       - "{{ role_path }}/templates/kafka.server.properties.j2"
       - "{{ node_custom_config }}/kafka.server.properties"
       - "{{ node_custom_config }}/{{ item.key }}/{{ inventory_hostname }}/kafka.server.properties"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/kafka.server.properties"
     mode: "0660"
   become: true
