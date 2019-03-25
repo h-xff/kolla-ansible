@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/cloudkitty.conf"
       - "{{ node_custom_config }}/cloudkitty/{{ item.key }}.conf"
       - "{{ node_custom_config }}/cloudkitty/{{ inventory_hostname }}/cloudkitty.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/cloudkitty.conf"
     mode: "0660"
   become: true

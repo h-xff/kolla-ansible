@@ -53,6 +53,7 @@
       - "{{ node_custom_config }}/murano.conf"
       - "{{ node_custom_config }}/murano/{{ item.key }}.conf"
       - "{{ node_custom_config }}/murano/{{ inventory_hostname }}/murano.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/murano.conf"
     mode: "0660"
   become: true

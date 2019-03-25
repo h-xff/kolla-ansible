@@ -38,6 +38,7 @@
       - "{{ node_custom_config }}/karbor.conf"
       - "{{ node_custom_config }}/karbor/{{ item.key }}.conf"
       - "{{ node_custom_config }}/karbor/{{ inventory_hostname }}/karbor.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/karbor.conf"
     mode: "0660"
   become: true

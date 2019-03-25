@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/watcher.conf"
       - "{{ node_custom_config }}/watcher/{{ item.key }}.conf"
       - "{{ node_custom_config }}/watcher/{{ inventory_hostname }}/watcher.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/watcher.conf"
     mode: "0660"
   register: watcher_confs

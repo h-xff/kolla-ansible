@@ -53,6 +53,7 @@
       - "{{ node_custom_config }}/congress.conf"
       - "{{ node_custom_config }}/congress/{{ item.key }}.conf"
       - "{{ node_custom_config }}/congress/{{ inventory_hostname }}/congress.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/congress.conf"
     mode: "0660"
   become: true

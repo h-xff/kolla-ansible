@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/tacker.conf"
       - "{{ node_custom_config }}/tacker/{{ item.key }}.conf"
       - "{{ node_custom_config }}/tacker/{{ inventory_hostname }}/tacker.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/tacker.conf"
     mode: "0660"
   become: true

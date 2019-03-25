@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/sahara.conf"
       - "{{ node_custom_config }}/sahara/{{ item.key }}.conf"
       - "{{ node_custom_config }}/sahara/{{ inventory_hostname }}/sahara.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/sahara.conf"
     mode: "0660"
   become: true

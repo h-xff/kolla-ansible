@@ -40,6 +40,7 @@
       - "{{ role_path }}/templates/grafana.ini.j2"
       - "{{ node_custom_config }}/{{ item.key }}.ini"
       - "{{ node_custom_config }}/grafana/{{ inventory_hostname }}/{{ item.key }}.ini"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/grafana/grafana.ini"
     mode: "0660"
   become: true

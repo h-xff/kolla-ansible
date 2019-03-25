@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/senlin.conf"
       - "{{ node_custom_config }}/senlin/{{ item.key }}.conf"
       - "{{ node_custom_config }}/senlin/{{ inventory_hostname }}/senlin.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/senlin.conf"
     mode: "0660"
   become: true

@@ -57,6 +57,7 @@
       - "{{ node_config_directory }}/config/vitrage.conf"
       - "{{ node_config_directory }}/config/vitrage/{{ item.key }}.conf"
       - "{{ node_config_directory }}/config/vitrage/{{ inventory_hostname }}/vitrage.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/vitrage.conf"
     mode: "0660"
   become: true

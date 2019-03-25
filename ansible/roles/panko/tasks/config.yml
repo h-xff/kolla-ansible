@@ -51,6 +51,7 @@
       - "{{ node_custom_config }}/panko.conf"
       - "{{ node_custom_config }}/panko/{{ item.key }}.conf"
       - "{{ node_custom_config }}/panko/{{ inventory_hostname }}/{{ item.key }}.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/panko.conf"
     mode: "0660"
   become: true

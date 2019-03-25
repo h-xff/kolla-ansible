@@ -60,6 +60,7 @@
       - "{{ node_custom_config }}/ironic.conf"
       - "{{ node_custom_config }}/ironic/{{ item.key }}.conf"
       - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/ironic.conf"
     mode: "0660"
   become: true

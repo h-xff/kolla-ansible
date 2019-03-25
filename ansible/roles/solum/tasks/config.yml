@@ -39,6 +39,7 @@
       - "{{ node_custom_config }}/solum.conf"
       - "{{ node_custom_config }}/solum/{{ item.key }}.conf"
       - "{{ node_custom_config }}/solum/{{ inventory_hostname }}/solum.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/solum.conf"
     mode: "0660"
   become: true

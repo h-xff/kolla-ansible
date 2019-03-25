@@ -54,6 +54,7 @@
       - "{{ node_custom_config }}/blazar.conf"
       - "{{ node_custom_config }}/blazar/{{ item.key }}.conf"
       - "{{ node_custom_config }}/blazar/{{ inventory_hostname }}/blazar.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/blazar.conf"
     mode: "0660"
   become: true

@@ -53,6 +53,7 @@
       - "{{ node_custom_config }}/placement.conf"
       - "{{ node_custom_config }}/placement/{{ item.key }}.conf"
       - "{{ node_custom_config }}/placement/{{ inventory_hostname }}/placement.conf"
+    extra_configs: "{{ vars[item.key+'_extra_configs'] | default() }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/placement.conf"
     mode: "0660"
   when:
