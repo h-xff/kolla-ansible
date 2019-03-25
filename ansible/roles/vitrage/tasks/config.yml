@@ -57,6 +57,7 @@
       - "{{ node_config_directory }}/config/vitrage.conf"
       - "{{ node_config_directory }}/config/vitrage/{{ item.key }}.conf"
       - "{{ node_config_directory }}/config/vitrage/{{ inventory_hostname }}/vitrage.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/vitrage.conf"
     mode: "0660"
   become: true

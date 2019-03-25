@@ -65,6 +65,7 @@
       - "{{ node_custom_config }}/heat.conf"
       - "{{ node_custom_config }}/heat/{{ item.key }}.conf"
       - "{{ node_custom_config }}/heat/{{ inventory_hostname }}/heat.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/heat.conf"
     mode: "0660"
   register: heat_confs
