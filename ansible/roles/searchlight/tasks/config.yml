@@ -50,6 +50,7 @@
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/searchlight.conf"
       - "{{ node_custom_config }}/searchlight/{{ inventory_hostname }}/searchlight.conf"
+    extra_configs: "{{ kolla_extra_configs[item.key] | default(None) }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/searchlight.conf"
     mode: "0660"
   become: true

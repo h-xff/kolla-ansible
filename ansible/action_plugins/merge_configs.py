@@ -22,6 +22,8 @@ import shutil
 import tempfile
 
 from ansible import constants
+from ansible.errors import AnsibleError
+from ansible.module_utils._text import to_native
 from ansible.plugins import action
 from six import StringIO
 
@@ -47,6 +49,12 @@ options:
     default: None
     required: True
     type: str
+  extra_configs:
+    description:
+      - A dict of Extra Config to merge together
+    default: None
+    required: False
+    type: dict
 author: Sam Yaple
 '''
 
@@ -61,6 +69,20 @@ Merge multiple configs:
           - "/tmp/config_1.cnf"
           - "/tmp/config_2.cnf"
           - "/tmp/config_3.cnf"
+        dest:
+          - "/etc/mysql/my.cnf"
+
+Merge config with extra_configs:
+
+- hosts: database
+  tasks:
+    - name: Merge configs
+      merge_configs:
+        sources:
+          - "/tmp/config_1.cnf"
+          - "/tmp/config_2.cnf"
+          - "/tmp/config_3.cnf"
+        extra_configs: {'DEFAULT': {'foo': 'bar'}}
         dest:
           - "/etc/mysql/my.cnf"
 '''
@@ -88,13 +110,33 @@ class OverrideConfigParser(iniparser.BaseParser):
         self._cur_sections = collections.OrderedDict()
         self._cur_section = None
         super(OverrideConfigParser, self).parse(lineiter)
+        self.merge_sections()
 
+    def merge_sections(self):
         # merge _cur_sections into _sections
         for section, values in self._cur_sections.items():
             if section not in self._sections:
                 self._sections[section] = collections.OrderedDict()
             for key, value in values.items():
                 self._sections[section][key] = value
+
+    def parse_extra_config(self, extra_configs):
+        self._cur_sections = collections.OrderedDict()
+        self._cur_section = None
+        try:
+            for section in extra_configs:
+                self.new_section(section)
+                for key, value in extra_configs[section].items():
+                    # Section structure is {'key': [[value1],[value2]]}
+                    self.assignment(key, [value])
+            self.merge_sections()
+        except Exception as e:
+            if isinstance(e, (TypeError, AttributeError)):
+                msg = "Extra_configs must be a dict.", \
+                    "But is % s" % extra_configs
+            else:
+                msg = e.message
+            raise AnsibleError(to_native(msg))
 
     def new_section(self, section):
         cur_section = self._cur_sections.get(section)
@@ -164,6 +206,11 @@ class ActionModule(action.ActionBase):
 
         for source in sources:
             self.read_config(source, config)
+
+        extra_configs = self._task.args.pop('extra_configs', None)
+        # Merge extra_config to config
+        if extra_configs:
+            config.parse_extra_config(extra_configs)
 
         # Dump configparser to string via an emulated file
 
