@@ -17,7 +17,6 @@
   template:
     src: "{{ item.key }}.json.j2"
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
-  register: prometheus_config_jsons
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
@@ -44,7 +43,6 @@
     src: "{{ item.path }}"
     dest: "{{ node_config_directory }}/prometheus-server/{{ item.path | basename }}"
     mode: "0660"
-  register: prometheus_confs
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool and enable_prometheus_alertmanager | bool
@@ -60,7 +58,6 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/prometheus-server/prometheus.yml"
-  register: prometheus_confs
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
@@ -78,7 +75,6 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/prometheus-alertmanager/prometheus-alertmanager.yml"
-  register: prometheus_alertmanager_confs
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
@@ -99,7 +95,6 @@
       - "{{ node_custom_config }}/prometheus-mysqld-exporter/my.cnf"
       - "{{ role_path }}/templates/my.cnf.j2"
     dest: "{{ node_config_directory }}/prometheus-mysqld-exporter/my.cnf"
-  register: prometheus_conf_mycnf
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
@@ -112,7 +107,6 @@
   template:
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/prometheus-openstack-exporter/clouds.yml"
-  register: prometheus_openstack_exporter_confs
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
@@ -133,7 +127,6 @@
     pid_mode: "{{ item.value.pid_mode|default('') }}"
     volumes: "{{ item.value.volumes }}"
     dimensions: "{{ item.value.dimensions }}"
-  register: check_prometheus_containers
   when:
     - kolla_action != "config"
     - inventory_hostname in groups[item.value.group]
