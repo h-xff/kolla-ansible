@@ -4,7 +4,7 @@
   register: ceph_files_json
   changed_when: (ceph_files_json.stdout | from_json).changed
   failed_when: (ceph_files_json.stdout | from_json).failed
-  delegate_to: "{{ delegate_host }}"
+  delegate_to: "{{ delegate_host if delegate_host is defined else groups['ceph-mon'][0] }}"
   run_once: True
 
 - name: Reading json from variable
