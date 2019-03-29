@@ -82,15 +82,15 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
-          when: scenario != "bifrost"
+          when: "{{ scenario != 'bifrost' }}"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
-          when: scenario == "ceph"
+          when: "{{ scenario == 'ceph' }}"
         # bifrost/dib.yml
         - src: "tests/templates/bifrost-dib-overrides.j2"
           dest: /etc/kolla/config/bifrost/dib.yml
-          when: scenario == "bifrost"
+          when: "{{ scenario == 'bifrost' }}"
       when: item.when | default(true)
 
     - name: install kolla-ansible requirements
@@ -222,7 +222,7 @@
             # ceph.conf
             - src: "tests/templates/ceph-overrides.j2"
               dest: /etc/kolla/config/ceph.conf
-              when: "'ceph' in scenario"
+              when: "{{ 'ceph' in scenario }}"
           when: item.when | default(true)
 
         - name: upgrade kolla-ansible requirements
