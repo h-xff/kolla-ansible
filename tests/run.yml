@@ -290,6 +290,10 @@
             chdir: "{{ kolla_ansible_src_dir }}"
       when: scenario == "bifrost"
 
+- hosts: all
+  vars:
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+  tasks:
     - name: Run check-failure.sh script
       shell:
         cmd: tests/check-failure.sh
@@ -299,5 +303,11 @@
     - name: Run check-config.sh script
       shell:
         cmd: tests/check-config.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+
+    - name: Run check-logs.sh script
+      shell:
+        cmd: tests/check-logs.sh
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
