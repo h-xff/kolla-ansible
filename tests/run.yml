@@ -82,7 +82,7 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
-          when: scenario != "bifrost"
+          when: scenario not in ["bifrost", "monasca"]
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
@@ -152,7 +152,7 @@
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
         - name: Run deploy.sh script
-          script:
+          shell:
             cmd: deploy.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
@@ -166,7 +166,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-          when: scenario not in ['scenario_nfv']
+          when: scenario not in ['monasca', 'scenario_nfv']
 
         - name: Run test-scenario-nfv.sh script
           script:
@@ -174,6 +174,13 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "scenario_nfv"
+
+        - name: Run test-monasca.sh script
+          script:
+            cmd: test-monasca.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "monasca"
 
         - name: Run reconfigure.sh script
           script:
