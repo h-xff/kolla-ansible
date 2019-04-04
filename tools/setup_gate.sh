@@ -22,7 +22,12 @@ EOF
     rm ${PIP_CONF}
 
     if [[ $ACTION != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+        GATE_IMAGES="chrony,cron,fluentd,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached"
+        if [[ $ACTION != "monasca" ]]; then
+            GATE_IMAGES+=",glance,horizon,heat,neutron,nova,openvswitch,placement,rabbitmq"
+        else
+            GATE_IMAGES+=",elasticsearch,influxdb,kafka,kibana,logstash,monasca,storm,zookeeper"
+        fi
     else
         GATE_IMAGES="bifrost"
     fi
@@ -54,6 +59,10 @@ profile = gate
 registry = 127.0.0.1:4000
 push = true
 logs_dir = /tmp/logs/build
+
+if [[ $ACTION == "monasca" ]]; then
+template_override=/usr/share/kolla/contrib/template-override/monasca-template-overrides.j2
+fi
 
 [profiles]
 gate = ${GATE_IMAGES}
