@@ -22,7 +22,12 @@ EOF
     rm ${PIP_CONF}
 
     if [[ $ACTION != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+        GATE_IMAGES="chrony,cron,fluentd,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached"
+        if [[ $ACTION != "monasca" ]]; then
+            GATE_IMAGES+="glance,horizon,heat,neutron,nova,openvswitch,placement,rabbitmq"
+        else
+            GATE_IMAGES+="elasticsearch,influxdb,kafka,kibana,logstash,monasca,storm,zookeeper"
+        fi
     else
         GATE_IMAGES="bifrost"
     fi

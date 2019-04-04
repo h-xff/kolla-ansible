@@ -83,6 +83,7 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
+          # TODO: Add monasca
           when: scenario != "bifrost"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
@@ -167,7 +168,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-          when: scenario not in ['scenario_nfv']
+          when: scenario not in ['monasca', 'scenario_nfv']
 
         - name: Run test-scenario-nfv.sh script
           script:
@@ -175,6 +176,13 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "scenario_nfv"
+
+        - name: Run test-monasca.sh script
+          script:
+            cmd: test-monasca.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "monasca"
 
         - name: Run reconfigure.sh script
           script:
