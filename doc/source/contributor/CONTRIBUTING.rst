@@ -130,3 +130,13 @@ Other than the above, most service roles abide by the following pattern:
   the database tables, and other initial run time config.
 
 - ``Start``: Start the service(s).
+
+Adding a release note
+=====================
+
+All new features should have a documented release note.  To add a release note
+run the following command:
+
+.. code-block:: console
+
+   tox -e venv -- reno new <feature-being-added>

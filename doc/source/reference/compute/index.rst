@@ -8,6 +8,7 @@ compute services like HyperV, XenServer and so on.
 .. toctree::
    :maxdepth: 1
 
+   libvirt-tls-guide
    hyperv-guide
    nova-fake-driver
    vmware-guide
