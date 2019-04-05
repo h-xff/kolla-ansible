@@ -1,0 +1,11 @@
+- name: Copying over libvirt ssl keys {{ file }}
+  become: true
+  copy:
+    src: "{{ first_found }}"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ file }}"
+    mode: "0660"
+  with_first_found:
+    - "{{ node_custom_config }}/libvirt-tls/{{ inventory_hostname }}/{{ file }}"
+    - "{{ node_custom_config }}/libvirt-tls/{{ file }}"
+  loop_control:
+    loop_var: first_found
