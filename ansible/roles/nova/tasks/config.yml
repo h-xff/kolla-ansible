@@ -118,6 +118,50 @@
   notify:
     - Restart nova-libvirt container
 
+- name: Copying over libvirt ssl keys (nova-libvirt)
+  become: true
+  vars:
+    service: "{{ nova_services['nova-libvirt'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/nova-libvirt/{{ item.dest }}"
+    mode: "0660"
+  register: nova_libvirt_tls
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - libvirt_tls | bool
+    - libvirt_tls_manage_certs | bool
+  with_items:
+    - { src: "libvirt_ca.j2", dest: "cacert.pem"}
+    - { src: "libvirt_servercert.j2", dest: "servercert.pem" }
+    - { src: "libvirt_serverkey.j2", dest: "serverkey.pem"}
+    - { src: "libvirt_clientcert.j2", dest: "clientcert.pem" }
+    - { src: "libvirt_clientkey.j2", dest: "clientkey.pem"}
+  notify:
+    - Restart nova-libvirt container
+
+- name: Copying over libvirt ssl keys (nova-compute)
+  become: true
+  vars:
+    service: "{{ nova_services['nova-compute'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/nova-compute/{{ item.dest }}"
+    mode: "0660"
+  register: nova_compute_tls
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - libvirt_tls | bool
+    - libvirt_tls_manage_certs | bool
+  with_items:
+    - { src: "libvirt_ca.j2", dest: "cacert.pem"}
+    - { src: "libvirt_clientcert.j2", dest: "clientcert.pem" }
+    - { src: "libvirt_clientkey.j2", dest: "clientkey.pem"}
+  notify:
+    - Restart nova-compute container
+
 - name: Copying files for nova-ssh
   become: true
   vars:
