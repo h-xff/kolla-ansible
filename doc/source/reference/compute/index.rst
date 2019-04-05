@@ -9,6 +9,7 @@ compute services like HyperV, XenServer and so on.
    :maxdepth: 1
 
    hyperv-guide
+   libvirt-tls-guide
    nova-fake-driver
    vmware-guide
    xenserver-guide
