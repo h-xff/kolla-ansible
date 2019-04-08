@@ -25,7 +25,7 @@ The host machine must satisfy the following minimum requirements:
 Install dependencies
 ~~~~~~~~~~~~~~~~~~~~
 
-#. Install and upgrad ``pip`` to the latest before proceeding.
+#. Install and upgrade ``pip`` to the latest before proceeding.
 
    For CentOS, run:
 
@@ -158,6 +158,15 @@ Install Kolla for development
 
       pip install -r kolla/requirements.txt
       pip install -r kolla-ansible/requirements.txt
+
+#. Install ``kolla`` and ``kolla-ansible``:
+
+   .. code-block:: console
+
+      cd kolla
+      python setup.py install
+      cd ../kolla-ansible
+      python setup.py install
 
 #. Copy the configuration files to ``/etc/kolla`` directory.
    ``kolla-ansible`` holds the configuration files ( ``globals.yml`` and
