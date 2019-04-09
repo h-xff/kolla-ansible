@@ -288,3 +288,16 @@ By default, Swift and HAProxy use ``local0`` and ``local1``, respectively.
    syslog_swift_facility: "local0"
    syslog_haproxy_facility: "local1"
 
+Use extra volumes in deploying
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When integrating 3rd party component into openstack with kolla-ansible,
+maybe you want mount some extra volumes to container.
+You can set ``<service_name>_extra_volumes`` in ``globals.yml`` file. For example:
+
+.. code-block:: yaml
+
+  nova_libvirt_extra_volumes:
+    - "/etc/foo:/etc/foo"
+
+
