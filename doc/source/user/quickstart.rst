@@ -5,7 +5,7 @@ Quick Start
 ===========
 
 This guide provides step by step instructions to deploy OpenStack using Kolla
-on bare metal servers or virtual machines.
+Ansible on bare metal servers or virtual machines.
 
 Recommended reading
 ~~~~~~~~~~~~~~~~~~~
@@ -25,22 +25,66 @@ The host machine must satisfy the following minimum requirements:
 Install dependencies
 ~~~~~~~~~~~~~~~~~~~~
 
-#. Install and upgrad ``pip`` to the latest before proceeding.
+Typically commands that use the system package manager in this section must be
+run with root privileges.
+
+It is generally recommended to use a virtual environment to install Kolla
+Ansible and its dependencies, to avoid conflicts with the system site packages.
+
+#. For CentOS, install EPEL.
+
+   .. code-block:: console
+
+      yum install epel-release
+
+#. For Ubuntu, update the package index.
+
+   .. code-block:: console
+
+      apt-get update
+
+#. Install ``pip``.
 
    For CentOS, run:
 
    .. code-block:: console
 
-      yum install epel-release
       yum install python-pip
-      pip install -U pip
 
    For Ubuntu, run:
 
    .. code-block:: console
 
-      apt-get update
       apt-get install python-pip
+
+#. If installing Kolla Ansible in a virtual environment:
+
+   For CentOS, run:
+
+   .. code-block:: console
+
+      yum install python-virtualenv
+
+   For Ubuntu, run:
+
+   .. code-block:: console
+
+      apt-get install python-virtualenv
+
+   Next, create a virtual environment and activate it:
+
+   .. code-block:: console
+
+      virtualenv /path/to/virtualenv
+      source /path/to/virtualenv/bin/activate
+
+   The virtual environment should be activated before running any commands that
+   depend on packages installed in it.
+
+#. Ensure the latest version of pip is installed:
+
+   .. code-block:: console
+
       pip install -U pip
 
 #. Install the following dependencies:
@@ -57,16 +101,9 @@ Install dependencies
 
       apt-get install python-dev libffi-dev gcc libssl-dev python-selinux python-setuptools
 
-#. Install `Ansible <http://www.ansible.com>`__ from distribution packaging:
-
-   .. note::
-
-      Some implemented distro versions of Ansible are too old to use distro
-      packaging. Currently, CentOS and RHEL package Ansible >=2.4 which is suitable
-      for use with Kolla. Note that you will need to enable access to the EPEL
-      repository to install via :command:`yum` to do so, take a look at `Fedora's EPEL docs
-      <https://fedoraproject.org/wiki/EPEL>`__ and `FAQ
-      <https://fedoraproject.org/wiki/EPEL/FAQ>`__.
+#. Install `Ansible <http://www.ansible.com>`__. Currently, Kolla Ansible
+   requires Ansible 2.4+.  If the OS distribution provides a suitable version
+   of Ansible, it may be installed from distribution packaging:
 
    For CentOS or RHEL, this can be done using:
 
@@ -80,18 +117,18 @@ Install dependencies
 
       apt-get install ansible
 
-#. Use ``pip`` to install or upgrade Ansible to latest version:
+   Alternatively, use ``pip`` to install the latest release of Ansible:
 
    .. code-block:: console
 
       pip install -U ansible
 
-   .. note::
+Configure Ansible
+~~~~~~~~~~~~~~~~~
 
-      It is recommended to use virtualenv to install non-system packages.
-
-#. (optional) Add the following options to ansible configuration file
-   ``/etc/ansible/ansible.cfg``:
+For best results, Ansible configuration should be tuned for your environment.
+For example, add the following options to the Ansible configuration file
+``/etc/ansible/ansible.cfg``:
 
    .. path /etc/ansible/ansible.cfg
    .. code-block:: ini
@@ -380,6 +417,10 @@ need to setup basic host-level dependencies, like docker.
 Kolla-Ansible provides a playbook that will install all required services in
 the correct versions.
 
+The following assumes the use of the ``multinode`` inventory. If using a
+different inventory, such as ``all-in-one``, replace the ``-i`` argument
+accordingly.
+
 * For deployment or evaluation, run:
 
   #. Bootstrap servers with kolla deploy dependencies:
@@ -407,19 +448,19 @@ the correct versions.
      .. code-block:: console
 
         cd kolla-ansible/tools
-        ./kolla-ansible -i ../ansible/inventory/multinode bootstrap-servers
+        ./kolla-ansible -i ../../multinode bootstrap-servers
 
   #. Do pre-deployment checks for hosts:
 
      .. code-block:: console
 
-        ./kolla-ansible -i ../ansible/inventory/multinode prechecks
+        ./kolla-ansible -i ../../multinode prechecks
 
   #. Finally proceed to actual OpenStack deployment:
 
      .. code-block:: console
 
-        ./kolla-ansible -i ../ansible/inventory/multinode deploy
+        ./kolla-ansible -i ../../multinode deploy
 
 When this playbook finishes, OpenStack should be up, running and functional!
 If error occurs during execution, refer to
