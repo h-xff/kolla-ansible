@@ -1,6 +1,8 @@
 ---
 project_name: "monasca"
 
+monasca_grafana_base_endpoint: "{{ grafana_internal_base_endpoint }}"
+
 monasca_services:
   monasca-api:
     container_name: monasca_api
@@ -227,7 +229,7 @@ monasca_grafana_data_sources:
       name: "Monasca API"
       type: "monasca-datasource"
       access: "proxy"
-      url: "{{ internal_protocol }}://{{ kolla_internal_vip_address }}:{{ monasca_api_port }}"
+      url: "{{ monasca_api_base_internal_endpoint }}"
       isDefault: True
       basicAuth: false
       jsonData:
@@ -301,12 +303,13 @@ monasca_agent_authorized_roles:
 monasca_delegate_authorized_roles:
   - admin
 
-monasca_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ monasca_api_port }}/v2.0"
-monasca_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ monasca_api_port }}/v2.0"
-monasca_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ monasca_api_port }}/v2.0"
 
-monasca_log_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ monasca_log_api_port }}"
-monasca_log_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ monasca_log_api_port }}"
-monasca_log_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ monasca_log_api_port }}"
+monasca_api_admin_endpoint: "{{ monasca_api_base_admin_endpoint }}/v2.0"
+monasca_api_internal_endpoint: "{{ monasca_api_base_internal_endpoint }}/v2.0"
+monasca_api_public_endpoint: "{{ monasca_api_base_public_endpoint }}/v2.0"
+
+monasca_log_api_admin_endpoint: "{{ monasca_log_api_base_admin_endpoint }}"
+monasca_log_api_internal_endpoint: "{{ monasca_log_api_base_internal_endpoint }}"
+monasca_log_api_public_endpoint: "{{ monasca_log_api_base_external_endpoint }}"
 
 monasca_logging_debug: "{{ openstack_logging_debug }}"
