@@ -31,6 +31,13 @@ function test_barbican {
     openstack secret list
 }
 
+function test_blazar {
+    echo "TESTING: Blazar"
+    blazar host-create primary
+    blazar host-list
+    blazar lease-list
+}
+
 function test_mistral {
     echo "TESTING: Mistral"
     openstack workflow list
@@ -50,7 +57,7 @@ function test_heat {
 
 function install_requirements {
     echo "TESTING: Install requirements"
-    sudo -H pip install --ignore-installed -U "python-tackerclient" "python-heatclient" "networking-sfc" "python-mistralclient" "python-barbicanclient"
+    sudo -H pip install --ignore-installed -U "python-tackerclient" "python-heatclient" "networking-sfc" "python-mistralclient" "python-barbicanclient" "python-blazarclient"
 }
 
 function test_scenario_nfv_logged {
@@ -61,6 +68,7 @@ function test_scenario_nfv_logged {
     test_mistral
     test_nova
     test_heat
+    test_blazar
 }
 
 function test_scenario_nfv {
