@@ -43,6 +43,10 @@ EOF
         GATE_IMAGES+=",tacker,mistral,redis,barbican"
     fi
 
+    if [[ $ACTION == "magnum" ]]; then
+        GATE_IMAGES+=",magnum,octavia"
+    fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
