@@ -30,12 +30,20 @@
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
 {% endfor %}
 
+[baremetal:children]
+control
+network
+compute
+storage
+monitoring
+
 # You can explicitly specify which hosts run each project by updating the
 # groups in the sections below. Common services are grouped together.
 [chrony-server:children]
 haproxy
 
 [chrony:children]
+control
 network
 compute
 storage
@@ -44,13 +52,19 @@ monitoring
 [collectd:children]
 compute
 
-[baremetal:children]
-control
-
 [grafana:children]
 monitoring
 
 [etcd:children]
+control
+
+[influxdb:children]
+monitoring
+
+[prometheus:children]
+monitoring
+
+[kafka:children]
 control
 
 [karbor:children]
@@ -93,6 +107,19 @@ control
 
 [qdrouterd:children]
 control
+
+[monasca-agent:children]
+compute
+control
+monitoring
+network
+storage
+
+[monasca:children]
+monitoring
+
+[storm:children]
+monitoring
 
 [mongodb:children]
 control
@@ -144,17 +171,14 @@ control
 [murano:children]
 control
 
-[ceph:children]
+[solum:children]
 control
 
 [ironic:children]
 control
 
-[influxdb:children]
-monitoring
-
-[prometheus:children]
-monitoring
+[ceph:children]
+control
 
 [magnum:children]
 control
@@ -162,19 +186,10 @@ control
 [sahara:children]
 control
 
-[solum:children]
-control
-
 [mistral:children]
 control
 
 [manila:children]
-control
-
-[panko:children]
-control
-
-[gnocchi:children]
 control
 
 [ceilometer:children]
@@ -190,10 +205,16 @@ compute
 [congress:children]
 control
 
+[panko:children]
+control
+
+[gnocchi:children]
+control
+
 [tacker:children]
 control
 
-[vitrage:children]
+[trove:children]
 control
 
 # Tempest
@@ -206,7 +227,7 @@ control
 [vmtp:children]
 control
 
-[trove:children]
+[vitrage:children]
 control
 
 [watcher:children]
@@ -240,6 +261,9 @@ control
 monitoring
 
 [redis:children]
+control
+
+[blazar:children]
 control
 
 # Additional control implemented here. These groups allow you to control which
@@ -292,9 +316,6 @@ neutron
 neutron
 
 [neutron-metadata-agent:children]
-neutron
-
-[neutron-vpnaas-agent:children]
 neutron
 
 [neutron-bgp-dragent:children]
@@ -352,6 +373,9 @@ cloudkitty
 [freezer-api:children]
 freezer
 
+[freezer-scheduler:children]
+freezer
+
 # iSCSI
 [iscsid:children]
 compute
@@ -407,16 +431,6 @@ barbican
 [barbican-worker:children]
 barbican
 
-# Trove
-[trove-api:children]
-trove
-
-[trove-conductor:children]
-trove
-
-[trove-taskmanager:children]
-trove
-
 # Heat
 [heat-api:children]
 heat
@@ -433,6 +447,50 @@ murano
 
 [murano-engine:children]
 murano
+
+# Monasca
+[monasca-agent-collector:children]
+monasca-agent
+
+[monasca-agent-forwarder:children]
+monasca-agent
+
+[monasca-agent-statsd:children]
+monasca-agent
+
+[monasca-api:children]
+monasca
+
+[monasca-grafana:children]
+monasca
+
+[monasca-log-api:children]
+monasca
+
+[monasca-log-transformer:children]
+monasca
+
+[monasca-log-persister:children]
+monasca
+
+[monasca-log-metrics:children]
+monasca
+
+[monasca-thresh:children]
+monasca
+
+[monasca-notification:children]
+monasca
+
+[monasca-persister:children]
+monasca
+
+# Storm
+[storm-worker:children]
+storm
+
+[storm-nimbus:children]
+storm
 
 # Ironic
 [ironic-api:children]
@@ -457,6 +515,13 @@ magnum
 [magnum-conductor:children]
 magnum
 
+# Sahara
+[sahara-api:children]
+sahara
+
+[sahara-engine:children]
+sahara
+
 # Solum
 [solum-api:children]
 solum
@@ -468,6 +533,12 @@ solum
 solum
 
 [solum-conductor:children]
+solum
+
+[solum-application-deployment:children]
+solum
+
+[solum-image-builder:children]
 solum
 
 # Mistral
@@ -482,6 +553,19 @@ mistral
 
 [mistral-event-engine:children]
 mistral
+
+# Ceilometer
+[ceilometer-central:children]
+ceilometer
+
+[ceilometer-notification:children]
+ceilometer
+
+[ceilometer-compute:children]
+compute
+
+[ceilometer-ipmi:children]
+compute
 
 # Aodh
 [aodh-api:children]
@@ -501,11 +585,20 @@ aodh
 cyborg
 
 [cyborg-agent:children]
-cyborg
+compute
 
 [cyborg-conductor:children]
 cyborg
 
+# Congress
+[congress-api:children]
+congress
+
+[congress-datasource:children]
+congress
+
+[congress-policy-engine:children]
+congress
 
 # Panko
 [panko-api:children]
@@ -521,39 +614,20 @@ gnocchi
 [gnocchi-metricd:children]
 gnocchi
 
-# Sahara
-[sahara-api:children]
-sahara
+# Trove
+[trove-api:children]
+trove
 
-[sahara-engine:children]
-sahara
+[trove-conductor:children]
+trove
 
-# Ceilometer
-[ceilometer-central:children]
-ceilometer
-
-[ceilometer-notification:children]
-ceilometer
-
-[ceilometer-compute:children]
-compute
-
-[ceilometer-ipmi:children]
-compute
-
-# Congress
-[congress-api:children]
-congress
-
-[congress-datasource:children]
-congress
-
-[congress-policy-engine:children]
-congress
+[trove-taskmanager:children]
+trove
 
 # Multipathd
 [multipathd:children]
 compute
+storage
 
 # Watcher
 [watcher-api:children]
@@ -656,6 +730,13 @@ vitrage
 [vitrage-ml:children]
 vitrage
 
+# Blazar
+[blazar-api:children]
+blazar
+
+[blazar-manager:children]
+blazar
+
 # Prometheus
 [prometheus-node-exporter:children]
 monitoring
@@ -670,12 +751,18 @@ mariadb
 [prometheus-haproxy-exporter:children]
 haproxy
 
+[prometheus-memcached-exporter:children]
+memcached
+
 [prometheus-cadvisor:children]
 monitoring
 control
 compute
 network
 storage
+
+[prometheus-alertmanager:children]
+monitoring
 
 [prometheus-openstack-exporter:children]
 monitoring
