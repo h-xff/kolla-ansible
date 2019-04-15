@@ -19,6 +19,7 @@ copy_logs() {
 
     cp -r /etc/sudoers.d ${LOG_DIR}/system_logs/
     cp /etc/sudoers ${LOG_DIR}/system_logs/sudoers.txt
+    cp /etc/hosts ${LOG_DIR}/system_logs/hosts.txt
 
     df -h > ${LOG_DIR}/system_logs/df.txt
     free  > ${LOG_DIR}/system_logs/free.txt
