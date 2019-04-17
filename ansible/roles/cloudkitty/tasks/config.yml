@@ -29,6 +29,32 @@
   when:
     - cloudkitty_policy.results
 
+- name: Check custom metrics.yml exists
+  local_action: stat path="{{ node_custom_config }}/cloudkitty/metrics.yml"
+  register: cloudkitty_metrics_file
+
+- name: Copying over metrics.yml
+  copy:
+    src: "{{ node_custom_config }}/cloudkitty/metrics.yaml"
+    dest: "{{ node_config_directory }}/{{ item.key }}/metrics.yaml"
+    force: True
+    mode: "0660"
+  become: true
+  register: cloudkitty_metrics_overwriting
+  when:
+    - cloudkitty_metrics_file.stat.exists
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ cloudkitty_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Set cloudkitty metrics file's path
+  set_fact:
+    cloudkitty_metrics_file_path: "{{ cloudkitty_metrics_file.stat.path }}"
+  when:
+    - cloudkitty_metrics_file.stat.exists
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
