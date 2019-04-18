@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3fce034c_4eda654c",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 788,
+      "author": {
+        "id": 28356
+      },
+      "writtenOn": "2019-04-18T13:07:18Z",
+      "side": 1,
+      "message": "I do see your point. I did use it here though because of \"glance_internal_endpoint\". It is used in the following files:\n\n```\nrafael@rafael-Inspiron-5437:~/git/kolla-ansible$ grep  -R \"glance_internal_endpoint\" .\n./ansible/roles/cinder/templates/cinder.conf.j2:glance_api_servers \u003d {{ glance_internal_endpoint }}\n./ansible/roles/nova-hyperv/templates/nova_hyperv.conf.j2:api_servers \u003d {{ glance_internal_endpoint }}\n./ansible/roles/ironic/templates/ironic.conf.j2:glance_api_servers \u003d {{ glance_internal_endpoint }}\n./ansible/roles/glance/tasks/register.yml:    - {\u0027interface\u0027: \u0027internal\u0027, \u0027url\u0027: \u0027{{ glance_internal_endpoint }}\u0027}\n./ansible/roles/nova/templates/nova.conf.j2:api_servers \u003d {{glance_internal_endpoint }}\n./ansible/group_vars/all.yml:glance_internal_endpoint: \"{{ internal_protocol }}://{{ glance_internal_fqdn }}:{{ glance_api_port }}\"\n```\n\nTherefore, I did not want to re-create the same variable in different projects; and, I tried to keep all of them in the same place.\n\nDid you understand why I put these variables here?\n\nWould you like me to change? Or, can I keep this as is?",
+      "parentUuid": "3fce034c_ae4c2942",
+      "range": {
+        "startLine": 786,
+        "startChar": 0,
+        "endLine": 788,
+        "endChar": 98
+      },
+      "revId": "2d35c4dd96df1ce8fa307c7cb4224577c74fc2d7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fce034c_ce497531",
         "filename": "ansible/group_vars/all.yml",
         "patchSetId": 10
