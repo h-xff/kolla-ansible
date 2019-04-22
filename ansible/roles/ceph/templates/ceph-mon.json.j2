@@ -1,5 +1,9 @@
 {
-    "command": "/usr/bin/ceph-mon -f {% if ceph_debug %}-d{% endif %} -i {{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }} --public-addr {{ hostvars[inventory_hostname]['ansible_' + storage_interface]['ipv4']['address'] }}:6789",
+{%- if ceph_mon_host_type != 'HOSTNAME' %}
+    "command": "/usr/bin/ceph-mon -f {% if ceph_debug %}-d{% endif %} -i {{ storage_interface_address }} --public-addr {{ storage_interface_address }}:6789",
+{%- else %}
+    "command": "/usr/bin/ceph-mon -f {% if ceph_debug %}-d{% endif %} -i {{ inventory_hostname }} --public-addr {{ storage_interface_address }}:6789",
+{%- endif %}
     "config_files": [
         {
             "source": "{{ container_config_directory }}/ceph.conf",
