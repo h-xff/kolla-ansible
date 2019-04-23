@@ -164,7 +164,7 @@ function get_port_bridge {
 function init_ovs_db {
     ovs-vsctl init
     ovs-vsctl --no-wait set Open_vSwitch . other_config:pmd-cpu-mask="$(get_value ovs pmd_coremask)" \
-    other_config:dpdk-init=True other_config:dpdk-lcore-mask="$(get_value ovs ovs_coremask)" \
+    other_config:dpdk-init=true other_config:dpdk-lcore-mask="$(get_value ovs ovs_coremask)" \
     other_config:dpdk-mem-channels="$(get_value ovs ovs_mem_channels)" \
     other_config:dpdk-socket-mem="$(get_value ovs ovs_socket_mem)" \
     other_config:dpdk-hugepage-dir="$(get_value ovs hugepage_mountpoint)"  \
@@ -348,7 +348,6 @@ function unconfigure_kernel_modules {
 }
 
 function install {
-    configure_kernel_modules
     if [ ! -e "$SERVICE_FILE" ]; then
         install_service
     fi
@@ -359,6 +358,7 @@ function install {
     if [ ! -e "$CONFIG_FILE" ]; then
         gen_config
     fi
+    configure_kernel_modules
     systemctl start ovs-dpdkctl
     install_network_manager_conf
     if  [[ $(is_redhat_family) == 0 ]]; then

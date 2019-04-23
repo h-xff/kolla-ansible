@@ -24,6 +24,36 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over start-ovsdpdk file for ovsdpdk-vswitchd
+  become: true
+  vars:
+    service: "{{ ovsdpdk_services['ovsdpdk-vswitchd'] }}"
+  template:
+    src: "{{ role_path }}/templates/start-ovsdpdk.j2"
+    dest: "{{ node_config_directory }}/ovsdpdk-vswitchd/start-ovsdpdk"
+    mode: "0770"
+  register: ovsdpdk_start_ovs
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart ovsdpdk-vswitchd container"
+
+- name: Copying over start-ovsdb-server file for ovsdpdk-db
+  become: true
+  vars:
+    service: "{{ ovsdpdk_services['ovsdpdk-db'] }}"
+  template:
+    src: "{{ role_path }}/templates/start-ovsdb-server.j2"
+    dest: "{{ node_config_directory }}/ovsdpdk-db/start-ovsdb-server"
+    mode: "0770"
+  register: ovsdpdk_start_ovsdb_server
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart ovsdpdk-db container"
+
 - name: Copying ovs-dpdkctl tool
   copy:
     src: ../tools/ovs-dpdkctl.sh
