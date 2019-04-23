@@ -8,6 +8,7 @@ ovsdpdk_services:
     container_name: "ovsdpdk_db"
     image: "{{ ovsdpdk_db_image_full }}"
     enabled: "{{ neutron_plugin_agent in ['openvswitch', 'opendaylight'] }}"
+    group: openvswitch
     host_in_groups: >-
       {{
       inventory_hostname in groups['compute']
@@ -28,6 +29,7 @@ ovsdpdk_services:
     image: "{{ ovsdpdk_vswitchd_image_full }}"
     enabled: "{{ neutron_plugin_agent in ['openvswitch', 'opendaylight'] }}"
     privileged: True
+    group: openvswitch
     host_in_groups: >-
       {{
       inventory_hostname in groups['compute']
