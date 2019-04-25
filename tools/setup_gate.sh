@@ -46,6 +46,10 @@ EOF
         GATE_IMAGES+=",dnsmasq,ironic,iscsid"
     fi
 
+    if [[ $ACTION == "mariadb" ]]; then
+        GATE_IMAGES="cron,kolla-toolbox,mariadb,xtrabackup"
+    fi
+
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 [DEFAULT]
 include_header = /etc/kolla/header
