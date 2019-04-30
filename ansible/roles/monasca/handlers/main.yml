@@ -52,6 +52,12 @@
     connect_timeout: 1
     timeout: 60
   run_once: True
+  listen: Restart monasca-api container
+
+- name: Wait for kafka topics to be created by Monasca API
+  pause:
+    minutes: 1
+  listen: Restart monasca-api container
 
 - name: Restart monasca-log-metrics container
   vars:
