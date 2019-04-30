@@ -13,6 +13,7 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+  notify: Wait for Monasca API
 
 - name: Restart monasca-log-transformer container
   vars:
@@ -43,6 +44,14 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+
+- name: Wait for Monasca API
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ monasca_api_port }}"
+    connect_timeout: 1
+    timeout: 60
+  run_once: True
 
 - name: Restart monasca-log-metrics container
   vars:
