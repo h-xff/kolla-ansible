@@ -45,33 +45,31 @@
 
 - name: Install apt packages
   package:
-    name: "{{ item }}"
+    name: "{{ debian_pkg_install }}"
     state: present
   become: True
-  with_items: "{{ debian_pkg_install }}"
   when:
     - ansible_os_family == 'Debian'
-    - item != ""
+    - debian_pkg_install != ""
   register: apt_install_result
 
 - name: Install deltarpm packages
   package:
-    name: "{{ item }}"
+    name: deltarpm
     state: present
     update_cache: yes
   become: True
-  with_items:
-    - deltarpm
   when: ansible_os_family == 'RedHat'
 
 - name: Install yum packages
   package:
-    name: "{{ item }}"
+    name: "{{ redhat_pkg_install }}"
     state: present
     update_cache: yes
   become: True
-  with_items: "{{ redhat_pkg_install }}"
-  when: ansible_os_family == 'RedHat'
+  when:
+    - ansible_os_family == 'RedHat'
+    - redhat_pkg_install != ""
   register: yum_install_result
 
 # If any packages were updated, and any containers were running, wait for the
@@ -131,20 +129,18 @@
 
 - name: Remove packages
   package:
-    name: "{{ item }}"
+    name: "{{ ubuntu_pkg_removals }}"
     state: absent
-  with_items: "{{ ubuntu_pkg_removals }}"
   become: True
   when:
     - ansible_distribution|lower == "ubuntu"
-    - item != ""
+    - ubuntu_pkg_removals != ""
 
 - name: Remove packages
   package:
-    name: "{{ item }}"
+    name: "{{ redhat_pkg_removals }}"
     state: absent
-  with_items: "{{ redhat_pkg_removals }}"
   become: True
   when:
     - ansible_os_family == 'RedHat'
-    - item != ""
+    - redhat_pkg_removals != ""
