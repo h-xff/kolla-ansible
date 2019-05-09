@@ -32,9 +32,25 @@ domain_config_dir = /etc/keystone/domains
 revoke_by_id = False
 provider = {{ keystone_token_provider }}
 expiration = {{ fernet_token_expiry }}
+allow_expired_window = {{ fernet_token_expiry * 2 }}
 
 [fernet_tokens]
-max_active_keys = {{ (groups['keystone'] | length) + 1 }}
+# Keystone docs note:
+#   max_active_keys =
+#     ((token_expiration + allow_expired_window) / rotation_frequency) + 2
+# https://docs.openstack.org/keystone/stein/admin/fernet-token-faq.html
+#
+# Translating that to kolla-ansible:
+#   token_expiration = fernet_token_expiry (= 24 hours)
+#   allowed_expired_window = 2 days (the default) = 2 * fernet_token_expiry
+#   rotation_frequency = fernet_token_expiry / num_controllers
+#   num_controllers = (groups['keystone'] | length)
+# So we get:
+#   max_active_keys =
+#     ((3 * fernet_token_expiry) / (fernet_token_expiry / num_controllers)) + 2
+# i.e. this simplifies out to:
+#   max_active_keys = 3 * num_controllers + 2
+max_active_keys = {{ 3 * (groups['keystone'] | length) + 2 }}
 
 [cache]
 backend = oslo_cache.memcache_pool
