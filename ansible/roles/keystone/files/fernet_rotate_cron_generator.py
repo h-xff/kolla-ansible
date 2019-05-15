@@ -43,8 +43,9 @@ def generate(host_index, total_hosts, total_rotation_mins):
     if host_index >= total_hosts:
         return crons
 
-    rotation_frequency = total_rotation_mins // total_hosts
-    cron_min = rotation_frequency * host_index
+    # When there are N hosts, each host should rotate once every N.
+    rotation_interval = total_rotation_mins // total_hosts
+    cron_min = rotation_interval * host_index
 
     # Build crons for a week period
     if total_rotation_mins == WEEK_SPAN:
@@ -86,9 +87,9 @@ def generate(host_index, total_hosts, total_rotation_mins):
 def main():
     parser = argparse.ArgumentParser(description='''Creates a list of cron
         intervals for a node in a group of nodes to ensure each node runs
-        a cron in round robbin style.''')
+        a cron in round robin style.''')
     parser.add_argument('-t', '--time',
-                        help='Time in seconds for a token rotation cycle',
+                        help='Time in minutes for a key rotation cycle',
                         required=True,
                         type=int)
     parser.add_argument('-i', '--index',
@@ -96,7 +97,7 @@ def main():
                         required=True,
                         type=int)
     parser.add_argument('-n', '--number',
-                        help='Number of tokens that should exist',
+                        help='Number of hosts',
                         required=True,
                         type=int)
     args = parser.parse_args()
