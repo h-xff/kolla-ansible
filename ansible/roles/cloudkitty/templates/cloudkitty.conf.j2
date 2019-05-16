@@ -43,13 +43,31 @@ collector = {{ cloudkitty_collector_backend }}
 metrics_conf = /etc/cloudkitty/{{ cloudkitty_custom_metrics_yaml_file }}
 {% endif %}
 
-[keystone_fetcher]
+{% if cloudkitty_fetcher_backend is defined %}
+[fetcher]
+backend = {{ cloudkitty_fetcher_backend }}
+{% endif %}
+
+{% if cloudkitty_fetcher_backend is defined and cloudkitty_fetcher_backend == 'gnocchi' %}
+[fetcher_gnocchi]
+auth_section = keystone_authtoken
+region_name = {{ openstack_region_name }}
+{% endif %}
+
+{% if cloudkitty_source_fetcher_sources is defined %}
+[fetcher_source]
+sources = {{ cloudkitty_source_fetcher_sources | join(', ') }}
+{% endif %}
+
+{% if cloudkitty_fetcher_backend is undefined or cloudkitty_fetcher_backend == 'keystone' %}
+[fetcher_keystone]
 keystone_version = 3
 auth_section = keystone_authtoken
 region_name = {{ openstack_region_name }}
+{% endif %}
 
 {% if cloudkitty_collector_backend == "gnocchi" %}
-[gnocchi_collector]
+[collector_gnocchi]
 auth_section = keystone_authtoken
 region_name = {{ openstack_region_name }}
 {% endif %}
