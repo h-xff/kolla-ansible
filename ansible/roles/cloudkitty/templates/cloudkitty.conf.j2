@@ -41,12 +41,24 @@ policy_file = {{ cloudkitty_policy_file }}
 collector = {{ cloudkitty_collector_backend }}
 services = compute,image{% if enable_cinder | bool %},volume{% endif %},network.bw.out,network.bw.in,network.floating
 
-[keystone_fetcher]
+{% if cloudkitty_fetcher_backend is defined %}
+[fetcher]
+backend = {{ cloudkitty_fetcher_backend }}
+{% endif %}
+
+{% if cloudkitty_fetcher_backend is defined and cloudkitty_fetcher_backend == 'gnocchi' %}
+[fetcher_gnocchi]
+auth_section = keystone_authtoken
+{% endif %}
+
+{% if cloudkitty_fetcher_backend is undefined or cloudkitty_fetcher_backend == 'keystone' %}
+[fetcher_keystone]
 keystone_version = 3
 auth_section = keystone_authtoken
+{% endif %}
 
 {% if cloudkitty_collector_backend == "gnocchi" %}
-[gnocchi_collector]
+[collector_gnocchi]
 auth_section = keystone_authtoken
 {% endif %}
 
