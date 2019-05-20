@@ -154,13 +154,17 @@ username = {{ neutron_keystone_user }}
 password = {{ neutron_keystone_password }}
 
 [database]
+{% if service_name != 'nova-compute' %}
 connection = mysql+pymysql://{{ nova_database_user }}:{{ nova_database_password }}@{{ nova_database_address }}/{{ nova_database_name }}
+{% endif %}
 max_pool_size = 50
 max_overflow = 1000
 max_retries = -1
 
 [api_database]
+{% if service_name != 'nova-compute' %}
 connection = mysql+pymysql://{{ nova_api_database_user }}:{{ nova_api_database_password }}@{{ nova_api_database_address }}/{{ nova_api_database_name }}
+{% endif %}
 max_retries = -1
 
 [cache]
