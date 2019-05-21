@@ -1,7 +1,8 @@
 ---
 - hosts: all
   vars:
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+    kolla_ansible_relative_src_dir: "{{ zuul.projects | selectattr('short_name', 'equalto', 'kolla-ansible') | map(attribute='src_dir') | list | first }}"
+    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_relative_src_dir }}"
   tasks:
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
@@ -10,17 +11,25 @@
       vars:
         disk_type: "{{ ceph_storetype if scenario == 'ceph' else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
-
+    - name: Display all variables/facts known for a host
+      debug:
+        var: hostvars[inventory_hostname]
+        verbosity: 4
+    
 - hosts: primary
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
-    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+    kolla_ansible_relative_src_dir: "{{ zuul.projects | selectattr('short_name', 'equalto', 'kolla-ansible') | map(attribute='src_dir') | list | first }}"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/{{ kolla_ansible_relative_src_dir }}"
+    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_relative_src_dir }}"
     need_build_image: false
     build_image_tag: "change_{{ zuul.change | default('none') }}"
   tasks:
     # FIXME: in multi node env, api_interface may be different on each node.
+    - name: Display all variables/facts known for a host
+      debug:
+        var: hostvars[inventory_hostname]
     - name: detect api_interface_name variable
       vars:
         ansible_interface_name: "ansible_{{ item.replace('-', '_') }}"
