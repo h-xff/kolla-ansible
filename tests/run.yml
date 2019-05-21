@@ -1,7 +1,5 @@
 ---
 - hosts: all
-  vars:
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   tasks:
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
@@ -15,8 +13,9 @@
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
-    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+    json_query_kolla_ansible: "(*)[?short_name=='kolla-ansible'].src_dir"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/{{ zuul.projects | json_query(json_query_kolla_ansible) | first }}"
+    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/{{ zuul.projects | json_query(json_query_kolla_ansible) | first }}"
     need_build_image: false
     build_image_tag: "change_{{ zuul.change | default('none') }}"
   tasks:
