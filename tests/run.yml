@@ -1,7 +1,5 @@
 ---
 - hosts: all
-  vars:
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   tasks:
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
@@ -15,11 +13,27 @@
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
     logs_dir: "/tmp/logs"
-    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
-    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+    kolla_ansible_relative_src_dir: "{{ zuul.projects | selectattr('short_name', 'equalto', 'kolla-ansible') | map(attribute='src_dir') | list | first }}"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/{{ kolla_ansible_relative_src_dir }}"
+    kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/{{ kolla_ansible_relative_src_dir }}"
     need_build_image: false
     build_image_tag: "change_{{ zuul.change | default('none') }}"
   tasks:
+    - debug:
+        var: kolla_inventory_path
+    - debug:
+        var: zuul
+    - debug:
+        var: zuul.projects
+    - debug:
+        var: kolla_ansible_relative_src_dir
+    - debug:
+        var: kolla_ansible_src_dir
+    - name: try to develop decent error messages, unlike 'ansible.parsing.yaml.objects.AnsibleUnicode object' has no attribute 'short_name'
+      vars: 
+        problematic: "{{ zuul.projects | mandatory | selectattr('short_name', 'equalto', 'kolla-ansible') | map(attribute='src_dir') | list | first }}"
+      set_fact:
+        dummy: dummy
     # FIXME: in multi node env, api_interface may be different on each node.
     - name: detect api_interface_name variable
       vars:
