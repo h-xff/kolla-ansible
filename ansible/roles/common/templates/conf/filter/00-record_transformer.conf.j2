@@ -4,6 +4,7 @@
         Hostname ${hostname}
         Logger openstack.${tag_parts[4]}
         programname ${tag_parts[5]}
+        log_level ${record["log_level"].upcase}
     </record>
 </filter>
 
@@ -25,14 +26,18 @@
 <filter syslog.local0.**>
     @type record_transformer
     <record>
+        Hostname ${hostname}
         programname swift
+        log_level ${record["log_level"].upcase}
     </record>
 </filter>
 
 <filter syslog.local1.**>
     @type record_transformer
     <record>
+        Hostname ${hostname}
         programname haproxy
+        log_level ${record["log_level"].upcase}
     </record>
 </filter>
 
