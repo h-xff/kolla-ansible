@@ -463,7 +463,7 @@ There are a few options that are required to deploy Kolla-Ansible:
 * Virtual environment
 
   It is recommended to use a virtual environment to execute tasks on the remote
-  hosts.  This is covered :ref:`here <virtual-environments-target-hosts>`.
+  hosts. See :ref:`virtual-environments-target-hosts`.
 
 Deployment
 ~~~~~~~~~~
