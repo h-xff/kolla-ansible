@@ -101,16 +101,17 @@ availability, load balancing, and proxying for TCP and HTTP-based
 applications. HAProxy implements an event-driven, single-process model
 which enables support for a high number of simultaneous connections.
 
-Memcached is required by nova-consoleauth, Horizon and Swift Proxy to store
-ephemeral data such as tokens. Memcached does not support typical forms of
-redundancy such as clustering. However, OpenStack services can support more
-than one Memcached instance by configuring multiple hostnames or IP addresses.
-The Memcached client implements hashing to balance objects among the
-instances. Failure of a Memcached instance only impacts a portion of the objects
-and the client automatically removes it from the list of instances.
+Memcached is required by Horizon and Swift Proxy to store ephemeral data such
+as tokens. Memcached does not support typical forms of redundancy such as
+clustering. However, OpenStack services can support more than one Memcached
+instance by configuring multiple hostnames or IP addresses.  The Memcached
+client implements hashing to balance objects among the instances. Failure of a
+Memcached instance only impacts a portion of the objects and the client
+automatically removes it from the list of instances.
 
-An Example configuration with two hosts:
-'memcached_servers = kolla1:11211,kolla2:11211'
+An example configuration with two hosts::
+
+    memcached_servers = kolla1:11211,kolla2:11211
 
 Memcached does not implement authentication and therefore is insecure.
 This risk is reduced in default deployments because Memcached is not exposed
