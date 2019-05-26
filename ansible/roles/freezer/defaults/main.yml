@@ -38,6 +38,13 @@ freezer_services:
       - "{{ kolla_dev_repos_directory ~ '/freezer/freezer:/var/lib/kolla/venv/lib/python2.7/site-packages/freezer' if freezer_dev_mode | bool else '' }}"
     dimensions: "{{ freezer_scheduler_dimensions }}"
 
+####################
+## Database
+#####################
+freezer_database_name: "freezer"
+freezer_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}freezer{% endif %}"
+freezer_database_address: "{{ database_address }}:{{ database_port }}"
+freezer_elasticsearch_replicas: "1"
 
 ####################
 # Docker
