@@ -19,6 +19,23 @@
     },
     {
       "key": {
+        "uuid": "bfb3d3c7_e5a30d9d",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 9
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-05-28T16:49:10Z",
+      "side": 1,
+      "message": "Given this some more thought...\n\nMaybe we should add support for one or two specific scenarios.\n \nRough goals:\n\n* nice if we can add usually add extra compute nodes without resizing the API layer control plane (assuming a mix of pets and cattle)\n* ideally scale out API control plane as load increases on the API\n* it would be good to make efficient use of all three API control plane nodes\n\nNova specifics:\n* cells lightweight enough to not mix hardware types inside a cell (useful logical container)\n* loss of one cell DB (failover, etc) doesn\u0027t affect general API availability\n\nTarget configuration:\n* Three (+n) API controllers\n** as API load increases, add controllers\n** spread workers out between the nodes\n** remove data intensive stuff like Ceph RADOS, Glance.\n* Two (+m) Compute controllers\n** as you add more compute nodes, add controllers\n** glance (with cache), nova cell DBs, cell rabbits, etc\n* Separate monitoring\n** if monitoring traffic increases, don\u0027t kill API\n** thinking of log bursts, additional computes\n** future may have per compute moninting\n\nTo make the above work we could do something like:\n* map services to a service group, dedicated or shared\n* deploy multiple service groups, each group does:\n** deploys mariadb cluster, rabbit cluster, haproxy\n** have option of non haproxy, single rabbit with a master-slave DB setup\n\nSorry for the brain dump, kinda half way through, but hopefully useful points.",
+      "revId": "8859c46486d9f7492a4938bcc7645652178e5063",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3f79a3b5_8c01e6b6",
         "filename": "specs/nova_cells.rst",
         "patchSetId": 9
