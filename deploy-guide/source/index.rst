@@ -15,4 +15,5 @@ suit the operator's exact requirements.
    :maxdepth: 2
 
    quickstart
+   virtual-environments
    multinode
