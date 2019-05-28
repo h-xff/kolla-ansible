@@ -5,6 +5,10 @@ project_name: "common"
 # this role has already run. We can track what has run with host facts.
 common_run: False
 
+# NOTE(yoctozepto): due to the way we use the dictionary below, we need this
+# variable defined (its contents are adjusted during play)
+fluentd_binary: ""
+
 common_services:
   fluentd:
     container_name: fluentd
@@ -84,6 +88,7 @@ fluentd_default_volumes:
   - "{{ node_config_directory }}/fluentd/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "kolla_logs:/var/log/kolla/"
+  - "fluentd_data:/var/lib/{{ fluentd_binary }}/data/"
 kolla_toolbox_extra_volumes: "{{ default_extra_volumes }}"
 cron_extra_volumes: "{{ default_extra_volumes }}"
 fluentd_extra_volumes: "{{ default_extra_volumes }}"
