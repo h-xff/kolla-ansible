@@ -67,3 +67,12 @@ enable_mistral: "yes"
 enable_redis: "yes"
 enable_barbican: "yes"
 {% endif %}
+
+{% if scenario == "internal-tls" %}
+# XXX(kklimonda): disable heat in CI until it supports insecure endpoints
+enable_heat: "no"
+kolla_external_vip_address: "169.254.0.10"
+kolla_enable_tls_external: "yes"
+kolla_enable_tls_internal: "yes"
+kolla_verify_tls: "no"
+{% endif %}
