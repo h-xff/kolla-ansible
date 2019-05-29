@@ -296,3 +296,9 @@ pdf_documents = [
     ('index', u'DeployGuide', u'Deploy Guide',
      u'OpenStack contributors')
 ]
+
+# -- Options for openstackdocstheme -------------------------------------------
+
+openstack_projects = [
+    'kolla-ansible',
+]
