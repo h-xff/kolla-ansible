@@ -114,6 +114,7 @@ proxyclient_address = {{ api_interface_address }}
 username = {{ ironic_keystone_user }}
 password = {{ ironic_keystone_password }}
 auth_url = {{ openstack_auth.auth_url }}/v3
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 auth_type = password
 project_name = service
 user_domain_name = {{ default_user_domain_name }}
@@ -146,6 +147,7 @@ service_metadata_proxy = true
 ovs_bridge = {{ ovs_bridge }}
 {% endif %}
 auth_url = {{ keystone_admin_url }}
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 auth_type = password
 project_domain_name = {{ default_project_domain_name }}
 user_domain_id = {{ default_user_domain_id }}
@@ -174,6 +176,7 @@ memcache_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansib
 [keystone_authtoken]
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 auth_type = password
 project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
@@ -263,6 +266,7 @@ default_filters = RetryFilter,AvailabilityZoneFilter,ComputeFilter,ComputeCapabi
 [placement]
 auth_type = password
 auth_url = {{ keystone_admin_url }}
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 username = {{ placement_keystone_user }}
 password = {{ placement_keystone_password }}
 user_domain_name = {{ default_user_domain_name }}
@@ -287,6 +291,7 @@ connection_string = {{ osprofiler_backend_connection_string }}
 {% if enable_barbican | bool %}
 [barbican]
 auth_endpoint = {{ keystone_internal_url }}
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 {% endif %}
 
 {% if nova_compute_virt_type == "xenapi" %}

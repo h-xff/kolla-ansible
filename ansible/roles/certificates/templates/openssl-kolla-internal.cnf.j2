@@ -1,0 +1,19 @@
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+
+[req_distinguished_name]
+countryName = US
+stateOrProvinceName = NC
+localityName = RTP
+organizationalUnitName = kolla
+commonName = Internal Self-Signed Certificate
+
+[v3_req]
+subjectAltName = @alt_names
+
+[alt_names]
+IP.1 = {{ kolla_internal_vip_address }}
+{% for host in groups['control'] %}
+IP.{{ loop.index + 2 }} = {{ hostvars[host]['ansible_' ~ hostvars[host]['api_interface']]['ipv4']['address'] }}
+{% endfor %}

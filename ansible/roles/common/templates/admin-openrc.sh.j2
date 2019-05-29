@@ -12,3 +12,6 @@ export OS_AUTH_PLUGIN=password
 {% if kolla_enable_tls_external | bool and kolla_external_fqdn_cacert %}
 export OS_CACERT={{ kolla_external_fqdn_cacert }}
 {% endif %}
+{% if kolla_enable_tls_internal|bool and not kolla_verify_tls|bool %}
+export OS_INSECURE=True
+{% endif %}
