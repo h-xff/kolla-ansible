@@ -5,6 +5,11 @@
 {% set python_path = '/var/lib/kolla/venv/lib/python2.7/site-packages' %}
 {% endif %}
 {% set binary_path = '/usr/bin' if keystone_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+
+{% if keystone_tls_backend_enabled %}
+LoadModule ssl_module /usr/lib/apache2/modules/mod_ssl.so
+{% endif %}
+
 Listen {{ api_interface_address }}:{{ keystone_public_listen_port }}
 Listen {{ api_interface_address }}:{{ keystone_admin_listen_port }}
 
@@ -33,6 +38,12 @@ TraceEnable off
     ErrorLog "{{ keystone_log_dir }}/keystone-apache-public-error.log"
     LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
     CustomLog "{{ keystone_log_dir }}/keystone-apache-public-access.log" logformat
+
+{% if keystone_tls_backend_enabled %}
+    SSLEngine on
+    SSLCertificateFile /etc/keystone/keystone.pem
+    SSLCertificateKeyFile /etc/keystone/keystone.key
+{% endif %}
 </VirtualHost>
 
 <VirtualHost *:{{ keystone_admin_listen_port }}>
@@ -47,4 +58,10 @@ TraceEnable off
     ErrorLog "{{ keystone_log_dir }}/keystone-apache-admin-error.log"
     LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
     CustomLog "{{ keystone_log_dir }}/keystone-apache-admin-access.log" logformat
+
+{% if keystone_tls_backend_enabled %}
+    SSLEngine on
+    SSLCertificateFile /etc/keystone/keystone.pem
+    SSLCertificateKeyFile /etc/keystone/keystone.key
+{% endif %}
 </VirtualHost>
