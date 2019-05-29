@@ -13,18 +13,21 @@ keystone_services:
       keystone_internal:
         enabled: "{{ enable_keystone }}"
         mode: "http"
+        tls_backend: "{{ keystone_tls_backend_enabled }}"
         external: false
         port: "{{ keystone_public_port }}"
         listen_port: "{{ keystone_public_listen_port }}"
       keystone_external:
         enabled: "{{ enable_keystone }}"
         mode: "http"
+        tls_backend: "{{ keystone_tls_backend_enabled }}"
         external: true
         port: "{{ keystone_public_port }}"
         listen_port: "{{ keystone_public_listen_port }}"
       keystone_admin:
         enabled: "{{ enable_keystone }}"
         mode: "http"
+        tls_backend: "{{ keystone_tls_backend_enabled }}"
         external: false
         port: "{{ keystone_admin_port }}"
         listen_port: "{{ keystone_admin_listen_port }}"
@@ -104,7 +107,6 @@ keystone_extra_volumes: "{{ default_extra_volumes }}"
 keystone_logging_debug: "{{ openstack_logging_debug }}"
 
 openstack_keystone_auth: "{{ openstack_auth }}"
-
 
 ####################
 # Kolla

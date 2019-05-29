@@ -1,53 +1,78 @@
 ---
 - name: Ensuring config directories exist
-  become: true
   file:
     path: "{{ certificates_dir }}/private"
     state: "directory"
     recurse: yes
+  delegate_to: "localhost"
+  run_once: true
 
 - name: Creating SSL configuration file
-  become: true
   template:
     src: "{{ item }}.j2"
     dest: "{{ certificates_dir }}/{{ item }}"
   with_items:
-    - "openssl-kolla.cnf"
+    - "openssl-kolla-external.cnf"
+    - "openssl-kolla-internal.cnf"
+  delegate_to: "localhost"
+  run_once: true
 
-- name: Creating Key
-  become: true
+- name: Creating Keys
   command: creates="{{ item }}" openssl genrsa -out {{ item }}
   with_items:
-    - "{{ certificates_dir }}/private/haproxy.key"
+    - "{{ certificates_dir }}/private/haproxy-external.key"
+    - "{{ certificates_dir }}/private/haproxy-internal.key"
+  register: "key_result"
+  delegate_to: "localhost"
+  run_once: true
 
-- name: Setting permissions on key
-  become: true
+- name: Setting permissions on keys
   file:
-    path: "{{ certificates_dir }}/private/haproxy.key"
+    path: "{{ item }}"
     mode: 0600
     state: file
+  with_items:
+    - "{{ certificates_dir }}/private/haproxy-external.key"
+    - "{{ certificates_dir }}/private/haproxy-internal.key"
+  delegate_to: "localhost"
+  run_once: true
 
 - name: Creating Server Certificate
-  become: true
   command: creates="{{ item }}" openssl req -new -nodes -sha256 -x509 \
-    -subj "/C=US/ST=NC/L=RTP/O=kolla/CN={{ kolla_external_fqdn }}" \
-    -config {{ certificates_dir }}/openssl-kolla.cnf \
+    -subj "/C=US/ST=NC/L=RTP/O=kolla/CN={{ item.cn }}" \
+    -config {{ item.cnf }} \
     -days 3650 \
     -extensions v3_req \
-    -key {{ certificates_dir }}/private/haproxy.key \
-    -out {{ item }}
+    -key {{ item.key }} \
+    -out {{ item.cert }}
   with_items:
-    - "{{ certificates_dir }}/private/haproxy.crt"
+    - { cert: "{{ certificates_dir }}/private/haproxy-external.crt",
+        key: "{{ certificates_dir }}/private/haproxy-external.key",
+        cnf: "{{ certificates_dir }}/openssl-kolla-external.cnf",
+        cn: "{{ kolla_external_fqdn }}" }
+    - { cert: "{{ certificates_dir }}/private/haproxy-internal.crt",
+        key: "{{ certificates_dir }}/private/haproxy-internal.key",
+        cnf: "{{ certificates_dir }}/openssl-kolla-internal.cnf",
+        cn: "Internal Self-Signed Certificate" }
+  register: "cert_result"
+  delegate_to: "localhost"
+  run_once: true
 
 - name: Creating CA Certificate File
-  become: true
   copy:
-    src: "{{ certificates_dir }}/private/haproxy.crt"
+    src: "{{ certificates_dir }}/private/haproxy-external.crt"
     dest: "{{ kolla_external_fqdn_cacert }}"
+  delegate_to: "localhost"
+  run_once: true
 
-- name: Creating Server PEM File
-  become: true
+- name: Creating Server PEM Files
   assemble:
     src: "{{ certificates_dir }}/private"
-    dest: "{{ kolla_external_fqdn_cert }}"
+    dest: "{{ item.dest }}"
+    regexp: "{{ item.regexp }}"
     mode: 0600
+  with_items:
+    - { regexp: "haproxy-internal.*", dest: "{{ kolla_internal_fqdn_cert }}" }
+    - { regexp: "haproxy-external.*", dest: "{{ kolla_external_fqdn_cert }}" }
+  delegate_to: "localhost"
+  run_once: true
