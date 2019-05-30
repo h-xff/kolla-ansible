@@ -1,0 +1,146 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "bfb3d3c7_7c678cb8",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "When TLS is enabled, `kolla_internal_fqdn` is resolving to `kolla_external_vip_address`",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_dc0d58e8",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 283,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "When TLS is enabled, `api_interface_address` is resolving to `127.0.0.1`.",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_7ce0ec26",
+        "filename": "ansible/roles/haproxy-config/templates/haproxy_single_service_listen.cfg.j2",
+        "patchSetId": 31
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "When internal TLS is enabled, it\u0027s assumed that if local backend is unavailable, connection will be forwarded to remote HAProxy - for that to work all HAProxy must listen on some interface.\n\nFor now I\u0027m listening on the external interface, to not clash with backends that are already listening on the same port, but the internal interface - not sure if that\u0027s the best approach.\n\nAlso, we\u0027re doing that only for HTTP services - that lets us keep existing configuration for TCP services (rabbit, mariadb and and memcached).",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_9cc840a6",
+        "filename": "ansible/roles/haproxy-config/templates/haproxy_single_service_listen.cfg.j2",
+        "patchSetId": 31
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "If `kolla_verify_tls` is true, then skip certificate verification on remote haproxies.",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_3ca114f9",
+        "filename": "ansible/roles/haproxy/defaults/main.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "Solves difference in the bundle name between Debian and RHEL families (not sure about SuSE)",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_1c9e90b8",
+        "filename": "ansible/roles/keystone/tasks/register.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "This lets us communicate with keystone API when using untrusted SSL certificate -has to be done for all roles.",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_bc6744e9",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "Once TLS is enabled `api_interface_address` evaluates to `127.0.0.1` and that\u0027s not what we want for mariadb",
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfb3d3c7_5c3408de",
+        "filename": "ansible/roles/mariadb/tasks/register.yml",
+        "patchSetId": 31
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-05-30T11:10:13Z",
+      "side": 1,
+      "message": "Probably not needed (my own change) - is there a practical difference between `database_port` and `mariadb_port`? I\u0027ll probably revert that in the next patch set",
+      "range": {
+        "startLine": 7,
+        "startChar": 18,
+        "endLine": 7,
+        "endChar": 21
+      },
+      "revId": "a3523155031e0ab6166858ac13cd19a8a932fd87",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
