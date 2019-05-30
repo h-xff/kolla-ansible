@@ -16,9 +16,6 @@ volume_name_template = volume-%s
 glance_api_servers = {{ internal_protocol }}://{{ glance_internal_fqdn }}:{{ glance_api_port }}
 
 glance_num_retries = {{ groups['glance-api'] | length }}
-glance_api_version = 2
-
-os_region_name = {{ openstack_region_name }}
 
 {% if cinder_enabled_backends %}
 enabled_backends = {{ cinder_enabled_backends|map(attribute='name')|join(',') }}
@@ -202,9 +199,6 @@ zfssa_target_interfaces = {{ zfssa_iscsi_target_interfaces }}
 volume_driver = cinder.volume.drivers.quobyte.QuobyteDriver
 quobyte_volume_url = quobyte://{{ quobyte_storage_host }}/{{ quobyte_storage_volume }}
 {% endif %}
-
-[privsep_entrypoint]
-helper_command=sudo cinder-rootwrap /etc/cinder/rootwrap.conf privsep-helper --config-file /etc/cinder/cinder.conf
 
 {% if enable_osprofiler | bool %}
 [profiler]
