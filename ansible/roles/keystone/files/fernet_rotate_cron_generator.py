@@ -88,7 +88,7 @@ def main():
         intervals for a node in a group of nodes to ensure each node runs
         a cron in round robbin style.''')
     parser.add_argument('-t', '--time',
-                        help='Time in seconds for a token rotation cycle',
+                        help='Time in minutes for a token rotation cycle',
                         required=True,
                         type=int)
     parser.add_argument('-i', '--index',
