@@ -26,6 +26,39 @@
 - include_tasks: bootstrap_service.yml
   when: map_cell0.changed
 
+- name: Get list of existing cells
+  vars:
+    nova_api: "{{ nova_services['nova-api'] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    command: bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 list_cells --verbose'
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    image: "{{ nova_api.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "list_cells_nova"
+    restart_policy: "never"
+    volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
+  register: cells_list
+  changed_when: false
+  failed_when:
+    - cells_list.rc != 0
+  run_once: True
+  delegate_to: "{{ groups[nova_api.group][0] }}"
+
+- name: Check if base cell already exists
+  vars:
+    nova_api: "{{ nova_services['nova-api'] }}"
+    regexp: '^\|\s+{{ nova_base_cell_name }}\s+\|\s+([0-9a-f\-]+)\s+\|\s+([^ ]+)\s+\|\s+([^ ]+)\s+\|$'
+  set_fact:
+    base_cell_uuid: "{{ cells_list.stdout | regex_search(regexp, '\\1', multiline=True) }}"
+    base_cell_transport_url: "{{ cells_list.stdout | regex_search(regexp, '\\2', multiline=True) }}"
+    base_cell_db_connection: "{{ cells_list.stdout | regex_search(regexp, '\\3', multiline=True) }}"
+  run_once: True
+  delegate_to: "{{ groups[nova_api.group][0] }}"
+
 - name: Create base cell for legacy instances
   vars:
     nova_api: "{{ nova_services['nova-api'] }}"
@@ -49,3 +82,31 @@
     - '"already exists" not in base_cell.stdout'
   run_once: True
   delegate_to: "{{ groups[nova_api.group][0] }}"
+  when: base_cell_uuid == ""
+
+- name: Update base cell for legacy instances
+  vars:
+    connection_url: "mysql+pymysql://{{ nova_database_user }}:{{ nova_database_password }}@{{ nova_database_address }}/{{ nova_database_name }}"
+    nova_api: "{{ nova_services['nova-api'] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    command: "bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 update_cell --cell_uuid {{ base_cell_uuid[0] }}'"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    image: "{{ nova_api.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "create_cell_nova"
+    restart_policy: "never"
+    volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
+  register: base_cell
+  changed_when:
+    - base_cell is success
+  failed_when:
+    - base_cell.rc != 0
+  run_once: True
+  delegate_to: "{{ groups[nova_api.group][0] }}"
+  when:
+    - base_cell_uuid is defined and base_cell_uuid != ""
+    - base_cell_transport_url[0] != rpc_transport_url or base_cell_db_connection[0] != connection_url
