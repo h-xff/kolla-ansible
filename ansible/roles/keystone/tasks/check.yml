@@ -1,11 +1,9 @@
 ---
 - name: Keystone sanity checks
   become: true
-  kolla_toolbox:
-    module_name: os_auth
-    module_args:
-      auth: "{{ openstack_keystone_auth }}"
-      endpoint_type: "{{ openstack_interface }}"
+  os_auth:
+    auth: "{{ openstack_keystone_auth }}"
+    interface: "{{ openstack_interface }}"
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
   when: kolla_enable_sanity_keystone | bool
