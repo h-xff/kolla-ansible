@@ -457,6 +457,11 @@ public_protocol: "{{ 'https' if kolla_enable_tls_external | bool else 'http' }}"
 internal_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 admin_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 
+# XXX(kklimonda): I'd prefer to have that enabled even if only
+# `kolla_enable_tls_external` is set to true but that would change the
+# behaviour on upgrades.
+keystone_tls_backend_enabled: "{{ 'yes' if kolla_enable_tls_internal else 'no' }}"
+
 ####################
 # OpenStack options
 ####################
@@ -726,6 +731,7 @@ kolla_enable_tls_internal: "no"
 kolla_external_fqdn_cert: "{{ node_config }}/certificates/haproxy.pem"
 kolla_internal_fqdn_cert: "{{ node_config }}/certificates/haproxy-internal.pem"
 kolla_external_fqdn_cacert: "{{ node_config }}/certificates/haproxy-ca.crt"
+haproxy_ca_certs_bundle: "{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
 
 
 ####################

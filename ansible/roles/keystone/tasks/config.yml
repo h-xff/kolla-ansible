@@ -85,6 +85,49 @@
     - Restart keystone container
     - Restart keystone-fernet container
 
+- name: Register local keystone TLS certificate and key path
+  set_fact:
+    keystone_backend_tls_cert: "{{ lookup('first_found', certs) }}"
+    keystone_backend_tls_key: "{{ lookup('first_found', keys) }}"
+  vars:
+    certs:
+      - "{{ node_config }}/certificates/{{ inventory_hostname }}/keystone.pem"
+      - "{{ node_config }}/certificates/{{ inventory_hostname }}.pem"
+      - "{{ node_config }}/certificates/private/haproxy-internal.crt"
+    keys:
+      - "{{ node_config }}/certificates/{{ inventory_hostname }}/keystone.key"
+      - "{{ node_config }}/certificates/{{ inventory_hostname }}.key"
+      - "{{ node_config }}/certificates/private/haproxy-internal.key"
+   when: keystone_tls_backend_enabled | bool
+
+- name: Copying over keystone internal TLS certificate
+  copy:
+    src: "{{ keystone_backend_tls_cert }}"
+    dest: "{{ node_config_directory }}/keystone/keystone.pem"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.key in [ "keystone" ]
+    - item.value.enabled | bool
+    - keystone_tls_backend_enabled | bool
+  with_dict: "{{ keystone_services }}"
+  notify:
+    - Restart keystone container
+
+- name: Copying over keystone internal TLS key
+  copy:
+    src: "{{ keystone_backend_tls_key }}"
+    dest: "{{ node_config_directory }}/keystone/keystone.key"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.key in [ "keystone" ]
+    - item.value.enabled | bool
+    - keystone_tls_backend_enabled | bool
+  with_dict: "{{ keystone_services }}"
+  notify:
+    - Restart keystone container
+
 - name: Creating Keystone Domain directory
   vars:
     keystone: "{{ keystone_services.keystone }}"
