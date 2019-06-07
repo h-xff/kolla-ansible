@@ -1,0 +1,22 @@
+---
+- name: Copying over extra CA certificates
+  become: true
+  copy:
+    src: "{{ kolla_certificates_dir }}/ca/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+    mode: "0644"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_copy_ca_into_containers | bool
+  with_dict: "{{ project_services }}"
+
+- include_tasks: copy_backend_keys.yml
+  vars:
+    haproxy: "{{ item.value.haproxy }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+    - item.value.haproxy is defined
+    - backend_encrypted | bool
+  with_dict: "{{ project_services }}"
