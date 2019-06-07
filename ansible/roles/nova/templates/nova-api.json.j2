@@ -1,9 +1,16 @@
+{% set nova_api_cmd = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+{% set wsgi_conf_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "nova-api",
+    "command": "/usr/sbin/{{ nova_api_cmd }} -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/nova.conf",
             "dest": "/etc/nova/nova.conf",
+            "owner": "nova",
+            "perm": "0600"
+        },{
+            "source": "{{ container_config_directory }}/wsgi-nova-api.conf",
+            "dest": "/etc/{{ wsgi_conf_dir }}/wsgi-nova-api.conf",
             "owner": "nova",
             "perm": "0600"
         }{% if nova_policy_file is defined %},
@@ -13,6 +20,20 @@
             "owner": "nova",
             "perm": "0600"
         }{% endif %}
+        {% if nova_tls_backend_enabled | bool %},
+        {
+            "source": "{{ container_config_directory }}/nova-api.pem",
+            "dest": "/etc/nova/certs/nova.pem",
+            "owner": "nova",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/nova-api.key",
+            "dest": "/etc/nova/certs/nova.key",
+            "owner": "nova",
+            "perm": "0600"
+        }
+        {% endif %}
     ],
     "permissions": [
         {
