@@ -26,7 +26,20 @@
             "dest": "/etc/placement/migrate-db.rc",
             "owner": "placement",
             "perm": "0600"
+        }{% if placement_tls_backend_enabled | bool %},
+        {
+            "source": "{{ container_config_directory }}/placement.pem",
+            "dest": "/etc/placement/certs/placement.pem",
+            "owner": "placement",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/placement.key",
+            "dest": "/etc/placement/certs/placement.key",
+            "owner": "placement",
+            "perm": "0600"
         }
+        {% endif %}
     ],
     "permissions": [
         {

@@ -5,6 +5,9 @@
     {% set python_path = '/var/lib/kolla/venv/lib/python' + distro_python_version + '/site-packages' %}
 {% endif %}
 {% set wsgi_directory = '/usr/bin' if placement_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+{% if placement_tls_backend_enabled | bool %}
+LoadModule ssl_module /usr/lib/apache2/modules/mod_ssl.so
+{% endif %}
 
 Listen {{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port }}
 
@@ -33,4 +36,9 @@ LogLevel info
             Require all granted
         </Files>
     </Directory>
+    {% if placement_tls_backend_enabled | bool %}
+        SSLEngine On
+        SSLCertificateFile /etc/placement/certs/placement.pem
+        SSLCertificateKeyFile /etc/placement/certs/placement.key
+    {% endif %}
 </VirtualHost>
