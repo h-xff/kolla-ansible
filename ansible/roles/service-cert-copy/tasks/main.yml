@@ -1,0 +1,48 @@
+---
+- name: Copying over extra CA certificates
+  become: true
+  copy:
+    src: "{{ kolla_certificates_dir }}/ca/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+    mode: "0644"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_copy_ca_into_containers | bool
+  with_dict: "{{ project_services }}"
+
+- block:
+    - name: "{{ project_name }} | Copying over backend internal TLS certificate"
+      vars:
+        certs:
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ service_name }}.pem"
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}.pem"
+          - "{{ kolla_certificates_dir }}/ca/haproxy-internal.crt"
+        backend_tls_cert: "{{ lookup('first_found', certs) }}"
+      copy:
+        src: "{{ backend_tls_cert }}"
+        dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_name }}.pem"
+        mode: "0644"
+      become: true
+      when:
+        - inventory_hostname in groups[item.value.group]
+        - item.value.enabled | bool
+      with_dict: "{{ project_services }}"
+
+    - name: "{{ project_name }} | Copying over backend internal TLS key"
+      vars:
+        keys:
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ service_name }}.key"
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}.key"
+          - "{{ kolla_certificates_dir }}/private/internal/internal.key"
+        backend_tls_key: "{{ lookup('first_found', keys) }}"
+      copy:
+        src: "{{ backend_tls_key }}"
+        dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_name }}.key"
+        mode: "0600"
+      become: true
+      when:
+        - inventory_hostname in groups[item.value.group]
+        - item.value.enabled | bool
+      with_dict: "{{ project_services }}"
+  when: backend_encrypted | bool
