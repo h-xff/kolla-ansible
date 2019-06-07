@@ -34,7 +34,19 @@
             "dest": "/etc/{{ keystone_dir }}/wsgi-keystone.conf",
             "owner": "keystone",
             "perm": "0600"
-        }
+        }{% if keystone_tls_backend_enabled %},
+        {
+            "source": "{{ container_config_directory }}/keystone.pem",
+            "dest": "/etc/keystone/keystone.pem",
+            "owner": "keystone",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/keystone.key",
+            "dest": "/etc/keystone/keystone.key",
+            "owner": "keystone",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {
