@@ -1,0 +1,53 @@
+---
+- block:
+    - name: Copying over extra CA certificates
+      become: true
+      copy:
+        src: "{{ node_config }}/certificates/ca/"
+        dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+        mode: "0644"
+      when:
+        - item.value.enabled | bool
+        - inventory_hostname in groups[item.value.group]
+        - kolla_copy_ca_into_containers | bool
+      with_dict: "{{ project_services }}"
+
+    - name: Register local {{ project_name }} backend TLS certificate and key path
+      set_fact:
+        backend_tls_cert: "{{ lookup('first_found', certs) }}"
+        backend_tls_key: "{{ lookup('first_found', keys) }}"
+      vars:
+        certs:
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ service_name }}.pem"
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}.pem"
+          - "{{ kolla_certificates_dir }}/ca/haproxy-internal.crt"
+        keys:
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ service_name }}.key"
+          - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}.key"
+          - "{{ kolla_certificates_dir }}/private/internal/internal.key"
+      when: keystone_tls_backend_enabled | bool
+
+    - name: Copying over {{ project_name }} backend internal TLS certificate
+      copy:
+        src: "{{ backend_tls_cert }}"
+        dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_name }}.pem"
+        mode: "0644"
+      become: true
+      when:
+        - inventory_hostname in groups[item.value.group]
+        - item.key in [ "{{ service_name }}" ]
+        - item.value.enabled | bool
+      with_dict: "{{ project_services }}"
+
+    - name: Copying over {{ project_name }} backend internal TLS key
+      copy:
+        src: "{{ backend_tls_key }}"
+        dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_name }}.key"
+        mode: "0644"
+      become: true
+      when:
+        - inventory_hostname in groups[item.value.group]
+        - item.key in [ "{{ service_name }}" ]
+        - item.value.enabled | bool
+      with_dict: "{{ project_services }}"
+

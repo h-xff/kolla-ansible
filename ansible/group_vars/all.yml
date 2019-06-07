@@ -479,6 +479,8 @@ public_protocol: "{{ 'https' if kolla_enable_tls_external | bool else 'http' }}"
 internal_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 admin_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 
+
+
 ####################
 # OpenStack options
 ####################
@@ -745,17 +747,27 @@ outward_rabbitmq_user: "openstack"
 qdrouterd_user: "openstack"
 
 ####################
+# TLS options
+####################
+kolla_verify_tls: "yes"
+# Directory on deploy node (localhost) in which certificates are generated.
+kolla_certificates_dir: "{{ node_config }}/certificates"
+kolla_cacerts_dir: "/etc/ssl/certs"
+kolla_enable_tls_backend: "no"
+
+####################
 # HAProxy options
 ####################
 haproxy_user: "openstack"
 haproxy_enable_external_vip: "{{ 'no' if kolla_same_external_internal_vip | bool else 'yes' }}"
 kolla_enable_tls_internal: "no"
 kolla_enable_tls_external: "{{ kolla_enable_tls_internal if kolla_same_external_internal_vip | bool else 'no' }}"
-kolla_external_fqdn_cert: "{{ node_config }}/certificates/haproxy.pem"
-kolla_internal_fqdn_cert: "{{ node_config }}/certificates/haproxy-internal.pem"
-kolla_external_fqdn_cacert: "{{ node_config }}/certificates/ca/haproxy.crt"
-kolla_internal_fqdn_cacert: "{{ node_config }}/certificates/ca/haproxy-internal.crt"
+kolla_external_fqdn_cert: "{{ kolla_certificates_dir }}/haproxy.pem"
+kolla_internal_fqdn_cert: "{{ kolla_certificates_dir }}/haproxy-internal.pem"
+kolla_external_fqdn_cacert: "{{ kolla_certificates_dir }}/ca/haproxy.crt"
+kolla_internal_fqdn_cacert: "{{ kolla_certificates_dir }}/ca/haproxy-internal.crt"
 kolla_copy_ca_into_containers: "no"
+haproxy_backend_cacerts: "{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
 
 ####################
 # Kibana options
