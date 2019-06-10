@@ -11,6 +11,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   loop: "{{ service_ks_register_services }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
@@ -28,6 +29,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   with_subelements:
     - "{{ service_ks_register_services }}"
@@ -45,6 +47,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   with_items: "{{ service_ks_register_users | map(attribute='project') | unique | list }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
@@ -62,6 +65,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   with_items: "{{ service_ks_register_users }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
@@ -80,6 +84,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   with_items: "{{ service_ks_register_users | map(attribute='role') | unique | list }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
@@ -97,6 +102,7 @@
       auth: "{{ service_ks_register_auth }}"
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
+      validate_certs: "{{ service_ks_validate_certs | bool }}"
   run_once: True
   with_items: "{{ service_ks_register_users }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
