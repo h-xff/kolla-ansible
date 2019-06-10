@@ -75,7 +75,18 @@ function check_dashboard {
     # Query the dashboard, and check that the returned page looks like a login
     # page.
     output_path=$1
-    if ! curl --include --location --fail $DASHBOARD_URL > $output_path; then
+    args=(
+        --include
+        --location
+        --fail
+    )
+    if [[ $INSECURE == "True" ]]; then
+        args+=(--insecure)
+    fi
+
+    echo "${args[@]}"
+
+    if ! curl "${args[@]}" $DASHBOARD_URL > $output_path; then
         return 1
     fi
     if ! grep Login $output_path >/dev/null; then
