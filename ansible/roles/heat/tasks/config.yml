@@ -76,5 +76,15 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Copying over internal certificate
+  copy:
+    src: "{{ kolla_internal_fqdn_cert }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/internal.pem"
+    mode: "0660"
+  become: true
+  when:
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ heat_services }}"
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"

@@ -83,6 +83,7 @@ The configuration variables that control TLS networking are:
 - kolla_external_fqdn_cert
 - kolla_enable_tls_internal
 - kolla_internal_fqdn_cert
+- kolla_verify_tls
 
 .. note::
 
@@ -164,6 +165,14 @@ configuration file:
 
 The files haproxy.pem and haproxy-ca.pem will be generated and stored
 in the ``/etc/kolla/certificates/`` directory.
+
+If using TLS on the internal API network, and the self-signed CA certificate
+has not been added to the trust store in your container images, you will need
+to disable TLS certificate verification in ``globals.yml``:
+
+.. code-block:: yaml
+
+   kolla_verify_tls: no
 
 .. _service-config:
 
