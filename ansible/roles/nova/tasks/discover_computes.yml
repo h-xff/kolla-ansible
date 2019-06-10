@@ -30,7 +30,7 @@
 - name: Waiting for nova-compute services to register themselves
   become: true
   command: >
-    docker exec kolla_toolbox openstack
+    docker exec kolla_toolbox openstack {% if not kolla_verify_tls | bool %}--insecure{% endif %}
     --os-interface internal
     --os-auth-url {{ keystone_admin_url }}
     --os-identity-api-version 3
