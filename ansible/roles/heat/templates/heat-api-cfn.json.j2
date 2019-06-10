@@ -2,6 +2,13 @@
     "command": "heat-api-cfn",
     "config_files": [
         {
+            "source": "{{ container_config_directory }}/internal.pem",
+            "dest": "/etc/heat/internal.pem",
+            "owner": "heat",
+            "perm": "0600",
+            "optional": {{ (not kolla_enable_tls_internal | bool) | string | lower }}
+        },
+        {
             "source": "{{ container_config_directory }}/heat.conf",
             "dest": "/etc/heat/heat.conf",
             "owner": "heat",
