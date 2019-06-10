@@ -10,6 +10,7 @@ service_provider = LOADBALANCERV2:Haproxy:neutron_lbaas.drivers.haproxy.plugin_d
 
 [service_auth]
 auth_url = {{ keystone_admin_url }}/v3
+insecure = {{ "False" if kolla_verify_tls|bool else "True" }}
 admin_tenant_name = service
 admin_user = neutron
 admin_password = {{ neutron_keystone_password }}
