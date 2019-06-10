@@ -76,7 +76,23 @@ function check_dashboard {
     # page.
     DASHBOARD_URL=${OS_AUTH_URL%:*}
     output_path=$1
-    if ! curl --include --location --fail $DASHBOARD_URL > $output_path; then
+    args=(
+        --include
+        --location
+        --fail
+    )
+    echo "$INSECURE"
+    echo "$INSECUREA"
+    echo "$INSECUREB"
+    echo "$INSECUREBC"
+
+    if [[ "$INSECUREA" == "True" ]]; then
+        args+=(--insecure)
+    fi
+
+    echo "${args[@]}"
+
+    if ! curl "${args[@]}" $DASHBOARD_URL > $output_path; then
         return 1
     fi
     if ! grep Login $output_path >/dev/null; then

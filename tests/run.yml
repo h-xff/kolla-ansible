@@ -208,6 +208,10 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+            INSECURE: "{{ 'True' if scenario == 'tls' | bool else 'False' }}"
+            INSECUREA: "{{ 'True' if scenario == 'tls' else 'False' }}"
+            INSECUREB: "{{ scenario == 'tls' }}"
+            INSECUREBC: "{{ scenario == 'tls' | bool }}"
           when: scenario not in ['ironic', 'scenario_nfv']
 
         - name: Run test-zun.sh script
@@ -352,6 +356,10 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+            INSECURE: "{{ 'True' if scenario == 'tls' | bool else 'False' }}"
+            INSECUREA: "{{ 'True' if scenario == 'tls' else 'False' }}"
+            INSECUREB: "{{ scenario == 'tls' }}"
+            INSECUREBC: "{{ scenario == 'tls' | bool }}"
 
         - name: Run test-zun.sh script
           shell:
