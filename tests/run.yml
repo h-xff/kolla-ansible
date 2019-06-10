@@ -207,7 +207,8 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-            DASHBOARD_URL: "http://{{ kolla_internal_vip_address }}"
+            INSECURE: "{{ 'True' if scenario == 'tls' | bool else 'False' }}"
+            DASHBOARD_URL: "{{ 'https' if scenario == 'tls' else 'http' }}://{{ kolla_internal_vip_address }}"
           when: scenario not in ['ironic', 'scenario_nfv']
 
         - name: Run test-zun.sh script
@@ -355,7 +356,8 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-            DASHBOARD_URL: "http://{{ kolla_internal_vip_address }}"
+            INSECURE: "{{ 'True' if scenario == 'tls' | bool else 'False' }}"
+            DASHBOARD_URL: "{{ 'https' if scenario == 'tls' else 'http' }}://{{ kolla_internal_vip_address }}"
 
         - name: Run test-zun.sh script
           shell:
