@@ -24,6 +24,7 @@ max_retries = -1
 
 [service_auth]
 auth_url = {{ keystone_admin_url }}
+insecure = {{ not kolla_verify_tls | bool }}
 auth_type = password
 username = {{ octavia_keystone_user }}
 password = {{ octavia_keystone_password }}
@@ -38,6 +39,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 [keystone_authtoken]
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
+insecure = {{ not kolla_verify_tls | bool }}
 auth_type = password
 project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
@@ -83,11 +85,14 @@ policy_file = {{ octavia_policy_file }}
 [glance]
 region_name = {{ openstack_region_name }}
 endpoint_type = internal
+insecure = {{ not kolla_verify_tls | bool }}
 
 [neutron]
 region_name = {{ openstack_region_name }}
 endpoint_type = internal
+insecure = {{ not kolla_verify_tls | bool }}
 
 [nova]
 region_name = {{ openstack_region_name }}
 endpoint_type = internal
+insecure = {{ not kolla_verify_tls | bool }}

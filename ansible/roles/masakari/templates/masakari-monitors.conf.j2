@@ -1,6 +1,7 @@
 [DEFAULT]
 debug = {{ masakari_logging_debug }}
 log_dir = /var/log/kolla/masakari
+nova_api_insecure = {{ not kolla_verify_tls | bool }}
 
 [api]
 region = {{ openstack_region_name }}
@@ -10,6 +11,7 @@ project_name = service
 project_domain_id = {{ default_project_domain_id }}
 username = {{ masakari_keystone_user }}
 password = {{ masakari_keystone_password }}
+insecure = {{ not kolla_verify_tls | bool }}
 
 [libvirt]
 connection_uri = "qemu+tcp://{{ migration_interface_address }}/system"

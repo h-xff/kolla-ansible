@@ -9,11 +9,11 @@ Api:
   project_name: {{ monasca_control_plane_project }}
   project_domain_id: {{ default_project_domain_id }}
   project_domain_name: {{ default_project_domain_name }}
-  insecure: False
   ca_file: /var/lib/kolla/venv/lib/python2.7/site-packages/certifi/cacert.pem
   max_measurement_buffer_size: {{ monasca_agent_max_buffer_size }}
   backlog_send_rate: {{ monasca_agent_backlog_send_rate }}
   max_batch_size: {{ monasca_agent_max_batch_size }}
+  insecure: {{ not kolla_verify_tls | bool }}
 
 Main:
   hostname: {{ ansible_hostname }}
