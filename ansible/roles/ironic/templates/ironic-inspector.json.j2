@@ -13,5 +13,12 @@
             "owner": "ironic",
             "perm": "0600"
         }{% endif %}
-    ]
+    ]{% if ironic_inspector_pxe_filter == 'dnsmasq' %},
+    "permissions": [
+        {
+            "path": "/var/lib/ironic-inspector/dhcp-hostsdir",
+            "owner": "ironic-inspector:ironic-inspector",
+            "recurse": true
+        }
+    ]{% endif %}
 }
