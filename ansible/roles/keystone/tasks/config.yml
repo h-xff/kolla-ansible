@@ -191,10 +191,11 @@
   when: keystone_token_provider == 'fernet'
   delegate_to: localhost
 
-- name: Save the returned from cron jobs for building the crontab
+- name: Set fact with the generated cron jobs for building the crontab later
   set_fact:
     cron_jobs: "{{ (cron_jobs_json.stdout | from_json).cron_jobs }}"
   ignore_errors: "{{ ansible_check_mode }}"
+  changed_when: False
   when: keystone_token_provider == 'fernet'
 
 - name: Copying files for keystone-fernet
