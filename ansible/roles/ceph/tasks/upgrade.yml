@@ -35,6 +35,28 @@
     - enable_ceph_nfs | bool
     - inventory_hostname in groups['ceph-nfs']
 
+# TODO(yoctozepto)
+- name: Check versions
+  become: true
+  command: docker exec ceph_mon ceph versions
+  run_once: True
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  register: ceph_versions_command
+
+# NOTE(yoctozepto): we must ensure no OSDs are down before we try
+# the OSD functionality upgrade (or else we might fail it)
+- name: Ensure no OSDs are down
+  become: true
+  command: docker exec ceph_mon ceph health
+  run_once: True
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  register: ceph_health_command
+  until: ceph_health_command.stdout.find('osds down') == -1
+  retries: 5
+  delay: 5
+
 # NOTE(chenxing): Disallowing pre-luminous OSDs and enabling all
 # new Luminous-only functionality
 - name: Enabling all new Luminous-only functionality
