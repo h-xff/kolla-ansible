@@ -35,6 +35,18 @@
     - enable_ceph_nfs | bool
     - inventory_hostname in groups['ceph-nfs']
 
+# NOTE(yoctozepto): we must ensure the cluster reaches healthy state
+# before we try the functionality upgrade (or else we might fail it)
+- name: Ensure cluster reaches a healthy state
+  command: docker exec ceph_mon ceph health
+  run_once: True
+  delegate_to: "{{ groups['ceph-mon'][0] }}"
+  changed_when: False
+  register: ceph_health_command
+  until: ceph_health_command.stdout == 'HEALTH_OK'
+  retries: 5
+  delay: 5
+
 # NOTE(chenxing): Disallowing pre-luminous OSDs and enabling all
 # new Luminous-only functionality
 - name: Enabling all new Luminous-only functionality
