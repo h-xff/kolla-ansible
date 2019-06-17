@@ -1,4 +1,10 @@
 ---
+- include_tasks: legacy_upgrade.yml
+  when: not nova_enable_rolling_upgrade | bool
+
+- include_tasks: rolling_upgrade.yml
+  when: nova_enable_rolling_upgrade | bool
+
 - name: Check nova upgrade status
   become: true
   command: docker exec -t nova_api nova-status upgrade check
@@ -13,9 +19,3 @@
   vars:
     first_nova_api_host: "{{ groups['nova-api'][0] }}"
   when: hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] != 0
-
-- include_tasks: legacy_upgrade.yml
-  when: not nova_enable_rolling_upgrade | bool
-
-- include_tasks: rolling_upgrade.yml
-  when: nova_enable_rolling_upgrade | bool
