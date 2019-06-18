@@ -1,0 +1,54 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ kapacitor_services }}"
+
+- name: Copying over config.json files for services
+  vars:
+    kapacitor: "{{ kapacitor_services['kapacitor'] }}"
+  template:
+    src: "kapacitor.json.j2"
+    dest: "{{ node_config_directory }}/kapacitor/config.json"
+  register: kapacitor_config_json
+  when:
+    - kapacitor.enabled | bool
+    - inventory_hostname in groups[kapacitor.group]
+  notify:
+    - Restart kapacitor container
+
+- name: Copying over kapacitor.conf
+  vars:
+    kapacitor: "{{ kapacitor_services['kapacitor'] }}"
+  template:
+    src: "kapacitord.conf.j2"
+    dest: "{{ node_config_directory }}/kapacitor/kapacitord.conf"
+  register: kapacitor_conf
+  when:
+    - kapacitor.enabled | bool
+    - inventory_hostname in groups[kapacitor.group]
+  notify:
+    - Restart kapacitor container
+
+- name: Check kapacitor container
+  vars:
+    kapacitor: "{{ kapacitor_services['kapacitor'] }}"
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ kapacitor.container_name }}"
+    image: "{{ kapacitor.image }}"
+    volumes: "{{ kapacitor.volumes }}"
+    dimensions: "{{ kapacitor.dimensions }}"
+  register: check_kapacitor_container
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[kapacitor.group]
+    - kapacitor.enabled | bool
+  notify:
+    - Restart kapacitor container

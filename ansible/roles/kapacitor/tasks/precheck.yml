@@ -1,0 +1,19 @@
+---
+- name: Get container facts
+  kolla_container_facts:
+    name:
+      - kapacitor
+  register: container_facts
+
+- name: Checking free port for kapacitor
+  vars:
+    kapacitor: "{{ kapacitor_services['kapacitor'] }}"
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ kapacitor_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['kapacitor'] is not defined
+    - inventory_hostname in groups[kapacitor.group]
