@@ -22,6 +22,30 @@
       "revId": "70366598b9edd72b7bd221cf085e63b560aae6ad",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9fb8cfa7_49a72151",
+        "filename": "ansible/roles/common/templates/conf/filter/00-record_transformer.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-06-18T14:37:35Z",
+      "side": 1,
+      "message": "It is a bit of a pain that split, as Jeffrey pointed out a while back.\n\nIf I move this to the format directory, then it reverses the order in which these two filters are applied.\n\nThe fields added below are then dropped by the parser. I can retain them, but then I also retain the message field which is dropped above (I do not want the message field because it is passed to Monasca as a dimension, and may be an invalid dimension), so I need to add another filter using the record_transformer to remove the message field again. At that stage I begin to think it is simpler just to keep this as-is.\n\nI have been down a different path of trying to rename the message field, and it ends up creating a shallow copy which means that the renamed field is deleted when the message field is removed.\n\nHow strong are your feelings on moving this to the format directory?",
+      "parentUuid": "9fb8cfa7_e6b644dd",
+      "range": {
+        "startLine": 39,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 9
+      },
+      "revId": "70366598b9edd72b7bd221cf085e63b560aae6ad",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
