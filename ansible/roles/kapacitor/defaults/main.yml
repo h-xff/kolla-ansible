@@ -1,0 +1,33 @@
+---
+project_name: "kapacitor"
+
+kapacitor_services:
+  kapacitor:
+    container_name: kapacitor
+    group: kapacitor
+    enabled: true
+    image: "{{ kapacitor_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/kapacitor/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+      - "kapacitor:/var/lib/kapacitor/"
+    dimensions: "{{ kapacitor_dimensions }}"
+
+####################
+# Docker
+####################
+kapacitor_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-kapacitor"
+kapacitor_tag: "{{ openstack_release }}"
+kapacitor_image_full: "{{ kapacitor_image }}:{{ kapacitor_tag }}"
+kapacitor_dimensions: "{{ default_container_dimensions }}"
+
+####################
+# OpenStack
+####################
+kapacitor_keystone_user: "kapacitor"
+openstack_kapacitor_auth: "{'auth_url':'{{ openstack_auth.auth_url }}','username':'{{ openstack_auth.username }}','password':'{{ openstack_auth.password }}','project_name':'{{ openstack_auth.project_name }}'}"
+kapacitor_logging_debug: "{{ openstack_logging_debug }}"
+kapacitor_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn }}:{{ kapacitor_port }}"
+kapacitor_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ kapacitor_port }}"
+kapacitor_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn }}:{{ kapacitor_port }}"
