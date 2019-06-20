@@ -1,5 +1,11 @@
 [DEFAULT]
 debug = {{ qinling_logging_debug }}
+
+{% if service_name == 'qinling-api' %}
+# Force qinling-api.log or will use wsgi.py
+log_file = /var/log/kolla/qinling/qinling-api.log
+{% endif %}
+
 log_dir = /var/log/kolla/qinling
 transport_url = {{ rpc_transport_url }}
 
