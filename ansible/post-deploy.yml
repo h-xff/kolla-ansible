@@ -7,3 +7,18 @@
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config }}/admin-openrc.sh"
       run_once: True
+
+- name: Install OpenStack clients on the deploy node
+  hosts: localhost
+  become: true
+  tasks:
+    - name: Generating requirements.txt
+      template:
+        src: "roles/common/templates/requirements.txt.j2"
+        dest: "{{ node_config }}/requirements.txt"
+      run_once: True
+    - pip:
+        requirements: "{{ node_config }}/requirements.txt"
+        virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
+        extra_args: "-c https://git.openstack.org/cgit/openstack/requirements/plain/upper-constraints.txt?h=stable/{{ openstack_release }}"
+      run_once: True
