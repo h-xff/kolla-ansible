@@ -22,6 +22,8 @@
 
 - name: Run key distribution
   become: true
-  command: docker exec -t keystone_fernet /usr/bin/fernet-rotate.sh
+  command: docker exec -t keystone_fernet /usr/bin/fernet-push.sh
+  register: fernet_push
+  changed_when: fernet_push.stdout != ""
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
