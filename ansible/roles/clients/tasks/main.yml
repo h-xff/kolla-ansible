@@ -1,0 +1,10 @@
+- name: Generating requirements.txt
+  template:
+    src: requirements.txt.j2
+    dest: "{{ node_config }}/requirements.txt"
+
+- name: Installing OpenStack clients
+  pip:
+    requirements: "{{ node_config }}/requirements.txt"
+    virtualenv: "{{ clients_virtualenv is none | ternary(omit, virtualenv) }}"
+    extra_args: "-c https://releases.openstack.org/constraints/upper/{{ clients_openstack_release }}"

@@ -176,6 +176,9 @@ are meet before deploy for each of the OpenStack services.
 ``kolla-ansible -i INVENTORY post-deploy`` is used to do post deploy on deploy
 node to get the admin openrc file.
 
+``kolla-ansible -i INVENTORY clients`` is used to install compatible OpenStack
+clients on the deploy node.
+
 ``kolla-ansible -i INVENTORY pull`` is used to pull all images for containers.
 
 ``kolla-ansible -i INVENTORY reconfigure`` is used to reconfigure OpenStack
@@ -211,4 +214,3 @@ For example:
    cp kolla-ansible/etc/kolla/passwords.yml passwords.yml.new
    kolla-genpwd -p passwords.yml.new
    kolla-mergepwd --old passwords.yml.old --new passwords.yml.new --final /etc/kolla/passwords.yml
-
