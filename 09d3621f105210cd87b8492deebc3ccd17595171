@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "9fb8cfa7_2bff0502",
+        "filename": "ansible/roles/influxdb/templates/influxdb.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-06-21T09:05:05Z",
+      "side": 1,
+      "message": "I think it is worth making it configurable, particularly as the InfluxDB config file uses some bizarre nested sections which are not compatible with merge_configs.",
+      "parentUuid": "9fb8cfa7_6fdc2a18",
+      "revId": "09d3621f105210cd87b8492deebc3ccd17595171",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9fb8cfa7_0f780e29",
         "filename": "releasenotes/notes/enable-influxdb-tsi-858cc95e99605107.yaml",
         "patchSetId": 1
@@ -48,6 +66,24 @@
       "side": 1,
       "message": "Would it be risky to automate the conversion?",
       "parentUuid": "9fb8cfa7_0f780e29",
+      "revId": "09d3621f105210cd87b8492deebc3ccd17595171",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9fb8cfa7_ef233abd",
+        "filename": "releasenotes/notes/enable-influxdb-tsi-858cc95e99605107.yaml",
+        "patchSetId": 1
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-06-21T09:05:05Z",
+      "side": 1,
+      "message": "In my limited testing of not migrating the data after the TSI is enabled, it just carries on working before you migrate to the new format. According to the release notes for 1.7.0, the TSI migration can be triggered automatically:\n\n`To take advantage of these improvements:\nRebuild your indexes or wait for a TSI compaction of your indexes, at which point the new TSI format will be applied.\nHot shards and new shards immediately use the new TSI format.`\n\nhttps://github.com/influxdata/docs.influxdata.com/blob/master/content/influxdb/v1.7/about_the_project/releasenotes-changelog.md#time-series-index-tsi-query-performance-and-throughputs-improvements\n\n\nI will try enabling TSI and not-migrating to see if the above still happens.\n\nSince there are various upgrade paths depending on your previous version and configuration of InfluxDB, and that enabling the TSI shouldn\u0027t break anything, I think automation isn\u0027t worth the effort in this case.\n\nIt\u0027s also worth noting that the InfluxDB doc link in the upgrade note describes a simple process of reverting back to the old in memory index, so if this doesn\u0027t work for anyone, and they don\u0027t have a backup for whatever reason, there should still be an easy path out.",
+      "parentUuid": "9fb8cfa7_6f050a7a",
       "revId": "09d3621f105210cd87b8492deebc3ccd17595171",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
