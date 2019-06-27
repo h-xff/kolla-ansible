@@ -44,6 +44,11 @@
         - item.branch == zuul.branch
       with_items: "{{ zuul['items'] }}"
 
+    - name: Include kolla Zuul vars if building new images
+      include_vars:
+        file: "{{ zuul.executor.work_root }}/src/opendev.org/openstack/kolla/tests/vars/zuul.yml"
+      when: need_build_image
+
     # NOTE(mgoddard): This only affects the remote copy of the repo, not the
     # one on the executor.
     - name: checkout the previous kolla-ansible branch
@@ -101,6 +106,9 @@
         - src: "tests/templates/ironic-overrides.j2"
           dest: /etc/kolla/config/ironic.conf
           when: "{{ scenario == 'ironic' }}"
+        - src: "{{ zuul.executor.work_root }}/src/opendev.org/openstack/kolla/tests/templates/template_overrides.j2"
+          dest: /etc/kolla/template_overrides.j2
+          when: "{{ need_build_image and not is_previous_release }}"
       when: item.when | default(true)
 
     - block:
@@ -261,6 +269,9 @@
             - src: "tests/templates/ceph-overrides.j2"
               dest: /etc/kolla/config/ceph.conf
               when: "{{ is_ceph }}"
+            - src: "{{ zuul.executor.work_root }}/src/opendev.org/openstack/kolla/tests/templates/template_overrides.j2"
+              dest: /etc/kolla/template_overrides.j2
+              when: "{{ need_build_image }}"
           when: item.when | default(true)
 
         - name: upgrade kolla-ansible requirements
