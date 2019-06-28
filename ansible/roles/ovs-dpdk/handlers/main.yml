@@ -15,8 +15,8 @@
     - action != "config"
     - service.enabled | bool
     - service.host_in_groups | bool
-    - config_json | changed
-      or ovsdpdk_db_container | changed
+    - config_json is changed
+      or ovsdpdk_db_container is changed
   notify:
     - Waiting the ovs db service to be ready
     - Ensuring ovsdpdk bridges are properly setup indexed
@@ -31,7 +31,7 @@
     service: "{{ ovsdpdk_services[service_name] }}"
   command: docker exec "{{ service.container_name }}" ovs-vsctl --no-wait show
   register: check_result
-  until: check_result | success
+  until: check_result is successful
   changed_when: False
   retries: 30
   delay: 2
@@ -68,8 +68,8 @@
     - action != "config"
     - service.enabled | bool
     - service.host_in_groups | bool
-    - config_json | changed
-      or ovsdpdk_vswitchd_container | changed
+    - config_json is changed
+      or ovsdpdk_vswitchd_container is changed
 
 - name: Ensuring ovsdpdk bridges are properly setup named
   vars:

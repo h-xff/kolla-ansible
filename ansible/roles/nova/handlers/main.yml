@@ -39,7 +39,7 @@
   # NOTE(Jeffrey4l): retry 5 to remove nova_libvirt container because when
   # guests running, nova_libvirt will raise error even though it is removed.
   retries: 5
-  until: restart_nova_libvirt | success
+  until: restart_nova_libvirt is successful
   when:
     - action != "config"
     - inventory_hostname in groups[service.group]
@@ -69,7 +69,7 @@
     - config_json.changed | bool
       or nova_conf.changed | bool
       or policy_overwriting.changed | bool
-      or placement_api_wsgi_conf | changed
+      or placement_api_wsgi_conf is changed
       or placement_api_container.changed | bool
 
 - name: Restart nova-api container
