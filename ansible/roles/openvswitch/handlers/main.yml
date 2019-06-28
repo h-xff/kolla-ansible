@@ -15,9 +15,9 @@
     - action != "config"
     - service.enabled | bool
     - service.host_in_groups | bool
-    - config_json | changed
-      or openvswitch_db_container | changed
-      or openvswitch_start_ovsdb_server | changed
+    - config_json is changed
+      or openvswitch_db_container is changed
+      or openvswitch_start_ovsdb_server is changed
 
   notify:
     - Waiting for openvswitch_db service to be ready
@@ -26,7 +26,7 @@
 - name: Waiting for openvswitch_db service to be ready
   command: docker exec openvswitch_db ovs-vsctl --no-wait show
   register: check_result
-  until: check_result | success
+  until: check_result is success
   changed_when: False
   retries: 30
   delay: 2
@@ -60,6 +60,6 @@
     - action != "config"
     - service.enabled | bool
     - service.host_in_groups | bool
-    - config_json | changed
-      or openvswitch_vswitchd_container | changed
-      or openvswitch_start_ovs | changed
+    - config_json is changed
+      or openvswitch_vswitchd_container is changed
+      or openvswitch_start_ovs is changed
