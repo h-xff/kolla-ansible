@@ -16,7 +16,7 @@
     volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
   register: map_cell0
   changed_when:
-    - map_cell0 | success
+    - map_cell0 is successful
     - '"Cell0 is already setup" not in map_cell0.stdout'
   failed_when:
     - map_cell0.rc != 0
@@ -81,7 +81,7 @@
     volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
   register: base_cell
   changed_when:
-    - base_cell | success
+    - base_cell is successful
   failed_when:
     - base_cell.rc != 0
     - '"already exists" not in base_cell.stdout'

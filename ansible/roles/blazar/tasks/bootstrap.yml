@@ -44,7 +44,7 @@
     --os-region-name {{ openstack_region_name }}
     aggregate create {{ blazar_aggregate_pool_name }}
   register: blazar_host_aggregate
-  changed_when: blazar_host_aggregate | success
+  changed_when: blazar_host_aggregate is successful
   failed_when:
     - blazar_host_aggregate.rc != 0
     - "{{ 'already' not in blazar_host_aggregate.stderr }}"
