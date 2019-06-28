@@ -4,6 +4,7 @@
   command: docker exec -t nova_api nova-status upgrade check
   register: nova_upgrade_check_stdout
   when: inventory_hostname == groups['nova-api'][0]
+  ignore_errors: True
 
 - name: Upgrade status check result
   fail:
@@ -12,7 +13,7 @@
       - "See the detail at https://docs.openstack.org/nova/latest/cli/nova-status.html#nova-status-checks"
   vars:
     first_nova_api_host: "{{ groups['nova-api'][0] }}"
-  when: hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] != 0
+  when: hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] != 0 and hostvars[first_nova_api_host]['nova_upgrade_check_stdout']['rc'] != 1
 
 - include_tasks: legacy_upgrade.yml
   when: not nova_enable_rolling_upgrade | bool
