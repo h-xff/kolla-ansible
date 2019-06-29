@@ -19,136 +19,9 @@
   check_mode: no
   run_once: true
 
-- block:
-
-    # NOTE(mgoddard): In Rocky the MariaDB image had an issue where it would
-    # not stop on demand, and would result in Docker forcibly killing the
-    # container.  This could lead to a failed upgrade if the new image is
-    # unable to recover from the crash. See
-    # https://bugs.launchpad.net/kolla-ansible/+bug/1820325.
-    # TODO(mgoddard): Remove this task in Train.
-
-    - name: Check if MariaDB is running
-      vars:
-        service_name: "mariadb"
-        service: "{{ mariadb_services[service_name] }}"
-      become: true
-      kolla_container_facts:
-        name:
-          - "{{ service.container_name }}"
-      register: mariadb_container_facts
-
-    - block:
-        - name: Remove restart policy from MariaDB
-          vars:
-            service_name: "mariadb"
-            service: "{{ mariadb_services[service_name] }}"
-          become: true
-          command: "docker update --restart no {{ service.container_name }}"
-
-        - name: Shutdown MariaDB
-          vars:
-            service_name: "mariadb"
-            service: "{{ mariadb_services[service_name] }}"
-          become: true
-          kolla_docker:
-            action: "start_container"
-            command: >-
-              bash -c '
-              sudo -E kolla_set_configs &&
-              mysqladmin shutdown --host={{ api_interface_address }} --user=root --password={{ database_password }}
-              '
-            common_options: "{{ docker_common_options }}"
-            detach: False
-            name: "mariadb_shutdown"
-            image: "{{ service.image }}"
-            volumes: "{{ service.volumes }}"
-            dimensions: "{{ service.dimensions }}"
-            labels:
-              UPGRADE:
-            restart_policy: "never"
-          no_log: true
-
-        - name: Wait for MariaDB shutdown
-          vars:
-            service_name: "mariadb"
-            service: "{{ mariadb_services[service_name] }}"
-          become: true
-          kolla_container_facts:
-            name:
-              - "{{ service.container_name }}"
-          register: mariadb_container_facts
-          until: service.container_name not in mariadb_container_facts
-          retries: 30
-          delay: 2
-
-        - name: Replace restart policy on MariaDB
-          vars:
-            service_name: "mariadb"
-            service: "{{ mariadb_services[service_name] }}"
-            restart_policy: "{{ docker_restart_policy }}{% if docker_restart_policy == 'on-failure' %}{{ docker_restart_policy_retry }}{% endif %}"
-          become: true
-          command: "docker update --restart {{ restart_policy }} {{ service.container_name }}"
-
-      when: "'mariadb' in mariadb_container_facts"
-
-    - name: Run MariaDB wsrep recovery
-      become: true
-      kolla_docker:
-        action: "start_container"
-        common_options: "{{ docker_common_options }}"
-        detach: false
-        environment:
-          KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-          BOOTSTRAP_ARGS: "--wsrep-recover"
-        image: "{{ mariadb_service.image }}"
-        labels:
-          BOOTSTRAP:
-        name: mariadb_wsrep_recovery
-        restart_policy: "never"
-        volumes: "{{ mariadb_service.volumes }}"
-
-    - name: Copying MariaDB log file to /tmp
-      shell: "docker cp {{ mariadb_service.container_name }}:/var/log/kolla/mariadb/mariadb.log /tmp/mariadb_tmp.log"
-
-    # Look for sequence number in logs. Format is:
-    # WSREP: Recovered position: <UUID>:<seqno>.
-    - name: Get MariaDB wsrep recovery seqno
-      shell: tail -n 200 /tmp/mariadb_tmp.log | awk -F" " '$0~/Recovered position/{print $NF;exit;}' | awk -F":" '{print $2}'
-      register: wsrep_recovery_seqno
-
-    - name: Removing MariaDB log file from /tmp
-      file:
-        path: /tmp/mariadb_tmp.log
-        state: absent
-      changed_when: false
-      check_mode: no
-
-    - name: Registering MariaDB seqno variable
-      set_fact:
-        seqno: "{{ wsrep_recovery_seqno.stdout_lines[0] }}"
-      changed_when: false
-
-    - name: Comparing seqno value on all mariadb hosts
-      shell:
-        cmd: |
-          if [[ ! -z {{ hostvars[inventory_hostname]['seqno'] }} && ! -z {{ hostvars[item]['seqno'] }} &&
-          {{ hostvars[inventory_hostname]['seqno'] }} =~ ^[0-9]+$ && {{ hostvars[item]['seqno'] }} =~ ^[0-9]+$ &&
-          {{ hostvars[inventory_hostname]['seqno'] }} -lt {{ hostvars[item]['seqno'] }} ]]; then echo {{ hostvars[item]['seqno'] }}; fi
-      with_items: "{{ groups['mariadb'] }}"
-      register: seqno_compare
-      args:
-        executable: /bin/bash
-      changed_when: false
-
-    - name: Writing hostname of host with the largest seqno to temp file
-      local_action: copy content={{ inventory_hostname }} dest=/tmp/kolla_mariadb_recover_inventory_name mode=0644
-      changed_when: false
-      when: seqno_compare.results | map(attribute='stdout') | join('') == ""
-
-    - name: Registering mariadb_recover_inventory_name from temp file
-      set_fact:
-        mariadb_recover_inventory_name: "{{ lookup('file', '/tmp/kolla_mariadb_recover_inventory_name') }}"
+# NOTE(mgoddard): Not using an Ansible block here since rescue is broken
+# with nested blocks.
+- import_tasks: recover_cluster_find_leader.yml
   when:
     - mariadb_recover_inventory_name is not defined
 
@@ -217,6 +90,23 @@
 - name: Set first MariaDB container as primary
   shell: "docker exec {{ mariadb_service.container_name }} mysql -uroot -p{{ database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
   no_log: True
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+
+- name: Wait for MariaDB to become operational
+  become: true
+  command: >-
+    docker exec {{ mariadb_service.container_name }}
+    mysql -uroot -p{{ database_password }}
+    --silent --skip-column-names
+    -e 'SHOW STATUS LIKE "wsrep_evs_state"'
+  changed_when: false
+  register: result
+  until: '"OPERATIONAL" in result.stdout'
+  retries: 10
+  delay: 6
+  no_log: true
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
