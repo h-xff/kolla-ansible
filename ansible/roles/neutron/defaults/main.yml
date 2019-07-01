@@ -304,8 +304,8 @@ ironic_neutron_agent_dimensions: "{{ default_container_dimensions }}"
 dhcp_agents_per_network: 2
 max_l3_agents_per_router: 3
 
-# valid value is: ["v1", "v2"]
-neutron_fwaas_version: "v1"
+# valid value is: ["v2"]
+neutron_fwaas_version: "v2"
 
 neutron_admin_endpoint: "{{ admin_protocol }}://{{ neutron_internal_fqdn }}:{{ neutron_server_port }}"
 neutron_internal_endpoint: "{{ internal_protocol }}://{{ neutron_internal_fqdn }}:{{ neutron_server_port }}"
@@ -342,8 +342,6 @@ neutron_rolling_upgrade_services: ["neutron", "neutron-fwaas", "neutron-vpnaas"]
 # Service Plugins
 ####################
 service_plugins:
-  - name: "firewall"
-    enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v1' }}"
   - name: "firewall_v2"
     enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v2' }}"
   - name: "flow_classifier"
@@ -396,8 +394,6 @@ agent_extensions:
 neutron_agent_extensions: "{{ agent_extensions | selectattr('enabled', 'equalto', true) | list }}"
 
 l3_agent_extensions:
-  - name: "fwaas"
-    enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v1' }}"
   - name: "fwaas_v2"
     enabled: "{{ enable_neutron_fwaas | bool and neutron_fwaas_version == 'v2' }}"
   - name: "vpnaas"
