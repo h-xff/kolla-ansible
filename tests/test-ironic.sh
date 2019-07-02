@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# testme
+
 set -o xtrace
 set -o errexit
 set -o pipefail
