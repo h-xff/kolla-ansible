@@ -1,5 +1,31 @@
 ---
+# Use ansible_hostname rather than inventory_hostname.
+# Try to work with --limit by including only hosts in ansible_play_batch.
+# Append '-ironic' to the hostname of ironic compute services.
+- name: Build a list of expected virt compute services
+  set_fact:
+    virt_compute_services: >-
+      {{ groups['compute'] |
+         intersect(ansible_play_batch) |
+         map('extract', hostvars, 'ansible_hostname') |
+         list }}
+    ironic_compute_services: >-
+      {{ (groups['nova-compute-ironic'] |
+          intersect(ansible_play_batch) |
+          map('extract', hostvars, 'ansible_hostname') |
+          map('regex_replace', '^(.*)$', '\\\\1-ironic') |
+          list)
+         if enable_ironic | bool else [] }}
+  run_once: True
+  delegate_to: "{{ groups['nova-api'][0] }}"
+
 - name: Waiting for nova-compute service up
+  vars:
+    compute_service_hosts: >-
+      {{ nova_compute_services.stdout |
+         from_json |
+         map(attribute='Host') |
+         list }}
   become: true
   command: >
     docker exec kolla_toolbox openstack
@@ -21,7 +47,8 @@
   delay: 10
   until:
     - nova_compute_services is success
-    - nova_compute_services.stdout | from_json | length != 0
+    - compute_service_hosts is superset(virt_compute_services)
+    - not enable_ironic | bool or compute_service_hosts is superset(ironic_compute_services)
 
 # TODO(yoctozepto): no need to do --by-service if ironic not used
 - name: Discover nova hosts
