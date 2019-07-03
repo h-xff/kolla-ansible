@@ -28,6 +28,8 @@
     pool_pg_num: "{{ cinder_pool_pg_num }}"
     pool_pgp_num: "{{ cinder_pool_pgp_num }}"
     pool_application: "rbd"
+  when:
+    - kolla_action != "config"
 
 - include_tasks: ../../ceph_pools.yml
   vars:
@@ -37,6 +39,8 @@
     pool_pg_num: "{{ cinder_backup_pool_pg_num }}"
     pool_pgp_num: "{{ cinder_backup_pool_pgp_num }}"
     pool_application: "rbd"
+  when:
+    - kolla_action != "config"
 
 - name: Pulling cephx keyring for cinder
   become: true
@@ -46,6 +50,8 @@
   register: cephx_key_cinder
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: True
+  when:
+    - kolla_action != "config"
 
 - name: Pulling cephx keyring for cinder-backup
   become: true
@@ -55,6 +61,8 @@
   register: cephx_key_cinder_backup
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: True
+  when:
+    - kolla_action != "config"
 
 - name: Pushing cephx keyring
   copy:
@@ -69,6 +77,7 @@
     - { service_name: "cinder-backup", key_name: "cinder", key: "{{ cephx_key_cinder.keyring.key }}" }
     - { service_name: "cinder-backup", key_name: "cinder-backup", key: "{{ cephx_key_cinder_backup.keyring.key }}" }
   when:
+    - kolla_action != "config"
     - inventory_hostname in groups[item.service_name]
     - cinder_services[item.service_name].enabled | bool
   notify:

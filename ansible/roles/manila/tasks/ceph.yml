@@ -19,6 +19,8 @@
   register: cephx_key_manila
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: True
+  when:
+    - kolla_action != "config"
 
 - name: Pushing cephx keyring
   copy:
@@ -28,5 +30,10 @@
     dest: "{{ node_config_directory }}/manila-share/ceph.client.manila.keyring"
     mode: "0600"
   become: true
+<<<<<<< HEAD
   notify:
     - Restart manila-share container
+=======
+  when:
+    - kolla_action != "config"
+>>>>>>> e9539da... Fix the genconfig subcommand failed when enable_ceph
