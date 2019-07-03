@@ -36,6 +36,8 @@
     pool_pg_num: "{{ nova_pool_pg_num }}"
     pool_pgp_num: "{{ nova_pool_pgp_num }}"
     pool_application: "rbd"
+  when:
+    - kolla_action != "config"
 
 - name: Pulling cephx keyring for nova
   become: true
@@ -45,6 +47,8 @@
   register: nova_cephx_key
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: True
+  when:
+    - kolla_action != "config"
 
 - name: Pulling cinder cephx keyring for libvirt
   become: true
@@ -52,6 +56,7 @@
   register: cinder_cephx_raw_key
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   when:
+    - kolla_action != "config"
     - enable_cinder | bool
     - cinder_backend_ceph | bool
   changed_when: False
@@ -65,7 +70,9 @@
     dest: "{{ node_config_directory }}/nova-compute/ceph.client.nova.keyring"
     mode: "0600"
   become: true
-  when: inventory_hostname in groups['compute']
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups['compute']
 
 - name: Pushing secrets xml for libvirt
   template:
@@ -74,6 +81,7 @@
     mode: "0600"
   become: true
   when:
+    - kolla_action != "config"
     - inventory_hostname in groups['compute']
     - item.enabled | bool
   with_items:
@@ -91,6 +99,7 @@
     mode: "0600"
   become: true
   when:
+    - kolla_action != "config"
     - inventory_hostname in groups['compute']
     - item.enabled | bool
   with_items:

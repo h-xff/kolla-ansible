@@ -22,6 +22,8 @@
     pool_pg_num: "{{ gnocchi_pool_pg_num }}"
     pool_pgp_num: "{{ gnocchi_pool_pgp_num }}"
     pool_application: "rgw"
+  when:
+    - kolla_action != "config"
 
 - name: Pulling cephx keyring
   become: true
@@ -31,6 +33,8 @@
   register: cephx_key
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: True
+  when:
+    - kolla_action != "config"
 
 - name: Pushing cephx keyring
   copy:
@@ -40,7 +44,9 @@
     dest: "{{ node_config_directory }}/{{ item }}/ceph.client.gnocchi.keyring"
     mode: "0600"
   become: true
-  when: inventory_hostname in groups[item]
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[item]
   with_items:
     - "gnocchi-api"
     - "gnocchi-metricd"
