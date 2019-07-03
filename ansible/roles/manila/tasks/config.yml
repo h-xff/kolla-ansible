@@ -14,6 +14,7 @@
 
 - include_tasks: ceph.yml
   when:
+    - kolla_action != "config"
     - enable_ceph | bool
     - enable_ceph_mds | bool
     - (enable_manila_backend_cephfs_native | bool) or (enable_manila_backend_cephfs_nfs | bool)
@@ -21,6 +22,7 @@
 
 - include_tasks: external_ceph.yml
   when:
+    - kolla_action != "config"
     - enable_ceph| bool == False
     - enable_ceph_mds| bool == False
     - (enable_manila_backend_cephfs_native | bool) or (enable_manila_backend_cephfs_nfs | bool)
