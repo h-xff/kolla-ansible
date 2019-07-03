@@ -1,0 +1,237 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7faddb67_c996d595",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "I don\u0027t really undertand this bit here. Today we don\u0027t have nova-conductor running on hypervisors, it only runs on the control plane (nova-compute-ironic runs on the control plane, but that is a special case). So that means nova.conf files on the hypervisor should not contain any DB passwords (only the rabbit password), so in theory if you break out of the hypervisor somehow, due to a zero day or whatever, there is no way you get the DB password.\n\nI was expecting to see that we have the option of moving the cell database to a different mariaDB instance to the api-database and cell0 database. We also create a new rabbit vhost (or rabbit instance) for the child cell, so it has its own dedicated nova-conductor. That means the existing super conductor that we have no longer talks to compute nodes.\n\nOnce we have done all of the above, it now means we can easily add a new cell or two, each with its own DB and conductor and rabbit, etc.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_c93a55cc",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "I would move this bit first in the Nova group, i.e. there is a bunch of stuff that you will keep at the API layer for the first version.\n\nI see the existing conductor as a superconductor that happens to also be on the same rabbit as the child cell, so also does the work for the one compute cell.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_e9c15182",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "I know what you mean, I think, but I would be very clear on separate databases (what we already have) and separate database container (or service or instances).\n\ni.e. each service already has a unique connection string, but today there is only ever one DB cluster or DB instance I think?",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_09f2ad07",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "I don\u0027t understand how / why you can / would co-locate database with nova-compute, unless you try really really hard. I should probably look at the reference.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_e96f1190",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "Not sure I get why this is easier, but I am fine with that, assuming it is easier.\n\nI had assumed we just have the idea of a database connection string, it is either external or a database on kolla-ansible deployed mariadb cluster or a single node mariadb. And you define that for each service and each nova-cell, and we default to one cluster for everything like we do today.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_e91dd10f",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "I think what we can do is have a different HA proxy endpoint that spreads the read load between all servers. This can be used to help get better scale-out of the DB.\n\nWe should keep the current connection as the write connection, i.e. send all writes to only one of the galera nodes. Its a default oslo.db thing that just isn\u0027t used by all folks.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_a9ecb9f3",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "Hmm, we already have this for the database, as I understand it, there is a DB for the api, cell zero and child cell. I guess they may not all have different passwords, and they should.\n\nFor rabbit, its more that we move to different vhosts, and as such we get different credentails.\n\n... its probably a nit pick, it just confused me being separate, for some reason.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_a99a796b",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "this is often called the \"api_cell\" in Nova or \"top_cell\"... or is this something different?",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_29af6995",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "For me, the key bit is that cells are all in separate groups.\n\n... and PS we can do that with having a separate inventory file for each cell",
+      "range": {
+        "startLine": 161,
+        "startChar": 0,
+        "endLine": 163,
+        "endChar": 17
+      },
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_a9c5995d",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "hmm, I wasn\u0027t sure that is what other folks are calling monolithic cell... maybe call it something else?",
+      "range": {
+        "startLine": 168,
+        "startChar": 54,
+        "endLine": 168,
+        "endChar": 69
+      },
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_4913c5b9",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 354,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "Do you mean having a separate rabbit for oslo_notifications vs the service communication?\n\nThis is going to be important for designate sync users.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_291209b3",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 362,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "The big risk here is someone escaping the hypervisor. You want to limit the damage they can do if they get root on that system. It helps if you only have access to rabbit for the child cell.",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_095b8d87",
+        "filename": "specs/nova_cells.rst",
+        "patchSetId": 12
+      },
+      "lineNbr": 425,
+      "author": {
+        "id": 782
+      },
+      "writtenOn": "2019-07-03T17:28:09Z",
+      "side": 1,
+      "message": "at least one conductor for each cell, as they have to listen on different rabbitmq vhosts, at a minimum (they have access only do the cell DB)\n\nNeutron wise... maybe just say neutron agents use a vhost on the cell controller rabbitmq? i.e. neutorn api still runs on API controller",
+      "revId": "ddd774141c3d31c2efa1a2b877ca3b190eeb6f8d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
