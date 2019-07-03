@@ -367,7 +367,7 @@ There are a few options that are required to deploy Kolla-Ansible:
   User has to specify images that are going to be used for our deployment.
   In this guide `DockerHub <https://hub.docker.com/u/kolla/>`__ provided
   pre-built images are going to be used. To learn more about building
-  mechanism, please refer :kolla-doc:`Building Container Images
+  mechanism, please refer :kolla-doc: `Building Container Images
   <admin/image-building.html>`.
 
   Kolla provides choice of several Linux distributions in containers:
