@@ -26,6 +26,7 @@
 
 - include_tasks: ceph.yml
   when:
+    - kolla_action != "config"
     - enable_ceph | bool and nova_backend == "rbd"
     - inventory_hostname in groups['ceph-mon'] or
         inventory_hostname in groups['compute'] or
@@ -36,6 +37,7 @@
 
 - include_tasks: external_ceph.yml
   when:
+    - kolla_action != "config"
     - not enable_ceph | bool and (nova_backend == "rbd" or cinder_backend_ceph | bool)
     - inventory_hostname in groups['compute']
 

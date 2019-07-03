@@ -14,6 +14,7 @@
 
 - include_tasks: ceph.yml
   when:
+    - kolla_action != "config"
     - (enable_ceph | bool) and (cinder_backend_ceph | bool)
     - inventory_hostname in groups['ceph-mon'] or
         inventory_hostname in groups['cinder-api'] or
@@ -23,6 +24,7 @@
 
 - include_tasks: external_ceph.yml
   when:
+    - kolla_action != "config"
     - (enable_ceph | bool == False) and (cinder_backend_ceph | bool)
     - inventory_hostname in groups['cinder-volume'] or
       inventory_hostname in groups['cinder-backup']
