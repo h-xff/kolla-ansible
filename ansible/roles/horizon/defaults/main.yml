@@ -45,6 +45,8 @@ horizon_services:
         listen_port: "{{ horizon_listen_port }}"
         frontend_http_extra:
           - "balance source"
+          - "acl server_status path_beg /server-status"
+          - "http-request deny if server_status"
       horizon_external:
         enabled: "{{ enable_horizon }}"
         mode: "http"
@@ -53,6 +55,8 @@ horizon_services:
         listen_port: "{{ horizon_listen_port }}"
         frontend_http_extra:
           - "balance source"
+          - "acl server_status path_beg /server-status"
+          - "http-request deny if server_status"
       horizon_external_redirect:
         enabled: "{{ enable_horizon|bool and kolla_enable_tls_external|bool }}"
         mode: "redirect"
