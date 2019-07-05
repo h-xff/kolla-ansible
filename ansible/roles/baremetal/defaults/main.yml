@@ -76,6 +76,7 @@ easy_install_available: >-
           ansible_distribution_major_version is version(10, 'ge')) }}
 
 debian_pkg_install:
+ - "{{ if enable_ceph_nfs|bool %}dbus{% endif %}"
  - "{{ docker_apt_package }}"
  - git
  - "{% if not easy_install_available %}python-pip{% endif %}"
