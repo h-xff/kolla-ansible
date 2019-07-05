@@ -118,7 +118,7 @@ are not mandatory.
 
 
 Using an external journal drive
--------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. note::
 
@@ -179,6 +179,9 @@ Enable Ceph in ``/etc/kolla/globals.yml``:
 
    enable_ceph: "yes"
 
+Ceph RADOS Gateway
+~~~~~~~~~~~~~~~~~~
+
 RadosGW is optional, enable it in ``/etc/kolla/globals.yml``:
 
 .. code-block:: yaml
@@ -199,23 +202,6 @@ You can enable RadosGW to be registered as Swift in Keystone catalog:
     compatibility with Swift API completely. After changing the value, run the
     "reconfigure“ command to enable.
 
-Configure the Ceph store type in ``ansible/group_vars/all.yml``, the default
-value is ``bluestore`` in Rocky:
-
-.. code-block:: yaml
-
-   ceph_osd_store_type: "bluestore"
-
-.. note::
-
-    Regarding number of placement groups (PGs)
-
-    Kolla sets very conservative values for the number of PGs per pool
-    (`ceph_pool_pg_num` and `ceph_pool_pgp_num`). This is in order to ensure
-    the majority of users will be able to deploy Ceph out of the box. It is
-    *highly* recommended to consult the official Ceph documentation regarding
-    these values before running Ceph in any kind of production scenario.
-
 RGW requires a healthy cluster in order to be successfully deployed. On initial
 start up, RGW will create several pools. The first pool should be in an
 operational state to proceed with the second one, and so on. So, in the case of
@@ -229,6 +215,45 @@ copies for the pools before deployment. Modify the file
    [global]
    osd pool default size = 1
    osd pool default min size = 1
+
+NFS
+~~~
+
+NFS is an optional feature, please enable it in ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+   enable_ceph_nfs: "yes"
+
+.. note::
+
+   If you are using Ubuntu, please enable Ceph NFS before using
+   ``kolla-ansible bootstrap`` command - it will enable required rpcbind
+   configuration.
+
+Filestore type
+~~~~~~~~~~~~~~
+
+Configure the Ceph store type in ``ansible/group_vars/all.yml``, the default
+value is ``bluestore`` in Rocky:
+
+.. code-block:: yaml
+
+   ceph_osd_store_type: "bluestore"
+
+Recommendations
+---------------
+
+.. note::
+
+    Regarding number of placement groups (PGs)
+
+    Kolla sets very conservative values for the number of PGs per pool
+    (`ceph_pool_pg_num` and `ceph_pool_pgp_num`). This is in order to ensure
+    the majority of users will be able to deploy Ceph out of the box. It is
+    *highly* recommended to consult the official Ceph documentation regarding
+    these values before running Ceph in any kind of production scenario.
+
 
 To build a high performance and secure Ceph Storage Cluster, the Ceph community
 recommend the use of two separate networks: public network and cluster network.
