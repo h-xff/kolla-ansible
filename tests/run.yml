@@ -116,6 +116,18 @@
           when: "{{ scenario == 'ironic' }}"
       when: item.when | default(true)
 
+    - name: Regenerate globals for current
+      template:
+        src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+      vars:
+        is_previous_release: "{{ is_upgrade }}"
+      with_items:
+        # globals.yml
+        - src: "tests/templates/globals-default.j2"
+          dest: /etc/kolla/globals.yml
+      when: item.when | default(true)
+
     - block:
         - name: ensure ironic config directory exists
           file:
