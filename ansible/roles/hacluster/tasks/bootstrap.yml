@@ -1,0 +1,33 @@
+---
+- name: Ensure config directories exist
+  local_action: "file path={{ node_custom_config }}/{{ item }} state=directory"
+  changed_when: False
+  check_mode: no
+  run_once: True
+  with_items:
+    - hacluster-corosync
+    - hacluster-pacemaker
+
+- name: Check if Corosync authkey file exists
+  local_action: "stat path={{ node_custom_config }}/hacluster-corosync/authkey"
+  run_once: True
+  register: hacluster_corosync_authkey_file
+
+- name: Check if Pacemaker authkey file exists
+  local_action: "stat path={{ node_custom_config }}/hacluster-pacemaker/authkey"
+  run_once: True
+  register: hacluster_pacemaker_authkey_file
+
+- name: Generating Corosync authkey file
+  local_action: "command dd if=/dev/urandom of={{ node_custom_config }}/hacluster-corosync/authkey bs=4096 count=1"
+  changed_when: False
+  check_mode: no
+  run_once: True
+  when: hacluster_corosync_authkey_file.stat.exists == False 
+
+- name: Generating Pacemaker authkey file
+  local_action: "command dd if=/dev/urandom of={{ node_custom_config }}/hacluster-pacemaker/authkey bs=4096 count=1"
+  changed_when: False
+  check_mode: no
+  run_once: True
+  when: hacluster_pacemaker_authkey_file.stat.exists == False 
