@@ -601,6 +601,13 @@
   tasks:
     - name: Post-reconfigure sanity checks
       block:
+        - name: Run test-masakari.sh script
+          script:
+            cmd: test-masakari.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "masakari"
+
         - name: Run check-failure.sh script
           shell:
             cmd: tests/check-failure.sh
