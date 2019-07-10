@@ -17,6 +17,20 @@
     - container_facts['neutron_server'] is not defined
     - inventory_hostname in groups['neutron-server']
 
+# NOTE(yoctozepto): not using 'fail' module to have proper 'skipping/ok/fatal' behavior (otherwise there is no 'ok' to observe)
+- name: Check tunnel interface address is correct
+  debug:
+    msg:  # no message on purpose
+  vars:
+    service: "{{ neutron_services[item] }}"
+  failed_when:
+    # below checks whether interface and IPv4 address match (and also that they are both defined)
+    - tunnel_interface_address != hostvars[inventory_hostname]['ansible_' + tunnel_interface]['ipv4']['address']
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  loop: "{{ services_requiring_tunnel_interface }}"
+
 - name: Checking number of network agents
   local_action: fail msg="Number of network agents are less than two when enabling agent ha"
   changed_when: false
