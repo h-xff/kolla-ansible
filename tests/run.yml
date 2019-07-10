@@ -113,6 +113,18 @@
           when: scenario == "bifrost"
       when: item.when | default(true)
 
+    - name: Regenerate globals for current
+      template:
+        src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+      vars:
+        is_previous_release: "{{ is_upgrade }}"
+      with_items:
+        # globals.yml
+        - src: "tests/templates/globals-default.j2"
+          dest: /etc/kolla/globals.yml
+      when: item.when | default(true)
+
     - name: install kolla-ansible requirements
       pip:
         requirements: "{{ kolla_ansible_src_dir }}/requirements.txt"
