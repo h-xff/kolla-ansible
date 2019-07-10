@@ -2,7 +2,7 @@
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
 network_interface: "{{ api_interface_name }}"
-docker_restart_policy: "never"
+docker_restart_policy: "no"
 
 # Use a random router id, otherwise it may result in the same router id
 # in the CI gate.
@@ -47,12 +47,16 @@ ceph_pool_pgp_num: 8
 # This is experimental feature, disable if gate fail.
 # In multinode jobs without ceph rolling upgrade fails.
 glance_enable_rolling_upgrade: "yes"
+{% else %}
+# NOTE(yoctozepto): in case ceph is *not* used, we have to use the ansible node (primary)
+# to avoid inventory randomness in Zuul (YAML format) because we use primary as the
+# API endpoint (no HAProxy in CI currently)
+glance_api_hosts: ["{{ inventory_hostname }}"]
 {% endif %}
 
 {% if scenario == "cinder-lvm" %}
 enable_cinder: "yes"
 enable_cinder_backend_lvm: "yes"
-glance_api_hosts: ["{{ inventory_hostname }}"]
 {% endif %}
 
 {% if scenario == "zun" %}
@@ -63,7 +67,6 @@ docker_custom_option: " -H unix:///var/run/docker.sock -H tcp://{{ api_interface
 {% endif %}
 
 {% if scenario == "scenario_nfv" %}
-glance_api_hosts: ["{{ inventory_hostname }}"]
 enable_tacker: "yes"
 enable_neutron_sfc: "yes"
 enable_mistral: "yes"
