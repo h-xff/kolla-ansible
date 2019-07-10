@@ -19,11 +19,18 @@ function test_masakari_logged {
     # between what the client send and what the API should received.
     CLIENT_OPTS="--os-ha-api-version 1.0"
 
-    # Get the first Nova compute
-    if ! HYPERVISOR=$(openstack hypervisor list -f value -c 'Hypervisor Hostname' | head -n1); then
-        echo "Unable to get Nova hypervisor list"
-        return 1
-    fi
+    # Get all hypervisors names
+    # NOTE(yoctozepto): it's done this way, similarly to how baremetal drivers 
+    # are handled in Ironic, because osc is bad at piping when the pipe closes -
+    # it fails with "Broken pipe" error;
+    # most other ways would either hide issues or break for no valid reason
+    local hypervisors
+    hypervisors=$(openstack hypervisor list -f value -c 'Hypervisor Hostname')
+
+    # Choose first
+    # TODO(yoctozepto): most likely should use them all or a subset, not one
+    local HYPERVISOR
+    HYPERVISOR=$(echo "$hypervisors" | head -n1)
 
     # Create Masakari segment
     if ! openstack $CLIENT_OPTS segment create test_segment auto COMPUTE; then
