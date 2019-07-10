@@ -1,0 +1,43 @@
+totem {
+    version: 2
+    cluster_name: kolla-hacluster
+    # These prevent startup.
+    #crypto_cipher: aes256
+    #crypto_hash: sha256
+    transport: udpu
+    interface {
+        ringnumber: 0
+        bindnetaddr: {{ api_interface_address }}
+        mcastport: {{ hacluster_corosync_port }}
+    }
+}
+
+nodelist {
+{% for host in groups['hacluster'] | sort %}
+    node {
+        ring0_addr: {{ 'api' | kolla_address(host) }}
+        name: {{ hostvars[host]['ansible_hostname'] }}
+        nodeid: {{ loop.index }}
+    }
+{% endfor %}
+}
+
+quorum {
+    provider: corosync_votequorum
+{% if groups['hacluster'] | length == 2 %}
+    two_node: 1
+{% endif %}
+}
+
+service {
+     name: pacemaker
+     ver: 1
+}
+
+logging {
+    debug: {{ 'on' if openstack_logging_debug | bool else 'off' }}
+    to_logfile: yes
+    logfile: /var/log/kolla/hacluster/corosync.log
+    to_syslog: yes
+    timestamp: on
+}
