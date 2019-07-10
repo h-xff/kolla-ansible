@@ -179,6 +179,19 @@
 - set_fact:
     haproxy_stat: "{{ haproxy_stat_shell.stdout|default('') }}"
 
+- name: Checking free port for pcsd UI HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ hacluster_pcs_ui_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - enable_hacluster | bool
+    - inventory_hostname in groups['hacluster']
+    - haproxy_stat.find('hacluster_pcs_ui') == -1
+    - "host_running_haproxy == 'None'"
+
 - name: Checking free port for Aodh API HAProxy
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
