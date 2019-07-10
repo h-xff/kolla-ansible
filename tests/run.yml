@@ -79,8 +79,9 @@
     # repo is only available on the remote node, so use the remote-template
     # role.
     - name: generate configuration files
-      include_role:
-        role: remote-template
+      template:
+        src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
       vars:
         is_previous_release: "{{ is_upgrade }}"
         infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8082/"
