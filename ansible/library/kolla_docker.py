@@ -120,9 +120,6 @@ options:
       - Set docker ipc namespace
     required: False
     type: str
-    default: None
-    choices:
-      - host
   cap_add:
     description:
       - Add capabilities to docker container
@@ -936,10 +933,7 @@ def generate_module():
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
         image=dict(required=False, type='str'),
-        ipc_mode=dict(required=False, type='str', choices=['',
-                                                           'host',
-                                                           'private',
-                                                           'shareable']),
+        ipc_mode=dict(required=False, type='str'),
         cap_add=dict(required=False, type='list', default=list()),
         security_opt=dict(required=False, type='list', default=list()),
         pid_mode=dict(required=False, type='str', choices=['host', '']),
