@@ -1,0 +1,88 @@
+---
+- name: Set hacluster user password
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  shell: echo "hacluster:{{ hacluster_password }}" | docker exec -i {{ service.container_name }} chpasswd
+  changed_when: false
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Authenticate pcs daemons
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  command: docker exec -i {{ service.container_name }} pcs cluster auth -u hacluster -p {{ hacluster_password }}
+  changed_when: false
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Check if remote node is already authenticated
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  shell: docker exec -i {{ service.container_name }} pcs status | grep {{ hostvars[item]['ansible_hostname'] }} || true
+  register: pcs_authenticated
+  changed_when: false
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items: "{{ groups['hacluster-remote'] }}"
+
+- name: Authenticate remote nodes to HAcluster
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  command: docker exec -i {{ service.container_name }} pcs cluster auth {{ hostvars[item]['ansible_hostname'] }} -u hacluster -p {{ hacluster_password }}
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - hostvars[item]['ansible_hostname'] not in pcs_authenticated.results.0.stdout
+  with_items: "{{ groups['hacluster-remote'] }}"
+
+- name: Add remote nodes to HAcluster
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  command: docker exec -i {{ service.container_name }} pcs cluster node add-remote {{ hostvars[item]['ansible_hostname'] }}
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - hostvars[item]['ansible_hostname'] not in pcs_authenticated.results.0.stdout
+  with_items: "{{ groups['hacluster-remote'] }}"
+
+- name: Check stonith status
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  shell: docker exec -i {{ service.container_name }} pcs property | grep stonith-enabled
+  register: pcs_stonith
+  changed_when: false
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Disable stonith property
+  vars:
+    service: "{{ hacluster_services['hacluster-pcs'] }}"
+  command: docker exec -i {{ service.container_name }} pcs property set stonith-enabled=false
+  run_once: true
+  become: true
+  when:
+    - kolla_action != "config"
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - ("true" in pcs_stonith.stdout)
