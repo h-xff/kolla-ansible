@@ -160,7 +160,7 @@ options:
     required: False
     type: str
     choices:
-      - never
+      - no
       - on-failure
       - always
       - unless-stopped
@@ -675,16 +675,13 @@ class DockerWorker(object):
             dimensions = self.parse_dimensions(dimensions)
             options.update(dimensions)
 
-        if self.params.get('restart_policy') in ['on-failure',
-                                                 'always',
-                                                 'unless-stopped']:
-            policy = {'Name': self.params.get('restart_policy')}
-            # NOTE(Jeffrey4l): MaximumRetryCount is only needed for on-failure
-            # policy
-            if self.params.get('restart_policy') == 'on-failure':
-                retries = self.params.get('restart_retries')
-                policy['MaximumRetryCount'] = retries
-            options['restart_policy'] = policy
+        policy = {'Name': self.params.get('restart_policy')}
+        # NOTE(Jeffrey4l): MaximumRetryCount is only needed for on-failure
+        # policy
+        if self.params.get('restart_policy') == 'on-failure':
+            retries = self.params.get('restart_retries')
+            policy['MaximumRetryCount'] = retries
+        options['restart_policy'] = policy
 
         if binds:
             options['binds'] = binds
@@ -917,7 +914,6 @@ def generate_module():
         remove_on_exit=dict(required=False, type='bool', default=True),
         restart_policy=dict(required=False, type='str', choices=[
                             'no',
-                            'never',
                             'on-failure',
                             'always',
                             'unless-stopped']),
