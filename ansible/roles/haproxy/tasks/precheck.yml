@@ -169,6 +169,14 @@
     - inventory_hostname in groups['haproxy']
     - api_interface_address != kolla_internal_vip_address
 
+- command: ip -o addr show dev {{ api_interface }}
+  register: ip_addr_output
+  changed_when: false
+  failed_when: false
+
+- debug:
+    var: ip_addr_output
+
 - name: Checking if kolla_internal_vip_address is in the same network as api_interface on all nodes
   command: ip -o addr show dev {{ api_interface }}
   register: ip_addr_output
