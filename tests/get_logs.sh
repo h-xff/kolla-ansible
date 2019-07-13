@@ -27,6 +27,12 @@ copy_logs() {
     parted -l > ${LOG_DIR}/system_logs/parted-l.txt
     mount > ${LOG_DIR}/system_logs/mount.txt
     env > ${LOG_DIR}/system_logs/env.txt
+    ip a > ${LOG_DIR}/system_logs/ip.txt
+    ip l >> ${LOG_DIR}/system_logs/ip.txt
+    ip r >> ${LOG_DIR}/system_logs/ip.txt
+    ping -c 4 169.254.169.10 >> ${LOG_DIR}/system_logs/ip.txt
+    iptables -v -n -L > ${LOG_DIR}/system_logs/iptables.txt
+    ss -putona > ${LOG_DIR}/system_logs/ss.txt
 
     if [ `command -v dpkg` ]; then
         dpkg -l > ${LOG_DIR}/system_logs/dpkg-l.txt
