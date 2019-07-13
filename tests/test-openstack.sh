@@ -104,6 +104,7 @@ function test_dashboard {
 
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
+    export DASHBOARD_URL=${OS_AUTH_URL%:*}
     . ~/openstackclient-venv/bin/activate
     test_smoke
     test_instance_boot
