@@ -12,6 +12,57 @@
         disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
+    - name: Create VXLAN interface
+      become: true
+      vars:
+        local_ip: "{{ nodepool.private_ipv4 }}"
+        vni: 10001
+        # Find the interface to which the nodepool private IP is assigned.
+        nodepool_private_fact: >-
+          {{ ansible_interfaces |
+             map('extract', ansible_facts) |
+             selectattr('ipv4.address', 'defined') |
+             selectattr('ipv4.address', 'equalto', nodepool.private_ipv4) |
+             first }}
+        # Allow 50 bytes overhead for VXLAN headers.
+        mtu: "{{ nodepool_private_fact.mtu | int - 50 }}"
+      command: ip link add vxlan0 type vxlan id {{ vni }} dstport 4789 local {{ local_ip }} mtu {{ mtu }}
+
+    - name: Bring VXLAN interface up
+      become: true
+      command: ip link set vxlan0 up
+
+    - name: Add fdb entries for BUM traffic
+      become: true
+      vars:
+        dest_ip: "{{ hostvars[item].nodepool.private_ipv4 }}"
+      command: bridge fdb append 00:00:00:00:00:00 dev vxlan0 dst {{ dest_ip }}
+      with_inventory_hostnames: all
+      when: item != inventory_hostname
+
+    - name: Add IP address for VXLAN network
+      become: true
+      vars:
+        vxlan_ip: "169.254.169.{{ groups['all'].index(inventory_hostname) + 1 }}"
+      command: ip address add {{ vxlan_ip }}/24 dev vxlan0
+
+    - name: Accept traffic on the VXLAN network
+      become: yes
+      iptables:
+        state: present
+        action: insert
+        chain: INPUT
+        ip_version: ipv4
+        source: "169.254.169.0/24"
+        destination: "169.254.169.0/24"
+        jump: ACCEPT
+
+    - name: Ping across VXLAN
+      vars:
+        vxlan_ip: "169.254.169.{{ groups['all'].index(item) + 1 }}"
+      command: ping -c1 {{ vxlan_ip }}
+      with_inventory_hostnames: all
+
 - hosts: primary
   vars:
     kolla_inventory_path: "/etc/kolla/inventory"
@@ -23,18 +74,10 @@
     is_upgrade: "{{ 'upgrade' in scenario }}"
     is_ceph: "{{ 'ceph' in scenario }}"
   tasks:
-    # FIXME: in multi node env, api_interface may be different on each node.
     - name: detect api_interface_name variable
-      vars:
-        ansible_interface_name: "ansible_{{ item.replace('-', '_') }}"
-        api_interface_address: "{{ hostvars[inventory_hostname]['nodepool']['private_ipv4'] }}"
       set_fact:
-        api_interface_name: "{{ item }}"
-        api_interface_address: "{{ api_interface_address }}"
-      when:
-        - hostvars[inventory_hostname][ansible_interface_name]['ipv4'] is defined
-        - hostvars[inventory_hostname][ansible_interface_name]['ipv4']['address'] == api_interface_address
-      with_items: "{{ ansible_interfaces }}"
+        api_interface_name: vxlan0
+        api_interface_address: "169.254.169.{{ groups['all'].index(inventory_hostname) + 1 }}"
 
     - name: detect whether need build images
       set_fact:
