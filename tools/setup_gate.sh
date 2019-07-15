@@ -98,18 +98,21 @@ function setup_ansible {
     else
         ANSIBLE_VERSION="<2.6"
     fi
+
     # TODO(SamYaple): Move to virtualenv
-    sudo -H pip install -U "ansible${ANSIBLE_VERSION}" "docker>=2.0.0" "python-openstackclient" "ara<1.0.0" "cmd2<0.9.0"
+    sudo pip install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
+
+    # Prepare virtualenv for openstack deployment tests
+    virtualenv ~/openstackclient-venv
+    ~/openstackclient-venv/bin/pip install -U pip
+    ~/openstackclient-venv/bin/pip install python-openstackclient
     if [[ $ACTION == "zun" ]]; then
-        sudo -H pip install -U "python-zunclient"
+        ~/openstackclient-venv/bin/pip install python-zunclient
     fi
     if [[ $ACTION == ironic ]]; then
-        # NOTE(mgoddard): Installing python-ironicclient to site-packages fails
-        # due to pip 10 distutils issue with ipaddress package.
-        virtualenv ~/ironic-venv
-        ~/ironic-venv/bin/pip install -U pip
-        ~/ironic-venv/bin/pip install python-openstackclient python-ironicclient
+        ~/openstackclient-venv/bin/pip install python-ironicclient
     fi
+
     detect_distro
 
     sudo mkdir /etc/ansible
