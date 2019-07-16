@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "7faddb67_314f2035",
+        "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2019-07-16T08:31:59Z",
+      "side": 1,
+      "message": "Then we leave it alone. ;-)",
+      "parentUuid": "7faddb67_f1a188f9",
+      "range": {
+        "startLine": 3,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 11
+      },
+      "revId": "26675bd12eb2678eb238fe879cc07ddf451c9f98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_f153c815",
         "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
         "patchSetId": 2
@@ -36,6 +60,30 @@
       "writtenOn": "2019-07-16T08:22:09Z",
       "side": 1,
       "message": "Do we also need to configure notification topics? For example, nova has this:\n\nnova_notification_topics:\n  - name: notifications\n    enabled: \"{{ enable_ceilometer | bool or enable_searchlight | bool or enable_neutron_infoblox_ipam_agent | bool }}\"\n  - name: notifications_designate\n    enabled: \"{{ enable_designate | bool }}\"\n  - name: vitrage_notifications\n    enabled: \"{{ enable_vitrage | bool }}\"\n\nnova_enabled_notification_topics: \"{{ nova_notification_topics | selectattr(\u0027enabled\u0027, \u0027equalto\u0027, true) | list }}\"\n\nIt also only sets the driver if one or more topics are configured. This pattern seems to be fairly consistent throughout kolla-ansible.",
+      "range": {
+        "startLine": 58,
+        "startChar": 0,
+        "endLine": 58,
+        "endChar": 20
+      },
+      "revId": "26675bd12eb2678eb238fe879cc07ddf451c9f98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_f10bc8d2",
+        "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2019-07-16T08:31:59Z",
+      "side": 1,
+      "message": "Yeah, I had that thought too but forgot. The thing with keystone is probably that it\u0027s external systems that would like to listen for its notifications anyway.\nThe default topic is \u0027notifications\u0027 which probably is wrong in many cases unless we like all notifications in one bag.",
+      "parentUuid": "7faddb67_f153c815",
       "range": {
         "startLine": 58,
         "startChar": 0,
