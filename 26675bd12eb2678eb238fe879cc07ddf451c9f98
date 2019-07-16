@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7faddb67_f1a188f9",
+        "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-07-16T08:22:09Z",
+      "side": 1,
+      "message": "This would be better represented by a \u0027keystone_notification_format\u0027 variable, but we normally don\u0027t provide variables that map to a single config option.",
+      "range": {
+        "startLine": 3,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 11
+      },
+      "revId": "26675bd12eb2678eb238fe879cc07ddf451c9f98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_f153c815",
+        "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-07-16T08:22:09Z",
+      "side": 1,
+      "message": "Do we also need to configure notification topics? For example, nova has this:\n\nnova_notification_topics:\n  - name: notifications\n    enabled: \"{{ enable_ceilometer | bool or enable_searchlight | bool or enable_neutron_infoblox_ipam_agent | bool }}\"\n  - name: notifications_designate\n    enabled: \"{{ enable_designate | bool }}\"\n  - name: vitrage_notifications\n    enabled: \"{{ enable_vitrage | bool }}\"\n\nnova_enabled_notification_topics: \"{{ nova_notification_topics | selectattr(\u0027enabled\u0027, \u0027equalto\u0027, true) | list }}\"\n\nIt also only sets the driver if one or more topics are configured. This pattern seems to be fairly consistent throughout kolla-ansible.",
+      "range": {
+        "startLine": 58,
+        "startChar": 0,
+        "endLine": 58,
+        "endChar": 20
+      },
+      "revId": "26675bd12eb2678eb238fe879cc07ddf451c9f98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
