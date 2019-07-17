@@ -1,4 +1,11 @@
 ---
+- name: Check whether ipv6 module is loaded
+  become: true
+  shell: "lsmod | grep ipv6"
+  register: ipv6_mode
+  changed_when: false
+  failed_when: false
+
 - name: Setting sysctl values
   sysctl: name={{ item.name }} value={{ item.value }} sysctl_set=yes
   become: true
@@ -8,6 +15,17 @@
     - { name: "net.unix.max_dgram_qlen", value: 128}
   when:
     - set_sysctl | bool
+    - ipv6_mode.rc == 0
+
+- name: Setting sysctl values
+  sysctl: name={{ item.name }} value={{ item.value }} sysctl_set=yes
+  become: true
+  with_items:
+    - { name: "net.ipv4.ip_nonlocal_bind", value: 1}
+    - { name: "net.unix.max_dgram_qlen", value: 128}
+  when:
+    - set_sysctl | bool
+    - ipv6_mode.rc != 0
 
 - name: Ensuring config directories exist
   file:
