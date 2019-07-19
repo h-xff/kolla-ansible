@@ -130,6 +130,16 @@ Run the command to pull the ``6.0.0`` images for staging:
 At a convenient time, the upgrade can now be run (it will complete more
 quickly if the images have been staged ahead of time).
 
+Re-bootstrap the hosts
+----------------------
+
+There might be changes to ``bootstrap-servers`` function between major releases,
+that will require performing a re-bootstrap:
+
+.. code-block:: console
+
+   kolla-ansible bootstrap-servers
+
 Perform the Upgrade
 -------------------
 
