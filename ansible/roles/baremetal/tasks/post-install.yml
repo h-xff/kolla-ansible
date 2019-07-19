@@ -85,6 +85,21 @@
     name: docker
     daemon_reload: yes
 
+- name: Configure dbus ganesha policy
+  become: True
+  template:
+    src: something.j2
+    dest: /etc/dbus/system.d/org.ganesha.nfsd.conf
+  register: dbus_ganesha_configured
+  when: enable_ceph_nfs | bool
+
+- name: Reload dbus service
+  become: True
+  systemd:
+    name: dbus
+    state: reloaded
+  when: enable_ceph_nfs | bool
+
 - name: Get stat of libvirtd apparmor profile
   stat:
     path: /etc/apparmor.d/usr.sbin.libvirtd
