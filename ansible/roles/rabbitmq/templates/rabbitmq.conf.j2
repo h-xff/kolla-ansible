@@ -2,7 +2,13 @@ listeners.tcp.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 {% if rabbitmq_hipe_compile|bool %}
 hipe_compile = true
 {% endif %}
+{% if groups[role_rabbitmq_groups] | length >= 3 %}
+{# NOTE: to avoid split-brain #}
+cluster_partition_handling = pause_minority
+{% else %}
+{# NOTE: for 2-node clusters pause_minority would prevent HA - no quorum except for both alive #}
 cluster_partition_handling = autoheal
+{% endif %}
 
 management.listener.ip = {{ api_interface_address }}
 management.listener.port = {{ role_rabbitmq_management_port }}
