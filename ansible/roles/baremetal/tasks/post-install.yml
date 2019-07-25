@@ -55,28 +55,78 @@
   become: True
   when: not create_kolla_user | bool
 
-- name: Ensure docker service directory exists
+- name: Ensure docker config directory exists
   file:
-    path: /etc/systemd/system/docker.service.d
+    path: /etc/docker
     state: directory
-    recurse: yes
   become: True
 
-- name: Check dockerd exists
-  stat: path=/usr/bin/dockerd
-  register: dockerd_exists
+- name: check if docker config file exists
+  stat:
+    path: /etc/docker/daemon.json
+  register: daemon_json
 
-- name: Setting docker daemon name
+- name: read docker config
+  include_vars:
+    file: /etc/docker/daemon.json
+    name: docker_config
+  when: daemon_json.stat.exists
+
+- name: merge custom docker config
   set_fact:
-    docker_binary_name: "dockerd"
+    docker_config: "{{ docker_config | combine(docker_custom_config) }}"
+  when: docker_custom_config_used | bool
+
+- name: setup docker registries
+  vars:
+    registries: ["{{ docker_registry }}"]
+  set_fact:
+    docker_config: "{{ docker_config | combine({'insecure-registries': registries}) }}"
+  when: docker_registry_insecure | bool
+
+- name: setup docker storage driver
+  set_fact:
+    docker_config: "{{ docker_config | combine({'storage-driver': docker_storage_driver}) }}"
+  when: docker_storage_driver
+
+- name: setup docker runtime directory
+  set_fact:
+    docker_config: "{{ docker_config | combine({'data-root': docker_runtime_directory}) }}"
+  when: docker_runtime_directory
+
+- name: setup docker logs
+  vars:
+    docker_log_opts: { "max-file": "{{ docker_log_max_file }}", "max-size": "{{ docker_log_max_size }}" }
+  set_fact:
+    docker_config: "{{ docker_config | combine({'log-opts': docker_log_opts}) }}"
+
+- name: get insecure registries from docker_custom_config
+  set_fact:
+    registries: "{{ registries + [item] }}"
+  with_items: "{{ docker_custom_config['insecure-registries'] }}"
   when:
-    dockerd_exists.stat.exists == True
+    - docker_custom_config_used | bool
+    - docker_custom_config['insecure-registries'] is defined
+
+- name: setup custom docker registries
+  set_fact:
+    docker_config: "{{ docker_config | combine({'insecure-registries': registries}) }}"
+  when:
+    - docker_custom_config_used | bool
+    - docker_custom_config['insecure-registries'] is defined
+
+- name: Remove old docker options file
+  become: True
+  file:
+    path: /etc/systemd/system/docker.service.d/kolla.conf
+    state: absent
 
 - name: Configure docker service
   become: True
-  template:
-    src: docker_systemd_service.j2
-    dest: /etc/systemd/system/docker.service.d/kolla.conf
+  copy:
+    content: "{{ docker_config | to_nice_json }}"
+    dest: /etc/docker/daemon.json
+    mode: 0644
   register: docker_configured
 
 - name: Reload docker service file
