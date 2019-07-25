@@ -30,7 +30,7 @@ docker_namespace: "kolla"
 # NOTE(yoctozepto): this is required here for CI because we run templating
 # of docker systemd command only once, using the previous release when upgrading
 # also note: atm upgrade would conflict with the zun profile which uses this var
-docker_custom_option: "--insecure-registry {{ api_interface_address }}:4000"
+docker_registry: "{{ api_interface_address }}:4000"
 {% endif %}
 {% if not is_previous_release %}
 openstack_release: "{{ zuul.branch | basename }}"
@@ -68,7 +68,7 @@ enable_cinder_backend_lvm: "yes"
 enable_zun: "yes"
 enable_kuryr: "yes"
 enable_etcd: "yes"
-docker_custom_option: " -H unix:///var/run/docker.sock -H tcp://{{ api_interface_address }}:2375 --cluster-store=etcd://{{ api_interface_address }}:2379 --cluster-advertise={{ api_interface_address }}:2375"
+docker_config: [ "host": "unix:///var/run/docker.sock", "host": "tcp://{{ api_interface_address }}:2375", "cluster-store": "etcd://{{ api_interface_address }}:2379", "cluster-advertise": "{{ api_interface_address }}:2375"]
 {% endif %}
 
 {% if scenario == "scenario_nfv" %}
