@@ -3,18 +3,16 @@
   kolla_toolbox:
     module_name: mysql_db
     module_args:
-      login_host: "{{ database_address }}"
-      login_port: "{{ database_port }}"
-      login_user: "{{ database_user }}"
-      login_password: "{{ database_password }}"
+      login_host: "{{ role_nova_cell_database_address }}"
+      login_port: "{{ role_nova_cell_database_port }}"
+      login_user: "{{ role_nova_cell_database_user }}"
+      login_password: "{{ role_nova_cell_database_password }}"
       name: "{{ item }}"
   register: database
   run_once: True
-  delegate_to: "{{ groups['nova-api'][0] }}"
+  delegate_to: "{{ groups[role_nova_cell_conductor_group][0] }}"
   with_items:
-    - "{{ nova_database_name }}"
-    - "{{ nova_database_name }}_cell0"
-    - "{{ nova_api_database_name }}"
+    - "{{ role_nova_cell_database_name }}" # TODO get rid of this if we only need one
   when:
     - not use_preconfigured_databases | bool
 
@@ -22,27 +20,21 @@
   kolla_toolbox:
     module_name: mysql_user
     module_args:
-      login_host: "{{ database_address }}"
-      login_port: "{{ database_port }}"
-      login_user: "{{ database_user }}"
-      login_password: "{{ database_password }}"
-      name: "{{ item.database_username }}"
+      login_host: "{{ role_nova_cell_database_address }}"
+      login_port: "{{ role_nova_cell_database_port }}"
+      login_user: "{{ role_nova_cell_database_user }}"
+      login_password: "{{ role_nova_cell_database_password }}"
+      name: "{{ item.database_username }}" # TODO Get rid of this if we only need 1 user now
       password: "{{ item.database_password }}"
       host: "%"
       priv: "{{ item.database_name }}.*:ALL"
       append_privs: "yes"
   with_items:
-    - database_name: "{{ nova_database_name }}"
-      database_username: "{{ nova_database_user }}"
-      database_password: "{{ nova_database_password }}"
-    - database_name: "{{ nova_database_name }}_cell0"
-      database_username: "{{ nova_database_user }}"
-      database_password: "{{ nova_database_password }}"
-    - database_name: "{{ nova_api_database_name }}"
-      database_username: "{{ nova_api_database_user }}"
-      database_password: "{{ nova_api_database_password }}"
+    - database_name: "{{ role_nova_cell_database_name }}"
+      database_username: "{{ role_nova_cell_database_user }}"
+      database_password: "{{ role_nova_cell_database_password }}"
   run_once: True
-  delegate_to: "{{ groups['nova-api'][0] }}"
+  delegate_to: "{{ groups[role_nova_cell_conductor_group][0] }}"
   when:
     - database.changed
     - not use_preconfigured_databases | bool

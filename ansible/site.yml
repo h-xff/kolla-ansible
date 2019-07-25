@@ -711,13 +711,37 @@
         tags: placement,
         when: enable_placement | bool }
 
-- name: Apply role nova
+- name: Apply role nova-cell
   gather_facts: false
   hosts:
     - ceph-mon
     - compute
-    - nova-api
     - nova-conductor
+    - '&enable_nova_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: nova-cell,
+        tags: nova,
+        role_nova_cell_compute_group: 'compute',
+        role_nova_cell_conductor_group: 'nova-conductor',
+        role_nova_cell_rpc_user: '{{ om_rpc_user }}',
+        role_nova_cell_rpc_password: '{{ om_rpc_password }}',
+        role_nova_cell_rpc_port: '{{ om_rpc_port }}',
+        role_nova_cell_rpc_group_name: '{{ om_rpc_group }}',
+        # TODO: We should support a separate cluster for this
+        role_nova_cell_notify_user: '{{ om_notify_user }}',
+        role_nova_cell_notify_password: '{{ om_notify_password }}',
+        role_nova_cell_notify_port: '{{ om_notify_port }}',
+        role_nova_cell_notify_group: '{{ om_notify_group }}',
+        role_nova_cell_database_port: '{{ database_port }}',
+        role_nova_cell_database_password: '{{ database_password }}',
+        when: enable_nova | bool }
+
+- name: Apply role nova
+  gather_facts: false
+  hosts:
+    - ceph-mon # Remove?
+    - nova-api
     - nova-novncproxy
     - nova-scheduler
     - '&enable_nova_True'

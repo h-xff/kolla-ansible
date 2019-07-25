@@ -2,22 +2,6 @@
 project_name: "nova"
 
 nova_services:
-  nova-libvirt:
-    container_name: nova_libvirt
-    group: compute
-    enabled: "{{ nova_compute_virt_type in ['kvm', 'qemu'] }}"
-    image: "{{ nova_libvirt_image_full }}"
-    pid_mode: "host"
-    privileged: True
-    volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes }}"
-    dimensions: "{{ nova_libvirt_dimensions }}"
-  nova-ssh:
-    container_name: "nova_ssh"
-    group: "compute"
-    image: "{{ nova_ssh_image_full }}"
-    enabled: "{{ enable_nova_ssh | bool }}"
-    volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
-    dimensions: "{{ nova_ssh_dimensions }}"
   nova-api:
     container_name: "nova_api"
     group: "nova-api"
@@ -130,24 +114,6 @@ nova_services:
         listen_port: "{{ nova_serialproxy_listen_port }}"
         backend_http_extra:
           - "timeout tunnel {{ haproxy_nova_serialconsole_proxy_tunnel_timeout }}"
-  nova-conductor:
-    container_name: "nova_conductor"
-    group: "nova-conductor"
-    enabled: True
-    image: "{{ nova_conductor_image_full }}"
-    volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
-    dimensions: "{{ nova_conductor_dimensions }}"
-  nova-compute:
-    container_name: "nova_compute"
-    group: "compute"
-    image: "{{ nova_compute_image_full }}"
-    environment:
-      LIBGUESTFS_BACKEND: "direct"
-    privileged: True
-    enabled: "{{ not enable_nova_fake | bool }}"
-    ipc_mode: "host"
-    volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes }}"
-    dimensions: "{{ nova_compute_dimensions }}"
   nova-compute-ironic:
     container_name: "nova_compute_ironic"
     group: "nova-compute-ironic"
@@ -203,19 +169,6 @@ nova_api_database_address: "{{ database_address }}:{{ database_port }}"
 nova_install_type: "{{ kolla_install_type }}"
 nova_tag: "{{ openstack_release }}"
 
-nova_libvirt_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-libvirt"
-nova_libvirt_tag: "{{ nova_tag }}"
-nova_libvirt_image_full: "{{ nova_libvirt_image }}:{{ nova_libvirt_tag }}"
-nova_libvirt_cpu_mode: "{{ 'host-passthrough' if ansible_architecture == 'aarch64' else '' }}"
-
-nova_ssh_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-ssh"
-nova_ssh_tag: "{{ nova_tag }}"
-nova_ssh_image_full: "{{ nova_ssh_image }}:{{ nova_ssh_tag }}"
-
-nova_conductor_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-conductor"
-nova_conductor_tag: "{{ nova_tag }}"
-nova_conductor_image_full: "{{ nova_conductor_image }}:{{ nova_conductor_tag }}"
-
 nova_consoleauth_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-consoleauth"
 nova_consoleauth_tag: "{{ nova_tag }}"
 nova_consoleauth_image_full: "{{ nova_consoleauth_image }}:{{ nova_consoleauth_tag }}"
@@ -232,10 +185,6 @@ nova_scheduler_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ 
 nova_scheduler_tag: "{{ nova_tag }}"
 nova_scheduler_image_full: "{{ nova_scheduler_image }}:{{ nova_scheduler_tag }}"
 
-nova_compute_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-compute"
-nova_compute_tag: "{{ nova_tag }}"
-nova_compute_image_full: "{{ nova_compute_image }}:{{ nova_compute_tag }}"
-
 nova_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-api"
 nova_api_tag: "{{ nova_tag }}"
 nova_api_image_full: "{{ nova_api_image }}:{{ nova_api_tag }}"
@@ -248,38 +197,14 @@ nova_serialproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{
 nova_serialproxy_tag: "{{ nova_tag }}"
 nova_serialproxy_image_full: "{{ nova_serialproxy_image }}:{{ nova_serialproxy_tag }}"
 
-nova_libvirt_dimensions: "{{ default_container_dimensions }}"
-nova_ssh_dimensions: "{{ default_container_dimensions }}"
 nova_api_dimensions: "{{ default_container_dimensions }}"
 nova_consoleauth_dimensions: "{{ default_container_dimensions }}"
 nova_novncproxy_dimensions: "{{ default_container_dimensions }}"
 nova_scheduler_dimensions: "{{ default_container_dimensions }}"
 nova_spicehtml5proxy_dimensions: "{{ default_container_dimensions }}"
 nova_serialproxy_dimensions: "{{ default_container_dimensions }}"
-nova_conductor_dimensions: "{{ default_container_dimensions }}"
-nova_compute_dimensions: "{{ default_container_dimensions }}"
 nova_compute_ironic_dimensions: "{{ default_container_dimensions }}"
 
-nova_libvirt_default_volumes:
-  - "{{ node_config_directory }}/nova-libvirt/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run/:/run/:shared"
-  - "/dev:/dev"
-  - "/sys/fs/cgroup:/sys/fs/cgroup"
-  - "kolla_logs:/var/log/kolla/"
-  - "libvirtd:/var/lib/libvirt"
-  - "{{ nova_instance_datadir_volume }}:/var/lib/nova/"
-  - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
-  - "nova_libvirt_qemu:/etc/libvirt/qemu"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_ssh_default_volumes:
-  - "{{ node_config_directory }}/nova-ssh/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla"
-  - "{{ nova_instance_datadir_volume }}:/var/lib/nova"
-  - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
 nova_api_default_volumes:
   - "{{ node_config_directory }}/nova-api/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -311,23 +236,6 @@ nova_serialproxy_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_conductor_default_volumes:
-  - "{{ node_config_directory }}/nova-conductor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_compute_default_volumes:
-  - "{{ node_config_directory }}/nova-compute/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run:/run:shared"
-  - "/dev:/dev"
-  - "kolla_logs:/var/log/kolla/"
-  - "{% if enable_iscsid | bool %}iscsi_info:/etc/iscsi{% endif %}"
-  - "libvirtd:/var/lib/libvirt"
-  - "{{ nova_instance_datadir_volume }}:/var/lib/nova/"
-  - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
 nova_compute_ironic_default_volumes:
   - "{{ node_config_directory }}/nova-compute-ironic/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -335,16 +243,12 @@ nova_compute_ironic_default_volumes:
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
 
 nova_extra_volumes: "{{ default_extra_volumes }}"
-nova_libvirt_extra_volumes: "{{ nova_extra_volumes }}"
-nova_ssh_extra_volumes: "{{ nova_extra_volumes }}"
 nova_api_extra_volumes: "{{ nova_extra_volumes }}"
 nova_consoleauth_extra_volumes: "{{ nova_extra_volumes }}"
 nova_novncproxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_scheduler_extra_volumes: "{{ nova_extra_volumes }}"
 nova_spicehtml5proxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_serialproxy_extra_volumes: "{{ nova_extra_volumes }}"
-nova_conductor_extra_volumes: "{{ nova_extra_volumes }}"
-nova_compute_extra_volumes: "{{ nova_extra_volumes }}"
 nova_compute_ironic_extra_volumes: "{{ nova_extra_volumes }}"
 
 
@@ -373,14 +277,9 @@ nova_compute_host_rp_filter_mode: 0
 nova_enable_rolling_upgrade: "yes"
 nova_safety_upgrade: "no"
 
-nova_libvirt_port: "16509"
-nova_ssh_port: "8022"
-
 nova_services_require_nova_conf:
   - nova-api
-  - nova-compute
   - nova-compute-ironic
-  - nova-conductor
   - nova-consoleauth
   - nova-novncproxy
   - nova-serialproxy

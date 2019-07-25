@@ -10,7 +10,7 @@
     action: "stop_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ item.value.container_name }}"
-  with_dict: "{{ nova_services }}"
+  with_dict: "{{ nova_cell_services }}"
   when:
     - "'nova-compute' not in item.key"
     - inventory_hostname in groups[item.value.group]
@@ -29,7 +29,7 @@
 
 - name: Migrate Nova database
   vars:
-    nova_api: "{{ nova_services['nova-api'] }}"
+    nova_api: "{{ nova_cell_services[role_nova_cell_conductor_group] }}"
   become: true
   kolla_docker:
     action: "start_container"
@@ -38,11 +38,11 @@
     environment:
       KOLLA_OSM:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ nova_api.image }}"
+    image: "{{ nova_conductor.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_nova"
+    name: "bootstrap_nova"  # TODO: Need to check that this is relevant to cells
     restart_policy: "never"
-    volumes: "{{ nova_api.volumes }}"
+    volumes: "{{ nova_conductor.volumes }}"
   run_once: True
-  delegate_to: "{{ groups[nova_api.group][0] }}"
+  delegate_to: "{{ groups[nova_conductor.group][0] }}"
