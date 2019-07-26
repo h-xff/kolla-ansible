@@ -1,0 +1,15 @@
+---
+features:
+  - |
+    Standard method to execute the configuration of "oslo_messaging" sections
+
+upgrade:
+  - |
+    Removes the ``enable_cadf_notifications`` variable. This was used to
+    set the keystone notification format to CADF, but this is the default
+    anyway. It also set the ``[oslo_messaging_notifications] driver``
+    option to ``messagingv2``, but without setting the ``topics`` option
+    this does not actually enable notifications.
+
+    It is now possible to enable keystone notifications via
+    'keystone_default_notifications_topic_enabled' parameter
