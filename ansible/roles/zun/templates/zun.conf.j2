@@ -18,7 +18,12 @@ driver = kuryr
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
+{% if zun_enabled_notification_topics %}
 driver = messaging
+topics = {{ zun_enabled_notification_topics | map(attribute='name') | join(',') }}
+{% else %}
+driver = noop
+{% endif %}
 
 [api]
 host_ip = {{ api_interface_address }}
