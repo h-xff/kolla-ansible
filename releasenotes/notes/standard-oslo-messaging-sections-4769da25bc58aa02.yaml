@@ -1,0 +1,34 @@
+---
+features:
+  - |
+    Standard method to execute the configuration of "oslo_messaging" sections
+issues:
+  - |
+    * Kolla-ansible does not configure nova notifications as it should. If
+    'searchlight' is not installed (enabled) the 'notification_format'
+    should be 'unversioned'. The default is 'both'; so nova will send a
+    notification to the queue versioned_notifications; but that queue has
+    no consumer when 'searchlight' is disabled. 
+
+    https://bugzilla.redhat.com/show_bug.cgi?id=1478274
+    https://bugs.launchpad.net/ceilometer/+bug/1665449
+
+    *  Barbican needs its own queue to capture events from Keystone.
+    Otherwise, it has an impact on Ceilometer and other systems that are
+    connected to the "notifications" default queue.
+
+    * By default, Kolla-ansible was not enabling Keystone notification when 
+    'enable_cadf_notification' was set to 'no'. That parameter was a bit
+    misleading, one could interpret that when it is set to 'no', the legacy
+    mode is used. However, that is not what happens. As a consequence, 
+    Keystone is configured without any notifications.
+upgrade:
+  - |
+    Removes the ``enable_cadf_notifications`` variable. This was used to
+    set the keystone notification format to CADF, but this is the default
+    anyway. It also set the ``[oslo_messaging_notifications] driver``
+    option to ``messagingv2``, but without setting the ``topics`` option
+    this does not actually enable notifications.
+
+    It is now possible to enable keystone notifications via
+    'keystone_default_notifications_topic_enabled' parameter

@@ -46,6 +46,9 @@ kek = '{{ barbican_crypto_key }}'
 
 [keystone_notifications]
 enable = True
+{% if enable_keystone | bool %}
+topic = barbican_notifications
+{% endif %}
 
 [keystone_authtoken]
 www_authenticate_uri = {{ keystone_internal_url }}
@@ -63,6 +66,12 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
+{% if barbican_enabled_notification_topics %}
+driver = messagingv2
+topics = {{ barbican_enabled_notification_topics | map(attribute='name') | join(',') }}
+{% else %}
+driver = noop
+{% endif %}
 
 [oslo_middleware]
 enable_proxy_headers_parsing = True
