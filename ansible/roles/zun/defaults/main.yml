@@ -122,3 +122,13 @@ zun_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 zun_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 zun_dev_mode: "{{ kolla_dev_mode }}"
 zun_source_version: "{{ kolla_source_version }}"
+
+
+####################
+# Notifications
+####################
+zun_notification_topics:
+  - name: notifications
+    enabled: "{{ enable_ceilometer | bool }}"
+
+zun_enabled_notification_topics: "{{ zun_notification_topics | selectattr('enabled', 'equalto', true) | list }}"

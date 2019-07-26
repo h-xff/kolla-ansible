@@ -1,0 +1,46 @@
+---
+prelude:
+  - |
+    After all of the discussions, we had on
+    "https://review.opendev.org/#/c/670626/2", the same method that is
+    already used in "oslo_messaging" section in Nova, Cinder, and others
+    was extended to other OpenStack components that use Oslo messaging
+    system. This guarantees that we have a consistent method to
+    enable/disable notifications across projects based on components (e.g.
+    Ceilometer) being enabled or disabled. Here follows the list of
+    components, and the respective changes I did; a detailed list of the
+    affected projects can be found at
+    "https://review.opendev.org/#/c/670626"
+features:
+  - |
+    Standard method to execute the configuration of "oslo_messaging" sections
+issues:
+  - |
+    * Kolla-ansible does not configure nova notifications as it should. If
+    'searchlight' is not installed (enabled) the 'notification_format'
+    should be 'unversioned'. The default is 'both'; so nova will send a
+    notification to the queue versioned_notifications; but that queue has
+    no consumer when 'searchlight' is disabled. 
+
+    https://bugzilla.redhat.com/show_bug.cgi?id=1478274
+    https://bugs.launchpad.net/ceilometer/+bug/1665449
+
+    *  Barbican needs its own queue to capture events from Keystone.
+    Otherwise, it has an impact on Ceilometer and other systems that are
+    connected to the "notifications" default queue.
+
+    * By default, Kolla-ansible was not enabling Keystone notification when 
+    'enable_cadf_notification' was set to 'no'. That parameter was a bit
+    misleading, one could interpret that when it is set to 'no', the legacy
+    mode is used. However, that is not what happens. As a consequence, 
+    Keystone is configured without any notifications.
+upgrade:
+  - |
+    If a user sets 'enable_cadf_notifications' to 'yes' and manually
+    overrides the default topics, his/her notifications would stop if
+    neither ceilometer nor barbican is enabled. Therefore, when upgrading
+    the user must add the custom topics in 'keystone_notification_topics'
+    list, enabled them (the new ones), and disable the default ones.
+deprecations:
+  - |
+    * 'enable_cadf_notification' parameter was removed.
