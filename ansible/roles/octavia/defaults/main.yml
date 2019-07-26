@@ -120,3 +120,12 @@ octavia_logging_debug: "{{ openstack_logging_debug }}"
 octavia_keystone_user: "octavia"
 
 openstack_octavia_auth: "{{ openstack_auth }}"
+
+####################
+# Notification
+####################
+octavia_notification_topics:
+  - name: notifications
+    enabled: "{{ enable_ceilometer | bool }}"
+
+octavia_enabled_notification_topics: "{{ octavia_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
