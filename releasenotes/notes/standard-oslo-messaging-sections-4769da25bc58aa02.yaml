@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    Standard method to execute the configuration of "oslo_messaging" sections
+
+upgrade:
+  - |
+    The ``enable_cadf_notifications`` variable is deprecated. Therefore, users must stop using it, 
+    and start to use 'enable_ceilometer' or 'keystone_default_notifications_topic_enabled'
+    to enable keystone notifications.
+
+deprecations:
+  - |
+    'enable_cadf_notification' parameter is scheduled to be removed in the next upcomming release.
+    This was used to set the keystone notification format to CADF, but it is the default
+    anyway. It sets the ``[oslo_messaging_notifications] driver`` option to ``messagingv2``, 
+    to enable notifications. However, it can lead users to think that the setting it to 'no', 
+    will enable the 'basic' notifications format. However, that is not how it was implemeted.
