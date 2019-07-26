@@ -85,3 +85,13 @@ qinling_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 qinling_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 qinling_dev_mode: "{{ kolla_dev_mode }}"
 qinling_source_version: "{{ kolla_source_version }}"
+
+
+####################
+# Notifications
+####################
+qinling_notification_topics:
+  - name: notifications
+    enabled: "{{ enable_ceilometer | bool }}"
+
+qinling_enabled_notification_topics: "{{ qinling_notification_topics | selectattr('enabled', 'equalto', true) | list }}"

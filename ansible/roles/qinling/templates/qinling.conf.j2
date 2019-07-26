@@ -45,9 +45,9 @@ protocol = {{ internal_protocol }}
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-{% if enable_ceilometer | bool %}
+{% if qinling_enabled_notification_topics %}
 driver = messagingv2
-topics = notifications
+topics = {{ qinling_enabled_notification_topics | map(attribute='name') | join(',') }}
 {% else %}
 driver = noop
 {% endif %}
