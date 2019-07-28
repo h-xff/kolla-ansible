@@ -1,10 +1,9 @@
 #!/bin/bash
 
+set -o xtrace
 set +o errexit
 
 copy_logs() {
-    LOG_DIR=/tmp/logs
-
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* ${LOG_DIR}/kolla/
     cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
     # Don't save the IPA images.
@@ -89,4 +88,4 @@ copy_logs() {
     find ${LOG_DIR}/{system_logs,kolla,docker_logs} -iname '*.json' -execdir gzip -f -9 {} \+
 }
 
-copy_logs
+copy_logs &> $LOG_DIR/copy_logs.txt
