@@ -25,3 +25,5 @@ check_failure() {
 
 
 check_failure
+sleep 90
+check_failure
