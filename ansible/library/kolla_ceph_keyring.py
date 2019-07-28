@@ -91,6 +91,7 @@ class CephKeyring(object):
         return keyring[0]
 
     def ensure_keyring(self):
+        stdout = self.get_keyring()
         try:
             stdout = self.get_keyring()
         except subprocess.CalledProcessError:
