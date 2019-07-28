@@ -1,7 +1,7 @@
 ---
 - hosts: all
   vars:
-    logs_dir: "/tmp/logs"
+    logs_dir: "{{ zuul_output_dir }}/logs/logs"
   tasks:
     - name: Install dbus for debian system
       apt: name=dbus
@@ -9,14 +9,31 @@
         - ansible_os_family == 'Debian'
       become: true
 
-    - name: Ensure /tmp/logs/ dir
+    - name: Ensure logs dir
       file:
         path: "{{ logs_dir }}"
+        state: "directory"
+
+    - name: Ensure /tmp/logs/ dir
+      file:
+        path: "/tmp/logs/"
         state: "directory"
 
     - name: Ensure node directories
       file:
         path: "{{ logs_dir }}/{{ item }}"
+        state: "directory"
+        mode: 0777
+      with_items:
+        - "docker_logs"
+        - "kolla_configs"
+        - "system_logs"
+        - "kolla"
+        - "ansible"
+
+    - name: Ensure node directories
+      file:
+        path: "/tmp/logs/{{ item }}"
         state: "directory"
         mode: 0777
       with_items:
