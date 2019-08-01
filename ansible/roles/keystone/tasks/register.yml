@@ -8,24 +8,32 @@
   run_once: True
   with_items: "{{ multiple_regions_names }}"
 
-# NOTE(jeffrey4l): Since keystone-manage bootstrap cloud not update the endpoint,
-# run kolla_keystone_service module again.
-- name: Creating the Keystone service and endpoint
-  become: true
+# NOTE(jeffrey4l): Since keystone-manage bootstrap cloud does not update the endpoint,
+# ensure the service and endpoints are present.
+- name: Creating the Keystone service
+  become: True
   kolla_toolbox:
-    module_name: "kolla_keystone_service"
+    module_name: "os_keystone_service"
     module_args:
-      service_name: "keystone"
+      name: "keystone"
       service_type: "identity"
-      description: "Openstack Identity Service"
-      endpoint_region: "{{ openstack_region_name }}"
-      url: "{{ item.url }}"
-      interface: "{{ item.interface }}"
+      description: "OpenStack Identity Service"
       region_name: "{{ openstack_region_name }}"
       auth: "{{ openstack_keystone_auth }}"
-      endpoint_type: "{{ openstack_interface }}"
+      interface: "{{ openstack_interface }}"
   run_once: True
-  with_items:
+
+- name: Creating the Keystone endpoints
+  become: True
+  kolla_toolbox:
+    module_name: "os_keystone_endpoint"
+    module_args:
+      auth: "{{ openstack_keystone_auth }}"
+      interface: "{{ item.interface }}"
+      service: "keystone"
+      url: "{{ item.url }}"
+  run_once: True
+  loop:
     - { interface: admin, url: "{{ keystone_admin_url }}" }
     - { interface: internal, url: "{{ keystone_internal_url }}" }
     - { interface: public, url: "{{ keystone_public_url }}" }
