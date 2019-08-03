@@ -37,6 +37,24 @@
     },
     {
       "key": {
+        "uuid": "7faddb67_6f0a76d2",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-03T15:27:08Z",
+      "side": 1,
+      "message": "No, but they will reference the variable in ml2_conf.ini, so we need to avoid that otherwise this check would pass but then fail later during configuration.",
+      "parentUuid": "7faddb67_6fc833a5",
+      "revId": "54539dc41396741ca49c6475bbef899422222e74",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_55a76450",
         "filename": "ansible/roles/neutron/tasks/precheck.yml",
         "patchSetId": 1
@@ -72,6 +90,24 @@
     },
     {
       "key": {
+        "uuid": "7faddb67_0f266269",
+        "filename": "ansible/roles/neutron/tasks/precheck.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-03T15:27:08Z",
+      "side": 1,
+      "message": "I see your point, but this is a little confusing for the reader.\n\nThere is the assert module which might be more what you\u0027re looking for, not sure how user friendly that is.",
+      "parentUuid": "7faddb67_0f665fc2",
+      "revId": "54539dc41396741ca49c6475bbef899422222e74",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_1567ac27",
         "filename": "ansible/roles/neutron/tasks/precheck.yml",
         "patchSetId": 1
@@ -101,6 +137,47 @@
       "side": 1,
       "message": "Nope, but I wanted to propose some sane standard. ;-)",
       "parentUuid": "7faddb67_1567ac27",
+      "revId": "54539dc41396741ca49c6475bbef899422222e74",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_affb8ebb",
+        "filename": "ansible/roles/neutron/tasks/precheck.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-03T15:27:08Z",
+      "side": 1,
+      "message": "This is the default value of tunnel_interface_address, so this check seems a bit useless.\n\nWhat we want to check is that the tunnel_interface exists:\n\ntunnel_interface in ansible_interfaces\n\nAnd that it has an IP:\n\n\u0027ipv4\u0027 in hostvars[inventory_hostname][\u0027ansible_\u0027 + tunnel_interface]\n\nand\n\n\u0027address\u0027 in hostvars[inventory_hostname][\u0027ansible_\u0027 + tunnel_interface][\u0027ipv4\u0027]\n\nOr something like that. Not sure if we need to validate the IP itself.",
+      "parentUuid": "7faddb67_4fb9b712",
+      "revId": "54539dc41396741ca49c6475bbef899422222e74",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_cf236a55",
+        "filename": "ansible/roles/neutron/tasks/precheck.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-03T15:27:08Z",
+      "side": 1,
+      "message": "Strictly we just want to run this once, if either service is mapped to this host. The filters in https://review.opendev.org/665922 could help there.",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 51
+      },
       "revId": "54539dc41396741ca49c6475bbef899422222e74",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
