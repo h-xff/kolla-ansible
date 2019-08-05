@@ -13,6 +13,57 @@ for each component of OpenStack. The audit middleware filter utilises
 context information to build the CADF event. Audit middleware configuration
 has to be defined in custom API paste files.
 
+Configuration
+~~~~~~~~~~~~~
+To enable CADF auditing set in your ``globals.yml``:
+
+.. code-block:: yaml
+
+   enable_audit_notifications: "yes"
+
+and put custom api-paste.ini files to corresponding folders within
+``{{ node_custom_config }}``.
+
+In case you need to override global ``enable_audit_notifications`` setting,
+you can do so by setting following variables:
+
+* enable_cinder_audit_notifications
+* enable_glance_audit_notifications
+* enable_gnocchi_audit_notifications
+* enable_heat_audit_notifications
+* enable_ironic_audit_notifications
+* enable_keystone_audit_notifications
+* enable_neutron_audit_notifications
+* enable_nova_audit_notifications
+* enable_panko_audit_notifications
+* enable_trove_audit_notifications
+
+When you want to change default audit notifications topic uncomment and
+edit variable ``audit_notifications_topic`` in ``globals.yml``:
+
+.. code-block:: yaml
+
+   audit_notifications_topic: "new-topic"
+
+In the same way you can change audit notifications topics of services
+separately (overriding topic set in ``audit_notifications_topic``) by
+setting variables (in ``globals.yml``):
+
+* cinder_audit_notifications_topic
+* glance_audit_notifications_topic
+* gnocchi_audit_notifications_topic
+* heat_audit_notifications_topic
+* ironic_audit_notifications_topic
+* keystone_audit_notifications_topic
+* neutron_audit_notifications_topic
+* nova_audit_notifications_topic
+* panko_audit_notifications_topic
+* trove_audit_notifications_topic
+
+For more information about CADF auditing configuration please see:
+`OpenStack Audit Middleware Documentation
+<https://docs.openstack.org/keystonemiddleware/latest/audit.html>`__
+
 Custom api-paste.ini files
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -38,3 +38,10 @@ policy_file = {{ panko_policy_file }}
 
 [oslo_middleware]
 enable_proxy_headers_parsing = True
+
+{% if enable_audit_notifications | bool %}
+[audit_middleware_notifications]
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+topics = {{ panko_audit_notifications_topic }}
+{% endif %}

@@ -90,3 +90,10 @@ swift_project_name = {{ swift_admin_tenant_name }}
 [cors]
 allowed_origin = {{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ grafana_server_port }}
 {% endif %}
+
+{% if enable_gnocchi_audit_notifications| bool %}
+[audit_middleware_notifications]
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+topics = {{ gnocchi_audit_notifications_topic }}
+{% endif %}
