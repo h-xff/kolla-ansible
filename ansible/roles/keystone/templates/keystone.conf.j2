@@ -1,5 +1,8 @@
 [DEFAULT]
 debug = {{ keystone_logging_debug }}
+{% if enable_cadf_notifications | bool or enable_audit_notifications | bool %}
+notification_format = cadf
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 
@@ -53,6 +56,10 @@ transport_url = {{ notify_transport_url }}
 {% if keystone_enabled_notification_topics %}
 driver = messagingv2
 topics = {{ keystone_enabled_notification_topics | map(attribute='name') | join(',') }}
+{% elif enable_audit_notifications | bool %}
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+topics = {{ audit_notifications_topic_keystone }}
 {% else %}
 driver = noop
 {% endif %}
