@@ -126,7 +126,7 @@ compute = auto
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-{% if nova_enabled_notification_topics %}
+{% if enable_cadf_notifications | bool or nova_enabled_notification_topics %}
 driver = messagingv2
 topics = {{ nova_enabled_notification_topics | map(attribute='name') | join(',') }}
 {% else %}
@@ -193,4 +193,13 @@ connection_string = {{ osprofiler_backend_connection_string }}
 {% if enable_barbican | bool %}
 [barbican]
 auth_endpoint = {{ keystone_internal_url }}
+{% endif %}
+
+{% if enable_audit_notifications | bool %}
+[audit_middleware_notifications]
+driver = messagingv2
+{% if audit_notifications_transport_url | length > 0 %}
+transport_url = {{ audit_notifications_transport_url }}
+{% endif %}
+topics = {{ audit_notifications_topic_nova }}
 {% endif %}

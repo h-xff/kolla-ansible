@@ -184,3 +184,12 @@ enable_proxy_headers_parsing = True
 [dhcp]
 dhcp_provider = none
 {% endif %}
+
+{% if enable_audit_notifications | bool %}
+[audit_middleware_notifications]
+driver = messagingv2
+{% if audit_notifications_transport_url | length > 0 %}
+transport_url = {{ audit_notifications_transport_url }}
+{% endif %}
+topics = {{ audit_notifications_topic_ironic }}
+{% endif %}
