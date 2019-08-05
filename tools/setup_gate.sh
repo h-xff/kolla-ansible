@@ -105,12 +105,8 @@ function detect_distro {
 function setup_ansible {
     RAW_INVENTORY=/etc/kolla/inventory
 
-    # Test latest ansible version on Ubuntu, minimum supported on others.
-    if [[ $BASE_DISTRO == "ubuntu" ]]; then
-        ANSIBLE_VERSION=">=2.5"
-    else
-        ANSIBLE_VERSION="<2.6"
-    fi
+    # cgroup_perf_recap requires 2.8.
+    ANSIBLE_VERSION=">=2.8"
 
     # TODO(SamYaple): Move to virtualenv
     sudo pip install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
@@ -122,8 +118,21 @@ function setup_ansible {
     sudo tee /etc/ansible/ansible.cfg<<EOF
 [defaults]
 callback_plugins = ${ara_location}
+# Profile memory usage and task execution time.
+callback_whitelist = cgroup_memory_recap,cgroup_perf_recap,profile_tasks
 host_key_checking = False
+
+[callback_cgroupmemrecap]
+cur_mem_file = /sys/fs/cgroup/memory/ansible_profile/memory.usage_in_bytes
+max_mem_file = /sys/fs/cgroup/memory/ansible_profile/memory.max_usage_in_bytes
+
+[callback_cgroup_perf_recap]
+control_group = ansible_profile
+output_dir = /tmp/logs/ansible/perf/ansible-perf-%s
+write_files = yes
 EOF
+
+    sudo cgcreate -a $USER:$USER -t $USER:$USER -g cpuacct,memory,pids:ansible_profile
 
     # Record the running state of the environment as seen by the setup module
     ansible all -i ${RAW_INVENTORY} -e ansible_user=$USER -m setup > /tmp/logs/ansible/initial-setup
