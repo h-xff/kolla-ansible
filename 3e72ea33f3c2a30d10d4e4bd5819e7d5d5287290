@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "7faddb67_855460ff",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-05T18:43:00Z",
+      "side": 1,
+      "message": "I agree in principle, I\u0027d like to be sure that there is nothing else that depends on it though.\n\nThe changes in https://review.opendev.org/#/c/674579 suggests it could be used for the keystone audit middleware (although the docs for it suggests it should use [audit_middleware_notifications]). Either way, I guess it would need the driver to be set, but that could be done via a custom configuration file.",
+      "parentUuid": "7faddb67_3857d828",
+      "range": {
+        "startLine": 129,
+        "startChar": 0,
+        "endLine": 131,
+        "endChar": 62
+      },
+      "revId": "3e72ea33f3c2a30d10d4e4bd5819e7d5d5287290",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_7da462a6",
         "filename": "/COMMIT_MSG",
         "patchSetId": 10
@@ -178,6 +202,24 @@
     },
     {
       "key": {
+        "uuid": "7faddb67_856d40cd",
+        "filename": "ansible/roles/congress/templates/congress.conf.j2",
+        "patchSetId": 10
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-05T18:43:00Z",
+      "side": 1,
+      "message": "I didn\u0027t check congress itself. In fact I remember your comment about the fixed topics, which suggests it does.",
+      "parentUuid": "7faddb67_f8638040",
+      "revId": "3e72ea33f3c2a30d10d4e4bd5819e7d5d5287290",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_bde41ae1",
         "filename": "ansible/roles/keystone/defaults/main.yml",
         "patchSetId": 10
@@ -213,6 +255,30 @@
       "side": 1,
       "message": "My problem with \"enable_cadf_notifications\" is that it is misleading. That is what I discussed with Rados during the first version of this proposal, which was way smaller.  We (my team here) just discovered this, because when debugging an issue between barbican and Ceilometer, we noticed that Keystone was not generating notifications. We were using `enable_cadf_notifications\u003dno` because we did not want the CADF format, but we wanted notifications. We interpreted the name of that property as an indicator of the format only, and not something to enable/disable notifications. Moreover, we checked that the default is already CADF in Keystone. Therefore, what we needed is something to enable/disable notifications in Keystone, which is what is being proposed here.\n\nWith the introduction of `keystone_default_notifications_topic_enabled` (as you suggested), we now get a method to enable/disable notifications in Keystone as well (without needing to rely on Ceilometer).\n\n\u003e Does ceilometer actually consume keystone notifications though?\n\nYes, it does.",
       "parentUuid": "7faddb67_bde41ae1",
+      "range": {
+        "startLine": 121,
+        "startChar": 50,
+        "endLine": 121,
+        "endChar": 67
+      },
+      "revId": "3e72ea33f3c2a30d10d4e4bd5819e7d5d5287290",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7faddb67_42dc1ee3",
+        "filename": "ansible/roles/keystone/defaults/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-08-05T18:43:00Z",
+      "side": 1,
+      "message": "I agree it is misleading. We can deprecate enable_cadf_notifications, but I was only happy to remove it when I thought it was useless. Now that I know it is not (because it does actually enable keystone notifications), we need a deprecation period while we transition to a new variable.",
+      "parentUuid": "7faddb67_f815c09c",
       "range": {
         "startLine": 121,
         "startChar": 50,
