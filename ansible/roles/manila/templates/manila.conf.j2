@@ -59,3 +59,14 @@ enable_proxy_headers_parsing = True
 [oslo_policy]
 policy_file = {{ manila_policy_file }}
 {% endif %}
+
+{% if enable_audit_notifications | bool %}
+[audit_middleware_notifications]
+{% if audit_notifications_transport_url | length > 0 %}
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+{% else %}
+driver = messagingv2
+{% endif %}
+topics = {{ audit_notifications_topic_manila }}
+{% endif %}

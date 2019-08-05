@@ -52,3 +52,14 @@ connection_password = {{ xenserver_password }}
 backend = oslo_cache.memcache_pool
 enabled = True
 memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
+
+{% if enable_audit_notifications | bool %}
+[audit_middleware_notifications]
+{% if audit_notifications_transport_url | length > 0 %}
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+{% else %}
+driver = messagingv2
+{% endif %}
+topics = {{ audit_notifications_topic_ceilometer }}
+{% endif %}
