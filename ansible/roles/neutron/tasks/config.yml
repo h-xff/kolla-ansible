@@ -317,6 +317,24 @@
   run_once: True
   register: neutron_policy
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: neutron_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/neutron/"
+      skip: true
+
+- name: Set neutron api-paste file
+  set_fact:
+    neutron_api_paste_file: "{{ neutron_api_paste.results.0.stat.path | basename }}"
+    neutron_api_paste_file_path: "{{ neutron_api_paste.results.0.stat.path }}"
+  when:
+    - neutron_api_paste.results
+
 - name: Copying over nsx.ini
   vars:
     service_name: "neutron-server"
@@ -361,6 +379,20 @@
   with_dict: "{{ neutron_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ neutron_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/neutron-server/{{ neutron_api_paste_file }}"
+    mode: "0660"
+  register: api-paste_file
+  when:
+    - neutron_api_paste_file is defined
+    - inventory_hostname in groups['neutron-server']
+  with_dict: "{{ neutron_services['neutron-server'] }}"
+  notify:
+    - "Restart neutron-server container"
 
 - name: Copy neutron-l3-agent-wrapper script
   become: true

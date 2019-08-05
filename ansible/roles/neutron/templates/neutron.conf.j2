@@ -116,7 +116,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-{% if neutron_enabled_notification_topics %}
+{% if enable_cadf_notifications | bool or neutron_enabled_notification_topics %}
 driver = messagingv2
 topics = {{ neutron_enabled_notification_topics | map(attribute='name') | join(',') }}
 {% else %}

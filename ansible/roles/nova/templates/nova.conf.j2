@@ -211,7 +211,7 @@ compute = auto
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-{% if nova_enabled_notification_topics %}
+{% if enable_cadf_notifications | bool or nova_enabled_notification_topics %}
 driver = messagingv2
 topics = {{ nova_enabled_notification_topics | map(attribute='name') | join(',') }}
 {% else %}

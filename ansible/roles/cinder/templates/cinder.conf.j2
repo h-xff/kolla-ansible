@@ -61,7 +61,7 @@ transport_url = {{ rpc_transport_url }}
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
-{% if cinder_enabled_notification_topics %}
+{% if enable_cadf_notifications | bool or cinder_enabled_notification_topics %}
 driver = messagingv2
 topics = {{ cinder_enabled_notification_topics | map(attribute='name') | join(',') }}
 {% else %}

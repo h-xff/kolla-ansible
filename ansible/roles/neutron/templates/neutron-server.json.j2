@@ -6,7 +6,13 @@
             "dest": "/etc/neutron/neutron.conf",
             "owner": "neutron",
             "perm": "0600"
-        },
+        }{% if neutron_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/neutron/api-paste.ini",
+            "owner": "neutron",
+            "perm": "0600"
+        }{% endif %},
         {
             "source": "{{ container_config_directory }}/fwaas_driver.ini",
             "dest": "/etc/neutron/fwaas_driver.ini",
