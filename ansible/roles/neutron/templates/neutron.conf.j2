@@ -196,3 +196,10 @@ admin_password = {{ infoblox_admin_password }}
 wapi_version = {{ infoblox_wapi_version }}
 wapi_max_results = {{ infoblox_wapi_max_results }}
 {% endif %}
+
+{% if enable_neutron_audit_notifications | bool %}
+[audit_middleware_notifications]
+driver = messagingv2
+transport_url = {{ audit_notifications_transport_url }}
+topics = {{ neutron_audit_notifications_topic }}
+{% endif %}

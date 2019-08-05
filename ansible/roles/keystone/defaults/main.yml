@@ -120,12 +120,16 @@ keystone_source_version: "{{ kolla_source_version }}"
 ####################
 keystone_default_notifications_topic_enabled: "{{ (enable_ceilometer | bool ) or (enable_cadf_notifications | bool)}}"
 keystone_default_notifications_topic_name: "notifications"
+keystone_audit_notifications_topic: "{{ audit_notifications_topic }}"
+enable_keystone_audit_notifications: "{{ enable_audit_notifications }}"
 
 keystone_notification_topics:
   - name: "{{ keystone_default_notifications_topic_name }}"
     enabled: "{{ keystone_default_notifications_topic_enabled | bool }}"
   - name: barbican_notifications
     enabled: "{{ enable_barbican | bool }}"
+  - name: "{{ keystone_audit_notifications_topic }}"
+    enabled: "{{ enable_keystone_audit_notifications | bool }}"
 
 keystone_enabled_notification_topics: "{{ keystone_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
