@@ -73,6 +73,30 @@
     },
     {
       "key": {
+        "uuid": "9fb8cfa7_da7edbe2",
+        "filename": "ansible/roles/common/templates/conf/output/00-local.conf.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 16036
+      },
+      "writtenOn": "2019-08-05T10:39:37Z",
+      "side": 1,
+      "message": "So here\u0027s how ubuntu version behaves with two diffferent configs:\n\nFirst, with each output plugin getting its own subdirectory, like `/var/lib/fluentd/data/elasticsearch.buffer/local1`:\n\n```\n/var/lib/fluentd/data/elasticsearch.buffer/local0:\ntotal 0\n\n/var/lib/fluentd/data/elasticsearch.buffer/local1:\ntotal 36\n-rw-r--r-- 1 td-agent td-agent 31121 Jun 27 08:24 buffer.b58c49e456e15243be487756355ddba9a.log\n-rw-r--r-- 1 td-agent td-agent    82 Jun 27 08:24 buffer.b58c49e456e15243be487756355ddba9a.log.meta\n\n/var/lib/fluentd/data/elasticsearch.buffer/openstack:\ntotal 56\n-rw-r--r-- 1 td-agent td-agent 23103 Jun 27 08:24 buffer.b58c49e45d1f7fcbd1f97b826a92953b4.log\n-rw-r--r-- 1 td-agent td-agent    75 Jun 27 08:24 buffer.b58c49e45d1f7fcbd1f97b826a92953b4.log.meta\n-rw-r--r-- 1 td-agent td-agent 15217 Jun 27 08:24 buffer.b58c49e45e5bc79d79bc8b7ee27d5d5d1.log\n-rw-r--r-- 1 td-agent td-agent    77 Jun 27 08:24 buffer.b58c49e45e5bc79d79bc8b7ee27d5d5d1.log.meta\n-rw-r--r-- 1 td-agent td-agent  3375 Jun 27 08:24 buffer.b58c49e4c95911f164fb602b9c0fcd9f6.log\n-rw-r--r-- 1 td-agent td-agent    80 Jun 27 08:24 buffer.b58c49e4c95911f164fb602b9c0fcd9f6.log.meta\n```\n\nIn every subdirectory, we get random files per buffer chunk.\n\nHere\u0027s how it works with different path, in a single subfolder, with * in its name, for example `/var/lib/fluentd/data/elasticsearch.buffer/local1.*.path`:\n\n```\n/var/lib/fluentd/data/elasticsearch.buffer/:\ntotal 52\n-rw-r--r-- 1 td-agent td-agent 9777 Jun 27 08:31 elastic.b58c49fcdf9dc191d68786d3d4d3f522d.path\n-rw-r--r-- 1 td-agent td-agent   80 Jun 27 08:31 elastic.b58c49fcdf9dc191d68786d3d4d3f522d.path.meta\n-rw-r--r-- 1 td-agent td-agent  929 Jun 27 08:31 elastic.b58c49fce75d5a1cca32beec0e76bcca6.path\n-rw-r--r-- 1 td-agent td-agent   75 Jun 27 08:31 elastic.b58c49fce75d5a1cca32beec0e76bcca6.path.meta\n-rw-r--r-- 1 td-agent td-agent  528 Jun 27 08:31 elastic.q58c49fc7b42eccc5ee8a561be300b09a.path\n-rw-r--r-- 1 td-agent td-agent   77 Jun 27 08:31 elastic.q58c49fc7b42eccc5ee8a561be300b09a.path.meta\ndrwxr-xr-x 2 td-agent td-agent 4096 Jun 26 17:23 local0\ndrwxr-xr-x 2 td-agent td-agent 4096 Jun 27 08:27 local1\n-rw-r--r-- 1 td-agent td-agent  756 Jun 27 08:31 local1.b58c49fd69b989a6cf2d7c62f737b4210.path\n-rw-r--r-- 1 td-agent td-agent   82 Jun 27 08:31 local1.b58c49fd69b989a6cf2d7c62f737b4210.path.meta\ndrwxr-xr-x 2 td-agent td-agent 4096 Jun 27 08:27 openstack\n```\n\nIt seems both variants achieve the same result? I think my first example, with separate subdirectories is what fluentd documentation recommends, under \"Here is the correct version to avoid prefix problem.\" example.\n\nI\u0027ve asked that question on fluentd slack, but there isn\u0027t much traffic there so I\u0027m not sure when I\u0027ll get some clarification on that.\n\n(much later - it seems I\u0027ve never posted the comment) Given that I don\u0027t know how older versions of fluentd behave, and unclear documentation, I\u0027ve added the \u0027*\u0027 to buffer_path everywhere - it will behave as my second example",
+      "parentUuid": "9fb8cfa7_fa463f50",
+      "range": {
+        "startLine": 20,
+        "startChar": 19,
+        "endLine": 20,
+        "endChar": 62
+      },
+      "revId": "3caa6dd4e92b905351d3c05a1efa1d957723f999",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9fb8cfa7_e4970a3a",
         "filename": "ansible/roles/common/templates/conf/output/01-es.conf.j2",
         "patchSetId": 4
