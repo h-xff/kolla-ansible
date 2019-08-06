@@ -48,6 +48,9 @@
     src: "_deprecated.yaml"
     dest: "{{ node_config_directory }}/{{ item }}/_deprecated.yaml"
     mode: "0660"
+  when:
+    - heat_services[item].enabled | bool
+    - inventory_hostname in groups[heat_services[item].group]
   with_items:
     - "heat-engine"
 
