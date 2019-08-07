@@ -74,6 +74,14 @@
   when: ansible_os_family == 'RedHat'
   register: yum_install_result
 
+# This is required for Ganesha as RedHat does not start services post-installation
+- name: Start rpcbind service
+  service:
+    name: rpcbind
+    state: started
+  become: True
+  when: ansible_os_family == 'RedHat' and enable_ceph_nfs|bool
+
 # If any packages were updated, and any containers were running, wait for the
 # daemon to come up and start all previously running containers.
 
