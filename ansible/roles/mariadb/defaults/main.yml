@@ -3,17 +3,19 @@ project_name: "mariadb"
 
 mariadb_services:
   mariadb:
-    container_name: mariadb
-    group: mariadb
+    container_name: "{{ project_name }}"
+    group: "{{ role_mariadb_group }}"
     enabled: true
     image: "{{ mariadb_image_full }}"
+    environment:
+      MARIADB_LOG_DIR: "/var/log/kolla/{{ project_name }}"
     volumes: "{{ mariadb_default_volumes + mariadb_extra_volumes }}"
     dimensions: "{{ mariadb_dimensions }}"
     haproxy:
       mariadb:
         enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
         mode: "tcp"
-        port: "{{ mariadb_port }}"
+        port: "{{ role_mariadb_port }}"
         frontend_tcp_extra:
           - "option clitcpka"
           - "timeout client 3600s"
@@ -25,7 +27,7 @@ mariadb_services:
       mariadb_external_lb:
         enabled: "{{ enable_mariadb|bool and enable_external_mariadb_load_balancer|bool }}"
         mode: "tcp"
-        port: "{{ mariadb_port }}"
+        port: "{{ role_mariadb_port }}"
         frontend_tcp_extra:
           - "option clitcpka"
           - "timeout client 3600s"
@@ -43,8 +45,8 @@ database_max_timeout: 120
 ####################
 # HAProxy
 ####################
-internal_haproxy_members: "{% for host in groups['mariadb'] %}server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
-external_haproxy_members: "{% for host in groups['mariadb'] %}server {{ host }} {{ host }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
+internal_haproxy_members: "{% for host in groups[role_mariadb_group] %}server {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ role_mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
+external_haproxy_members: "{% for host in groups[role_mariadb_group] %}server {{ host }} {{ host }}:{{ role_mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
 
 ####################
 # Docker
@@ -73,8 +75,8 @@ xtrabackup_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ dock
 xtrabackup_tag: "{{ openstack_release }}"
 xtrabackup_image_full: "{{ xtrabackup_image }}:{{ xtrabackup_tag }}"
 
-mariadb_backup_host: "{{ groups['mariadb'][0] }}"
+mariadb_backup_host: "{{ groups[role_mariadb_group][0] }}"
 mariadb_backup_database_schema: "PERCONA_SCHEMA"
 mariadb_backup_database_user: "backup"
-mariadb_backup_database_address: "{{ database_address }}"
+mariadb_backup_database_address: "{{ role_mariadb_database_address }}"
 mariadb_backup_type: "full"
