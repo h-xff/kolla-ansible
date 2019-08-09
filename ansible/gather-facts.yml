@@ -42,3 +42,21 @@
       # We gathered facts for all hosts in the batch during the first play.
       when: item not in ansible_play_batch
   tags: always
+
+- name: set distro Python version
+  hosts: localhost
+  tasks:
+    - name: Debian
+      set_fact:
+        distro_python_version: "3.7"
+      when: kolla_base_distro == 'debian'
+
+    - name: Ubuntu
+      set_fact:
+        distro_python_version: "3.6"
+      when: kolla_base_distro == 'ubuntu'
+
+    - name: CentOS
+      set_fact:
+        distro_python_version: "2.7"
+      when: kolla_base_distro == 'centos'
