@@ -275,3 +275,21 @@ in ``globals.yml``. It is disabled by default. In order to use this API it is
 necessary to obtain EC2 credentials from Keystone. See the `Swift documentation
 <https://docs.openstack.org/swift/latest/middleware.html#module-swift.common.middleware.s3api.s3api>`__
 for details.
+
+Swift Recon
+~~~~~~~~~~~
+
+Enable Swift Recon in ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+   enable_swift_recon : "yes"
+
+Example usage:
+
+.. code-block:: console
+
+   $ sudo docker exec swift_object_server swift-recon --all`
+
+For information, see `the Swift documentation
+<https://docs.openstack.org/swift/latest/admin/objectstorage-monitoring.html>`__.
