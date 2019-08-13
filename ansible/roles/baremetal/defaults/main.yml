@@ -54,7 +54,10 @@ debian_pkg_install:
  - ntp
  - "{% if enable_ceph_nfs|bool %}rpcbind{% endif %}"
 
+install_epel: true
+
 redhat_pkg_install:
+ - "{% if install_epel | bool %}epel-release{% endif %}"
  - "{{ docker_yum_package }}"
  - git
  - python-setuptools
