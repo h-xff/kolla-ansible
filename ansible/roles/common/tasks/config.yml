@@ -185,7 +185,11 @@
   with_items:
     - src: 00-record_transformer
       dest: 00-record_transformer
-    - src: "{{ '01-rewrite-0.14' if kolla_base_distro in ['debian', 'ubuntu'] else '01-rewrite-0.12' }}"
+    - src: >
+           "{{ '01-rewrite-0.14'
+            if (kolla_base_distro in ['debian', 'ubuntu'])
+            or (kolla_base_distro=='centos' and ansible_architecture=='x86_64')
+            else '01-rewrite-0.12' }}"
       dest: 01-rewrite
   when: enable_fluentd | bool
   notify:
