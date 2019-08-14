@@ -4,6 +4,8 @@ kolla_install_type: "{{ install_type }}"
 network_interface: "{{ api_interface_name }}"
 docker_restart_policy: "no"
 
+# NOTE(yoctozepto): here api_interface_address is the address of the primary host in CI
+
 # Use a random router id, otherwise it may result in the same router id
 # in the CI gate.
 keepalived_virtual_router_id: "{{ 250 | random(1) }}"
@@ -68,7 +70,10 @@ enable_cinder_backend_lvm: "yes"
 enable_zun: "yes"
 enable_kuryr: "yes"
 enable_etcd: "yes"
-docker_custom_option: " -H unix:///var/run/docker.sock -H tcp://{{ api_interface_address }}:2375 --cluster-store=etcd://{{ api_interface_address }}:2379 --cluster-advertise={{ api_interface_address }}:2375"
+# TODO(yoctozepto): |
+# docker should not be listening on wildcard - presumably it should be confined to the unix socket but this requires a change in the Zun config
+# etcd is not behind haproxy - all hosts should be mentioned below - k-a should handle this config
+docker_custom_option: "-H fd:// -H tcp://0.0.0.0:2375 --cluster-store=etcd://{{ api_interface_address }}:2379"
 {% endif %}
 
 {% if scenario == "scenario_nfv" %}
