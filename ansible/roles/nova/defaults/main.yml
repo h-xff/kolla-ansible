@@ -10,6 +10,7 @@ nova_services:
     privileged: True
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
+    healthcheck: "{{ nova_api_healthcheck }}"
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
@@ -48,6 +49,7 @@ nova_services:
     enabled: True
     volumes: "{{ nova_scheduler_default_volumes + nova_scheduler_extra_volumes }}"
     dimensions: "{{ nova_scheduler_dimensions }}"
+    healthcheck: "{{ nova_scheduler_healthcheck }}"
   nova-super-conductor:
     container_name: "nova_super_conductor"
     group: "nova-super-conductor"
@@ -55,6 +57,7 @@ nova_services:
     image: "{{ nova_super_conductor_image_full }}"
     volumes: "{{ nova_super_conductor_default_volumes + nova_super_conductor_extra_volumes }}"
     dimensions: "{{ nova_super_conductor_dimensions }}"
+    healthcheck: "{{ nova_super_conductor_healthcheck }}"
 
 ####################
 # Database
@@ -94,6 +97,42 @@ nova_api_image_full: "{{ nova_api_image }}:{{ nova_api_tag }}"
 nova_api_dimensions: "{{ default_container_dimensions }}"
 nova_scheduler_dimensions: "{{ default_container_dimensions }}"
 nova_super_conductor_dimensions: "{{ default_container_dimensions }}"
+
+nova_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+nova_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+nova_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+nova_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address }}:{{ nova_api_port}} "]
+nova_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_api_healthcheck:
+  interval: "{{ nova_api_healthcheck_interval }}"
+  retries: "{{ nova_api_healthcheck_retries }}"
+  start_period: "{{ nova_api_healthcheck_start_period }}"
+  test: "{% if enable_container_healthchecks %}{{ nova_api_healthcheck_test }}{% else %}NONE{%endif%}"
+  timeout: "{{ nova_api_healthcheck_timeout }}"
+
+nova_scheduler_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+nova_scheduler_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+nova_scheduler_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+nova_scheduler_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-scheduler {{ rabbitmq_port }}"]
+nova_scheduler_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_scheduler_healthcheck:
+  interval: "{{ nova_scheduler_healthcheck_interval }}"
+  retries: "{{ nova_scheduler_healthcheck_retries }}"
+  start_period: "{{ nova_scheduler_healthcheck_start_period }}"
+  test: "{% if enable_container_healthchecks %}{{ nova_scheduler_healthcheck_test }}{% else %}NONE{%endif%}"
+  timeout: "{{ nova_scheduler_healthcheck_timeout }}"
+
+nova_super_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+nova_super_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+nova_super_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+nova_super_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ rabbitmq_port }}"]
+nova_super_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_super_conductor_healthcheck:
+  interval: "{{ nova_super_conductor_healthcheck_interval }}"
+  retries: "{{ nova_super_conductor_healthcheck_retries }}"
+  start_period: "{{ nova_super_conductor_healthcheck_start_period }}"
+  test: "{% if enable_container_healthchecks %}{{ nova_super_conductor_healthcheck_test }}{% else %}NONE{%endif%}"
+  timeout: "{{ nova_super_conductor_healthcheck_timeout }}"
 
 nova_api_default_volumes:
   - "{{ node_config_directory }}/nova-api/:{{ container_config_directory }}/:ro"
