@@ -18,6 +18,7 @@ rabbitmq_services:
       RABBITMQ_LOG_DIR: "/var/log/kolla/{{ project_name }}"
     volumes: "{{ rabbitmq_default_volumes + rabbitmq_extra_volumes }}"
     dimensions: "{{ rabbitmq_dimensions }}"
+    healthcheck: "{{ rabbitmq_healthcheck }}"
     haproxy:
       rabbitmq_management:
         enabled: "{{ enable_rabbitmq }}"
@@ -55,6 +56,7 @@ rabbitmq_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker
 rabbitmq_tag: "{{ openstack_release }}"
 rabbitmq_image_full: "{{ rabbitmq_image }}:{{ rabbitmq_tag }}"
 rabbitmq_dimensions: "{{ default_container_dimensions }}"
+rabbitmq_healthcheck: "{{ default_container_healthcheck }}"
 
 rabbitmq_default_volumes:
   - "{{ node_config_directory }}/{{ project_name }}/:{{ container_config_directory }}/:ro"

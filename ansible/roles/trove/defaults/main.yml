@@ -9,6 +9,7 @@ trove_services:
     image: "{{ trove_api_image_full }}"
     volumes: "{{ trove_api_default_volumes + trove_api_extra_volumes }}"
     dimensions: "{{ trove_api_dimensions }}"
+    healthcheck: "{{ trove_api_healthcheck }}"
     haproxy:
       trove_api:
         enabled: "{{ enable_trove }}"
@@ -27,6 +28,7 @@ trove_services:
     image: "{{ trove_conductor_image_full }}"
     volumes: "{{ trove_conductor_default_volumes + trove_conductor_extra_volumes }}"
     dimensions: "{{ trove_conductor_dimensions }}"
+    healthcheck: "{{ trove_conductor_healthcheck }}"
   trove-taskmanager:
     container_name: trove_taskmanager
     group: trove-taskmanager
@@ -34,7 +36,7 @@ trove_services:
     image: "{{ trove_taskmanager_image_full }}"
     volumes: "{{ trove_taskmanager_default_volumes + trove_taskmanager_extra_volumes }}"
     dimensions: "{{ trove_taskmanager_dimensions }}"
-
+    healthcheck: "{{ trove_taskmanager_healthcheck }}"
 
 ####################
 # Database
@@ -65,6 +67,10 @@ trove_taskmanager_image_full: "{{ trove_taskmanager_image }}:{{ trove_taskmanage
 trove_api_dimensions: "{{ default_container_dimensions }}"
 trove_conductor_dimensions: "{{ default_container_dimensions }}"
 trove_taskmanager_dimensions: "{{ default_container_dimensions }}"
+
+trove_api_healthcheck: "{{ default_container_healthcheck }}"
+trove_conductor_healthcheck: "{{ default_container_healthcheck }}"
+trove_taskmanager_healthcheck: "{{ default_container_healthcheck }}"
 
 trove_api_default_volumes:
   - "{{ node_config_directory }}/trove-api/:{{ container_config_directory }}/:ro"

@@ -12,6 +12,7 @@ zookeeper_services:
       ZOO_LOG4J_PROP: "{{ zookeeper_log_settings }}"
     volumes: "{{ zookeeper_default_volumes + zookeeper_extra_volumes }}"
     dimensions: "{{ zookeeper_dimensions }}"
+    healthcheck: "{{ zookeeper_healthcheck }}"
 
 ####################
 # Zookeeper
@@ -26,6 +27,7 @@ zookeeper_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 zookeeper_tag: "{{ openstack_release }}"
 zookeeper_image_full: "{{ zookeeper_image }}:{{ zookeeper_tag }}"
 zookeeper_dimensions: "{{ default_container_dimensions }}"
+zookeeper_healthcheck: "{{ default_container_healthcheck }}"
 
 zookeeper_default_volumes:
   - "{{ node_config_directory }}/zookeeper/:{{ container_config_directory }}/"

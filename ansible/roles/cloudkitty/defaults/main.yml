@@ -9,6 +9,7 @@ cloudkitty_services:
     enabled: True
     volumes: "{{ cloudkitty_api_default_volumes + cloudkitty_api_extra_volumes }}"
     dimensions: "{{ cloudkitty_api_dimensions }}"
+    healthcheck: "{{ cloudkitty_api_healthcheck }}"
     haproxy:
       cloudkitty_api:
         enabled: "{{ enable_cloudkitty }}"
@@ -27,6 +28,7 @@ cloudkitty_services:
     enabled: True
     volumes: "{{ cloudkitty_processor_default_volumes + cloudkitty_processor_extra_volumes }}"
     dimensions: "{{ cloudkitty_processor_dimensions }}"
+    healthcheck: "{{ cloudkitty_processor_healthcheck }}"
 
 
 ####################
@@ -53,6 +55,9 @@ cloudkitty_processor_image_full: "{{ cloudkitty_processor_image }}:{{ cloudkitty
 
 cloudkitty_processor_dimensions: "{{ default_container_dimensions }}"
 cloudkitty_api_dimensions: "{{ default_container_dimensions }}"
+
+cloudkitty_processor_healthcheck: "{{ default_container_healthcheck }}"
+cloudkitty_api_healthcheck: "{{ default_container_healthcheck }}"
 
 cloudkitty_api_default_volumes:
   - "{{ node_config_directory }}/cloudkitty-api/:{{ container_config_directory }}/:ro"

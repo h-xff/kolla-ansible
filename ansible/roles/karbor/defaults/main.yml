@@ -9,6 +9,7 @@ karbor_services:
     image: "{{ karbor_api_image_full }}"
     volumes: "{{ karbor_api_default_volumes + karbor_api_extra_volumes }}"
     dimensions: "{{ karbor_api_dimensions }}"
+    healthcheck: "{{ karbor_api_healthcheck }}"
     haproxy:
       karbor_api:
         enabled: "{{ enable_karbor }}"
@@ -27,6 +28,7 @@ karbor_services:
     image: "{{ karbor_protection_image_full }}"
     volumes: "{{ karbor_protection_default_volumes + karbor_protection_extra_volumes }}"
     dimensions: "{{ karbor_protection_dimensions }}"
+    healthcheck: "{{ karbor_protection_healthcheck }}"
   karbor-operationengine:
     container_name: karbor_operationengine
     group: karbor-operationengine
@@ -34,7 +36,7 @@ karbor_services:
     image: "{{ karbor_operationengine_image_full }}"
     volumes: "{{ karbor_operationengine_default_volumes + karbor_operationengine_extra_volumes }}"
     dimensions: "{{ karbor_operationengine_dimensions }}"
-
+    healthcheck: "{{ karbor_operationengine_healthcheck }}"
 
 ####################
 # Database
@@ -66,6 +68,10 @@ karbor_api_image_full: "{{ karbor_api_image }}:{{ karbor_api_tag }}"
 karbor_api_dimensions: "{{ default_container_dimensions }}"
 karbor_protection_dimensions: "{{ default_container_dimensions }}"
 karbor_operationengine_dimensions: "{{ default_container_dimensions }}"
+
+karbor_api_healthcheck: "{{ default_container_healthcheck }}"
+karbor_protection_healthcheck: "{{ default_container_healthcheck }}"
+karbor_operationengine_healthcheck: "{{ default_container_healthcheck }}"
 
 karbor_protection_default_volumes:
   - "{{ node_config_directory }}/karbor-protection/:{{ container_config_directory }}/:ro"

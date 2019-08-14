@@ -10,6 +10,7 @@ multipathd_services:
     privileged: True
     image: "{{ multipathd_image_full }}"
     volumes: "{{ multipathd_default_volumes + multipathd_extra_volumes }}"
+    healthcheck: "{{ multipathd_healthcheck }}"
 
 
 ####################
@@ -19,6 +20,7 @@ multipathd_install_type: "{{ kolla_install_type }}"
 multipathd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ multipathd_install_type }}-multipathd"
 multipathd_tag: "{{ openstack_release }}"
 multipathd_image_full: "{{ multipathd_image }}:{{ multipathd_tag }}"
+multipathd_healthcheck: "{{ default_container_healthcheck }}"
 
 multipathd_default_volumes:
   - "{{ node_config_directory }}/multipathd/:{{ container_config_directory }}/:ro"

@@ -21,6 +21,7 @@ etcd_services:
     image: "{{ etcd_image_full }}"
     volumes: "{{ etcd_default_volumes + etcd_extra_volumes }}"
     dimensions: "{{ etcd_dimensions }}"
+    healthcheck: "{{ etcd_healthcheck }}"
 
 
 ####################
@@ -30,7 +31,10 @@ etcd_install_type: "{{ kolla_install_type }}"
 etcd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ etcd_install_type }}-etcd"
 etcd_tag: "{{ openstack_release }}"
 etcd_image_full: "{{ etcd_image }}:{{ etcd_tag }}"
+
 etcd_dimensions: "{{ default_container_dimensions }}"
+
+etcd_healthcheck: "{{ default_container_healthcheck }}"
 
 etcd_default_volumes:
   - "{{ node_config_directory }}/etcd/:{{ container_config_directory }}/:ro"

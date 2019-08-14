@@ -9,6 +9,7 @@ memcached_services:
     group: "memcached"
     volumes: "{{ memcached_default_volumes + memcached_extra_volumes }}"
     dimensions: "{{ memcached_dimensions }}"
+    healthcheck: "{{ memcached_healthcheck }}"
     haproxy:
       memcached:
         enabled: "{{ enable_memcached|bool and enable_haproxy_memcached|bool }}"
@@ -35,6 +36,7 @@ memcached_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 memcached_tag: "{{ openstack_release }}"
 memcached_image_full: "{{ memcached_image }}:{{ memcached_tag }}"
 memcached_dimensions: "{{ default_container_dimensions }}"
+memcached_healthcheck: "{{ default_container_healthcheck }}"
 
 memcached_default_volumes:
   - "{{ node_config_directory }}/memcached/:{{ container_config_directory }}/:ro"

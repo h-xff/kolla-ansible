@@ -12,6 +12,7 @@ kafka_services:
       KAFKA_HEAP_OPTS: "{{ kafka_heap_opts }}"
     volumes: "{{ kafka_default_volumes + kafka_extra_volumes }}"
     dimensions: "{{ kafka_dimensions }}"
+    healthcheck: "{{ kafka_healthcheck }}"
 
 ####################
 # Kafka
@@ -29,7 +30,10 @@ kafka_install_type: "{{ kolla_install_type }}"
 kafka_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kafka_install_type }}-kafka"
 kafka_tag: "{{ openstack_release }}"
 kafka_image_full: "{{ kafka_image }}:{{ kafka_tag }}"
+
 kafka_dimensions: "{{ default_container_dimensions }}"
+
+kafka_healthcheck: "{{ default_container_healthcheck }}"
 
 kafka_default_volumes:
   - "{{ node_config_directory }}/kafka/:{{ container_config_directory }}/"
