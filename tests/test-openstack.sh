@@ -9,10 +9,19 @@ export PYTHONUNBUFFERED=1
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
+    test_smoke
+    test_nova_cinder
+    test_dashboard
+    if echo $ACTION | grep -q "zun"; then
+        test_zun
+    fi
 
+function test_smoke {
     openstack --debug compute service list
     openstack --debug network agent list
+}
 
+function test_nova_cinder {
     echo "TESTING: Server creation"
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test
     openstack --debug server list
@@ -69,30 +78,41 @@ function test_openstack_logged {
     echo "TESTING: Server deletion"
     openstack server delete --wait kolla_boot_test
     echo "SUCCESS: Server deletion"
+}
 
-    if echo $ACTION | grep -q "zun"; then
-        echo "TESTING: Zun"
-        openstack appcontainer service list
-        openstack appcontainer host list
-        openstack subnet set --no-dhcp demo-subnet
-        sudo docker pull alpine
-        sudo docker save alpine | openstack image create alpine --public --container-format docker --disk-format raw
-        openstack appcontainer run --name test alpine sleep 1000
-        attempt=1
-        while [[ $(openstack appcontainer show test -f value -c status) != "Running" ]]; do
-            echo "Container not running yet"
-            attempt=$((attempt+1))
-            if [[ $attempt -eq 10 ]]; then
-                echo "Container failed to start"
-                openstack appcontainer show test
-                return 1
-            fi
-            sleep 10
-        done
-        openstack appcontainer list
-        openstack appcontainer delete --force --stop test
-        echo "SUCCESS: Zun"
+function test_dashboard {
+    echo "TESTING: Dashboard"
+    output=$(curl --include --location --fail $DASHBOARD_URL)
+    if ! echo "$output" | grep Login; then
+        echo "Could not find 'Login' in dashboard HTML"
+        echo "$output"
+        return 1
     fi
+    echo "SUCCESS: Dashboard"
+}
+
+function test_zun {
+    echo "TESTING: Zun"
+    openstack appcontainer service list
+    openstack appcontainer host list
+    openstack subnet set --no-dhcp demo-subnet
+    sudo docker pull alpine
+    sudo docker save alpine | openstack image create alpine --public --container-format docker --disk-format raw
+    openstack appcontainer run --name test alpine sleep 1000
+    attempt=1
+    while [[ $(openstack appcontainer show test -f value -c status) != "Running" ]]; do
+        echo "Container not running yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 10 ]]; then
+            echo "Container failed to start"
+            openstack appcontainer show test
+            return 1
+        fi
+        sleep 10
+    done
+    openstack appcontainer list
+    openstack appcontainer delete --force --stop test
+    echo "SUCCESS: Zun"
 }
 
 function test_openstack {
