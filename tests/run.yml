@@ -206,6 +206,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+            DASHBOARD_URL: "http://{{ api_interface_address if hostvars | length > 2 else '169.254.169.10' }}"
           when: scenario not in ['ironic', 'scenario_nfv']
 
         - name: Run test-scenario-nfv.sh script
@@ -331,6 +332,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+            DASHBOARD_URL: "http://{{ api_interface_address if hostvars | length > 2 else '169.254.169.10' }}"
       when: is_upgrade
 
     # Bifrost testing.
