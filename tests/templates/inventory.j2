@@ -17,7 +17,11 @@
 
 [storage]
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }} ceph_osd_store_type={{ 'filestore' if host == 'primary' else 'bluestore' }}
+{% if scenario is not defined %}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% else %}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }} ceph_osd_storetype={{ 'filestore' if (scenario == 'ceph' and host == 'primary') else 'bluestore' if (scenario == 'ceph' and host != 'primary') else 'ceph-lvm' }}
+{% endif %}
 {% endfor %}
 
 [monitoring]
@@ -339,6 +343,27 @@ ceph
 
 [ceph-osd:children]
 storage
+
+{% if scenario == "ceph-ansible" %}
+# ceph-ansible
+[mons:children]
+storage
+
+[osds:children]
+storage
+
+[mdss:children]
+storage
+
+[rgws:children]
+storage
+
+[nfss:children]
+storage
+
+[mgrs:children]
+storage
+{% endif %}
 
 # Cinder
 [cinder-api:children]
