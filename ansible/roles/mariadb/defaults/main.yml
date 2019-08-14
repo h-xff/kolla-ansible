@@ -9,6 +9,7 @@ mariadb_services:
     image: "{{ mariadb_image_full }}"
     volumes: "{{ mariadb_default_volumes + mariadb_extra_volumes }}"
     dimensions: "{{ mariadb_dimensions }}"
+    healthcheck: "{{ mariadb_healthcheck }}"
     haproxy:
       mariadb:
         enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
@@ -56,6 +57,18 @@ mariadb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 mariadb_tag: "{{ openstack_release }}"
 mariadb_image_full: "{{ mariadb_image }}:{{ mariadb_tag }}"
 mariadb_dimensions: "{{ default_container_dimensions }}"
+
+mariadb_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+mariadb_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+mariadb_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+mariadb_healthcheck_test: ["CMD-SHELL", "MYSQL_HOST={{ api_interface_address }} MYSQL_USERNAME=haproxy MYSQL_PASSWORD= clustercheck"]
+mariadb_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+mariadb_healthcheck:
+  interval: "{{ mariadb_healthcheck_interval }}"
+  retries: "{{ mariadb_healthcheck_retries }}"
+  start_period: "{{ mariadb_healthcheck_start_period }}"
+  test: "{{ mariadb_healthcheck_test }}"
+  timeout: "{{ mariadb_healthcheck_timeout }}"
 
 mariadb_default_volumes:
   - "{{ node_config_directory }}/mariadb/:{{ container_config_directory }}/:ro"
