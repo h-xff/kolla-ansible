@@ -191,6 +191,13 @@
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
+        - name: Run deploy-ceph-ansible.sh script
+          script:
+            cmd: deploy-ceph-ansible.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "ceph-ansible"
+
         - name: Run deploy.sh script
           script:
             cmd: deploy.sh
