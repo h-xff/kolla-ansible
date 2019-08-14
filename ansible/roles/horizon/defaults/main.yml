@@ -37,6 +37,7 @@ horizon_services:
       FORCE_GENERATE: "{{ 'yes' if horizon_dev_mode | bool else 'no' }}"
     volumes: "{{ horizon_default_volumes + horizon_extra_volumes }}"
     dimensions: "{{ horizon_dimensions }}"
+    healthcheck: "{{ horizon_healthcheck }}"
     haproxy:
       horizon:
         enabled: "{{ enable_horizon }}"
@@ -85,6 +86,18 @@ horizon_tag: "{{ openstack_release }}"
 horizon_image_full: "{{ horizon_image }}:{{ horizon_tag }}"
 
 horizon_dimensions: "{{ default_container_dimensions }}"
+
+horizon_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+horizon_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+horizon_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+horizon_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address }}:{{ horizon_port }}"]
+horizon_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+horizon_healthcheck:
+  interval: "{{ horizon_healthcheck_interval }}"
+  retries: "{{ horizon_healthcheck_retries }}"
+  start_period: "{{ horizon_healthcheck_start_period }}"
+  test: "{{ horizon_healthcheck_test }}"
+  timeout: "{{ horizon_healthcheck_timeout }}"
 
 horizon_default_volumes:
   - "{{ node_config_directory }}/horizon/:{{ container_config_directory }}/:ro"

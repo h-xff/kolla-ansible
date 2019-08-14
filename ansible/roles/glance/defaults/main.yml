@@ -11,6 +11,7 @@ glance_services:
     environment: "{{ container_proxy }}"
     volumes: "{{ glance_api_default_volumes + glance_api_extra_volumes }}"
     dimensions: "{{ glance_api_dimensions }}"
+    healthcheck: "{{ glance_api_healthcheck }}"
     haproxy:
       glance_api:
         enabled: "{{ enable_glance }}"
@@ -113,6 +114,18 @@ glance_api_tag: "{{ glance_tag }}"
 glance_api_image_full: "{{ glance_api_image }}:{{ glance_api_tag }}"
 
 glance_api_dimensions: "{{ default_container_dimensions }}"
+
+glance_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+glance_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+glance_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+glance_api_healthcheck_test: ["CMD-SHELL", "curl http://{{ api_interface_address }}:{{ glance_api_port }}"]
+glance_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+glance_api_healthcheck:
+  interval: "{{ glance_api_healthcheck_interval }}"
+  retries: "{{ glance_api_healthcheck_retries }}"
+  start_period: "{{ glance_api_healthcheck_start_period }}"
+  test: "{{ glance_api_healthcheck_test }}"
+  timeout: "{{ glance_api_healthcheck_timeout }}"
 
 glance_api_default_volumes:
   - "{{ node_config_directory }}/glance-api/:{{ container_config_directory }}/:ro"
