@@ -93,3 +93,20 @@
       - ^tests/test-swift.sh
     vars:
       scenario: swift
+
+- job:
+    name: kolla-ansible-ceph-ansible-base
+    parent: kolla-ansible-base
+    voting: false
+    vars:
+      scenario: ceph-ansible
+    required-projects:
+      - name: github.com/ceph/ceph-ansible
+        override-checkout: v4.0.7
+    host-vars:
+      primary:
+        ceph_osd_storetype: ceph-lvm
+      secondary1:
+        ceph_osd_storetype: ceph-lvm
+      secondary2:
+        ceph_osd_storetype: ceph-lvm
