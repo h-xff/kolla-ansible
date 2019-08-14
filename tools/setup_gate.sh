@@ -129,6 +129,11 @@ EOF
     ansible all -i ${RAW_INVENTORY} -e ansible_user=$USER -m setup > /tmp/logs/ansible/initial-setup
 }
 
+setup_ceph_ansible {
+    env
+    git clone https://github.com/ceph/ceph-ansible -b stable/4.0
+}
+
 function setup_node {
     ansible-playbook -i ${RAW_INVENTORY} -e ansible_user=$USER tools/playbook-setup-nodes.yml
 }
@@ -146,6 +151,7 @@ function prepare_images {
 setup_openstack_clients
 
 setup_ansible
+setup_ceph_ansible
 setup_config
 setup_node
 
