@@ -10,6 +10,7 @@ chrony_services:
     privileged: True
     volumes: "{{ chrony_default_volumes + chrony_extra_volumes }}"
     dimensions: "{{ chrony_dimensions }}"
+    healthcheck: "{{ chrony_healthcheck }}"
 
 chrony_bindaddress: "{{ kolla_internal_vip_address }}"
 
@@ -22,6 +23,19 @@ chrony_tag: "{{ openstack_release }}"
 chrony_image_full: "{{ chrony_image }}:{{ chrony_tag }}"
 
 chrony_dimensions: "{{ default_container_dimensions }}"
+
+chrony_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+chrony_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+chrony_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+chrony_healthcheck_test: ["CMD-SHELL", "chronyc sources"]
+chrony_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+
+chrony_healthcheck:
+  test: "{{ chrony_healthcheck_test }}"
+  interval: "{{ chrony_healthcheck_interval }}"
+  timeout: "{{ chrony_healthcheck_timeout }}"
+  retries: "{{ chrony_healthcheck_retries }}"
+  start_period: "{{ chrony_healthcheck_start_period }}"
 
 chrony_default_volumes:
   - "{{ node_config_directory }}/chrony/:{{ container_config_directory }}/:ro"
