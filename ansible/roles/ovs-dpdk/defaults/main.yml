@@ -18,6 +18,7 @@ ovsdpdk_services:
       }}
     volumes: "{{ ovsdpdk_db_default_volumes + ovsdpdk_db_extra_volumes }}"
     dimensions: "{{ ovsdpdk_db_dimensions }}"
+    healthcheck: "{{ ovsdpdk_db_healthcheck }}"
   ovsdpdk-vswitchd:
     container_name: "ovsdpdk_vswitchd"
     image: "{{ ovsdpdk_vswitchd_image_full }}"
@@ -33,6 +34,7 @@ ovsdpdk_services:
       }}
     volumes: "{{ ovsdpdk_vswitchd_default_volumes + ovsdpdk_vswitchd_extra_volumes }}"
     dimensions: "{{ ovsdpdk_vswitchd_dimensions }}"
+    healthcheck: "{{ ovsdpdk_vswitchd_healthcheck }}"
 
 ####################
 # OVS
@@ -72,8 +74,12 @@ ovsdpdk_db_image_full: "{{ ovsdpdk_db_image }}:{{ ovsdpdk_db_tag }}"
 ovsdpdk_vswitchd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ ovsdpdk_install_type }}-ovsdpdk-vswitchd"
 ovsdpdk_vswitchd_tag: "{{ ovsdpdk_tag }}"
 ovsdpdk_vswitchd_image_full: "{{ ovsdpdk_vswitchd_image }}:{{ ovsdpdk_vswitchd_tag }}"
+
 ovsdpdk_db_dimensions: "{{ default_container_dimensions }}"
 ovsdpdk_vswitchd_dimensions: "{{ default_container_dimensions }}"
+
+ovsdpdk_db_healthcheck: "{{ default_container_healthcheck }}"
+ovsdpdk_vswitchd_healthcheck: "{{ default_container_healthcheck }}"
 
 ovsdpdk_db_default_volumes:
   - "{{ node_config_directory }}/ovsdpdk-db/:{{ container_config_directory }}/:ro"
