@@ -24,6 +24,7 @@
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-volume/"
     mode: "0660"
+    decrypt: yes
   become: true
   with_fileglob:
     - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
@@ -39,6 +40,7 @@
     src: "{{ item }}"
     dest: "{{ node_config_directory }}/cinder-backup/"
     mode: "0660"
+    decrypt: yes
   become: true
   register: cinder_backup_ceph_keyring
   with_fileglob:
