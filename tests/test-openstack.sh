@@ -2,17 +2,17 @@
 
 set -o xtrace
 set -o errexit
+set -o pipefail
 
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-function test_openstack_logged {
-    . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
-
+function test_smoke {
     openstack --debug compute service list
     openstack --debug network agent list
+}
 
+function test_instance_boot {
     echo "TESTING: Server creation"
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test
     openstack --debug server list
@@ -69,6 +69,32 @@ function test_openstack_logged {
     echo "TESTING: Server deletion"
     openstack server delete --wait kolla_boot_test
     echo "SUCCESS: Server deletion"
+}
+
+function test_dashboard {
+    echo "TESTING: Dashboard"
+    # The dashboard has been known to take some time to become accessible, so
+    # use retries.
+    attempt=1
+    while ! curl --include --location --fail $DASHBOARD_URL | grep Login >/dev/null; do
+        echo "Dashboard not accessible yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 10 ]]; then
+            echo "FAILED: Dashboard did not become accessible"
+            curl --include --location --fail $DASHBOARD_URL
+            return 1
+        fi
+        sleep 10
+    done
+    echo "SUCCESS: Dashboard"
+}
+
+function test_openstack_logged {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    test_smoke
+    test_instance_boot
+    test_dashboard
 }
 
 function test_openstack {
