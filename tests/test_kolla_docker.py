@@ -99,6 +99,7 @@ class ModuleArgsTest(base.BaseTestCase):
             dimensions=dict(required=False, type='dict', default=dict()),
             tty=dict(required=False, type='bool', default=False),
             client_timeout=dict(required=False, type='int', default=120),
+            healthcheck=dict(required=False, type='dict', default=dict())
             )
         required_if = [
             ['action', 'pull_image', ['image']],
@@ -143,6 +144,11 @@ FAKE_DATA = {
             'volumes_from': None,
             'restart_policy': 'unless-stopped',
             'restart_retries': 10},
+        'healthcheck': {
+            'test': ['CMD-SHELL', '/usr/local/bin/healthcheck.sh'],
+            'interval': 30,
+            'timeout': 30,
+            'retries': 3},
         'labels': {'build-date': '2016-06-02',
                    'kolla_version': '2.0.1',
                    'license': 'GPLv2',
@@ -265,8 +271,13 @@ class TestContainer(base.BaseTestCase):
         self.assertTrue(self.dw.changed)
         self.fake_data['params'].pop('dimensions')
         self.fake_data['params']['host_config']['blkio_weight'] = '10'
+        # NOTE(mnasiadka): healthcheck duration params are calculated from
+        # seconds to nanoseconds in parse_healthcheck
+        self.fake_data['params']['healthcheck']['interval'] = 30000000000
+        self.fake_data['params']['healthcheck']['timeout'] = 30000000000
         expected_args = {'command', 'detach', 'environment', 'host_config',
-                         'image', 'labels', 'name', 'tty', 'volumes'}
+                         'healthcheck', 'image', 'labels', 'name', 'tty',
+                         'volumes'}
         self.dw.dc.create_container.assert_called_once_with(
             **{k: self.fake_data['params'][k] for k in expected_args})
         self.dw.dc.create_host_config.assert_called_with(
@@ -283,6 +294,27 @@ class TestContainer(base.BaseTestCase):
         self.dw.module.exit_json.assert_called_once_with(
             failed=True, msg=repr("Unsupported dimensions"),
             unsupported_dimensions=set(['random']))
+
+    def test_create_container_without_healthcheck(self):
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_host_config = mock.MagicMock(
+            return_value=self.fake_data['params']['host_config'])
+        self.dw.create_container()
+        self.assertTrue(self.dw.changed)
+
+    def test_create_container_with_healthcheck(self):
+        self.fake_data['params']['healthcheck'] = \
+            {'test': ['CMD-SHELL', '/bin/hcheck.sh']}
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_host_config = mock.MagicMock(
+            return_value=self.fake_data['params']['host_config'])
+        self.dw.create_container()
+        self.assertTrue(self.dw.changed)
+        expected_args = {'command', 'detach', 'environment', 'host_config',
+                         'healthcheck', 'image', 'labels', 'name', 'tty',
+                         'volumes'}
+        self.dw.dc.create_container.assert_called_once_with(
+            **{k: self.fake_data['params'][k] for k in expected_args})
 
     def test_start_container_without_pull(self):
         self.fake_data['params'].update({'auth_username': 'fake_user',
