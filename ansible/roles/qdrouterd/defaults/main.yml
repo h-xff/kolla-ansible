@@ -9,6 +9,7 @@ qdrouterd_services:
     image: "{{ qdrouterd_image_full }}"
     volumes: "{{ qdrouterd_default_volumes + qdrouterd_extra_volumes }}"
     dimensions: "{{ qdrouterd_dimensions }}"
+    healthcheck: "{{ qdrouterd_healthcheck }}"
 
 ####################
 # Docker
@@ -18,6 +19,7 @@ qdrouterd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 qdrouterd_tag: "{{ openstack_release }}"
 qdrouterd_image_full: "{{ qdrouterd_image }}:{{ qdrouterd_tag }}"
 qdrouterd_dimensions: "{{ default_container_dimensions }}"
+qdrouterd_healthcheck: "{{ default_container_healthcheck }}"
 
 qdrouterd_default_volumes:
   - "{{ node_config_directory }}/qdrouterd/:{{ container_config_directory }}/:ro"

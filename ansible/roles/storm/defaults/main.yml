@@ -12,6 +12,7 @@ storm_services:
       STORM_LOG4J_PROP: "{{ storm_log_settings }}"
     volumes: "{{ storm_worker_default_volumes + storm_nimbus_extra_volumes }}"
     dimensions: "{{ storm_worker_dimensions }}"
+    healthcheck: "{{ storm_worker_healthcheck }}"
   storm-nimbus:
     container_name: storm_nimbus
     group: storm-nimbus
@@ -22,6 +23,7 @@ storm_services:
       STORM_LOG4J_PROP: "{{ storm_log_settings }}"
     volumes: "{{ storm_nimbus_default_volumes + storm_nimbus_extra_volumes }}"
     dimensions: "{{ storm_nimbus_dimensions }}"
+    healthcheck: "{{ storm_nimbus_healthcheck }}"
 
 ####################
 # Storm
@@ -39,6 +41,9 @@ storm_image_full: "{{ storm_image }}:{{ storm_tag }}"
 
 storm_worker_dimensions: "{{ default_container_dimensions }}"
 storm_nimbus_dimensions: "{{ default_container_dimensions }}"
+
+storm_worker_healthcheck: "{{ default_container_healthcheck }}"
+storm_nimbus_healthcheck: "{{ default_container_healthcheck }}"
 
 storm_worker_default_volumes:
   - "{{ node_config_directory }}/storm-worker/:{{ container_config_directory }}/"

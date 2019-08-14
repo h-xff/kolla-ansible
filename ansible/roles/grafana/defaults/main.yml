@@ -9,6 +9,7 @@ grafana_services:
     image: "{{ grafana_image_full }}"
     volumes: "{{ grafana_default_volumes + grafana_extra_volumes }}"
     dimensions: "{{ grafana_dimensions }}"
+    healthcheck: "{{ grafana_healthcheck }}"
     haproxy:
       grafana_server:
         enabled: "{{ enable_grafana }}"
@@ -64,6 +65,8 @@ grafana_image_full: "{{ grafana_image }}:{{ grafana_tag }}"
 grafana_admin_username: "admin"
 
 grafana_dimensions: "{{ default_container_dimensions }}"
+
+grafana_healthcheck: "{{ default_container_healthcheck }}"
 
 grafana_default_volumes:
   - "{{ node_config_directory }}/grafana/:{{ container_config_directory }}/:ro"

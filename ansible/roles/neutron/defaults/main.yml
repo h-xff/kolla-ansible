@@ -10,6 +10,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-server'] }}"
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
     dimensions: "{{ neutron_server_dimensions }}"
+    healthcheck: "{{ neutron_server_healthcheck }}"
     haproxy:
       neutron_server:
         enabled: "{{ enable_neutron }}"
@@ -49,6 +50,7 @@ neutron_services:
       }}
     volumes: "{{ neutron_openvswitch_agent_default_volumes + neutron_openvswitch_agent_extra_volumes }}"
     dimensions: "{{ neutron_openvswitch_agent_dimensions }}"
+    healthcheck: "{{ neutron_openvswitch_agent_healthcheck }}"
   neutron-openvswitch-agent-xenapi:
     container_name: "neutron_openvswitch_agent_xenapi"
     image: "{{ neutron_openvswitch_agent_image_full }}"
@@ -60,6 +62,7 @@ neutron_services:
       }}
     volumes: "{{ neutron_openvswitch_agent_xenapi_default_volumes + neutron_openvswitch_agent_xenapi_extra_volumes }}"
     dimensions: "{{ neutron_openvswitch_agent_xenapi_dimensions }}"
+    healthcheck: "{{ neutron_openvswitch_agent_xenapi_healthcheck }}"
   neutron-linuxbridge-agent:
     container_name: "neutron_linuxbridge_agent"
     image: "{{  neutron_linuxbridge_agent_image_full }}"
@@ -80,6 +83,7 @@ neutron_services:
       }}
     volumes: "{{ neutron_linuxbridge_agent_default_volumes + neutron_linuxbridge_agent_extra_volumes }}"
     dimensions: "{{ neutron_linuxbridge_agent_dimensions }}"
+    healthcheck: "{{ neutron_linuxbridge_agent_healthcheck }}"
   neutron-dhcp-agent:
     container_name: "neutron_dhcp_agent"
     image: "{{ neutron_dhcp_agent_image_full }}"
@@ -89,6 +93,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-dhcp-agent'] }}"
     volumes: "{{ neutron_dhcp_agent_default_volumes + neutron_dhcp_agent_extra_volumes }}"
     dimensions: "{{ neutron_dhcp_agent_dimensions }}"
+    healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
   neutron-l3-agent:
     container_name: "neutron_l3_agent"
     image: "{{ neutron_l3_agent_image_full }}"
@@ -103,6 +108,7 @@ neutron_services:
       }}
     volumes: "{{ neutron_l3_agent_default_volumes + neutron_l3_agent_extra_volumes }}"
     dimensions: "{{ neutron_l3_agent_dimensions }}"
+    healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
   neutron-sriov-agent:
     container_name: "neutron_sriov_agent"
     image: "{{ neutron_sriov_agent_image_full }}"
@@ -111,6 +117,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_sriov_agent_default_volumes + neutron_sriov_agent_extra_volumes }}"
     dimensions: "{{ neutron_sriov_agent_dimensions }}"
+    healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
   neutron-metadata-agent:
     container_name: "neutron_metadata_agent"
     image: "{{ neutron_metadata_agent_image_full }}"
@@ -123,6 +130,7 @@ neutron_services:
       }}
     volumes: "{{ neutron_metadata_agent_default_volumes + neutron_metadata_agent_extra_volumes }}"
     dimensions: "{{ neutron_metadata_agent_dimensions }}"
+    healthcheck: "{{ neutron_metadata_agent_healthcheck }}"
   neutron-bgp-dragent:
     container_name: "neutron_bgp_dragent"
     image: "{{ neutron_bgp_dragent_image_full }}"
@@ -132,6 +140,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-bgp-dragent'] }}"
     volumes: "{{ neutron_bgp_dragent_default_volumes + neutron_bgp_dragent_extra_volumes }}"
     dimensions: "{{ neutron_bgp_dragent_dimensions }}"
+    healthcheck: "{{ neutron_bgp_dragent_healthcheck }}"
   neutron-infoblox-ipam-agent:
     container_name: "neutron_infoblox_ipam_agent"
     image: "{{ neutron_infoblox_ipam_agent_image_full }}"
@@ -141,6 +150,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-infoblox-ipam-agent'] }}"
     volumes: "{{ neutron_infoblox_ipam_agent_default_volumes + neutron_infoblox_ipam_agent_extra_volumes }}"
     dimensions: "{{ neutron_infoblox_ipam_agent_dimensions }}"
+    healthcheck: "{{ neutron_infoblox_ipam_agent_healthcheck }}"
   neutron-metering-agent:
     container_name: "neutron_metering_agent"
     image: "{{ neutron_metering_agent_image_full }}"
@@ -150,6 +160,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
     volumes: "{{ neutron_metering_agent_default_volumes + neutron_metering_agent_extra_volumes }}"
     dimensions: "{{ neutron_metering_agent_dimensions }}"
+    healthcheck: "{{ neutron_metering_agent_healthcheck }}"
   ironic-neutron-agent:
     container_name: "ironic_neutron_agent"
     image: "{{ ironic_neutron_agent_image_full }}"
@@ -159,6 +170,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['ironic-neutron-agent'] }}"
     volumes: "{{ ironic_neutron_agent_default_volumes + ironic_neutron_agent_extra_volumes }}"
     dimensions: "{{ ironic_neutron_agent_dimensions }}"
+    healthcheck: "{{ ironic_neutron_agent_healthcheck }}"
 
 ####################
 # Database
@@ -243,6 +255,18 @@ neutron_openvswitch_agent_xenapi_dimensions: "{{ neutron_agent_dimensions }}"
 neutron_metering_agent_dimensions: "{{ neutron_agent_dimensions }}"
 ironic_neutron_agent_dimensions: "{{ default_container_dimensions }}"
 
+neutron_dhcp_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_l3_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_sriov_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_linuxbridge_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_metadata_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_openvswitch_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_server_healthcheck: "{{ default_container_healthcheck }}"
+neutron_bgp_dragent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_infoblox_ipam_agent_healthcheck: "{{ default_container_healthcheck }}"
+neutron_openvswitch_agent_xenapi_healthcheck: "{{ default_container_healthcheck }}"
+neutron_metering_agent_healthcheck: "{{ default_container_healthcheck }}"
+ironic_neutron_agent_healthcheck: "{{ default_container_healthcheck }}"
 
 neutron_dhcp_agent_default_volumes:
   - "{{ node_config_directory }}/neutron-dhcp-agent/:{{ container_config_directory }}/:ro"

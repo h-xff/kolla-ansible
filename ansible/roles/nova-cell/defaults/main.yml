@@ -11,6 +11,7 @@ nova_cell_services:
     privileged: True
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
+    healthcheck: "{{ nova_libvirt_healthcheck }}"
   nova-ssh:
     container_name: "nova_ssh"
     group: "{{ nova_cell_compute_group }}"
@@ -18,6 +19,7 @@ nova_cell_services:
     enabled: "{{ enable_nova_ssh | bool }}"
     volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
     dimensions: "{{ nova_ssh_dimensions }}"
+    healthcheck: "{{ nova_ssh_healthcheck }}"
   nova-novncproxy:
     container_name: "nova_novncproxy"
     group: "{{ nova_cell_novncproxy_group }}"
@@ -25,6 +27,7 @@ nova_cell_services:
     enabled: "{{ nova_console == 'novnc' }}"
     volumes: "{{ nova_novncproxy_default_volumes + nova_novncproxy_extra_volumes }}"
     dimensions: "{{ nova_novncproxy_dimensions }}"
+    healthcheck: "{{ nova_novncproxy_healthcheck }}"
   nova-spicehtml5proxy:
     container_name: "nova_spicehtml5proxy"
     group: "{{ nova_cell_spicehtml5proxy_group }}"
@@ -32,6 +35,7 @@ nova_cell_services:
     enabled: "{{ nova_console == 'spice' }}"
     volumes: "{{ nova_spicehtml5proxy_default_volumes + nova_spicehtml5proxy_extra_volumes }}"
     dimensions: "{{ nova_spicehtml5proxy_dimensions }}"
+    healthcheck: "{{ nova_spicehtml5proxy_healthcheck }}"
   nova-serialproxy:
     container_name: "nova_serialproxy"
     group: "{{ nova_cell_serialproxy_group }}"
@@ -39,6 +43,7 @@ nova_cell_services:
     enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
     volumes: "{{ nova_serialproxy_default_volumes + nova_serialproxy_extra_volumes }}"
     dimensions: "{{ nova_serialproxy_dimensions }}"
+    healthcheck: "{{ nova_serialproxy_healthcheck }}"
   nova-conductor:
     container_name: "nova_conductor"
     group: "{{ nova_cell_conductor_group }}"
@@ -46,6 +51,7 @@ nova_cell_services:
     image: "{{ nova_conductor_image_full }}"
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
+    healthcheck: "{{ nova_conductor_healthcheck }}"
   nova-compute:
     container_name: "nova_compute"
     group: "{{ nova_cell_compute_group }}"
@@ -57,6 +63,7 @@ nova_cell_services:
     ipc_mode: "host"
     volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes }}"
     dimensions: "{{ nova_compute_dimensions }}"
+    healthcheck: "{{ nova_compute_healthcheck }}"
   nova-compute-ironic:
     container_name: "nova_compute_ironic"
     group: "{{ nova_cell_compute_ironic_group }}"
@@ -64,6 +71,7 @@ nova_cell_services:
     enabled: "{{ enable_ironic | bool and nova_cell_name == nova_cell_ironic_cell_name }}"
     volumes: "{{ nova_compute_ironic_default_volumes + nova_compute_ironic_extra_volumes }}"
     dimensions: "{{ nova_compute_ironic_dimensions }}"
+    healthcheck: "{{ nova_compute_ironic_healthcheck }}"
 
 ####################
 # Ceph
@@ -251,6 +259,15 @@ nova_serialproxy_dimensions: "{{ default_container_dimensions }}"
 nova_conductor_dimensions: "{{ default_container_dimensions }}"
 nova_compute_dimensions: "{{ default_container_dimensions }}"
 nova_compute_ironic_dimensions: "{{ default_container_dimensions }}"
+
+nova_libvirt_healthcheck: "{{ default_container_healthcheck }}"
+nova_ssh_healthcheck: "{{ default_container_healthcheck }}"
+nova_novncproxy_healthcheck: "{{ default_container_healthcheck }}"
+nova_spicehtml5proxy_healthcheck: "{{ default_container_healthcheck }}"
+nova_serialproxy_healthcheck: "{{ default_container_healthcheck }}"
+nova_conductor_healthcheck: "{{ default_container_healthcheck }}"
+nova_compute_healthcheck: "{{ default_container_healthcheck }}"
+nova_compute_ironic_healthcheck: "{{ default_container_healthcheck }}"
 
 nova_libvirt_default_volumes:
   - "{{ node_config_directory }}/nova-libvirt/:{{ container_config_directory }}/:ro"

@@ -9,6 +9,7 @@ redis_services:
     image: "{{ redis_image_full }}"
     volumes: "{{ redis_default_volumes + redis_extra_volumes }}"
     dimensions: "{{ redis_dimensions }}"
+    healthcheck: "{{ redis_healthcheck }}"
   redis-sentinel:
     container_name: redis_sentinel
     group: redis
@@ -16,6 +17,7 @@ redis_services:
     image: "{{ redis_sentinel_image_full }}"
     volumes: "{{ redis_sentinel_default_volumes + redis_sentinel_extra_volumes }}"
     dimensions: "{{ redis_sentinel_dimensions }}"
+    healthcheck: "{{ redis_sentinel_healthcheck }}"
 
 ####################
 # Docker
@@ -28,8 +30,12 @@ redis_image_full: "{{ redis_image }}:{{ redis_tag }}"
 redis_sentinel_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ redis_install_type }}-redis-sentinel"
 redis_sentinel_tag: "{{ openstack_release }}"
 redis_sentinel_image_full: "{{ redis_sentinel_image }}:{{ redis_tag }}"
+
 redis_dimensions: "{{ default_container_dimensions }}"
 redis_sentinel_dimensions: "{{ default_container_dimensions }}"
+
+redis_healthcheck: "{{ default_container_healthcheck }}"
+redis_sentinel_healthcheck: "{{ default_container_healthcheck }}"
 
 redis_default_volumes:
   - "{{ node_config_directory }}/redis/:{{ container_config_directory }}/:ro"

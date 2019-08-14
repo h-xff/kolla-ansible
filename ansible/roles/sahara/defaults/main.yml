@@ -9,6 +9,7 @@ sahara_services:
     image: "{{ sahara_api_image_full }}"
     volumes: "{{ sahara_api_default_volumes + sahara_api_extra_volumes }}"
     dimensions: "{{ sahara_api_dimensions }}"
+    healthcheck: "{{ sahara_api_healthcheck }}"
     haproxy:
       sahara_api:
         enabled: "{{ enable_sahara }}"
@@ -28,6 +29,7 @@ sahara_services:
     privileged: True
     volumes: "{{ sahara_engine_default_volumes + sahara_engine_extra_volumes }}"
     dimensions: "{{ sahara_engine_dimensions }}"
+    healthcheck: "{{ sahara_engine_healthcheck }}"
 
 
 ####################
@@ -54,6 +56,9 @@ sahara_api_image_full: "{{ sahara_api_image }}:{{ sahara_api_tag }}"
 
 sahara_api_dimensions: "{{ default_container_dimensions }}"
 sahara_engine_dimensions: "{{ default_container_dimensions }}"
+
+sahara_api_healthcheck: "{{ default_container_healthcheck }}"
+sahara_engine_healthcheck: "{{ default_container_healthcheck }}"
 
 sahara_api_default_volumes:
   - "{{ node_config_directory }}/sahara-api/:{{ container_config_directory }}/:ro"

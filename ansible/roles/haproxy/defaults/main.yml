@@ -10,6 +10,7 @@ haproxy_services:
     privileged: True
     volumes: "{{ haproxy_default_volumes + haproxy_extra_volumes }}"
     dimensions: "{{ haproxy_dimensions }}"
+    healthcheck: "{{ haproxy_healthcheck }}"
   keepalived:
     container_name: keepalived
     group: haproxy
@@ -18,7 +19,7 @@ haproxy_services:
     privileged: True
     volumes: "{{ keepalived_default_volumes + keepalived_extra_volumes }}"
     dimensions: "{{ keepalived_dimensions }}"
-
+    healthcheck: "{{ keepalived_healthcheck }}"
 
 ####################
 # Docker
@@ -48,6 +49,9 @@ haproxy_defaults_max_connections: 10000
 
 haproxy_dimensions: "{{ default_container_dimensions }}"
 keepalived_dimensions: "{{ default_container_dimensions }}"
+
+haproxy_healthcheck: "{{ default_container_healthcheck }}"
+keepalived_healthcheck: "{{ default_container_healthcheck }}"
 
 haproxy_default_volumes:
   - "{{ node_config_directory }}/haproxy/:{{ container_config_directory }}/:ro"

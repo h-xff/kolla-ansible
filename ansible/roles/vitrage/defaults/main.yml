@@ -9,6 +9,7 @@ vitrage_services:
     image: "{{ vitrage_api_image_full }}"
     volumes: "{{ vitrage_api_default_volumes + vitrage_api_extra_volumes }}"
     dimensions: "{{ vitrage_api_dimensions }}"
+    healthcheck: "{{ vitrage_api_healthcheck }}"
     haproxy:
       vitrage_api:
         enabled: "{{ enable_vitrage }}"
@@ -27,6 +28,7 @@ vitrage_services:
     image: "{{ vitrage_notifier_image_full }}"
     volumes: "{{ vitrage_notifier_default_volumes + vitrage_notifier_extra_volumes }}"
     dimensions: "{{ vitrage_notifier_dimensions }}"
+    healthcheck: "{{ vitrage_notifier_healthcheck }}"
   vitrage-graph:
     container_name: vitrage_graph
     group: vitrage-graph
@@ -34,6 +36,7 @@ vitrage_services:
     image: "{{ vitrage_graph_image_full }}"
     volumes: "{{ vitrage_graph_default_volumes + vitrage_graph_extra_volumes }}"
     dimensions: "{{ vitrage_graph_dimensions }}"
+    healthcheck: "{{ vitrage_graph_healthcheck }}"
   vitrage-ml:
     container_name: vitrage_ml
     group: vitrage-ml
@@ -41,6 +44,7 @@ vitrage_services:
     image: "{{ vitrage_ml_image_full }}"
     volumes: "{{ vitrage_ml_default_volumes + vitrage_ml_extra_volumes }}"
     dimensions: "{{ vitrage_ml_dimensions }}"
+    healthcheck: "{{ vitrage_ml_healthcheck }}"
 
 ####################
 ## Database
@@ -76,6 +80,11 @@ vitrage_api_dimensions: "{{ default_container_dimensions }}"
 vitrage_notifier_dimensions: "{{ default_container_dimensions }}"
 vitrage_graph_dimensions: "{{ default_container_dimensions }}"
 vitrage_ml_dimensions: "{{ default_container_dimensions }}"
+
+vitrage_api_healthcheck: "{{ default_container_dimensions }}"
+vitrage_notifier_healthcheck: "{{ default_container_dimensions }}"
+vitrage_graph_healthcheck: "{{ default_container_dimensions }}"
+vitrage_ml_healthcheck: "{{ default_container_dimensions }}"
 
 vitrage_api_default_volumes:
   - "{{ node_config_directory }}/vitrage-api/:{{ container_config_directory }}/:ro"

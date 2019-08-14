@@ -9,6 +9,7 @@ solum_services:
     image: "{{ solum_api_image_full }}"
     volumes: "{{ solum_api_default_volumes + solum_api_extra_volumes }}"
     dimensions: "{{ solum_api_dimensions }}"
+    healthcheck: "{{ solum_api_healthcheck }}"
   solum-worker:
     container_name: solum_worker
     group: solum-worker
@@ -16,6 +17,7 @@ solum_services:
     image: "{{ solum_worker_image_full }}"
     volumes: "{{ solum_worker_default_volumes + solum_worker_extra_volumes }}"
     dimensions: "{{ solum_worker_dimensions }}"
+    healthcheck: "{{ solum_worker_healthcheck }}"
   solum-deployer:
     container_name: solum_deployer
     group: solum-deployer
@@ -23,6 +25,7 @@ solum_services:
     image: "{{ solum_deployer_image_full }}"
     volumes: "{{ solum_deployer_default_volumes + solum_deployer_extra_volumes }}"
     dimensions: "{{ solum_deployer_dimensions }}"
+    healthcheck: "{{ solum_deployer_healthcheck }}"
     haproxy:
       solum_application_deployment:
         enabled: "{{ enable_solum }}"
@@ -55,6 +58,7 @@ solum_services:
     image: "{{ solum_conductor_image_full }}"
     volumes: "{{ solum_conductor_default_volumes + solum_conductor_extra_volumes }}"
     dimensions: "{{ solum_conductor_dimensions }}"
+    healthcheck: "{{ solum_conductor_healthcheck }}"
 
 ####################
 # Database
@@ -90,6 +94,11 @@ solum_api_dimensions: "{{ default_container_dimensions }}"
 solum_worker_dimensions: "{{ default_container_dimensions }}"
 solum_deployer_dimensions: "{{ default_container_dimensions }}"
 solum_conductor_dimensions: "{{ default_container_dimensions }}"
+
+solum_api_healthcheck: "{{ default_container_healthcheck }}"
+solum_worker_healthcheck: "{{ default_container_healthcheck }}"
+solum_deployer_healthcheck: "{{ default_container_healthcheck }}"
+solum_conductor_healthcheck: "{{ default_container_healthcheck }}"
 
 solum_api_default_volumes:
   - "{{ node_config_directory }}/solum-api/:{{ container_config_directory }}/:ro"
