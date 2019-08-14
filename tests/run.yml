@@ -207,6 +207,13 @@
           environment:
             ACTION: "{{ scenario }}"
           when: scenario not in ['ironic', 'scenario_nfv']
+          
+        - name: Run test-zun.sh script
+          shell:
+            cmd: tests/test-zun.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'zun' in scenario }}"
 
         - name: Run test-scenario-nfv.sh script
           script:
@@ -331,6 +338,13 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+
+        - name: Run test-zun.sh script
+          shell:
+            cmd: tests/test-zun.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'zun' in scenario }}"
       when: is_upgrade
 
     # Bifrost testing.
