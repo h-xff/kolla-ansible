@@ -1,3 +1,11 @@
+#!/bin/bash
+
+set -o xtrace
+set -o errexit
+
+# Enable unbuffered output for Ansible in Jenkins.
+export PYTHONUNBUFFERED=1
+
 mkdir -p /opt/data/kolla
 
 if [ $1 = 'cinder-lvm' ]; then
@@ -19,6 +27,15 @@ elif [ $1 = 'filestore' ]; then
     LOOP=$(losetup -f)
     losetup $LOOP /opt/data/kolla/ceph-journal1.img
     parted $LOOP -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_OSD1_J 1 -1
+
+elif [ $1 = 'ceph-lvm' ]; then
+    free_device=$(losetup -f)
+    fallocate -l 10G /var/lib/ceph-osd1.img
+    losetup $free_device /var/lib/ceph-osd1.img
+    pvcreate $free_device
+    vgcreate cephvg $free_device
+    lvcreate -l 100%FREE -n cephlv cephvg
+
 else
     # Setup devices for Kolla Ceph bluestore OSD
     dd if=/dev/zero of=/opt/data/kolla/ceph-osd0.img bs=5M count=100
