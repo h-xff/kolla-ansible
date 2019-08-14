@@ -1,0 +1,399 @@
+---
+# Defines deployment design and assigns role to server groups
+
+- hosts:
+  - ceph-mon
+  - ceph-osd
+  - ceph-mds
+  - ceph-mgr
+  - ceph-nfs
+  - ceph-rgw
+
+  gather_facts: false
+  become: True
+  any_errors_fatal: true
+
+  vars:
+    delegate_facts_host: True
+
+  tasks:
+    # pre-tasks for following import -
+    - name: gather facts
+      setup:
+      when: not delegate_facts_host | bool
+
+    - name: gather and delegate facts
+      setup:
+      delegate_to: "{{ item }}"
+      delegate_facts: True
+      with_items: "{{ groups['all'] }}"
+      run_once: true
+      when: delegate_facts_host | bool
+
+    - name: check if it is atomic host
+      stat:
+        path: /run/ostree-booted
+      register: stat_ostree
+      tags: always
+
+    - name: set_fact is_atomic
+      set_fact:
+        is_atomic: '{{ stat_ostree.stat.exists }}'
+      tags: always
+
+    - name: check if podman binary is present
+      stat:
+        path: /usr/bin/podman
+      register: podman_binary
+
+    - name: set_fact container_binary
+      set_fact:
+        container_binary: "{{ 'podman' if (podman_binary.stat.exists and ansible_distribution == 'Fedora') or (ansible_os_family == 'RedHat' and ansible_distribution_major_version == '8') else 'docker' }}"
+
+    - import_role:
+        name: ceph-defaults
+      tags: [with_pkg, fetch_container_image]
+    - import_role:
+        name: ceph-facts
+    - import_role:
+        name: ceph-validate
+    - import_role:
+        name: ceph-infra
+    - import_role:
+        name: ceph-handler
+    - import_role:
+        name: ceph-container-engine
+      tags: with_pkg
+    - import_role:
+        name: ceph-container-common
+      tags: fetch_container_image
+      when: not (inventory_hostname in groups.get('clients', [])) or (inventory_hostname == groups.get('clients', [''])|first)
+
+- hosts: ceph-mon
+  any_errors_fatal: true
+  tasks:
+    - name: set ceph monitor install 'In Progress'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_mon:
+            status: "In Progress"
+            start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+- hosts: ceph-mon
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - import_role:
+        name: ceph-defaults
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-facts
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-handler
+    - import_role:
+        name: ceph-container-engine
+    - import_role:
+        name: ceph-container-common
+    - import_role:
+        name: ceph-config
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-mon
+    - import_role:
+        name: ceph-mgr
+      when: groups.get(mgr_group_name, []) | length == 0
+
+- hosts: ceph-mon
+  any_errors_fatal: true
+  tasks:
+    - name: set ceph monitor install 'Complete'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_mon:
+            status: "Complete"
+            end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+- hosts: ceph-mgr
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    # pre-tasks for following imports -
+    - name: set ceph manager install 'In Progress'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_mgr:
+            status: "In Progress"
+            start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+    - import_role:
+        name: ceph-defaults
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-facts
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-handler
+    - import_role:
+        name: ceph-container-engine
+    - import_role:
+        name: ceph-container-common
+    - import_role:
+        name: ceph-config
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-mgr
+    # post-tasks for upcoming imports -
+    - name: set ceph manager install 'Complete'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_mgr:
+            status: "Complete"
+            end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+- hosts: ceph-osd
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    # pre-tasks for upcoming imports -
+    - name: set ceph osd install 'In Progress'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_osd:
+            status: "In Progress"
+            start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+    - import_role:
+        name: ceph-defaults
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-facts
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-handler
+    - import_role:
+        name: ceph-container-engine
+    - import_role:
+        name: ceph-container-common
+    - import_role:
+        name: ceph-config
+      tags: ['ceph_update_config']
+    - import_role:
+        name: ceph-osd
+
+    # post-tasks for preceding imports -
+    - name: set ceph osd install 'Complete'
+      run_once: true
+      set_stats:
+        data:
+          installer_phase_ceph_osd:
+            status: "Complete"
+            end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+- hosts: ceph-mds
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Deploy Ceph MDS
+      block:
+        # pre-tasks for following imports -
+        - name: set ceph mds install 'In Progress'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_mds:
+                status: "In Progress"
+                start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+        - import_role:
+            name: ceph-defaults
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-facts
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-handler
+        - import_role:
+            name: ceph-container-engine
+        - import_role:
+            name: ceph-container-common
+        - import_role:
+            name: ceph-config
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-mds
+
+        # post-tasks for preceding imports -
+        - name: set ceph mds install 'Complete'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_mds:
+                status: "Complete"
+                end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+      when: enable_ceph_mds | bool
+
+- hosts: ceph-rgw
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Deploy Ceph RGW
+      block:
+        # pre-tasks for following imports -
+        - name: set ceph rgw install 'In Progress'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_rgw:
+                status: "In Progress"
+                start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+        - import_role:
+            name: ceph-defaults
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-facts
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-handler
+        - import_role:
+            name: ceph-container-engine
+        - import_role:
+            name: ceph-container-common
+        - import_role:
+            name: ceph-config
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-rgw
+
+        # post-tasks for preceding imports -
+        - name: set ceph rgw install 'Complete'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_rgw:
+                status: "Complete"
+                end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+      when: enable_ceph_rgw | bool
+
+- hosts: ceph-nfs
+  become: True
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Deploy Ceph NFS
+      block:
+        # pre-tasks for following imports -
+        - name: set ceph nfs install 'In Progress'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_nfs:
+                status: "In Progress"
+                start: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+
+        - import_role:
+            name: ceph-defaults
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-facts
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-handler
+        - import_role:
+            name: ceph-container-engine
+        - import_role:
+            name: ceph-container-common
+        - import_role:
+            name: ceph-config
+          tags: ['ceph_update_config']
+        - import_role:
+            name: ceph-nfs
+
+        # post-tasks for following imports -
+        - name: set ceph nfs install 'Complete'
+          run_once: true
+          set_stats:
+            data:
+              installer_phase_ceph_nfs:
+                status: "Complete"
+                end: "{{ lookup('pipe', 'date +%Y%m%d%H%M%SZ') }}"
+      when: enable_ceph_nfs | bool
+
+- hosts: ceph-mon
+  gather_facts: false
+  become: True
+  any_errors_fatal: true
+  tasks:
+    - import_role:
+        name: ceph-defaults
+
+    - name: check if podman binary is present
+      stat:
+        path: /usr/bin/podman
+      register: podman_binary
+
+    - name: set_fact container_binary
+      set_fact:
+        container_binary: "{{ 'podman' if (podman_binary.stat.exists and ansible_distribution == 'Fedora') or (ansible_os_family == 'RedHat' and ansible_distribution_major_version == '8') else 'docker' }}"
+
+    - name: get ceph status from the first monitor
+      command: >
+        {{ container_binary }} exec ceph-mon-{{ hostvars[groups[mon_group_name][0]]['ansible_hostname'] }} ceph --cluster {{ cluster }} -s
+      register: ceph_status
+      changed_when: false
+      delegate_to: "{{ groups[mon_group_name][0] }}"
+      run_once: true
+
+    - name: "show ceph status for cluster {{ cluster }}"
+      debug:
+        msg: "{{ ceph_status.stdout_lines }}"
+      delegate_to: "{{ groups[mon_group_name][0] }}"
+      run_once: true
+      when: not ceph_status.failed
+
+- hosts: localhost
+  gather_facts: false
+  become: True
+  any_errors_fatal: true
+  tasks:
+    - name: ensure config dirs exist
+      file:
+        name: "{{ node_custom_config }}/{{ item.name }}"
+        state: directory
+      with_items: "{{ ceph_ansible_services }}"
+      when: item.enabled
+
+- hosts: ceph-mon
+  gather_facts: false
+  become: True
+  any_errors_fatal: true
+  tasks:      
+    - name: copy ceph.conf to enabled services
+      copy:
+        src: "/etc/ceph/ceph.conf"
+        dest: "/etc/kolla/config/{{ item.name }}/ceph.conf"
+      with_items: "{{ ceph_ansible_services }}"
+      when: item.enabled | bool
+      run_once: True
+      delegate_to: localhost
+
+    - name: copy keyrings to enabled services
+      copy:
+        remote_src: True
+        src: "/etc/ceph/{{ item.keyring }}"
+        dest: "/etc/kolla/config/{{ item.name }}/{{ item.keyring }}"
+      with_items: "{{ ceph_ansible_services }}"
+      when: item.enabled | bool
+      run_once: True
+      delegate_to: localhost
