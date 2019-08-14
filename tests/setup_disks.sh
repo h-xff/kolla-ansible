@@ -1,3 +1,11 @@
+#!/bin/bash
+
+set -o xtrace
+set -o errexit
+
+# Enable unbuffered output for Ansible in Jenkins.
+export PYTHONUNBUFFERED=1
+
 mkdir -p /opt/data/kolla
 
 if [ $1 = 'cinder-lvm' ]; then
@@ -19,6 +27,62 @@ elif [ $1 = 'filestore' ]; then
     LOOP=$(losetup -f)
     losetup $LOOP /opt/data/kolla/ceph-journal1.img
     parted $LOOP -s -- mklabel gpt mkpart KOLLA_CEPH_OSD_BOOTSTRAP_OSD1_J 1 -1
+
+elif [ $1 = 'ceph-lvm' ]; then
+    yum -y install nvme-cli nvmetcli
+    dd if=/dev/zero of=/opt/data/kolla/ceph-osd1.img bs=5M count=1000
+    LOOP=$(losetup -f)
+    losetup $LOOP /opt/data/kolla/ceph-osd1.img
+    cat <<EOF > /tmp/nvme-loop.json
+    {
+      "hosts": [
+        {
+          "nqn": "hostnqn"
+        }
+      ], 
+      "ports": [
+        {
+          "addr": {
+            "adrfam": "", 
+            "traddr": "", 
+            "treq": "not specified", 
+            "trsvcid": "", 
+            "trtype": "loop"
+          }, 
+          "portid": 1, 
+          "referrals": [], 
+          "subsystems": [
+            "testnqn"
+          ]
+        }
+      ], 
+      "subsystems": [
+        {
+          "allowed_hosts": [
+            "hostnqn"
+          ], 
+          "attr": {
+            "allow_any_host": "0"
+          }, 
+          "namespaces": [
+            {
+              "device": {
+                "nguid": "ef90689c-6c46-d44c-89c1-4067801309a8", 
+                "path": "${LOOP}"
+              }, 
+              "enable": 1, 
+              "nsid": 1
+            }
+          ], 
+          "nqn": "testnqn"
+        }
+      ]
+    }
+EOF
+    nvmetcli restore /tmp/nvme-loop.json
+    nvme connect -t loop -n testnqn -q hostnqn
+    nvme list
+
 else
     # Setup devices for Kolla Ceph bluestore OSD
     dd if=/dev/zero of=/opt/data/kolla/ceph-osd0.img bs=5M count=100

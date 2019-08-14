@@ -10,10 +10,11 @@
         logs_dir: "/tmp/logs"
         kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+        ceph_ansible_src_dir: "{{ ansible_env.PWD }}/src/github.com/ceph/ceph-ansible"
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
-        is_ceph: "{{ 'ceph' in scenario }}"
+        ceph_release: 'nautilus'
         api_interface_address: "{{ api_interface_address }}"
         # FIXME: in multi node env, api_interface may be different on each node.
         api_interface_name: >-
@@ -28,10 +29,10 @@
 
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
-      when: scenario == "cinder-lvm" or is_ceph
+      when: scenario == "cinder-lvm" or "ceph" in scenario
       become: true
       vars:
-        disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
+        disk_type: "{{ ceph_storetype if scenario == 'ceph' else 'ceph-lvm' if scenario == 'ceph-ansible' else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
 - hosts: primary
@@ -106,7 +107,7 @@
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
-          when: "{{ is_ceph }}"
+          when: "{{ scenario == 'ceph' }}"
         # bifrost/dib.yml
         - src: "tests/templates/bifrost-dib-overrides.j2"
           dest: /etc/kolla/config/bifrost/dib.yml
@@ -189,6 +190,58 @@
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
+
+    # Deploy ceph-ansible on ceph-ansible scenarios
+    - block:
+        - name: Ensure ansible group_vars directory exists
+          file:
+            path: "/etc/kolla/group_vars/all"
+            state: directory
+          become: true
+
+        - name: Copy ceph-ansible group_vars files
+          copy:
+            src: "{{ ceph_ansible_src_dir }}/group_vars/{{ item.source }}"
+            dest: "/etc/kolla/group_vars/all/{{ item.dest }}"
+            remote_src: true
+          loop:
+            - { source: 'all.yml.sample', dest: 'ceph-ansible.yml' }
+            - { source: 'osds.yml.sample', dest: 'ceph-osds.yml' }
+          become: true
+
+        - name: Set ceph-ansible group_vars
+          blockinfile:
+            path: /etc/kolla/group_vars/all/ceph-ansible.yml
+            block: |
+              configure_firewall: false
+              ceph_stable_release: {{ ceph_release }}
+              monitor_interface: {{ api_interface_name }}
+              docker: true
+              containerized_deployment: true
+              dashboard_enabled: false
+              mon_group_name: ceph-mon
+              osd_group_name: ceph-osd
+              mgr_group_name: ceph-mgr
+          become: true
+
+        - name: Set ceph-ansible osd group_vars
+          blockinfile:
+            path: /etc/kolla/group_vars/all/ceph-osds.yml
+            block: |
+              lvm_volumes: []
+              devices: 
+                - /dev/nvme0n1
+          become: true
+
+        - name: Run deploy-ceph-ansible.sh script
+          script:
+            cmd: deploy-ceph-ansible.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            CEPH_ANSIBLE_DIR: "{{ ceph_ansible_src_dir }}"
+
+      when: scenario == "ceph-ansible"
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
@@ -310,7 +363,7 @@
             # ceph.conf
             - src: "tests/templates/ceph-overrides.j2"
               dest: /etc/kolla/config/ceph.conf
-              when: "{{ is_ceph }}"
+              when: "{{ scenario == 'ceph' }}"
           when: item.when | default(true)
 
         - name: upgrade kolla-ansible requirements
