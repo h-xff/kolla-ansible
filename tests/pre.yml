@@ -46,6 +46,13 @@
         api_interface_address: "{{ api_network_prefix }}{{ groups['all'].index(inventory_hostname) + 1 }}"
         api_interface_tunnel_vni: 10001
         tunnel_local_address: "{{ nodepool.private_ipv4 }}"
+        parent_interface: >-
+          {{ ansible_interfaces |
+             map('extract', ansible_facts) |
+             selectattr('ipv4.address', 'defined') |
+             selectattr('ipv4.address', 'equalto', tunnel_local_address) |
+             first }}
+        mtu: "{{ parent_interface.mtu | int - 50 }}"
 
     - name: Create VXLAN interface
       become: true
@@ -53,16 +60,6 @@
 
     - name: Set VXLAN interface MTU
       become: true
-      vars:
-        # Find the parent interface
-        parent_interface: >-
-          {{ ansible_interfaces |
-             map('extract', ansible_facts) |
-             selectattr('ipv4.address', 'defined') |
-             selectattr('ipv4.address', 'equalto', tunnel_local_address) |
-             first }}
-        # Allow 50 bytes overhead for VXLAN headers.
-        mtu: "{{ parent_interface.mtu | int - 50 }}"
       command: ip link set {{ api_interface_name }} mtu {{ mtu }}
 
     # emulate BUM by multiplicating traffic to unicast targets
@@ -100,7 +97,7 @@
       command: ip link set {{ api_interface_name }} up
 
     - name: Ping across VXLAN
-      command: ping -c1 {{ hostvars[item].api_interface_address }}
+      command: ping -M do -s {{ mtu | int - 28 }} -c1 {{ hostvars[item].api_interface_address }}
       with_inventory_hostnames: all
   roles:
     - multi-node-firewall
