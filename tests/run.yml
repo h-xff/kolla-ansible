@@ -7,6 +7,7 @@
         logs_dir: "/tmp/logs"
         kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+        ceph_ansible_src_dir: "{{ ansible_env.PWD }}/src/github.com/ceph/ceph-ansible"
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
@@ -188,6 +189,55 @@
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
+
+    # Deploy ceph-ansible on ceph-ansible scenarios
+    - block:
+        - name: Ensure ansible group_vars directory exists
+          file:
+            path: "/etc/kolla/group_vars"
+            state: directory
+          become: true
+
+        - name: Copy ceph-ansible group_vars files
+          copy:
+            src: "{{ ceph_ansible_src_dir }}/group_vars/{{ item.source }}"
+            dest: "/etc/kolla/group_vars/{{ item.dest }}"
+            remote_src: true
+          loop:
+            - { source: 'all.yml.sample', dest: 'all.yml' }
+            - { source: 'osds.yml.sample', dest: 'osds.yml' }
+          become: true
+
+        - name: Set proper variables in ceph-ansible group_vars
+          lineinfile:
+            path: "/etc/kolla/group_vars/{{ item.file }}"
+            regexp: "{{ item.regexp }}"
+            line: "{{ item.line }}"
+          loop:
+            - { file: 'all.yml', regexp: '^#configure_firewall:.*', line: 'configure_firewall: false' }
+            - { file: 'all.yml', regexp: '^#ceph_stable_release:.*', line: 'ceph_stable_release: nautilus' }
+            - { file: 'all.yml', regexp: '^#monitor_interface:.*', line: 'monitor_interface: {{ api_interface_name }}' }
+            - { file: 'all.yml', regexp: '^#docker:.*', line: 'docker: true' }
+            - { file: 'all.yml', regexp: '^#containerized_deployment:.*', line: 'containerized_deployment: true' }
+            - { file: 'all.yml', regexp: '^#dashboard_enabled:.*', line: 'dashboard_enabled: false' }
+            - { file: 'all.yml', regexp: '^#mon_group_name:.*', line: 'mon_group_name: ceph-mon' }
+            - { file: 'all.yml', regexp: '^#osd_group_name:.*', line: 'osd_group_name: ceph-osd' }
+            - { file: 'all.yml', regexp: '^#rgw_group_name:.*', line: '#rgw_group_name: ceph-rgw' }
+            - { file: 'all.yml', regexp: '^#mds_group_name:.*', line: '#mds_group_name: ceph-mds' }
+            - { file: 'all.yml', regexp: '^#mgr_group_name:.*', line: 'mgr_group_name: ceph-nfs' }
+            - { file: 'osds.yml', regexp: '^#osd_auto_discovery.*', line: 'osd_auto_discovery: true' }
+            - { file: 'osds.yml', regexp: '^#lvm_volumes: []$', line: 'lvm_volumes: []' }
+          become: true
+
+        - name: Run deploy-ceph-ansible.sh script
+          script:
+            cmd: deploy-ceph-ansible.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            CEPH_ANSIBLE_DIR: "{{ ceph_ansible_src_dir }}"
+
+      when: scenario == "ceph-ansible"
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
