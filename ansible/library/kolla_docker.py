@@ -51,6 +51,7 @@ options:
       - compare_container
       - compare_image
       - create_volume
+      - ensure_image
       - get_container_env
       - get_container_state
       - pull_image
@@ -886,6 +887,10 @@ class DockerWorker(object):
                     )
                 raise
 
+    def ensure_image(self):
+        if not self.check_image():
+            self.pull_image()
+
 
 def generate_module():
     # NOTE(jeffrey4l): add empty string '' to choices let us use
@@ -894,9 +899,9 @@ def generate_module():
         common_options=dict(required=False, type='dict', default=dict()),
         action=dict(required=True, type='str',
                     choices=['compare_container', 'compare_image',
-                             'create_volume', 'get_container_env',
-                             'get_container_state', 'pull_image',
-                             'recreate_or_restart_container',
+                             'create_volume', 'ensure_image',
+                             'get_container_env', 'get_container_state',
+                             'pull_image', 'recreate_or_restart_container'
                              'remove_container', 'remove_image',
                              'remove_volume', 'restart_container',
                              'start_container', 'stop_container',
@@ -947,6 +952,7 @@ def generate_module():
         ['action', 'compare_container', ['name']],
         ['action', 'compare_image', ['name']],
         ['action', 'create_volume', ['name']],
+        ['action', 'ensure_image', ['name']],
         ['action', 'get_container_env', ['name']],
         ['action', 'get_container_state', ['name']],
         ['action', 'recreate_or_restart_container', ['name']],
