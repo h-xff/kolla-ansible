@@ -17,6 +17,7 @@
     restart_policy: no
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck }}"
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
@@ -138,6 +139,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck }}"
   when:
     - kolla_action != "config"
     - inventory_hostname == master_host
@@ -185,6 +187,7 @@
     name: "upgrade_mariadb"
     restart_policy: no
     volumes: "{{ service.volumes }}"
+    healthcheck: "{{ service.healthcheck }}"
   no_log: true
   when:
     - kolla_action == "upgrade"

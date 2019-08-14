@@ -9,6 +9,7 @@ gnocchi_services:
     image: "{{ gnocchi_api_image_full }}"
     volumes: "{{ gnocchi_api_default_volumes + gnocchi_api_extra_volumes }}"
     dimensions: "{{ gnocchi_api_dimensions }}"
+    healthcheck: "{{ gnocchi_api_healthcheck }}"
     haproxy:
       gnocchi_api:
         enabled: "{{ enable_gnocchi }}"
@@ -27,6 +28,7 @@ gnocchi_services:
     image: "{{ gnocchi_metricd_image_full }}"
     volumes: "{{ gnocchi_metricd_default_volumes + gnocchi_metricd_extra_volumes }}"
     dimensions: "{{ gnocchi_metricd_dimensions }}"
+    healthcheck: "{{ gnocchi_metricd_healthcheck }}"
   gnocchi-statsd:
     container_name: gnocchi_statsd
     group: gnocchi-statsd
@@ -34,7 +36,7 @@ gnocchi_services:
     image: "{{ gnocchi_statsd_image_full }}"
     volumes: "{{ gnocchi_statsd_default_volumes + gnocchi_statsd_extra_volumes }}"
     dimensions: "{{ gnocchi_statsd_dimensions }}"
-
+    healthcheck: "{{ gnocchi_statsd_healthcheck }}"
 
 ####################
 # Ceph
@@ -93,6 +95,10 @@ gnocchi_metricd_image_full: "{{ gnocchi_metricd_image }}:{{ gnocchi_metricd_tag 
 gnocchi_api_dimensions: "{{ default_container_dimensions }}"
 gnocchi_metricd_dimensions: "{{ default_container_dimensions }}"
 gnocchi_statsd_dimensions: "{{ default_container_dimensions }}"
+
+gnocchi_api_healthcheck: "{{ default_container_healthcheck }}"
+gnocchi_metricd_healthcheck: "{{ default_container_healthcheck }}"
+gnocchi_statsd_healthcheck: "{{ default_container_healthcheck }}"
 
 gnocchi_api_default_volumes:
   - "{{ node_config_directory }}/gnocchi-api/:{{ container_config_directory }}/:ro"

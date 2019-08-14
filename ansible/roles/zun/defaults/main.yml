@@ -9,6 +9,7 @@ zun_services:
     image: "{{ zun_api_image_full }}"
     volumes: "{{ zun_api_default_volumes + zun_api_extra_volumes }}"
     dimensions: "{{ zun_api_dimensions }}"
+    healthcheck: "{{ zun_api_healthcheck }}"
     haproxy:
       zun_api:
         enabled: "{{ enable_zun }}"
@@ -27,6 +28,7 @@ zun_services:
     image: "{{ zun_wsproxy_image_full }}"
     volumes: "{{ zun_wsproxy_default_volumes + zun_wsproxy_extra_volumes }}"
     dimensions: "{{ zun_wsproxy_dimensions }}"
+    healthcheck: "{{ zun_wsproxy_healthcheck }}"
     haproxy:
       zun_wsproxy:
         enabled: "{{ enable_zun }}"
@@ -46,6 +48,7 @@ zun_services:
     privileged: True
     volumes: "{{ zun_compute_default_volumes + zun_compute_extra_volumes }}"
     dimensions: "{{ zun_compute_dimensions }}"
+    healthcheck: "{{ zun_compute_healthcheck }}"
 
 ####################
 ## Database
@@ -76,6 +79,10 @@ zun_compute_image_full: "{{ zun_compute_image }}:{{ zun_compute_tag }}"
 zun_api_dimensions: "{{ default_container_dimensions }}"
 zun_wsproxy_dimensions: "{{ default_container_dimensions }}"
 zun_compute_dimensions: "{{ default_container_dimensions }}"
+
+zun_api_healthcheck: "{{ default_container_healthcheck }}"
+zun_wsproxy_healthcheck: "{{ default_container_healthcheck }}"
+zun_compute_healthcheck: "{{ default_container_healthcheck }}"
 
 zun_api_default_volumes:
   - "{{ node_config_directory }}/zun-api/:{{ container_config_directory }}/:ro"
