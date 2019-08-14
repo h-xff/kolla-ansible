@@ -13,18 +13,19 @@
         kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8082/"
+        ceph_ansible_src_dir: "{{ ansible_env.PWD }}/src/github.com/ceph/ceph-ansible"
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
-        is_ceph: "{{ 'ceph' in scenario }}"
         primary_address: "{{ hostvars.primary['ansible_' + api_interface_name].ipv4.address }}"
+        ceph_release: 'nautilus'
 
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
-      when: scenario == "cinder-lvm" or is_ceph
+      when: scenario == "cinder-lvm" or "ceph" in scenario
       become: true
       vars:
-        disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
+        disk_type: "{{ ceph_storetype if scenario == 'ceph' else 'ceph-lvm' if scenario == 'ceph-ansible' else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
 - hosts: primary
@@ -109,7 +110,7 @@
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
-          when: "{{ is_ceph }}"
+          when: "{{ scenario == 'ceph' }}"
         # bifrost/dib.yml
         - src: "tests/templates/bifrost-dib-overrides.j2"
           dest: /etc/kolla/config/bifrost/dib.yml
@@ -192,6 +193,76 @@
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
+
+    # Deploy ceph-ansible on ceph-ansible scenarios
+    - block:
+        - name: Ensure ansible group_vars directory exists
+          file:
+            path: "/etc/kolla/group_vars/all"
+            state: directory
+          become: true
+
+        - name: Set ceph-ansible group_vars
+          blockinfile:
+            path: /etc/kolla/group_vars/all/ceph-ansible.yml
+            create: yes
+            block: |
+              fetch_directory: /etc/kolla/ceph-ansible/fetch/
+              configure_firewall: false
+              ceph_stable_release: {{ ceph_release }}
+              ceph_conf_local: true
+              monitor_interface: {{ api_interface_name }}
+              public_network: {{ api_network_prefix }}0/{{ api_network_prefix_length }}
+              docker: true
+              containerized_deployment: true
+              dashboard_enabled: false
+              mon_group_name: ceph-mon
+              osd_group_name: ceph-osd
+              mgr_group_name: ceph-mgr
+              openstack_config: true
+              {% raw %}
+              openstack_pools:
+                - "{{ openstack_glance_pool }}"
+                - "{{ openstack_cinder_pool }}"
+                - "{{ openstack_nova_pool }}"
+              openstack_keys:
+                - { name: client.glance, caps: { mon: "profile rbd", osd: "profile rbd pool=volumes, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+                - { name: client.cinder, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+                - { name: client.nova, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+              {% endraw %}
+          become: true
+
+        - name: Set ceph-ansible osd group_vars
+          blockinfile:
+            path: /etc/kolla/group_vars/all/ceph-osds.yml
+            create: yes
+            block: |
+              lvm_volumes:
+                - data: cephlv
+                  data_vg: cephvg
+          become: true
+
+        - name: Run deploy-ceph-ansible.sh script
+          script:
+            cmd: deploy-ceph-ansible.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            CEPH_ANSIBLE_DIR: "{{ ceph_ansible_src_dir }}"
+
+        - name: Copy Ceph conf
+          copy:
+            src: /etc/ceph/ceph/ceph.conf
+            dest: "{{ node_custom_config }}/{{ item }}/ceph.conf"
+            remote_src: yes
+          with_items:
+            - cinder
+            - glance
+            - gnocchi
+            - manila
+            - nova
+
+      when: scenario == "ceph-ansible"
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
@@ -309,7 +380,7 @@
             # ceph.conf
             - src: "tests/templates/ceph-overrides.j2"
               dest: /etc/kolla/config/ceph.conf
-              when: "{{ is_ceph }}"
+              when: "{{ scenario == 'ceph' }}"
           when: item.when | default(true)
 
         - name: upgrade kolla-ansible requirements
