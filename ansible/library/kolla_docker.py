@@ -200,6 +200,12 @@ options:
     required: False
     default: False
     type: bool
+  healthcheck:
+    description:
+      - Container healthcheck configuration
+    required: False
+    default: False
+    type: dict
 author: Sam Yaple
 '''
 
@@ -911,6 +917,7 @@ def generate_module():
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
+        healthcheck=dict(required=False, type='dict'),
         image=dict(required=False, type='str'),
         ipc_mode=dict(required=False, type='str', choices=['',
                                                            'host',

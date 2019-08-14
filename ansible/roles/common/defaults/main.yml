@@ -14,6 +14,12 @@ common_services:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
     dimensions: "{{ fluentd_dimensions }}"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 30s 
   kolla-toolbox:
     container_name: kolla_toolbox
     enabled: True
