@@ -14,6 +14,7 @@ common_services:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
     dimensions: "{{ fluentd_dimensions }}"
+    healthcheck: "{{ fluentd_healthcheck }}"
   kolla-toolbox:
     container_name: kolla_toolbox
     enabled: True
@@ -24,6 +25,7 @@ common_services:
     privileged: True
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes }}"
     dimensions: "{{ kolla_toolbox_dimensions }}"
+    healthcheck: "{{ kolla_toolbox_healthcheck | default({}) }}"
   # DUMMY_ENVIRONMENT is needed because empty environment is not supported
   cron:
     container_name: cron
@@ -33,6 +35,7 @@ common_services:
       DUMMY_ENVIRONMENT: kolla_useless_env
     volumes: "{{ cron_default_volumes + cron_extra_volumes }}"
     dimensions: "{{ cron_dimensions }}"
+    healthcheck: "{{ cron_healthcheck | default({}) }}"
 
 #######################
 # TLS and authenication
@@ -54,6 +57,21 @@ common_tag: "{{ openstack_release }}"
 cron_dimensions: "{{ default_container_dimensions }}"
 kolla_toolbox_dimensions: "{{ default_container_dimensions }}"
 fluentd_dimensions: "{{ default_container_dimensions }}"
+
+fluentd_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+fluentd_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+fluentd_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+# NOTE(mnasiadka): Empty variable that will get populated later from Docker image labels
+fluentd_binary: ""
+fluentd_healthcheck_test: ["CMD-SHELL", "healthcheck_filemod /var/run/{{ fluentd_binary }}/kolla-openstack.pos 3600"]
+fluentd_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
+fluentd_healthcheck:
+  interval: "{{ fluentd_healthcheck_interval }}"
+  retries: "{{ fluentd_healthcheck_retries }}"
+  start_period: "{{ fluentd_healthcheck_start_period }}"
+  test: "{% if enable_container_healthchecks | bool %}{{ fluentd_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ fluentd_healthcheck_timeout }}"
 
 kolla_toolbox_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ common_install_type }}-kolla-toolbox"
 kolla_toolbox_tag: "{{ common_tag }}"
