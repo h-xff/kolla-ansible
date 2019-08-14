@@ -44,7 +44,7 @@ openstack_release: "{{ previous_release }}"
 {% endif %}
 {% endif %}
 
-{% if is_ceph %}
+{% if scenario == "ceph" %}
 enable_ceph: "yes"
 enable_ceph_mds: "yes"
 enable_ceph_rgw: "yes"
@@ -92,4 +92,17 @@ ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254"
 
 {% if scenario == "masakari" %}
 enable_masakari: "yes"
+{% endif %}
+
+{% if scenario == "ceph-ansible" %}
+# External Ceph
+glance_backend_ceph: "yes"
+cinder_backend_ceph: "yes"
+nova_backend_ceph: "yes"
+ceph_cinder_keyring: "/etc/ceph/ceph/ceph.client.ceph.keyring"
+ceph_cinder_backup_keyring: "/etc/ceph/ceph/ceph.client.cinder-backup.keyring"
+ceph_glance_keyring: "/etc/ceph/ceph/ceph.client.glance.keyring"
+ceph_gnocchi_keyring: "/etc/ceph/ceph/ceph.client.gnocchi.keyring"
+ceph_manila_keyring: "/etc/ceph/ceph/ceph.client.cephfs.keyring"
+ceph_nova_keyring: "/etc/ceph/ceph/ceph.client.nova.keyring"
 {% endif %}
