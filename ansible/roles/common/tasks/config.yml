@@ -12,6 +12,14 @@
     - "cron"
     - "cron/logrotate"
 
+- name: Fetch image labels
+  vars:
+    service_name: "fluentd"
+    service: "{{ common_services[service_name] }}"
+  docker_image_facts:
+    name: "{{ service.image }}"
+  register: fluentd_labels
+
 - name: Ensuring fluentd config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
@@ -185,7 +193,7 @@
   with_items:
     - src: 00-record_transformer
       dest: 00-record_transformer
-    - src: "{{ '01-rewrite-0.14' if kolla_base_distro in ['debian', 'ubuntu'] else '01-rewrite-0.12' }}"
+    - src: "{{ '01-rewrite-0.14' if fluentd_labels.images.0.ContainerConfig.Labels.fluentd_version == '0.14' else '01-rewrite-0.12' }}"
       dest: 01-rewrite
   when: enable_fluentd | bool
   notify:
