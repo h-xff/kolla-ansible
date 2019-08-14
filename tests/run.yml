@@ -7,6 +7,7 @@
         logs_dir: "/tmp/logs"
         kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+        ceph_ansible_src_dir: "{{ ansible_env.PWD }}/src/github.com/ceph/ceph-ansible"
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
@@ -188,6 +189,23 @@
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
+
+    # Deploy ceph-ansible on ceph-ansible scenarios
+    - block:
+        - name: Ensure /usr/share/ceph-ansible is a link to code
+          file:
+            src: "{{ ceph_ansible_src_dir }}"
+            dest: "/usr/share/ceph-ansible"
+            state: link
+          become: true
+
+        - name: Run deploy-ceph-ansible.sh script
+          script:
+            cmd: deploy-ceph-ansible.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+      when: scenario == "ceph-ansible"
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
