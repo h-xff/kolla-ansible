@@ -90,6 +90,7 @@ function test_openstack_logged {
             sleep 10
         done
         openstack appcontainer list
+        openstack appcontainer show test
         openstack appcontainer delete --force --stop test
         echo "SUCCESS: Zun"
     fi
