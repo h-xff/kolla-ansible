@@ -1,0 +1,26 @@
+{% raw %}
+configure_firewall: false
+ceph_stable_release: {{ ceph_release }}
+monitor_interface: {{ api_interface_name }}
+public_network: {{ api_network_prefix }}0/{{ api_network_prefix_length }}
+docker: true
+containerized_deployment: true
+dashboard_enabled: false
+mon_group_name: ceph-mon
+osd_group_name: ceph-osd
+mgr_group_name: ceph-mgr
+openstack_config: true
+openstack_pools:
+  - "{{ openstack_glance_pool }}"
+  - "{{ openstack_cinder_pool }}"
+  - "{{ openstack_nova_pool }}"
+openstack_keys:
+  - { name: client.glance, caps: { mon: "profile rbd", osd: "profile rbd pool=volumes, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+  - { name: client.cinder, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+  - { name: client.nova, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}"}, mode: "0600" }
+
+# osds
+lvm_volumes:
+  - data: cephlv
+    data_vg: cephvg
+{% endraw %}
