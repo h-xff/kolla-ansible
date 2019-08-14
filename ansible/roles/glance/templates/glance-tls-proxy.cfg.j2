@@ -7,6 +7,7 @@ global
     log {{ syslog_server }}:{{ syslog_udp_port }} {{ syslog_glance_tls_proxy_facility }}
     maxconn {{ glance_tls_proxy_max_connections }}
     nbproc {{ glance_tls_proxy_processes }}
+    stats socket /var/lib/kolla/haproxy/haproxy.sock group kolla mode 660
     {% if (glance_tls_proxy_processes | int > 1) and (glance_tls_proxy_process_cpu_map | bool) %}
         {% for cpu_idx in range(0, glance_tls_proxy_processes) %}
     cpu-map {{ cpu_idx + 1 }} {{ cpu_idx }}
