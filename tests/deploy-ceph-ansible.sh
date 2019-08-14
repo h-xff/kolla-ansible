@@ -1,0 +1,25 @@
+#!/bin/bash
+
+set -o xtrace
+set -o errexit
+
+# Enable unbuffered output for Ansible in Jenkins.
+export PYTHONUNBUFFERED=1
+
+function setup_ceph_ansible {
+    # Prepare virtualenv for ceph-ansible deployment
+    virtualenv ~/ceph-venv
+    ~/ceph-venv/bin/pip install -U pip
+    ~/ceph-venv/bin/pip install -r ${CEPH_ANSIBLE_DIR}/requirements.txt
+}
+
+function deploy_ceph_ansible {
+    RAW_INVENTORY=/etc/kolla/inventory
+    CEPH_ANSIBLE_DIR=${CEPH_ANSIBLE_DIR:-/usr/share/ceph-ansible}
+
+    . ~/ceph-venv/bin/activate
+    tools/kolla-ansible -i ${RAW_INVENTORY} -vvvv deploy-ceph &> /tmp/logs/ansible/deploy-ceph
+}
+
+setup_ceph_ansible
+deploy_ceph_ansible
