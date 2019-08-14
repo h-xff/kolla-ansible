@@ -113,3 +113,19 @@ enable_mariadb: "yes"
 enable_memcached: "no"
 enable_rabbitmq: "no"
 {% endif %}
+
+{% if scenario == "ceph-ansible" %}
+enable_cinder: "yes"
+# External Ceph
+glance_backend_ceph: "yes"
+cinder_backend_ceph: "yes"
+nova_backend_ceph: "yes"
+ceph_cinder_keyring: "ceph.client.cinder.keyring"
+ceph_cinder_backup_keyring: "ceph.client.cinder-backup.keyring"
+ceph_glance_keyring: "ceph.client.glance.keyring"
+ceph_manila_keyring: "ceph.client.manila.keyring"
+ceph_nova_keyring: "ceph.client.nova.keyring"
+# Manila
+enable_manila: "yes"
+enable_manila_backend_cephfs_native: "yes"
+{% endif %}
