@@ -28,6 +28,7 @@ import traceback
 import docker
 
 from ansible.module_utils.basic import AnsibleModule
+from ansible.module_utils.docker.common import parse_healthcheck
 
 DOCUMENTATION = '''
 ---
@@ -200,6 +201,12 @@ options:
     required: False
     default: False
     type: bool
+  healthcheck:
+    description:
+      - Container healthcheck configuration
+    required: False
+    default: False
+    type: dict
 author: Sam Yaple
 '''
 
@@ -715,6 +722,7 @@ class DockerWorker(object):
             'command': self.params.get('command'),
             'detach': self.params.get('detach'),
             'environment': self._format_env_vars(),
+            'healthcheck': parse_healthcheck(self.params.get('healthcheck')),
             'host_config': self.build_host_config(binds),
             'labels': self.params.get('labels'),
             'image': self.params.get('image'),
@@ -911,6 +919,7 @@ def generate_module():
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
+        healthcheck=dict(required=False, type='dict'),
         image=dict(required=False, type='str'),
         ipc_mode=dict(required=False, type='str', choices=['',
                                                            'host',
