@@ -23,6 +23,9 @@ function setup_openstack_clients {
     if [[ $SCENARIO == masakari ]]; then
         ~/openstackclient-venv/bin/pip install python-masakariclient
     fi
+    if [[ $SCENARIO == ceph-ansible ]]; then
+        ~/openstackclient-venv/bin/pip install python-manilaclient
+    fi
 }
 
 function setup_config {
@@ -34,6 +37,10 @@ function setup_config {
 
     if [[ $SCENARIO == "ceph" ]]; then
         GATE_IMAGES+=",ceph,cinder"
+    fi
+
+    if [[ $SCENARIO == "ceph-ansible" ]]; then
+        GATE_IMAGES+=",cinder,manila"
     fi
 
     if [[ $SCENARIO == "cinder-lvm" ]]; then
