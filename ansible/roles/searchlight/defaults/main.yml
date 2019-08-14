@@ -9,6 +9,7 @@ searchlight_services:
     image: "{{ searchlight_api_image_full }}"
     volumes: "{{ searchlight_api_default_volumes + searchlight_api_extra_volumes }}"
     dimensions: "{{ searchlight_api_dimensions }}"
+    healthcheck: "{{ searchlight_api_healthcheck }}"
     haproxy:
       searchlight_api:
         enabled: "{{ enable_searchlight }}"
@@ -27,6 +28,7 @@ searchlight_services:
     image: "{{ searchlight_listener_image_full }}"
     volumes: "{{ searchlight_listener_default_volumes + searchlight_listener_extra_volumes }}"
     dimensions: "{{ searchlight_listener_dimensions }}"
+    healthcheck: "{{ searchlight_listener_healthcheck }}"
 
 ####################
 # Elasticsearch
@@ -49,6 +51,9 @@ searchlight_api_image_full: "{{ searchlight_api_image }}:{{ searchlight_api_tag 
 
 searchlight_api_dimensions: "{{ default_container_dimensions }}"
 searchlight_listener_dimensions: "{{ default_container_dimensions }}"
+
+searchlight_api_healthcheck: "{{ default_container_healthcheck }}"
+searchlight_listener_healthcheck: "{{ default_container_healthcheck }}"
 
 searchlight_api_default_volumes:
   - "{{ node_config_directory }}/searchlight-api/:{{ container_config_directory }}/:ro"

@@ -9,6 +9,7 @@ monasca_services:
     image: "{{ monasca_api_image_full }}"
     volumes: "{{ monasca_api_default_volumes + monasca_api_extra_volumes }}"
     dimensions: "{{ monasca_api_dimensions }}"
+    healthcheck: "{{ monasca_api_healthcheck }}"
     haproxy:
       monasca_api:
         enabled: "{{ enable_monasca }}"
@@ -27,6 +28,7 @@ monasca_services:
     image: "{{ monasca_log_api_image_full }}"
     volumes: "{{ monasca_log_api_default_volumes + monasca_log_api_extra_volumes }}"
     dimensions: "{{ monasca_log_api_dimensions }}"
+    healthcheck: "{{ monasca_log_api_healthcheck }}"
     haproxy:
       monasca_log_api:
         enabled: "{{ enable_monasca }}"
@@ -45,6 +47,7 @@ monasca_services:
     image: "{{ monasca_logstash_image_full }}"
     volumes: "{{ monasca_log_transformer_default_volumes + monasca_log_transformer_extra_volumes }}"
     dimensions: "{{ monasca_log_transformer_dimensions }}"
+    healthcheck: "{{ monasca_log_transformer_healthcheck }}"
   monasca-log-persister:
     container_name: monasca_log_persister
     group: monasca-log-persister
@@ -52,6 +55,7 @@ monasca_services:
     image: "{{ monasca_logstash_image_full }}"
     volumes: "{{ monasca_log_persister_default_volumes + monasca_log_persister_extra_volumes }}"
     dimensions: "{{ monasca_log_persister_dimensions }}"
+    healthcheck: "{{ monasca_log_persister_healthcheck }}"
   monasca-log-metrics:
     container_name: monasca_log_metrics
     group: monasca-log-metrics
@@ -59,6 +63,7 @@ monasca_services:
     image: "{{ monasca_logstash_image_full }}"
     volumes: "{{ monasca_log_metrics_default_volumes + monasca_log_metrics_extra_volumes }}"
     dimensions: "{{ monasca_log_metrics_dimensions }}"
+    healthcheck: "{{ monasca_log_metrics_healthcheck }}"
   monasca-thresh:
     container_name: monasca_thresh
     group: monasca-thresh
@@ -66,6 +71,7 @@ monasca_services:
     image: "{{ monasca_thresh_image_full }}"
     volumes: "{{ monasca_thresh_default_volumes + monasca_thresh_extra_volumes }}"
     dimensions: "{{ monasca_thresh_dimensions }}"
+    healthcheck: "{{ monasca_thresh_healthcheck }}"
   monasca-notification:
     container_name: monasca_notification
     group: monasca-notification
@@ -73,6 +79,7 @@ monasca_services:
     image: "{{ monasca_notification_image_full }}"
     volumes: "{{ monasca_notification_default_volumes + monasca_notification_extra_volumes }}"
     dimensions: "{{ monasca_notification_dimensions }}"
+    healthcheck: "{{ monasca_notification_healthcheck }}"
   monasca-persister:
     container_name: monasca_persister
     group: monasca-persister
@@ -80,6 +87,7 @@ monasca_services:
     image: "{{ monasca_persister_image_full }}"
     volumes: "{{ monasca_persister_default_volumes + monasca_persister_extra_volumes }}"
     dimensions: "{{ monasca_persister_dimensions }}"
+    healthcheck: "{{ monasca_persister_healthcheck }}"
   monasca-agent-collector:
     container_name: monasca_agent_collector
     group: monasca-agent-collector
@@ -88,6 +96,7 @@ monasca_services:
     pid_mode: "host"
     volumes: "{{ monasca_agent_collector_default_volumes + monasca_agent_collector_extra_volumes }}"
     dimensions: "{{ monasca_agent_dimensions }}"
+    healthcheck: "{{ monasca_agent_healthcheck }}"
   monasca-agent-statsd:
     container_name: monasca_agent_statsd
     group: monasca-agent-statsd
@@ -95,6 +104,7 @@ monasca_services:
     image: "{{ monasca_agent_image_full }}"
     volumes: "{{ monasca_agent_statsd_default_volumes + monasca_agent_statsd_extra_volumes }}"
     dimensions: "{{ monasca_agent_dimensions }}"
+    healthcheck: "{{ monasca_agent_healthcheck }}"
   monasca-agent-forwarder:
     container_name: monasca_agent_forwarder
     group: monasca-agent-forwarder
@@ -102,6 +112,7 @@ monasca_services:
     image: "{{ monasca_agent_image_full }}"
     volumes: "{{ monasca_agent_forwarder_default_volumes + monasca_agent_forwarder_extra_volumes }}"
     dimensions: "{{ monasca_agent_dimensions }}"
+    healthcheck: "{{ monasca_agent_healthcheck }}"
   monasca-grafana:
     container_name: monasca_grafana
     group: monasca-grafana
@@ -109,6 +120,7 @@ monasca_services:
     image: "{{ monasca_grafana_image_full }}"
     volumes: "{{ monasca_grafana_default_volumes + monasca_grafana_extra_volumes }}"
     dimensions: "{{ monasca_grafana_dimensions }}"
+    healthcheck: "{{ monasca_grafana_healthcheck }}"
     haproxy:
       monasca_grafana_server:
         enabled: "{{ enable_monasca }}"
@@ -245,6 +257,17 @@ monasca_thresh_dimensions: "{{ default_container_dimensions }}"
 monasca_notification_dimensions: "{{ default_container_dimensions }}"
 monasca_persister_dimensions: "{{ default_container_dimensions }}"
 monasca_grafana_dimensions: "{{ default_container_dimensions }}"
+
+monasca_agent_healthcheck: "{{ default_container_healthcheck }}"
+monasca_api_healthcheck: "{{ default_container_healthcheck }}"
+monasca_log_api_healthcheck: "{{ default_container_healthcheck }}"
+monasca_log_transformer_healthcheck: "{{ default_container_healthcheck }}"
+monasca_log_persister_healthcheck: "{{ default_container_healthcheck }}"
+monasca_log_metrics_healthcheck: "{{ default_container_healthcheck }}"
+monasca_thresh_healthcheck: "{{ default_container_healthcheck }}"
+monasca_notification_healthcheck: "{{ default_container_healthcheck }}"
+monasca_persister_healthcheck: "{{ default_container_healthcheck }}"
+monasca_grafana_healthcheck: "{{ default_container_healthcheck }}"
 
 monasca_agent_collector_default_volumes:
   - "{{ node_config_directory }}/monasca-agent-collector/:{{ container_config_directory }}/:ro"

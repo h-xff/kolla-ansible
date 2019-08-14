@@ -9,6 +9,7 @@ influxdb_services:
     image: "{{ influxdb_image_full }}"
     volumes: "{{ influxdb_default_volumes + influxdb_extra_volumes }}"
     dimensions: "{{ influxdb_dimensions }}"
+    healthcheck: "{{ influxdb_healthcheck }}"
     haproxy:
       influxdb_http:
         enabled: "{{ enable_influxdb }}"
@@ -32,7 +33,10 @@ influxdb_install_type: "{{ kolla_install_type }}"
 influxdb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ influxdb_install_type }}-influxdb"
 influxdb_tag: "{{ openstack_release }}"
 influxdb_image_full: "{{ influxdb_image }}:{{ influxdb_tag }}"
+
 influxdb_dimensions: "{{ default_container_dimensions }}"
+
+influxdb_healthcheck: "{{ default_container_healthcheck }}"
 
 influxdb_default_volumes:
   - "{{ node_config_directory }}/influxdb/:{{ container_config_directory }}/:ro"

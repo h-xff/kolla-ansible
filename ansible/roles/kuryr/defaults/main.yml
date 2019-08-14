@@ -19,7 +19,7 @@ kuryr_services:
       - NET_ADMIN
     volumes: "{{ kuryr_default_volumes + kuryr_extra_volumes }}"
     dimensions: "{{ kuryr_dimensions }}"
-
+    healthcheck: "{{ kuryr_healthcheck }}"
 
 ####################
 # Docker
@@ -28,6 +28,10 @@ kuryr_install_type: "{{ kolla_install_type }}"
 kuryr_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kuryr_install_type }}-kuryr-libnetwork"
 kuryr_tag: "{{ openstack_release }}"
 kuryr_image_full: "{{ kuryr_image }}:{{ kuryr_tag }}"
+
+kuryr_dimensions: "{{ default_container_dimensions }}"
+
+kuryr_healthcheck: "{{ default_container_healthcheck }}"
 
 kuryr_default_volumes:
   - "{{ node_config_directory }}/kuryr/:{{ container_config_directory }}/:ro"
@@ -50,7 +54,6 @@ kuryr_keystone_user: "kuryr"
 
 openstack_kuryr_auth: "{{ openstack_auth }}"
 
-
 ####################
 # Kolla
 ####################
@@ -58,7 +61,6 @@ kuryr_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 kuryr_libnetwork_git_repository: "{{ kolla_dev_repos_git }}/{{ libnetwork_project_name }}"
 kuryr_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 kuryr_dev_mode: "{{ kolla_dev_mode }}"
-kuryr_dimensions: "{{ default_container_dimensions }}"
 kuryr_source_version: "{{ kolla_source_version }}"
 
 ####################

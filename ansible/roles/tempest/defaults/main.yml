@@ -9,6 +9,7 @@ tempest_services:
     group: "tempest"
     volumes: "{{ tempest_default_volumes + tempest_extra_volumes }}"
     dimensions: "{{ tempest_dimensions }}"
+    healthcheck: "{{ tempest_healthcheck }}"
 
 
 ########
@@ -19,6 +20,7 @@ tempest_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 tempest_tag: "{{ openstack_release }}"
 tempest_image_full: "{{ tempest_image }}:{{ tempest_tag }}"
 tempest_dimensions: "{{ default_container_dimensions }}"
+tempest_healthcheck: "{{ default_container_healthcheck }}"
 
 tempest_default_volumes:
   - "{{ node_config_directory }}/tempest/:{{ container_config_directory }}/:ro"

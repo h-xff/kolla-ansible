@@ -11,6 +11,7 @@ magnum_services:
       DUMMY_ENVIRONMENT: kolla_useless_env
     volumes: "{{ magnum_api_default_volumes + magnum_api_extra_volumes }}"
     dimensions: "{{ magnum_api_dimensions }}"
+    healthcheck: "{{ magnum_api_healthcheck }}"
     haproxy:
       magnum_api:
         enabled: "{{ enable_magnum }}"
@@ -30,7 +31,7 @@ magnum_services:
     environment: "{{ container_proxy }}"
     volumes: "{{ magnum_conductor_default_volumes + magnum_conductor_extra_volumes }}"
     dimensions: "{{ magnum_conductor_dimensions }}"
-
+    healthcheck: "{{ magnum_conductor_healthcheck }}"
 
 ####################
 # Database
@@ -65,6 +66,9 @@ magnum_conductor_image_full: "{{ magnum_conductor_image }}:{{ magnum_conductor_t
 
 magnum_api_dimensions: "{{ default_container_dimensions }}"
 magnum_conductor_dimensions: "{{ default_container_dimensions }}"
+
+magnum_api_healthcheck: "{{ default_container_healthcheck }}"
+magnum_conductor_healthcheck: "{{ default_container_healthcheck }}"
 
 magnum_api_default_volumes:
   - "{{ node_config_directory }}/magnum-api/:{{ container_config_directory }}/:ro"

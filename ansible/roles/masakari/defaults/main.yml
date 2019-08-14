@@ -9,6 +9,7 @@ masakari_services:
     image: "{{ masakari_api_image_full }}"
     volumes: "{{ masakari_api_default_volumes + masakari_api_extra_volumes }}"
     dimensions: "{{ masakari_api_dimensions }}"
+    healthcheck: "{{ masakari_api_healthcheck }}"
     haproxy:
       masakari_api:
         enabled: "{{ enable_masakari }}"
@@ -27,6 +28,7 @@ masakari_services:
     image: "{{ masakari_engine_image_full }}"
     volumes: "{{ masakari_engine_default_volumes + masakari_engine_extra_volumes }}"
     dimensions: "{{ masakari_engine_dimensions }}"
+    healthcheck: "{{ masakari_engine_healthcheck }}"
   masakari-instancemonitor:
     container_name: masakari_instancemonitor
     group: masakari-monitors
@@ -35,6 +37,7 @@ masakari_services:
     volumes: "{{ masakari_instancemonitor_default_volumes + masakari_instancemonitor_extra_volumes }}"
     privileged: True
     dimensions: "{{ masakari_monitors_dimensions }}"
+    healthcheck: "{{ masakari_monitors_healthcheck }}"
 
 
 ####################
@@ -65,6 +68,10 @@ masakari_monitors_image_full: "{{ masakari_monitors_image }}:{{ masakari_monitor
 masakari_api_dimensions: "{{ default_container_dimensions }}"
 masakari_engine_dimensions: "{{ default_container_dimensions }}"
 masakari_monitors_dimensions: "{{ default_container_dimensions }}"
+
+masakari_api_healthcheck: "{{ default_container_healthcheck }}"
+masakari_engine_healthcheck: "{{ default_container_healthcheck }}"
+masakari_monitors_healthcheck: "{{ default_container_healthcheck }}"
 
 masakari_extra_volumes: "{{ default_extra_volumes }}"
 masakari_api_extra_volumes: "{{ masakari_extra_volumes }}"

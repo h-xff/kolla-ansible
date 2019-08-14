@@ -9,6 +9,7 @@ qinling_services:
     image: "{{ qinling_api_image_full }}"
     volumes: "{{ qinling_api_default_volumes + qinling_api_extra_volumes }}"
     dimensions: "{{ qinling_api_dimensions }}"
+    healthcheck: "{{ qinling_api_healthcheck }}"
     haproxy:
       qinling_api:
         enabled: "{{ enable_qinling }}"
@@ -27,6 +28,7 @@ qinling_services:
     image: "{{ qinling_engine_image_full }}"
     volumes: "{{ qinling_engine_default_volumes + qinling_engine_extra_volumes }}"
     dimensions: "{{ qinling_engine_dimensions }}"
+    healthcheck: "{{ qinling_engine_healthcheck }}"
 
 
 ####################
@@ -53,6 +55,9 @@ qinling_engine_image_full: "{{ qinling_engine_image }}:{{ qinling_engine_tag }}"
 
 qinling_api_dimensions: "{{ default_container_dimensions }}"
 qinling_engine_dimensions: "{{ default_container_dimensions }}"
+
+qinling_api_healthcheck: "{{ default_container_healthcheck }}"
+qinling_engine_healthcheck: "{{ default_container_healthcheck }}"
 
 qinling_api_default_volumes:
   - "{{ node_config_directory }}/qinling-api/:{{ container_config_directory }}/:ro"

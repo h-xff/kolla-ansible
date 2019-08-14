@@ -9,6 +9,7 @@ kibana_services:
     group: "kibana"
     volumes: "{{ kibana_default_volumes + kibana_extra_volumes }}"
     dimensions: "{{ kibana_dimensions }}"
+    healthcheck: "{{ kibana_healthcheck }}"
     haproxy:
       kibana:
         enabled: "{{ enable_kibana }}"
@@ -52,7 +53,10 @@ kibana_install_type: "{{ kolla_install_type }}"
 kibana_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kibana_install_type }}-kibana"
 kibana_tag: "{{ openstack_release }}"
 kibana_image_full: "{{ kibana_image }}:{{ kibana_tag }}"
+
 kibana_dimensions: "{{ default_container_dimensions }}"
+
+kibana_healthcheck: "{{ default_container_healthcheck }}"
 
 kibana_default_volumes:
   - "{{ node_config_directory }}/kibana/:{{ container_config_directory }}/:ro"

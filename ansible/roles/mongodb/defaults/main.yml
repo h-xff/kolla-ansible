@@ -10,6 +10,7 @@ mongodb_services:
     image: "{{ mongodb_image_full }}"
     volumes: "{{ mongodb_default_volumes + mongodb_extra_volumes }}"
     dimensions: "{{ mongodb_dimensions }}"
+    healthcheck: "{{ mongodb_healthcheck }}"
     haproxy:
       mongodb:
         enabled: "{{ enable_mongodb }}"
@@ -26,6 +27,7 @@ mongodb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 mongodb_tag: "{{ openstack_release }}"
 mongodb_image_full: "{{ mongodb_image }}:{{ mongodb_tag }}"
 mongodb_dimensions: "{{ default_container_dimensions }}"
+mongodb_healthcheck: "{{ default_container_healthcheck }}"
 
 mongodb_default_volumes:
   - "{{ node_config_directory }}/mongodb/:{{ container_config_directory }}/:ro"

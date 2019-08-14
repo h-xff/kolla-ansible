@@ -9,6 +9,7 @@ barbican_services:
     image: "{{ barbican_api_image_full }}"
     volumes: "{{ barbican_api_default_volumes + barbican_api_extra_volumes }}"
     dimensions: "{{ barbican_api_dimensions }}"
+    healthcheck: "{{ barbican_api_healthcheck }}"
     haproxy:
       barbican_api:
         enabled: "{{ enable_barbican }}"
@@ -29,6 +30,7 @@ barbican_services:
     image: "{{ barbican_keystone_listener_image_full }}"
     volumes: "{{ barbican_keystone_listener_default_volumes + barbican_keystone_listener_extra_volumes }}"
     dimensions: "{{ barbican_keystone_listener_dimensions }}"
+    healthcheck: "{{ barbican_keystone_listener_healthcheck }}"
   barbican-worker:
     container_name: barbican_worker
     group: barbican-worker
@@ -36,6 +38,7 @@ barbican_services:
     image: "{{ barbican_worker_image_full }}"
     volumes: "{{ barbican_worker_default_volumes + barbican_worker_extra_volumes }}"
     dimensions: "{{ barbican_worker_dimensions }}"
+    healthcheck: "{{ barbican_worker_healthcheck }}"
 
 
 ####################
@@ -67,6 +70,10 @@ barbican_worker_image_full: "{{ barbican_worker_image }}:{{ barbican_worker_tag 
 barbican_api_dimensions: "{{ default_container_dimensions }}"
 barbican_keystone_listener_dimensions: "{{ default_container_dimensions }}"
 barbican_worker_dimensions: "{{ default_container_dimensions }}"
+
+barbican_api_healthcheck: "{{ default_container_healthcheck }}"
+barbican_keystone_listener_healthcheck: "{{ default_container_healthcheck }}"
+barbican_worker_healthcheck: "{{ default_container_healthcheck }}"
 
 barbican_api_default_volumes:
   - "{{ node_config_directory }}/barbican-api/:{{ container_config_directory }}/:ro"

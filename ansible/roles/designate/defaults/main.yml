@@ -9,6 +9,7 @@ designate_services:
     image: "{{ designate_api_image_full }}"
     volumes: "{{ designate_api_default_volumes + designate_api_extra_volumes }}"
     dimensions: "{{ designate_api_dimensions }}"
+    healthcheck: "{{ designate_api_healthcheck }}"
     haproxy:
       designate_api:
         enabled: "{{ enable_designate }}"
@@ -29,6 +30,7 @@ designate_services:
     image: "{{ designate_backend_bind9_image_full }}"
     volumes: "{{ designate_backend_bind9_default_volumes + designate_backend_bind9_extra_volumes }}"
     dimensions: "{{ designate_backend_bind9_dimensions }}"
+    healthcheck: "{{ designate_backend_bind9_healthcheck }}"
   designate-central:
     container_name: designate_central
     group: designate-central
@@ -36,6 +38,7 @@ designate_services:
     image: "{{ designate_central_image_full }}"
     volumes: "{{ designate_central_default_volumes + designate_central_extra_volumes }}"
     dimensions: "{{ designate_central_dimensions }}"
+    healthcheck: "{{ designate_central_healthcheck }}"
   designate-mdns:
     container_name: designate_mdns
     group: designate-mdns
@@ -43,6 +46,7 @@ designate_services:
     image: "{{ designate_mdns_image_full }}"
     volumes: "{{ designate_mdns_default_volumes + designate_mdns_extra_volumes }}"
     dimensions: "{{ designate_mdns_dimensions }}"
+    healthcheck: "{{ designate_mdns_healthcheck }}"
   designate-producer:
     container_name: designate_producer
     group: designate-producer
@@ -50,6 +54,7 @@ designate_services:
     image: "{{ designate_producer_image_full }}"
     volumes: "{{ designate_producer_default_volumes + designate_producer_extra_volumes }}"
     dimensions: "{{ designate_producer_dimensions }}"
+    healthcheck: "{{ designate_producer_healthcheck }}"
   designate-worker:
     container_name: designate_worker
     group: designate-worker
@@ -57,6 +62,7 @@ designate_services:
     image: "{{ designate_worker_image_full }}"
     volumes: "{{ designate_worker_default_volumes + designate_worker_extra_volumes }}"
     dimensions: "{{ designate_worker_dimensions }}"
+    healthcheck: "{{ designate_worker_healthcheck }}"
   designate-sink:
     container_name: designate_sink
     group: designate-sink
@@ -64,6 +70,7 @@ designate_services:
     image: "{{ designate_sink_image_full }}"
     volumes: "{{ designate_sink_default_volumes + designate_sink_extra_volumes }}"
     dimensions: "{{ designate_sink_dimensions }}"
+    healthcheck: "{{ designate_sink_healthcheck }}"
 
 
 ####################
@@ -115,6 +122,14 @@ designate_mdns_dimensions: "{{ default_container_dimensions }}"
 designate_producer_dimensions: "{{ default_container_dimensions }}"
 designate_worker_dimensions: "{{ default_container_dimensions }}"
 designate_sink_dimensions: "{{ default_container_dimensions }}"
+
+designate_api_healthcheck: "{{ default_container_healthcheck }}"
+designate_backend_bind9_healthcheck: "{{ default_container_healthcheck }}"
+designate_central_healthcheck: "{{ default_container_healthcheck }}"
+designate_mdns_healthcheck: "{{ default_container_healthcheck }}"
+designate_producer_healthcheck: "{{ default_container_healthcheck }}"
+designate_worker_healthcheck: "{{ default_container_healthcheck }}"
+designate_sink_healthcheck: "{{ default_container_healthcheck }}"
 
 designate_api_default_volumes:
   - "{{ node_config_directory }}/designate-api/:{{ container_config_directory }}/:ro"

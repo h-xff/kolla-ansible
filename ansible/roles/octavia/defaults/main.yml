@@ -9,6 +9,7 @@ octavia_services:
     image: "{{ octavia_api_image_full }}"
     volumes: "{{ octavia_api_default_volumes + octavia_api_extra_volumes }}"
     dimensions: "{{ octavia_api_dimensions }}"
+    healthcheck: "{{ octavia_api_healthcheck }}"
     haproxy:
       octavia_api:
         enabled: "{{ enable_octavia }}"
@@ -27,6 +28,7 @@ octavia_services:
     image: "{{ octavia_health_manager_image_full }}"
     volumes: "{{ octavia_health_manager_default_volumes + octavia_health_manager_extra_volumes }}"
     dimensions: "{{ octavia_health_manager_dimensions }}"
+    healthcheck: "{{ octavia_health_manager_healthcheck }}"
   octavia-housekeeping:
     container_name: octavia_housekeeping
     group: octavia-housekeeping
@@ -34,6 +36,7 @@ octavia_services:
     image: "{{ octavia_housekeeping_image_full }}"
     volumes: "{{ octavia_housekeeping_default_volumes + octavia_housekeeping_extra_volumes }}"
     dimensions: "{{ octavia_housekeeping_dimensions }}"
+    healthcheck: "{{ octavia_housekeeping_healthcheck }}"
   octavia-worker:
     container_name: octavia_worker
     group: octavia-worker
@@ -41,6 +44,7 @@ octavia_services:
     image: "{{ octavia_worker_image_full }}"
     volumes: "{{ octavia_worker_default_volumes + octavia_worker_extra_volumes }}"
     dimensions: "{{ octavia_worker_dimensions }}"
+    healthcheck: "{{ octavia_worker_healthcheck }}"
 
 octavia_required_roles:
   - load-balancer_observer
@@ -84,6 +88,11 @@ octavia_api_dimensions: "{{ default_container_dimensions }}"
 octavia_health_manager_dimensions: "{{ default_container_dimensions }}"
 octavia_housekeeping_dimensions: "{{ default_container_dimensions }}"
 octavia_worker_dimensions: "{{ default_container_dimensions }}"
+
+octavia_api_healthcheck: "{{ default_container_healthcheck }}"
+octavia_health_manager_healthcheck: "{{ default_container_healthcheck }}"
+octavia_housekeeping_healthcheck: "{{ default_container_healthcheck }}"
+octavia_worker_healthcheck: "{{ default_container_healthcheck }}"
 
 octavia_api_default_volumes:
   - "{{ node_config_directory }}/octavia-api/:{{ container_config_directory }}/:ro"

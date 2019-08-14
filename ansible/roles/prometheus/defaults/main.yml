@@ -9,6 +9,7 @@ prometheus_services:
     image: "{{ prometheus_server_image_full }}"
     volumes: "{{ prometheus_server_default_volumes + prometheus_server_extra_volumes }}"
     dimensions: "{{ prometheus_server_dimensions }}"
+    healthcheck: "{{ prometheus_server_healthcheck }}"
     haproxy:
       prometheus_server:
         enabled: "{{ enable_prometheus }}"
@@ -23,6 +24,7 @@ prometheus_services:
     pid_mode: "host"
     volumes: "{{ prometheus_node_exporter_default_volumes + prometheus_node_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_node_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_node_exporter_healthcheck }}"
   prometheus-mysqld-exporter:
     container_name: prometheus_mysqld_exporter
     group: prometheus-mysqld-exporter
@@ -30,6 +32,7 @@ prometheus_services:
     image: "{{ prometheus_mysqld_exporter_image_full }}"
     volumes: "{{ prometheus_mysqld_exporter_default_volumes + prometheus_mysqld_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_mysqld_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_mysqld_exporter_healthcheck }}"
   prometheus-haproxy-exporter:
     container_name: prometheus_haproxy_exporter
     group: prometheus-haproxy-exporter
@@ -37,6 +40,7 @@ prometheus_services:
     image: "{{ prometheus_haproxy_exporter_image_full }}"
     volumes: "{{ prometheus_haproxy_exporter_default_volumes + prometheus_haproxy_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_haproxy_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_haproxy_exporter_healthcheck }}"
   prometheus-memcached-exporter:
     container_name: prometheus_memcached_exporter
     group: prometheus-memcached-exporter
@@ -44,6 +48,7 @@ prometheus_services:
     image: "{{ prometheus_memcached_exporter_image_full }}"
     volumes: "{{ prometheus_memcached_exporter_default_volumes + prometheus_memcached_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_memcached_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_memcached_exporter_healthcheck }}"
   prometheus-cadvisor:
     container_name: "prometheus_cadvisor"
     group: "prometheus-cadvisor"
@@ -51,6 +56,7 @@ prometheus_services:
     image: "{{ prometheus_cadvisor_image_full }}"
     volumes: "{{ prometheus_cadvisor_default_volumes + prometheus_cadvisor_extra_volumes }}"
     dimensions: "{{ prometheus_cadvisor_dimensions }}"
+    healthcheck: "{{ prometheus_cadvisor_healthcheck }}"
   prometheus-alertmanager:
     container_name: "prometheus_alertmanager"
     group: "prometheus-alertmanager"
@@ -58,6 +64,7 @@ prometheus_services:
     image: "{{ prometheus_alertmanager_image_full }}"
     volumes: "{{ prometheus_alertmanager_default_volumes + prometheus_alertmanager_extra_volumes }}"
     dimensions: "{{ prometheus_alertmanager_dimensions }}"
+    healthcheck: "{{ prometheus_alertmanager_healthcheck }}"
     haproxy:
       prometheus_alertmanager:
         enabled: "{{ enable_prometheus_alertmanager }}"
@@ -80,6 +87,7 @@ prometheus_services:
     image: "{{ prometheus_openstack_exporter_image_full }}"
     volumes: "{{ prometheus_openstack_exporter_default_volumes + prometheus_openstack_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_openstack_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_openstack_exporter_healthcheck }}"
   prometheus-elasticsearch-exporter:
     container_name: prometheus_elasticsearch_exporter
     group: prometheus-elasticsearch-exporter
@@ -87,6 +95,7 @@ prometheus_services:
     image: "{{ prometheus_elasticsearch_exporter_image_full }}"
     volumes: "{{ prometheus_elasticsearch_exporter_default_volumes + prometheus_elasticsearch_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_elasticsearch_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_elasticsearch_exporter_healthcheck }}"
   prometheus-blackbox-exporter:
     container_name: "prometheus_blackbox_exporter"
     group: "prometheus-blackbox-exporter"
@@ -94,6 +103,7 @@ prometheus_services:
     image: "{{ prometheus_blackbox_exporter_image_full }}"
     volumes: "{{ prometheus_blackbox_exporter_default_volumes + prometheus_blackbox_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_blackbox_exporter_dimensions }}"
+    healthcheck: "{{ prometheus_blackbox_exporter_healthcheck }}"
 
 ####################
 # Database
@@ -170,6 +180,17 @@ prometheus_alertmanager_dimensions: "{{ default_container_dimensions }}"
 prometheus_openstack_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_elasticsearch_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_blackbox_exporter_dimensions: "{{ default_container_dimensions }}"
+
+prometheus_server_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_haproxy_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_mysqld_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_node_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_memcached_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_cadvisor_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_alertmanager_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_openstack_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_elasticsearch_exporter_healthcheck: "{{ default_container_healthcheck }}"
+prometheus_blackbox_exporter_healthcheck: "{{ default_container_healthcheck }}"
 
 prometheus_server_default_volumes:
   - "{{ node_config_directory }}/prometheus-server/:{{ container_config_directory }}/:ro"

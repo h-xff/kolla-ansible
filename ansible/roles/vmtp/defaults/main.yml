@@ -9,6 +9,7 @@ vmtp_services:
     group: "vmtp"
     volumes: "{{ vmtp_default_volumes + vmtp_extra_volumes }}"
     dimensions: "{{ vmtp_dimensions }}"
+    healthcheck: "{{ vmtp_healthcheck }}"
 
 ####################
 # Docker
@@ -18,6 +19,7 @@ vmtp_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_nam
 vmtp_tag: "{{ openstack_release }}"
 vmtp_image_full: "{{ vmtp_image }}:{{ vmtp_tag }}"
 vmtp_dimensions: "{{ default_container_dimensions }}"
+vmtp_healthcheck: "{{ default_container_healthcheck }}"
 
 vmtp_default_volumes:
   - "{{ node_config_directory }}/vmtp/:{{ container_config_directory }}/:ro"

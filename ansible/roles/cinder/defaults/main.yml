@@ -9,6 +9,7 @@ cinder_services:
     image: "{{ cinder_api_image_full }}"
     volumes: "{{ cinder_api_default_volumes + cinder_api_extra_volumes }}"
     dimensions: "{{ cinder_api_dimensions }}"
+    healthcheck: "{{ cinder_api_healthcheck }}"
     haproxy:
       cinder_api:
         enabled: "{{ enable_cinder }}"
@@ -29,6 +30,7 @@ cinder_services:
     image: "{{ cinder_scheduler_image_full }}"
     volumes: "{{ cinder_scheduler_default_volumes + cinder_scheduler_extra_volumes }}"
     dimensions: "{{ cinder_scheduler_dimensions }}"
+    healthcheck: "{{ cinder_scheduler_healthcheck }}"
   cinder-volume:
     container_name: cinder_volume
     group: cinder-volume
@@ -38,6 +40,7 @@ cinder_services:
     ipc_mode: "host"
     volumes: "{{ cinder_volume_default_volumes + cinder_volume_extra_volumes }}"
     dimensions: "{{ cinder_volume_dimensions }}"
+    healthcheck: "{{ cinder_volume_healthcheck }}"
   cinder-backup:
     container_name: cinder_backup
     group: cinder-backup
@@ -46,6 +49,7 @@ cinder_services:
     privileged: True
     volumes: "{{ cinder_backup_default_volumes + cinder_backup_extra_volumes }}"
     dimensions: "{{ cinder_backup_dimensions }}"
+    healthcheck: "{{ cinder_backup_healthcheck }}"
 
 ####################
 # Ceph
@@ -123,6 +127,11 @@ cinder_api_dimensions: "{{ default_container_dimensions }}"
 cinder_backup_dimensions: "{{ default_container_dimensions }}"
 cinder_scheduler_dimensions: "{{ default_container_dimensions }}"
 cinder_volume_dimensions: "{{ default_container_dimensions }}"
+
+cinder_api_healthcheck: "{{ default_container_healthcheck }}"
+cinder_backup_healthcheck: "{{ default_container_healthcheck }}"
+cinder_scheduler_healthcheck: "{{ default_container_healthcheck }}"
+cinder_volume_healthcheck: "{{ default_container_healthcheck }}"
 
 cinder_api_default_volumes:
   - "{{ node_config_directory }}/cinder-api/:{{ container_config_directory }}/:ro"

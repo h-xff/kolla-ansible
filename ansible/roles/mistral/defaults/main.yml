@@ -9,6 +9,7 @@ mistral_services:
     image: "{{ mistral_api_image_full }}"
     volumes: "{{ mistral_api_default_volumes + mistral_api_extra_volumes }}"
     dimensions: "{{ mistral_api_dimensions }}"
+    healthcheck: "{{ mistral_api_healthcheck }}"
     haproxy:
       mistral_api:
         enabled: "{{ enable_mistral }}"
@@ -27,6 +28,7 @@ mistral_services:
     image: "{{ mistral_engine_image_full }}"
     volumes: "{{ mistral_engine_default_volumes + mistral_engine_extra_volumes }}"
     dimensions: "{{ mistral_engine_dimensions }}"
+    healthcheck: "{{ mistral_engine_healthcheck }}"
   mistral-event-engine:
     container_name: mistral_event_engine
     group: mistral-event-engine
@@ -34,6 +36,7 @@ mistral_services:
     image: "{{ mistral_event_engine_image_full }}"
     volumes: "{{ mistral_event_engine_default_volumes + mistral_event_engine_extra_volumes }}"
     dimensions: "{{ mistral_event_engine_dimensions }}"
+    healthcheck: "{{ mistral_event_engine_healthcheck }}"
   mistral-executor:
     container_name: mistral_executor
     group: mistral-executor
@@ -41,6 +44,7 @@ mistral_services:
     image: "{{ mistral_executor_image_full }}"
     volumes: "{{ mistral_executor_default_volumes + mistral_executor_extra_volumes }}"
     dimensions: "{{ mistral_executor_dimensions }}"
+    healthcheck: "{{ mistral_executor_healthcheck }}"
 
 
 ####################
@@ -77,6 +81,11 @@ mistral_engine_dimensions: "{{ default_container_dimensions }}"
 mistral_event_engine_dimensions: "{{ default_container_dimensions }}"
 mistral_executor_dimensions: "{{ default_container_dimensions }}"
 mistral_api_dimensions: "{{ default_container_dimensions }}"
+
+mistral_engine_healthcheck: "{{ default_container_healthcheck }}"
+mistral_event_engine_healthcheck: "{{ default_container_healthcheck }}"
+mistral_executor_healthcheck: "{{ default_container_healthcheck }}"
+mistral_api_healthcheck: "{{ default_container_healthcheck }}"
 
 mistral_engine_default_volumes:
   - "{{ node_config_directory }}/mistral-engine/:{{ container_config_directory }}/:ro"

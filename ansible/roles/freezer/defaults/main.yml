@@ -9,6 +9,7 @@ freezer_services:
     image: "{{ freezer_api_image_full }}"
     volumes: "{{ freezer_api_default_volumes + freezer_api_extra_volumes }}"
     dimensions: "{{ freezer_api_dimensions }}"
+    healthcheck: "{{ freezer_api_healthcheck }}"
     haproxy:
       freezer_api:
         enabled: "{{ enable_freezer }}"
@@ -27,6 +28,7 @@ freezer_services:
     image: "{{ freezer_scheduler_image_full }}"
     volumes: "{{ freezer_scheduler_default_volumes + freezer_scheduler_extra_volumes }}"
     dimensions: "{{ freezer_scheduler_dimensions }}"
+    healthcheck: "{{ freezer_scheduler_healthcheck }}"
 
 ####################
 ## Database
@@ -56,6 +58,9 @@ freezer_scheduler_image_full: "{{ freezer_scheduler_image }}:{{ freezer_schedule
 
 freezer_api_dimensions: "{{ default_container_dimensions }}"
 freezer_scheduler_dimensions: "{{ default_container_dimensions }}"
+
+freezer_api_healthcheck: "{{ default_container_healthcheck }}"
+freezer_scheduler_healthcheck: "{{ default_container_healthcheck }}"
 
 freezer_api_default_volumes:
   - "{{ node_config_directory }}/freezer-api/:{{ container_config_directory }}/:ro"

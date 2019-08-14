@@ -11,6 +11,7 @@ iscsi_services:
     privileged: True
     volumes: "{{ iscsid_default_volumes + iscsid_extra_volumes }}"
     dimensions: "{{ iscsid_dimensions }}"
+    healthcheck: "{{ iscsid_healthcheck }}"
   tgtd:
     container_name: tgtd
     group: tgtd
@@ -20,7 +21,7 @@ iscsi_services:
     privileged: True
     volumes: "{{ tgtd_default_volumes + tgtd_extra_volumes }}"
     dimensions: "{{ tgtd_dimensions }}"
-
+    healthcheck: "{{ iscsid_healthcheck }}"
 
 ####################
 # Docker
@@ -38,6 +39,9 @@ tgtd_image_full: "{{ tgtd_image }}:{{ tgtd_tag }}"
 
 iscsid_dimensions: "{{ default_container_dimensions }}"
 tgtd_dimensions: "{{ default_container_dimensions }}"
+
+iscsid_healthcheck: "{{ default_container_healthcheck }}"
+tgtd_healthcheck: "{{ default_container_healthcheck }}"
 
 iscsid_default_volumes:
   - "{{ node_config_directory }}/iscsid/:{{ container_config_directory }}/:ro"

@@ -10,6 +10,7 @@ tacker_services:
     image: "{{ tacker_server_image_full }}"
     volumes: "{{ tacker_server_default_volumes + tacker_server_extra_volumes }}"
     dimensions: "{{ tacker_server_dimensions }}"
+    healthcheck: "{{ tacker_server_healthcheck }}"
     haproxy:
       tacker_server:
         enabled: "{{ enable_tacker }}"
@@ -29,6 +30,7 @@ tacker_services:
     image: "{{ tacker_conductor_image_full }}"
     volumes: "{{ tacker_conductor_default_volumes + tacker_conductor_extra_volumes }}"
     dimensions: "{{ tacker_conductor_dimensions }}"
+    healthcheck: "{{ tacker_conductor_healthcheck }}"
 
 ####################
 # Database
@@ -53,6 +55,9 @@ tacker_conductor_image_full: "{{ tacker_conductor_image }}:{{ tacker_conductor_t
 
 tacker_server_dimensions: "{{ default_container_dimensions }}"
 tacker_conductor_dimensions: "{{ default_container_dimensions }}"
+
+tacker_server_healthcheck: "{{ default_container_healthcheck }}"
+tacker_conductor_healthcheck: "{{ default_container_healthcheck }}"
 
 tacker_server_default_volumes:
   - "{{ node_config_directory }}/tacker-server/:{{ container_config_directory }}/:ro"
