@@ -96,6 +96,48 @@
         ceph_osd_storetype: bluestore
 
 - job:
+    name: kolla-ansible-centos-source-ceph-ansible
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos-multi
+    timeout: 9000
+    voting: false
+    required-projects:
+      - name: github.com/ceph/ceph-ansible
+        override-checkout: v4.0.7
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: ceph-ansible
+    host-vars:
+      primary:
+        ceph_osd_storetype: ceph-lvm
+      secondary1:
+        ceph_osd_storetype: ceph-lvm
+      secondary2:
+        ceph_osd_storetype: ceph-lvm
+
+- job:
+    name: kolla-ansible-ubuntu-source-ceph-ansible
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-bionic-multi
+    timeout: 9000
+    voting: false
+    required-projects:
+      - name: github.com/ceph/ceph-ansible
+        override-checkout: v4.0.7
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      scenario: ceph-ansible
+    host-vars:
+      primary:
+        ceph_osd_storetype: ceph-lvm
+      secondary1:
+        ceph_osd_storetype: ceph-lvm
+      secondary2:
+        ceph_osd_storetype: ceph-lvm
+
+- job:
     name: kolla-ansible-ubuntu-source-cinder-lvm
     parent: kolla-ansible-base
     nodeset: kolla-ansible-bionic-multi
