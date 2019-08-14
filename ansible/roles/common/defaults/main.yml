@@ -14,6 +14,7 @@ common_services:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
     dimensions: "{{ fluentd_dimensions }}"
+    healthcheck: "{{ fluentd_healthcheck }}"
   kolla-toolbox:
     container_name: kolla_toolbox
     enabled: True
@@ -24,6 +25,7 @@ common_services:
     privileged: True
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes }}"
     dimensions: "{{ kolla_toolbox_dimensions }}"
+    healthcheck: "{{ kolla_toolbox_healthcheck }}"
   # DUMMY_ENVIRONMENT is needed because empty environment is not supported
   cron:
     container_name: cron
@@ -33,6 +35,7 @@ common_services:
       DUMMY_ENVIRONMENT: kolla_useless_env
     volumes: "{{ cron_default_volumes + cron_extra_volumes }}"
     dimensions: "{{ cron_dimensions }}"
+    healthcheck: "{{ cron_healthcheck }}"
 
 #######################
 # TLS and authenication
@@ -54,6 +57,10 @@ common_tag: "{{ openstack_release }}"
 cron_dimensions: "{{ default_container_dimensions }}"
 kolla_toolbox_dimensions: "{{ default_container_dimensions }}"
 fluentd_dimensions: "{{ default_container_dimensions }}"
+
+cron_healthcheck: "{{ default_container_healthcheck }}"
+kolla_toolbox_healthcheck: "{{ default_container_healthcheck }}"
+fluentd_healthcheck: "{{ default_container_healthcheck }}"
 
 kolla_toolbox_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ common_install_type }}-kolla-toolbox"
 kolla_toolbox_tag: "{{ common_tag }}"
