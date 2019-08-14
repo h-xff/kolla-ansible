@@ -57,6 +57,7 @@ class ModuleArgsTest(base.BaseTestCase):
             auth_username=dict(required=False, type='str'),
             command=dict(required=False, type='str'),
             detach=dict(required=False, type='bool', default=True),
+            healthcheck=dict(required=False, type='dict'),
             labels=dict(required=False, type='dict', default=dict()),
             name=dict(required=False, type='str'),
             environment=dict(required=False, type='dict'),

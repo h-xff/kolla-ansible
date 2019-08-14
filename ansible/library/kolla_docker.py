@@ -20,8 +20,10 @@
 
 # FIXME(yoctozepto): restart_policy is *not* checked in the container
 
+from datetime import timedelta
 import json
 import os
+import re
 import shlex
 import traceback
 
@@ -200,6 +202,12 @@ options:
     required: False
     default: False
     type: bool
+  healthcheck:
+    description:
+      - Container healthcheck configuration
+    required: False
+    default: False
+    type: dict
 author: Sam Yaple
 '''
 
@@ -715,6 +723,7 @@ class DockerWorker(object):
             'command': self.params.get('command'),
             'detach': self.params.get('detach'),
             'environment': self._format_env_vars(),
+            'healthcheck': self.parse_healthcheck(),
             'host_config': self.build_host_config(binds),
             'labels': self.params.get('labels'),
             'image': self.params.get('image'),
@@ -726,6 +735,7 @@ class DockerWorker(object):
     def create_container(self):
         self.changed = True
         options = self.build_container_options()
+        print(options)
         self.dc.create_container(**options)
 
     def recreate_or_restart_container(self):
@@ -812,6 +822,60 @@ class DockerWorker(object):
             self.module.fail_json(msg="No such container: {}".format(name))
         else:
             self.module.exit_json(**info['State'])
+
+    def parse_healthcheck(self):
+
+        healthcheck = self.params.get('healthcheck')
+        if (not healthcheck) or (not healthcheck.get('test')):
+            return None, None
+
+        result = dict()
+
+        # All supported healthcheck parameters
+        options = dict(
+            test='test',
+            interval='interval',
+            timeout='timeout',
+            start_period='start_period',
+            retries='retries'
+        )
+        duration_options = ['interval', 'timeout', 'start_period']
+
+        for (key, value) in options.items():
+            if value in healthcheck:
+                if healthcheck.get(value) is None:
+                    # due to recursive argument_spec,
+                    # all keys are always present
+                    # (but have default value None if not specified)
+                    continue
+                if value in duration_options:
+                    time = healthcheck.get(value)
+                    if time:
+                        result[key] = time
+                elif healthcheck.get(value):
+                    result[key] = healthcheck.get(value)
+                    if key == 'test':
+                        if isinstance(result[key], (tuple, list)):
+                            result[key] = [str(e) for e in result[key]]
+                        else:
+                            result[key] = ['CMD-SHELL', str(result[key])]
+                    elif key == 'retries':
+                        try:
+                            result[key] = int(result[key])
+                        except ValueError:
+                            raise ValueError(
+                                'Cannot parse number of retries for healthcheck. '
+                                'Expected an integer, got "{0}".'.format(result[key])
+                            )
+
+        if result['test'] == ['NONE']:
+            # If the user explicitly disables the healthcheck, return None
+            # as the healthcheck object, and set disable_healthcheck to True
+            return None, True
+
+        print(result)
+
+        return result, False
 
     def stop_container(self):
         name = self.params.get('name')
@@ -911,6 +975,7 @@ def generate_module():
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
+        healthcheck=dict(required=False, type='dict'),
         image=dict(required=False, type='str'),
         ipc_mode=dict(required=False, type='str', choices=['',
                                                            'host',
@@ -996,6 +1061,7 @@ def main():
         # types. If we ever add method that will have to return some
         # meaningful data, we need to refactor all methods to return dicts.
         result = bool(getattr(dw, module.params.get('action'))())
+        print(result)
         module.exit_json(changed=dw.changed, result=result, **dw.result)
     except Exception:
         module.fail_json(changed=True, msg=repr(traceback.format_exc()),
