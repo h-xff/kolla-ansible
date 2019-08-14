@@ -201,6 +201,12 @@ options:
     required: False
     default: False
     type: bool
+  healthcheck:
+    description:
+      - Container healthcheck configuration
+    required: False
+    default: False
+    type: list
 author: Sam Yaple
 '''
 
@@ -245,6 +251,7 @@ class DockerWorker(object):
         self.module = module
         self.params = self.module.params
         self.changed = False
+        self.timeout = 600
         # Use this to store arguments to pass to exit_json().
         self.result = {}
 
@@ -334,7 +341,8 @@ class DockerWorker(object):
             self.compare_environment(container_info) or
             self.compare_container_state(container_info) or
             self.compare_dimensions(container_info) or
-            self.compare_command(container_info)
+            self.compare_command(container_info) or
+            self.compare_healthcheck(container_info)
         )
 
     def compare_ipc_mode(self, container_info):
@@ -528,6 +536,56 @@ class DockerWorker(object):
                     new_args != container_info['Args']):
                 return True
 
+    def compare_healthcheck(self, container_info):
+        new_healthcheck = self.params.get('healthcheck')
+        current_healthcheck = container_info['Config'].get('Healthcheck')
+
+        healthcheck_map = {
+            'test': 'Test',
+            'retries': 'Retries',
+            'interval': 'Interval',
+            'start_period': 'StartPeriod',
+            'timeout': 'Timeout'}
+
+        if current_healthcheck is not None:
+            for key1, key2 in healthcheck_map.items():
+                if key1 in new_healthcheck:
+                    if key1 == 'test':
+                        if isinstance(new_healthcheck[key1], (tuple, list)):
+                            new_healthcheck[key1] = [str(e) for e in new_healthcheck[key1]]
+                        else:
+                            new_healthcheck[key1] = ['CMD-SHELL', str(new_healthcheck[key1])]
+                        if new_healthcheck[key1] != \
+                                current_healthcheck[key2]:
+                            return True
+                    elif key1 == 'retries':
+                        try:
+                            new_healthcheck[key1] = int(new_healthcheck[key1])
+                        except ValueError:
+                            raise ValueError(
+                                'Cannot parse healthcheck "{0}".'
+                                'Expected an integer, got "{1}".'
+                                .format(result[key],result[value])
+                            )
+                        if new_healthcheck[key1] != current_healthcheck[key2]:
+                            return True
+                    else:
+                        try:
+                            new_healthcheck[key1] = int(new_healthcheck[key1])
+                        except ValueError:
+                            raise ValueError(
+                                'Cannot parse healthcheck "{0}".'
+                                'Expected an integer, got "{1}".'
+                                .format(result[key],result[value])
+                            )
+                        if (new_healthcheck[key1] * 1000000000) != \
+                            current_healthcheck[key2]:
+                            return True
+                elif current_healthcheck[key2]:
+                    return True
+        else:
+                return True
+
     def parse_image(self):
         full_image = self.params.get('image')
 
@@ -716,6 +774,8 @@ class DockerWorker(object):
             'command': self.params.get('command'),
             'detach': self.params.get('detach'),
             'environment': self._format_env_vars(),
+            'healthcheck': self.parse_healthcheck(
+                self.params.get('healthcheck')),
             'host_config': self.build_host_config(binds),
             'labels': self.params.get('labels'),
             'image': self.params.get('image'),
@@ -818,6 +878,62 @@ class DockerWorker(object):
             self.module.fail_json(msg="No such container: {}".format(name))
         else:
             self.module.exit_json(**info['State'])
+
+    def parse_healthcheck(self, healthcheck):
+
+        if (not healthcheck) or (not healthcheck.get('test')):
+            return None
+
+        result = dict()
+
+        # All supported healthcheck parameters
+        options = dict(
+            test='test',
+            interval='interval',
+            timeout='timeout',
+            start_period='start_period',
+            retries='retries'
+        )
+        duration_options = ['interval', 'timeout', 'start_period']
+
+        for (key, value) in options.items():
+            if value in healthcheck:
+                if value in duration_options:
+                    time = healthcheck.get(value)
+                    if time:
+                    # If time is a string - convert to int and calculate
+                    # nanoseconds from seconds
+                        try:
+                            result[key] = int(time) * 1000000000
+                        except ValueError:
+                            raise ValueError(
+                                'Cannot parse healthcheck "{0}".'
+                                'Expected an integer, got "{1}".'
+                                .format(result[key],result[value])
+                            )
+
+                elif healthcheck.get(value):
+                    result[key] = healthcheck.get(value)
+                    if key == 'test':
+                        if isinstance(result[key], (tuple, list)):
+                            result[key] = [str(e) for e in result[key]]
+                        else:
+                            result[key] = ['CMD-SHELL', str(result[key])]
+                    elif key == 'retries':
+                        try:
+                            result[key] = int(result[key])
+                        except ValueError:
+                            raise ValueError(
+                                'Cannot parse healthcheck number of retries.'
+                                'Expected an integer, got "{0}".'
+                                .format(result[value])
+                            )
+
+        if result['test'] == ['NONE']:
+            # If the user explicitly disables the healthcheck, return None
+            # as the healthcheck object, and set disable_healthcheck to True
+            return None
+        return result
 
     def stop_container(self):
         name = self.params.get('name')
@@ -928,6 +1044,7 @@ def generate_module():
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
         environment=dict(required=False, type='dict'),
+        healthcheck=dict(required=False, type='dict', default=dict()),
         image=dict(required=False, type='str'),
         ipc_mode=dict(required=False, type='str', choices=['',
                                                            'host',
