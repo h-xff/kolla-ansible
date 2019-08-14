@@ -831,7 +831,9 @@ panko_database_type: "mysql"
 #################
 # Valid options are [ file, ceph, swift ]
 # Defaults to file if ceph and swift are enabled; explicitly set to either if required.
-gnocchi_backend_storage: "{% if enable_ceph | bool and not enable_swift | bool %}ceph{% elif enable_swift | bool and not enable_ceph | bool %}swift{% else %}file{% endif %}"
+# TODO(mnasiadka): Fails ceph-ansible validation tests
+#gnocchi_backend_storage: "{% if enable_ceph | bool and not enable_swift | bool %}ceph{% elif enable_swift | bool and not enable_ceph | bool %}swift{% else %}file{% endif %}"
+gnocchi_backend_storage: "ceph"
 
 # Valid options are [redis, '']
 gnocchi_incoming_storage: "{{ 'redis' if enable_redis | bool else '' }}"
@@ -1098,3 +1100,24 @@ distro_python_version: "{{ distro_python_version_map[kolla_base_distro] }}"
 # Configure telegraf to use the docker daemon itself as an input for
 # telemetry data.
 telegraf_enable_docker_input: "no"
+
+##############
+# Ceph-ansible
+##############
+
+ceph_ansible_services:
+  - name: "cinder"
+    keyring: "{{ ceph_cinder_keyring }}"
+    enabled: "{{ cinder_backend_ceph }}"
+  - name: "cinder/cinder-backup"
+    keyring: "{{ ceph_cinder_backup_keyring }}"
+    enabled: "{{ enable_cinder_backup and cinder_backend_ceph }}"
+  - name: "glance"
+    keyring: "{{ ceph_glance_keyring }}"
+    enabled: "{{ glance_backend_ceph }}"
+  - name: "manila"
+    keyring: "{{ ceph_manila_keyring }}"
+    enabled: "{{ enable_ceph_mds and enable_manila_backend_cephfs_native }}"
+  - name: "nova"
+    keyring: "{{ ceph_nova_keyring }}"
+    enabled: "{{ nova_backend_ceph }}"
