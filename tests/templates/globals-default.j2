@@ -68,7 +68,10 @@ enable_cinder_backend_lvm: "yes"
 enable_zun: "yes"
 enable_kuryr: "yes"
 enable_etcd: "yes"
-docker_custom_option: " -H unix:///var/run/docker.sock -H tcp://{{ api_interface_address }}:2375 --cluster-store=etcd://{{ api_interface_address }}:2379 --cluster-advertise={{ api_interface_address }}:2375"
+# TODO(yoctozepto): etcd is not behind haproxy - all hosts should be mentioned below
+# api_interface_address is the address of primary host in CI
+# k-a should handle this config
+docker_custom_option: "-H fd:// -H tcp://{{ api_interface_name }}:2375 --cluster-store=etcd://{{ api_interface_address }}:2379"
 {% endif %}
 
 {% if scenario == "scenario_nfv" %}
