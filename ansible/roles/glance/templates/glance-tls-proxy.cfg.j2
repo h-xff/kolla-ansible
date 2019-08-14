@@ -7,6 +7,7 @@ global
     log {{ syslog_server }}:{{ syslog_udp_port }} {{ syslog_glance_tls_proxy_facility }}
     maxconn {{ glance_tls_proxy_max_connections }}
     nbproc {{ glance_tls_proxy_processes }}
+    stats socket /var/lib/kolla/haproxy/haproxy.sock group kolla mode 660
     {% if (glance_tls_proxy_processes | int > 1) and (glance_tls_proxy_process_cpu_map | bool) %}
         {% for cpu_idx in range(0, glance_tls_proxy_processes) %}
     cpu-map {{ cpu_idx + 1 }} {{ cpu_idx }}
@@ -28,6 +29,14 @@ defaults
     timeout check {{ glance_tls_proxy_check_timeout }}
     balance {{ glance_tls_proxy_defaults_balance }}
     maxconn {{ glance_tls_proxy_defaults_max_connections }}
+
+listen stats
+   bind {{ api_interface_address }}:{{ glance_tls_proxy_stats_port }}
+   stats enable
+   stats uri /
+   stats refresh 15s
+   stats realm Haproxy\ Stats
+   stats auth {{ haproxy_user }}:{{ haproxy_password }}
 
 frontend glance_backend_tls
     bind {{ api_interface_address }}:{{ glance_api_listen_port }} ssl crt /etc/glance/certs/glance-cert-and-key.pem
