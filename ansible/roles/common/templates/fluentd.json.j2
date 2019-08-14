@@ -1,18 +1,30 @@
-{% if kolla_base_distro in ['ubuntu', 'debian'] and ansible_architecture == 'x86_64' %}
-    {% set fluentd_cmd = '/usr/sbin/td-agent' %}
-    {% set fluentd_dir = '/etc/td-agent' %}
-    {% set fluentd_conf = 'td-agent.conf' %}
-    {% set fluentd_user = 'td-agent' %}
-{% else %}
+{% if fluentd_binary is not defined %}
     {% if kolla_base_distro in ['ubuntu', 'debian'] %}
-        {% set fluentd_cmd = '/usr/local/bin/fluentd -c /etc/fluentd/fluent.conf' %}
+        {% if ansible_architecture == 'x86_64' %}
+            {% set fluentd_binary = 'td-agent' %}
+        {% else %}
+            {% set fluentd_binary = 'fluentd' %}
+        {% endif %}
     {% else %}
-        {% set fluentd_cmd = '/usr/bin/fluentd -c /etc/fluentd/fluent.conf' %}
+        {% set fluentd_binary = 'fluentd' %}
     {% endif %}
-    {% set fluentd_dir = '/etc/fluentd' %}
-    {% set fluentd_conf = 'fluent.conf' %}
-    {% set fluentd_user = 'fluentd' %}
 {% endif %}
+
+{% set fluentd_user = fluentd_binary %}
+{% set fluentd_dir = '/etc/' ~ fluentd_binary %}
+
+{% if fluentd_binary == 'fluentd' %}
+    {% set fluentd_conf = 'fluent.conf' %}
+    {% if kolla_base_distro in ['ubuntu', 'debian'] %}
+        {% set fluentd_cmd = '/usr/local/bin/fluentd -c ' ~ fluentd_dir ~ '/' ~ fluentd_conf %}
+    {% else %}
+        {% set fluentd_cmd = '/usr/bin/fluentd -c ' ~ fluentd_dir ~ '/' ~ fluentd_conf %}
+    {% endif %}
+{% elif fluentd_binary == 'td-agent' %}
+    {% set fluentd_conf = fluentd_binary ~ '.conf' %}
+    {% set fluentd_cmd = '/usr/sbin/td-agent' %}
+{% endif %}
+
 {
     "command": "{{ fluentd_cmd }}",
     "config_files": [
