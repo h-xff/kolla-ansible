@@ -11,6 +11,7 @@ common_services:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
     dimensions: "{{ fluentd_dimensions }}"
+    healthcheck: "{{ fluentd_healthcheck }}"
   kolla-toolbox:
     container_name: kolla_toolbox
     group: kolla-toolbox
@@ -54,6 +55,23 @@ common_tag: "{{ openstack_tag }}"
 cron_dimensions: "{{ default_container_dimensions }}"
 kolla_toolbox_dimensions: "{{ default_container_dimensions }}"
 fluentd_dimensions: "{{ default_container_dimensions }}"
+
+fluentd_enable_healthchecks: "{{ enable_container_healthchecks }}"
+fluentd_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+fluentd_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+fluentd_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+fluentd_healthcheck_test: ["CMD-SHELL", "healthcheck_filemod /var/run/{{ fluentd_binary }}/mariadb.pos 3600"]
+fluentd_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
+fluentd_healthcheck:
+  interval: "{{ fluentd_healthcheck_interval }}"
+  retries: "{{ fluentd_healthcheck_retries }}"
+  start_period: "{{ fluentd_healthcheck_start_period }}"
+  test: "{% if fluentd_enable_healthchecks | bool %}{{ fluentd_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ fluentd_healthcheck_timeout }}"
+
+# NOTE(mnasiadka): Empty variable that will get populated later from Docker image labels
+fluentd_binary: ""
 
 kolla_toolbox_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ common_install_type }}-kolla-toolbox"
 kolla_toolbox_tag: "{{ common_tag }}"
