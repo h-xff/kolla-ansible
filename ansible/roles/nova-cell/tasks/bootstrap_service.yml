@@ -1,7 +1,7 @@
 ---
 - name: Running Nova bootstrap container
   vars:
-    nova_api: "{{ nova_services['nova-api'] }}"
+    nova_conductor: "{{ nova_cell_services['nova-conductor'] }}"
   become: true
   kolla_docker:
     action: "start_container"
@@ -10,11 +10,12 @@
     environment:
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ nova_api.image }}"
+    image: "{{ nova_conductor.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_nova"
+    name: "bootstrap_nova_conductor"
     restart_policy: no
-    volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
-  run_once: True
-  delegate_to: "{{ groups[nova_api.group][0] }}"
+    volumes: "{{ nova_conductor.volumes|reject('equalto', '')|list }}"
+  when: inventory_hostname == groups[nova_cell_conductor_group][0]
+  register: bootstrap_result
+  changed_when: bootstrap_result.stdout | length > 0
