@@ -18,10 +18,10 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-    - item.key in nova_services_require_nova_conf
+    - item.key in nova_cell_services_require_nova_conf
     - not item.key.startswith('nova-compute')
     - not item.key.endswith('proxy')
-  with_dict: "{{ nova_services }}"
+  with_dict: "{{ nova_cell_services }}"
 
 - name: Restart nova compute and proxy services
   become: true
@@ -32,7 +32,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-    - item.key in nova_services_require_nova_conf
+    - item.key in nova_cell_services_require_nova_conf
     - item.key.startswith('nova-compute')
       or item.key.endswith('proxy')
-  with_dict: "{{ nova_services }}"
+  with_dict: "{{ nova_cell_services }}"
