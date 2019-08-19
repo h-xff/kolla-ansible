@@ -106,6 +106,16 @@
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
           when: "{{ scenario != 'bifrost' }}"
+        # nova-api.conf
+        # TODO(mgoddard): Remove this when Ubuntu binary images contain a more
+        # recent version of nova than 19.0.0. That version has an issue where
+        # the compute services cannot be listed unless the cell DB is
+        # accessible from Nova API.
+        - src: "tests/templates/nova-api-overrides.j2"
+          dest: /etc/kolla/config/nova/nova-api.conf
+          when:
+            - "{{ scenario != 'bifrost' }}"
+            - "{{ base_distro == 'ubuntu' and install_type == 'binary' }}"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
