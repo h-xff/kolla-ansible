@@ -1,10 +1,12 @@
 ---
-project_name: "nova"
+project_name: "nova-cell"
+nova_cell_container_name_prefix: ""
+nova_cell_conf_dir_prefix: ""
 
-nova_services:
+nova_cell_services:
   nova-libvirt:
-    container_name: nova_libvirt
-    group: compute
+    container_name: "{{ nova_cell_container_name_prefix }}nova_libvirt"
+    group: "{{ role_nova_cell_compute_group }}"
     enabled: "{{ nova_compute_virt_type in ['kvm', 'qemu'] }}"
     image: "{{ nova_libvirt_image_full }}"
     pid_mode: "host"
@@ -12,134 +14,22 @@ nova_services:
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
   nova-ssh:
-    container_name: "nova_ssh"
-    group: "compute"
+    container_name: "{{ nova_cell_container_name_prefix }}nova_ssh"
+    group: "{{ role_nova_cell_compute_group }}"
     image: "{{ nova_ssh_image_full }}"
     enabled: "{{ enable_nova_ssh | bool }}"
     volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
     dimensions: "{{ nova_ssh_dimensions }}"
-  nova-api:
-    container_name: "nova_api"
-    group: "nova-api"
-    image: "{{ nova_api_image_full }}"
-    enabled: True
-    privileged: True
-    volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
-    dimensions: "{{ nova_api_dimensions }}"
-    haproxy:
-      nova_api:
-        enabled: "{{ enable_nova }}"
-        mode: "http"
-        external: false
-        port: "{{ nova_api_port }}"
-        listen_port: "{{ nova_api_listen_port }}"
-      nova_api_external:
-        enabled: "{{ enable_nova }}"
-        mode: "http"
-        external: true
-        port: "{{ nova_api_port }}"
-        listen_port: "{{ nova_api_listen_port }}"
-      nova_metadata:
-        enabled: "{{ enable_nova }}"
-        mode: "http"
-        external: false
-        port: "{{ nova_metadata_port }}"
-        listen_port: "{{ nova_metadata_listen_port }}"
-      nova_metadata_external:
-        enabled: "{{ enable_nova }}"
-        mode: "http"
-        external: true
-        port: "{{ nova_metadata_port }}"
-        listen_port: "{{ nova_metadata_listen_port }}"
-      nova_rdp:
-        enabled: "{{ enable_nova|bool and nova_console == 'rdp' }}"
-        mode: "http"
-        external: false
-        port: "{{ rdp_port }}"
-        host_group: "hyperv"
-  nova-novncproxy:
-    container_name: "nova_novncproxy"
-    group: "nova-novncproxy"
-    image: "{{ nova_novncproxy_image_full }}"
-    enabled: "{{ nova_console == 'novnc' }}"
-    volumes: "{{ nova_novncproxy_default_volumes + nova_novncproxy_extra_volumes }}"
-    dimensions: "{{ nova_novncproxy_dimensions }}"
-    haproxy:
-      nova_novncproxy:
-        enabled: "{{ enable_nova|bool and nova_console == 'novnc' }}"
-        mode: "http"
-        external: false
-        port: "{{ nova_novncproxy_port }}"
-        listen_port: "{{ nova_novncproxy_listen_port }}"
-        backend_http_extra:
-          - "timeout tunnel 1h"
-      nova_novncproxy_external:
-        enabled: "{{ enable_nova|bool and nova_console == 'novnc' }}"
-        mode: "http"
-        external: true
-        port: "{{ nova_novncproxy_port }}"
-        listen_port: "{{ nova_novncproxy_listen_port }}"
-  nova-scheduler:
-    container_name: "nova_scheduler"
-    group: "nova-scheduler"
-    image: "{{ nova_scheduler_image_full }}"
-    enabled: True
-    volumes: "{{ nova_scheduler_default_volumes + nova_scheduler_extra_volumes }}"
-    dimensions: "{{ nova_scheduler_dimensions }}"
-  nova-spicehtml5proxy:
-    container_name: "nova_spicehtml5proxy"
-    group: "nova-spicehtml5proxy"
-    image: "{{ nova_spicehtml5proxy_image_full }}"
-    enabled: "{{ nova_console == 'spice' }}"
-    volumes: "{{ nova_spicehtml5proxy_default_volumes + nova_spicehtml5proxy_extra_volumes }}"
-    dimensions: "{{ nova_spicehtml5proxy_dimensions }}"
-    haproxy:
-      nova_spicehtml5proxy:
-        enabled: "{{ enable_nova|bool and nova_console == 'spice' }}"
-        mode: "http"
-        external: false
-        port: "{{ nova_spicehtml5proxy_port }}"
-        listen_port: "{{ nova_spicehtml5proxy_listen_port }}"
-      nova_spicehtml5proxy_external:
-        enabled: "{{ enable_nova|bool and nova_console == 'spice' }}"
-        mode: "http"
-        external: true
-        port: "{{ nova_spicehtml5proxy_port }}"
-        listen_port: "{{ nova_spicehtml5proxy_listen_port }}"
-  nova-serialproxy:
-    container_name: "nova_serialproxy"
-    group: "nova-serialproxy"
-    image: "{{ nova_serialproxy_image_full }}"
-    enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
-    volumes: "{{ nova_serialproxy_default_volumes + nova_serialproxy_extra_volumes }}"
-    dimensions: "{{ nova_serialproxy_dimensions }}"
-    haproxy:
-      nova_serialconsole_proxy:
-        enabled: "{{ enable_nova|bool and enable_nova_serialconsole_proxy|bool }}"
-        mode: "http"
-        external: false
-        port: "{{ nova_serialproxy_port }}"
-        listen_port: "{{ nova_serialproxy_listen_port }}"
-        backend_http_extra:
-          - "timeout tunnel {{ haproxy_nova_serialconsole_proxy_tunnel_timeout }}"
-      nova_serialconsole_proxy_external:
-        enabled: "{{ enable_nova|bool and enable_nova_serialconsole_proxy|bool }}"
-        mode: "http"
-        external: true
-        port: "{{ nova_serialproxy_port }}"
-        listen_port: "{{ nova_serialproxy_listen_port }}"
-        backend_http_extra:
-          - "timeout tunnel {{ haproxy_nova_serialconsole_proxy_tunnel_timeout }}"
   nova-conductor:
-    container_name: "nova_conductor"
-    group: "nova-conductor"
+    container_name: "{{ nova_cell_container_name_prefix }}nova_conductor"
+    group: "{{ role_nova_cell_conductor_group }}"
     enabled: True
     image: "{{ nova_conductor_image_full }}"
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
   nova-compute:
-    container_name: "nova_compute"
-    group: "compute"
+    container_name: "{{ nova_cell_container_name_prefix }}nova_compute"
+    group: "{{ role_nova_cell_compute_group }}"
     image: "{{ nova_compute_image_full }}"
     environment:
       LIBGUESTFS_BACKEND: "direct"
@@ -149,8 +39,8 @@ nova_services:
     volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes }}"
     dimensions: "{{ nova_compute_dimensions }}"
   nova-compute-ironic:
-    container_name: "nova_compute_ironic"
-    group: "nova-compute-ironic"
+    container_name: "{{ nova_cell_container_name_prefix }}nova_compute_ironic"
+    group: "{{ role_nova_cell_compute_ironic_group }}"
     image: "{{ nova_compute_ironic_image_full }}"
     enabled: "{{ enable_ironic | bool }}"
     volumes: "{{ nova_compute_ironic_default_volumes + nova_compute_ironic_extra_volumes }}"
@@ -189,10 +79,14 @@ ceph_client_nova_keyring_caps:
 ####################
 # Database
 ####################
-nova_database_name: "nova"
-nova_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
-nova_database_address: "{{ database_address }}:{{ database_port }}"
+role_nova_cell_database_admin_user: "{{ database_user }}"
+role_nova_cell_database_admin_password: "{{ database_password }}"
 
+role_nova_cell_database_name: "nova"
+role_nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
+role_nova_cell_database_address: "{{ database_address }}"
+
+# This is required by Nova Conductor
 nova_api_database_name: "nova_api"
 nova_api_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova_api{% endif %}"
 nova_api_database_address: "{{ database_address }}:{{ database_port }}"
@@ -216,49 +110,18 @@ nova_conductor_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ 
 nova_conductor_tag: "{{ nova_tag }}"
 nova_conductor_image_full: "{{ nova_conductor_image }}:{{ nova_conductor_tag }}"
 
-nova_consoleauth_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-consoleauth"
-nova_consoleauth_tag: "{{ nova_tag }}"
-nova_consoleauth_image_full: "{{ nova_consoleauth_image }}:{{ nova_consoleauth_tag }}"
-
-nova_novncproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-novncproxy"
-nova_novncproxy_tag: "{{ nova_tag }}"
-nova_novncproxy_image_full: "{{ nova_novncproxy_image }}:{{ nova_novncproxy_tag }}"
-
-nova_spicehtml5proxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-spicehtml5proxy"
-nova_spicehtml5proxy_tag: "{{ nova_tag }}"
-nova_spicehtml5proxy_image_full: "{{ nova_spicehtml5proxy_image }}:{{ nova_spicehtml5proxy_tag }}"
-
-nova_scheduler_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-scheduler"
-nova_scheduler_tag: "{{ nova_tag }}"
-nova_scheduler_image_full: "{{ nova_scheduler_image }}:{{ nova_scheduler_tag }}"
-
 nova_compute_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-compute"
 nova_compute_tag: "{{ nova_tag }}"
 nova_compute_image_full: "{{ nova_compute_image }}:{{ nova_compute_tag }}"
-
-nova_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-api"
-nova_api_tag: "{{ nova_tag }}"
-nova_api_image_full: "{{ nova_api_image }}:{{ nova_api_tag }}"
 
 nova_compute_ironic_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-compute-ironic"
 nova_compute_ironic_tag: "{{ nova_tag }}"
 nova_compute_ironic_image_full: "{{ nova_compute_ironic_image }}:{{ nova_compute_ironic_tag }}"
 
-nova_serialproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-serialproxy"
-nova_serialproxy_tag: "{{ nova_tag }}"
-nova_serialproxy_image_full: "{{ nova_serialproxy_image }}:{{ nova_serialproxy_tag }}"
-
 nova_libvirt_dimensions: "{{ default_container_dimensions }}"
 nova_ssh_dimensions: "{{ default_container_dimensions }}"
-nova_api_dimensions: "{{ default_container_dimensions }}"
-nova_consoleauth_dimensions: "{{ default_container_dimensions }}"
-nova_novncproxy_dimensions: "{{ default_container_dimensions }}"
-nova_scheduler_dimensions: "{{ default_container_dimensions }}"
-nova_spicehtml5proxy_dimensions: "{{ default_container_dimensions }}"
-nova_serialproxy_dimensions: "{{ default_container_dimensions }}"
 nova_conductor_dimensions: "{{ default_container_dimensions }}"
 nova_compute_dimensions: "{{ default_container_dimensions }}"
-nova_compute_ironic_dimensions: "{{ default_container_dimensions }}"
 
 nova_libvirt_default_volumes:
   - "{{ node_config_directory }}/nova-libvirt/:{{ container_config_directory }}/:ro"
@@ -279,37 +142,6 @@ nova_ssh_default_volumes:
   - "kolla_logs:/var/log/kolla"
   - "{{ nova_instance_datadir_volume }}:/var/lib/nova"
   - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_api_default_volumes:
-  - "{{ node_config_directory }}/nova-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "/lib/modules:/lib/modules:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_consoleauth_default_volumes:
-  - "{{ node_config_directory }}/nova-consoleauth/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_novncproxy_default_volumes:
-  - "{{ node_config_directory }}/nova-novncproxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_scheduler_default_volumes:
-  - "{{ node_config_directory }}/nova-scheduler/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_spicehtml5proxy_default_volumes:
-  - "{{ node_config_directory }}/nova-spicehtml5proxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
-  - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
-nova_serialproxy_default_volumes:
-  - "{{ node_config_directory }}/nova-serialproxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
 nova_conductor_default_volumes:
   - "{{ node_config_directory }}/nova-conductor/:{{ container_config_directory }}/:ro"
@@ -337,21 +169,9 @@ nova_compute_ironic_default_volumes:
 nova_extra_volumes: "{{ default_extra_volumes }}"
 nova_libvirt_extra_volumes: "{{ nova_extra_volumes }}"
 nova_ssh_extra_volumes: "{{ nova_extra_volumes }}"
-nova_api_extra_volumes: "{{ nova_extra_volumes }}"
-nova_consoleauth_extra_volumes: "{{ nova_extra_volumes }}"
-nova_novncproxy_extra_volumes: "{{ nova_extra_volumes }}"
-nova_scheduler_extra_volumes: "{{ nova_extra_volumes }}"
-nova_spicehtml5proxy_extra_volumes: "{{ nova_extra_volumes }}"
-nova_serialproxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_conductor_extra_volumes: "{{ nova_extra_volumes }}"
 nova_compute_extra_volumes: "{{ nova_extra_volumes }}"
 nova_compute_ironic_extra_volumes: "{{ nova_extra_volumes }}"
-
-
-####################
-# HAProxy
-####################
-haproxy_nova_serialconsole_proxy_tunnel_timeout: "10m"
 
 ####################
 # OpenStack
@@ -376,16 +196,10 @@ nova_safety_upgrade: "no"
 nova_libvirt_port: "16509"
 nova_ssh_port: "8022"
 
-nova_services_require_nova_conf:
-  - nova-api
+nova_cell_services_require_nova_conf:
   - nova-compute
   - nova-compute-ironic
   - nova-conductor
-  - nova-consoleauth
-  - nova-novncproxy
-  - nova-serialproxy
-  - nova-scheduler
-  - nova-spicehtml5proxy
 
 # After upgrading nova-compute, services will have an RPC version cap in place.
 # We need to restart all services that communicate with nova-compute in order
@@ -408,6 +222,28 @@ nova_notification_topics:
     enabled: "{{ enable_vitrage | bool }}"
 
 nova_enabled_notification_topics: "{{ nova_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
+
+# Internal rabbit users should set these
+role_nova_cell_rpc_user: "{{ om_rpc_user }}"
+role_nova_cell_rpc_password: "{{ om_rpc_password }}"
+role_nova_cell_rpc_port: "{{ om_rpc_port }}"
+role_nova_cell_rpc_group_name: "{{ om_rpc_group }}"
+role_nova_cell_rpc_transport: "{{ om_rpc_transport }}"
+role_nova_cell_rpc_vhost: "{{ om_rpc_vhost }}"
+
+role_nova_cell_notify_user: "{{ om_notify_user }}"
+role_nova_cell_notify_password: "{{ om_notify_password }}"
+role_nova_cell_notify_port: "{{ om_notify_port }}"
+role_nova_cell_notify_group_name: "{{ om_notify_group }}"
+role_nova_cell_notify_transport: "{{ om_notify_transport }}"
+role_nova_cell_notify_vhost: "{{ om_notify_vhost }}"
+
+# External Rabbit users should override these
+# TODO: This should use role_nova_cell_rpc_transport instead of rabbit but it doesn't work for some reason
+role_nova_cell_rpc_transport_url: "rabbit://{% for host in groups[role_nova_cell_rpc_group_name] %}{{ role_nova_cell_rpc_user }}:{{ role_nova_cell_rpc_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ role_nova_cell_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ role_nova_cell_rpc_vhost }}"
+# FIXME: Compute won't start without this being set
+role_nova_cell_notify_transport_url: "{{ role_nova_cell_rpc_transport_url }}"
+# "rabbit://{% for host in groups[role_nova_cell_notify_group_name] %}{{ role_nova_cell_notify_user }}:{{ role_nova_cell_notify_password }}@{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ role_nova_cell_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ role_nova_cell_notify_vhost }}"
 
 ####################
 # VMware
