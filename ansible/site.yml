@@ -283,7 +283,16 @@
         - include_role:
             role: nova
             tasks_from: loadbalancer
-          tags: nova
+          tags:
+            - nova
+            - nova-api
+          when: enable_nova | bool
+        - include_role:
+            role: nova-cell
+            tasks_from: loadbalancer
+          tags:
+            - nova
+            - nova-cell
           when: enable_nova | bool
         - include_role:
             role: octavia
@@ -707,18 +716,136 @@
 - name: Apply role nova
   gather_facts: false
   hosts:
-    - ceph-mon
-    - compute
     - nova-api
-    - nova-conductor
-    - nova-novncproxy
     - nova-scheduler
+    - nova-super-conductor
     - '&enable_nova_True'
   serial: '{{ kolla_serial|default("0") }}'
   roles:
-    - { role: nova,
-        tags: nova,
-        when: enable_nova | bool }
+    - role: nova
+      tags:
+        - nova
+        - nova-api
+      when: enable_nova | bool
+
+- name: Apply role nova-cell
+  gather_facts: false
+  hosts:
+    - compute
+    - nova-conductor
+    - nova-novncproxy
+    - nova-serialproxy
+    - nova-spicehtml5proxy
+    - '&enable_nova_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - role: nova-cell
+      tags:
+        - nova
+        - nova-cell
+      when: enable_nova | bool
+
+# TODO(mgoddard): Ideally we'd only do this when one or more cells have been
+# created or updated.
+- name: Refresh nova scheduler cell cache
+  gather_facts: false
+  hosts:
+    - nova-scheduler
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-refresh-scheduler-cell-cache
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: nova
+        tasks_from: refresh_scheduler_cell_cache
+      when:
+        - enable_nova | bool
+        - kolla_action in ['deploy', 'reconfigure']
+
+- name: Reload top level Nova services
+  gather_facts: false
+  hosts:
+    - nova-api
+    - nova-scheduler
+    - nova-super-conductor
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-api-reload
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: nova
+        tasks_from: reload
+      when:
+        - enable_nova | bool
+        - kolla_action in ['upgrade']
+        # Need to always do this due to RPC version cap.
+        # - nova_safety_upgrade | bool
+
+- name: Reload Nova cell services
+  gather_facts: false
+  hosts:
+    - compute
+    - nova-conductor
+    - nova-novncproxy
+    - nova-serialproxy
+    - nova-spicehtml5proxy
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-cell
+    - nova-cell-reload
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova-cell
+        tasks_from: reload
+      when:
+        - enable_nova | bool
+        - kolla_action in ['upgrade']
+
+- name: Run Nova API online data migrations
+  gather_facts: false
+  hosts:
+    - nova-api
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-online-data-migrations
+    - nova-api-online-data-migrations
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova
+        tasks_from: online_data_migrations
+      when:
+        - enable_nova | bool
+        - kolla_action in ['upgrade']
+
+- name: Run Nova cell online data migrations
+  gather_facts: false
+  hosts:
+    - nova-conductor
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-cell
+    - nova-online-data-migrations
+    - nova-cell-online-data-migrations
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova-cell
+        tasks_from: online_data_migrations
+      when:
+        - enable_nova | bool
+        - kolla_action in ['upgrade']
 
 - name: Apply role opendaylight
   gather_facts: false
