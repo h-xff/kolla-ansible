@@ -22,3 +22,5 @@
     volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
   run_once: True
   delegate_to: "{{ groups[nova_api.group][0] }}"
+  register: bootstrap_result
+  changed_when: bootstrap_result.stdout | length > 0
