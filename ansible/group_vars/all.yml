@@ -543,6 +543,7 @@ enable_blazar: "no"
 enable_cadf_notifications: "no"
 enable_ceilometer: "no"
 enable_ceilometer_ipmi: "no"
+enable_cells: "no"
 enable_central_logging: "no"
 enable_ceph: "no"
 enable_ceph_mds: "no"
@@ -903,6 +904,63 @@ nova_backend: "{{ 'rbd' if nova_backend_ceph | bool else 'default' }}"
 # Valid options are [ kvm, qemu, vmware, xenapi ]
 nova_compute_virt_type: "kvm"
 nova_instance_datadir_volume: "nova_compute"
+nova_safety_upgrade: "no"
+
+####################
+# Nova Cells Options
+####################
+
+# Name of the cell. For backwards compatibility this defaults to an empty name,
+# since the cell created by kolla-ansible prior to the Train release had no
+# name.
+nova_cell_name: ''
+
+# Name of the cell in which nova-compute-ironic will be deployed. For backwards
+# compatibility this defaults to an empty name, since the cell created by
+# kolla-ansible prior to the Train release had no name.
+nova_cell_ironic_cell_name: ''
+
+# Name of the Ansible group containing compute hosts. For backwards
+# compatibility this is 'compute'. For a multi-cell deployment, this should be
+# set to the name of a group containing only the compute hosts in this cell.
+# Note that all compute hosts should also be in the 'compute' group.
+nova_cell_compute_group: 'compute'
+
+# Name of the Ansible group containing nova-compute-ironic hosts. For backwards
+# compatibility this is 'nova-compute-ironic'. For a multi-cell deployment,
+# this should be set to the name of a group containing only the compute hosts #
+# in this cell.  Note that all nova-compute-ironic hosts should also be in the
+# 'nova-compute-ironic' group.
+nova_cell_compute_ironic_group: 'nova-compute-ironic'
+
+# Name of the Ansible group containing nova-conductor hosts. For backwards
+# compatibility this is 'nova-conductor'. For a multi-cell deployment, this
+# should be set to the name of a group containing only the nova-conductor hosts
+# in this cell.  Note that all nova-conductor hosts should also be in the
+# 'nova-conductor' group.
+nova_cell_conductor_group: 'nova-conductor'
+
+# Name of the Ansible group containing nova-novncproxy hosts. For backwards
+# compatibility this is 'nova-novncproxy'. For a multi-cell deployment, this
+# should be set to the name of a group containing only the nova-novncproxy
+# hosts in this cell.  Note that all nova-novncproxy hosts should also be in
+# the 'nova-novncproxy' group.
+nova_cell_novncproxy_group: 'nova-novncproxy'
+
+# Name of the Ansible group containing nova-spicehtml5proxy hosts. For
+# backwards compatibility this is 'nova-spicehtml5proxy'. For a multi-cell
+# deployment, this should be set to the name of a group containing only the
+# nova-spicehtml5proxy hosts in this cell.  Note that all nova-spicehtml5proxy
+# hosts should also be in the 'nova-spicehtml5proxy' group.
+nova_cell_spicehtml5proxy_group: 'nova-spicehtml5proxy'
+
+# Name of the Ansible group containing nova-serialproxy hosts. For backwards
+# compatibility this is 'nova-serialproxy'. For a multi-cell deployment, this
+# should be set to the name of a group containing only the nova-serialproxy
+# hosts in this cell.  Note that all nova-serialproxy hosts should also be in
+# the 'nova-serialproxy' group.
+nova_cell_serialproxy_group: 'nova-serialproxy'
+
 
 #######################
 # Murano options
