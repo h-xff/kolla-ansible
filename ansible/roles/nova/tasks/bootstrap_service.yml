@@ -1,5 +1,7 @@
 ---
-- name: Running Nova bootstrap container
+# TODO(mgoddard): We could use nova-manage db sync --local_cell, otherwise we
+# sync cell0 twice. Should not be harmful without though.
+- name: Running Nova API bootstrap container
   vars:
     nova_api: "{{ nova_services['nova-api'] }}"
   become: true
@@ -18,3 +20,5 @@
     volumes: "{{ nova_api.volumes|reject('equalto', '')|list }}"
   run_once: True
   delegate_to: "{{ groups[nova_api.group][0] }}"
+  register: bootstrap_result
+  changed_when: bootstrap_result.stdout | length > 0

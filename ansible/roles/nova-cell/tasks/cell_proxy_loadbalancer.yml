@@ -1,0 +1,12 @@
+---
+# Problem is that nova_cell_services is not valid for all groups.
+
+# Configure HAProxy for all cells for a particular proxy type.
+# Iterate over each cell group, creating HAProxy config for that cell.
+- import_role:
+    role: haproxy-config
+  vars:
+    project_name: "nova-cell:{{ cell_proxy_service_name }}"
+    project_services: "{{ cell_proxy_project_services | namespace_haproxy_for_cell(cell_name) }}"
+    cell_name: "{{ hostvars[groups[cell_proxy_group][0]]['nova_cell_name'] }}"
+  tags: always
