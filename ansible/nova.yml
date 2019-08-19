@@ -1,0 +1,170 @@
+---
+# This playbook is for nova services. Due to support for deployment of cells,
+# nova is separated into two roles - nova and nova-cell. This makes it more
+# complicated than other services, as we may execute each role several times
+# for a given operation.
+#
+# The nova role now deploys the global services:
+#
+# * nova-api
+# * nova-scheduler
+# * nova-super-conductor (if enable_cells is true)
+#
+# The nova-cell role handles services specific to a cell:
+#
+# * nova-compute
+# * nova-compute-ironic
+# * nova-conductor
+# * nova-libvirt
+# * nova-novncproxy
+# * nova-serialproxy
+# * nova-spicehtml5proxy
+# * nova-ssh
+
+# Standard {{ kolla_action }}.yml for nova role.
+- name: Apply role nova
+  gather_facts: false
+  hosts:
+    - nova-api
+    - nova-scheduler
+    - nova-super-conductor
+    - '&enable_nova_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - role: nova
+      tags:
+        - nova
+        - nova-api
+      when: enable_nova | bool
+
+# Standard {{ kolla_action }}.yml for nova-cell role.
+- name: Apply role nova-cell
+  gather_facts: false
+  hosts:
+    - compute
+    - nova-conductor
+    - nova-novncproxy
+    - nova-serialproxy
+    - nova-spicehtml5proxy
+    - '&enable_nova_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - role: nova-cell
+      tags:
+        - nova
+        - nova-cell
+      when: enable_nova | bool
+
+# Reload nova scheduler to pick up new cells.
+# TODO(mgoddard): Ideally we'd only do this when one or more cells have been
+# created or updated.
+- name: Refresh nova scheduler cell cache
+  gather_facts: false
+  hosts:
+    - nova-scheduler
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-refresh-scheduler-cell-cache
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: nova
+        tasks_from: refresh_scheduler_cell_cache
+      when:
+        - enable_nova | bool
+        - kolla_action in ['deploy', 'reconfigure']
+
+# Following an upgrade, Nova services must be restarted once all compute
+# services have registered themselves, to remove the RPC version pin.
+# Also, when nova_safety_upgrade is true, this starts services which were
+# stopped during the upgrade.
+- name: Reload global Nova services
+  gather_facts: false
+  hosts:
+    - nova-api
+    - nova-scheduler
+    - nova-super-conductor
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-api-reload
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: nova
+        tasks_from: reload
+      when:
+        - enable_nova | bool
+        - kolla_action == 'upgrade'
+
+# Following an upgrade, Nova services must be restarted once all compute
+# services have registered themselves, to remove the RPC version pin.
+# Also, when nova_safety_upgrade is true, this starts services which were
+# stopped during the upgrade.
+- name: Reload Nova cell services
+  gather_facts: false
+  hosts:
+    - compute
+    - nova-conductor
+    - nova-novncproxy
+    - nova-serialproxy
+    - nova-spicehtml5proxy
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-cell
+    - nova-cell-reload
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova-cell
+        tasks_from: reload
+      when:
+        - enable_nova | bool
+        - kolla_action == 'upgrade'
+
+# Following an upgrade, data migrations should be performed for the API
+# database.  This should be done once all cells have been upgraded.
+- name: Run Nova API online data migrations
+  gather_facts: false
+  hosts:
+    - nova-api
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-api
+    - nova-online-data-migrations
+    - nova-api-online-data-migrations
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova
+        tasks_from: online_data_migrations
+      when:
+        - enable_nova | bool
+        - kolla_action == 'upgrade'
+
+# Following an upgrade, data migrations should be performed for each cell
+# database.  This should be done once all hosts in the cell have been upgraded,
+# and ideally once all hosts in the cloud have been upgraded.
+- name: Run Nova cell online data migrations
+  gather_facts: false
+  hosts:
+    - nova-conductor
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-cell
+    - nova-online-data-migrations
+    - nova-cell-online-data-migrations
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        role: nova-cell
+        tasks_from: online_data_migrations
+      when:
+        - enable_nova | bool
+        - kolla_action == 'upgrade'
