@@ -207,6 +207,13 @@ Nova
 Put ceph.conf, nova client keyring file and cinder client keyring file into
 ``/etc/kolla/config/nova``:
 
+.. warning:: 
+
+   If you are using ceph-ansible - by default it generates a key called
+   ceph.client.openstack.keyring.
+   Please adjust the default variable openstack_keys or copy openstack.keyring
+   as /etc/kolla/config/nova/ceph.client.nova.keyring
+
 .. code-block:: console
 
    $ ls /etc/kolla/config/nova
