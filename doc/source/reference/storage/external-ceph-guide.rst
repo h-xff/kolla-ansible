@@ -19,6 +19,25 @@ Requirements
 Refer to http://docs.ceph.com/docs/master/rbd/rbd-openstack/ for details on
 creating the pool and keyrings with appropriate permissions for each service.
 
+Ceph-Ansible requirements
+-------------------------
+
+If you are using ceph-ansible to deploy your cluster, please set this
+in your group_vars/all.yml:
+
+.. code-block:: yaml
+
+   openstack_keys:
+   - { name: client.cinder, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}, osd blacklist"}, mode: "0600" }
+   - { name: client.cinder-backup, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_cinder_backup_pool.name }}, osd blacklist"}, mode: "0600" }
+   - { name: client.glance, caps: { mon: "profile rbd", osd: "profile rbd pool=volumes, profile rbd pool={{ openstack_glance_pool.name }}, osd blacklist"}, mode: "0600"
+   - { name: client.gnocchi, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_gnocchi_pool.name }}, osd blacklist"}, mode: "0600", }
+   - { name: client.nova caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_glance_pool.name }}, osd blacklist"}, mode: "0600" }
+   - { name: client.openstack, caps: { mon: "profile rbd", osd: "profile rbd pool={{ openstack_glance_pool.name }}, profile rbd pool={{ openstack_nova_pool.name }}, profile rbd pool={{ openstack_cinder_pool.name }}, profile rbd pool={{ openstack_cinder_backup_pool.name }}, osd blacklist"}, mode: "0600" }
+
+It adds client.nova to the openstack_keys list which is required for Nova
+integration.
+
 Enabling External Ceph
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -206,6 +225,13 @@ Nova
 
 Put ceph.conf, nova client keyring file and cinder client keyring file into
 ``/etc/kolla/config/nova``:
+
+.. warning::
+
+   If you are using ceph-ansible - by default it generates a key called
+   ceph.client.openstack.keyring.
+   Please adjust the default variable openstack_keys or copy cinder.keyring
+   as /etc/kolla/config/nova/ceph.client.nova.keyring
 
 .. code-block:: console
 
