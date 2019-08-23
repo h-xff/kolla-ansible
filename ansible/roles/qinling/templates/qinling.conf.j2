@@ -43,15 +43,6 @@ port = {{ etcd_client_port }}
 protocol = {{ internal_protocol }}
 {% endif %}
 
-[oslo_messaging_notifications]
-transport_url = {{ notify_transport_url }}
-{% if enable_ceilometer | bool %}
-driver = messagingv2
-topics = notifications
-{% else %}
-driver = noop
-{% endif %}
-
 {% if qinling_policy_file is defined %}
 [oslo_policy]
 policy_file = {{ qinling_policy_file }}
