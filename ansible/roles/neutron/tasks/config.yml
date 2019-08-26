@@ -78,6 +78,27 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Check if custom api-paste file exists
+  local_action: "stat path={{ node_config_directory }}/neutron-server/{{ neutron_api_paste_file }}.custom"
+  register: api_paste_file_exists
+  run_once: True
+
+- name: Copying over api-paste.ini
+  merge_configs:
+    sources:
+      - "{{ node_config_directory }}/neutron-server/{{ neutron_api_paste_file }}.custom"
+      - "{{ node_config_directory }}/neutron-server/api-paste.ini"
+    dest: "{{ node_config_directory }}/neutron-server/{{ neutron_api_paste_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - api_paste_file_exists.stat.exists
+    - neutron_api_paste_file is defined
+    - inventory_hostname in groups['neutron-server']
+  with_dict: "{{ neutron_services['neutron-server'] }}"
+  notify:
+    - "Restart neutron-server container"
+
 - name: Copying over neutron_vpnaas.conf
   become: true
   vars:
@@ -335,6 +356,24 @@
   notify:
     - "Restart {{ service_name }} container"
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: neutron_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/neutron/"
+      skip: true
+
+- name: Set neutron api-paste file
+  set_fact:
+    neutron_api_paste_file: "{{ neutron_api_paste.results.0.stat.path | basename }}"
+    neutron_api_paste_file_path: "{{ neutron_api_paste.results.0.stat.path }}"
+  when:
+    - neutron_api_paste.results
+
 - name: Copying over existing policy.json
   become: true
   vars:
@@ -361,6 +400,20 @@
   with_dict: "{{ neutron_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ neutron_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/neutron-server/{{ neutron_api_paste_file }}.custom"
+    mode: "0660"
+  register: api-paste_file
+  when:
+    - neutron_api_paste_file is defined
+    - inventory_hostname in groups['neutron-server']
+  with_dict: "{{ neutron_services['neutron-server'] }}"
+  notify:
+    - "Restart neutron-server container"
 
 - name: Copy neutron-l3-agent-wrapper script
   become: true
