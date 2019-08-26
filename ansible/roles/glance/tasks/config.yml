@@ -72,6 +72,39 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Check if custom api-paste is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: glance_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/glance/"
+      skip: true
+
+- name: Set glance api-paste file
+  set_fact:
+    glance_api_paste_file: "{{ glance_api_paste.results.0.stat.path | basename }}"
+    glance_api_paste_file_path: "{{ glance_api_paste.results.0.stat.path }}"
+  when:
+    - glance_api_paste.results
+
+- name: api-paste.ini file merge
+  merge_ini:
+    sources:
+      - "{{ role_path }}/templates/glance-api-paste.ini.j2"
+      - "{{ node_custom_config }}/glance/api-paste.ini"
+    dest: "{{ node_config_directory }}/glance-api/api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - glance_api_paste_file is defined
+    - inventory_hostname in groups['glance-api']
+  with_dict: "{{ glance_services['glance-api'] }}"
+  notify:
+    - Restart glance-api container
+
 - name: Copying over glance-cache.conf for glance_api
   vars:
     glance_api: "{{ glance_services['glance-api'] }}"
