@@ -72,6 +72,22 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: api-paste.ini file merge
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/glance/api-paste.ini"
+      - "{{ node_config_directory }}/glance-api/api-paste.ini"
+    dest: "{{ node_config_directory }}/glance-api/api-paste.ini.merged"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['glance-api']
+  with_dict: "{{ glance_services['glance-api'] }}"
+  set_fact:
+    - merged_api_paste_file: "done"
+  notify:
+    - Restart glance-api container
+
 - name: Copying over glance-cache.conf for glance_api
   vars:
     glance_api: "{{ glance_services['glance-api'] }}"

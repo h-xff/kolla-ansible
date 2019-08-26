@@ -71,6 +71,22 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: api-paste.ini file merge
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/heat/api-paste.ini"
+      - "{{ node_config_directory }}/heat-api/api-paste.ini"
+    dest: "{{ node_config_directory }}/heat-api/api-paste.ini.merged"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['heat-api']
+  with_dict: "{{ heat_services['heat-api'] }}"
+  set_fact:
+    - merged_api_paste_file: "done"
+  notify:
+    - Restart heat-api container
+
 - name: Copying over existing policy file
   become: true
   template:

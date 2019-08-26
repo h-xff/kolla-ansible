@@ -95,6 +95,22 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: api-paste.ini file merge
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/cinder/api-paste.ini"
+      - "{{ node_config_directory }}/cinder-api/api-paste.ini"
+    dest: "{{ node_config_directory }}/cinder-api/api-paste.ini.merged"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['cinder-api']
+  with_dict: "{{ cinder_services['cinder-api'] }}"
+  set_fact:
+    - merged_api_paste_file: "done"
+  notify:
+    - Restart cinder-api container
+
 - name: Copying over existing policy file
   become: true
   template:
