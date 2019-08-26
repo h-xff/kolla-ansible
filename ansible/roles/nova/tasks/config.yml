@@ -97,6 +97,22 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: api-paste.ini file merge
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/nova/api-paste.ini"
+      - "{{ role_path }}/templates/nova-api-paste.ini.j2"
+    dest: "{{ node_config_directory }}/nova-api/api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['nova-api']
+  with_dict: "{{ nova_services['nova-api'] }}"
+  set_fact:
+    - merged_api_paste_file: "done"
+  notify:
+    - "Restart nova-api container"
+
 - name: Copying over libvirt configuration
   become: true
   vars:

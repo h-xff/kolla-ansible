@@ -78,6 +78,22 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: api-paste.ini file merge
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/neutron/api-paste.ini"
+      - "{{ role_path }}/templates/neutron-api-paste.ini.j2"
+    dest: "{{ node_config_directory }}/neutron-api/api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['neutron-server']
+  with_dict: "{{ neutron_services['neutron-server'] }}"
+  set_fact:
+    - merged_api_paste_file: "done"
+  notify:
+    - "Restart neutron-server container"
+
 - name: Copying over neutron_vpnaas.conf
   become: true
   vars:
