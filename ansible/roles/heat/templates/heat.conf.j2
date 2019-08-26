@@ -84,6 +84,13 @@ topics = {{ heat_enabled_notification_topics | map(attribute='name') | join(',')
 driver = noop
 {% endif %}
 
+{% if enable_audit_middleware_notifications $}
+[audit_middleware_notifications]
+transport_url = {{ notify_transport_url }}
+driver = messagingv2
+topics = notifications
+{% endif %}
+
 {% if heat_policy_file is defined %}
 [oslo_policy]
 policy_file = {{ heat_policy_file }}

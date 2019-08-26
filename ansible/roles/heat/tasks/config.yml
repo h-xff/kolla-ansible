@@ -22,12 +22,30 @@
         - "{{ node_custom_config }}/heat/"
       skip: true
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: heat_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/heat/"
+      skip: true
+
 - name: Set heat policy file
   set_fact:
     heat_policy_file: "{{ heat_policy.results.0.stat.path | basename }}"
     heat_policy_file_path: "{{ heat_policy.results.0.stat.path }}"
   when:
     - heat_policy.results
+
+- name: Set heat api-paste file
+  set_fact:
+    heat_api_paste_file: "{{ heat_api_paste.results.0.stat.path | basename }}"
+    heat_api_paste_file_path: "{{ heat_api_paste.results.0.stat.path }}"
+  when:
+    - heat_api_paste.results
 
 - name: Copying over config.json files for services
   become: true
@@ -84,6 +102,20 @@
   with_dict: "{{ heat_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ heat_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/heat-api/{{ heat_api_paste_file }}"
+    mode: "0660"
+  register: heat_api-paste_overwriting
+  when:
+    - heat_api_paste_file is defined
+    - inventory_hostname in groups['heat-api']
+  with_dict: "{{ heat_services['heat-api'] }}"
+  notify:
+    - Restart heat-api container
 
 - name: Check heat containers
   become: true

@@ -32,12 +32,30 @@
         - "{{ node_custom_config }}/glance/"
       skip: true
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: glance_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/glance/"
+      skip: true
+
 - name: Set glance policy file
   set_fact:
     glance_policy_file: "{{ glance_policy.results.0.stat.path | basename }}"
     glance_policy_file_path: "{{ glance_policy.results.0.stat.path }}"
   when:
     - glance_policy.results
+
+- name: Set glance api-paste file
+  set_fact:
+    glance_api_paste_file: "{{ glance_api_paste.results.0.stat.path | basename }}"
+    glance_api_paste_file_path: "{{ glance_api_paste.results.0.stat.path }}"
+  when:
+    - glance_api_paste.results
 
 - name: Copying over config.json files for services
   template:
@@ -123,6 +141,20 @@
   with_dict: "{{ glance_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ glance_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/glance-api/{{ glance_api_paste_file }}"
+    mode: "0660"
+  register: glance_api-paste_overwriting
+  when:
+    - glance_api_paste_file is defined
+    - inventory_hostname in groups['glance-api']
+  with_dict: "{{ glance_services['glance-api'] }}"
+  notify:
+    - Restart glance-api container
 
 - name: Check glance containers
   become: true

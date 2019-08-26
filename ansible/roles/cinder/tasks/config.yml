@@ -37,12 +37,30 @@
         - "{{ node_custom_config }}/cinder/"
       skip: true
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: cinder_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/cinder/"
+      skip: true
+
 - name: Set cinder policy file
   set_fact:
     cinder_policy_file: "{{ cinder_policy.results.0.stat.path | basename }}"
     cinder_policy_file_path: "{{ cinder_policy.results.0.stat.path }}"
   when:
     - cinder_policy.results
+
+- name: Set cinder api-paste file
+  set_fact:
+    cinder_api_paste_file: "{{ cinder_api_paste.results.0.stat.path | basename }}"
+    cinder_api_paste_file_path: "{{ cinder_api_paste.results.0.stat.path }}"
+  when:
+    - cinder_api_paste.results
 
 - name: Copying over config.json files for services
   template:
@@ -108,6 +126,20 @@
   with_dict: "{{ cinder_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ cinder_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/cinder-api/{{ cinder_api_paste_file }}"
+    mode: "0660"
+  register: cinder_api-paste_overwriting
+  when:
+    - cinder_api_paste_file is defined
+    - inventory_hostname in groups['cinder-api']
+  with_dict: "{{ cinder_services['cinder-api'] }}"
+  notify:
+    - Restart cinder-api container
 
 - name: Copying over nfs_shares files for cinder_volume
   become: true
