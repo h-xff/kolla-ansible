@@ -6,7 +6,13 @@
             "dest": "/etc/glance/glance-api.conf",
             "owner": "glance",
             "perm": "0600"
-        }{% if glance_policy_file is defined %},
+        }{% if glance_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/glance/api-paste.ini",
+            "owner": "glance",
+            "perm": "0600"
+        }{% endif %}{% if glance_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ glance_policy_file }}",
             "dest": "/etc/glance/{{ glance_policy_file }}",

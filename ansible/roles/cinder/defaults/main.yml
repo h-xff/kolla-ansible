@@ -204,9 +204,12 @@ cinder_enabled_backends: "{{ cinder_backends|selectattr('enabled', 'equalto', tr
 ####################
 # Notification
 ####################
+cinder_default_notifications_topic_enabled: "{{ (enable_ceilometer | bool ) or (enable_audit_middleware_notifications | bool)}}"
+cinder_default_notifications_topic_name: "notifications"
+
 cinder_notification_topics:
-  - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+  - name: "{{ cinder_default_notifications_topic_name }}"
+    enabled: "{{ cinder_default_notifications_topic_enabled | bool }}"
   - name: vitrage_notifications
     enabled: "{{ enable_vitrage | bool }}"
 

@@ -131,9 +131,12 @@ heat_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+heat_default_notifications_topic_enabled: "{{ (enable_ceilometer | bool ) or (enable_audit_middleware_notifications | bool)}}"
+heat_default_notifications_topic_name: "notifications"
+
 heat_notification_topics:
-  - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+  - name: "{{ heat_default_notifications_topic_name }}"
+    enabled: "{{ heat_default_notifications_topic_enabled | bool }}"
 
 heat_enabled_notification_topics: "{{ heat_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

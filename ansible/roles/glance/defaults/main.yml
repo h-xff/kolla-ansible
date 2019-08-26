@@ -60,9 +60,12 @@ glance_ks_users:
 ####################
 # Notification
 ####################
+glance_default_notifications_topic_enabled: "{{ (enable_ceilometer | bool ) or (enable_searchlight | bool) or (enable_audit_middleware_notifications | bool)}}"
+glance_default_notifications_topic_name: "notifications"
+
 glance_notification_topics:
-  - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_searchlight | bool }}"
+  - name: "{{ glance_default_notifications_topic_name }}"
+    enabled: "{{ glance_default_notifications_topic_enabled | bool }}"
 
 glance_enabled_notification_topics: "{{ glance_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

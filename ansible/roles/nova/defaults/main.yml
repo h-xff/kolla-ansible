@@ -175,9 +175,12 @@ nova_ks_users:
 ####################
 # Notification
 ####################
+nova_default_notifications_topic_enabled: "{{ (enable_ceilometer | bool ) or (enable_searchlight | bool) or (enable_neutron_infoblox_ipam_agent | bool) or (enable_audit_middleware_notifications | bool)}}"
+nova_default_notifications_topic_name: "notifications"
+
 nova_notification_topics:
-  - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_searchlight | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+  - name: "{{ nova_default_notifications_topic_name }}"
+    enabled: "{{ nova_default_notifications_topic_enabled | bool }}"
   - name: notifications_designate
     enabled: "{{ enable_designate | bool }}"
   - name: vitrage_notifications
