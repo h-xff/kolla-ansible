@@ -49,12 +49,48 @@
         - "{{ node_custom_config }}/nova/"
       skip: true
 
+- name: Check if api-paste shall be overwritten
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: nova_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Check if custom api-paste is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: nova_api_paste_presence
+  with_first_found:
+    - files:
+        - "{{ nova_api_paste_file }}.custom"
+      paths:
+        - "{{ node_config_directory }}/nova-api/"
+      skip: true
+
 - name: Set nova policy file
   set_fact:
     nova_policy_file: "{{ nova_policy.results.0.stat.path | basename }}"
     nova_policy_file_path: "{{ nova_policy.results.0.stat.path }}"
   when:
     - nova_policy.results
+
+- name: Set nova api-paste file
+  set_fact:
+    nova_api_paste_file: "{{ nova_api_paste.results.0.stat.path | basename }}"
+    nova_api_paste_file_path: "{{ nova_api_paste.results.0.stat.path }}"
+  when:
+    - nova_api_paste.results
+
+- name: Set nova custom api-paste file
+  set_fact:
+    nova_api_paste_file_cus: "{{ nova_api_paste_presence.results.0.stat.path | basename }}"
+    nova_api_paste_file_cus_path: "{{ nova_api_paste_presence.results.0.stat.path }}"
+  when:
+    - nova_api_paste_presence.results
 
 - name: Copying over config.json files for services
   become: true
@@ -96,6 +132,27 @@
   with_dict: "{{ nova_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Check if custom api-paste file exists
+  local_action: "stat path={{ node_config_directory }}/nova-api/{{ nova_api_paste_file }}.custom"
+  register: api_paste_file_exists
+  run_once: True
+
+- name: Copying over api-paste.ini
+  merge_configs:
+    sources:
+      - "{{ node_config_directory }}/nova-api/{{ nova_api_paste_file }}.custom"
+      - "{{ node_config_directory }}/nova-api/api-paste.ini"
+    dest: "{{ node_config_directory }}/nova-api/{{ nova_api_paste_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - nova_api_paste_file is defined
+    - nova_api_paste_file_cus is defined
+    - inventory_hostname in groups['nova-api']
+  with_dict: "{{ nova_services['nova-api'] }}"
+  notify:
+    - "Restart nova-api container"
 
 - name: Copying over libvirt configuration
   become: true
@@ -191,6 +248,19 @@
   with_dict: "{{ nova_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ nova_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/nova-api/{{ nova_api_paste_file }}.custom"
+  register: nova_api-paste_overwriting
+  when:
+    - nova_api_paste_file is defined
+    - inventory_hostname in groups['nova-api']
+  with_dict: "{{ nova_services['nova-api'] }}"
+  notify:
+    - "Restart nova-api container"
 
 # check whether the containers parameter is changed. If yes, trigger the handler
 - name: Check nova containers
