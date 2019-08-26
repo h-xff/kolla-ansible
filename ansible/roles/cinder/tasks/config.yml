@@ -95,6 +95,39 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Check if custom api-paste is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: cinder_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/cinder/"
+      skip: true
+
+- name: Set cinder api-paste file
+  set_fact:
+    cinder_api_paste_file: "{{ cinder_api_paste.results.0.stat.path | basename }}"
+    cinder_api_paste_file_path: "{{ cinder_api_paste.results.0.stat.path }}"
+  when:
+    - cinder_api_paste.results
+
+- name: api-paste.ini file merge
+  merge_ini:
+    sources:
+      - "{{ role_path }}/templates/cinder-api-paste.ini.j2"
+      - "{{ node_custom_config }}/cinder/api-paste.ini"
+    dest: "{{ node_config_directory }}/cinder-api/api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - cinder_api_paste_file is defined
+    - inventory_hostname in groups['cinder-api']
+  with_dict: "{{ cinder_services['cinder-api'] }}"
+  notify:
+    - Restart cinder-api container
+
 - name: Copying over existing policy file
   become: true
   template:
