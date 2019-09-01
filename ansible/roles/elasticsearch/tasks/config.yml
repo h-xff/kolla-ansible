@@ -21,6 +21,18 @@
     - item.value.enabled | bool
   with_dict: "{{ elasticsearch_services }}"
 
+- name: Copying over extra CA certificates
+  become: true
+  copy:
+    src: "{{ node_config }}/certificates/ca/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+    mode: "0755"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ elasticsearch_services }}"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"

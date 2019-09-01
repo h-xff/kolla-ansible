@@ -105,22 +105,22 @@
   check_mode: no
   run_once: true
 
-- name: Checking if external haproxy certificate exists
+- name: Checking if external certificate exists
   run_once: true
   stat:
     path: "{{ kolla_external_fqdn_cert }}"
   delegate_to: localhost
-  register: haproxy_cert_file
+  register: external_cert_file
   changed_when: false
   when: kolla_enable_tls_external | bool
 
-- name: Fail if external haproxy certificate is absent
+- name: Fail if external certificate is absent
   run_once: true
   fail:
-    msg: "External haproxy certificate file is not found. It is configured via 'kolla_external_fqdn_cert'"
+    msg: "External certificate file is not found. It is configured via 'kolla_external_fqdn_cert'"
   when:
     - kolla_enable_tls_external | bool
-    - haproxy_cert_file.stat.exists == false
+    - external_cert_file.stat.exists == false
 
 - name: Checking if internal haproxy certificate exists
   run_once: true
