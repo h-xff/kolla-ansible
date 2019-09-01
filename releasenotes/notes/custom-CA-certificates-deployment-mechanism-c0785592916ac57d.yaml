@@ -1,0 +1,38 @@
+---
+features:
+  - |
+    Adds a custom CA certificates deployment mechanism to Kolla-Ansible. The
+    certificates generated with the "kolla-ansible certificates" command will
+    now be distributed to service containers when the global
+    "openstack_cacert" variable is configured with file path of the generated
+    certificate. That certificate will be trusted since it is also injected
+    into the docker container during install.
+
+    The default path for ubuntu is: "/usr/local/share/ca-certificates/"
+    The default path for centos is: "/etc/pki/ca-trust/source/anchors/"
+upgrade:
+  - |
+    The default values for:
+
+    kolla_external_fqdn_cert:
+       "{{ node_config }}/certificates/haproxy.pem"
+    kolla_internal_fqdn_cert:
+       "{{ node_config }}/certificates/haproxy-internal.pem"
+    kolla_external_fqdn_cacert:
+       "{{ node_config }}/certificates/haproxy-ca.crt"
+    kolla_internal_fqdn_cacert:
+       "{{ node_config }}/certificates/haproxy-ca-internal.crt"
+
+    have been modified to:
+
+    kolla_external_fqdn_cert:
+       "{{ node_config }}/certificates/external.pem"
+    kolla_internal_fqdn_cert:
+       "{{ node_config }}/certificates/internal.pem"
+    kolla_external_fqdn_cacert:
+       "{{ node_config }}/certificates/ca/external.crt"
+    kolla_internal_fqdn_cacert:
+       "{{ node_config }}/certificates/ca/internal.crt"
+
+    since Kolla Ansible will transition from only implementing TLS termination
+    using HAproxy to having services perform their own native TLS termination.
