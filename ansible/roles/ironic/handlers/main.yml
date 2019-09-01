@@ -37,6 +37,7 @@
 - name: Wait for ironic-api to be accessible
   uri:
     url: "{{ ironic_internal_endpoint }}"
+    validate_certs: "{{ 'no' if kolla_validate_internal_cert == 'no' and kolla_enable_tls_internal == 'yes' else omit }}"
   register: result
   until: result is success
   retries: 12

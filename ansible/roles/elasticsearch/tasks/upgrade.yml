@@ -9,6 +9,7 @@
     return_content: yes
     body: {"transient":{"cluster.routing.allocation.enable": "none"}}
     body_format: json
+    validate_certs: "{{ 'no' if kolla_validate_internal_cert == 'no' and kolla_enable_tls_internal == 'yes' else omit }}"
   delegate_to: "{{ groups['elasticsearch'][0] }}"
   run_once: true
 
@@ -19,6 +20,7 @@
     status_code: 200
     return_content: yes
     body_format: json
+    validate_certs: "{{ 'no' if kolla_validate_internal_cert == 'no' and kolla_enable_tls_internal == 'yes' else omit }}"
   delegate_to: "{{ groups['elasticsearch'][0] }}"
   run_once: true
   retries: 10
