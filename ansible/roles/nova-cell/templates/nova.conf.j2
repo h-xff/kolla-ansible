@@ -90,6 +90,7 @@ proxyclient_address = {{ api_interface_address }}
 username = {{ ironic_keystone_user }}
 password = {{ ironic_keystone_password }}
 auth_url = {{ openstack_auth.auth_url }}/v3
+cafile = {{ openstack_cacert | default(omit) }}
 auth_type = password
 project_name = service
 user_domain_name = {{ default_user_domain_name }}
@@ -119,6 +120,7 @@ ovs_bridge = {{ ovs_bridge }}
 {% endif %}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
+cafile = {{ openstack_cacert | default(omit) }}
 project_domain_name = {{ default_project_domain_name }}
 user_domain_id = {{ default_user_domain_id }}
 project_name = service
@@ -198,6 +200,7 @@ project_name = service
 project_domain_name = {{ default_project_domain_name }}
 region_name = {{ openstack_region_name }}
 os_interface = internal
+cafile = {{ openstack_cacert | default(omit) }}
 
 [notifications]
 {% if enable_ceilometer | bool or enable_searchlight | bool or enable_designate | bool or enable_neutron_infoblox_ipam_agent | bool %}
