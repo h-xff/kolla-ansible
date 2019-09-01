@@ -22,6 +22,18 @@
   register: python_path
   when: vmtp_install_type != 'binary'
 
+- name: Copying over extra CA certificates
+  become: true
+  copy:
+    src: "{{ node_config }}/certificates/ca/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+    mode: "0755"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ vmtp_services }}"
+
 - name: Copying over configuration file for vmtp
   vars:
     service: "{{ vmtp_services['vmtp'] }}"
