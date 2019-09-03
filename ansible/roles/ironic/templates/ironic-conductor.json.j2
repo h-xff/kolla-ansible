@@ -6,7 +6,13 @@
             "dest": "/etc/ironic/ironic.conf",
             "owner": "ironic",
             "perm": "0600"
-        }{% if ironic_policy_file is defined %},
+        }{% if ironic_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/ironic/logging.conf",
+            "owner": "ironic",
+            "perm": "0600"
+        }{% endif %}{% if ironic_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ ironic_policy_file }}",
             "dest": "/etc/ironic/{{ ironic_policy_file }}",
