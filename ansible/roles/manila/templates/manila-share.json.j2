@@ -6,7 +6,13 @@
             "dest": "/etc/manila/manila.conf",
             "owner": "manila",
             "perm": "0600"
-        }{% if enable_manila_backend_cephfs_native | bool or enable_manila_backend_cephfs_nfs | bool %},
+        }{% if manila_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/manila/logging.conf",
+            "owner": "manila",
+            "perm": "0600"
+        }{% endif %}{% if enable_manila_backend_cephfs_native | bool or enable_manila_backend_cephfs_nfs | bool %},
         {
             "source": "{{ container_config_directory }}/ceph.*",
             "dest": "/etc/ceph/",

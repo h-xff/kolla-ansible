@@ -6,7 +6,13 @@
             "dest": "/etc/octavia/octavia.conf",
             "owner": "octavia",
             "perm": "0600"
-        }{% if octavia_policy_file is defined %},
+        }{% if octavia_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/octavia/logging.conf",
+            "owner": "octavia",
+            "perm": "0600"
+        }{% endif %}{% if octavia_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ octavia_policy_file }}",
             "dest": "/etc/octavia/{{ octavia_policy_file }}",
