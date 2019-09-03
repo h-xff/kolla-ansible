@@ -6,7 +6,13 @@
             "dest": "/etc/neutron/neutron.conf",
             "owner": "neutron",
             "perm": "0600"
-        },
+        }{% if neutron_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/neutron/logging.conf",
+            "owner": "neutron",
+            "perm": "0600"
+        }{% endif %},
         {
             "source": "{{ container_config_directory }}/linuxbridge_agent.ini",
             "dest": "/etc/neutron/plugins/ml2/linuxbridge_agent.ini",

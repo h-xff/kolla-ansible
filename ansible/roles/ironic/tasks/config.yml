@@ -38,6 +38,38 @@
   when:
     - ironic_policy.results
 
+- name: Check if custom logging.conf is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: ironic_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/ironic/"
+      skip: true
+
+- name: Set ironic logging.conf file
+  set_fact:
+    ironic_logging_conf_file: "{{ ironic_logging_conf.results.0.stat.path | basename }}"
+    ironic_logging_conf_file_path: "{{ ironic_logging_conf.results.0.stat.path }}"
+  when:
+    - ironic_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ ironic_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ ironic_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - ironic_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
