@@ -26,6 +26,13 @@
     - kolla_action == "upgrade"
     - inventory_hostname == groups[service.group][0]
 
+- fail:
+    msg: Fail one host
+  when:
+    - inventory_hostname == groups['keystone'][0]
+    - kolla_base_distro == 'ubuntu'
+  listen: Restart keystone container
+
 - name: Restart keystone container
   vars:
     service_name: "keystone"
