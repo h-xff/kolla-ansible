@@ -51,6 +51,39 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: keystone_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/keystone/"
+      skip: true
+
+- name: Set keystone logging.conf file
+  set_fact:
+    keystone_logging_conf_file: "{{ keystone_logging_conf.results.0.stat.path | basename }}"
+    keystone_logging_conf_file_path: "{{ keystone_logging_conf.results.0.stat.path }}"
+  when:
+    - keystone_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ keystone_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ keystone_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - keystone_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ keystone_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over keystone.conf
   vars:
     service_name: "{{ item.key }}"

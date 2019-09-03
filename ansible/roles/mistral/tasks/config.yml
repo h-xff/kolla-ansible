@@ -31,6 +31,39 @@
   when:
     - mistral_policy.results
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: mistral_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/mistral/"
+      skip: true
+
+- name: Set mistral logging.conf file
+  set_fact:
+    mistral_logging_conf_file: "{{ mistral_logging_conf.results.0.stat.path | basename }}"
+    mistral_logging_conf_file_path: "{{ mistral_logging_conf.results.0.stat.path }}"
+  when:
+    - mistral_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ mistral_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ mistral_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - mistral_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ mistral_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"

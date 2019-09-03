@@ -126,5 +126,38 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: glance_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/glance/"
+      skip: true
+
+- name: Set glance logging.conf file
+  set_fact:
+    glance_logging_conf_file: "{{ glance_logging_conf.results.0.stat.path | basename }}"
+    glance_logging_conf_file_path: "{{ glance_logging_conf.results.0.stat.path }}"
+  when:
+    - glance_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ glance_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ glance_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - glance_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ glance_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
