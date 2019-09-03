@@ -22,7 +22,13 @@
             "owner": "keystone",
             "perm": "0600",
             "optional": true
-        }{% if keystone_policy_file is defined %},
+        }{% if keystone_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/keystone/logging.conf",
+            "owner": "keystone",
+            "perm": "0600"
+        }{% endif %}{% if keystone_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ keystone_policy_file }}",
             "dest": "/etc/keystone/{{ keystone_policy_file }}",
