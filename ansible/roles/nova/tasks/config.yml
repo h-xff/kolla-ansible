@@ -39,6 +39,39 @@
     - not enable_ceph | bool and (nova_backend == "rbd" or cinder_backend_ceph | bool)
     - inventory_hostname in groups['compute']
 
+- name: Check if custom logger_conf is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: nova_logger_conf
+  with_first_found:
+    - files:
+        - "logger.conf"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Set nova logger_conf file
+  set_fact:
+    nova_logger_conf_file: "{{ nova_logger_conf.results.0.stat.path | basename }}"
+    nova_logger_conf_file_path: "{{ nova_logger_conf.results.0.stat.path }}"
+  when:
+    - nova_logger_conf.results
+
+- name: logger_conf file merge
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/nova-logging.conf.j2"
+      - "{{ node_custom_config }}/nova/logging.conf"
+    dest: "{{ node_config_directory }}/nova-api/logging.conf"
+    mode: "0660"
+  become: true
+  when:
+    - nova_logger_conf_file is defined
+    - inventory_hostname in groups['nova-api']
+  with_dict: "{{ nova_services['nova-api'] }}"
+  notify:
+    - "Restart nova-api container"
+
 - name: Check if policies shall be overwritten
   local_action: stat path="{{ item }}"
   run_once: True

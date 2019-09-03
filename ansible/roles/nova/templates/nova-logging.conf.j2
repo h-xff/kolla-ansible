@@ -1,0 +1,88 @@
+[loggers]
+keys = root, nova
+
+[handlers]
+keys = stderr, stdout, null, fluent
+
+[formatters]
+keys = context, default, fluent
+
+[logger_root]
+level = WARNING
+handlers = null, fluent
+
+[logger_nova]
+level = INFO
+handlers = stderr
+qualname = nova
+
+[logger_amqp]
+level = WARNING
+handlers = stderr
+qualname = amqp
+
+[logger_amqplib]
+level = WARNING
+handlers = stderr
+qualname = amqplib
+
+[logger_sqlalchemy]
+level = WARNING
+handlers = stderr
+qualname = sqlalchemy
+# "level = INFO" logs SQL queries.
+# "level = DEBUG" logs SQL queries and results.
+# "level = WARNING" logs neither.  (Recommended for production systems.)
+
+[logger_boto]
+level = WARNING
+handlers = stderr
+qualname = boto
+
+# NOTE(mikal): suds is used by the vmware driver, removing this will
+# cause many extraneous log lines for their tempest runs. Refer to
+# https://review.openstack.org/#/c/219225/ for details.
+[logger_suds]
+level = INFO
+handlers = stderr
+qualname = suds
+
+[logger_eventletwsgi]
+level = WARNING
+handlers = stderr
+qualname = eventlet.wsgi.server
+
+[handler_stderr]
+class = StreamHandler
+args = (sys.stderr,)
+formatter = context
+
+[handler_stdout]
+class = StreamHandler
+args = (sys.stdout,)
+formatter = context
+
+[handler_null]
+class = logging.NullHandler
+formatter = default
+args = ()
+
+[handler_fluent]
+class = fluent.handler.FluentHandler
+args = ('{{ service.container_name }}', '{{ fluent_node_address }}', {{ fluent_monitoring_port }})
+formatter = fluent
+
+[handler_file]
+class = handlers.WatchedFileHandler
+level = WARNING
+formatter = normal
+args = ('/var/log/kolla/{{ nova_services[service_name] }}/{{ service.container_name }}.log', 'a')
+
+[formatter_context]
+class = oslo_log.formatters.ContextFormatter
+
+[formatter_default]
+format = %(message)s
+
+[formatter_fluent]
+class = oslo_log.formatters.FluentFormatter
