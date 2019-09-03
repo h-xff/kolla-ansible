@@ -44,6 +44,38 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Check if custom logging.conf is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: designate_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/designate/"
+      skip: true
+
+- name: Set designate logging.conf file
+  set_fact:
+    designate_logging_conf_file: "{{ designate_logging_conf.results.0.stat.path | basename }}"
+    designate_logging_conf_file_path: "{{ designate_logging_conf.results.0.stat.path }}"
+  when:
+    - designate_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ designate_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ designate_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - designate_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ designate_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over designate.conf
   vars:
     service_name: "{{ item.key }}"

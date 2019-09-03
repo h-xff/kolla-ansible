@@ -24,6 +24,38 @@
         - "{{ node_custom_config }}/searchlight/"
       skip: true
 
+- name: Check if custom logging.conf is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: searchlight_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/searchlight/"
+      skip: true
+
+- name: Set searchlight logging.conf file
+  set_fact:
+    searchlight_logging_conf_file: "{{ searchlight_logging_conf.results.0.stat.path | basename }}"
+    searchlight_logging_conf_file_path: "{{ searchlight_logging_conf.results.0.stat.path }}"
+  when:
+    - searchlight_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ searchlight_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ searchlight_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - searchlight_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ searchlight_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Set searchlight policy file
   set_fact:
     searchlight_policy_file: "{{ searchlight_policy.results.0.stat.path | basename }}"
