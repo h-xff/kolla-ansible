@@ -12,6 +12,39 @@
     - item.value.enabled | bool
   with_dict: "{{ nova_services }}"
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: nova_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Set nova logging.conf file
+  set_fact:
+    nova_logging_conf_file: "{{ nova_logging_conf.results.0.stat.path | basename }}"
+    nova_logging_conf_file_path: "{{ nova_logging_conf.results.0.stat.path }}"
+  when:
+    - nova_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ nova_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ nova_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - nova_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ nova_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
