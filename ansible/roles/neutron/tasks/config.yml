@@ -116,6 +116,38 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Check if custom logging.conf is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: neutron_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/neutron/"
+      skip: true
+
+- name: Set neutron logging.conf file
+  set_fact:
+    neutron_logging_conf_file: "{{ neutron_logging_conf.results.0.stat.path | basename }}"
+    neutron_logging_conf_file_path: "{{ neutron_logging_conf.results.0.stat.path }}"
+  when:
+    - neutron_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ neutron_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ neutron_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - neutron_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ neutron_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over ml2_conf.ini
   become: true
   vars:
