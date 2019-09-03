@@ -1,4 +1,10 @@
 ---
+- fail:
+    msg: Failing one host
+  when:
+    - inventory_hostname == groups['keystone'][0]
+    - kolla_base_distro == 'centos'
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
