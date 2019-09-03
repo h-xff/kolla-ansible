@@ -9,6 +9,7 @@ logging and monitoring services available in kolla.
    :maxdepth: 1
 
    central-logging-guide
+   custom-logging-guide
    monasca-guide
    osprofiler-guide
    prometheus-guide

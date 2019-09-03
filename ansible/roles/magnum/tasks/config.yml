@@ -24,6 +24,39 @@
         - "{{ node_custom_config }}/magnum/"
       skip: true
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: magnum_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/magnum/"
+      skip: true
+
+- name: Set magnum logging.conf file
+  set_fact:
+    magnum_logging_conf_file: "{{ magnum_logging_conf.results.0.stat.path | basename }}"
+    magnum_logging_conf_file_path: "{{ magnum_logging_conf.results.0.stat.path }}"
+  when:
+    - magnum_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ magnum_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ magnum_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - magnum_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ magnum_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Set magnum policy file
   set_fact:
     magnum_policy_file: "{{ magnum_policy.results.0.stat.path | basename }}"

@@ -38,6 +38,39 @@
         - "{{ node_custom_config }}/manila/"
       skip: true
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: manila_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/manila/"
+      skip: true
+
+- name: Set manila logging.conf file
+  set_fact:
+    manila_logging_conf_file: "{{ manila_logging_conf.results.0.stat.path | basename }}"
+    manila_logging_conf_file_path: "{{ manila_logging_conf.results.0.stat.path }}"
+  when:
+    - manila_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ manila_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ manila_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - manila_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ manila_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Set manila policy file
   set_fact:
     manila_policy_file: "{{ manila_policy.results.0.stat.path | basename }}"

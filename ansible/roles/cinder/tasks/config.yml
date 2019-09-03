@@ -111,6 +111,39 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: cinder_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/cinder/"
+      skip: true
+
+- name: Set cinder logging.conf file
+  set_fact:
+    cinder_logging_conf_file: "{{ cinder_logging_conf.results.0.stat.path | basename }}"
+    cinder_logging_conf_file_path: "{{ cinder_logging_conf.results.0.stat.path }}"
+  when:
+    - cinder_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ cinder_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ cinder_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - cinder_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ cinder_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Copying over nfs_shares files for cinder_volume
   become: true
   template:

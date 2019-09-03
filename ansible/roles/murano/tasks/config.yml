@@ -24,6 +24,39 @@
         - "{{ node_custom_config }}/murano/"
       skip: true
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  register: murano_logging_conf
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/murano/"
+      skip: true
+
+- name: Set murano logging.conf file
+  set_fact:
+    murano_logging_conf_file: "{{ murano_logging_conf.results.0.stat.path | basename }}"
+    murano_logging_conf_file_path: "{{ murano_logging_conf.results.0.stat.path }}"
+  when:
+    - murano_logging_conf.results
+
+- name: Copying over existing logging.conf file
+  become: true
+  template:
+    src: "{{ murano_logging_conf_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ murano_logging_conf_file }}"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - murano_logging_conf_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ murano_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
 - name: Set murano policy file
   set_fact:
     murano_policy_file: "{{ murano_policy.results.0.stat.path | basename }}"
