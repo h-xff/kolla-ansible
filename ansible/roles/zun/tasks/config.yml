@@ -89,6 +89,13 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Set host_shared_with_nova
+  set_fact:
+    host_shared_with_nova: "true"
+  when:
+    - inventory_hostname in groups['zun-compute']
+    - enable_nova | bool
+
 - name: Check zun containers
   become: true
   kolla_docker:
