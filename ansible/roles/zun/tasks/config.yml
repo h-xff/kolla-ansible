@@ -42,6 +42,14 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Set host_shared_with_nova
+  set_fact:
+    host_shared_with_nova: "true"
+  when:
+    - inventory_hostname in groups['compute']
+    - enable_nova | bool
+    - not enable_nova_fake | bool
+
 - name: Copying over zun.conf
   vars:
     service_name: "{{ item.key }}"
