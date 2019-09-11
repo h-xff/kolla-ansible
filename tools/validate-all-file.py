@@ -78,6 +78,19 @@ def check_json_j2():
     def basename_filter(text):
         return text.split('\\')[-1]
 
+    def kolla_address_filter_mock(network, host=None):
+        # no validation for host
+
+        # TODO(yoctozepto): validate network
+
+        return "127.0.0.1"
+
+    # FIXME(yoctozepto): no need to mock
+    def put_address_in_context_filter_mock(address, addr_context):
+        if addr_context not in ['url', 'memcache']:
+            raise NotImplementedError()
+        return address
+
     # Mock ansible hostvars variable, which is a nested dict
     def hostvars():
         return collections.defaultdict(hostvars)
@@ -91,6 +104,9 @@ def check_json_j2():
             loader=jinja2.FileSystemLoader(root))
         env.filters['bool'] = bool_filter
         env.filters['basename'] = basename_filter
+        env.filters['kolla_address'] = kolla_address_filter_mock
+        env.filters['put_address_in_context'] = \
+            put_address_in_context_filter_mock
         template = env.get_template(filename)
         # Mock ansible variables.
         context = {
