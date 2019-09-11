@@ -20,6 +20,11 @@
       debug:
         msg: "{{ get_logs_result.stdout }}"
 
+    - name: Run check-logs.sh script
+      script:
+        cmd: check-logs.sh
+        chdir: "{{ kolla_ansible_src_dir }}"
+
     - name: Download /etc/hosts file to executor
       synchronize:
         src: "/etc/hosts"
