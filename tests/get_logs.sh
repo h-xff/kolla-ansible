@@ -34,7 +34,9 @@ copy_logs() {
     ip a
     ip l
     ip r
-    ping -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt
+    ip -6 r
+    ping -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}
+    ping6 -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt
 
     (set -x
     iptables -t raw -v -n -L
@@ -49,6 +51,9 @@ copy_logs() {
     ip6tables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/ip6tables.txt
 
     ss -putona > ${LOG_DIR}/system_logs/ss.txt
+
+    (getent ahostsv4 $(hostname)
+    getent ahostsv6 $(hostname)) &> ${LOG_DIR}/system_logs/getent_ahostsvX.txt
 
     if [ `command -v dpkg` ]; then
         dpkg -l > ${LOG_DIR}/system_logs/dpkg-l.txt
