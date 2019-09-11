@@ -37,7 +37,7 @@ for level in CRITICAL ERROR WARNING; do
     fi
 done
 
-if [[ $any_critical -eq 1 ]]; then
+if [[ "x$KOLLA_POST" == "x" && $any_critical -eq 1 ]]; then
     echo "Found critical log messages - failing job."
     exit 1
 fi
