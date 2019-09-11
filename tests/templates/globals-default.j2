@@ -2,6 +2,7 @@
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
 network_interface: "{{ api_interface_name }}"
+network_address_family: "{{ address_family }}"
 docker_restart_policy: "no"
 # TODO(mgoddard): Always do this in Ussuri cycle.
 {% if not is_previous_release or previous_release != 'stein' %}
@@ -53,6 +54,10 @@ enable_ceph_nfs: "yes"
 enable_cinder: "yes"
 ceph_pool_pg_num: 8
 ceph_pool_pgp_num: 8
+# NOTE(yoctozepto): ceph won't accept IPv6 address as hostname (due to ':', '.' were fine)
+# hence use inventory name as the others do
+ceph_mon_host_type: "INVENTORY"
+ceph_osd_host_type: "INVENTORY"
 # This is experimental feature, disable if gate fail.
 # In multinode jobs without ceph rolling upgrade fails.
 glance_enable_rolling_upgrade: "yes"
