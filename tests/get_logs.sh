@@ -34,7 +34,9 @@ copy_logs() {
     ip a
     ip l
     ip r
-    ping -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt
+    ip -6 r
+    ping -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}
+    ping6 -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt
 
     (set -x
     iptables -t raw -v -n -L
