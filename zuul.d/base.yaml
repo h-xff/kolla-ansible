@@ -19,6 +19,7 @@
     vars:
       scenario: aio
       enable_core_openstack: yes
+      address_family: 'ipv4'
     roles:
       - zuul: zuul/zuul-jobs
 
@@ -28,6 +29,12 @@
     vars:
       previous_release: stein
       scenario: upgrade
+
+- job:
+    name: kolla-ansible-ipv6-base
+    parent: kolla-ansible-base
+    vars:
+      address_family: 'ipv6'
 
 - job:
     name: kolla-ansible-bifrost-base
