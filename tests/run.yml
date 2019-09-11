@@ -27,6 +27,16 @@
         disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
+    - name: Ensure IPv6 internal VIP FQDN in /etc/hosts
+      lineinfile:
+        dest: /etc/hosts
+        regexp: "^fd::ff:0 kolla-internal$"
+        line: "fd::ff:0 kolla-internal"
+        state: present
+      become: True
+      when:
+        - address_family == 'ipv6'
+
 - hosts: primary
   tasks:
     - name: detect whether need build images
