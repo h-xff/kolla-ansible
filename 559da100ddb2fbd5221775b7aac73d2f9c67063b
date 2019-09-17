@@ -96,6 +96,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_0a6ccd34",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 16
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-09-17T13:33:15Z",
+      "side": 1,
+      "message": "Just to be clear, host variables work fine with mariadb_port. The reason why we would want a separate role variable is if we have multiple instances of mariadb on a single host, or different types of databases for which we\u0027d like a different top-level variable to configure.\n\nIt was done for RabbitMQ to support the inner and outer rabbitmq instances that can run on the same host.\n\nIn this case, I don\u0027t think we\u0027d want to run multiple mariadb instances on a host. Where this use of role variables might be useful is if we want a separate cells DB instance, and want a separate variable to configure the username/password, e.g.\n\n- import_role:\n    role: mariadb\n  vars:\n    role_mariadb_username: mariadb_username\n\n- import_role:\n    role: mariadb\n  vars:\n    role_mariadb_username: cells_mariadb_username",
+      "parentUuid": "3fa7e38b_8a367db4",
+      "range": {
+        "startLine": 54,
+        "startChar": 4,
+        "endLine": 54,
+        "endChar": 9
+      },
+      "revId": "559da100ddb2fbd5221775b7aac73d2f9c67063b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_4a4c1776",
         "filename": "ansible/roles/mariadb/tasks/check.yml",
         "patchSetId": 16
