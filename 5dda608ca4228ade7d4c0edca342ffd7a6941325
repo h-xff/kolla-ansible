@@ -402,6 +402,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_4a0de58e",
+        "filename": "ansible/roles/mariadb/tasks/lookup_cluster.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-09-17T13:30:29Z",
+      "side": 1,
+      "message": "It works as-is without re-including the role.\n\nExample inventory could be:\n\n[mariadb:children]\nmain-mariadb\ncell0001-mariadb\ncell0002-mariadb\n                  \n[main-mariadb]    \ncontrol01\n\n[cell0001-mariadb]\ncontrol02\n\n[cell0002-mariadb]\ncontrol03\n\nThen in group vars:\n\n[vagrant@operator group_vars]$ cat cell0001\ncell_mariadb_namespace: cell0001\ncell_mariadb_group_name: cell0001-mariadb\ncell_mariadb_port: 1235\n\n[vagrant@operator group_vars]$ cat cell0002\ncell_mariadb_namespace: cell0002\ncell_mariadb_group_name: cell0002-mariadb\ncell_mariadb_port: 1236\n\n\nIf you run that, this patch will deploy the regular top level MariaDB instance, and two other ones all the same time.\n\nDisadvantages are the extra skips tasks and the risk of taking out multiple databases all at the same time if you don\u0027t limit the run to a single group of whatever. We could run it in serial mode and then go back to run_once.",
+      "parentUuid": "3fa7e38b_adb4c536",
+      "range": {
+        "startLine": 6,
+        "startChar": 2,
+        "endLine": 6,
+        "endChar": 59
+      },
+      "revId": "5dda608ca4228ade7d4c0edca342ffd7a6941325",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7faddb67_410afc89",
         "filename": "ansible/roles/mariadb/tasks/precheck.yml",
         "patchSetId": 5
