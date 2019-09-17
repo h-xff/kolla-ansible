@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_7f04217c",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 16
+      },
+      "lineNbr": 310,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-09-17T13:22:30Z",
+      "side": 1,
+      "message": "I\u0027ve added a comment to try and explain what the purpose of this is. I\u0027d prefer to leave it like this because it\u0027s more consistent with similar variables like `cinder_volume_group` and `role_rabbitmq_groups`.",
+      "parentUuid": "3fa7e38b_6a8eb32f",
+      "range": {
+        "startLine": 310,
+        "startChar": 0,
+        "endLine": 310,
+        "endChar": 13
+      },
+      "revId": "559da100ddb2fbd5221775b7aac73d2f9c67063b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_4d2751b8",
         "filename": "ansible/roles/mariadb/defaults/main.yml",
         "patchSetId": 16
@@ -48,6 +72,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_8a367db4",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 16
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-09-17T13:22:30Z",
+      "side": 1,
+      "message": "Take `mariadb_port` for example. It might be overridden in globals.yml which is included with -e when Kolla Ansible runs. If it is then it will take precedence over all other places in which it is set. But what if you want to use different MariaDB ports for different groups of hosts, because you want multiple instances of MariaDB? By abstracting `mariadb_port` it\u0027s easy to maintain backwards compatibility, but also support flexibly overriding the port. For example, this patch supports defining multiple MariaDB clusters via inventory group vars.\n\nI used the role_ prefix here because something similar was done in the RabbitMQ role which also supports deploying multiple instances of RabbitMQ. I know it looks weird, but mariadb_mariadb_port seemed even weirder.",
+      "parentUuid": "3fa7e38b_4d2751b8",
+      "range": {
+        "startLine": 54,
+        "startChar": 4,
+        "endLine": 54,
+        "endChar": 9
+      },
+      "revId": "559da100ddb2fbd5221775b7aac73d2f9c67063b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_4a4c1776",
         "filename": "ansible/roles/mariadb/tasks/check.yml",
         "patchSetId": 16
@@ -59,6 +107,30 @@
       "writtenOn": "2019-09-16T16:19:09Z",
       "side": 1,
       "message": "why not run_once and delegate_to instead? (like in other places)",
+      "range": {
+        "startLine": 10,
+        "startChar": 2,
+        "endLine": 10,
+        "endChar": 59
+      },
+      "revId": "559da100ddb2fbd5221775b7aac73d2f9c67063b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_4aaac585",
+        "filename": "ansible/roles/mariadb/tasks/check.yml",
+        "patchSetId": 16
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2019-09-17T13:22:30Z",
+      "side": 1,
+      "message": "This change was made to support deploying multiple instances in parallel (the groups could be set via inventory host vars for example).",
+      "parentUuid": "3fa7e38b_4a4c1776",
       "range": {
         "startLine": 10,
         "startChar": 2,
