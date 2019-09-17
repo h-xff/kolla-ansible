@@ -6,6 +6,13 @@
             "dest": "/etc/zun/zun.conf",
             "owner": "zun",
             "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}-cinder_volume/ceph.*",
+            "dest": "/etc/ceph/",
+            "owner": "zun",
+            "perm": "0700",
+            "optional": {{ (not enable_cinder | bool or not cinder_backend_ceph | bool) | string | lower }}
         }{% if zun_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ zun_policy_file }}",
