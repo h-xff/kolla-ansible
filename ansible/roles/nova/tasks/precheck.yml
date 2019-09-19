@@ -129,3 +129,36 @@
     - nova_compute_virt_type in ['kvm', 'qemu']
     - container_facts['nova_libvirt'] is not defined
     - inventory_hostname in groups[nova_libvirt.group]
+
+# NOTE(mgoddard): The following has been adapted from the
+# openstack-ansible-os_nova role:
+# https://opendev.org/openstack/openstack-ansible-os_nova/src/branch/master/tasks/nova_virt_detect.yml
+- block:
+    - name: Get CPU info content
+      command: cat /proc/cpuinfo
+      register: cpuinfo_contents
+      changed_when: false
+
+    - name: Check for existence of KVM node
+      stat:
+        path: "/dev/kvm"
+      register: dev_kvm
+
+    - name: Fail if Virtualization Technology (VT) is disabled
+      fail:
+        msg: >
+          Virtualization Technology (VT) is currently disabled. Please enable VT
+          before running this role again, or change 'nova_compute_virt_type' to
+          'qemu' to avoid hardware virtualisation.
+      when:
+        - cpuinfo_contents.stdout.find('vmx') != -1
+          or cpuinfo_contents.stdout.find('svm') != -1
+          or cpuinfo_contents.stdout.find('PowerNV') != -1
+          or (cpuinfo_contents.stdout.find('pSeries') != -1
+              and cpuinfo_contents.stdout.find('qemu') != -1
+              and ansible_architecture == 'ppc64le')
+          or (dev_kvm.stat.ischr is defined and dev_kvm.stat.ischr
+              and ansible_architecture == 'aarch64')
+  when:
+    - inventory_hostname in groups['compute']
+    - nova_compute_virt_type == 'kvm'
