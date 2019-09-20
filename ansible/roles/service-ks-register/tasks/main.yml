@@ -81,7 +81,7 @@
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
   run_once: True
-  with_items: "{{ service_ks_register_users | map(attribute='role') | unique | list }}"
+  with_items: "{{ service_ks_register_users | map(attribute='role') | unique | list + service_ks_register_roles }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
 
 - name: Granting the {{ project_name }} service user roles
@@ -98,7 +98,7 @@
       interface: "{{ service_ks_register_interface }}"
       cacert: "{{ service_ks_cacert }}"
   run_once: True
-  with_items: "{{ service_ks_register_users }}"
+  with_items: "{{ service_ks_register_users + service_ks_register_user_roles }}"
   delegate_to: "{{ service_ks_register_delegate_host }}"
   loop_control:
     label:
