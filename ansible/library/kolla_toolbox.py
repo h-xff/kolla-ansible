@@ -43,6 +43,11 @@ options:
       - The extra variables used by the module
     required: False
     type: str or dict
+  user:
+    description:
+      - The user to execute Ansible inside kolla_toolbox with
+    required: False
+    type: str
   api_version:
     description:
       - The version of the API for docker-py to use when contacting Docker
@@ -118,6 +123,7 @@ def main():
         module_extra_vars=dict(type='json'),
         api_version=dict(required=False, type='str', default='auto'),
         timeout=dict(required=False, type='int', default=180),
+        user=dict(required=False, type='str'),
     )
     module = AnsibleModule(argument_spec=specs, bypass_checks=True)
     client = get_docker_client()(
@@ -133,8 +139,11 @@ def main():
     # Use the JSON output formatter, so that we can parse it.
     environment = {"ANSIBLE_STDOUT_CALLBACK": "json",
                    "ANSIBLE_LOAD_CALLBACK_PLUGINS": "True"}
+    kwargs = {}
+    if 'user' in module.params:
+        kwargs['user'] = module.params['user']
     job = client.exec_create(kolla_toolbox, command_line,
-                             environment=environment)
+                             environment=environment, **kwargs)
     json_output = client.exec_start(job)
 
     try:
