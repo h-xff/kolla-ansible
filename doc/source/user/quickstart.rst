@@ -148,13 +148,13 @@ Install Kolla-ansible for deployment or evaluation
 
    .. code-block:: console
 
-      pip install kolla-ansible
+      pip install kolla-ansible==7.1.2
 
    If not using a virtual environment:
 
    .. code-block:: console
 
-      sudo pip install kolla-ansible
+      sudo pip install kolla-ansible==7.1.2
 
 #. Create the ``/etc/kolla`` directory.
 
@@ -211,8 +211,8 @@ Install Kolla for development
 
    .. code-block:: console
 
-      git clone https://github.com/openstack/kolla
-      git clone https://github.com/openstack/kolla-ansible
+      git clone --branch stein https://github.com/openstack/kolla
+      git clone --branch stein https://github.com/openstack/kolla-ansible
 
 #. Install requirements of ``kolla`` and ``kolla-ansible``:
 
