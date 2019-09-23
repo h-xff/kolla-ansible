@@ -127,7 +127,7 @@ Install Kolla-ansible for deployment or evaluation
 
    .. code-block:: console
 
-      pip install kolla-ansible
+      pip install kolla-ansible==6.2.2
 
    .. end
 
@@ -175,8 +175,8 @@ Install Kolla for development
 
    .. code-block:: console
 
-      git clone https://github.com/openstack/kolla
-      git clone https://github.com/openstack/kolla-ansible
+      git clone --branch rocky https://github.com/openstack/kolla
+      git clone --branch rocky https://github.com/openstack/kolla-ansible
 
    .. end
 
