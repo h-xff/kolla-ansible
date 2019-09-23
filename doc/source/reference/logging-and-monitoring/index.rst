@@ -12,3 +12,4 @@ logging and monitoring services available in kolla.
    monasca-guide
    osprofiler-guide
    skydive-guide
+   prometheus-guide
