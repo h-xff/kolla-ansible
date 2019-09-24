@@ -25,6 +25,14 @@ use_barbican = True
 monitor_driver = ping,http_ping
 alarm_monitor_driver = ceilometer
 
+[vnf_package]
+vnf_package_csar_path = /var/lib/tacker/vnfpackages/
+
+# NOTE(egonzalez): No idea why this is used instead of glance servers, investigating...
+[glance_store]
+default_backend = file
+filesystem_store_datadir = /var/lib/tacker/csar_files/
+
 [database]
 connection = mysql+pymysql://{{ tacker_database_user }}:{{ tacker_database_password }}@{{ tacker_database_address }}/{{ tacker_database_name }}
 max_retries = -1
