@@ -17,7 +17,7 @@
     image: "{{ nova_conductor.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_nova_conductor"
+    name: "{{ nova_cell_container_namespace + 'bootstrap_nova_conductor' }}"
     restart_policy: no
     volumes: "{{ nova_conductor.volumes|reject('equalto', '')|list }}"
   when: inventory_hostname == groups[nova_cell_conductor_group][0]

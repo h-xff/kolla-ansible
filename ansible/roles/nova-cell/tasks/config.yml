@@ -14,7 +14,7 @@
 - name: Ensuring config directories exist
   become: true
   file:
-    path: "{{ node_config_directory }}/{{ item.key }}"
+    path: "{{ node_config_directory }}/{{ item.value.instance_name }}"
     state: "directory"
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
@@ -58,7 +58,7 @@
   become: true
   template:
     src: "{{ item.key }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    dest: "{{ node_config_directory }}/{{ item.value.instance_name }}/config.json"
     mode: "0660"
   when:
     - inventory_hostname in groups[item.value.group]
@@ -85,7 +85,7 @@
       - "{{ node_custom_config }}/nova.conf"
       - "{{ node_custom_config }}/nova/{{ item.key }}.conf"
       - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/nova.conf"
-    dest: "{{ node_config_directory }}/{{ item.key }}/nova.conf"
+    dest: "{{ node_config_directory }}/{{ item.value.instance_name }}/nova.conf"
     mode: "0660"
   when:
     - inventory_hostname in groups[item.value.group]
@@ -101,7 +101,7 @@
     service: "{{ nova_cell_services['nova-libvirt'] }}"
   template:
     src: "{{ item.src }}"
-    dest: "{{ node_config_directory }}/nova-libvirt/{{ item.dest }}"
+    dest: "{{ node_config_directory }}/{{ service.instance_name }}/{{ item.dest }}"
     mode: "0660"
   when:
     - inventory_hostname in groups[service.group]
@@ -118,7 +118,7 @@
     service: "{{ nova_cell_services['nova-ssh'] }}"
   template:
     src: "{{ item.src }}"
-    dest: "{{ node_config_directory }}/nova-ssh/{{ item.dest }}"
+    dest: "{{ node_config_directory }}/{{ service.instance_name }}/{{ item.dest }}"
     mode: "0660"
   when:
     - inventory_hostname in groups[service.group]
@@ -136,7 +136,7 @@
     service: "{{ nova_cell_services['nova-compute'] }}"
   copy:
     src: "{{ node_custom_config }}/vmware_ca"
-    dest: "{{ node_config_directory }}/nova-compute/vmware_ca"
+    dest: "{{ node_config_directory }}/{{ service.instance_name }}/vmware_ca"
     mode: "0660"
   when:
     - nova_compute_virt_type == "vmware"
@@ -151,12 +151,13 @@
     service: "{{ nova_cell_services['nova-compute'] }}"
   copy:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/nova-compute/release"
+    dest: "{{ node_config_directory }}/{{ service.instance_name }}/release"
     mode: "0660"
   with_first_found:
     - files:
-        - "{{ node_custom_config }}/nova_compute/{{ inventory_hostname }}/release"
+        - "{{ node_custom_config }}/nova_compute/{{ nova_cell_namespace }}{{ inventory_hostname }}/release"
         - "{{ node_custom_config }}/nova_compute/release"
+        - "{{ node_custom_config }}/{{ nova_cell_namespace }}nova_compute/release"
         - "{{ node_custom_config }}/nova/release"
       skip: true
   when:
@@ -174,7 +175,7 @@
       - nova-conductor
   template:
     src: "{{ nova_policy_file_path }}"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ nova_policy_file }}"
+    dest: "{{ node_config_directory }}/{{ item.value.instance_name }}/{{ nova_policy_file }}"
     mode: "0660"
   when:
     - inventory_hostname in groups[item.value.group]

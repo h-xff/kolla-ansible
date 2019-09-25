@@ -76,6 +76,6 @@
 - name: Discover nova hosts
   become: true
   command: >
-    docker exec nova_conductor nova-manage cell_v2 discover_hosts --by-service --cell_uuid {{ nova_cell_settings.cell_uuid }}
+    docker exec {{ nova_cell_container_namespace }}nova_conductor nova-manage cell_v2 discover_hosts --by-service --cell_uuid {{ nova_cell_settings.cell_uuid }}
   changed_when: False
   when: inventory_hostname == groups[nova_cell_conductor_group][0] | default(None)
