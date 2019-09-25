@@ -3,6 +3,7 @@ project_name: "nova-cell"
 
 nova_cell_services:
   nova-libvirt:
+    instance_name: "nova-libvirt"
     container_name: nova_libvirt
     group: "{{ nova_cell_compute_group }}"
     enabled: "{{ nova_compute_virt_type in ['kvm', 'qemu'] }}"
@@ -12,6 +13,7 @@ nova_cell_services:
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
   nova-ssh:
+    instance_name: "nova-ssh"
     container_name: "nova_ssh"
     group: "{{ nova_cell_compute_group }}"
     image: "{{ nova_ssh_image_full }}"
@@ -19,13 +21,15 @@ nova_cell_services:
     volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
     dimensions: "{{ nova_ssh_dimensions }}"
   nova-conductor:
-    container_name: "nova_conductor"
+    instance_name: "{{ nova_cell_namespace + 'nova-conductor' }}"
+    container_name: "{{ nova_cell_container_namespace + 'nova_conductor' }}"
     group: "{{ nova_cell_conductor_group }}"
     enabled: True
     image: "{{ nova_conductor_image_full }}"
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
   nova-compute:
+    instance_name: "nova-compute"
     container_name: "nova_compute"
     group: "{{ nova_cell_compute_group }}"
     image: "{{ nova_compute_image_full }}"
@@ -37,6 +41,7 @@ nova_cell_services:
     volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes }}"
     dimensions: "{{ nova_compute_dimensions }}"
   nova-compute-ironic:
+    instance_name: "nova-compute-ironic"
     container_name: "nova_compute_ironic"
     group: "{{ nova_cell_compute_ironic_group }}"
     image: "{{ nova_compute_ironic_image_full }}"
@@ -52,6 +57,8 @@ nova_cell_services:
 # since the cell created by kolla-ansible prior to the Train release had no
 # name.
 nova_cell_name: ''
+nova_cell_namespace: "{{ nova_cell_name + '-' if nova_cell_name else '' }}"
+nova_cell_container_namespace: "{{ nova_cell_namespace|replace('-', '_') }}"
 
 # Name of the cell in which nova-compute-ironic will be deployed. For backwards
 # compatibility this defaults to an empty name, since the cell created by
@@ -219,7 +226,7 @@ nova_ssh_default_volumes:
   - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
 nova_conductor_default_volumes:
-  - "{{ node_config_directory }}/nova-conductor/:{{ container_config_directory }}/:ro"
+  - "{{ node_config_directory }}/{{ nova_cell_namespace + 'nova-conductor' }}/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python2.7/site-packages/nova' if nova_dev_mode | bool else '' }}"
