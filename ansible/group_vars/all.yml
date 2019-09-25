@@ -182,6 +182,7 @@ notify_transport_url: "{{ om_notify_transport }}://{% for host in groups[om_noti
 ####################
 network_interface: "eth0"
 neutron_external_interface: "eth1"
+neutron_firewall_driver: "{{ 'neutron.agent.linux.iptables_firewall.IptablesFirewallDriver' if neutron_plugin_agent == 'linuxbridge' else 'neutron.agent.linux.iptables_firewall.OVSHybridIptablesFirewallDriver' }}"
 kolla_external_vip_interface: "{{ network_interface }}"
 api_interface: "{{ network_interface }}"
 storage_interface: "{{ network_interface }}"
