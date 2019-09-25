@@ -13,6 +13,7 @@
       - prometheus_openstack_exporter
       - prometheus_elasticsearch_exporter
       - prometheus_blackbox_exporter
+      - prometheus_rabbitmq_exporter
   register: container_facts
 
 - name: Checking free port for Prometheus server
@@ -142,3 +143,23 @@
     - enable_prometheus_blackbox_exporter | bool
   with_items:
     - "{{ prometheus_blackbox_exporter_port }}"
+
+- name: Checking free ports for Prometheus rabbitmq-exporter
+  wait_for:
+    host: "{{ hostvars[inventory_hostname]['ansible_' + api_interface]['ipv4']['address'] }}"
+    port: "{{ item }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['prometheus_rabbitmq_exporter'] is not defined
+    - inventory_hostname in groups['prometheus-rabbitmq-exporter']
+    - enable_prometheus_rabbitmq_exporter | bool
+  with_items:
+    - "{{ prometheus_rabbitmq_exporter_port }}"
+
+- name: Check that the RabbitMQ monitoring user is set
+  fail: "msg='Please check that the rabbitmq_monitoring_user variable is set'"
+  when:
+    - enable_prometheus_rabbitmq_exporter | bool
+    - rabbitmq_monitoring_user is not defined

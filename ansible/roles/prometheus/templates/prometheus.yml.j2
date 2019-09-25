@@ -124,6 +124,16 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: '{{ api_interface_address }}:{{ prometheus_blackbox_exporter_port }}'
+{% if enable_prometheus_rabbitmq_exporter | bool %}
+  - job_name: rabbitmq_exporter
+    scrape_interval: {{ prometheus_rabbitmq_exporter_interval }}
+    honor_labels: true
+    static_configs:
+      - targets:
+{% for host in groups["prometheus-rabbitmq-exporter"] %}
+        - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ hostvars[host]['prometheus_rabbitmq_exporter_port'] }}'
+{% endfor %}
+
 {% endif %}
 
 {% if enable_prometheus_alertmanager | bool %}
