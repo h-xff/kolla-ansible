@@ -16,7 +16,7 @@ function deploy {
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
     # generate self-signed certificates for the optional internal TLS tests
-    if [[ "$ACTION" == "tls" ]]; then
+    if [[ ! "$ACTION" =~ "upgrade" ]]; then
         tools/kolla-ansible -i ${RAW_INVENTORY} -vvv certificates > /tmp/logs/ansible/certificates
     fi
     # Actually do the deployment
