@@ -26,7 +26,7 @@
     mode: "0660"
   become: true
   with_fileglob:
-    - "{{ node_custom_config }}/cinder/cinder-volume/ceph.client*"
+    - "{{ node_custom_config }}/cinder/cinder-volume/{{ ceph_cinder_keyring }}"
   when:
     - external_ceph_cephx_enabled | bool
     - inventory_hostname in groups['cinder-volume']
@@ -42,7 +42,7 @@
   become: true
   register: cinder_backup_ceph_keyring
   with_fileglob:
-    - "{{ node_custom_config }}/cinder/cinder-backup/ceph.client*"
+    - "{{ node_custom_config }}/cinder/cinder-backup/{{ ceph_cinder_backup_keyring }}"
   when:
     - external_ceph_cephx_enabled | bool
     - inventory_hostname in groups['cinder-backup']
