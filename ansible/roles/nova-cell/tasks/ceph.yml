@@ -68,6 +68,21 @@
   notify:
     - Restart nova-compute container
 
+- name: Pushing cephx keyring for cinder
+  copy:
+    content: |
+      [client.cinder]
+          key = {{ cinder_cephx_raw_key.stdout }}
+    dest: "{{ node_config_directory }}/nova-compute/ceph.client.cinder.keyring"
+    mode: "0600"
+  become: true
+  when: 
+    - inventory_hostname in groups[nova_cell_compute_group]
+    - enable_cinder | bool
+    - cinder_backend_ceph | bool
+  notify:
+    - Restart nova-compute container
+
 - name: Pushing secrets xml for libvirt
   template:
     src: "secret.xml.j2"
