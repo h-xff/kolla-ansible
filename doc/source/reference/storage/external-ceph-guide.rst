@@ -64,15 +64,11 @@ Configuring External Ceph
 Glance
 ------
 
-Configuring Glance for Ceph includes three steps:
+Configuring Glance for Ceph includes following steps:
 
 #. Configure RBD back end in ``glance-api.conf``
-#. Create Ceph configuration file in ``/etc/ceph/ceph.conf``
-#. Create Ceph keyring file in ``/etc/ceph/ceph.client.<username>.keyring``
 
-Step 1 is done by using Kolla's INI merge mechanism: Create a file in
-``/etc/kolla/config/glance/glance-api.conf`` with the following contents:
-
+.. path /etc/kolla/config/glance/glance-api.conf
 .. code-block:: ini
 
    [glance_store]
@@ -82,8 +78,7 @@ Step 1 is done by using Kolla's INI merge mechanism: Create a file in
    rbd_store_user = glance
    rbd_store_ceph_conf = /etc/ceph/ceph.conf
 
-Now put ceph.conf and the keyring file (name depends on the username created in
-Ceph) into the same directory, for example:
+#. Copy Ceph configuration file to ``/etc/kolla/config/glance/ceph.conf``
 
 .. path /etc/kolla/config/glance/ceph.conf
 .. code-block:: ini
@@ -95,6 +90,10 @@ Ceph) into the same directory, for example:
    auth_cluster_required = cephx
    auth_service_required = cephx
    auth_client_required = cephx
+   
+#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
+   * ``ceph_glance_keyring`` (default: ``ceph.client.glance.keyring``)
+#. Copy Ceph keyring file to ``/etc/ceph/<ceph_glance_keyring>``
 
 .. code-block:: console
 
@@ -103,18 +102,14 @@ Ceph) into the same directory, for example:
    [client.glance]
    key = AQAg5YRXS0qxLRAAXe6a4R1a15AoRx7ft80DhA==
 
-Kolla will pick up all files named ``ceph.*`` in this directory and copy them
-to the ``/etc/ceph/`` directory of the container.
-
 Cinder
 ------
 
-Configuring external Ceph for Cinder works very similar to
-Glance.
+Configuring Cinder for Ceph includes following steps:
 
-Modify ``/etc/kolla/config/cinder/cinder-volume.conf`` file according to
-the following configuration:
+#. Configure RBD backend in ``cinder-volume.conf`` and ``cinder-backup.conf``
 
+.. path /etc/kolla/config/cinder/cinder-volume.conf
 .. code-block:: ini
 
    [DEFAULT]
@@ -133,9 +128,7 @@ the following configuration:
 
    ``cinder_rbd_secret_uuid`` can be found in ``/etc/kolla/passwords.yml`` file.
 
-Modify ``/etc/kolla/config/cinder/cinder-backup.conf`` file according to
-the following configuration:
-
+.. path /etc/kolla/config/cinder/cinder-backup.conf
 .. code-block:: ini
 
    [DEFAULT]
@@ -151,23 +144,20 @@ the following configuration:
 For more information about the Cinder backup configuration, see
 :cinder-doc:`Ceph backup driver <configuration/block-storage/backup/ceph-backup-driver.html>`.
 
-Next, copy the ``ceph.conf`` file into ``/etc/kolla/config/cinder/``:
-
-.. code-block:: ini
-
-   [global]
-   fsid = 1d89fec3-325a-4963-a950-c4afedd37fe3
-   mon_initial_members = ceph-0
-   mon_host = 192.168.0.56
-   auth_cluster_required = cephx
-   auth_service_required = cephx
-   auth_client_required = cephx
+#. Copy Ceph configuration file to ``/etc/kolla/config/cinder/ceph.conf``
 
 Separate configuration options can be configured for
 cinder-volume and cinder-backup by adding ceph.conf files to
 ``/etc/kolla/config/cinder/cinder-volume`` and
 ``/etc/kolla/config/cinder/cinder-backup`` respectively. They
 will be merged with ``/etc/kolla/config/cinder/ceph.conf``.
+
+#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
+   * ``ceph_cinder_keyring`` (default: ``ceph.client.cinder.keyring``)
+   * ``ceph_cinder_backup_keyring`` (default: ``ceph.client.cinder-backup.keyring``)
+#. Copy Ceph keyring files to:
+   * ``/etc/kolla/config/cinder/cinder-volume/<ceph_cinder_keyring>``
+   * ``/etc/kolla/config/cinder/cinder-backup/<ceph_cinder_backup_keyring>``
 
 Ceph keyrings are deployed per service and placed into
 ``cinder-volume`` and ``cinder-backup`` directories, put the keyring files
@@ -180,44 +170,39 @@ to these directories, for example:
 
 .. code-block:: console
 
-   $ cat /etc/kolla/config/cinder/cinder-backup/ceph.client.cinder.keyring
-
-   [client.cinder]
-   key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
-
-.. code-block:: console
-
-   $ cat /etc/kolla/config/cinder/cinder-backup/ceph.client.cinder-backup.keyring
-
-   [client.cinder-backup]
-   key = AQC9wNBYrD8MOBAAwUlCdPKxWZlhkrWIDE1J/w==
-
-.. code-block:: console
-
-   $ cat /etc/kolla/config/cinder/cinder-volume/ceph.client.cinder.keyring
-
-   [client.cinder]
-   key = AQAg5YRXpChaGRAAlTSCleesthCRmCYrfQVX1w==
-
-It is important that the files are named ``ceph.client*``.
+   $ ls /etc/kolla/config/cinder-backup
+   ceph.client.cinder-backup.keyring
+   $ ls /etc/kolla/config/cinder-volume
+   ceph.client.cinder.keyring
 
 Nova
 ----
 
-Put ceph.conf, nova client keyring file and cinder client keyring file into
-``/etc/kolla/config/nova``:
+Configuring Nova for Ceph includes following steps:
+
+#. Copy Ceph configuration file to ``/etc/kolla/config/nova/ceph.conf``
+#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
+   * ``ceph_nova_keyring`` (default: ``ceph.client.nova.keyring)
+
+#. Copy Ceph keyring files (both are required) to:
+   * ``/etc/kolla/config/nova/<ceph_nova_keyring>``
+   * ``/etc/kolla/config/nova/<ceph_cinder_keyring>``
 
 .. warning::
 
-   If you are using ceph-ansible - please copy ceph.client.cinder.keyring
-   as /etc/kolla/config/nova/ceph.client.nova.keyring
+   If you are using ceph-ansible or another deployment tool that doesn't create separate key
+   for Nova:
+   * please copy the key that usually is named ceph.client.cinder.keyring
+     (should have capabilities to connect to Cinder, Nova and Glance pools)
+     as ``/etc/kolla/config/nova/<ceph_nova_keyring>`` and 
+     ``/etc/kolla/config/nova/<ceph_cinder_keyring>``
 
 .. code-block:: console
 
    $ ls /etc/kolla/config/nova
    ceph.client.cinder.keyring ceph.client.nova.keyring ceph.conf
 
-Configure nova-compute to use Ceph as the ephemeral back end by creating
+#. Configure nova-compute to use Ceph as the ephemeral back end by creating
 ``/etc/kolla/config/nova/nova-compute.conf`` and adding the following
 configurations:
 
@@ -236,8 +221,20 @@ configurations:
 Gnocchi
 -------
 
-Modify ``/etc/kolla/config/gnocchi.conf`` file according to
-the following configuration:
+Configuring Gnocchi for Ceph includes following steps:
+
+#. Copy Ceph configuration file to ``/etc/kolla/config/gnocchi/ceph.conf``
+#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
+   * ``ceph_glance_keyring`` (default: ``ceph.client.glance.keyring)
+
+#. Copy Ceph keyring file to ``/etc/kolla/config/gnocchi/<ceph_glance_keyring>``
+
+.. code-block:: console
+
+   $ ls /etc/kolla/config/gnocchi
+   ceph.client.gnocchi.keyring ceph.conf gnocchi.conf
+
+#. Modify ``/etc/kolla/config/gnocchi.conf`` file according to the following configuration:
 
 .. code-block:: ini
 
@@ -247,45 +244,23 @@ the following configuration:
    ceph_keyring = /etc/ceph/ceph.client.gnocchi.keyring
    ceph_conffile = /etc/ceph/ceph.conf
 
-Put ceph.conf and gnocchi client keyring file in
-``/etc/kolla/config/gnocchi``:
-
-.. code-block:: console
-
-   $ ls /etc/kolla/config/gnocchi
-   ceph.client.gnocchi.keyring ceph.conf gnocchi.conf
-
 Manila
 ------
 
-Configuring Manila for Ceph includes four steps:
+Configuring Manila for Ceph includes following steps:
 
-#. Configure CephFS backend, setting ``enable_manila_backend_cephfs_native``
-#. Create Ceph configuration file in ``/etc/ceph/ceph.conf``
-#. Create Ceph keyring file in ``/etc/ceph/ceph.client.<username>.keyring``
-#. Setup Manila in the usual way
-
-Step 1 is done by using setting ``enable_manila_backend_cephfs_native=true``
-
-Now put ceph.conf and the keyring file (name depends on the username created
-in Ceph) into the same directory, for example:
-
-.. path /etc/kolla/config/manila/ceph.conf
-.. code-block:: ini
-
-   [global]
-   fsid = 1d89fec3-325a-4963-a950-c4afedd37fe3
-   mon_host = 192.168.0.56
-   auth_cluster_required = cephx
-   auth_service_required = cephx
-   auth_client_required = cephx
+#. Configure CephFS backend by setting ``enable_manila_backend_cephfs_native`` to ``true``
+#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
+   * ``ceph_manila_keyring`` (default: ``ceph.client.manila.keyring)
+#. Copy Ceph configuration file to ``/etc/ceph/ceph.conf``
+#. Copy Ceph keyring file to ``/etc/ceph/<ceph_manila_keyring>``
 
 .. code-block:: console
 
-   $ cat /etc/kolla/config/manila/ceph.client.manila.keyring
+   $ ls /etc/kolla/config/manila/
+   ceph.client.manila.keyring ceph.conf
 
-   [client.manila]
-   key = AQAg5YRXS0qxLRAAXe6a4R1a15AoRx7ft80DhA==
+#. Setup Manila in the usual way
 
 For more details on the rest of the Manila setup, such as creating the share
 type ``default_share_type``, please see :doc:`Manila in Kolla <manila-guide>`.
