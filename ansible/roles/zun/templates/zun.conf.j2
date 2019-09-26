@@ -71,18 +71,27 @@ memcached_servers = {% for host in groups['memcached'] %}{{ hostvars[host]['ansi
 [zun_client]
 region_name = {{ openstack_region_name }}
 endpoint_type = internalURL
+insecure = {{ "False" if kolla_verify_tls | bool else "True" }}
 
 [glance_client]
 region_name = {{ openstack_region_name }}
 endpoint_type = internalURL
+insecure = {{ "False" if kolla_verify_tls | bool else "True" }}
 
 [neutron_client]
 region_name = {{ openstack_region_name }}
 endpoint_type = internalURL
+insecure = {{ "False" if kolla_verify_tls | bool else "True" }}
 
 [cinder_client]
 region_name = {{ openstack_region_name }}
 endpoint_type = internalURL
+insecure = {{ "False" if kolla_verify_tls | bool else "True" }}
+
+[placement_client]
+region_name = {{ openstack_region_name }}
+endpoint_type = internalURL
+insecure = {{ "False" if kolla_verify_tls | bool else "True" }}
 
 {% if enable_osprofiler | bool %}
 [profiler]
