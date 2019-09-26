@@ -209,8 +209,8 @@ Put ceph.conf, nova client keyring file and cinder client keyring file into
 
 .. warning::
 
-   If you are using ceph-ansible - please copy ceph.client.cinder.keyring
-   as /etc/kolla/config/nova/ceph.client.nova.keyring
+   If you are using ceph-ansible - please set ``ceph_nova_keyring`` variable
+   to ``ceph.client.cinder.keyring`` in ``/etc/kolla/globals.yml``.
 
 .. code-block:: console
 
