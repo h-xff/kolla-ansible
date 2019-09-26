@@ -82,7 +82,7 @@ function check_dashboard {
         --fail
     )
 
-    if [[ "$ACTION" == "tls" ]]; then
+    if [[ ! "$ACTION" =~ "upgrade" ]]; then
         args+=(--insecure)
     fi
 
