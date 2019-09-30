@@ -6,6 +6,8 @@
 # To use it, set it as 'PROVISION_SCRIPT' inside your Vagrantfile.custom.
 # You can use Vagrantfile.custom.example as a template for this.
 
+set -eu
+
 VM=$1
 MODE=$2
 KOLLA_PATH=$3
@@ -29,6 +31,7 @@ fi
 REGISTRY_URL="operator.local"
 REGISTRY=${REGISTRY_URL}:${REGISTRY_PORT}
 ADMIN_PROTOCOL="http"
+PIP_ARGS="-c https://releases.openstack.org/constraints/upper/master"
 
 function _ensure_lsb_release {
     if type lsb_release >/dev/null 2>&1; then
@@ -43,10 +46,12 @@ function _ensure_lsb_release {
 }
 
 function _is_distro {
+    set +u
     if [[ -z "$DISTRO" ]]; then
         _ensure_lsb_release
         DISTRO=$(lsb_release -si)
     fi
+    set -u
 
     [[ "$DISTRO" == "$1" ]]
 }
@@ -85,8 +90,8 @@ function prep_work {
         echo "Unsupported Distro: $DISTRO" 1>&2
         exit 1
     fi
-
-    pip install --upgrade docker
+    pip install -U pip $PIP_ARGS
+    pip install --upgrade docker $PIP_ARGS
 }
 
 # Do some cleanup after the installation of kolla
@@ -223,11 +228,11 @@ function configure_operator {
         exit 1
     fi
 
-    pip install --upgrade "ansible>=2" python-openstackclient python-neutronclient tox
+    pip install --upgrade "ansible>=2" python-openstackclient python-neutronclient tox $PIP_ARGS
 
-    pip install ${KOLLA_ANSIBLE_PATH}
-    pip install ${KOLLA_PATH}
-    pip install ${KOLLA_CLI_PATH}
+    pip install ${KOLLA_ANSIBLE_PATH} $PIP_ARGS
+    pip install ${KOLLA_PATH} $PIP_ARGS
+    pip install ${KOLLA_CLI_PATH} $PIP_ARGS
 
     # Set selinux to permissive
     if [[ "$(getenforce)" == "Enforcing" ]]; then
