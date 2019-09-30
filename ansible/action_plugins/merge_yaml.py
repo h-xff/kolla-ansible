@@ -51,6 +51,21 @@ options:
     default: None
     required: True
     type: str
+  extend:
+    description:
+      - For a given key referencing a list, this determines whether
+        the list items should be combined with the items in another
+        document if an equivalent key is found. An equivalent key
+        has the same parents and value as the first. The default
+        behaviour is to replace existing entries i.e if you have
+        two yaml documents that both define a list with an equivalent
+        key, the value from the document that appears later in the
+        list of sources will replace the value that appeared in the
+        earlier one.
+    default: False
+    required: False
+    type: bool
+
 author: Sean Mooney
 '''
 
@@ -108,10 +123,11 @@ class ActionModule(action.ActionBase):
 
         output = {}
         sources = self._task.args.get('sources', None)
+        extend = self._task.args.get('extend', False)
         if not isinstance(sources, list):
             sources = [sources]
         for source in sources:
-            Utils.update_nested_conf(output, self.read_config(source))
+            Utils.update_nested_conf(output, self.read_config(source), extend)
 
         # restore original vars
         self._templar.set_available_variables(old_vars)
@@ -125,7 +141,7 @@ class ActionModule(action.ActionBase):
 
             new_task = self._task.copy()
             new_task.args.pop('sources', None)
-
+            new_task.args.pop('extend', None)
             new_task.args.update(
                 dict(
                     src=result_file
@@ -148,10 +164,12 @@ class ActionModule(action.ActionBase):
 
 class Utils(object):
     @staticmethod
-    def update_nested_conf(conf, update):
+    def update_nested_conf(conf, update, extend=False):
         for k, v in six.iteritems(update):
             if isinstance(v, dict):
-                conf[k] = Utils.update_nested_conf(conf.get(k, {}), v)
+                conf[k] = Utils.update_nested_conf(conf.get(k, {}), v, extend)
+            elif k in conf and isinstance(conf[k], list) and extend:
+                conf[k].extend(v)
             else:
                 conf[k] = v
         return conf
