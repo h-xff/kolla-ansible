@@ -9,6 +9,7 @@ export PYTHONUNBUFFERED=1
 
 function test_tacker {
     echo "TESTING: Tacker VIM,VNFD and VNF creation"
+    export TACKER_VIM_CERT_VERIFY="False"
     sh contrib/demos/tacker/deploy-tacker-demo
     openstack vim list
     openstack vnf list

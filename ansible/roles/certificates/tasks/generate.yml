@@ -37,6 +37,11 @@
         src: "{{ certificates_dir }}/private/haproxy.crt"
         dest: "{{ kolla_external_fqdn_cacert }}"
         mode: "0660"
+    - name: Creating external CA Certificate File
+      copy:
+        src: "{{ certificates_dir }}/private/haproxy.key"
+        dest: "{{ kolla_external_fqdn_key }}"
+        mode: "0660"
     - name: Creating external Server PEM File
       assemble:
         src: "{{ certificates_dir }}/private"
@@ -70,6 +75,12 @@
         dest: "{{ kolla_internal_fqdn_cacert }}"
         remote_src: yes
         mode: "0660"
+    - name: Copy the external CA key file to be the internal when internal + external are same network
+      copy:
+        src: "{{ kolla_external_fqdn_key }}"
+        dest: "{{ kolla_internal_fqdn_key }}"
+        remote_src: yes
+        mode: "0660"
   when:
     - kolla_enable_tls_external | bool
     - kolla_enable_tls_internal | bool
@@ -101,6 +112,11 @@
         -out {{ item }}
       with_items:
         - "{{ certificates_dir }}/private/haproxy-internal.crt"
+    - name: Creating internal CA key File
+      copy:
+        src: "{{ certificates_dir }}/private/haproxy-internal.key"
+        dest: "{{ kolla_internal_fqdn_key }}"
+        mode: "0660"
     - name: Creating internal CA Certificate File
       copy:
         src: "{{ certificates_dir }}/private/haproxy-internal.crt"
