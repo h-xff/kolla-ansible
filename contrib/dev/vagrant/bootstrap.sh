@@ -6,6 +6,8 @@
 # To use it, set it as 'PROVISION_SCRIPT' inside your Vagrantfile.custom.
 # You can use Vagrantfile.custom.example as a template for this.
 
+set -eu
+
 VM=$1
 MODE=$2
 KOLLA_PATH=$3
@@ -29,6 +31,9 @@ fi
 REGISTRY_URL="operator.local"
 REGISTRY=${REGISTRY_URL}:${REGISTRY_PORT}
 ADMIN_PROTOCOL="http"
+VENV_PATH=${VENV_PATH:-/opt/venv-kolla}
+KOLLA_CLI=${KOLLA_CLI:-/opt/venv-kolla/bin/kolla-cli}
+PIP_ARGS="-c https://releases.openstack.org/constraints/upper/master"
 
 function _ensure_lsb_release {
     if type lsb_release >/dev/null 2>&1; then
@@ -43,10 +48,12 @@ function _ensure_lsb_release {
 }
 
 function _is_distro {
+    set +u
     if [[ -z "$DISTRO" ]]; then
         _ensure_lsb_release
         DISTRO=$(lsb_release -si)
     fi
+    set -u
 
     [[ "$DISTRO" == "$1" ]]
 }
@@ -73,20 +80,21 @@ function prep_work {
         fi
         yum -y install epel-release
         rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-7
-        yum -y install MySQL-python vim-enhanced python-pip python-devel gcc openssl-devel libffi-devel libxml2-devel libxslt-devel
+        yum -y install MySQL-python vim-enhanced python-virtualenv python-requests python-devel gcc openssl-devel libffi-devel libxml2-devel libxslt-devel
     elif is_ubuntu; then
         if [[ "$(systemctl is-enabled ufw)" == "enabled" ]]; then
             systemctl stop ufw
             systemctl disable ufw
         fi
         apt-get update
-        apt-get -y install python-mysqldb python-pip python-dev build-essential libssl-dev libffi-dev libxml2-dev libxslt-dev
+        apt-get -y install python-mysqldb python-virtualenv python-dev build-essential libssl-dev libffi-dev libxml2-dev libxslt-dev
     else
         echo "Unsupported Distro: $DISTRO" 1>&2
         exit 1
     fi
-
-    pip install --upgrade docker
+    virtualenv "$VENV_PATH"
+    "$VENV_PATH"/bin/pip install -U pip $PIP_ARGS
+    "$VENV_PATH"/bin/pip install --upgrade docker $PIP_ARGS
 }
 
 # Do some cleanup after the installation of kolla
@@ -156,58 +164,58 @@ function configure_kolla {
     # Use local docker registry
     sed -i -r "s,^[# ]*namespace *=.+$,namespace = ${REGISTRY}/lokolla," /etc/kolla/kolla-build.conf
     sed -i -r "s,^[# ]*push *=.+$,push = True," /etc/kolla/kolla-build.conf
-    kolla-cli property set docker_registry ${REGISTRY}
-    kolla-cli property set docker_namespace lokolla
-    kolla-cli property set docker_insecure_registry True
+    "$KOLLA_CLI" property set docker_registry ${REGISTRY}
+    "$KOLLA_CLI" property set docker_namespace lokolla
+    "$KOLLA_CLI" property set docker_insecure_registry True
     # Set network interfaces
-    kolla-cli property set network_interface eth1
-    kolla-cli property set neutron_external_interface eth2
+    "$KOLLA_CLI" property set network_interface eth1
+    "$KOLLA_CLI" property set neutron_external_interface eth2
     # Set VIP address to be on the vagrant private network
-    kolla-cli property set kolla_internal_vip_address 172.28.128.254
+    "$KOLLA_CLI" property set kolla_internal_vip_address 172.28.128.254
 }
 
 function configure_kolla_cli {
     # Run the CLI setup script
     pushd ${KOLLA_CLI_PATH}
-    python ./cli_setup.py
+    "$VENV_PATH"/bin/python ./cli_setup.py
     popd
 
     # Set up the kolla-cli inventory
     if [ "$MODE" == 'aio' ]; then
-        kolla-cli setdeploy local
-        kolla-cli host add localhost
+        "$KOLLA_CLI" setdeploy local
+        "$KOLLA_CLI" host add localhost
         for group in control deployment compute monitoring network storage; do
-            kolla-cli group addhost $group localhost
+            "$KOLLA_CLI" group addhost $group localhost
         done
     else
         for node_num in $(seq 1 ${NUMBER_OF_COMPUTE_NODES}); do
             node_name="compute0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost compute $node_name
+            "$KOLLA_CLI" host add $node_name
+            "$KOLLA_CLI" group addhost compute $node_name
         done
 
         for node_num in $(seq 1 ${NUMBER_OF_STORAGE_NODES}); do
             node_name="storage0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost storage $node_name
+            "$KOLLA_CLI" host add $node_name
+            "$KOLLA_CLI" group addhost storage $node_name
         done
 
         for node_num in $(seq 1 ${NUMBER_OF_NETWORK_NODES}); do
             node_name="network0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost network $node_name
+            "$KOLLA_CLI" host add $node_name
+            "$KOLLA_CLI" group addhost network $node_name
         done
 
         for node_num in $(seq 1 ${NUMBER_OF_CONTROL_NODES}); do
             node_name="control0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost control $node_name
+            "$KOLLA_CLI" host add $node_name
+            "$KOLLA_CLI" group addhost control $node_name
         done
 
         for node_num in $(seq 1 ${NUMBER_OF_MONITOR_NODES}); do
             node_name="monitor0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost monitoring $node_name
+            "$KOLLA_CLI" host add $node_name
+            "$KOLLA_CLI" group addhost monitoring $node_name
         done
     fi
 }
@@ -223,11 +231,11 @@ function configure_operator {
         exit 1
     fi
 
-    pip install --upgrade "ansible>=2" python-openstackclient python-neutronclient tox
+    "$VENV_PATH"/bin/pip install --upgrade "ansible>=2" python-openstackclient python-neutronclient tox $PIP_ARGS
 
-    pip install ${KOLLA_ANSIBLE_PATH}
-    pip install ${KOLLA_PATH}
-    pip install ${KOLLA_CLI_PATH}
+    "$VENV_PATH"/bin/pip install ${KOLLA_ANSIBLE_PATH} $PIP_ARGS
+    "$VENV_PATH"/bin/pip install ${KOLLA_PATH} $PIP_ARGS
+    "$VENV_PATH"/bin/pip install ${KOLLA_CLI_PATH} $PIP_ARGS
 
     # Set selinux to permissive
     if [[ "$(getenforce)" == "Enforcing" ]]; then
@@ -235,11 +243,11 @@ function configure_operator {
         setenforce permissive
     fi
 
-    tox -c ${KOLLA_PATH}/tox.ini -e genconfig
+    "$VENV_PATH"/bin/tox -c ${KOLLA_PATH}/tox.ini -e genconfig
     mkdir -p /etc/kolla
     cp -r ${KOLLA_ANSIBLE_PATH}/etc/kolla/* /etc/kolla
     cp -r ${KOLLA_PATH}/etc/kolla/* /etc/kolla
-    ${KOLLA_ANSIBLE_PATH}/tools/generate_passwords.py
+    "$VENV_PATH"/bin/python ${KOLLA_ANSIBLE_PATH}/tools/generate_passwords.py
     mkdir -p /usr/share/kolla
     chown -R vagrant: /etc/kolla /usr/share/kolla
 
@@ -277,6 +285,10 @@ EOF
             -v /data/host/registry-storage:/var/lib/registry \
             registry:2
     fi
+
+    # Add executables to path to mimic behaviour prior to using
+    # a virtualenv.
+    ln -s "$VENV_PATH"/bin/kolla-* /usr/local/bin/ || true
 }
 
 prep_work
