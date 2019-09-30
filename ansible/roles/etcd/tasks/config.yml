@@ -25,5 +25,35 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Copying over internal certificate pem
+  copy:
+    src: "{{ kolla_internal_fqdn_cert }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/internal.pem"
+    mode: "0644"
+  become: true
+  when:
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ etcd_services }}"
+
+- name: Copying over internal certificate crt
+  copy:
+    src: "{{ kolla_internal_fqdn_cacert }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/internal.crt"
+    mode: "0644"
+  become: true
+  when:
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ etcd_services }}"
+
+- name: Copying over internal certificate key
+  copy:
+    src: "{{ kolla_internal_fqdn_key }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/internal.key"
+    mode: "0644"
+  become: true
+  when:
+    - kolla_enable_tls_internal | bool
+  with_dict: "{{ etcd_services }}"
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
