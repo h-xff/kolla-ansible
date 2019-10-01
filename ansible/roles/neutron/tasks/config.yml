@@ -1,4 +1,11 @@
 ---
+- include_task: load-ip6tables.yml
+  when:
+    - item.key in [ "neutron-l3-agent", "neutron-linuxbridge-agent", "neutron-openvswitch-agent" ]
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"
+
 - name: Setting sysctl values
   become: true
   vars:
