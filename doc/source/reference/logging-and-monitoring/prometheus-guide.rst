@@ -30,3 +30,32 @@ and data retention period to 2 days:
 .. code-block:: yaml
 
    prometheus_cmdline_extras: "-storage.remote.timeout 30s -storage.local.retention 48h"
+
+Extending prometheus.cfg
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+If you want to add extra targets to scrape, you can extend the default
+``prometheus.yml`` config file by placing additional configs in
+``{{ node_custom_config }}/prometheus/prometheus.yml.d``. These should have the
+same format as ``prometheus.yml``. These additional configs are merged so
+that any list items are extended. For example, if using the default value for
+``node_custom_config``, you could add additional targets to scape by defining
+``/etc/kolla/config/prometheus/prometheus.yml.d/10-custom.yml`` containing the
+following:
+
+.. code-block:: jinja
+
+  scrape_configs:
+    - job_name: custom
+      static_configs:
+        - targets:
+          - '10.0.0.111:1234'
+    - job_name: custom-template
+      static_configs:
+        - targets:
+  {% for host in groups['prometheus'] %}
+          - '{{ hostvars[host]['ansible_' + hostvars[host]['api_interface']]['ipv4']['address'] }}:{{ 3456 }}'
+  {% endfor %}
+
+The jobs, ``custom``, and ``custom_template``  would be appended to default
+list of ``scrape_configs`` in the final ``prometheus.yml``.
