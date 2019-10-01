@@ -473,7 +473,11 @@ TIME_ZONE = "UTC"
 # target installation.
 
 # Path to directory containing policy.json files
+{% if horizon_install_type == 'binary' and kolla_base_distro == 'debian' %}
+POLICY_FILES_PATH = '/etc/openstack-dashboard/policy'
+{% else %}
 POLICY_FILES_PATH = '/etc/openstack-dashboard'
+{% endif %}
 
 # Map of local copy of service policy files.
 # Please insure that your identity policy file matches the one being used on
