@@ -1,4 +1,21 @@
 ---
+- name: Load and persist ip6_tables module
+  import_role:
+    role: module-load
+  vars:
+    modules:
+      - {'name': ip6_tables}
+    services_need_ip6t:
+      - "neutron-l3-agent"
+      - "neutron-linuxbridge-agent"
+      - "neutron-openvswitch-agent"
+      - "neutron-server"
+  when:
+    - item.key in services_need_ip6t
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"
+
 - name: Setting sysctl values
   become: true
   vars:
