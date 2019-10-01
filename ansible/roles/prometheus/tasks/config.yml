@@ -52,21 +52,45 @@
   notify:
     - Restart prometheus-server container
 
-- name: Copying over prometheus config file
+- name: Determine most specific config file
+  set_fact:
+    prometheus_config_file: "{{ item }}"
   become: true
-  vars:
-    service: "{{ prometheus_services['prometheus-server']}}"
-  template:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/prometheus-server/prometheus.yml"
-    mode: "0660"
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
   with_first_found:
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus.yml"
     - "{{ node_custom_config }}/prometheus/prometheus.yml"
     - "{{ role_path }}/templates/prometheus.yml.j2"
+
+- name: Determine most specific overrides
+  set_fact:
+    prometheus_config_overrides_parent: "{{ item }}"
+  become: true
+  with_first_found:
+    - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus.yml.d"
+    - "{{ node_custom_config }}/prometheus/prometheus.yml.d"
+  failed_when: false
+
+- name: Find prometheus config overrides
+  become: true
+  find:
+    paths: "{{ prometheus_config_overrides_parent }}"
+    patterns: "*.yml"
+  register: prometheus_config_overrides_result
+  when: prometheus_config_overrides_parent
+
+- name: Copying over prometheus config file
+  become: true
+  vars:
+    service: "{{ prometheus_services['prometheus-server']}}"
+    overrides: "{{ (prometheus_config_overrides_result | default({'files': []})).files }}"
+  merge_yaml:
+    sources: "{{ [prometheus_config_file] + overrides }}"
+    dest: "{{ node_config_directory }}/prometheus-server/prometheus.yml"
+    mode: "0660"
+    extend: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   notify:
     - Restart prometheus-server container
 
