@@ -69,14 +69,18 @@ EOF
         cat << EOF | sudo tee -a /etc/kolla/kolla-build.conf
 apt_sources_list = /etc/kolla/sources.list
 EOF
+        # APT sources can be in /etc/apt/sources.list.d/*.list files without
+        # even having /etc/apt/sources.list
+        sudo touch /etc/apt/sources.list
         sudo cp /etc/apt/sources.list /etc/kolla/sources.list
-        sudo cat /etc/apt/sources.list.available.d/ubuntu-cloud-archive-pike.list | sudo tee -a /etc/kolla/sources.list
+        sudo cat /etc/apt/sources.list.d/*.list >> /etc/kolla/sources.list
         # Append non-infra provided repos to list
         cat << EOF | sudo tee -a /etc/kolla/sources.list
-deb http://nyc2.mirrors.digitalocean.com/mariadb/repo/10.0/ubuntu xenial main
-deb http://repo.percona.com/apt xenial main
-deb http://packages.elastic.co/elasticsearch/2.x/debian stable main
-deb http://packages.elastic.co/kibana/4.6/debian stable main
+deb [arch=amd64] https://artifacts.elastic.co/packages/5.x/apt stable main
+deb https://packages.grafana.com/oss/deb stable main
+deb http://buster-train.debian.net/debian buster-train-backports main
+deb http://buster-train.debian.net/debian buster-train-backports-nochange main
+deb http://packages.treasuredata.com/3/debian/stretch stretch contrib
 EOF
     fi
 }
