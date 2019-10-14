@@ -14,6 +14,12 @@
             "optional": true,
             "owner": "prometheus",
             "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/extras/*",
+            "dest": "/etc/prometheus/extras/",
+            "preserve_properties": true,
+            "optional": true
         }
 {% endif %}
     ],
@@ -25,6 +31,11 @@
         },
         {
             "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:kolla",
+            "recurse": true
+        },
+        {
+            "path": "/etc/prometheus/extras/",
             "owner": "prometheus:kolla",
             "recurse": true
         }
