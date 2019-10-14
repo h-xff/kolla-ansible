@@ -150,7 +150,7 @@ def copy_to_host(module):
     mode = int(module.params.get('mode'), 0)
     sha1 = module.params.get('sha1')
     sha256 = module.params.get('sha256')
-    src = module.params.get('src')
+    src = module.params.get(str('src'))
 
     data = base64.b64decode(src)
     raw_data = zlib.decompress(data) if compress else data
