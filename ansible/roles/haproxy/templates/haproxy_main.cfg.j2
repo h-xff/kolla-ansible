@@ -34,6 +34,9 @@ defaults
 
 listen stats
    bind {{ api_interface_address }}:{{ haproxy_stats_port }}
+{% if enable_external_haproxy_stats | bool %}
+   bind {{ network_interface_address }}:{{ haproxy_stats_port }}
+{% endif %}
    mode http
    stats enable
    stats uri /
