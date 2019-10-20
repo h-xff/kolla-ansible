@@ -40,7 +40,7 @@ function setup_config {
     fi
 
     if [[ $ACTION == "zun" ]]; then
-        GATE_IMAGES+=",zun,kuryr,etcd"
+        GATE_IMAGES+=",zun,kuryr,etcd,cinder,iscsid,tgtd"
     fi
 
     if [[ $ACTION == "scenario_nfv" ]]; then
