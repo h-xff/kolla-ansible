@@ -21,7 +21,7 @@
 
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
-      when: scenario == "cinder-lvm" or is_ceph
+      when: scenario in ["cinder-lvm", "zun"] or is_ceph
       become: true
       vars:
         disk_type: "{{ ceph_storetype if is_ceph else 'cinder-lvm' }}"
