@@ -110,6 +110,25 @@
         tags: chrony,
         when: enable_chrony | bool }
 
+- name: Set nova console proxy facts for haproxy
+  gather_facts: false
+  hosts:
+    - nova-novncproxy
+    - nova-serialproxy
+    - nova-spicehtml5proxy
+    - '&enable_nova_True'
+  tags:
+    - nova
+    - nova-cell
+  tasks:
+    - import_role:
+        name: nova-cell
+        tasks_from: loadbalancer_groups
+      when:
+        - enable_nova | bool
+        - enable_haproxy | bool
+        - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
+
 - name: Apply role haproxy
   gather_facts: false
   hosts:

@@ -288,19 +288,33 @@ nova
 {% endif %}
 
 [nova-novncproxy:children]
+{% if scenario == 'cells' %}
+# Deploy novncproxy in each cell
+{% for host in hostvars %}
+{% set cell_name = 'cell' ~ loop.index %}
+{{ cell_name }}
+{% endfor %}
+{% else %}
 nova
+{% endif %}
 
 [nova-scheduler:children]
 nova
 
 [nova-spicehtml5proxy:children]
+# In the cells test we choose to deploy the novncproxy and not this
+{% if scenario != 'cells' %}
 nova
+{% endif %}
 
 [nova-compute-ironic:children]
 nova
 
 [nova-serialproxy:children]
+# In the cells test we choose to deploy the novncproxy and not this
+{% if scenario != 'cells' %}
 nova
+{% endif %}
 
 # Neutron
 [neutron-server:children]
