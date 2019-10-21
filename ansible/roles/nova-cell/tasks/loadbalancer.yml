@@ -20,14 +20,9 @@
 
 - import_tasks: proxy_loadbalancer.yml
   vars:
-    # Default is necessary because this play may not be targetting the hosts in
-    # the nova-novncproxy group, and therefore they would not have role
-    # defaults defined. If we put these variables in group_vars, then they
-    # cannot be overridden by the inventory.
     cell_proxy_groups: >-
-      {{ groups['nova-novncproxy'] |
+      {{ groups['nova-novncproxy'] | default ([]) |
          map('extract', hostvars, 'nova_cell_novncproxy_group') |
-         map('default', 'nova-novncproxy') |
          unique |
          list }}
     cell_proxy_service_name: nova-novncproxy
@@ -56,14 +51,9 @@
 
 - import_tasks: proxy_loadbalancer.yml
   vars:
-    # Default is necessary because this play may not be targetting the hosts in
-    # the nova-spicehtml5proxy group, and therefore they would not have role
-    # defaults defined. If we put these variables in group_vars, then they
-    # cannot be overridden by the inventory.
     cell_proxy_groups: >-
-      {{ groups['nova-spicehtml5proxy'] |
+      {{ groups['nova-spicehtml5proxy'] | default([]) |
          map('extract', hostvars, 'nova_cell_spicehtml5proxy_group') |
-         map('default', 'nova-spicehtml5proxy') |
          unique |
          list }}
     cell_proxy_service_name: nova-spicehtml5proxy
@@ -88,14 +78,9 @@
 
 - import_tasks: proxy_loadbalancer.yml
   vars:
-    # Default is necessary because this play may not be targetting the hosts in
-    # the nova-serialproxy group, and therefore they would not have role
-    # defaults defined. If we put these variables in group_vars, then they
-    # cannot be overridden by the inventory.
     cell_proxy_groups: >-
-      {{ groups['nova-serialproxy'] |
+      {{ groups['nova-serialproxy'] | default ([]) |
          map('extract', hostvars, 'nova_cell_serialproxy_group') |
-         map('default', 'nova-serialproxy') |
          unique |
          list }}
     cell_proxy_service_name: nova-serialproxy

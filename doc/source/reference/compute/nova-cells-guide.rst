@@ -208,8 +208,20 @@ services are placed, the following variables are used:
 * ``nova_cell_spicehtml5proxy_group``
 
 For backwards compatibility, these are set by default to the original group
-names.  For a multi-cell deployment, they should be set to the name of a group
-containing only the compute hosts in that cell.
+names. For a multi-cell deployment, the cell name is used to form default
+group names for each cell, which can be overridden if required. For example,
+for a cell called ``cell1``, the default group names become:
+
+* ``nova_cell_compute_group``: ``cell1-compute``
+* ``nova_cell_compute_ironic_group``: ``cell1-control``
+* ``nova_cell_conductor_group`` : ``cell1-control``
+* ``nova_cell_novncproxy_group``: ``cell1-control``
+* ``nova_cell_serialproxy_group``: ``cell1-control``
+* ``nova_cell_spicehtml5proxy_group``: ``cell-control``
+
+If using these defaults, care should be taken to ensure that matching groups
+are defined in the inventory. Note that control groups currently cannot
+be shared between cells, and compute groups are always specific to a cell.
 
 Example
 ~~~~~~~
@@ -222,45 +234,45 @@ Inventory:
 .. code-block:: INI
 
    [compute:children]
-   compute-cell1
-   compute-cell2
+   cell1-compute
+   custom-group-name-for-cell2-compute
 
    [nova-conductor:children]
-   cell-control-cell1
-   cell-control-cell2
+   cell1-control
+   cell2-control
 
    [nova-novncproxy:children]
-   cell-control-cell1
-   cell-control-cell2
+   cell1-control
+   cell2-control
 
    [nova-spicehtml5proxy:children]
-   cell-control-cell1
-   cell-control-cell2
+   cell1-control
+   cell2-control
 
    [nova-serialproxy:children]
-   cell-control-cell1
-   cell-control-cell2
+   cell1-control
+   cell2-control
 
    [cell1:children]
-   compute-cell1
-   cell-control-cell1
+   cell1-compute
+   cell1-control
 
    [cell2:children]
-   compute-cell2
-   cell-control-cell2
+   custom-group-name-for-cell2-compute
+   cell2-control
 
-   [compute-cell1]
+   [cell1-compute]
    compute01
    compute02
 
-   [compute-cell2]
+   [custom-group-name-for-cell2-compute]
    compute03
    compute04
 
-   [cell-control-cell1]
+   [cell1-control]
    cell-control01
 
-   [cell-control-cell2]
+   [cell2-control]
    cell-control02
 
 Cell1 group variables (``group_vars/cell1``):
@@ -268,28 +280,19 @@ Cell1 group variables (``group_vars/cell1``):
 .. code-block:: yaml
 
    nova_cell_name: cell1
-   nova_cell_compute_group: compute-cell1
-   nova_cell_conductor_group: cell-control-cell1
-   nova_cell_novncproxy_group: cell-control-cell1
-   nova_cell_serialproxy_group: cell-control-cell1
-   nova_cell_spicehtml5proxy_group: cell-control-cell1
 
 Cell2 group variables (``group_vars/cell2``):
 
 .. code-block:: yaml
 
    nova_cell_name: cell2
-   nova_cell_compute_group: compute-cell2
-   nova_cell_conductor_group: cell-control-cell2
-   nova_cell_novncproxy_group: cell-control-cell2
-   nova_cell_serialproxy_group: cell-control-cell2
-   nova_cell_spicehtml5proxy_group: cell-control-cell2
+   nova_cell_compute_group: custom-group-name-for-cell2-compute
+   nova_novncproxy_port: 6082
 
-Note that these example cell group variables specify groups for all console
-proxy services for completeness. You will need to ensure that there are no
-port collisions. For example, if in both cell1 and cell2, you use the default
-``novncproxy`` console proxy, you could add ``nova_novncproxy_port: 6082``
-to the cell2 group variables to prevent a collision with cell1.
+Note that since the cell console proxies are exposed via HAProxy, care must
+be taken to avoid port collisions. In this case we use the default
+``novncproxy``, so in Cell2 we set a custom port for this to prevent a
+collision with Cell1.
 
 Databases
 ---------
