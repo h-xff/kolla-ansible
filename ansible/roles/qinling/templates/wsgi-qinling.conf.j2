@@ -27,7 +27,7 @@ TraceEnable off
   LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
   CustomLog "/var/log/kolla/qinling/qinling_api_wsgi_access.log" logformat
   WSGIApplicationGroup %{GLOBAL}
-  WSGIDaemonProcess qinling group=qinling processes={{ openstack_service_workers }} threads=1 user=qinling python-path={{ python_path }}
+  WSGIDaemonProcess qinling group=qinling processes={{ openstack_service_workers }} threads=1 user=qinling python-path={{ python_path }} header-buffer-size=32768
   WSGIProcessGroup qinling
   WSGIScriptAlias / "/var/www/cgi-bin/qinling/wsgi.py"
 </VirtualHost>

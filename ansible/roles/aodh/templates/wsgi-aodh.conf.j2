@@ -25,7 +25,7 @@ TraceEnable off
   LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
   CustomLog "/var/log/kolla/aodh/aodh_wsgi_access.log" logformat
   WSGIApplicationGroup %{GLOBAL}
-  WSGIDaemonProcess aodh group=aodh processes={{ openstack_service_workers }} threads=1 user=aodh python-path={{ python_path }}
+  WSGIDaemonProcess aodh group=aodh processes={{ openstack_service_workers }} threads=1 user=aodh python-path={{ python_path }} header-buffer-size=32768
   WSGIProcessGroup aodh
 {% if aodh_install_type == 'binary' and kolla_base_distro in ['debian', 'ubuntu'] %}
   WSGIScriptAlias / "{{ binary_path }}/python3-aodh-api"

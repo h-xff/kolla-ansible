@@ -11,7 +11,7 @@ TraceEnable off
     LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
     CustomLog "/var/log/kolla/monasca/monasca-api-access.log" logformat
     WSGIApplicationGroup %{GLOBAL}
-    WSGIDaemonProcess monasca-api group=monasca processes={{ openstack_service_workers }} threads=1 user=monasca python-path={{ python_path }}
+    WSGIDaemonProcess monasca-api group=monasca processes={{ openstack_service_workers }} threads=1 user=monasca python-path={{ python_path }} header-buffer-size=32768
     WSGIProcessGroup  monasca-api
     WSGIScriptAlias / {{ wsgi_path }}/wsgi.py
     WSGIPassAuthorization On
