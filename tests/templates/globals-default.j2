@@ -12,6 +12,11 @@ docker_custom_config:
     - {{ infra_dockerhub_mirror }}
 {% endif %}
 
+# NOTE(yoctozepto): triplicating the default timeout of 1m
+# since we are hitting it more often since enabling haproxy
+# in all our jobs
+haproxy_server_timeout: "3m"
+
 # Use a random router id, otherwise it may result in the same router id
 # in the CI gate.
 keepalived_virtual_router_id: "{{ 250 | random(1) }}"
