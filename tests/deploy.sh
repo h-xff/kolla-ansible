@@ -7,6 +7,10 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 
+function run_ansible {
+    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv "$1" |& awk '{ print strftime("%Y-%m-%d %H:%M:%S"), $0; }' &> /tmp/logs/ansible/$2
+}
+
 function deploy {
     RAW_INVENTORY=/etc/kolla/inventory
 
@@ -16,12 +20,12 @@ function deploy {
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
     # Actually do the deployment
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
+    run_ansible prechecks deploy-prechecks
     # TODO(jeffrey4l): add pull action when we have a local registry
     # service in CI
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
-    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv check &> /tmp/logs/ansible/check-deploy
+    run_ansible deploy deploy
+    run_ansible post-deploy post-deploy
+    run_ansible check check-deploy
 
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
