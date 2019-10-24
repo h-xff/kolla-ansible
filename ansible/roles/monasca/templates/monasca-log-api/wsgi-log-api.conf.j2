@@ -5,6 +5,10 @@ Listen {{ api_interface_address | put_address_in_context('url') }}:{{ monasca_lo
 
 TraceEnable off
 
+{% if openstack_logging_debug %}
+LogLevel info
+{% endif %}
+
 <VirtualHost *:{{ monasca_log_api_port }}>
 
     ErrorLog "/var/log/kolla/monasca/monasca-log-api-error.log"

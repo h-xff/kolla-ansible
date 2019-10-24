@@ -6,6 +6,10 @@ ServerSignature Off
 ServerTokens Prod
 TraceEnable off
 
+{% if openstack_logging_debug %}
+LogLevel info
+{% endif %}
+
 <VirtualHost *:{{ freezer_api_port }}>
     WSGIDaemonProcess freezer-api processes={{ openstack_service_workers }} threads=1 user=freezer display-name=%{GROUP}
     WSGIProcessGroup freezer-api
