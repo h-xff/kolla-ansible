@@ -22,15 +22,15 @@ function filter_out_expected_critical {
     # job.
 
     case $1 in
-    */placement-api.log)
-        # Sometimes we see this during upgrade when keystone is down.
-        grep -v "Failed to fetch token data from identity server"
-        ;;
-    */neutron-server.log)
-        # Sometimes we see this during shutdown (upgrade).
-        # See: https://bugs.launchpad.net/neutron/+bug/1863579
-        grep -v "WSREP has not yet prepared node for application use"
-        ;;
+    # */placement-api.log)
+    #     # Sometimes we see this during upgrade when keystone is down.
+    #     grep -v "Failed to fetch token data from identity server"
+    #     ;;
+    # */neutron-server.log)
+    #     # Sometimes we see this during shutdown (upgrade).
+    #     # See: https://bugs.launchpad.net/neutron/+bug/1863579
+    #     grep -v "WSREP has not yet prepared node for application use"
+    #     ;;
     *)
         # We have to provide some pass-through consumer to avoid:
         #   grep: write error: Broken pipe
