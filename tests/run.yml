@@ -443,6 +443,14 @@
             cmd: check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+
+        # Using script rather than shell here because check-keepalived.sh does not
+        # exist in stable branch.
+        - name: Run check-keepalived.sh script
+          script:
+            cmd: check-keepalived.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
       when: is_upgrade
 
 - hosts: primary
@@ -653,6 +661,12 @@
         - name: Run check-logs.sh script
           shell:
             cmd: tests/check-logs.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-keepalived.sh script
+          shell:
+            cmd: tests/check-keepalived.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
       when:
