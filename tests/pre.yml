@@ -143,13 +143,3 @@
         ping_command: "{{ 'ping' if address_family == 'ipv4' else 'ping6' }}"
       command: "{{ ping_command }} -c1 {{ hostvars[item].api_interface_address }}"
       with_inventory_hostnames: all
-
-    # NOTE(yoctozepto): CentOS 7 image uses myhostname plugin for NSS
-    # which creates issues with IPv6-only deployment by providing
-    # an IPv4 address for the current hostname (affects rabbitmq)
-    - name: Disable myhostname NSS plugin
-      become: true
-      replace:
-        path: /etc/nsswitch.conf
-        regexp: ' myhostname'
-        replace: ''
