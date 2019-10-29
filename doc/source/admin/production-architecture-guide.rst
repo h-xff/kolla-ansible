@@ -154,14 +154,6 @@ Because Docker is core dependency of Kolla, proper configuration of Docker can
 change the experience of Kolla significantly. Following section will highlight
 several Docker configuration details relevant to Kolla operators.
 
-Storage driver
---------------
-
-In certain distributions Docker storage driver defaults to devicemapper, which
-can heavily hit performance of builds and deploys. We suggest to use btrfs or
-aufs as driver. More details on which storage driver to use in
-`Docker documentation <https://docs.docker.com/engine/userguide/storagedriver/selectadriver/>`_.
-
 Volumes
 -------
 
