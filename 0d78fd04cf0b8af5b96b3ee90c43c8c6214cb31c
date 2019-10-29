@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_adf4215c",
+        "filename": "ansible/roles/common/templates/conf/filter/02-parser.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 30438
+      },
+      "writtenOn": "2019-10-29T14:20:12Z",
+      "side": 1,
+      "message": "I\u0027ve not seen a mysqld_safe message with a log level here. This is left over from the regex originally used in `input/02-mariadb.conf.j2` where it caught both mysqld_safe and mysqld messages.\nWhether it should be removed for clarity or left to catch mysqld messages still using the old format (just in case) is fine with me either way.",
+      "parentUuid": "3fa7e38b_2df591cb",
+      "range": {
+        "startLine": 4,
+        "startChar": 79,
+        "endLine": 4,
+        "endChar": 89
+      },
+      "revId": "0d78fd04cf0b8af5b96b3ee90c43c8c6214cb31c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_6d0f09e0",
         "filename": "ansible/roles/common/templates/conf/filter/02-parser.conf.j2",
         "patchSetId": 3
@@ -71,6 +95,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_ad674125",
+        "filename": "ansible/roles/common/templates/conf/filter/02-parser.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 30438
+      },
+      "writtenOn": "2019-10-29T14:20:12Z",
+      "side": 1,
+      "message": "One example I found was in the InnodDB output like this:\n\"\"\"\n2018-09-07 12:13:15 7fbde005fb00 InnoDB: Error: Column last_update in table \"mysql\".\"innodb_table_stats\" is INT UNSIGNED NOT NULL but should be BINARY(4) NOT NULL (type mismatch).\n\"\"\"",
+      "parentUuid": "3fa7e38b_6d0f09e0",
+      "range": {
+        "startLine": 14,
+        "startChar": 122,
+        "endLine": 14,
+        "endChar": 133
+      },
+      "revId": "0d78fd04cf0b8af5b96b3ee90c43c8c6214cb31c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_b2ed5c26",
         "filename": "ansible/roles/common/templates/conf/input/02-mariadb.conf.j2",
         "patchSetId": 3
@@ -105,6 +153,30 @@
       "writtenOn": "2019-10-29T11:40:48Z",
       "side": 1,
       "message": "I\u0027m seeing lots of match warnings in the fluentd container stdout. Eg:\n\n`\n2019-10-29 09:57:25 +0000 [warn]: got incomplete line before first line from /var/log/kolla/mariadb/mariadb.log: \"2019-10-29  9:57:25 139690725649152 [Note] WSREP: applier thread exiting (code:0)\\n\"\n2019-10-29 09:57:25 +0000 [warn]: got incomplete line before first line from /var/log/kolla/mariadb/mariadb.log: \"2019-10-29  9:57:25 139690725341952 [Note] WSREP: applier thread exiting (code:6)\\n\"\n2019-10-29 09:57:25 +0000 [warn]: got incomplete line before first line from /var/log/kolla/mariadb/mariadb.log: \"2019-10-29  9:57:25 139690729777920 [Note] WSREP: applier thread exiting (code:6)\\n\"\n2019-10-29 09:57:25 +0000 [warn]: got incomplete line before first line from /var/log/kolla/mariadb/mariadb.log: \"2019-10-29  9:57:25 139690725034752 [Note] WSREP: applier thread exiting (code:6)\\n\"\n`",
+      "parentUuid": "3fa7e38b_b2ed5c26",
+      "range": {
+        "startLine": 9,
+        "startChar": 19,
+        "endLine": 9,
+        "endChar": 26
+      },
+      "revId": "0d78fd04cf0b8af5b96b3ee90c43c8c6214cb31c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_4284570b",
+        "filename": "ansible/roles/common/templates/conf/input/02-mariadb.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 30438
+      },
+      "writtenOn": "2019-10-29T14:20:12Z",
+      "side": 1,
+      "message": "The lowest common denominator for both log formats is the 4 digit year. Presumably `/^(\\d{6}|\\d{4}-\\d{2}-\\d{2})/` would also work if you were worried about multiline logs starting with 4 digits. \nI\u0027m cautious about adding more regex than necessary for the sake of performance though.",
       "parentUuid": "3fa7e38b_b2ed5c26",
       "range": {
         "startLine": 9,
