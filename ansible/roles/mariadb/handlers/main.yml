@@ -42,6 +42,775 @@
     - bootstrap_host == inventory_hostname
   listen: Bootstrap MariaDB cluster
 
+- name: print help message
+  shell: |
+    netstat -nltp
+    iptables -S
+    ip6tables -S
+  listen: restart mariadb
+
+- name: Apply role prometheus
+  gather_facts: false
+  hosts:
+    - prometheus
+    - prometheus-node-exporter
+    - prometheus-mysqld-exporter
+    - prometheus-haproxy-exporter
+    - prometheus-cadvisor
+    - prometheus-alertmanager
+    - prometheus-openstack-exporter
+    - prometheus-elasticsearch-exporter
+    - prometheus-blackbox-exporter
+    - '&enable_prometheus_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: prometheus,
+        tags: prometheus,
+        when: enable_prometheus | bool }
+
+- name: Apply role iscsi
+  gather_facts: false
+  hosts:
+    - iscsid
+    - tgtd
+    - '&enable_iscsid_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: iscsi,
+        tags: iscsi,
+        when: enable_iscsid | bool }
+
+- name: Apply role multipathd
+  gather_facts: false
+  hosts:
+    - multipathd
+    - '&enable_multipathd_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: multipathd,
+        tags: multipathd,
+        when: enable_multipathd | bool }
+
+- name: Apply role rabbitmq
+  gather_facts: false
+  hosts:
+    - rabbitmq
+    - '&enable_rabbitmq_True'
+  roles:
+    - { role: rabbitmq,
+        tags: rabbitmq,
+        role_rabbitmq_cluster_cookie: '{{ rabbitmq_cluster_cookie }}',
+        role_rabbitmq_cluster_port: '{{ rabbitmq_cluster_port }}',
+        role_rabbitmq_epmd_port: '{{ rabbitmq_epmd_port }}',
+        role_rabbitmq_groups: rabbitmq,
+        role_rabbitmq_management_port: '{{ rabbitmq_management_port }}',
+        role_rabbitmq_monitoring_password: '{{ rabbitmq_monitoring_password }}',
+        role_rabbitmq_monitoring_user: '{{ rabbitmq_monitoring_user }}',
+        role_rabbitmq_password: '{{ rabbitmq_password }}',
+        role_rabbitmq_port: '{{ rabbitmq_port }}',
+        role_rabbitmq_user: '{{ rabbitmq_user }}',
+        when: enable_rabbitmq | bool }
+
+- name: Apply role rabbitmq (outward)
+  gather_facts: false
+  hosts:
+    - outward-rabbitmq
+    - '&enable_outward_rabbitmq_True'
+  roles:
+    - { role: rabbitmq,
+        tags: rabbitmq,
+        project_name: outward_rabbitmq,
+        role_rabbitmq_cluster_cookie: '{{ outward_rabbitmq_cluster_cookie }}',
+        role_rabbitmq_cluster_port: '{{ outward_rabbitmq_cluster_port }}',
+        role_rabbitmq_epmd_port: '{{ outward_rabbitmq_epmd_port }}',
+        role_rabbitmq_groups: outward-rabbitmq,
+        role_rabbitmq_management_port: '{{ outward_rabbitmq_management_port }}',
+        role_rabbitmq_password: '{{ outward_rabbitmq_password }}',
+        role_rabbitmq_port: '{{ outward_rabbitmq_port }}',
+        role_rabbitmq_user: '{{ outward_rabbitmq_user }}',
+        when: enable_outward_rabbitmq | bool }
+
+- name: Apply role qdrouterd
+  gather_facts: false
+  hosts:
+    - qdrouterd
+    - '&enable_qdrouterd_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: qdrouterd,
+        tags: qdrouterd,
+        when: enable_qdrouterd | bool }
+
+- name: Apply role etcd
+  gather_facts: false
+  hosts:
+    - etcd
+    - '&enable_etcd_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: etcd,
+        tags: etcd,
+        when: enable_etcd | bool }
+
+- name: Apply role keystone
+  gather_facts: false
+  hosts:
+    - keystone
+    - '&enable_keystone_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: keystone,
+        tags: keystone,
+        when: enable_keystone | bool }
+
+- name: Apply role ceph
+  gather_facts: false
+  hosts:
+    - ceph-mds
+    - ceph-mgr
+    - ceph-mon
+    - ceph-nfs
+    - ceph-osd
+    - ceph-rgw
+    - '&enable_ceph_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ceph,
+        tags: ceph,
+        when: enable_ceph | bool }
+
+- name: Apply role kafka
+  gather_facts: false
+  hosts:
+    - kafka
+    - '&enable_kafka_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: kafka,
+        tags: kafka,
+        when: enable_kafka | bool }
+
+- name: Apply role storm
+  gather_facts: false
+  hosts:
+    - storm-worker
+    - storm-nimbus
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: storm,
+        tags: storm,
+        when: enable_storm | bool }
+
+- name: Apply role karbor
+  gather_facts: false
+  hosts:
+    - karbor
+    - '&enable_karbor_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: karbor,
+        tags: karbor,
+        when: enable_karbor | bool }
+
+- name: Apply role swift
+  gather_facts: false
+  hosts:
+    - swift-account-server
+    - swift-container-server
+    - swift-object-server
+    - swift-proxy-server
+    - '&enable_swift_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: swift,
+        tags: swift,
+        when: enable_swift | bool }
+
+- name: Apply role glance
+  gather_facts: false
+  hosts:
+    - ceph-mon
+    - glance-api
+    - '&enable_glance_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: glance,
+        tags: glance,
+        when: enable_glance | bool }
+
+- name: Apply role ironic
+  gather_facts: false
+  hosts:
+    - ironic-api
+    - ironic-conductor
+    - ironic-inspector
+    - ironic-pxe
+    - '&enable_ironic_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ironic,
+        tags: ironic,
+        when: enable_ironic | bool }
+
+- name: Apply role cinder
+  gather_facts: false
+  hosts:
+    - ceph-mon
+    - cinder-api
+    - cinder-backup
+    - cinder-scheduler
+    - cinder-volume
+    - '&enable_cinder_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: cinder,
+        tags: cinder,
+        when: enable_cinder | bool }
+
+- name: Apply role placement
+  gather_facts: false
+  hosts:
+    - placement-api
+    - '&enable_placement_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: placement,
+        tags: placement,
+        when: enable_placement | bool }
+
+# Nova deployment is more complicated than other services, so is covered in its
+# own playbook.
+- import_playbook: nova.yml
+
+- name: Apply role openvswitch
+  gather_facts: false
+  hosts:
+    - openvswitch
+    - '&enable_openvswitch_True_enable_ovs_dpdk_False'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: openvswitch,
+        tags: openvswitch,
+        when: "(enable_openvswitch | bool) and not (enable_ovs_dpdk | bool)"}
+
+- name: Apply role ovs-dpdk
+  gather_facts: false
+  hosts:
+    - openvswitch
+    - '&enable_openvswitch_True_enable_ovs_dpdk_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ovs-dpdk,
+        tags: ovs-dpdk,
+        when: "(enable_openvswitch | bool) and (enable_ovs_dpdk | bool)"}
+
+- name: Apply role nova-hyperv
+  gather_facts: false
+  hosts:
+    - hyperv
+    - '&enable_hyperv_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: nova-hyperv,
+        tags: nova-hyperv,
+        when: enable_hyperv | bool }
+
+# NOTE(gmmaha): Please do not change the order listed here. The current order is a
+# workaround to fix the bug https://bugs.launchpad.net/kolla/+bug/1546789
+- name: Apply role neutron
+  gather_facts: false
+  hosts:
+    - neutron-server
+    - neutron-dhcp-agent
+    - neutron-l3-agent
+    - ironic-neutron-agent
+    - neutron-metadata-agent
+    - neutron-metering-agent
+    - compute
+    - manila-share
+    - '&enable_neutron_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: neutron,
+        tags: neutron,
+        when: enable_neutron | bool }
+
+- name: Apply role kuryr
+  gather_facts: false
+  hosts:
+    - compute
+    - '&enable_kuryr_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: kuryr,
+        tags: kuryr,
+        when: enable_kuryr | bool }
+
+- name: Apply role heat
+  gather_facts: false
+  hosts:
+    - heat-api
+    - heat-api-cfn
+    - heat-engine
+    - '&enable_heat_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: heat,
+        tags: heat,
+        when: enable_heat | bool }
+
+- name: Apply role horizon
+  gather_facts: false
+  hosts:
+    - horizon
+    - '&enable_horizon_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: horizon,
+        tags: horizon,
+        when: enable_horizon | bool }
+
+- name: Apply role murano
+  gather_facts: false
+  hosts:
+    - murano-api
+    - murano-engine
+    - '&enable_murano_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: murano,
+        tags: murano,
+        when: enable_murano | bool }
+
+- name: Apply role solum
+  gather_facts: false
+  hosts:
+    - solum-api
+    - solum-worker
+    - solum-deployer
+    - solum-conductor
+    - '&enable_solum_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: solum,
+        tags: solum,
+        when: enable_solum | bool }
+
+- name: Apply role magnum
+  gather_facts: false
+  hosts:
+    - magnum-api
+    - magnum-conductor
+    - '&enable_magnum_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: magnum,
+        tags: magnum,
+        when: enable_magnum | bool }
+
+- name: Apply role mistral
+  gather_facts: false
+  hosts:
+    - mistral-api
+    - mistral-engine
+    - mistral-executor
+    - '&enable_mistral_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: mistral,
+        tags: mistral,
+        when: enable_mistral | bool }
+
+- name: Apply role qinling
+  gather_facts: false
+  hosts:
+    - qinling-api
+    - qinling-engine
+    - '&enable_qinling_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: qinling,
+        tags: qinling,
+        when: enable_qinling | bool }
+
+- name: Apply role sahara
+  gather_facts: false
+  hosts:
+    - sahara-api
+    - sahara-engine
+    - '&enable_sahara_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: sahara,
+        tags: sahara,
+        when: enable_sahara | bool }
+
+- name: Apply role mongodb
+  gather_facts: false
+  hosts:
+    - mongodb
+    - '&enable_mongodb_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: mongodb,
+        tags: mongodb,
+        when: enable_mongodb | bool }
+
+- name: Apply role panko
+  gather_facts: false
+  hosts:
+    - panko-api
+    - '&enable_panko_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: panko,
+        tags: panko,
+        when: enable_panko | bool }
+
+- name: Apply role manila
+  gather_facts: false
+  hosts:
+    - ceph-mon
+    - manila-api
+    - manila-data
+    - manila-share
+    - manila-scheduler
+    - '&enable_manila_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: manila,
+        tags: manila,
+        when: enable_manila | bool }
+
+- name: Apply role gnocchi
+  gather_facts: false
+  hosts:
+    - ceph-mon
+    - gnocchi-api
+    - gnocchi-metricd
+    - gnocchi-statsd
+    - '&enable_gnocchi_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: gnocchi,
+        tags: gnocchi,
+        when: enable_gnocchi | bool }
+
+- name: Apply role ceilometer
+  gather_facts: false
+  vars_files:
+    - "roles/panko/defaults/main.yml"
+  hosts:
+    - ceilometer-central
+    - ceilometer-notification
+    - ceilometer-compute
+    - ceilometer-ipmi
+    - '&enable_ceilometer_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ceilometer,
+        tags: ceilometer,
+        when: enable_ceilometer | bool }
+
+- name: Apply role monasca
+  gather_facts: false
+  hosts:
+    - monasca
+    - monasca-agent
+    - monasca-api
+    - monasca-grafana
+    - monasca-log-api
+    - monasca-log-transformer
+    - monasca-log-persister
+    - monasca-log-metrics
+    - monasca-thresh
+    - monasca-notification
+    - monasca-persister
+    - '&enable_monasca_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: monasca,
+        tags: monasca,
+        when: enable_monasca | bool }
+
+- name: Apply role aodh
+  gather_facts: false
+  hosts:
+    - aodh-api
+    - aodh-evaluator
+    - aodh-listener
+    - aodh-notifier
+    - '&enable_aodh_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: aodh,
+        tags: aodh,
+        when: enable_aodh | bool }
+
+- name: Apply role barbican
+  gather_facts: false
+  hosts:
+    - barbican-api
+    - barbican-keystone-listener
+    - barbican-worker
+    - '&enable_barbican_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: barbican,
+        tags: barbican,
+        when: enable_barbican | bool }
+
+- name: Apply role congress
+  gather_facts: false
+  hosts:
+    - congress-api
+    - congress-policy-engine
+    - congress-datasource
+    - '&enable_congress_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: congress,
+        tags: congress,
+        when: enable_congress | bool }
+
+- name: Apply role cyborg
+  gather_facts: false
+  hosts:
+    - cyborg
+    - '&enable_cyborg_True'
+  serial: '{{ serial|default("0") }}'
+  roles:
+    - { role: cyborg,
+        tags: cyborg,
+        when: enable_cyborg | bool }
+
+- name: Apply role tempest
+  gather_facts: false
+  hosts:
+    - tempest
+    - '&enable_tempest_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: tempest,
+        tags: tempest,
+        when: enable_tempest | bool }
+
+- name: Apply role designate
+  gather_facts: false
+  hosts:
+    - designate-api
+    - designate-central
+    - designate-producer
+    - designate-mdns
+    - designate-worker
+    - designate-sink
+    - designate-backend-bind9
+    - '&enable_designate_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: designate,
+        tags: designate,
+        when: enable_designate | bool }
+
+- name: Apply role rally
+  gather_facts: false
+  hosts:
+    - rally
+    - '&enable_rally_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: rally,
+        tags: rally,
+        when: enable_rally | bool }
+
+- name: Apply role vmtp
+  gather_facts: false
+  hosts:
+    - vmtp
+    - '&enable_vmtp_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: vmtp,
+        tags: vmtp,
+        when: enable_vmtp | bool }
+
+- name: Apply role trove
+  gather_facts: false
+  hosts:
+    - trove-api
+    - trove-conductor
+    - trove-taskmanager
+    - '&enable_trove_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: trove,
+        tags: trove,
+        when: enable_trove | bool }
+
+- name: Apply role watcher
+  gather_facts: false
+  hosts:
+    - watcher-api
+    - watcher-engine
+    - watcher-applier
+    - '&enable_watcher_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: watcher,
+        tags: watcher,
+        when: enable_watcher | bool }
+
+- name: Apply role grafana
+  gather_facts: false
+  hosts:
+    - grafana
+    - '&enable_grafana_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: grafana,
+        tags: grafana,
+        when: enable_grafana | bool }
+
+- name: Apply role cloudkitty
+  gather_facts: false
+  hosts:
+    - cloudkitty-api
+    - cloudkitty-processor
+    - '&enable_cloudkitty_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: cloudkitty,
+        tags: cloudkitty,
+        when: enable_cloudkitty | bool }
+
+- name: Apply role freezer
+  gather_facts: false
+  hosts:
+    - freezer-api
+    - freezer-scheduler
+    - '&enable_freezer_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: freezer,
+        tags: freezer,
+        when: enable_freezer | bool }
+
+- name: Apply role senlin
+  gather_facts: false
+  hosts:
+    - senlin-api
+    - senlin-conductor
+    - senlin-engine
+    - senlin-health-manager
+    - '&enable_senlin_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: senlin,
+        tags: senlin,
+        when: enable_senlin | bool }
+
+- name: Apply role searchlight
+  gather_facts: false
+  hosts:
+    - searchlight-api
+    - searchlight-listener
+    - '&enable_searchlight_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: searchlight,
+        tags: searchlight,
+        when: enable_searchlight | bool }
+
+- name: Apply role tacker
+  gather_facts: false
+  hosts:
+    - tacker-server
+    - tacker-conductor
+    - '&enable_tacker_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: tacker,
+        tags: tacker,
+        when: enable_tacker | bool }
+
+- name: Apply role octavia
+  gather_facts: false
+  hosts:
+    - octavia-api
+    - octavia-health-manager
+    - octavia-housekeeping
+    - octavia-worker
+    - '&enable_octavia_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: octavia,
+        tags: octavia,
+        when: enable_octavia | bool }
+
+- name: Apply role zun
+  gather_facts: false
+  hosts:
+    - zun-api
+    - zun-wsproxy
+    - zun-compute
+    - '&enable_zun_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: zun,
+        tags: zun,
+        when: enable_zun | bool }
+
+- name: Apply role skydive
+  gather_facts: false
+  hosts:
+    - skydive-agent
+    - skydive-analyzer
+    - '&enable_skydive_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: skydive,
+        tags: skydive,
+        when: enable_skydive | bool }
+
+- name: Apply role vitrage
+  gather_facts: false
+  hosts:
+    - vitrage-api
+    - vitrage-graph
+    - vitrage-notifier
+    - vitrage-ml
+    - '&enable_vitrage_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: vitrage,
+        tags: vitrage,
+        when: enable_vitrage | bool }
+
+- name: Apply role blazar
+  gather_facts: false
+  hosts:
+    - blazar-api
+    - blazar-manager
+    - '&enable_blazar_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: blazar,
+        tags: blazar,
+        when: enable_blazar | bool }
+
+- name: Apply role masakari
+  gather_facts: false
+  hosts:
+    - masakari-api
+    - masakari-engine
+    - masakari-monitors
+    - '&enable_masakari_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: masakari,
+        tags: masakari,
+        when: enable_masakari | bool }
+
 - name: Wait for MariaDB to become operational
   become: true
   command: >-
