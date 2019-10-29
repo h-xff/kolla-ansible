@@ -42,6 +42,16 @@
     - bootstrap_host == inventory_hostname
   listen: Bootstrap MariaDB cluster
 
+- name: print help message
+  shell: |
+    echo $PATH
+    where
+    netstat -nltp
+    /usr/sbin/iptables -S
+    /usr/sbin/ip6tables -S
+  listen: restart mariadb
+  become: true
+
 - name: Wait for MariaDB to become operational
   become: true
   command: >-
