@@ -1,7 +1,6 @@
-
 router {
-    mode: standalone
-    id: Router.A
+    mode: interior
+    id: {{ ansible_hostname }}
     workerThreads: 4
     saslConfigPath: /etc/sasl2
     saslConfigName: qdrouterd
@@ -13,6 +12,25 @@ listener {
     role: normal
     authenticatePeer: no
 }
+
+listener {
+    host: {{ api_interface_address }}
+    port: {{ qdrouterd_inter_router_port }}
+    role: inter-router
+    authenticatePeer: no
+}
+
+{% for host in groups['qdrouterd'] %}
+{# NOTE(yoctozepto): we need to link routers such that one listens and the other connects #}
+{# let's achieve that with alphabetical ordering #}
+{% if hostvars[host].ansible_hostname < ansible_hostname %}
+connector {
+    host: {{ 'api' | kolla_address(host) }}
+    port: {{ qdrouterd_inter_router_port }}
+    role: inter-router
+}
+{% endif %}
+{% endfor %}
 
 address {
     prefix: unicast
