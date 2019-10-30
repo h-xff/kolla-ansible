@@ -26,7 +26,7 @@ function setup_openstack_clients {
 
 function setup_config {
     if [[ $ACTION != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,qdrouterd,horizon,chrony,heat,placement"
     else
         GATE_IMAGES="bifrost"
     fi
