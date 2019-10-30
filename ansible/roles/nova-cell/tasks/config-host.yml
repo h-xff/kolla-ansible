@@ -1,4 +1,14 @@
 ---
+# NOTE(osmanlicilegi): when docker default iptables rules
+# are disabled, we need to manually load br_netfilter module.
+- name: Load and persist br_netfilter module
+  import_role:
+    role: module-load
+  vars:
+    modules:
+      - { name: br_netfilter }
+  when: docker_disable_default_iptables_rules | bool
+
 - name: Setting sysctl values
   become: true
   sysctl:
