@@ -106,6 +106,7 @@
     name: pip
     virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
+  environment: "{{ proxy_env }}"
   become: True
   when: easy_install_available
 
@@ -115,6 +116,7 @@
     state: latest
     virtualenv: "{{ virtualenv }}"
     virtualenv_site_packages: "{{ virtualenv_site_packages }}"
+  environment: "{{ proxy_env }}"
   become: True
   when: virtualenv is not none
 
@@ -124,6 +126,7 @@
     state: latest
     virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
+  environment: "{{ proxy_env }}"
   become: True
 
 - name: Remove packages
