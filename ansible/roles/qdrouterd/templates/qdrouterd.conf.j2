@@ -1,9 +1,8 @@
-
 router {
-    mode: standalone
-    id: Router.A
+    mode: interior
+    id: {{ ansible_hostname }}
     workerThreads: 4
-    saslConfigPath: /etc/sasl2
+    saslConfigDir: /etc/sasl2
     saslConfigName: qdrouterd
 }
 
@@ -11,48 +10,50 @@ listener {
     host: {{ api_interface_address }}
     port: {{ qdrouterd_port }}
     role: normal
-    authenticatePeer: no
+    authenticatePeer: yes
+    saslMechanisms: PLAIN
 }
 
-address {
-    prefix: unicast
-    distribution: closest
+listener {
+    host: {{ api_interface_address }}
+    port: {{ qdrouterd_inter_router_port }}
+    role: inter-router
+    authenticatePeer: yes
+    saslMechanisms: PLAIN
 }
-address {
-    prefix: exclusive
-    distribution: closest
+
+{% for host in groups['qdrouterd'] %}
+{# NOTE(yoctozepto): we need to link routers such that one listens and the other connects #}
+{# let's achieve that with alphabetical ordering #}
+{% if hostvars[host].ansible_hostname < ansible_hostname %}
+connector {
+    host: {{ 'api' | kolla_address(host) }}
+    port: {{ qdrouterd_inter_router_port }}
+    role: inter-router
+    saslMechanisms: PLAIN
+    saslUsername: {{ qdrouterd_user }}
+    saslPassword: {{ qdrouterd_password }}
 }
-address {
-    prefix: broadcast
-    distribution: multicast
-}
+{% endif %}
+{% endfor %}
+
 address {
     prefix: openstack.org/om/rpc/multicast
     distribution: multicast
 }
+
 address {
     prefix: openstack.org/om/rpc/unicast
     distribution: closest
 }
+
 address {
     prefix: openstack.org/om/rpc/anycast
-    distribution: balanced
-}
-address {
-    prefix: openstack.org/om/notify/multicast
-    distribution: multicast
-}
-address {
-    prefix: openstack.org/om/notify/unicast
-    distribution: closest
-}
-address {
-    prefix: openstack.org/om/notify/anycast
     distribution: balanced
 }
 
 log {
     module: DEFAULT
     enable: info+
-    output: /var/log/kolla/qdrouterd/qdrouterd.log
+    outputFile: /var/log/kolla/qdrouterd/qdrouterd.log
 }
