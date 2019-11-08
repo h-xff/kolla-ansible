@@ -55,8 +55,10 @@
   register: apt_install_result
 
 - name: Install deltarpm packages
+  vars:
+    package_name: "{{ 'deltarpm' if ansible_distribution_major_version == '7' else 'drpm' }}"
   package:
-    name: deltarpm
+    name: "{{ package_name }}"
     state: present
     update_cache: yes
   become: True
@@ -101,13 +103,19 @@
   become: True
   when: virtualenv is not none
 
+- name: Detect easy_install availability
+  shell: which easy_install
+  register: which_easy_install
+  failed_when: False
+  changed_when: False
+
 - name: Install pip
   easy_install:
     name: pip
     virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
   become: True
-  when: easy_install_available
+  when: which_easy_install.rc == 0
 
 - name: Install latest pip in the virtualenv
   pip:
