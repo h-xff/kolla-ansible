@@ -372,19 +372,44 @@
 # https://bugs.launchpad.net/kolla-ansible/+bug/1833069.
 # TODO(mgoddard): Use SIGHUP when this bug has been fixed.
 
+# NOTE(zdenek-dvorak): Nova service containers can run on multiple hosts.
+# Pairs [service host] will be prepared as an input for the restart action
+# and stored in list named "service_list_in_restart_order".
+# Service nova-compute must be restarted as last service.
+# Therefore nova-compute service is removed from list and
+# than added to the end of the list. 
+
 - name: Restart nova services to remove RPC version cap
-  become: true
-  kolla_docker:
-    action: restart_container
-    common_options: "{{ docker_common_options }}"
-    name: "{{ item.value.container_name }}"
+  run_once: true
+  vars:
+    service_list_in_needed_order: "{{ nova_services_require_nova_conf | difference(['nova-compute'])  + ['nova-compute']}}"
+  set_fact:
+    service_list_in_restart_order: "{{(service_list_in_restart_order | default([])) + ( [nova_services[item].container_name ]| \
+                                  product(groups[nova_services[item].group] )|list ) }}"
+  loop: "{{service_list_in_needed_order}}"
   when:
     - kolla_action == 'upgrade'
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-    - item.key in nova_services_require_nova_conf
-    - item.key != 'placement-api'
-  with_dict: "{{ nova_services }}"
+    - item in nova_services
+    - nova_services[item].enabled | bool
+    - item != 'placement-api'
+  listen:
+    - Restart nova-compute container
+    - Restart nova-compute-ironic container
+    - Restart nova-compute-fake containers
+
+# Order of restarted services is defined by order of list elements.
+
+- name: Restart nova services to remove RPC version cap step 2
+  become: true
+  kolla_docker:
+    action: "restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item[0] }}"
+  when:
+    - kolla_action == 'upgrade'
+  run_once: true
+  delegate_to: "{{item[1]}}"
+  loop: "{{service_list_in_restart_order }}"
   listen:
     - Restart nova-compute container
     - Restart nova-compute-ironic container
