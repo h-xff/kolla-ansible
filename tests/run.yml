@@ -157,7 +157,7 @@
         remote_src: true
 
     - name: generate passwords
-      shell: "{{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
+      shell: "{{ ansible_python.executable }} {{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
 
     - name: slurp kolla passwords
       slurp:
@@ -186,6 +186,19 @@
       when:
         need_build_image
       become: true
+
+    - name: ensure python with pip is linked
+      file:
+        src: "/usr/bin/{{ item }}3"
+        dest: "/usr/bin/{{ item }}"
+        state: link
+      become: true
+      when:
+        - ansible_distribution == 'CentOS'
+        - ansible_distribution_major_version == '8'
+      loop:
+        - python
+        - pip
 
     # NOTE(mgoddard): We are using the script module here and later to ensure
     # we use the local copy of these scripts, rather than the one on the remote
