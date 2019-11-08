@@ -8,6 +8,15 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-centos8-source
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-debian-source
     parent: kolla-ansible-base
     nodeset: kolla-ansible-debian
@@ -72,6 +81,24 @@
     name: kolla-ansible-centos-source-ceph
     parent: kolla-ansible-base
     nodeset: kolla-ansible-centos-multi
+    timeout: 9000
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: ceph
+    host-vars:
+      primary:
+        ceph_osd_storetype: filestore
+      secondary1:
+        ceph_osd_storetype: bluestore
+      secondary2:
+        ceph_osd_storetype: bluestore
+
+- job:
+    name: kolla-ansible-centos8-source-ceph
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8-multi
     timeout: 9000
     voting: false
     vars:
