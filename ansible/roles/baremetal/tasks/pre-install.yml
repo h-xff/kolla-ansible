@@ -3,6 +3,8 @@
 - name: "Install python2"
   become: True
   raw: "yum install -y python || (apt-get update && apt-get install -y python2.7)"
+  when:
+    - ansible_distribution != 'CentOS' or ansible_distribution_major_version != '8'
 
 - name: Gather facts
   setup:
