@@ -54,14 +54,6 @@
   when: ansible_os_family == 'Debian'
   register: apt_install_result
 
-- name: Install deltarpm packages
-  package:
-    name: deltarpm
-    state: present
-    update_cache: yes
-  become: True
-  when: ansible_os_family == 'RedHat'
-
 - name: Install yum packages
   package:
     name: "{{ (redhat_pkg_install | join(' ')).split() }}"
