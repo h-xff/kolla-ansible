@@ -88,6 +88,17 @@ registry = 127.0.0.1:4000
 push = ${PUSH}
 logs_dir = /tmp/logs/build
 template_override = /etc/kolla/template_overrides.j2
+EOF
+
+    # TODO(mgoddard): Remove this if block when CentOS 7 is no longer
+    # supported.
+    if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 8 ]]; then
+        cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
+base_tag = 8
+EOF
+    fi
+
+    cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
 
 [profiles]
 gate = ${GATE_IMAGES}
