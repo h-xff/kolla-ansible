@@ -67,6 +67,18 @@
   notify:
     - Restart haproxy container
 
+- name: Copying over haproxy service configuration
+  vars:
+    service: "{{ haproxy_services['haproxy'] }}"
+  copy:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/"
+  become: true
+  with_fileglob:
+    - "{{ node_custom_config }}/haproxy/services.d/*.cfg"
+  notify:
+    - Restart haproxy container
+
 - name: Load and persist keepalived module
   import_role:
     role: module-load
