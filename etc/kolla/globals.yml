@@ -648,3 +648,13 @@
 # Configure telegraf to use the docker daemon itself as an input for
 # telemetry data.
 #telegraf_enable_docker_input: "no"
+
+# This is just for CI testing
+haproxy_processes: "10"
+haproxy_max_connections: "100000"
+haproxy_defaults_balance: "roundrobin"
+haproxy_frontend_http_extra:
+  - "option tcpka"
+  - "http-request set-path %[path,regsub(/+,/,g)]"
+haproxy_backend_http_extra:
+  - "retry-on all-retryable-errors"
