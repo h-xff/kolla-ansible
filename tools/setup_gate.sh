@@ -8,6 +8,8 @@ export PYTHONUNBUFFERED=1
 
 GIT_PROJECT_DIR=$(mktemp -d)
 
+distro_id=$(lsb_release -is)
+
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     virtualenv ~/openstackclient-venv
@@ -61,7 +63,6 @@ install_type = ${INSTALL_TYPE}
 tag = ${TAG}
 profile = gate
 registry = 127.0.0.1:4000
-push = true
 logs_dir = /tmp/logs/build
 template_override = /etc/kolla/template_overrides.j2
 
@@ -69,6 +70,13 @@ template_override = /etc/kolla/template_overrides.j2
 gate = ${GATE_IMAGES}
 EOF
 
+# NOTE(yoctozepto): we cannot build and push at the same time on debian buster
+# see https://github.com/docker/for-linux/issues/711
+    if [[ "Debian" == $distro_id ]]; then
+        echo "push=false" | sudo tee -a /etc/kolla/kolla-build.conf
+    else
+        echo "push=true"  | sudo tee -a /etc/kolla/kolla-build.conf
+    fi
     mkdir -p /tmp/logs/build
 }
 
@@ -104,7 +112,14 @@ function prepare_images {
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
     pushd "${KOLLA_SRC_DIR}"
     sudo tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
-    popd
+    # NOTE(yoctozepto): due to debian buster we push after images are built
+    # see https://github.com/docker/for-linux/issues/711
+    if [[ "Debian" == $distro_id ]]; then
+        for img in $(sudo docker image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
+            sudo docker push $img;
+        done
+        popd
+    fi
 }
 
 setup_openstack_clients
