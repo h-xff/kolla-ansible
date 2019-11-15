@@ -41,7 +41,7 @@ Configure Designate options in ``/etc/kolla/globals.yml``
 
    If multiple nodes are assigned to be Designate workers then you must
    enable a supported coordination backend, currently either 'redis' or
-   'etcd'. The backend choice can be overridden by the
+   'etcd3'. The backend must be set by the
    ``designate_coordination_backend`` variable.
 
 The following additional variables are required depending on which backend you
