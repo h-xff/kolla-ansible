@@ -103,6 +103,6 @@ policy_file = {{ designate_policy_file }}
 {% if designate_coordination_backend == 'redis' %}
 backend_url = {{ redis_connection_string }}
 {% elif designate_coordination_backend == 'etcd' %}
-# NOTE(noxoid): python-etcd3 does not support multiple endpoints
-backend_url = etcd3://{{ 'api' | kolla_address(groups['etcd'][0]) | put_address_in_context('url') }}:{{ etcd_client_port }}
+# NOTE(yoctozepto): etcd3gw does not support multiple endpoints here
+backend_url = etcd3+http://{{ 'api' | kolla_address(groups['etcd'][0]) | put_address_in_context('url') }}:{{ etcd_client_port }}
 {% endif %}
