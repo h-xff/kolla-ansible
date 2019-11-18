@@ -11,7 +11,9 @@
 
 - name: Finalize the upgrade by disallowing older OSDs
   become: true
-  command: "docker exec ceph_mon ceph -m {{ 'storage' | kolla_address }} osd require-osd-release {{ ((ceph_release_command.stdout|from_json).mon | string).split(' ')[4] }}"
+  command: >
+    docker exec ceph_mon ceph -m {{ 'storage' | kolla_address }}
+    osd require-osd-release {{ ((ceph_release_command.stdout|from_json).mon | string).split(' ')[4] }}
   changed_when: false
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   run_once: true
