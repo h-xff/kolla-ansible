@@ -29,7 +29,9 @@
 
 - name: Creating ceph pool
   become: true
-  command: docker exec ceph_mon ceph osd pool create {{ pool_name }} {{ pool_pg_num }} {{ pool_pgp_num }} {{ pool_type }} {{ 'erasure-profile' if pool_type == 'erasure' else '' }} disks
+  command: >
+    docker exec ceph_mon ceph osd pool create {{ pool_name }} {{ pool_pg_num }} {{ pool_pgp_num }}
+    {{ pool_type }} {{ 'erasure-profile' if pool_type == 'erasure' else '' }} disks
   delegate_to: "{{ groups['ceph-mon'][0] }}"
   changed_when: False
   run_once: True
@@ -103,7 +105,7 @@
   run_once: True
   when:
     - ceph_enable_cache | bool
-    - ceph_target_max_bytes != ''
+    - ceph_target_max_bytes
 
 - name: Setting cache target_max_objects
   become: true
@@ -114,4 +116,4 @@
   run_once: True
   when:
     - ceph_enable_cache | bool
-    - ceph_target_max_objects != ''
+    - ceph_target_max_objects
