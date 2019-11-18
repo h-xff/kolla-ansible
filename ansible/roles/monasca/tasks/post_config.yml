@@ -40,7 +40,9 @@
 - name: Lookup Monasca Grafana control plane organisation ID
   uri:
     method: GET
-    url: "{{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}/api/orgs/name/{{ monasca_grafana_control_plane_org }}"
+    url: >
+      {{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}
+      /api/orgs/name/{{ monasca_grafana_control_plane_org }}
     user: '{{ monasca_grafana_admin_username }}'
     password: '{{ monasca_grafana_admin_password }}'
     return_content: true
@@ -51,7 +53,9 @@
 - name: Add {{ monasca_grafana_admin_username }} user to control plane organisation
   uri:
     method: POST
-    url: "{{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}/api/orgs/{{ monasca_grafana_conf_org.json.id }}/users"
+    url: >
+      {{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}
+      /api/orgs/{{ monasca_grafana_conf_org.json.id }}/users
     user: '{{ monasca_grafana_admin_username }}'
     password: '{{ monasca_grafana_admin_password }}'
     body:
@@ -69,7 +73,9 @@
 - name: Switch Monasca Grafana to the control plane organisation
   uri:
     method: POST
-    url: "{{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}/api/user/using/{{ monasca_grafana_conf_org.json.id }}"
+    url: >
+      {{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}
+      /api/user/using/{{ monasca_grafana_conf_org.json.id }}
     user: '{{ monasca_grafana_admin_username }}'
     password: '{{ monasca_grafana_admin_password }}'
     force_basic_auth: true
@@ -89,6 +95,7 @@
   run_once: True
   changed_when: monasca_grafana_datasource_response.status == 200
   failed_when: monasca_grafana_datasource_response.status not in [200, 409] or
-               monasca_grafana_datasource_response.status == 409 and ("Data source with same name already exists" not in  monasca_grafana_datasource_response.json.message|default(""))
+               monasca_grafana_datasource_response.status == 409 and
+               ("Data source with same name already exists" not in  monasca_grafana_datasource_response.json.message|default(""))
   with_dict: "{{ monasca_grafana_data_sources }}"
   when: item.value.enabled | bool
