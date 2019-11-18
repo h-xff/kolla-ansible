@@ -99,7 +99,7 @@
   when:
     - install_result is changed
     - running_containers.rc == 0
-    - running_containers.stdout != ''
+    - running_containers.stdout
   vars:
     install_result: "{{ yum_install_result if ansible_os_family == 'RedHat' else apt_install_result }}"
 
@@ -120,8 +120,7 @@
 
 - name: Install latest pip in the virtualenv
   pip:
-    name: pip
-    state: latest
+    name: pip>19.3
     virtualenv: "{{ virtualenv }}"
     virtualenv_site_packages: "{{ virtualenv_site_packages }}"
   become: True
@@ -129,8 +128,7 @@
 
 - name: Install docker SDK for python
   pip:
-    name: docker
-    state: latest
+    name: docker>2.4.2
     virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
   become: True
