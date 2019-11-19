@@ -4,7 +4,7 @@
   kolla_toolbox:
     module_name: os_port
     module_args:
-      auth: "{{ octavia_user_auth }}"
+      auth: "{{ octavia_system_scope_auth }}"
       cacert: "{{ openstack_cacert }}"
       endpoint_type: "{{ openstack_interface }}"
       region_name: "{{ openstack_region_name }}"
@@ -27,8 +27,12 @@
     --os-interface {{ openstack_interface }}
     --os-auth-url {{ octavia_user_auth.auth_url }}
     --os-identity-api-version 3
-    --os-project-domain-name {{ octavia_user_auth.domain_name }}
+    {% if enable_system_scoped_auth | bool %}
+    --os-system-scope={{ octavia_system_scope_auth.system_scope }}
+    {% else %}
     --os-project-name {{ octavia_user_auth.project_name }}
+    --os-project-domain-name {{ octavia_user_auth.domain_name }}
+    {% endif %}
     --os-region-name {{ openstack_region_name }}
     --os-username {{ octavia_user_auth.username }}
     --os-password {{ octavia_user_auth.password }}

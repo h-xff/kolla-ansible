@@ -54,7 +54,7 @@ function test_hacluster_logged {
 }
 
 function test_masakari_logged {
-    # Source OpenStack credentials
+
     . /etc/kolla/admin-openrc.sh
 
     # Activate virtualenv to access Masakari client
@@ -65,6 +65,8 @@ function test_masakari_logged {
         echo "Unable to create Masakari segment"
         return 1
     fi
+
+    . /etc/kolla/admin-system-scope-openrc.sh
 
     openstack segment host create ternary1 COMPUTE SSH test_segment
     openstack segment host create ternary2 COMPUTE SSH test_segment
