@@ -6,8 +6,12 @@ log_dir = /var/log/kolla/masakari
 region = {{ openstack_region_name }}
 auth_url = {{ keystone_admin_url }}
 user_domain_id = {{ default_user_domain_id }}
-project_name = service
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 username = {{ masakari_keystone_user }}
 password = {{ masakari_keystone_password }}
 cafile = {{ openstack_cacert }}
