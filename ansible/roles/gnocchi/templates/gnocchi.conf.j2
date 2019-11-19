@@ -45,8 +45,12 @@ url = mysql+pymysql://{{ gnocchi_database_user }}:{{ gnocchi_database_password }
 
 [keystone_authtoken]
 www_authenticate_uri = {{ keystone_internal_url }}/v3
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 user_domain_id = {{ default_user_domain_id }}
 username = {{ gnocchi_keystone_user }}
 password = {{ gnocchi_keystone_password }}

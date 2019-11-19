@@ -19,8 +19,12 @@ memcache_security_strategy = ENCRYPT
 memcache_secret_key = {{ memcache_secret_key }}
 memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 www_authenticate_uri = {{ keystone_internal_url }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_name = {{ default_project_domain_name }}
 project_name = service
+{% endif %}
 user_domain_name = {{ default_user_domain_name }}
 username = {{ cyborg_keystone_user }}
 password = {{ cyborg_keystone_password }}
@@ -35,8 +39,13 @@ auth_url = {{ keystone_admin_url }}
 username = {{ placement_keystone_user }}
 password = {{ placement_keystone_password }}
 user_domain_name = {{ default_user_domain_name }}
-project_name = service
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_name = {{ default_project_domain_name }}
+project_name = service
+{% endif %}
+
 region_name = {{ openstack_region_name }}
 cafile = {{ openstack_cacert }}
 valid_interfaces = internal

@@ -102,7 +102,9 @@ function create_resources {
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
-    . /etc/kolla/admin-openrc.sh
+
+    . /etc/kolla/admin-system-scope-openrc.sh
+
     . ~/openstackclient-venv/bin/activate
 
     # Smoke test ironic API.
@@ -122,6 +124,7 @@ function test_ironic_logged {
     create_resources
     wait_for_placement_resources
 
+   . /etc/kolla/admin-openrc.sh
     echo "TESTING: Server creation"
     openstack server create --wait --image cirros --flavor baremetal --key-name mykey --network demo-net kolla_boot_test
     openstack --debug server list
