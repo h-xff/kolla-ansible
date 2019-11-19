@@ -102,7 +102,9 @@ function create_resources {
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
+
     . /etc/kolla/admin-openrc.sh
+
     . ~/openstackclient-venv/bin/activate
 
     # Smoke test ironic API.
