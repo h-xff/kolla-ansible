@@ -22,9 +22,13 @@ enabled_extensions_admin = quotas, reports
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
-project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 username = {{ designate_keystone_user }}
 password = {{ designate_keystone_password }}
 http_connect_timeout = 60
