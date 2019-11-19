@@ -91,6 +91,12 @@ project_name = service
 user_domain_name = {{ default_user_domain_name }}
 project_domain_name = {{ default_project_domain_name }}
 endpoint_override = {{ ironic_internal_endpoint }}/v1
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 {% endif %}
 
 
@@ -115,6 +121,12 @@ project_name = service
 username = {{ cinder_keystone_user }}
 password = {{ cinder_keystone_password }}
 cafile = {{ openstack_cacert }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 {% endif %}
 
 [neutron]
@@ -207,11 +219,15 @@ auth_url = {{ keystone_admin_url }}
 username = {{ placement_keystone_user }}
 password = {{ placement_keystone_password }}
 user_domain_name = {{ default_user_domain_name }}
-project_name = service
-project_domain_name = {{ default_project_domain_name }}
 region_name = {{ openstack_region_name }}
 cafile = {{ openstack_cacert }}
 valid_interfaces = internal
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 
 [notifications]
 {% if enable_ceilometer | bool or enable_designate | bool or enable_neutron_infoblox_ipam_agent | bool %}

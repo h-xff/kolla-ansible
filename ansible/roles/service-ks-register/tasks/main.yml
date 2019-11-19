@@ -112,6 +112,7 @@
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
       with_items: "{{ service_ks_register_users + service_ks_register_user_roles }}"
+      when: not enable_system_scoped_auth | bool
       loop_control:
         label:
           user: "{{ item.user }}"
@@ -121,6 +122,25 @@
       until: service_ks_register_result is success
       retries: "{{ service_ks_register_retries }}"
       delay: "{{ service_ks_register_delay }}"
+
+    - name: "{{ project_name }} | Grant user role system scope"
+      command: >
+        docker exec -t kolla_toolbox openstack
+        --os-auth-url={{ openstack_auth.auth_url }}
+        --os-password={{ openstack_auth.password }}
+        --os-username={{ openstack_auth.username }}
+        --os-user-domain-name {{ openstack_auth.user_domain_name }}
+        --os-system-scope {{ openstack_auth.system_scope }}
+        role add --system all --user {{ item.user }} {{ keystone_admin_user }}
+      register: nova_grant_system_scope
+      with_items: "{{ service_ks_register_users }}"
+      run_once: True
+      when: enable_system_scoped_auth | bool
+      loop_control:
+        label:
+          user: "{{ item.user }}"
+          role: "{{ item.role }}"
+          project: "{{ item.project }}"
 
   become: true
   run_once: True
