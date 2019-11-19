@@ -29,7 +29,10 @@ function deploy {
 }
 
 function init_runonce {
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
     . ~/openstackclient-venv/bin/activate
 
     # Wait for service ready
