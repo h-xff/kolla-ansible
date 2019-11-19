@@ -30,8 +30,10 @@
     - inventory_hostname in groups['zun-wsproxy']
 
 - name: Ensure kuryr enabled for zun
+  fail:
+    msg: "kuryr is required but not enabled"
   run_once: True
-  local_action: fail msg="kuryr is required but not enabled"
+  delegate_to: localhost
   changed_when: false
   when:
     - enable_zun | bool
