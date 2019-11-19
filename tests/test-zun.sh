@@ -7,6 +7,7 @@ export PYTHONUNBUFFERED=1
 
 function test_zun_logged {
     . /etc/kolla/admin-openrc.sh
+
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Zun"
