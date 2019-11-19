@@ -60,6 +60,32 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Checking whether neutron-api-paste.ini file exists
+  vars:
+    service: "{{ neutron_services['neutron-server'] }}"
+  stat:
+    path: "{{ node_custom_config }}/neutron/neutron-api-paste.ini"
+  run_once: True
+  register: check_neutron_api_paste_ini
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Copying over neutron-api-paste.ini
+  vars:
+    service: "{{ neutron_services['neutron-server'] }}"
+  template:
+    src: "{{ node_custom_config }}/neutron/neutron-api-paste.ini"
+    dest: "{{ node_config_directory }}/neutron-server/neutron-api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - check_neutron_api_paste_ini.stat.exists
+  notify:
+    - Restart neutron-api container
+
 - name: Copying over neutron.conf
   become: true
   vars:
