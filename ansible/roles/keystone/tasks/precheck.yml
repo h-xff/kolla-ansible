@@ -45,6 +45,7 @@
 
 - name: Checking fernet_token_expiry
   run_once: true
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
   assert:
     that:
       - fernet_token_expiry is number
@@ -63,3 +64,11 @@
       run schedule as they divide 7 days without remainder.
   when:
     - keystone_token_provider == 'fernet'
+=======
+  command:
+    cmd: awk '/^fernet_token_expiry/ { print $2 }' "{{ node_config }}/globals.yml"
+  delegate_to: localhost
+  register: result
+  changed_when: false
+  failed_when: result.stdout | regex_replace('(60|120|180|240|300|360|600|720|900|1200|1800|3600|7200|10800|14400|21600|28800|43200|86400|604800)', '')  is search(".+")
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)

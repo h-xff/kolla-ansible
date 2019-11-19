@@ -13,7 +13,9 @@
   with_dict: "{{ cyborg_services }}"
 
 - name: Check if policies shall be overwritten
-  local_action: stat path="{{ item }}"
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
   run_once: True
   register: cyborg_policy
   with_first_found:
@@ -76,6 +78,20 @@
   notify:
     - Restart {{ item.key }} container
 
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
+=======
+- name: Checking whether cyborg-api-paste.ini file exists
+  vars:
+    service: "{{ cyborg_services['cyborg-api'] }}"
+  stat:
+    path: "{{ node_custom_config }}/cyborg/cyborg-api-paste.ini"
+  delegate_to: localhost
+  run_once: True
+  register: check_cyborg_api_paste_ini
+  when:
+    - service.enabled | bool
+
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
 - name: Copying over cyborg-api-paste.ini
   vars:
     service: "{{ cyborg_services['cyborg-api'] }}"

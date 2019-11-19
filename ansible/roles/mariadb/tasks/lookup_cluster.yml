@@ -1,5 +1,29 @@
 ---
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
 - name: Create MariaDB volume
+=======
+- name: Cleaning up temp file on localhost
+  file:
+    path: /tmp/kolla_mariadb_cluster
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: True
+
+# NOTE(mnasiadka): Due to the way that we are setting fact has_cluster - content needs to be ''
+- name: Creating temp file on localhost
+  copy:
+    content: ''
+    dest: /tmp/kolla_mariadb_cluster
+    mode: 0644
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: True
+
+- name: Creating mariadb volume
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
   become: true
   kolla_docker:
     action: "create_volume"
@@ -7,14 +31,27 @@
     name: "mariadb"
   register: mariadb_volume
 
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
 - name: Divide hosts by their MariaDB volume availability
   group_by:
     key: mariadb_had_volume_{{ mariadb_volume is not changed }}
+=======
+- name: Writing hostname of host with existing cluster files to temp file
+  copy:
+    content: "{{ ansible_hostname }}"
+    dest: /tmp/kolla_mariadb_cluster
+    mode: 0644
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  when: mariadb_volume is not changed
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
 
 - name: Establish whether the cluster has already existed
   set_fact:
     mariadb_cluster_exists: "{{ groups.mariadb_had_volume_True is defined }}"
 
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
 - block:
     - name: Check MariaDB service port liveness
       wait_for:
@@ -73,3 +110,13 @@
         - groups.mariadb_sync_status_Synced is not defined or
           groups.mariadb_port_alive_True | sort != groups.mariadb_sync_status_Synced | sort
   when: not mariadb_recover | default(False)
+=======
+- name: Cleaning up temp file on localhost
+  file:
+    path: /tmp/kolla_mariadb_cluster
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: True
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)

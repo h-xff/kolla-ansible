@@ -7,17 +7,99 @@
       - keepalived
   register: container_facts
 
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
 - name: Group hosts by whether they are running keepalived
   group_by:
     key: "keepalived_running_{{ container_facts['keepalived'] is defined }}"
+=======
+- name: Clearing temp kolla_keepalived_running file
+  file:
+    path: /tmp/kolla_keepalived_running
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: true
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
   when:
     - enable_keepalived | bool
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
+=======
+
+- name: Create empty temp kolla_keepalived_running file
+  copy:
+    content: None
+    dest: /tmp/kolla_keepalived_running
+    mode: 0644
+  changed_when: False
+  delegate_to: localhost
+  check_mode: no
+  run_once: true
+  when:
+    - enable_keepalived | bool
+
+- name: Getting hosts who is running keepalived
+  copy:
+    content: "{{ ansible_hostname }}"
+    dest: /tmp/kolla_keepalived_running
+    mode: 0644
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  when:
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
     - inventory_hostname in groups['haproxy']
 
 - name: Group hosts by whether they are running HAProxy
   group_by:
     key: "haproxy_running_{{ container_facts['haproxy'] is defined }}"
   when:
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
+=======
+    - enable_keepalived | bool
+
+- name: Clearing temp kolla_keepalived_running file
+  file:
+    path: /tmp/kolla_keepalived_running
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: true
+  when:
+    - enable_keepalived | bool
+
+- name: Clearing temp kolla_haproxy_running file
+  file:
+    path: /tmp/kolla_haproxy_running
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: true
+
+- name: Create empty temp kolla_haproxy_running file
+  copy:
+    content: None
+    dest: /tmp/kolla_haproxy_running
+    mode: 0644
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: true
+
+- name: Getting hosts who is running haproxy
+  copy:
+    content: "{{ ansible_hostname }}"
+    dest: /tmp/kolla_haproxy_running
+    mode: 0644
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  when:
+    - inventory_hostname in groups['haproxy']
+    - container_facts['haproxy'] is defined
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
     - enable_haproxy | bool
     - inventory_hostname in groups['haproxy']
 
@@ -28,33 +110,52 @@
     # using --limit or --serial.
     all_hosts_in_batch: "{{ groups['haproxy'] | difference(ansible_play_batch) | list | length == 0 }}"
   set_fact:
+<<<<<<< HEAD   (3570a8 CI: Add CentOS Stream 8 jobs)
     keepalived_vip_prechecks: "{{ all_hosts_in_batch and groups['keepalived_running_True'] is not defined }}"
     haproxy_vip_prechecks: "{{ all_hosts_in_batch and groups['haproxy_running_True'] is not defined }}"
+=======
+    host_running_haproxy: "{{ lookup('file', '/tmp/kolla_haproxy_running') }}"
+
+- name: Clearing temp kolla_haproxy_running file
+  file:
+    path: /tmp/kolla_haproxy_running
+    state: absent
+  delegate_to: localhost
+  changed_when: False
+  check_mode: no
+  run_once: true
+>>>>>>> CHANGE (100993 Change local_action to delegate_to: localhost)
 
 - name: Checking if external haproxy certificate exists
   run_once: true
-  local_action: stat path={{ kolla_external_fqdn_cert }}
+  stat:
+    path: "{{ kolla_external_fqdn_cert }}"
+  delegate_to: localhost
   register: haproxy_cert_file
   changed_when: false
   when: kolla_enable_tls_external | bool
 
 - name: Fail if external haproxy certificate is absent
   run_once: true
-  local_action: fail msg="External haproxy certificate file is not found. It is configured via 'kolla_external_fqdn_cert'"
+  fail:
+    msg: "External haproxy certificate file is not found. It is configured via 'kolla_external_fqdn_cert'"
   when:
     - kolla_enable_tls_external | bool
     - haproxy_cert_file.stat.exists == false
 
 - name: Checking if internal haproxy certificate exists
   run_once: true
-  local_action: stat path={{ kolla_internal_fqdn_cert }}
+  stat:
+    path: "{{ kolla_internal_fqdn_cert }}"
+  delegate_to: localhost
   register: haproxy_internal_cert_file
   changed_when: false
   when: kolla_enable_tls_internal | bool
 
 - name: Fail if internal haproxy certificate is absent
   run_once: true
-  local_action: fail msg="Internal haproxy certificate file is not found. It is configured via 'kolla_internal_fqdn_cert'"
+  fail:
+    msg: "Internal haproxy certificate file is not found. It is configured via 'kolla_internal_fqdn_cert'"
   when:
     - kolla_enable_tls_internal | bool
     - haproxy_internal_cert_file.stat.exists == false
