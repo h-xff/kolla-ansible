@@ -56,6 +56,32 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Checking whether trove-api-paste.ini file exists
+  vars:
+    service: "{{ trove_services['trove-api'] }}"
+  stat:
+    path: "{{ node_custom_config }}/trove/trove-api-paste.ini"
+  run_once: True
+  register: check_trove_api_paste_ini
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Copying over trove-api-paste.ini
+  vars:
+    service: "{{ trove_services['trove-api'] }}"
+  template:
+    src: "{{ node_custom_config }}/trove/trove-api-paste.ini"
+    dest: "{{ node_config_directory }}/trove-api/trove-api-paste.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - check_trove_api_paste_ini.stat.exists
+  notify:
+    - Restart trove-api container
+
 - name: Copying over trove conf files
   vars:
     services_need_confs:
