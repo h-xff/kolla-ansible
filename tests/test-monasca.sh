@@ -50,7 +50,7 @@ function test_monasca_logs {
 }
 
 function test_monasca_logged {
-    . /etc/kolla/admin-openrc.sh
+    . /etc/kolla/admin-system-scope-openrc.sh
     # Activate virtualenv to access Monasca client
     . ~/openstackclient-venv/bin/activate
 

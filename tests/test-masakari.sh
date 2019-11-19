@@ -54,8 +54,8 @@ function test_hacluster_logged {
 }
 
 function test_masakari_logged {
-    # Source OpenStack credentials
-    . /etc/kolla/admin-openrc.sh
+
+    . /etc/kolla/admin-system-scope-openrc.sh
 
     # Activate virtualenv to access Masakari client
     . ~/openstackclient-venv/bin/activate
