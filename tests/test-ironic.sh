@@ -19,6 +19,10 @@ function wait_for_placement_resources {
     curl --fail -L -o jq https://github.com/stedolan/jq/releases/download/jq-1.5/jq-linux64
     chmod +x jq
 
+    # Get system scoped authorization
+    unset OS_PROJECT_DOMAIN_NAME
+    unset OS_PROJECT_NAME
+
     # TODO(mgoddard): switch to Placement OSC plugin, once it exists
     local token
     token=$(openstack token issue -f value -c id)
@@ -28,6 +32,10 @@ function wait_for_placement_resources {
         echo "Cannot find Placement API endpoint"
         return 1
     fi
+
+    # Get project scoped authorization
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
 
     local i
     local count
@@ -102,7 +110,12 @@ function create_resources {
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
+
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
+
     . ~/openstackclient-venv/bin/activate
 
     # Smoke test ironic API.

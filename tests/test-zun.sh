@@ -6,7 +6,11 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 function test_zun_logged {
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
+
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Zun"

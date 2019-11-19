@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Get project scoped authorization
+. /etc/kolla/admin-openrc.sh
+export OS_PROJECT_DOMAIN_NAME=Default
+export OS_PROJECT_NAME=admin
+
 function gen_config {
     echo "Generating sample config"
     DEMO_NET=$(openstack network list | awk '/demo-net/ { print $2 }')
@@ -8,9 +13,9 @@ function gen_config {
 auth_url: ${OS_AUTH_URL}
 username: ${OS_USERNAME}
 password: ${OS_PASSWORD}
-project_name: ${OS_PROJECT_NAME}
-project_domain_name: ${OS_PROJECT_DOMAIN_NAME}
 user_domain_name: ${OS_USER_DOMAIN_NAME}
+project_domain_name: ${OS_PROJECT_DOMAIN_NAME}
+project_name: ${OS_PROJECT_NAME}
 EOF
     cat > ./kolla-sample-vnfd.yaml <<EOF
 tosca_definitions_version: tosca_simple_profile_for_nfv_1_0_0
@@ -66,7 +71,7 @@ function deploy {
     openstack vnf descriptor create --vnfd-file ./kolla-sample-vnfd.yaml kolla-sample-vnfd
     echo "Creating sample VNF"
     VNFD_ID=$(openstack vnf descriptor list | awk '/kolla-sample-vnfd/ { print $2 }')
-    openstack vnf create --vnfd-id ${VNFD_ID} kolla-sample-vnf
+    openstack vnf create --vnfd-id "${VNFD_ID}" kolla-sample-vnf
 }
 
 gen_config
