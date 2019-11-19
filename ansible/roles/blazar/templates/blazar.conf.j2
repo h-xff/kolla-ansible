@@ -10,7 +10,12 @@ os_auth_protocol = {{ admin_protocol }}
 os_auth_version = v3
 os_admin_username = {{ blazar_keystone_user }}
 os_admin_password = {{ blazar_keystone_password }}
+{% if enable_system_scoped_auth | bool %}
+os_system_scope = all
+{% else %}
 os_admin_project_name = service
+{% endif %}
+
 identity_service = identity
 
 [api]
@@ -23,9 +28,13 @@ plugins = virtual.instance.plugin,physical.host.plugin
 www_authenticate_uri = {{ keystone_internal_url }}/v3
 auth_url = {{ keystone_admin_url }}/v3
 auth_type = password
-project_domain_id = default
-user_domain_id = default
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
+user_domain_id = default
 username = {{ blazar_keystone_user }}
 password = {{ blazar_keystone_password }}
 service_token_roles_required = True

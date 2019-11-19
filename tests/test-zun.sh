@@ -7,6 +7,7 @@ export PYTHONUNBUFFERED=1
 
 function test_zun_logged {
     . /etc/kolla/admin-openrc.sh
+
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Zun"
@@ -15,7 +16,7 @@ function test_zun_logged {
     openstack subnet set --no-dhcp demo-subnet
     sudo docker pull alpine
     sudo docker save alpine | openstack image create alpine --public --container-format docker --disk-format raw
-    openstack appcontainer run --net network=demo-net --name test alpine sleep 1000
+    openstack appcontainer run --project-id ${OS_PROJECT_NAME} --net network=demo-net --name test alpine sleep 1000
     attempt=1
     while [[ $(openstack appcontainer show test -f value -c status) != "Running" ]]; do
         echo "Container not running yet"
