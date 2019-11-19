@@ -8,8 +8,12 @@ state_path = /var/lib/masakari
 transport_url = {{ rpc_transport_url }}
 os_region_name = {{ openstack_region_name }}
 os_user_domain_name = {{ default_user_domain_id }}
+{% if enable_system_scoped_auth | bool %}
+os_system_scope = all
+{% else %}
 os_project_domain_name = {{ default_project_domain_id }}
 os_privileged_user_tenant = service
+{% endif %}
 os_privileged_user_auth_url = {{ keystone_internal_url }}/v3
 os_privileged_user_name = {{ nova_keystone_user }}
 os_privileged_user_password = {{ nova_keystone_password }}
@@ -25,9 +29,13 @@ max_retries = -1
 www_authenticate_uri = {{ keystone_internal_url }}/v3
 auth_url = {{ keystone_admin_url }}
 auth_type = password
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_name = {{ default_project_domain_name }}
-user_domain_name = {{ default_user_domain_name }}
 project_name = service
+{% endif %}
+user_domain_name = {{ default_user_domain_name }}
 username = {{ masakari_keystone_user }}
 password = {{ masakari_keystone_password }}
 service_token_roles_required = True

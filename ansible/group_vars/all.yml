@@ -877,15 +877,20 @@ fernet_key_rotation_interval: "{{ fernet_token_expiry + fernet_token_allow_expir
 
 keystone_default_user_role: "_member_"
 
+# Enable scoped authorization
+enable_system_scoped_auth: "yes"
+
 # OpenStack authentication string. You should only need to override these if you
 # are changing the admin tenant/project or user.
 openstack_auth:
   auth_url: "{{ keystone_admin_url }}"
   username: "{{ keystone_admin_user }}"
   password: "{{ keystone_admin_password }}"
-  project_name: "{{ keystone_admin_project }}"
-  domain_name: "default"
-  user_domain_name: "default"
+  user_domain_name: "{{ default_user_domain_name }}"
+  system_scope: "{{ 'all' if enable_system_scoped_auth | bool else omit }}"
+  project_name: "{{  keystone_admin_project if not enable_system_scoped_auth | bool else omit }}"
+  domain_name: "{{ default_project_domain_id if not enable_system_scoped_auth | bool else omit }}"
+
 
 #######################
 # Glance options
