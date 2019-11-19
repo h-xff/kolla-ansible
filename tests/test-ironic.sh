@@ -7,6 +7,11 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+# Get project scoped authorization
+. /etc/kolla/admin-openrc.sh
+export OS_PROJECT_DOMAIN_NAME=Default
+export OS_PROJECT_NAME=admin
+
 # Adapted from the function of the same name in the ironic devstack plugin.
 function wait_for_placement_resources {
     # After nodes have been enrolled, we need to wait for both ironic and

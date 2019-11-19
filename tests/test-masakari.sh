@@ -7,10 +7,12 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-function test_masakari_logged {
+# Get project scoped authorization
+. /etc/kolla/admin-openrc.sh
+export OS_PROJECT_DOMAIN_NAME=Default
+export OS_PROJECT_NAME=admin
 
-    # Source OpenStack credentials
-    . /etc/kolla/admin-openrc.sh
+function test_masakari_logged {
 
     # Activate virtualenv to access Masakari client
     . ~/openstackclient-venv/bin/activate
