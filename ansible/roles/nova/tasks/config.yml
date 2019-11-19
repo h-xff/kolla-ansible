@@ -29,6 +29,24 @@
   when:
     - nova_policy.results
 
+- name: Check if custom api-paste is present
+  local_action: stat path="{{ item }}"
+  run_once: True
+  register: nova_api_paste
+  with_first_found:
+    - files:
+        - "api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Set nova api-paste file
+  set_fact:
+    nova_api_paste_file: "{{ nova_api_paste.results.0.stat.path | basename }}"
+    nova_api_paste_file_path: "{{ nova_api_paste.results.0.stat.path }}"
+  when:
+    - nova_api_paste.results
+
 - name: Copying over config.json files for services
   become: true
   template:
@@ -61,6 +79,20 @@
   with_dict: "{{ nova_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over existing api-paste file
+  become: true
+  template:
+    src: "{{ nova_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/nova-api/{{ nova_api_paste_file }}"
+    mode: "0660"
+  register: nova_api-paste_overwriting
+  when:
+    - nova_api_paste_file is defined
+    - inventory_hostname in groups['nova-api']
+  with_dict: "{{ nova_services['nova-api'] }}"
+  notify:
+    - Restart nova-api container
 
 - name: Copying over existing policy file
   become: true
