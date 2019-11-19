@@ -6,7 +6,8 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 function test_zun_logged {
-    . /etc/kolla/admin-openrc.sh
+    . /etc/kolla/ admin-system-scope-openrc.sh
+
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Zun"

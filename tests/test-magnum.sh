@@ -59,7 +59,7 @@ EOF
 }
 
 function test_magnum_logged {
-    . /etc/kolla/admin-openrc.sh
+    . /etc/kolla/ admin-system-scope-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_magnum_clusters
     test_designate

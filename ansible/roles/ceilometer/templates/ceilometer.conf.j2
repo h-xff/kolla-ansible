@@ -14,8 +14,12 @@ auth_url = {{ keystone_internal_url }}/v3
 region_name = {{ openstack_region_name }}
 password = {{ ceilometer_keystone_password }}
 username = {{ ceilometer_keystone_user }}
-project_name = service
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 user_domain_id = {{ default_user_domain_id }}
 auth_type = password
 interface = internal

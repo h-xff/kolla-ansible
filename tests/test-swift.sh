@@ -7,7 +7,7 @@ export PYTHONUNBUFFERED=1
 
 
 function test_swift_logged {
-    . /etc/kolla/admin-openrc.sh
+    . /etc/kolla/ admin-system-scope-openrc.sh
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Swift"
