@@ -7,6 +7,11 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+# Get project scoped authorization for this script
+. /etc/kolla/admin-openrc.sh
+export OS_PROJECT_DOMAIN_NAME=Default
+export OS_PROJECT_NAME=admin
+
 function test_smoke {
     openstack --debug compute service list
     openstack --debug network agent list
@@ -104,7 +109,6 @@ function test_dashboard {
 }
 
 function test_openstack_logged {
-    . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
     test_instance_boot
