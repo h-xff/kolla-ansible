@@ -166,7 +166,7 @@ function test_instance_boot {
 }
 
 function test_openstack_logged {
-    . /etc/kolla/admin-openrc.sh
+    . /etc/kolla/admin-openrc-system-scope.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
     test_instance_boot
