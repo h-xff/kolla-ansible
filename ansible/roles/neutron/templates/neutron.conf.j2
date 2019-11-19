@@ -81,14 +81,18 @@ ipam_driver = {{ neutron_ipam_driver }}
 [nova]
 auth_url = {{ keystone_admin_url }}
 auth_type = password
-project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
 region_name = {{ openstack_region_name }}
-project_name = service
 username = {{ nova_keystone_user }}
 password = {{ nova_keystone_password }}
 endpoint_type = internal
 cafile = {{ openstack_cacert }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 
 [oslo_middleware]
 enable_proxy_headers_parsing = True
@@ -109,14 +113,17 @@ max_retries = -1
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
-project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
-project_name = service
 username = {{ neutron_keystone_user }}
 password = {{ neutron_keystone_password }}
 cafile = {{ openstack_cacert }}
 region_name = {{ openstack_region_name }}
-
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 memcache_security_strategy = ENCRYPT
 memcache_secret_key = {{ memcache_secret_key }}
 
@@ -159,9 +166,7 @@ url = {{ designate_internal_endpoint }}/v2
 auth_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
-project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
-project_name = service
 username = {{ designate_keystone_user }}
 password = {{ designate_keystone_password }}
 allow_reverse_dns_lookup = True
@@ -169,6 +174,12 @@ ipv4_ptr_zone_prefix_size = 24
 ipv6_ptr_zone_prefix_size = 116
 cafile = {{ openstack_cacert }}
 region_name = {{ openstack_region_name }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
+project_name = service
+{% endif %}
 {% endif %}
 
 {% if enable_osprofiler | bool %}
@@ -185,8 +196,12 @@ auth_url = {{ keystone_admin_url }}
 username = {{ placement_keystone_user }}
 password = {{ placement_keystone_password }}
 user_domain_name = {{ default_user_domain_name }}
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
-project_domain_name = {{ default_project_domain_name }}
+{% endif %}
 os_region_name = {{ openstack_region_name }}
 os_interface = internal
 cafile = {{ openstack_cacert }}

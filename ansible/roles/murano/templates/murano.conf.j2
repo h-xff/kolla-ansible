@@ -24,9 +24,13 @@ max_retries = -1
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_id = {{ default_project_domain_id }}
-user_domain_id = {{ default_user_domain_id }}
 project_name = service
+{% endif %}
+user_domain_id = {{ default_user_domain_id }}
 username = {{ murano_keystone_user }}
 password = {{ murano_keystone_password }}
 cafile = {{ openstack_cacert }}
@@ -40,9 +44,13 @@ memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_addres
 auth_uri = {{ keystone_internal_url }}/v3
 auth_url = {{ keystone_admin_url }}
 auth_type = password
+{% if enable_system_scoped_auth | bool %}
+system_scope = all
+{% else %}
 project_domain_name = {{ default_project_domain_name }}
-user_domain_name = {{ default_user_domain_name }}
 project_name = service
+{% endif %}
+user_domain_name = {{ default_user_domain_name }}
 username = {{ murano_keystone_user }}
 password = {{ murano_keystone_password }}
 cafile = {{ openstack_cacert }}
