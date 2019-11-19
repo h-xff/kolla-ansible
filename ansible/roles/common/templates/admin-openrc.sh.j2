@@ -2,10 +2,14 @@
 
 # Clear any old environment that may conflict.
 for key in $( set | awk '{FS="="}  /^OS_/ {print $1}' ); do unset $key ; done
-export OS_PROJECT_DOMAIN_NAME=Default
 export OS_USER_DOMAIN_NAME=Default
+{% if enable_system_scoped_auth | bool %}
+export OS_SYSTEM_SCOPE=all
+{% else %}
+export OS_PROJECT_DOMAIN_NAME=Default
 export OS_PROJECT_NAME={{ keystone_admin_project }}
 export OS_TENANT_NAME={{ keystone_admin_project }}
+{% endif %}
 export OS_USERNAME={{ keystone_admin_user }}
 export OS_PASSWORD={{ keystone_admin_password }}
 export OS_AUTH_URL={{ keystone_admin_url }}/v3

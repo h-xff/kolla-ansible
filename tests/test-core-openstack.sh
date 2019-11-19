@@ -178,7 +178,9 @@ function test_openstack {
     if [[ -f $log_file ]]; then
         log_file=${log_file}-upgrade
     fi
+    source set-project-env.sh
     test_openstack_logged > $log_file 2>&1
+    source set-system-scope-env.sh
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing OpenStack failed. See ansible/test-core-openstack for details"

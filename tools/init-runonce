@@ -78,6 +78,16 @@ $KOLLA_OPENSTACK_COMMAND image create --disk-format qcow2 --container-format bar
 
 echo Configuring neutron.
 
+
+if [[ ! -z "${OS_SYSTEM_SCOPE}" ]]; then
+  echo $OS_SYSTEM_SCOPE
+  unset OS_SYSTEM_SCOPE
+  export OS_SYSTEM_SCOPE_SET=True
+  export OS_PROJECT_DOMAIN_NAME=Default
+  export OS_PROJECT_NAME=admin
+  export OS_TENANT_NAME=admin
+fi
+
 $KOLLA_OPENSTACK_COMMAND router create demo-router
 
 $KOLLA_OPENSTACK_COMMAND network create demo-net
@@ -95,7 +105,6 @@ if [[ $ENABLE_EXT_NET -eq 1 ]]; then
 fi
 
 # Get admin user and tenant IDs
-ADMIN_USER_ID=$($KOLLA_OPENSTACK_COMMAND user list | awk '/ admin / {print $2}')
 ADMIN_PROJECT_ID=$($KOLLA_OPENSTACK_COMMAND project list | awk '/ admin / {print $2}')
 ADMIN_SEC_GROUP=$($KOLLA_OPENSTACK_COMMAND security group list --project ${ADMIN_PROJECT_ID} | awk '/ default / {print $2}')
 
@@ -140,6 +149,15 @@ if ! $KOLLA_OPENSTACK_COMMAND flavor list | grep -q m1.tiny; then
 fi
 
 cat << EOF
+
+if [[ -z "${OS_SYSTEM_SCOPE_SET}" ]]; then
+  export OS_SYSTEM_SCOPE=all
+  unset OS_SYSTEM_SCOPE_SET=True
+  unset OS_PROJECT_DOMAIN_NAME=Default
+  unset OS_PROJECT_NAME=admin
+  unset OS_TENANT_NAME=admin
+fi
+
 
 Done.
 
