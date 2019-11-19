@@ -95,7 +95,12 @@ function create_resources {
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
+    
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
+    
     . ~/openstackclient-venv/bin/activate
 
     # Smoke test ironic API.

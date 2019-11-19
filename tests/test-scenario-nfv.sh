@@ -6,10 +6,9 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 function test_tacker {
     echo "TESTING: Tacker VIM,VNFD and VNF creation"
-    sh contrib/demos/tacker/deploy-tacker-demo
+    bash contrib/demos/tacker/deploy-tacker-demo
     openstack vim list
     openstack vnf list
     openstack vnf descriptor list
@@ -54,9 +53,12 @@ function install_requirements {
 }
 
 function test_scenario_nfv_logged {
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
 
+    . ~/openstackclient-venv/bin/activate
     install_requirements
     test_tacker
     test_barbican
