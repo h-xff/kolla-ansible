@@ -8,6 +8,7 @@ logging and monitoring services available in kolla.
 .. toctree::
    :maxdepth: 1
 
+   cadf-auditing-guide
    central-logging-guide
    monasca-guide
    osprofiler-guide
