@@ -9,8 +9,10 @@ export PYTHONUNBUFFERED=1
 
 function test_masakari_logged {
 
-    # Source OpenStack credentials
+    # Get project scoped authorization
     . /etc/kolla/admin-openrc.sh
+    export OS_PROJECT_DOMAIN_NAME=Default
+    export OS_PROJECT_NAME=admin
 
     # Activate virtualenv to access Masakari client
     . ~/openstackclient-venv/bin/activate
