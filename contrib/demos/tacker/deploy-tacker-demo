@@ -11,6 +11,7 @@ password: ${OS_PASSWORD}
 project_name: ${OS_PROJECT_NAME}
 project_domain_name: ${OS_PROJECT_DOMAIN_NAME}
 user_domain_name: ${OS_USER_DOMAIN_NAME}
+system_scope: ${OS_SYSTEM_SCOPE}
 EOF
     cat > ./kolla-sample-vnfd.yaml <<EOF
 tosca_definitions_version: tosca_simple_profile_for_nfv_1_0_0
@@ -66,7 +67,7 @@ function deploy {
     openstack vnf descriptor create --vnfd-file ./kolla-sample-vnfd.yaml kolla-sample-vnfd
     echo "Creating sample VNF"
     VNFD_ID=$(openstack vnf descriptor list | awk '/kolla-sample-vnfd/ { print $2 }')
-    openstack vnf create --vnfd-id ${VNFD_ID} kolla-sample-vnf
+    openstack vnf create --vnfd-id "${VNFD_ID}" kolla-sample-vnf
 }
 
 gen_config

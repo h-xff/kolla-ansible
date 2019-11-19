@@ -259,8 +259,9 @@ octavia_user_auth:
   auth_url: "{{ keystone_admin_url }}"
   username: "octavia"
   password: "{{ octavia_keystone_password }}"
-  project_name: "{{ octavia_service_auth_project }}"
-  domain_name: "{{ default_project_domain_name }}"
+  system_scope: "{{ 'all' if enable_system_scoped_auth | bool else omit }}"
+  project_name: "{{ octavia_service_auth_project if not enable_system_scoped_auth | bool else omit }}"
+  domain_name: "{{ default_project_domain_name if not enable_system_scoped_auth | bool else omit }}"
 
 # Octavia amphora flavor.
 # See os_nova_flavor for details. Supported parameters:

@@ -6,6 +6,7 @@ set -o nounset
 set -o pipefail
 
 function test_monasca_metrics {
+    . /etc/kolla/admin-system-scope-openrc.sh
     # Check that the monitoring endpoints are registered
     openstack endpoint list -f value --service monitoring --interface internal -c URL
     openstack endpoint list -f value --service monitoring --interface public -c URL
@@ -29,6 +30,7 @@ function test_monasca_metrics {
 }
 
 function test_monasca_logs {
+    . /etc/kolla/admin-system-scope-openrc.sh
     # Check that the logging endpoints are registered
     openstack endpoint list -f value --service logging --interface internal -c URL
     openstack endpoint list -f value --service logging --interface public -c URL
