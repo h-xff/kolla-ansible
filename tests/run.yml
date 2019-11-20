@@ -221,6 +221,13 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: "{{ 'zun' in scenario }}"
 
+        - name: Run test-qinling.sh script
+          shell:
+            cmd: tests/test-qinling.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'qinling' in scenario }}"
+
         - name: Run test-scenario-nfv.sh script
           script:
             cmd: test-scenario-nfv.sh
@@ -372,6 +379,13 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: "{{ 'zun' in scenario }}"
+
+        - name: Run test-qinling.sh script
+          shell:
+            cmd: tests/test-qinling.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'qinling' in scenario }}"
       when: is_upgrade
 
     # Bifrost testing.
