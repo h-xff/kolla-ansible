@@ -18,6 +18,8 @@
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
         is_ceph: "{{ 'ceph' in scenario }}"
+        openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb', 'qinling'] }}"
+        dashboard_enabled: "{{ openstack_core_enabled or scenario in ['qinling'] }}"
 
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
@@ -100,7 +102,7 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
-          when: "{{ scenario not in ['bifrost', 'mariadb'] }}"
+          when: "{{ openstack_core_enabled }}"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
@@ -205,6 +207,27 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        # NOTE(yoctozepto): this is nice as the first step after the deployment
+        # because it waits for the services to stabilize well enough so that
+        # the dashboard is able to show the login prompt
+        - name: Run test-dashboard.sh script
+          script:
+            cmd: test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+          when: dashboard_enabled
+
+        - name: Run init-core-openstack.sh script
+          script:
+            cmd: init-core-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+          when: openstack_core_enabled
+
         - name: Run test-openstack.sh script
           script:
             cmd: test-openstack.sh
@@ -212,14 +235,24 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-          when: scenario not in ['ironic', 'mariadb', 'scenario_nfv']
+          when:
+            - openstack_core_enabled
+            # NOTE(yoctozepto): not interesting in the scenarios below
+            - scenario not in ['ironic', 'scenario_nfv']
 
         - name: Run test-zun.sh script
-          shell:
-            cmd: tests/test-zun.sh
+          script:
+            cmd: test-zun.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: "{{ 'zun' in scenario }}"
+
+        - name: Run test-qinling.sh script
+          script:
+            cmd: test-qinling.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'qinling' in scenario }}"
 
         - name: Run test-scenario-nfv.sh script
           script:
@@ -349,6 +382,17 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        # NOTE(yoctozepto): this is nice as the first step after the upgrade
+        # because it waits for the services to stabilize well enough so that
+        # the dashboard is able to show the login prompt
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
         - name: Run test-openstack.sh script
           shell:
             cmd: tests/test-openstack.sh
@@ -356,13 +400,6 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
-
-        - name: Run test-zun.sh script
-          shell:
-            cmd: tests/test-zun.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: "{{ 'zun' in scenario }}"
       when: is_upgrade
 
     # Bifrost testing.
