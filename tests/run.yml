@@ -18,6 +18,7 @@
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         is_upgrade: "{{ 'upgrade' in scenario }}"
         is_ceph: "{{ 'ceph' in scenario }}"
+        openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb', 'qinling'] }}"
 
     - name: Prepare disks for Ceph or LVM
       script: "setup_disks.sh {{ disk_type }}"
@@ -100,7 +101,7 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
-          when: "{{ scenario not in ['bifrost', 'mariadb'] }}"
+          when: "{{ openstack_core_enabled }}"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
           dest: /etc/kolla/config/ceph.conf
@@ -204,6 +205,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+            OS_CORE_ENABLED: "{{ openstack_core_enabled }}"
 
         - name: Run test-openstack.sh script
           script:
@@ -212,14 +214,30 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             ACTION: "{{ scenario }}"
+          when: scenario not in ['ironic', 'mariadb', 'scenario_nfv', 'qinling']
+
+        - name: Run test-dashboard.sh script
+          script:
+            cmd: test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
           when: scenario not in ['ironic', 'mariadb', 'scenario_nfv']
 
         - name: Run test-zun.sh script
-          shell:
-            cmd: tests/test-zun.sh
+          script:
+            cmd: test-zun.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: "{{ 'zun' in scenario }}"
+
+        - name: Run test-qinling.sh script
+          script:
+            cmd: test-qinling.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'qinling' in scenario }}"
 
         - name: Run test-scenario-nfv.sh script
           script:
@@ -366,12 +384,27 @@
           environment:
             ACTION: "{{ scenario }}"
 
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            ACTION: "{{ scenario }}"
+
         - name: Run test-zun.sh script
           shell:
             cmd: tests/test-zun.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: "{{ 'zun' in scenario }}"
+
+        - name: Run test-qinling.sh script
+          shell:
+            cmd: tests/test-qinling.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: "{{ 'qinling' in scenario }}"
       when: is_upgrade
 
     # Bifrost testing.

@@ -16,6 +16,9 @@ function setup_openstack_clients {
     if [[ $ACTION == zun ]]; then
         ~/openstackclient-venv/bin/pip install python-zunclient
     fi
+    if [[ $ACTION == qinling ]]; then
+        ~/openstackclient-venv/bin/pip install python-qinlingclient
+    fi
     if [[ $ACTION == ironic ]]; then
         ~/openstackclient-venv/bin/pip install python-ironicclient
     fi
@@ -41,6 +44,10 @@ function setup_config {
 
     if [[ $ACTION == "zun" ]]; then
         GATE_IMAGES+=",zun,kuryr,etcd"
+    fi
+
+    if [[ $ACTION == "qinling" ]]; then
+        GATE_IMAGES+="cron,fluentd,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,rabbitmq,horizon,chrony,qinling"
     fi
 
     if [[ $ACTION == "scenario_nfv" ]]; then
