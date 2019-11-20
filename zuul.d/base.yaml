@@ -24,7 +24,6 @@
       - ^kolla_ansible/tests/
     vars:
       scenario: aio
-      enable_core_openstack: yes
       api_network_prefix: "192.0.2."
       api_network_prefix_length: "24"
       api_interface_name: vxlan0
@@ -56,7 +55,6 @@
     vars:
       scenario: bifrost
       install_type: source
-      enable_core_openstack: no
 
 - job:
     name: kolla-ansible-ironic-base
@@ -77,3 +75,13 @@
       - ^tests/test-zun.sh
     vars:
       scenario: zun
+
+- job:
+    name: kolla-ansible-qinling-base
+    parent: kolla-ansible-base
+    voting: false
+    files:
+      - ^ansible/roles/(qinling|etcd)/
+      - ^tests/test-qinling.sh
+    vars:
+      scenario: qinling

@@ -23,7 +23,7 @@ function deploy {
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv check &> /tmp/logs/ansible/check-deploy
 
-    if [[ ${ACTION} != "mariadb" ]]; then
+    if [[ ${OS_CORE_ENABLED} == "True" ]]; then
         init_runonce
     fi
 }
