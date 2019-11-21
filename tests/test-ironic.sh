@@ -70,6 +70,7 @@ function create_resources {
         --name node-0 \
         --driver fake-hardware \
         --network-interface noop \
+        --power-interface fake \
         --property cpu_arch=x86_64 \
         --resource-class rc0
     node_uuid=$(openstack baremetal node show node-0 -f value -c uuid)
@@ -99,7 +100,8 @@ function test_ironic_logged {
     . ~/openstackclient-venv/bin/activate
 
     # Smoke test ironic API.
-    if ! openstack baremetal driver list | grep fake-hardware; then
+    openstack baremetal driver list
+    if ! openstack baremetal driver show fake-hardware; then
         echo "No active conductors with fake-hardware driver"
         exit 1
     fi
