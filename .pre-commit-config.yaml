@@ -1,0 +1,36 @@
+---
+repos:
+  # - repo: https://github.com/pre-commit/pre-commit-hooks
+  #   rev: v2.4.0
+  #   hooks:
+  #     - id: end-of-file-fixer
+  #     - id: trailing-whitespace
+  #     - id: mixed-line-ending
+  #     - id: check-byte-order-marker
+  #     - id: check-executables-have-shebangs
+  #     - id: check-merge-conflict
+  #     - id: debug-statements
+  #     - id: flake8
+  #     - id: check-yaml
+  #       files: .*\.(yaml|yml)$
+  # commented to allow progressive adoption in smaller patches
+  - repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.19.0
+    hooks:
+      - id: yamllint
+        files: \.(yaml|yml)$
+        types: [file, yaml]
+        entry: yamllint --strict -f parsable
+  - repo: https://github.com/openstack-dev/bashate.git
+    rev: 0.6.0
+    hooks:
+      - id: bashate
+        entry: bashate --error . --ignore=E006,E040,E042
+        # Run bashate check for all bash scripts
+        # Ignores the following rules:
+        # E006: Line longer than 79 columns (as many scripts use jinja
+        #       templating, this is very difficult)
+        # E040: Syntax error determined using `bash -n` (as many scripts
+        #       use jinja templating, this will often fail and the syntax
+        #       error will be discovered in execution anyway)
+        # E042: local declaration hides errors with bashate
