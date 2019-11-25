@@ -112,10 +112,10 @@
     - external_ceph_cephx_enabled | bool
   with_items:
     - uuid: "{{ rbd_secret_uuid }}"
-      result: "{{ nova_cephx_raw_key }}"
+      result: "{{ nova_cephx_raw_key | default }}"
       enabled: "{{ nova_backend == 'rbd' }}"
     - uuid: "{{ cinder_rbd_secret_uuid }}"
-      result: "{{ cinder_cephx_raw_key }}"
+      result: "{{ cinder_cephx_raw_key | default }}"
       enabled: "{{ cinder_backend_ceph }}"
   notify:
     - Restart nova-libvirt container
