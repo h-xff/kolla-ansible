@@ -3,8 +3,10 @@
 # This script can be used to interact with kolla via ansible.
 
 function find_base_dir {
-    local real_path=$(python -c "import os;print(os.path.realpath('$0'))")
-    local dir_name="$(dirname "$real_path")"
+    local real_path
+    local dir_name
+    real_path=$(python -c "import os;print(os.path.realpath('$0'))")
+    dir_name="$(dirname "$real_path")"
     if [ -z "$SNAP" ]; then
         if [[ ${dir_name} == "/usr/bin" ]]; then
             BASEDIR=/usr/share/kolla-ansible
@@ -177,8 +179,7 @@ while [ "$#" -gt 0 ]; do
             ;;
 
     (--yes-i-really-really-mean-it)
-            if [[ ${RAW_ARGS} =~ "$1" ]]
-            then
+            if [[ ${RAW_ARGS} =~ "$1" ]]; then
                 DANGER_CONFIRM="$1"
             fi
             shift 1

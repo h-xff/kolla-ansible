@@ -38,13 +38,13 @@ To run the style tests:
 
 .. code-block:: console
 
-   tox -e pep8
+   tox -e linters
 
 To run multiple tests separate items by commas:
 
 .. code-block:: console
 
-   tox -e py27,py37,pep8
+   tox -e py27,py37,linters
 
 Running a subset of tests
 -------------------------
