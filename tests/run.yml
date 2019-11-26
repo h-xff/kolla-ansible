@@ -135,6 +135,7 @@
     - name: install kolla-ansible
       pip:
         name: "{{ kolla_ansible_src_dir }}"
+        executable: pip3
       become: true
 
     - name: copy passwords.yml file
@@ -144,7 +145,7 @@
         remote_src: true
 
     - name: generate passwords
-      shell: "{{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
+      command: kolla-genpwd
 
     - name: slurp kolla passwords
       slurp:
@@ -166,13 +167,6 @@
       with_inventory_hostnames:
         - all
       delegate_to: "{{ item }}"
-
-    - name: Install Python 3 package for Kolla
-      package:
-        name: python3
-      when:
-        need_build_image
-      become: true
 
     # NOTE(mgoddard): We are using the script module here and later to ensure
     # we use the local copy of these scripts, rather than the one on the remote
@@ -317,6 +311,7 @@
         - name: upgrade kolla-ansible
           pip:
             name: "{{ kolla_ansible_src_dir }}"
+            executable: pip3
           become: true
 
         # Update passwords.yml to include any new passwords added in this
@@ -331,11 +326,11 @@
             remote_src: true
 
         - name: generate new passwords
-          shell: "{{ kolla_ansible_src_dir }}/tools/generate_passwords.py"
+          command: kolla-genpwd
 
         - name: merge old and new passwords
-          shell: >-
-            {{ kolla_ansible_src_dir }}/tools/merge_passwords.py
+          command: >-
+            kolla-mergepwd
             --old /etc/kolla/passwords.yml.old
             --new /etc/kolla/passwords.yml
             --final /etc/kolla/passwords.yml

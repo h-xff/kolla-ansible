@@ -94,7 +94,7 @@ function setup_ansible {
     fi
 
     # TODO(SamYaple): Move to virtualenv
-    sudo pip install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
+    sudo pip3 install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
 
     sudo mkdir /etc/ansible
     ara_location=$(python -m ara.setup.callback_plugins)
