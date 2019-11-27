@@ -20,15 +20,21 @@
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
-        openstack_core_tested: "{{ scenario in ['core', 'ceph', 'cinder-lvm', 'cells'] }}"
+        openstack_core_tested: "{{ scenario in ['core', 'ceph', 'cinder-lvm', 'cells', 'swift'] }}"
         dashboard_enabled: "{{ openstack_core_enabled }}"
 
-    - name: Prepare disks for Ceph or LVM
+    - name: Install xfsprogs package for Swift filesystems
+      become: true
+      package:
+        name: xfsprogs
+      when: scenario == 'swift'
+
+    - name: Prepare disks for a storage service
       script: "setup_disks.sh {{ disk_type }}"
-      when: scenario in ['cinder-lvm', 'ceph']
+      when: scenario in ['cinder-lvm', 'ceph', 'swift']
       become: true
       vars:
-        disk_type: "{{ ceph_storetype if scenario == 'ceph' else 'cinder-lvm' }}"
+        disk_type: "{{ ceph_storetype if scenario == 'ceph' else scenario }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
 - hosts: primary
@@ -86,6 +92,7 @@
       loop:
         - nova
         - bifrost
+        - swift
 
     - name: generate configuration files
       template:
@@ -195,6 +202,23 @@
         TAG: "{{ build_image_tag }}"
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/opendev.org/openstack/kolla"
         SCENARIO: "{{ scenario }}"
+
+    - name: Run init-swift.sh script
+      script:
+        cmd: init-swift.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+      environment:
+        BASE_DISTRO: "{{ base_distro }}"
+        INSTALL_TYPE: "{{ install_type }}"
+        # TODO(yoctozepto): support locally built and previous release for upgrades
+        TAG: "{{ zuul.branch | basename }}"
+        # NOTE(yoctozepto): no IPv6 for now
+        STORAGE_NODES: "{{ hostvars | dict2items | map(attribute='value')
+                           | map(attribute='ansible_'+api_interface_name)
+                           | map(attribute='ipv4') | map(attribute='address')
+                           | join(' ') }}"
+      when: scenario == 'swift'
 
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
