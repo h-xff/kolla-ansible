@@ -9,54 +9,60 @@
   become: true
   with_items:
     - "swift"
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
-    - "swift-rsyncd"
+    - "{{ swift_services.key }}"
+
+- name: Looking up disks for Swift
+  become: true
+  command: docker exec -t kolla_toolbox sudo -E ansible localhost
+    -m find_disks
+    -a "name={{ swift_devices_name }}
+        match_mode={{ swift_devices_match_mode }}"
+  register: swift_disk_lookup
+  changed_when: swift_disk_lookup.stdout.find('localhost | SUCCESS => ') != -1 and
+                    (swift_disk_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed
+  failed_when: swift_disk_lookup.stdout.split()[2] != 'SUCCESS'
+  when: inventory_hostname in groups['swift-account-server'] or
+        inventory_hostname in groups['swift-container-server'] or
+        inventory_hostname in groups['swift-object-server']
+
+- name: Reading data from variable
+  set_fact:
+    swift_disks: "{{ (swift_disk_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
+  when: inventory_hostname in groups['swift-account-server'] or
+        inventory_hostname in groups['swift-container-server'] or
+        inventory_hostname in groups['swift-object-server']
+
+- name: Mounting Swift disks
+  become: true
+  mount:
+    src: "UUID={{ item.fs_uuid }}"
+    fstype: xfs
+    opts: "noatime,nodiratime,nobarrier,logbufs=8"
+    state: mounted
+    name: "{{ swift_devices_mount_point }}/{{ item['fs_label'] }}"
+  with_items: "{{ swift_disks }}"
+  when: inventory_hostname in groups['swift-account-server'] or
+        inventory_hostname in groups['swift-container-server'] or
+        inventory_hostname in groups['swift-object-server']
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
     mode: "0660"
+  register: swift_config_jsons
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
   become: true
-  with_items:
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
-    - "swift-rsyncd"
+  with_dict: "{{ swift_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over swift.conf
   vars:
     service_name: "swift-{{ item }}"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/swift.conf.j2"
@@ -66,7 +72,11 @@
       - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}/swift.conf"
     dest: "{{ node_config_directory }}/swift-{{ item }}/swift.conf"
     mode: "0660"
+  register: swift_confs
   become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "account-auditor"
     - "account-reaper"
@@ -85,10 +95,13 @@
     - "object-server"
     - "object-updater"
     - "proxy-server"
+  notify:
+    - "Restart swift-{{ item }} container"
 
 - name: Copying over account-*.conf
   vars:
     service_name: "swift-{{ item }}"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/account.conf.j2"
@@ -98,18 +111,24 @@
       - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
     dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
     mode: "0660"
+  register: swift_account_confs
   become: true
-  when: inventory_hostname in groups['swift-account-server']
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "account-auditor"
     - "account-reaper"
     - "account-replication-server"
     - "account-replicator"
     - "account-server"
+  notify:
+    - "Restart swift-{{ item }} container"
 
 - name: Copying over container-*.conf
   vars:
     service_name: "swift-{{ item }}"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/container.conf.j2"
@@ -119,18 +138,24 @@
       - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
     dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
     mode: "0660"
+  register: swift_container_confs
   become: true
-  when: inventory_hostname in groups['swift-container-server']
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "container-auditor"
     - "container-replication-server"
     - "container-replicator"
     - "container-server"
     - "container-updater"
+  notify:
+    - "Restart swift-{{ item }} container"
 
 - name: Copying over object-*.conf
   vars:
     service_name: "swift-{{ item }}"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/object.conf.j2"
@@ -140,8 +165,11 @@
       - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
     dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
     mode: "0660"
+  register: swift_object_confs
   become: true
-  when: inventory_hostname in groups['swift-object-server']
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "object-auditor"
     - "object-expirer"
@@ -149,10 +177,13 @@
     - "object-replicator"
     - "object-server"
     - "object-updater"
+  notify:
+    - "Restart swift-{{ item }} container"
 
 - name: Copying over proxy-server.conf
   vars:
     service_name: "swift-{{ item }}"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/proxy-server.conf.j2"
@@ -161,20 +192,32 @@
       - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
     dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
     mode: "0660"
+  register: swift_proxy_confs
   become: true
-  when: inventory_hostname in groups['swift-proxy-server']
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
   with_items:
     - "proxy-server"
+  notify:
+    - "Restart swift-{{ item }} container"
 
 - name: Copying over rsyncd.conf
+  vars:
+    service: "{{ swift_services['swift-rsyncd'] }}"
   template:
     src: "rsyncd.conf.j2"
     dest: "{{ node_config_directory }}/swift-rsyncd/rsyncd.conf"
     mode: "0660"
+  register: swift_rsyncd_confs
   become: true
-  when: inventory_hostname in groups['swift-account-server'] or
-        inventory_hostname in groups['swift-container-server'] or
-        inventory_hostname in groups['swift-object-server']
+  when:
+    - inventory_hostname in groups['swift-account-server']
+      or inventory_hostname in groups['swift-container-server']
+      or inventory_hostname in groups['swift-object-server']
+    - service.enabled | bool
+  notify:
+    - "Restart swift-rsyncd container"
 
 - name: Copying over Swift ring files
   copy:
@@ -202,25 +245,12 @@
 - name: Copying over existing policy.json
   template:
     src: "{{ node_custom_config }}/swift/policy.json"
-    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
+    dest: "{{ node_config_directory }}/{{ item.key }}/policy.json"
     mode: "0660"
-  with_items:
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
+  with_dict: "{{ swift_services }}"
   when:
-    swift_policy.stat.exists
+    - swift_policy.stat.exists
+    - item.value.enabled | bool
+    - item.key != "swift-rsyncd"
+  notify:
+    - "Restart {{ item.key }} container"
