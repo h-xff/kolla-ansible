@@ -1,10 +1,219 @@
 ---
 project_name: "swift"
-
 swift_services:
-  swift-api:
+  swift-rsyncd:
+    container_name: swift_rsyncd
+    group: swift-rsyncd
+    enabled: true
+    image: "{{ swift_rsyncd_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift-rsyncd/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_rsyncd_dimensions }}"
+  swift-account-server:
+    container_name: swift_account_server
+    group: swift-account-server
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-account-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_account_server_dimensions }}"
+  swift-account-auditor:
+    container_name: swift_account_auditor
+    group: swift-account-server
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-account-auditor/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_account_auditor_dimensions }}"
+  swift-account-replication-server:
+    container_name: swift_account_replication_server
+    group: swift-account-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_account_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-account-replication-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_account_replication_server_dimensions }}"
+  swift-account-replicator:
+    container_name: swift_account_replicator
+    group: swift-account-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_account_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-account-replicator/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "swift_recon_cache:/var/cache/swift"
+    dimensions: "{{ swift_account_replicator_dimensions }}"
+  swift-account-reaper:
+    container_name: swift_account_reaper
+    group: swift-account-server
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-account-reaper/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_account_reaper_dimensions }}"
+  swift-container-server:
+    container_name: swift_container_server
+    group: swift-container-server
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-container-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_container_server_dimensions }}"
+  swift-container-auditor:
+    container_name: swift_container_auditor
+    group: swift-container-server
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-container-auditor/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_container_auditor_dimensions }}"
+  swift-container-replication-server:
+    container_name: swift_container_replication_server
+    group: swift-container-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_container_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-container-replication-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_container_replication_server_dimensions }}"
+  swift-container-replicator:
+    container_name: swift_container_replicator
+    group: swift-container-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_container_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-container-replicator/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "swift_recon_cache:/var/cache/swift"
+    dimensions: "{{ swift_container_replicator_dimensions }}"
+  swift-container-updater:
+    container_name: swift_container_updater
+    group: swift-container-server
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-container-updater/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_container_updater_dimensions }}"
+  swift-object-server:
+    container_name: swift_object_server
+    group: swift-object-server
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_object_server_dimensions }}"
+  swift-object-auditor:
+    container_name: swift_object_auditor
+    group: swift-object-server
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-auditor/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_object_auditor_dimensions }}"
+  swift-object-replication-server:
+    container_name: swift_object_replication_server
+    group: swift-object-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_object_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-replication-server/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_object_replication_server_dimensions }}"
+  swift-object-replicator:
+    container_name: swift_object_replicator
+    group: swift-object-server
+    enabled: true
+    environment:
+      RSYNC_CONNECT_PROG: "nc %H {{ swift_rsync_port }}"
+    image: "{{ swift_object_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-replicator/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "swift_recon_cache:/var/cache/swift"
+    dimensions: "{{ swift_object_replicator_dimensions }}"
+  swift-object-updater:
+    container_name: swift_object_updater
+    group: swift-object-server
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-updater/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "swift_recon_cache:/var/cache/swift"
+    dimensions: "{{ swift_object_updater_dimensions }}"
+  swift-object-expirer:
+    container_name: swift_object_expirer
+    group: swift-object-server
+    enabled: true
+    image: "{{ swift_object_expirer_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-object-expirer/:{{ container_config_directory }}/:ro"
+      - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "swift_recon_cache:/var/cache/swift"
+    dimensions: "{{ swift_object_expirer_dimensions }}"
+  swift-proxy-server:
+    container_name: swift_proxy_server
     group: swift-proxy-server
     enabled: true
+    image: "{{ swift_proxy_server_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+      - "{{ node_config_directory }}/swift-proxy-server/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+    dimensions: "{{ swift_proxy_server_dimensions }}"
     haproxy:
       swift_api:
         enabled: "{{ enable_swift }}"
@@ -26,35 +235,55 @@ swift_tag: "{{ openstack_release }}"
 swift_proxy_server_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-proxy-server"
 swift_proxy_server_tag: "{{ swift_tag }}"
 swift_proxy_server_image_full: "{{ swift_proxy_server_image }}:{{ swift_proxy_server_tag }}"
+swift_proxy_server_dimensions: "{{ default_container_dimensions }}"
 
 swift_account_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-account"
 swift_account_tag: "{{ swift_tag }}"
 swift_account_image_full: "{{ swift_account_image }}:{{ swift_account_tag }}"
+swift_account_server_dimensions: "{{ default_container_dimensions }}"
+swift_account_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_account_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_account_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_account_reaper_dimensions: "{{ default_container_dimensions }}"
 
 swift_container_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-container"
 swift_container_tag: "{{ swift_tag }}"
 swift_container_image_full: "{{ swift_container_image }}:{{ swift_container_tag }}"
+swift_container_server_dimensions: "{{ default_container_dimensions }}"
+swift_container_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_container_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_container_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_container_updater_dimensions: "{{ default_container_dimensions }}"
 
 swift_object_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-object"
 swift_object_tag: "{{ swift_tag }}"
 swift_object_image_full: "{{ swift_object_image }}:{{ swift_object_tag }}"
+swift_object_server_dimensions: "{{ default_container_dimensions }}"
+swift_object_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_object_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_object_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_object_updater_dimensions: "{{ default_container_dimensions }}"
 
 swift_object_expirer_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-object-expirer"
 swift_object_expirer_tag: "{{ swift_tag }}"
 swift_object_expirer_image_full: "{{ swift_object_expirer_image }}:{{ swift_object_expirer_tag }}"
+swift_object_expirer_dimensions: "{{ default_container_dimensions }}"
 
 swift_rsyncd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ swift_install_type }}-swift-rsyncd"
 swift_rsyncd_tag: "{{ swift_tag }}"
 swift_rsyncd_image_full: "{{ swift_rsyncd_image }}:{{ swift_rsyncd_tag }}"
+swift_rsyncd_dimensions: "{{ default_container_dimensions }}"
 
 swift_log_level: "{{ 'DEBUG' if openstack_logging_debug | bool else 'INFO'}}"
 
 ####################
 # OpenStack
 ####################
-swift_admin_endpoint: "{{ admin_protocol }}://{{ swift_internal_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}/v1"
-swift_internal_endpoint: "{{ internal_protocol }}://{{ swift_internal_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}/v1/AUTH_%(tenant_id)s"
-swift_public_endpoint: "{{ public_protocol }}://{{ swift_external_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}/v1/AUTH_%(tenant_id)s"
+run_start_swift_proxy_server: "yes"
+
+swift_admin_endpoint: "{{ admin_protocol }}://{{ swift_internal_fqdn }}:{{ swift_proxy_server_port }}/v1"
+swift_internal_endpoint: "{{ internal_protocol }}://{{ swift_internal_fqdn }}:{{ swift_proxy_server_port }}/v1/AUTH_%(tenant_id)s"
+swift_public_endpoint: "{{ public_protocol }}://{{ swift_external_fqdn }}:{{ swift_proxy_server_port }}/v1/AUTH_%(tenant_id)s"
 
 swift_logging_debug: "{{ openstack_logging_debug }}"
 
@@ -77,23 +306,3 @@ syslog_server: "{{ api_interface_address }}"
 syslog_swift_facility: "local0"
 
 swift_enable_rolling_upgrade: "yes"
-
-swift_extra_ring_files: []
-
-####################
-# Keystone
-####################
-swift_ks_services:
-  - name: "swift"
-    type: "object-store"
-    description: "Openstack Object Storage"
-    endpoints:
-      - {'interface': 'admin', 'url': '{{ swift_admin_endpoint }}'}
-      - {'interface': 'internal', 'url': '{{ swift_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ swift_public_endpoint }}'}
-
-swift_ks_users:
-  - project: "service"
-    user: "{{ swift_keystone_user }}"
-    password: "{{ swift_keystone_password }}"
-    role: "admin"
