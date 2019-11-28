@@ -2,6 +2,10 @@
 - hosts: all
   any_errors_fatal: true
   tasks:
+    - command: cat /proc/sys/kernel/random/entropy_avail
+      become: true
+
+    - fail:
     # NOTE(yoctozepto): ensure we pick up fact changes from pre
     - name: Refresh facts
       setup:
