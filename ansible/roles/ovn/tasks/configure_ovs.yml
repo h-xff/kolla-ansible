@@ -1,0 +1,9 @@
+---
+- name: Set OVN encapsulation settings
+  become: true
+  command: >
+    docker exec ovn_controller ovs-vsctl set Open_vSwitch .
+    external_ids:ovn-encap-ip={{ tunnel_interface_address }}
+    external_ids:ovn-encap-type=geneve
+    external_ids:ovn-remote={{ ovn_sb_connection }}
+  notify: "Restart ovn-controller-container"
