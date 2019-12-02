@@ -84,7 +84,7 @@ neutron_services:
     container_name: "neutron_dhcp_agent"
     image: "{{ neutron_dhcp_agent_image_full }}"
     privileged: True
-    enabled: "{{ neutron_plugin_agent not in [ 'vmware_nsxv', 'vmware_nsxv3' ] }}"
+    enabled: "{{ neutron_plugin_agent not in [ 'ovn', 'vmware_nsxv', 'vmware_nsxv3' ] }}"
     group: "neutron-dhcp-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-dhcp-agent'] }}"
     volumes: "{{ neutron_dhcp_agent_default_volumes + neutron_dhcp_agent_extra_volumes }}"
@@ -93,7 +93,7 @@ neutron_services:
     container_name: "neutron_l3_agent"
     image: "{{ neutron_l3_agent_image_full }}"
     privileged: True
-    enabled: "{{ neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_dvs'] }}"
+    enabled: "{{ neutron_plugin_agent not in ['ovn', 'vmware_nsxv', 'vmware_nsxv3', 'vmware_dvs'] }}"
     environment:
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
@@ -349,6 +349,20 @@ openstack_neutron_auth: "{{ openstack_auth }}"
 
 neutron_l3_agent_host_rp_filter_mode: 0
 
+neutron_type_drivers: "flat,vlan,vxlan,geneve"
+
+tenant_network_types:
+  - name: "vxlan"
+    enabled: "{{ neutron_plugin_agent in ['linuxbridge','openvswitch'] }}"
+  - name: "geneve"
+    enabled: "{{ enable_ovn | bool }}"
+  - name: "vlan"
+    enabled: "{{ enable_neutron_provider_networks | bool }}"
+  - name: "flat"
+    enabled: "{{ enable_ironic | bool }}"
+
+neutron_tenant_network_types: "{{ tenant_network_types | selectattr('enabled', 'equalto', true) | list }}"
+
 ####################
 # Mechanism drivers
 ####################
@@ -363,6 +377,8 @@ mechanism_drivers:
     enabled: "{{ enable_ironic_neutron_agent | bool }}"
   - name: "l2population"
     enabled: "{{ not enable_hyperv | bool }}"
+  - name: "ovn"
+    enabled: "{{ enable_ovn | bool }}"
 
 neutron_mechanism_drivers: "{{ mechanism_drivers | selectattr('enabled', 'equalto', true) | list }}"
 
@@ -411,6 +427,8 @@ service_plugins:
     enabled: "{{ enable_neutron_vpnaas | bool }}"
   - name: "port_forwarding"
     enabled: "{{ enable_neutron_port_forwarding | bool }}"
+  - name: "networking_ovn.l3.l3_ovn.OVNL3RouterPlugin"
+    enabled: "{{ enable_ovn | bool }}"
 
 neutron_service_plugins: "{{ service_plugins | selectattr('enabled', 'equalto', true) | list }}"
 
