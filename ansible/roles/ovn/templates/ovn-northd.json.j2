@@ -1,0 +1,10 @@
+{
+    "command": "/usr/bin/ovn-northd -vconsole:emer -vsyslog:err -vfile:info --ovnnb-db={% for host in groups['ovn-nb-db-server'] %}tcp:{{ 'api' | kolla_address(host) }}:6641{% if not loop.last %},{% endif %}{% endfor %} --ovnsb-db={% for host in groups['ovn-sb-db-server'] %}tcp:{{ 'api' | kolla_address(host) }}:6642{% if not loop.last %},{% endif %}{% endfor %} --log-file=/var/log/kolla/openvswitch/ovn-northd.log --pidfile=/run/openvswitch/ovn-northd.pid",
+    "permissions": [
+        {
+            "path": "/var/log/kolla/openvswitch",
+            "owner": "root:root",
+            "recurse": true
+        }
+    ]
+}
