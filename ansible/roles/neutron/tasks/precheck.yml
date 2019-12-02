@@ -30,7 +30,7 @@
 - name: Checking tenant network types
   vars:
     type_drivers: "{{ neutron_type_drivers.replace(' ', '').split(',') | reject('equalto', '') | list }}"
-    tenant_network_types: "{{ neutron_tenant_network_types.replace(' ', '').split(',') | reject('equalto', '') | list }}"
+    tenant_network_types: "{{ neutron_tenant_network_types | map(attribute='name') | list }}"
   fail:
     msg: "Tenant network type '{{ item }}' is not in type drivers [{{ neutron_type_drivers }}]"
   changed_when: false
