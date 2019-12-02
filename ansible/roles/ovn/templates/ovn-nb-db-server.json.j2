@@ -1,0 +1,10 @@
+{
+    "command": "/usr/share/ovn/scripts/ovn-ctl run_nb_ovsdb --db-nb-create-insecure-remote=yes --db-nb-addr={{ api_interface_address }} --db-nb-cluster-local-addr={{ api_interface_address }} {% if groups['ovn-nb-db-server'] | length > 1 and inventory_hostname != groups['ovn-nb-db-server'][0] %} --db-nb-cluster-remote-addr={{ hostvars[groups['ovn-nb-db-server'][0]]['ansible_' + api_interface]['ipv4']['address'] }} {% endif %} --db-sock=/run/openvswitch/ovnnb_db.sock --db-nb-pid=/run/openvswitch/ovnnb_db.pid --db-nb-file=/var/lib/openvswitch/ovn-nb/ovnnb.db --ovn-nb-logfile=/var/log/kolla/openvswitch/ovsdb-server-nb.log",
+    "permissions": [
+        {
+            "path": "/var/log/kolla/openvswitch",
+            "owner": "root:root",
+            "recurse": true
+        }
+    ]
+}
