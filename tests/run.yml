@@ -10,7 +10,7 @@
     - name: set facts for commonly used variables
       vars:
         # NOTE(yoctozepto): needed here to use in other facts too
-        openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb', 'qinling'] }}"
+        openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb', 'qinling', 'senlin'] }}"
       set_fact:
         kolla_inventory_path: "/etc/kolla/inventory"
         logs_dir: "/tmp/logs"
@@ -21,7 +21,7 @@
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
         openstack_core_tested: "{{ scenario in ['core', 'ceph', 'cinder-lvm', 'cells', 'swift'] }}"
-        dashboard_enabled: "{{ openstack_core_enabled or scenario in ['qinling'] }}"
+        dashboard_enabled: "{{ openstack_core_enabled or scenario in ['qinling', 'senlin'] }}"
 
     - name: Install xfsprogs package for Swift filesystems
       become: true
@@ -280,6 +280,13 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'qinling'
+
+        - name: Run test-senlin.sh script
+          script:
+            cmd: test-senlin.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == 'senlin'
 
         - name: Run test-scenario-nfv.sh script
           script:
