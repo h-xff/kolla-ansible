@@ -1,0 +1,13 @@
+---
+fixes:
+  - |
+    When upgrading from Rocky to Stein HAProxy configuration moves from using a
+    single configuration to assembling a file from snippets for each service.
+    If tags are specified (including haproxy) to limit the upgrade to a subset
+    of services, HAProxy configuration for any service not specified via tags
+    will not be generated, and load balancing to those services will cease.
+
+    Applying the HAProxy tag to the entire play ensuring that HAProxy
+    configuration is generated for all services when the HAProxy tag is
+    specified. For details please see
+    <https://bugs.launchpad.net/kolla-ansible/+bug/1855094>`__.
