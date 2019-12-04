@@ -126,6 +126,24 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Copying over apache-logging.conf
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone/apache-logging.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/apache-logging.conf"
+    - "{{ node_custom_config }}/keystone/apache-logging.conf"
+    - "apache-logging.conf.j2"
+  notify:
+    - Restart keystone container
+
 - name: Copying over wsgi-keystone.conf
   vars:
     keystone: "{{ keystone_services.keystone }}"
