@@ -12,6 +12,11 @@ ServerSignature Off
 ServerTokens Prod
 TraceEnable off
 
+ErrorLog "{{ keystone_log_dir }}/apache_error.log"
+<IfModule log_config_module>
+    CustomLog "{{ keystone_log_dir }}/apache_access.log" common
+</IfModule>
+
 {% if keystone_logging_debug | bool %}
 LogLevel info
 {% endif %}
