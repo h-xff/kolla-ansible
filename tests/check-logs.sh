@@ -13,7 +13,24 @@ function check_file_for_level {
     # $1: file
     # $2: log level
     # Filter out false positives from logged config options.
-    sudo egrep " $2 " $1 | egrep -v "(logging_exception_prefix|rate_limit_except_level)"
+    sudo egrep " $2 " $1 | egrep -v "(logging_exception_prefix|rate_limit_except_level)" | filter_for_level $1 $2
+}
+
+function filter_expected_critical {
+    # $1: file
+    # Filter out expected critical log messages that we do not want to fail the
+    # job.
+    case $1 in
+    *placement-api.log)
+        # Sometimes see this during upgrade when keystone is down.
+        if grep -v "Failed to fetch token data from identity server"; then
+            return 1
+        fi
+        ;;
+    *)
+        return 1
+        ;;
+    esac
 }
 
 any_critical=0
@@ -27,7 +44,9 @@ for level in CRITICAL ERROR WARNING; do
         if check_file_for_level $f $level >/dev/null; then
             any_matched=1
             if [[ $level = CRITICAL ]]; then
-                any_critical=1
+                if ! check_file_for_level $f $level | filter_expected_critical >/dev/null; then
+                    any_critical=1
+                fi
             fi
             echo $f >> $all_file
             check_file_for_level $f $level >> $all_file
