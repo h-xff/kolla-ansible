@@ -30,7 +30,11 @@ function setup_openstack_clients {
 
 function setup_config {
     if [[ $SCENARIO != "bifrost" ]]; then
-        GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+        # FIXME(mgoddard): Removed fluentd as it does not build on CentOS 8.
+        GATE_IMAGES="cron,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+        if [[ $BASE_DISTRO != "centos" ]] || [[ $BASE_DISTRO_MAJOR_VERSION -eq 7 ]]; then
+            GATE_IMAGES+=",fluentd"
+        fi
     else
         GATE_IMAGES="bifrost"
     fi
