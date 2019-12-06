@@ -22,6 +22,10 @@ keepalived_virtual_router_id: "{{ 250 | random(1) }}"
 enable_openstack_core: "{{ openstack_core_enabled }}"
 enable_horizon: "{{ dashboard_enabled }}"
 enable_heat: "{{ openstack_core_tested }}"
+# FIXME(mgoddard): fluentd image not building on CentOS 8 yet.
+{% if base_distro == 'centos' and ansible_distribution_major_version is version(8, '>=') %}
+enable_fluentd: no
+{% endif %}
 
 {% if scenario != 'bifrost' %}
 kolla_internal_vip_address: "{{ kolla_internal_vip_address }}"
