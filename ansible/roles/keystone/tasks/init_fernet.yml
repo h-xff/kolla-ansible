@@ -25,3 +25,7 @@
   command: docker exec -t keystone_fernet /usr/bin/fernet-push.sh
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
+
+- name: Trigger keystone restart after fernet init
+  command: /bin/true
+  notify: "Restart keystone container"
