@@ -1,0 +1,15 @@
+---
+- fail:
+    msg: "Image pruning is disabled by default as its an advanced operation."
+  run_once: true
+  when: not docker_image_prune_enabled | bool
+
+- name: Pruning Kolla images
+  become: true
+  docker_prune:
+    images: yes
+    images_filters:
+      label: "{{ item }}"
+    timeout: "{{ docker_image_prune_timeout }}"
+  with_items: "{{ docker_image_prune_filters }}"
+  when: docker_image_prune_enabled | bool

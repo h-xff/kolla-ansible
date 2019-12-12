@@ -1,0 +1,10 @@
+---
+- import_playbook: gather-facts.yml
+
+- name: Apply role prune-images
+  hosts: all
+  serial: '{{ kolla_serial|default("0") }}'
+  gather_facts: false
+  roles:
+    - { role: prune-images,
+        tags: prune-images }

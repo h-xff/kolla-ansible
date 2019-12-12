@@ -197,6 +197,15 @@ tests.
 ``kolla-ansible -i INVENTORY deploy-containers`` is used to check and if
 necessary update containers, without generating configuration.
 
+``kolla-ansible -i INVENTORY prune-images`` is used to prune orphaned Docker
+images on hosts.
+
+.. note::
+
+   Docker image pruning is disabled by default as its an advanced
+   operation. You need to set ``docker_image_prune_enabled: true`` in
+   ``/etc/kolla/globals.yml`` to use it.`
+
 .. note::
 
    In order to do smoke tests, requires ``kolla_enable_sanity_checks=yes``.
