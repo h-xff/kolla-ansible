@@ -33,4 +33,24 @@
   when:
     - not use_preconfigured_databases | bool
 
+- name: Checking for any running keystone_fernet containers
+  become: true
+  kolla_docker:
+    action: "get_container_state"
+    name: "keystone_fernet"
+  register: fernet_container_state
+  failed_when: false
+
+- block:
+  - name: Checking if any new keystone_fernet host needs to be bootstrapped
+    command: /bin/true
+    changed_when: fernet_container_state.Status == 'Running'
+    notify: "Run key distribution"
+    when: >
+      (groups['keystone'] | length) >
+      (ansible_play_hosts | map('extract', hostvars, 'fernet_container_state') |
+      selectattr('Status', 'equalto', 'running') | map(attribute='Status') | list | length)
+
+  when: fernet_container_state | select('match', 'No such container')
+
 - include_tasks: bootstrap_service.yml
