@@ -516,8 +516,6 @@ class TestContainer(base.BaseTestCase):
 
         self.assertFalse(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.module.fail_json.assert_called_once_with(
-            msg="No such container: fake_container")
 
     def test_recreate_or_restart_container_not_container(self):
         self.dw = get_DockerWorker({

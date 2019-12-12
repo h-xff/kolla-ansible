@@ -822,7 +822,7 @@ class DockerWorker(object):
         name = self.params.get('name')
         info = self.get_container_info()
         if not info:
-            self.module.fail_json(msg="No such container: {}".format(name))
+            self.module.exit_json(msg="No such container: {}".format(name))
         else:
             self.module.exit_json(**info['State'])
 
