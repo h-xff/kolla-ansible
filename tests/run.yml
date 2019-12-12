@@ -147,8 +147,9 @@
 
     - name: install kolla-ansible and dependencies
       vars:
-        # Test latest ansible version on Ubuntu, minimum supported on others.
-        ansible_version_constraint: "{{ '>=2.6' if base_distro == 'ubuntu' else '<2.7' }}"
+        # NOTE(osmanlicilegi): Ansible should be at least 2.8 due to
+        # docker_prune module we use for "kolla-ansible prune-images"
+        ansible_version_constraint: ">=2.8"
       pip:
         name:
           - "{{ kolla_ansible_src_dir }}"
