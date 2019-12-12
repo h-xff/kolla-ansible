@@ -11,10 +11,10 @@
 
 - name: Initialise fernet key authentication
   become: true
-  command: "docker exec -t keystone_fernet kolla_keystone_bootstrap {{ keystone_username }} {{ keystone_groupname }}"
+  command: "docker exec -t keystone_fernet keystone-manage --config-file /etc/keystone/keystone.conf fernet_setup --keystone-user {{ keystone_username }} --keystone-group{{ keystone_groupname }}"
   register: fernet_create
-  changed_when: fernet_create.stdout.find('localhost | SUCCESS => ') != -1 and (fernet_create.stdout.split('localhost | SUCCESS => ')[1]|from_json).changed
-  until: fernet_create.stdout.split()[2] == 'SUCCESS' or fernet_create.stdout.find('Key repository is already initialized') != -1
+  changed_when: not fernet_create.stdout.find('Key repository is already initialized')
+  until: fernet_create is success
   retries: 10
   delay: 5
   run_once: True
@@ -25,3 +25,7 @@
   command: docker exec -t keystone_fernet /usr/bin/fernet-push.sh
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
+
+- name: Trigger keystone restart after fernet init
+  command: /bin/true
+  notify: "Restart keystone container"
