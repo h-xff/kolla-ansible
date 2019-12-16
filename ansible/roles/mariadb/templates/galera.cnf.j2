@@ -31,7 +31,11 @@ wsrep_cluster_address=gcomm://{% if (groups['mariadb'] | length) > 1 %}{% for ho
 wsrep_provider_options=gmcast.listen_addr=tcp://{{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_wsrep_port }};ist.recv_addr={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_ist_port }}
 
 wsrep_node_address={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_wsrep_port }}
-wsrep_sst_receive_address={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_sst_port }}
+# FIXME(yj.bai): Mariadb fix this issue at 10.3.12 version.
+# https://jira.mariadb.org/browse/MDEV-17835
+# https://github.com/MariaDB/server/pull/1029/commits/cadb6ac770d818d1ed14aa1c2b84647619900935
+# This method just workaround.
+wsrep_sst_receive_address={{ ansible_hostname | put_address_in_context('url') }}:{{ mariadb_sst_port }}
 
 wsrep_provider={{ wsrep_driver }}
 wsrep_cluster_name="{{ database_cluster_name }}"
