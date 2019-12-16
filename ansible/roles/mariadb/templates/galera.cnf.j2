@@ -31,7 +31,13 @@ wsrep_cluster_address=gcomm://{% if (groups['mariadb'] | length) > 1 %}{% for ho
 wsrep_provider_options=gmcast.listen_addr=tcp://{{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_wsrep_port }};ist.recv_addr={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_ist_port }}
 
 wsrep_node_address={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_wsrep_port }}
+# FIXME(yj.bai): use this method for the moment.
+# Change it back when mariadb fix this issue.
+{% if api_address_family == 'ipv6' %}
+wsrep_sst_receive_address={{ ansible_hostname | put_address_in_context('url') }}:{{ mariadb_sst_port }}
+{% else %}
 wsrep_sst_receive_address={{ api_interface_address | put_address_in_context('url') }}:{{ mariadb_sst_port }}
+{% endif %}
 
 wsrep_provider={{ wsrep_driver }}
 wsrep_cluster_name="{{ database_cluster_name }}"
