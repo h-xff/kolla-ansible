@@ -1,0 +1,130 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3fa7e38b_aa9a59c1",
+        "filename": "ansible/roles/keystone/handlers/main.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "when:\n  - kolla_action in [\"deploy\", \"reconfigure\"]",
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_aae81915",
+        "filename": "ansible/roles/keystone/tasks/bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "Block is a bit weird here. Could just do this:\n\nwhen:\n  - not (fernet_container_state | select(\u0027match\u0027, \u0027No such container\u0027))\n  - \u003e\n    (groups[\u0027keystone\u0027] | length) \u003e\n    (ansible_play_hosts | map(\u0027extract\u0027, hostvars, \u0027fernet_container_state\u0027) |\n    selectattr(\u0027Status\u0027, \u0027equalto\u0027, \u0027running\u0027) | map(attribute\u003d\u0027Status\u0027) | list | length)",
+      "range": {
+        "startLine": 44,
+        "startChar": 2,
+        "endLine": 44,
+        "endChar": 7
+      },
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_a5836a55",
+        "filename": "ansible/roles/keystone/tasks/bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "run_once and when interact a bit weirdly here - run_once picks a random (maybe) host. Then when determines if the task runs. You need delegate_to to ensure you run on a host where keystone_fernet is running.",
+      "range": {
+        "startLine": 47,
+        "startChar": 6,
+        "endLine": 47,
+        "endChar": 20
+      },
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_65f25208",
+        "filename": "ansible/roles/keystone/tasks/bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "nit: I don\u0027t think this last map is necessary if we just want a length.",
+      "range": {
+        "startLine": 51,
+        "startChar": 51,
+        "endLine": 51,
+        "endChar": 76
+      },
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_65401208",
+        "filename": "ansible/roles/keystone/tasks/bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "Is this select used to match on every field in the dict? Could we just use the actual field that has the message?",
+      "range": {
+        "startLine": 53,
+        "startChar": 8,
+        "endLine": 53,
+        "endChar": 75
+      },
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_05ca7e6e",
+        "filename": "ansible/roles/keystone/tasks/bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2019-12-16T15:27:59Z",
+      "side": 1,
+      "message": "We do have an issue here that when adding a new host it won\u0027t have the keystone_ssh container running.",
+      "revId": "2417b838d880c319aeddaa8c2284e99cfeacb9a1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
