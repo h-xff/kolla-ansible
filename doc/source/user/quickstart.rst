@@ -90,7 +90,7 @@ If not installing Kolla Ansible in a virtual environment, skip this section.
       pip install -U pip
 
 #. Install `Ansible <http://www.ansible.com>`__. Currently, Kolla Ansible
-   requires Ansible 2.6+.
+   supports Ansible 2.8 and 2.9.
 
    .. code-block:: console
 
@@ -122,7 +122,7 @@ If installing Kolla Ansible in a virtual environment, skip this section.
       sudo pip install -U pip
 
 #. Install `Ansible <http://www.ansible.com>`__. Currently, Kolla Ansible
-   requires Ansible 2.6+.
+   supports Ansible 2.8 and 2.9.
 
    For CentOS or RHEL, run:
 
