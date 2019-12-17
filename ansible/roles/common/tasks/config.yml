@@ -363,5 +363,14 @@
     - item.key != "kolla-toolbox"
   with_dict: "{{ common_services }}"
 
+- name: Copy rabbitmq-env.conf to kolla toolbox
+  copy:
+    content: |
+      RABBITMQ_CTL_ERL_ARGS="-proto_dist inet6_tcp"
+    dest: /etc/kolla/kolla-toolbox/rabbitmq-env.conf
+    mode: "0600"
+  become: true
+
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
