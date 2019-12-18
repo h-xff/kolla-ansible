@@ -1,0 +1,14 @@
+---
+features:
+  - |
+    When 'kolla_copy_ca_into_containers' is configured to "yes", the
+    certificate authority files in the /etc/kolla/certificates directory will
+    be copied into service containers. This is required when the CAs are
+    self-signed, or else the CAs will not be trusted by services. Otherwise,
+    CA validation will need to be explicitly disabled in services.
+issues:
+  - |
+    The Python Requests library will not trust self-signed CAs, even if they
+    are added into the OS trusted CA folder and update-ca-trust is executed.
+    Therefore, CA validation will still need to be explicitly disabled in some
+    services when deploying Openstack using self-signed certificates.
