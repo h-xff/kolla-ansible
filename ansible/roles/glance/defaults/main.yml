@@ -119,6 +119,8 @@ glance_api_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ glance_file_datadir_volume }}:/var/lib/glance/"
   - "{{ kolla_dev_repos_directory ~ '/glance/glance:/var/lib/kolla/venv/lib/python2.7/site-packages/glance' if glance_dev_mode | bool else '' }}"
+  - "{{ 'iscsi_info:/etc/iscsi' if enable_cinder | bool and enable_cinder_backend_iscsi | bool }}"
+  - "{{ '/dev/:/dev/' if enable_cinder | bool and enable_cinder_backend_iscsi | bool }}"
   - "kolla_logs:/var/log/kolla/"
 
 glance_extra_volumes: "{{ default_extra_volumes }}"
