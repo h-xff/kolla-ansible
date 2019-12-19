@@ -1,11 +1,15 @@
 ---
 - name: Check glance containers
+  vars:
+    service_name: "glance-api"
+    service: "{{ glance_services[service_name] }}"
   become: true
   kolla_docker:
     action: "compare_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ item.value.container_name }}"
     image: "{{ item.value.image }}"
+    privileged: "{{ service.privileged }}"
     environment: "{{ item.value.environment | default(omit) }}"
     volumes: "{{ item.value.volumes|reject('equalto', '')|list }}"
     dimensions: "{{ item.value.dimensions }}"
