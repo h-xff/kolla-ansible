@@ -315,9 +315,9 @@
     neutron_metadata_agent: "{{ neutron_services[service_name] }}"
   merge_configs:
     sources:
-      - "{{ role_path }}/templates/metadata_agent.ini.j2"
-      - "{{ node_custom_config }}/neutron/metadata_agent.ini"
-    dest: "{{ node_config_directory }}/{{ service_name }}/metadata_agent.ini"
+      - "{{ role_path }}/templates/{{ neutron_metadata_agent_config_file }}.j2"
+      - "{{ node_custom_config }}/neutron/{{ neutron_metadata_agent_config_file }}"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ neutron_metadata_agent.config_file }}"
     mode: "0660"
   when:
     - neutron_metadata_agent.enabled | bool
