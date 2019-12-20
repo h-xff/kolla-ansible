@@ -1,4 +1,9 @@
 ---
+# NOTE(mnasiadka): external_ids:system-id uniquely identifies a physical system, used by OVN and other controllers
+- name: Set system-id
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external_ids:system-id={{ inventory_hostname_short }}
+
 - name: Ensuring OVS bridge is properly setup
   become: true
   command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
@@ -7,6 +12,16 @@
   when:
     - inventory_hostname in groups["network"]
       or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
+      or (neutron_plugin_agent == 'ovn' and inventory_hostname in groups["compute"])
+  with_together:
+    - "{{ neutron_bridge_name.split(',') }}"
+    - "{{ neutron_external_interface.split(',') }}"
+
+- name: Set OVN bridge mappings
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external_ids:ovn-bridge-mappings={{ item.0 }}:{{ item.1 }}
+  when:
+    - neutron_plugin_agent == 'ovn' and inventory_hostname in groups["compute"]
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
