@@ -119,4 +119,10 @@ openstack_cacert: "/usr/local/share/ca-certificates/kolla-customca-haproxy-inter
 {% if base_distro == "centos" %}
 openstack_cacert: "/etc/pki/ca-trust/source/anchors/kolla-customca-haproxy-internal.crt"
 {% endif %}
+
+{% if scenario == "ovn" %}
+enable_ovn: "yes"
+neutron_plugin_agent: "ovn"
+neutron_type_drivers: "flat,vlan,geneve"
+neutron_tenant_network_types: "geneve"
 {% endif %}
