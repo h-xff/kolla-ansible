@@ -11,6 +11,10 @@ function init_runonce {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
 
+    if [[ $SCENARIO == "ovn" ]]; then
+        export PROVIDER_NET_TYPE='geneve'
+    fi
+
     echo "Initialising OpenStack resources via init-runonce"
     KOLLA_DEBUG=1 tools/init-runonce |& gawk '{ print strftime("%F %T"), $0; }' &> /tmp/logs/ansible/init-runonce
 
