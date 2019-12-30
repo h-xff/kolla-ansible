@@ -38,8 +38,16 @@
   when: mariadb_volume is not changed
 
 - name: Registering host from temp file
+  vars:
+    existing_cluster_host: "{{ lookup('file', '/tmp/kolla_mariadb_cluster') }}"
   set_fact:
-    has_cluster: "{{ lookup('file', '/tmp/kolla_mariadb_cluster') | length > 0 }}"
+    has_cluster: "{{ existing_cluster_host | length > 0 }}"
+    existing_cluster_host: "{{ existing_cluster_host }}"
+
+- name: Setting master host to existing cluster host
+  set_fact:
+    master_host: existing_cluster_host
+  when: has_cluster
 
 - name: Cleaning up temp file on localhost
   file:
