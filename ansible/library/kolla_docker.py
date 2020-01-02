@@ -23,6 +23,7 @@
 import json
 import os
 import shlex
+import time
 import traceback
 
 import docker
@@ -755,6 +756,7 @@ class DockerWorker(object):
             if not self.check_image():
                 self.pull_image()
             self.stop_container()
+            time.sleep(60)
             self.remove_container()
             self.start_container()
         elif config_strategy == 'COPY_ALWAYS':
