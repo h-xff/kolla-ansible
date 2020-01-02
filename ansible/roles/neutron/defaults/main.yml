@@ -354,6 +354,10 @@ neutron_l3_agent_host_ipv4_neigh_gc_thresh3: 32768
 neutron_l3_agent_host_ipv6_neigh_gc_thresh1: "{{ neutron_l3_agent_host_ipv4_neigh_gc_thresh1 }}"
 neutron_l3_agent_host_ipv6_neigh_gc_thresh2: "{{ neutron_l3_agent_host_ipv4_neigh_gc_thresh2 }}"
 neutron_l3_agent_host_ipv6_neigh_gc_thresh3: "{{ neutron_l3_agent_host_ipv4_neigh_gc_thresh3 }}"
+neutron_openvswitch_agent_network_rate_limit: 100
+neutron_openvswitch_agent_network_burst_limit: 25
+neutron_enable_openvswitch_agent_network_local_output_log_base: "no"
+neutron_openvswitch_agent_network_local_output_log_base: "/var/log/neutron-openvswitch-network.log"
 
 ####################
 # Mechanism drivers
@@ -417,6 +421,8 @@ service_plugins:
     enabled: "{{ enable_neutron_vpnaas | bool }}"
   - name: "port_forwarding"
     enabled: "{{ enable_neutron_port_forwarding | bool }}"
+  - name: "log"
+    enabled: "{{ enable_neutron_log | bool }}"
 
 neutron_service_plugins: "{{ service_plugins | selectattr('enabled', 'equalto', true) | list }}"
 
@@ -451,6 +457,8 @@ l3_agent_extensions:
     enabled: "{{ enable_neutron_vpnaas | bool }}"
   - name: "port_forwarding"
     enabled: "{{ enable_neutron_port_forwarding | bool }}"
+  - name: "fwaas_v2_log"
+    enabled: "{{ enable_neutron_log | bool }}"
 
 neutron_l3_agent_extensions: "{{ l3_agent_extensions | selectattr('enabled', 'equalto', true) | list }}"
 

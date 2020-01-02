@@ -9,6 +9,10 @@ enable_distributed_routing = True
 {% if neutron_agent_extensions %}
 extensions = {{ neutron_agent_extensions|map(attribute='name')|join(',') }}
 {% endif %}
+{% if enable_neutron_log | bool %}
+extensions = log
+{% endif %}
+
 
 [securitygroup]
 firewall_driver = neutron.agent.linux.iptables_firewall.OVSHybridIptablesFirewallDriver
@@ -22,4 +26,15 @@ ovsdb_connection = tcp:127.0.0.1:{{ ovsdb_port }}
 local_ip = {{ tunnel_interface_address }}
 {% if enable_nova_fake | bool %}
 integration_bridge = br-int-{{ item }}
+{% endif %}
+
+[network_log]
+{% if neutron_openvswitch_agent_network_rate_limit %}
+rate_limit = {{ neutron_openvswitch_agent_network_rate_limit }}
+{% endif %}
+{% if neutron_openvswitch_agent_network_burst_limit %}
+burst_limit = {{ neutron_openvswitch_agent_network_burst_limit }}
+{% endif %}
+{% if neutron_enable_openvswitch_agent_network_local_output_log_base | bool %}
+local_output_log_base = {{ neutron_openvswitch_agent_network_local_output_log_base }}
 {% endif %}
