@@ -29,3 +29,8 @@ flat_networks = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop
 
 [ml2_type_vxlan]
 vni_ranges = 1:1000
+
+[agent]
+{% if enable_neutron_log | bool %}
+extensions = log
+{% endif %}
