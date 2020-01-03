@@ -37,6 +37,7 @@
 - name: Wait for ironic-api to be accessible
   uri:
     url: "{{ ironic_internal_endpoint }}"
+    validate_certs: "{{ kolla_verify_internal_ca_certs }}"
   register: result
   until: result is success
   retries: 12
