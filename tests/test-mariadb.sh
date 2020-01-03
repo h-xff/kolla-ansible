@@ -18,6 +18,17 @@ function mariadb_stop {
     fi
 }
 
+function mariadb_failed_deploy {
+    echo "Stopping the database cluster"
+    if tools/kolla-ansible -i ${RAW_INVENTORY} -vvv deploy --tags mariadb --skip-tags common; then
+        echo "Failed to fail deploying MariaDB cluster"
+        return 1
+    else
+        echo "MariaDB cluster did not deploy - as expected"
+        return 0
+    fi
+}
+
 function mariadb_recovery {
     # Recover the database cluster.
     echo "Recovering the database cluster"
@@ -27,6 +38,7 @@ function mariadb_recovery {
 function test_recovery {
     # Stop all nodes in the cluster, then recover.
     mariadb_stop
+    mariadb_failed_deploy
     mariadb_recovery
 }
 
