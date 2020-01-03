@@ -3,6 +3,7 @@
   uri:
     url: "{{ internal_protocol }}://{{ kolla_internal_vip_address | put_address_in_context('url') }}:{{ grafana_server_port }}/login"
     status_code: 200
+    validate_certs: "{{ kolla_verify_internal_ca_certs }}"
   register: result
   until: result.get('status') == 200
   retries: 30
@@ -19,6 +20,7 @@
     body_format: json
     force_basic_auth: yes
     status_code: 200, 409
+    validate_certs: "{{ kolla_verify_internal_ca_certs }}"
   register: response
   run_once: True
   changed_when: response.status == 200
@@ -35,6 +37,7 @@
     password: "{{ grafana_admin_password }}"
     force_basic_auth: yes
     status_code: 200
+    validate_certs: "{{ kolla_verify_internal_ca_certs }}"
   register: grafana_response
   changed_when: grafana_response.status == 200
   run_once: true
