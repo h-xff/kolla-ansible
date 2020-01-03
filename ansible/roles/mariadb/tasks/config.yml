@@ -26,8 +26,7 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify:
-    - restart slave mariadb
-    - restart master mariadb
+    - restart mariadb
 
 - name: Copying over galera.cnf
   vars:
@@ -46,8 +45,7 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify:
-    - restart slave mariadb
-    - restart master mariadb
+    - restart mariadb
 
 - name: Copying over wsrep-notify.sh
   template:
@@ -61,8 +59,7 @@
     - item.value.enabled | bool
   with_dict: "{{ mariadb_services }}"
   notify:
-    - restart slave mariadb
-    - restart master mariadb
+    - restart mariadb
 
 - name: Check mariadb containers
   become: true
@@ -80,5 +77,4 @@
     - item.value.enabled | bool
   with_dict: "{{ mariadb_services }}"
   notify:
-    - restart slave mariadb
-    - restart master mariadb
+    - restart mariadb
