@@ -1,25 +1,5 @@
 ---
-- name: Cleaning up temp file on localhost
-  file:
-    path: /tmp/kolla_mariadb_cluster
-    state: absent
-  delegate_to: localhost
-  changed_when: False
-  check_mode: no
-  run_once: True
-
-# NOTE(mnasiadka): Due to the way that we are setting fact has_cluster - content needs to be ''
-- name: Creating temp file on localhost
-  copy:
-    content: ''
-    dest: /tmp/kolla_mariadb_cluster
-    mode: 0644
-  delegate_to: localhost
-  changed_when: False
-  check_mode: no
-  run_once: True
-
-- name: Creating mariadb volume
+- name: Create mariadb volume
   become: true
   kolla_docker:
     action: "create_volume"
@@ -27,25 +7,10 @@
     name: "mariadb"
   register: mariadb_volume
 
-- name: Writing hostname of host with existing cluster files to temp file
-  copy:
-    content: "{{ ansible_hostname }}"
-    dest: /tmp/kolla_mariadb_cluster
-    mode: 0644
-  delegate_to: localhost
-  changed_when: False
-  check_mode: no
-  when: mariadb_volume is not changed
+- name: Divide hosts by their MariaDB volume availability
+  group_by:
+    key: mariadb_had_volume_{{ mariadb_volume is not changed }}
 
-- name: Registering host from temp file
+- name: Establish whether the cluster has already existed
   set_fact:
-    has_cluster: "{{ lookup('file', '/tmp/kolla_mariadb_cluster') | length > 0 }}"
-
-- name: Cleaning up temp file on localhost
-  file:
-    path: /tmp/kolla_mariadb_cluster
-    state: absent
-  delegate_to: localhost
-  changed_when: False
-  check_mode: no
-  run_once: True
+    has_cluster: "groups['mariadb_had_volume_True'] | length > 0"
