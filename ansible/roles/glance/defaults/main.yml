@@ -21,7 +21,7 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_members.split(';') }}"
+        custom_member_list: "{% if kolla_enable_tls_api_service | bool %}{{ haproxy_tls_members.split(';') }}{% else %}{{ haproxy_members.split(';') }}{% endif %}"
       glance_api_external:
         enabled: "{{ enable_glance }}"
         mode: "http"
@@ -38,6 +38,7 @@ glance_services:
 # HAProxy
 ####################
 haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_tls_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ openstack_api_cacert }};{% endfor %}"
 
 ####################
 # Keystone

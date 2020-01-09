@@ -126,5 +126,17 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Copying over api service CA certificates
+  become: true
+  copy:
+    src: "{{ node_config }}/certificates/internal"
+    dest: "{{ node_config_directory }}/{{ item.key }}/api_service_ca"
+    mode: "0755"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_enable_tls_api_service | bool
+  with_dict: "{{ glance_services }}"
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
