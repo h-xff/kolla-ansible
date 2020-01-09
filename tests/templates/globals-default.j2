@@ -48,9 +48,7 @@ docker_namespace: "kolla"
 # of docker systemd command only once
 docker_custom_option: "--insecure-registry primary:4000"
 {% endif %}
-{% if not is_previous_release %}
-openstack_release: "{{ zuul.branch | basename }}"
-{% else %}
+{% if is_previous_release %}
 openstack_release: "{{ previous_release }}"
 {% endif %}
 {% endif %}
