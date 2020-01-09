@@ -43,6 +43,18 @@
     - kolla_copy_ca_into_containers | bool
   with_dict: "{{ nova_services }}"
 
+- name: Copying over api service CA certificates
+  become: true
+  copy:
+    src: "{{ node_config }}/certificates/internal"
+    dest: "{{ node_config_directory }}/{{ item.key }}/api_service_ca"
+    mode: "0755"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_enable_tls_api_service | bool
+  with_dict: "{{ nova_services }}"
+
 - name: Copying over config.json files for services
   become: true
   template:
@@ -90,6 +102,20 @@
   with_dict: "{{ nova_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over nova-api wsgi config
+  vars:
+    service: "{{ nova_services['nova-api'] }}"
+  template:
+    src: "{{ role_path }}/templates/wsgi-nova-api.conf.j2"
+    dest: "{{ node_config_directory }}/nova-api/wsgi-nova-api.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Restart nova-api container
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
