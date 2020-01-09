@@ -36,6 +36,18 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
 
+- name: Copying over api service CA certificates
+  become: true
+  copy:
+    src: "{{ node_config }}/certificates/internal"
+    dest: "{{ node_config_directory }}/{{ item.key }}/api_service_ca"
+    mode: "0755"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - kolla_enable_tls_api_service | bool
+  with_dict: "{{ haproxy_services }}"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
