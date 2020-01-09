@@ -22,6 +22,11 @@ image_cache_max_size = {{ glance_cache_max_size }}
 image_cache_dir = /var/lib/glance/image-cache
 {% endif %}
 
+{% if kolla_enable_tls_api_service | bool%}
+cert_file = {{ openstack_api_cacert }}
+key_file = {{ openstack_api_cakey }}
+{% endif %}
+
 [database]
 connection = mysql+pymysql://{{ glance_database_user }}:{{ glance_database_password }}@{{ glance_database_address }}/{{ glance_database_name }}
 max_retries = -1

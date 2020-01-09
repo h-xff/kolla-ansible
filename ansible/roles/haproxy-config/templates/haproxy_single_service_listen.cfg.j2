@@ -62,7 +62,11 @@ listen {{ service_name }}
             {% for host in groups[host_group] %}
                 {% set host_name = hostvars[host]['ansible_hostname'] %}
                 {% set host_ip = 'api' | kolla_address(host) %}
+                {% if service_name in enable_tls_api_services and kolla_enable_tls_api_service | bool %}
+    server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check }} ssl verify required ca-file {{ openstack_api_cert }}
+                {% else %}
     server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check }}
+                {% endif %}
             {% endfor %}
         {% endif %}
     {% endif %}

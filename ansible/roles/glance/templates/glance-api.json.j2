@@ -30,7 +30,18 @@
             "dest": "/etc/glance/glance-cache.conf",
             "owner": "glance",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% if kolla_enable_tls_api_service | bool %},{
+            "source": "{{ container_config_directory }}/api_service_ca/internal/os_internal.crt",
+            "dest": "/etc/pki/tls/certs/os_internal.crt",
+            "owner": "glance",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/api_service_ca/internal/os_internal.key",
+            "dest": "/etc/pki/tls/certs/os_internal.key",
+            "owner": "glance",
+            "perm": "0600"
+         }{% endif %}
     ],
     "permissions": [
         {

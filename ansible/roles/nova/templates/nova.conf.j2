@@ -28,6 +28,9 @@ instance_usage_audit_period = hour
 {% endif %}
 
 transport_url = {{ rpc_transport_url }}
+{% if service_name == "nova-api" and kolla_enable_tls_api_service | bool%}
+enabled_ssl_apis = osapi_compute
+{% endif %}
 
 [filter_scheduler]
 {% if enable_blazar | bool %}
@@ -151,6 +154,10 @@ debug = {{ nova_logging_debug }}
 api_paste_config = /etc/nova/api-paste.ini
 {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
 secure_proxy_ssl_header = HTTP_X_FORWARDED_PROTO
+{% endif %}
+{% if service_name == "nova-api" and kolla_enable_tls_api_service | bool %}
+ssl_cert_file = {{ openstack_api_cacert }}
+ssl_key_file = {{ openstack_api_cakey }}
 {% endif %}
 
 [scheduler]
