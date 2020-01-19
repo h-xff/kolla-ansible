@@ -12,6 +12,11 @@
     - item.value.enabled | bool
   with_dict: "{{ zun_services }}"
 
+- include_tasks: external_ceph.yml
+  when:
+    - enable_ceph | bool == False
+    - zun_backend_ceph | bool
+
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"

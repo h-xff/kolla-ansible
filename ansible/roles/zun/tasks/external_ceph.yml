@@ -1,0 +1,24 @@
+---
+- name: Copy over ceph files
+  copy:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/zun-compute/"
+    mode: "0660"
+  become: true
+  register: zun_compute_ceph_files
+  when: inventory_hostname in groups['zun-compute']
+  with_fileglob:
+    - "{{ node_custom_config }}/zun/ceph*"
+  notify:
+    - Restart zun-compute container
+
+- name: Ensuring config directory has correct owner and permission
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  become: true
+  when: inventory_hostname in groups['zun-compute']
+  with_items:
+    - "zun-compute"

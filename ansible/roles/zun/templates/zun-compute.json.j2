@@ -12,11 +12,22 @@
             "dest": "/etc/zun/{{ zun_policy_file }}",
             "owner": "zun",
             "perm": "0600"
+        }{% endif %}{% if zun_backend_ceph | bool %},
+        {
+            "source": "{{ container_config_directory }}/ceph.*",
+            "dest": "/etc/ceph/",
+            "owner": "zun",
+            "perm": "0700"
         }{% endif %}
     ],
     "permissions": [
         {
             "path": "/var/log/kolla/zun",
+            "owner": "zun:kolla",
+            "recurse": true
+        },
+        {
+            "path": "/var/lib/zun",
             "owner": "zun:kolla",
             "recurse": true
         }
