@@ -6,8 +6,8 @@ collectd_services:
     container_name: collectd
     group: collectd
     enabled: true
-    image: "{{ collectd_image_full }}"
     privileged: True
+    image: "{{ collectd_image_full }}"
     volumes: "{{ collectd_default_volumes + collectd_extra_volumes }}"
     dimensions: "{{ collectd_dimensions }}"
 
@@ -23,7 +23,7 @@ collectd_dimensions: "{{ default_container_dimensions }}"
 
 collectd_default_volumes:
   - "{{ node_config_directory }}/collectd/:{{ container_config_directory }}/:ro"
-  - "{{node_config_directory }}/collectd/collectd.conf.d/:/etc/collectd/collectd.conf.d/"
+  - "{{ node_config_directory }}/collectd/collectd.conf.d/:/etc/collectd/collectd.conf.d/"
   - "/etc/localtime:/etc/localtime:ro"
   - "kolla_logs:/var/log/kolla/"
   - "/sys/:/sys/:ro"

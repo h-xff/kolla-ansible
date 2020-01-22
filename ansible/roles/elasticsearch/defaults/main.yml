@@ -5,7 +5,8 @@ elasticsearch_services:
   elasticsearch:
     container_name: elasticsearch
     group: elasticsearch
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ elasticsearch_image_full }}"
     environment:
       ES_JAVA_OPTS: "{{ es_java_opts }}"
@@ -23,6 +24,7 @@ elasticsearch_services:
     container_name: elasticsearch_curator
     group: elasticsearch-curator
     enabled: "{{ enable_elasticsearch_curator }}"
+    privileged: False
     image: "{{ elasticsearch_curator_image_full }}"
     volumes: "{{ elasticsearch_curator_default_volumes + elasticsearch_curator_extra_volumes }}"
     dimensions: "{{ elasticsearch_curator_dimensions }}"

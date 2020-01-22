@@ -10,6 +10,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -25,6 +26,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '')|list }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"

@@ -5,7 +5,8 @@ designate_services:
   designate-api:
     container_name: designate_api
     group: designate-api
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_api_image_full }}"
     volumes: "{{ designate_api_default_volumes + designate_api_extra_volumes }}"
     dimensions: "{{ designate_api_dimensions }}"
@@ -26,41 +27,47 @@ designate_services:
     container_name: designate_backend_bind9
     group: designate-backend-bind9
     enabled: "{{ designate_backend == 'bind9' }}"
+    privileged: False
     image: "{{ designate_backend_bind9_image_full }}"
     volumes: "{{ designate_backend_bind9_default_volumes + designate_backend_bind9_extra_volumes }}"
     dimensions: "{{ designate_backend_bind9_dimensions }}"
   designate-central:
     container_name: designate_central
     group: designate-central
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_central_image_full }}"
     volumes: "{{ designate_central_default_volumes + designate_central_extra_volumes }}"
     dimensions: "{{ designate_central_dimensions }}"
   designate-mdns:
     container_name: designate_mdns
     group: designate-mdns
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_mdns_image_full }}"
     volumes: "{{ designate_mdns_default_volumes + designate_mdns_extra_volumes }}"
     dimensions: "{{ designate_mdns_dimensions }}"
   designate-producer:
     container_name: designate_producer
     group: designate-producer
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_producer_image_full }}"
     volumes: "{{ designate_producer_default_volumes + designate_producer_extra_volumes }}"
     dimensions: "{{ designate_producer_dimensions }}"
   designate-worker:
     container_name: designate_worker
     group: designate-worker
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_worker_image_full }}"
     volumes: "{{ designate_worker_default_volumes + designate_worker_extra_volumes }}"
     dimensions: "{{ designate_worker_dimensions }}"
   designate-sink:
     container_name: designate_sink
     group: designate-sink
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ designate_sink_image_full }}"
     volumes: "{{ designate_sink_default_volumes + designate_sink_extra_volumes }}"
     dimensions: "{{ designate_sink_dimensions }}"

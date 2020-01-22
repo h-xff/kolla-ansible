@@ -6,6 +6,7 @@ ceilometer_services:
     container_name: ceilometer_notification
     group: ceilometer-notification
     enabled: True
+    privileged: False
     image: "{{ ceilometer_notification_image_full }}"
     volumes: "{{ ceilometer_notification_default_volumes + ceilometer_notification_extra_volumes }}"
     dimensions: "{{ ceilometer_notification_dimensions }}"
@@ -13,6 +14,7 @@ ceilometer_services:
     container_name: ceilometer_central
     group: ceilometer-central
     enabled: True
+    privileged: False
     image: "{{ ceilometer_central_image_full }}"
     volumes: "{{ ceilometer_central_default_volumes + ceilometer_central_extra_volumes }}"
     dimensions: "{{ ceilometer_central_dimensions }}"
@@ -28,6 +30,7 @@ ceilometer_services:
     container_name: ceilometer_ipmi
     group: ceilometer-ipmi
     enabled: "{{ enable_ceilometer_ipmi }}"
+    privileged: False
     image: "{{ ceilometer_ipmi_image_full }}"
     volumes: "{{ ceilometer_ipmi_default_volumes + ceilometer_ipmi_extra_volumes }}"
     dimensions: "{{ ceilometer_ipmi_dimensions }}"
