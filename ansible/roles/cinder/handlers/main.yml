@@ -10,6 +10,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -25,6 +26,7 @@
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -39,9 +41,9 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
     ipc_mode: "{{ service.ipc_mode | default('') }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
@@ -56,8 +58,8 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    privileged: "{{ service.privileged }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
