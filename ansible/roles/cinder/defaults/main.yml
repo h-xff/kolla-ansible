@@ -5,7 +5,8 @@ cinder_services:
   cinder-api:
     container_name: cinder_api
     group: cinder-api
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ cinder_api_image_full }}"
     volumes: "{{ cinder_api_default_volumes + cinder_api_extra_volumes }}"
     dimensions: "{{ cinder_api_dimensions }}"
@@ -25,16 +26,17 @@ cinder_services:
   cinder-scheduler:
     container_name: cinder_scheduler
     group: cinder-scheduler
-    enabled: true
+    enabled: True
+    privileged: False
     image: "{{ cinder_scheduler_image_full }}"
     volumes: "{{ cinder_scheduler_default_volumes + cinder_scheduler_extra_volumes }}"
     dimensions: "{{ cinder_scheduler_dimensions }}"
   cinder-volume:
     container_name: cinder_volume
     group: cinder-volume
-    enabled: true
-    image: "{{ cinder_volume_image_full }}"
+    enabled: True
     privileged: True
+    image: "{{ cinder_volume_image_full }}"
     ipc_mode: "host"
     volumes: "{{ cinder_volume_default_volumes + cinder_volume_extra_volumes }}"
     dimensions: "{{ cinder_volume_dimensions }}"
@@ -42,8 +44,8 @@ cinder_services:
     container_name: cinder_backup
     group: cinder-backup
     enabled: "{{ enable_cinder_backup | bool }}"
-    image: "{{ cinder_backup_image_full }}"
     privileged: True
+    image: "{{ cinder_backup_image_full }}"
     volumes: "{{ cinder_backup_default_volumes + cinder_backup_extra_volumes }}"
     dimensions: "{{ cinder_backup_dimensions }}"
 
