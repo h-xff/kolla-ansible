@@ -1,5 +1,6 @@
+{% set snmp_parameter = 'x' if keepalived_enable_snmp | bool else '' %}
 {
-    "command": "/usr/sbin/keepalived -nld -p /run/keepalived.pid",
+    "command": "/usr/sbin/keepalived -nld{{ snmp_parameter }} -p /run/keepalived.pid",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/keepalived.conf",
