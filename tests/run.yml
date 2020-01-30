@@ -267,7 +267,7 @@
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
 
-    # Deploy ceph-ansible on ceph-ansible scenarios
+    # Deploy ceph-ansible on ceph-ansible scenarios (do not deploy when upgrade)
     - block:
         - name: Run deploy-ceph-ansible.sh script
           script:
@@ -305,7 +305,7 @@
           - { name: 'glance', keyring: "ceph.client.glance.keyring" }
           - { name: 'nova', keyring: "ceph.client.nova.keyring" }
           - { name: 'nova', keyring: "ceph.client.cinder.keyring" }
-      when: scenario == "ceph-ansible"
+      when: scenario == "ceph-ansible" and not is_upgrade
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
