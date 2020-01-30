@@ -99,6 +99,8 @@
         path: "/etc/kolla/config/{{ item }}"
         state: directory
       loop:
+        - cinder
+        - glance
         - nova
         - bifrost
         - swift
@@ -141,6 +143,24 @@
         - src: "tests/templates/ceph-ansible.j2"
           dest: /etc/kolla/ceph-ansible.yml
           when: "{{ scenario == 'ceph-ansible' }}"
+        # TODO(mnasiadka): Remove following when V is master
+        # external ceph: glance-api.conf on upgrade from Train
+        - src: "tests/templates/ceph-ansible-upgrade/glance-api.conf.j2"
+          dest: /etc/kolla/config/glance/glance-api.conf
+          when: scenario == 'ceph-ansible' and is_previous_release
+        # external ceph: cinder-volume.conf on upgrade from Train
+        - src: "tests/templates/ceph-ansible-upgrade/cinder-volume.conf.j2"
+          dest: /etc/kolla/config/cinder/cinder-volume.conf
+          when: scenario == 'ceph-ansible' and is_previous_release
+        # external ceph: cinder-backup.conf on upgrade from Train
+        - src: "tests/templates/ceph-ansible-upgrade/cinder-backup.conf.j2"
+          dest: /etc/kolla/config/cinder/cinder-backup.conf
+          when: scenario == 'ceph-ansible' and is_previous_release
+        # external ceph: nova-compute.conf on upgrade from Train
+        - src: "tests/templates/ceph-ansible-upgrade/nova-compute.conf.j2"
+          dest: /etc/kolla/config/nova/nova-compute.conf
+          when: scenario == 'ceph-ansible' and is_previous_release
+ 
       when: item.when | default(true)
 
     - block:
