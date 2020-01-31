@@ -5,7 +5,11 @@
 function check_ansible_compatibility {
     ANSIBLE_VERSION_MIN=2.8
     ANSIBLE_VERSION_MAX=2.9
-    ANSIBLE_VERSION_HOST=$(ansible --version | head -n1 | egrep -o '[0-9]\.[0-9]+')
+    ANSIBLE_VERSION_HOST=$(set -o pipefail && ansible --version | head -n1 | egrep -o '[0-9]\.[0-9]+')
+    if [[ $? -ne 0 ]] || [[ $ANSIBLE_VERSION_HOST = "" ]]; then
+        echo "ERROR: Unable to detect Ansible version. Is Ansible installed?"
+        exit 1
+    fi
 
     if [[ $(printf "%s\n" "$ANSIBLE_VERSION_MIN" "$ANSIBLE_VERSION_MAX" "$ANSIBLE_VERSION_HOST" | sort -V | head -n1) != "$ANSIBLE_VERSION_MIN" ]] ||
        [[ $(printf "%s\n" "$ANSIBLE_VERSION_MIN" "$ANSIBLE_VERSION_MAX" "$ANSIBLE_VERSION_HOST" | sort -V | tail -1)  != "$ANSIBLE_VERSION_MAX" ]]; then
@@ -131,8 +135,6 @@ prune-images
 EOF
 }
 
-check_ansible_compatibility
-
 SHORT_OPTS="hi:p:t:k:e:v"
 LONG_OPTS="help,inventory:,playbook:,skip-tags:,tags:,key:,extra:,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental"
 
@@ -150,6 +152,8 @@ if [[ -z $PYTHON ]]; then
     echo "ERROR: kolla_ansible has to be available in the PYTHONPATH (e.g. installed)" >&2
     exit 1
 fi
+
+check_ansible_compatibility
 
 eval set -- "$ARGS"
 
