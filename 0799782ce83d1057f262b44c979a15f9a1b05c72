@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_fe4e8cc1",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "The idea was to run this only, if there are no keystone_fernet containers running anywhere - that\u0027s why group_by defaults to bootstrap (instead of keystone_fernet_running)",
+      "parentUuid": "3fa7e38b_73d97825",
+      "range": {
+        "startLine": 53,
+        "startChar": 27,
+        "endLine": 53,
+        "endChar": 52
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_93be74ad",
         "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
         "patchSetId": 39
@@ -36,6 +60,30 @@
       "writtenOn": "2020-02-05T14:09:25Z",
       "side": 1,
       "message": "Would this get tripped up by a stopped fernet container?",
+      "range": {
+        "startLine": 56,
+        "startChar": 30,
+        "endLine": 56,
+        "endChar": 37
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_9ec3d805",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "stopped will get in keystone_fernet_stopped (or any other status given by Docker API/docker python)",
+      "parentUuid": "3fa7e38b_93be74ad",
       "range": {
         "startLine": 56,
         "startChar": 30,
@@ -71,6 +119,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_bedd74df",
+        "filename": "ansible/roles/keystone/tasks/deploy.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "Yes, but fernet-node-sync.sh script is updated to check for unpopulated token store and wait with startup until it is populated (or restart whole container after n retries)",
+      "parentUuid": "3fa7e38b_13984418",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 41
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_337f80df",
         "filename": "ansible/roles/keystone/tasks/distribute_fernet.yml",
         "patchSetId": 39
@@ -82,6 +154,30 @@
       "writtenOn": "2020-02-05T14:09:25Z",
       "side": 1,
       "message": "In the bootstrap we used the keystone_fernet_bootstrap group. They need to be the same, but I\u0027d suggest using just keystone.",
+      "range": {
+        "startLine": 19,
+        "startChar": 27,
+        "endLine": 19,
+        "endChar": 35
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_de8630b8",
+        "filename": "ansible/roles/keystone/tasks/distribute_fernet.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "ok, I\u0027ll follow up with a patch - it doesn\u0027t really kill us if we run key distribution every time - but then this task will always be changed\u003dtrue if we delegate_to: keystone",
+      "parentUuid": "3fa7e38b_337f80df",
       "range": {
         "startLine": 19,
         "startChar": 27,
@@ -117,6 +213,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_5eb48081",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "Yeah, makes sense - will fix in a followup.",
+      "parentUuid": "3fa7e38b_a52487b2",
+      "range": {
+        "startLine": 8,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 11
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_535c7c57",
         "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
         "patchSetId": 39
@@ -128,6 +248,30 @@
       "writtenOn": "2020-02-05T14:09:25Z",
       "side": 1,
       "message": "Should this be fernet_token_expiry?",
+      "range": {
+        "startLine": 12,
+        "startChar": 84,
+        "endLine": 12,
+        "endChar": 89
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_1ea60857",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "Right, will followup.",
+      "parentUuid": "3fa7e38b_535c7c57",
       "range": {
         "startLine": 12,
         "startChar": 84,
@@ -163,6 +307,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_1e54c822",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "Well, I have missed that logic - but you are right. Changing the logic to copy the keys to remote fernet containers makes more sense - or we could remove it completely?",
+      "parentUuid": "3fa7e38b_050c7b38",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 35,
+        "endChar": 12
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_93a4344e",
         "filename": "ansible/roles/keystone/templates/fernet-push.sh.j2",
         "patchSetId": 39
@@ -174,6 +342,30 @@
       "writtenOn": "2020-02-05T14:09:25Z",
       "side": 1,
       "message": "If a node goes down we\u0027ll fail fast now. I wonder if we\u0027d be better to attempt all, and exit non-zero if any fail.",
+      "range": {
+        "startLine": 3,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 15
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_7e137c69",
+        "filename": "ansible/roles/keystone/templates/fernet-push.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2020-02-05T16:47:21Z",
+      "side": 1,
+      "message": "Yeah, we\u0027ll fail on any connection error - another candidate for a followup change.",
+      "parentUuid": "3fa7e38b_93a4344e",
       "range": {
         "startLine": 3,
         "startChar": 0,
