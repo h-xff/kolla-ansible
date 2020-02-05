@@ -1,0 +1,188 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3fa7e38b_73d97825",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "I think just the keystone group would work here.",
+      "range": {
+        "startLine": 53,
+        "startChar": 27,
+        "endLine": 53,
+        "endChar": 52
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_93be74ad",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "Would this get tripped up by a stopped fernet container?",
+      "range": {
+        "startLine": 56,
+        "startChar": 30,
+        "endLine": 56,
+        "endChar": 37
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_13984418",
+        "filename": "ansible/roles/keystone/tasks/deploy.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "We\u0027re still distributing the keys after starting keystone. The commit message suggests that could be a problem.",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 41
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_337f80df",
+        "filename": "ansible/roles/keystone/tasks/distribute_fernet.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "In the bootstrap we used the keystone_fernet_bootstrap group. They need to be the same, but I\u0027d suggest using just keystone.",
+      "range": {
+        "startLine": 19,
+        "startChar": 27,
+        "endLine": 19,
+        "endChar": 35
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_a52487b2",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "Wouldn\u0027t it make more sense to do the query final check after the loop? i.e. just before TOKEN_CHECK is used later.",
+      "range": {
+        "startLine": 8,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 11
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_535c7c57",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "Should this be fernet_token_expiry?",
+      "range": {
+        "startLine": 12,
+        "startChar": 84,
+        "endLine": 12,
+        "endChar": 89
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_050c7b38",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "This seems weird. This script gets executed by keystone-fernet on startup. If it thinks its tokens are stale, it will pull tokens from all other hosts. What if those other hosts are out of sync? If the last host has no tokens we\u0027ll remove our own tokens due to --delete.",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 35,
+        "endChar": 12
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_93a4344e",
+        "filename": "ansible/roles/keystone/templates/fernet-push.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T14:09:25Z",
+      "side": 1,
+      "message": "If a node goes down we\u0027ll fail fast now. I wonder if we\u0027d be better to attempt all, and exit non-zero if any fail.",
+      "range": {
+        "startLine": 3,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 15
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
