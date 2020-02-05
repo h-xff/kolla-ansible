@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_f96226da",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T16:58:30Z",
+      "side": 1,
+      "message": "Makes sense, but we may as well use the keystone group here so that later on when we distribute we know we will get the bootstrap host.",
+      "parentUuid": "3fa7e38b_fe4e8cc1",
+      "range": {
+        "startLine": 53,
+        "startChar": 27,
+        "endLine": 53,
+        "endChar": 52
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_93be74ad",
         "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
         "patchSetId": 39
@@ -84,6 +108,30 @@
       "side": 1,
       "message": "stopped will get in keystone_fernet_stopped (or any other status given by Docker API/docker python)",
       "parentUuid": "3fa7e38b_93be74ad",
+      "range": {
+        "startLine": 56,
+        "startChar": 30,
+        "endLine": 56,
+        "endChar": 37
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_399e7eb7",
+        "filename": "ansible/roles/keystone/tasks/bootstrap_service.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T16:58:30Z",
+      "side": 1,
+      "message": "Yes, but a stopped container is probably still bootstrapped. It\u0027s a corner case, but if for some reason all your fernet containers are stopped then you\u0027d end up regenerating fernet keys unnecessarily (and potentially breaking anyone using an old key).",
+      "parentUuid": "3fa7e38b_9ec3d805",
       "range": {
         "startLine": 56,
         "startChar": 30,
@@ -143,6 +191,30 @@
     },
     {
       "key": {
+        "uuid": "3fa7e38b_39c51e91",
+        "filename": "ansible/roles/keystone/tasks/deploy.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T16:58:30Z",
+      "side": 1,
+      "message": "But that\u0027s in the keystone-fernet container. It won\u0027t prevent the keystone container from starting up.",
+      "parentUuid": "3fa7e38b_bedd74df",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 41
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3fa7e38b_337f80df",
         "filename": "ansible/roles/keystone/tasks/distribute_fernet.yml",
         "patchSetId": 39
@@ -178,6 +250,30 @@
       "side": 1,
       "message": "ok, I\u0027ll follow up with a patch - it doesn\u0027t really kill us if we run key distribution every time - but then this task will always be changed\u003dtrue if we delegate_to: keystone",
       "parentUuid": "3fa7e38b_337f80df",
+      "range": {
+        "startLine": 19,
+        "startChar": 27,
+        "endLine": 19,
+        "endChar": 35
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_191622f5",
+        "filename": "ansible/roles/keystone/tasks/distribute_fernet.yml",
+        "patchSetId": 39
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T16:58:30Z",
+      "side": 1,
+      "message": "To be clear - I think this is ok. It\u0027s the bootstrap that should change to use the keystone group since the bootstrap group may not exist.",
+      "parentUuid": "3fa7e38b_de8630b8",
       "range": {
         "startLine": 19,
         "startChar": 27,
@@ -319,6 +415,30 @@
       "side": 1,
       "message": "Well, I have missed that logic - but you are right. Changing the logic to copy the keys to remote fernet containers makes more sense - or we could remove it completely?",
       "parentUuid": "3fa7e38b_050c7b38",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 35,
+        "endChar": 12
+      },
+      "revId": "0799782ce83d1057f262b44c979a15f9a1b05c72",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3fa7e38b_59801af7",
+        "filename": "ansible/roles/keystone/templates/fernet-node-sync.sh.j2",
+        "patchSetId": 39
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-02-05T16:58:30Z",
+      "side": 1,
+      "message": "I\u0027m not sure what case this is supposed to cover. Maybe we should just remove it.",
+      "parentUuid": "3fa7e38b_1e54c822",
       "range": {
         "startLine": 30,
         "startChar": 0,
