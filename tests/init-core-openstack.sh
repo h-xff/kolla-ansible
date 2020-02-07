@@ -11,7 +11,7 @@ function init_runonce {
     . ~/openstackclient-venv/bin/activate
 
     echo "Initialising OpenStack resources via init-runonce"
-    tools/init-runonce &> /tmp/logs/ansible/init-runonce
+    KOLLA_DEBUG=1 tools/init-runonce |& gawk '{ print strftime("%Y-%m-%d %H:%M:%S"), $0; }' &> /tmp/logs/ansible/init-runonce
 }
 
 
