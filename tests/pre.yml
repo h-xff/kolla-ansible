@@ -15,10 +15,10 @@
         fail_msg: >-
           The nodepool private IP address {{ nodepool.private_ipv4 }} is not assigned
 
-    - name: Install dbus for debian system
-      apt: name=dbus
-      when:
-        - ansible_os_family == 'Debian'
+    # NOTE(yoctozepto): we use gawk to add time to each logged line
+    - name: Install gawk
+      package:
+        name: gawk
       become: true
 
     - name: Ensure /tmp/logs/ dir
