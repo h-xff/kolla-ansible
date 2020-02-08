@@ -196,12 +196,14 @@
           - "ansible{{ ansible_version_constraint }}"
           - "ara<1.0.0"
         # TODO(mgoddard): Always use pip3 when previous_release is ussuri.
-        executable: "pip{{ playbook_python_version }}"
+        # executable: "pip{{ playbook_python_version }}"
+        virtualenv: "/kolla-ansible-venv"
+        virtualenv_python: "python{{ playbook_python_version }}"
       become: true
 
     # TODO(mgoddard): Always use python3 when previous_release is ussuri.
     - name: get ARA callback plugin path
-      command: "python{{ playbook_python_version }} -m ara.setup.callback_plugins"
+      command: "/kolla-ansible-venv/bin/python{{ playbook_python_version }} -m ara.setup.callback_plugins"
       changed_when: false
       register: ara_callback_plugins
 
@@ -218,7 +220,7 @@
         remote_src: true
 
     - name: generate passwords
-      command: kolla-genpwd
+      command: /kolla-ansible-venv/bin/kolla-genpwd
 
     - name: slurp kolla passwords
       slurp:
@@ -243,7 +245,7 @@
 
     - name: Record the running state of the environment as seen by the setup module
       shell:
-        cmd: ansible all -i {{ kolla_inventory_path }} -e ansible_user={{ ansible_user }} -m setup > /tmp/logs/ansible/initial-setup
+        cmd: /kolla-ansible-venv/bin/ansible all -i {{ kolla_inventory_path }} -e ansible_user={{ ansible_user }} -m setup > /tmp/logs/ansible/initial-setup
 
     - name: Set facts for actions
       set_fact:
