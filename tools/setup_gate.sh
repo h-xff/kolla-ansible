@@ -94,7 +94,12 @@ function setup_ansible {
     fi
 
     # TODO(SamYaple): Move to virtualenv
-    sudo pip install -U "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
+    # yeah, doin'!
+    sudo mkdir /kolla-ansible-venv
+    sudo chmod 777 /kolla-ansible-venv
+    virtualenv /kolla-ansible-venv
+    . /kolla-ansible-venv/bin/activate
+    pip install -U . "ansible${ANSIBLE_VERSION}" "ara<1.0.0"
 
     sudo mkdir /etc/ansible
     ara_location=$(python -m ara.setup.callback_plugins)
@@ -130,5 +135,7 @@ setup_openstack_clients
 setup_ansible
 setup_config
 
-tools/kolla-ansible -i ${RAW_INVENTORY} -e ansible_user=$USER -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+. /kolla-ansible-venv/bin/activate
+
+kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 prepare_images
