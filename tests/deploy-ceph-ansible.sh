@@ -10,6 +10,9 @@ function setup_ceph_ansible {
     # FIXME(mnasiadka): Use python3 when we move to CentOS 8
     # (there are no python3 selinux bindings for 3 on C7)
     # see https://bugs.centos.org/view.php?id=16389
+    if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 8 ]]; then
+        dnf -y install podman
+    fi
 
     # Prepare virtualenv for ceph-ansible deployment
     virtualenv --system-site-packages ~/ceph-venv
