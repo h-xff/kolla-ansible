@@ -23,7 +23,13 @@ function deploy_ceph_ansible {
     . ~/ceph-venv/bin/activate
 
     cp site-container.yml.sample site-container.yml
-    ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
+
+    # TODO(mnasiadka): Remove in Victoria once we don't use CentOS7
+    if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 8 ]]; then
+        ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml &> /tmp/logs/ansible/deploy-ceph
+    else
+        ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
+    fi
 }
 
 setup_ceph_ansible
