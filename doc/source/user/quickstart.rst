@@ -4,6 +4,7 @@
 Quick Start
 ===========
 
+Changed 
 This guide provides step by step instructions to deploy OpenStack using Kolla
 Ansible on bare metal servers or virtual machines.
 
