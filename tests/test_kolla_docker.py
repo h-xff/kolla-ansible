@@ -99,6 +99,7 @@ class ModuleArgsTest(base.BaseTestCase):
             dimensions=dict(required=False, type='dict', default=dict()),
             tty=dict(required=False, type='bool', default=False),
             client_timeout=dict(required=False, type='int', default=120),
+            user=dict(required=False, type='str'),
             )
         required_if = [
             ['action', 'pull_image', ['image']],
@@ -153,6 +154,7 @@ FAKE_DATA = {
         'remove_on_exit': True,
         'volumes': None,
         'tty': False,
+        'user': 'root',
     },
 
     'images': [
@@ -266,7 +268,7 @@ class TestContainer(base.BaseTestCase):
         self.fake_data['params'].pop('dimensions')
         self.fake_data['params']['host_config']['blkio_weight'] = '10'
         expected_args = {'command', 'detach', 'environment', 'host_config',
-                         'image', 'labels', 'name', 'tty', 'volumes'}
+                         'image', 'labels', 'name', 'tty', 'volumes', 'user'}
         self.dw.dc.create_container.assert_called_once_with(
             **{k: self.fake_data['params'][k] for k in expected_args})
         self.dw.dc.create_host_config.assert_called_with(
