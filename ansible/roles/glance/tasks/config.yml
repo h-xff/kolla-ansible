@@ -37,7 +37,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or glance_enable_tls_backend | bool
 
 - name: Copying over config.json files for services
   template:
@@ -71,6 +71,22 @@
   with_dict: "{{ glance_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over stunnel.conf
+  vars:
+    service_name: "{{ item.key }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/stunnel.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/stunnel.conf"
+    dest: "{{ node_config_directory }}/glance-stunnel/stunnel.conf"
+    mode: "0660"
+  become: true
+  when:
+    - glance_enable_tls_backend | bool
+  notify:
+    - Restart glance-stunnel container
 
 - name: Copying over glance-cache.conf for glance_api
   vars:
