@@ -36,7 +36,20 @@
             "dest": "/etc/glance/glance-cache.conf",
             "owner": "glance",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% if glance_tls_backend_enabled | bool %},
+        {
+            "source": "{{ container_config_directory }}/glance-api.pem",
+            "dest": "/etc/glance/certs/glance.pem",
+            "owner": "glance",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/glance-api.key",
+            "dest": "/etc/glance/certs/glance.key",
+            "owner": "glance",
+            "perm": "0600"
+        }
+        {% endif %}
     ],
     "permissions": [
         {
