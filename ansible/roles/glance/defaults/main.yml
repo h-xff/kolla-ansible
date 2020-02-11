@@ -22,7 +22,8 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_members.split(';') }}"
+        custom_member_list: "{% if kolla_enable_tls_backend | bool %}{{ haproxy_tls_members.split(';') }}{% else %}{{ haproxy_members.split(';') }}{% endif %}"
+        tls_backend: "{{ glance_enable_tls_backend }}"
       glance_api_external:
         enabled: "{{ enable_glance }}"
         mode: "http"
@@ -33,12 +34,24 @@ glance_services:
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
         custom_member_list: "{{ haproxy_members.split(';') }}"
-
+        tls_backend: "{{ glance_enable_tls_backend }}"
+  glance-stunnel:
+      container_name: glance_stunnel
+      group: glance-stunnel
+      enabled: "{{ glance_enable_tls_backend }}"
+      image: "{{ glance_stunnel_image_full }}"
+      volumes: "{{ glance_stunnel_default_volumes }}"
+      dimensions: "{{ glance_stunnel_dimensions }}"
+      host_in_groups: "{{ inventory_hostname in glance_api_hosts }}"
+      privileged: "{{ enable_cinder | bool and enable_cinder_backend_iscsi | bool }}"
+      environment: "{{ container_proxy }}"
+      tls_backend: "{{ glance_enable_tls_backend }}"
 
 ####################
 # HAProxy
 ####################
 haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_tls_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
 
 ####################
 # Keystone
@@ -91,7 +104,6 @@ glance_tag: "{{ openstack_tag }}"
 glance_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ glance_install_type }}-glance-api"
 glance_api_tag: "{{ glance_tag }}"
 glance_api_image_full: "{{ glance_api_image }}:{{ glance_api_tag }}"
-
 glance_api_dimensions: "{{ default_container_dimensions }}"
 
 glance_api_default_volumes:
@@ -104,6 +116,17 @@ glance_api_default_volumes:
   # NOTE(yoctozepto): below to support Cinder iSCSI backends
   - "{% if enable_cinder | bool and enable_cinder_backend_iscsi | bool %}iscsi_info:/etc/iscsi{% endif %}"
   - "{% if enable_cinder | bool and enable_cinder_backend_iscsi | bool %}/dev:/dev{% endif %}"
+
+glance_stunnel_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ glance_install_type }}-glance-stunnel"
+glance_stunnel_tag: "{{ glance_tag }}"
+glance_stunnel_image_full: "{{ glance_stunnel_image }}:{{ glance_stunnel_tag }}"
+glance_stunnel_dimensions: "{{ default_container_dimensions }}"
+
+glance_stunnel_default_volumes:
+  - "{{ node_config_directory }}/glance-stunnel/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ kolla_dev_repos_directory ~ '/glance/glance:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/glance' if glance_dev_mode | bool else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 
 glance_extra_volumes: "{{ default_extra_volumes }}"
 glance_api_extra_volumes: "{{ glance_extra_volumes }}"
@@ -166,3 +189,8 @@ vmware_datastore_name:
 ###################
 # Default maximum size of 10Gb
 glance_cache_max_size: "10737418240"
+
+####################
+# TLS
+####################
+glance_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
