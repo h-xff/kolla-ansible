@@ -91,5 +91,23 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over nova-api wsgi config
+  vars:
+    service: "{{ nova_services['nova-api'] }}"
+  template:
+    src: "{{ role_path }}/templates/wsgi-nova-api.conf.j2"
+    dest: "{{ node_config_directory }}/nova-api/wsgi-nova-api.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Restart nova-api container
+
+- include_tasks: copy-certs.yml
+  when:
+    - kolla_copy_ca_into_containers | bool or keystone_tls_backend_enabled | bool
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
