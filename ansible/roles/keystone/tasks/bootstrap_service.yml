@@ -50,7 +50,7 @@
     restart_policy: no
     volumes: "{{ keystone_fernet.volumes|reject('equalto', '')|list }}"
   run_once: True
-  delegate_to: "{{ groups['keystone_fernet_bootstrap'][0] }}"
+  delegate_to: "{{ groups['keystone'][0] }}"
   when:
     - keystone_token_provider == 'fernet'
-    - groups['keystone_fernet_running'] is not defined
+    - container_facts['keystone_fernet'] is not defined
