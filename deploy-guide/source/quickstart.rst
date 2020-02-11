@@ -1,3 +1,1 @@
-.. quickstart:
-
-.. include:: ../../doc/source/user/quickstart.rst
+../../doc/source/user/quickstart.rst
