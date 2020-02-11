@@ -99,6 +99,7 @@ class ModuleArgsTest(base.BaseTestCase):
             dimensions=dict(required=False, type='dict', default=dict()),
             tty=dict(required=False, type='bool', default=False),
             client_timeout=dict(required=False, type='int', default=120),
+            user=dict(required=False, type='str'),
             )
         required_if = [
             ['action', 'pull_image', ['image']],
@@ -153,6 +154,7 @@ FAKE_DATA = {
         'remove_on_exit': True,
         'volumes': None,
         'tty': False,
+        'user': 'root',
     },
 
     'images': [
