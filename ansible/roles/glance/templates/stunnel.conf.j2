@@ -1,0 +1,12 @@
+output = /var/log/kolla/glance/stunnel.log
+pid = /var/run/stunnel.pid
+foreground = yes
+debug = 7
+sslVersion = all
+
+[https]
+client = no
+accept = {{ api_interface_address }}:{{ glance_api_listen_port }}
+connect = 127.0.0.1:{{ glance_api_listen_port }}
+cert = /etc/glance-stunnel/certs/glance-cert.pem
+key = /etc/glance-stunnel/certs/glance-key.pem
