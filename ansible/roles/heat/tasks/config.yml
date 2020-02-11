@@ -90,5 +90,33 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Copying over heat-api wsgi config
+  vars:
+    service: "{{ heat_services['heat-api'] }}"
+  template:
+    src: "{{ role_path }}/templates/wsgi-heat-api.conf.j2"
+    dest: "{{ node_config_directory }}/heat-api/wsgi-heat-api.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Restart heat-api container
+
+- name: Copying over heat-api-cfn wsgi config
+  vars:
+    service: "{{ heat_services['heat-api-cfn'] }}"
+  template:
+    src: "{{ role_path }}/templates/wsgi-heat-api-cfn.conf.j2"
+    dest: "{{ node_config_directory }}/heat-api/wsgi-heat-api.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Restart heat-api-cfn container
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"

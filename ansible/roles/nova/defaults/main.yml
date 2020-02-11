@@ -10,6 +10,7 @@ nova_services:
     privileged: True
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
+    user: "root"
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
@@ -192,3 +193,8 @@ nova_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 nova_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 nova_dev_mode: "{{ kolla_dev_mode }}"
 nova_source_version: "{{ kolla_source_version }}"
+
+####################
+# TLS
+####################
+nova_tls_backend_enabled: "{{ kolla_enable_tls_backend }}"
