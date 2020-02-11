@@ -39,6 +39,10 @@ function prepare_images {
         GATE_IMAGES="bifrost"
     fi
 
+    if [[ $TLS_ENABLED ]]; then
+        GATE_IMAGES+=",^stunnel"
+    fi
+
     if [[ $SCENARIO == "ceph-ansible" ]]; then
         GATE_IMAGES+=",^cinder"
     fi
