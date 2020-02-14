@@ -12,6 +12,17 @@
     - item.value.enabled | bool
   with_dict: "{{ cinder_services }}"
 
+- name: Load and persist iscsi_tcp module
+  import_role:
+    role: module-load
+  vars:
+    modules:
+      - {'name': iscsi_tcp}
+  when:
+    - inventory_hostname in groups['cinder-backup']
+  notify:
+    - Restart cinder-backup container
+
 - include_tasks: external_ceph.yml
   when:
     - cinder_backend_ceph | bool
