@@ -50,6 +50,15 @@ copyright = u'2013, OpenStack Foundation'
 release = kolla_version.version_string_with_vcs()
 # The short X.Y version.
 version = kolla_version.canonical_version_string()
+major_version = version.split('.')[0]
+
+rst_epilog = """
+             .. |version| replace:: {0}
+             .. |major_version| replace:: {1}
+             """.format(
+             version,
+             major_version
+             )
 
 # If true, '()' will be appended to :func: etc. cross-reference text.
 add_function_parentheses = True
