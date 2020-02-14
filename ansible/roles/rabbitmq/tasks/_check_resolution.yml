@@ -1,0 +1,9 @@
+---
+- name: Check if hostname resolves uniquely to the proper IP address
+  fail:
+    msg: Hostname has to resolve uniquely to the IP address of api_interface
+  loop: "{{ getent_result.stdout_lines }}"
+  loop_control:
+    loop_var: line
+  when:
+    - not line is match('^'+('api' | kolla_address(item['item']))+'\\b')
