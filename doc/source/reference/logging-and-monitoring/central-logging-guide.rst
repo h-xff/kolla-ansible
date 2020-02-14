@@ -69,6 +69,21 @@ The actions which *would* be taken if a dry run were to be disabled are then
 logged in the Elasticsearch Kolla logs folder under
 ``/var/log/kolla/elasticsearch/elasticsearch-curator.log``.
 
+InfluxDB
+~~~~~~~~
+
+The `recommendation <https://docs.influxdata.com/influxdb/v1.7/guides/hardware_sizing/#what-kind-of-storage-do-i-need>`_
+is to use flash storage for InfluxDB. If docker is configured to use spinning disks
+by default, or you have some higher performance drives available, it may be desirable
+to control where the docker volume is located. This can be achieved by setting a path
+for ``influxdb_datadir_volume`` in ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+    influxdb_datadir_volume: /mnt/ssd/influxdb/
+
+The default is to use a named volume named ``influxdb``.
+
 Kibana
 ~~~~~~
 
