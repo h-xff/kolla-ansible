@@ -20,6 +20,7 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+from kolla_ansible.version import version_info as kolla_version
 import os
 # import sys
 
@@ -63,9 +64,19 @@ copyright = u'2016, OpenStack contributors'
 # built documents.
 #
 # The short X.Y version.
-version = '0.1'
 # The full version, including alpha/beta/rc tags.
-release = '0.1'
+release = kolla_version.version_string_with_vcs()
+# The short X.Y version.
+version = kolla_version.canonical_version_string()
+major_version=version.split('.')[0]
+
+rst_epilog = """
+.. |version| replace:: {0}
+.. |major_version| replace:: {1}
+""".format(
+version,
+major_version
+)
 
 # A few variables have to be set for the log-a-bug feature.
 #   gitsha: The SHA checksum of the bug description. Automatically extracted

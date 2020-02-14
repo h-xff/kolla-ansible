@@ -146,15 +146,15 @@ Install Kolla-ansible for deployment or evaluation
 
    If using a virtual environment:
 
-   .. code-block:: console
+   .. parsed-literal::
 
-      pip install kolla-ansible
+      pip install 'kolla-ansible>\ |major_version|\ ,<\ |version|\'
 
    If not using a virtual environment:
 
-   .. code-block:: console
+   .. parsed-literal::
 
-      sudo pip install kolla-ansible
+      sudo pip install 'kolla-ansible>\ |major_version|\ ,<\ |version|\'
 
 #. Create the ``/etc/kolla`` directory.
 
