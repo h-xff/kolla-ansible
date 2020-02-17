@@ -1,0 +1,9 @@
+#!/bin/bash
+
+env_list=""
+for line in $(env | grep "CNI_")
+do
+    env_list="$env_list --env $line"
+done
+
+eval "docker exec -i $env_list zun_cni_daemon zun-cni <&0"
