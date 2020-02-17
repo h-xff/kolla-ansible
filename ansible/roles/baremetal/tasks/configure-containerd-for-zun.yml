@@ -1,0 +1,64 @@
+---
+- name: Ensuring CNI config directory exist
+  file:
+    path: "{{ cni_config_dir }}"
+    state: "directory"
+    mode: "0770"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  become: True
+
+- name: Copying CNI config file
+  template:
+    src: "10-zun-cni.conf.j2"
+    dest: "{{ cni_config_dir }}/10-zun-cni.conf"
+    mode: "0660"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  become: True
+  register: cni_configured
+
+- name: Ensuring CNI bin directory exist
+  file:
+    path: "{{ cni_bin_dir }}"
+    state: "directory"
+    mode: "0770"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  become: True
+
+- name: Download CNI plugins tar file
+  get_url:
+    url: https://github.com/containernetworking/plugins/releases/download/v0.7.1/cni-plugins-amd64-v0.7.1.tgz
+    dest: /tmp/cni-plugins-v0.7.1.tgz
+  become: True
+  when:
+    - inventory_hostname in groups['zun-api']
+
+- name: Extract CNI plugins tar file
+  command: tar -C /tmp -xzvf /tmp/cni-plugins-v0.7.1.tgz ./loopback
+  become: True
+  when:
+    - inventory_hostname in groups['zun-api']
+
+- name: Copy CNI loopback binary
+  copy:
+    src: /tmp/loopback
+    dest: "{{ cni_bin_dir }}"
+    mode: 0755
+  become: True
+
+- name: Copying over containerd config
+  template:
+    src: "containerd_config.toml.j2"
+    dest: "/etc/containerd/config.toml"
+    mode: "0660"
+  become: true
+  register: containerd_configured
+
+- name: Restart containerd
+  service:
+    name: containerd
+    state: restarted
+  become: True
+  when: cni_configured.changed or containerd_configured.changed
