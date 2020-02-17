@@ -70,6 +70,17 @@ function test_instance_boot {
         echo "SUCCESS: Cinder volume attachment"
     fi
 
+    echo "TESTING: Add floating ip to the server"
+    openstack floating ip create public1
+    FLOATING_IP=$(openstack floating ip list -f value -c 'Floating IP Address' | head -n 1)
+    openstack server add floating ip kolla_boot_test ${FLOATING_IP}
+    echo "SUCCESS: Floating ip creation and assignment"
+
+    echo "TESTING: Ping and ssh to the server"
+    ping -c 5 ${FLOATING_IP}
+    ssh -v ${FLOATING_IP} uptime
+    echo "SUCCESS: Ping and ssh to the server"
+
     echo "TESTING: Server deletion"
     openstack server delete --wait kolla_boot_test
     echo "SUCCESS: Server deletion"
