@@ -21,6 +21,15 @@ following variables:
    enable_kuryr: "yes"
    enable_etcd: "yes"
    docker_configure_for_zun: "yes"
+   containerd_configure_for_zun: "yes"
+
+Zun comes with a CNI plugin. The CNI plugin binary ``zun-cni`` needs
+to be installed in host.
+
+.. code-block:: console
+
+   $ git clone https://github.com/openstack/zun
+   $ sudo pip install ./zun
 
 Docker reconfiguration requires reboostrapping before deploy.
 Make sure you understand the consequences of restarting Docker.
