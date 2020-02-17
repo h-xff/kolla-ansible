@@ -107,3 +107,12 @@
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
+
+- name: Copying zun-cni binary from zun_cni_daemon container to host
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  become: true
+  command: "docker cp {{ service.container_name }}:/var/lib/kolla/venv/bin/zun-cni /opt/cni/bin/"
+  changed_when: false
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
