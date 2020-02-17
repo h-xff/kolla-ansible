@@ -103,5 +103,88 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Ensuring CNI config directory exist
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  file:
+    path: "/etc/cni/net.d"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - service.enabled | bool
+  with_items:
+    - "zun-cni-daemon"
+
+- name: Copying CNI config file
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  template:
+    src: "10-zun-cni.conf.j2"
+    dest: "/etc/cni/net.d/10-zun-cni.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - service.enabled | bool
+  with_items:
+    - "zun-cni-daemon"
+  notify:
+    - Restart containerd
+
+- name: Ensuring CNI bin directory exist
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  file:
+    path: "/opt/cni/"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - service.enabled | bool
+  with_items:
+    - "zun-cni-daemon"
+
+- name: Ensuring containerd config directory exist
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  file:
+    path: "/etc/containerd"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - service.enabled | bool
+  with_items:
+    - "zun-cni-daemon"
+
+- name: Generate containerd config
+  vars:
+    service: "{{ zun_services['zun-cni-daemon'] }}"
+  shell:
+    cmd: |
+      containerd config default > /etc/containerd/config.toml
+      gid=$(getent group docker | cut -d: -f3)
+      sed -i "s/gid = [0-9]*/gid = ${gid}/" /etc/containerd/config.toml
+  args:
+    executable: /bin/bash
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - service.enabled | bool
+  with_items:
+    - "zun-cni-daemon"
+  notify:
+    - Restart containerd
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
