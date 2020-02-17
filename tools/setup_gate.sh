@@ -12,7 +12,8 @@ function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     local packages=(python-openstackclient python-heatclient)
     if [[ $SCENARIO == zun ]]; then
-        packages+=(python-zunclient)
+        # temporary work-around until 4.0.1 is released
+        packages+=(python-zunclient!=4.0.0)
     fi
     if [[ $SCENARIO == ironic ]]; then
         packages+=(python-ironicclient)
