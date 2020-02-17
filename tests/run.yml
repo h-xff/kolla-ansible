@@ -351,6 +351,9 @@
             cmd: init-core-openstack.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            API_NETWORK_PREFIX: "{{ api_network_prefix }}"
+            API_NETWORK_PREFIX_LEN: "{{ api_network_prefix_length }}"
           when: openstack_core_tested or scenario in ['ironic', 'scenario_nfv', 'zun']
 
         - name: Run test-core-openstack.sh script
