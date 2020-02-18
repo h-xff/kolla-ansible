@@ -19,3 +19,17 @@
   with_dict: "{{ project_services }}"
   notify:
     - Restart haproxy container
+
+- name: "Copying over custom haproxy config"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/custom.cfg"
+    mode: "0660"
+  with_first_found:
+      - "{{ node_custom_config }}/haproxy-config/{{ inventory_hostname }}/custom.cfg"
+      - "{{ node_custom_config }}/haproxy-config/custom.cfg"
+  become: true
+  when:
+    - enable_haproxy | bool
+  notify:
+    - Restart haproxy container
