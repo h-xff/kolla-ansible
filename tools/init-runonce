@@ -19,6 +19,7 @@ ENABLE_EXT_NET=${ENABLE_EXT_NET:-1}
 EXT_NET_CIDR='10.0.2.0/24'
 EXT_NET_RANGE='start=10.0.2.150,end=10.0.2.199'
 EXT_NET_GATEWAY='10.0.2.1'
+EXT_NET_MTU='1500'
 
 # Sanitize language settings to avoid commands bailing out
 # with "unsupported locale setting" errors.
@@ -69,7 +70,7 @@ openstack image create --disk-format qcow2 --container-format bare --public \
 echo Configuring neutron.
 if [[ $ENABLE_EXT_NET -eq 1 ]]; then
     openstack network create --external --provider-physical-network physnet1 \
-        --provider-network-type flat public1
+        --mtu ${EXT_NET_MTU} --provider-network-type flat public1
     openstack subnet create --no-dhcp \
         --allocation-pool ${EXT_NET_RANGE} --network public1 \
         --subnet-range ${EXT_NET_CIDR} --gateway ${EXT_NET_GATEWAY} public1-subnet
