@@ -67,6 +67,22 @@
   notify:
     - Restart haproxy container
 
+- name: "Copying over custom haproxy config"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/haproxy/services.d/custom.cfg"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/haproxy-config/{{ inventory_hostname }}/custom.cfg"
+        - "{{ node_custom_config }}/haproxy-config/custom.cfg"
+      skip: true
+  become: true
+  when:
+    - enable_haproxy | bool
+  notify:
+    - Restart haproxy container
+
 - name: Copying over custom haproxy services configuration
   vars:
     service: "{{ haproxy_services['haproxy'] }}"
