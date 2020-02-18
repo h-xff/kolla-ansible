@@ -63,19 +63,22 @@
       become: true
       command: ip link add {{ api_interface_name }} type vxlan id {{ api_interface_tunnel_vni }} local {{ tunnel_local_address }} dstport 4790
 
-    - name: Set VXLAN interface MTU
-      become: true
+    - name: Set parent_interface and mtu facts for later usage
       vars:
-        # Find the parent interface
         parent_interface: >-
           {{ ansible_interfaces |
              map('extract', ansible_facts) |
              selectattr('ipv4.address', 'defined') |
              selectattr('ipv4.address', 'equalto', tunnel_local_address) |
              first }}
+      set_fact:
         # Allow 50 bytes overhead for VXLAN headers.
-        mtu: "{{ parent_interface.mtu | int - 50 }}"
-      command: ip link set {{ api_interface_name }} mtu {{ mtu }}
+        physnet_mtu: "{{ parent_interface.mtu | int - 50 }}"
+        cacheable: yes`
+
+    - name: Set VXLAN interface MTU
+      become: true
+      command: ip link set {{ api_interface_name }} mtu {{ physnet_mtu }}
 
     # emulate BUM by multiplicating traffic to unicast targets
     - name: Add fdb entries for BUM traffic
