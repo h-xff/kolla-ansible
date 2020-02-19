@@ -4,9 +4,10 @@
 External Ceph
 =============
 
-Sometimes it is necessary to connect OpenStack services to an existing Ceph
-cluster instead of deploying it with Kolla. This can be achieved with only a
-few configuration steps in Kolla.
+Kolla Ansible does not provide support for provisioning and configuring a
+Ceph cluster directly. Instead, administrators should use a tool dedicated
+to this purpose, such as `Ceph Ansible <https://docs.ceph.com/ceph-ansible>`_,
+and then create the desired pool(s) and keyrings via the Ceph CLI or similar.
 
 Requirements
 ~~~~~~~~~~~~
