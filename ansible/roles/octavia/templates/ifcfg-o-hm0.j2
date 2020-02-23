@@ -1,0 +1,18 @@
+TYPE=OVSIntPort
+OVS_BRIDGE=br-int
+DEVICETYPE=ovs
+ONBOOT=yes
+BOOTPROTO=static
+IPV6_AUTOCONF=no
+DEVICE=o-hm0
+IPADDR=<octavia-mgmt-ip>
+NETMASK=<mgmt-ip-netmask>
+NM_CONTROLLED=no
+MACADDR=<mgmt-ip-mac>
+MTU=<mgmt-net-mtu>
+OVS_EXTRA="-- set Interface o-hm0 external-ids:iface-status=active \
+           -- set Interface o-hm0 external-ids:attached-mac=<mgmt-ip-mac> \
+           -- set Interface o-hm0 external-ids:iface-id=<mgmt-port-id> \
+           -- set Interface o-hm0 external-ids:skip_cleanup=true \
+           -- set Interface o-hm0 mac=\"<mgmt-ip-mac>\" \
+           -- set Interface o-hm0 other-config:hwaddr=<mgmt-ip-mac>"
