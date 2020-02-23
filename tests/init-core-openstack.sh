@@ -12,6 +12,9 @@ function init_runonce {
 
     echo "Initialising OpenStack resources via init-runonce"
     tools/init-runonce &> /tmp/logs/ansible/init-runonce
+
+    echo "Setting local address on br-ex"
+    sudo ip addr add ${BR_EX_ADDR} dev br-ex
 }
 
 
