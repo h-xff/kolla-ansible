@@ -90,6 +90,24 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over ifcfg files for octavia-worker
+  vars:
+    service: "{{ octavia_services[item] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/ifcfg-o-hm0.j2"
+      - "{{ node_custom_config }}/octavia/ifcfg-o-hm0"
+      - "{{ node_custom_config }}/octavia/{{ inventory_hostname }}/ifcfg-o-hm0"
+    dest: "{{ node_config_directory }}/{{ item }}/ifcfg-o-hm0"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items: octavia-worker
+  notify:
+    - "Restart {{ item }} container"
+
 - name: Copying certificate files for octavia-worker
   vars:
     service: "{{ octavia_services['octavia-worker'] }}"
