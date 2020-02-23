@@ -270,6 +270,17 @@
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/opendev.org/openstack/kolla"
         SCENARIO: "{{ scenario }}"
 
+    # NOTE(yoctozepto): This is to undo Docker's default to set it to DROP which
+    # breaks l3 forwarding and also linuxbridge deploys due to bridge-nf-call-iptables.
+    # FIXME(yoctozepto): really handle this for users - somehow my local multinode
+    # deploy fixed it for itself by setting it to ACCEPT on network nodes without
+    # my intervention but so far we have no idea what did that. It certainly does
+    # not happen in CI where all nodes are aio.
+    - name: Reset the policy for the FORWARD chain to ACCEPT
+      iptables:
+        chain: FORWARD
+        policy: ACCEPT
+
     - name: Run init-swift.sh script
       script:
         cmd: init-swift.sh
