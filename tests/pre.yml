@@ -38,6 +38,16 @@
         - "kolla"
         - "ansible"
 
+    # NOTE(yoctozepto): let's observe forwarding behavior
+    - name: Log FORWARD
+      become: true
+      iptables:
+        state: present
+        action: insert
+        chain: FORWARD
+        jump: LOG
+        log_prefix: 'iptables FORWARD: '
+
     - name: set new hostname based on ansible inventory file
       hostname:
         name: "{{ inventory_hostname }}"
