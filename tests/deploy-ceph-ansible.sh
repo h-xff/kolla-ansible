@@ -12,7 +12,7 @@ function setup_ceph_ansible {
     if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 8 ]]; then
         virtualenv --system-site-packages ~/ceph-venv
     else
-        virtualenv -p `which python2` --system-site-packages ~/ceph-venv
+        virtualenv -vvv -p `which python2` --system-site-packages ~/ceph-venv
     fi
     ~/ceph-venv/bin/pip install -Ir requirements.txt
     ~/ceph-venv/bin/pip install -IU selinux
