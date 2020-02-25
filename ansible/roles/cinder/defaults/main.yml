@@ -16,12 +16,14 @@ cinder_services:
         external: false
         port: "{{ cinder_api_port }}"
         listen_port: "{{ cinder_api_listen_port }}"
+        tls_backend: "{{ cinder_tls_backend_enabled }}"
       cinder_api_external:
         enabled: "{{ enable_cinder }}"
         mode: "http"
         external: true
         port: "{{ cinder_api_port }}"
         listen_port: "{{ cinder_api_listen_port }}"
+        tls_backend: "{{ cinder_tls_backend_enabled }}"
   cinder-scheduler:
     container_name: cinder_scheduler
     group: cinder-scheduler
@@ -271,3 +273,8 @@ cinder_ks_users:
     user: "{{ cinder_keystone_user }}"
     password: "{{ cinder_keystone_password }}"
     role: "admin"
+
+####################
+# TLS
+####################
+cinder_tls_backend_enabled: "{{ kolla_enable_tls_backend }}"

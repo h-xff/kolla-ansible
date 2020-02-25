@@ -20,8 +20,20 @@
             "dest": "/etc/cinder/{{ cinder_policy_file }}",
             "owner": "cinder",
             "perm": "0600"
-        }{% endif %}
-    ],
+        }{% endif %}{% if cinder_tls_backend_enabled | bool %},
+        {
+            "source": "{{ container_config_directory }}/cinder-api.pem",
+            "dest": "/etc/cinder/certs/cinder-api.pem",
+            "owner": "cinder",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/cinder-api.key",
+            "dest": "/etc/cinder/certs/cinder-api.key",
+            "owner": "cinder",
+            "perm": "0600"
+        }
+    {% endif %}],
     "permissions": [
         {
             "path": "/var/lib/cinder",
