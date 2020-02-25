@@ -8,6 +8,11 @@ export PYTHONUNBUFFERED=1
 
 GIT_PROJECT_DIR=$(mktemp -d)
 
+function install_openstack_clients {
+    local upper_constraints="https://releases.openstack.org/constraints/upper/master"
+    ~/openstackclient-venv/bin/pip install -c $upper_constraints ${@}
+}
+
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     if [[ "debian" == $BASE_DISTRO ]]; then
@@ -15,16 +20,15 @@ function setup_openstack_clients {
     fi
     python3 -m venv ~/openstackclient-venv
     ~/openstackclient-venv/bin/pip install -U pip
-    ~/openstackclient-venv/bin/pip install python-openstackclient
-    ~/openstackclient-venv/bin/pip install python-heatclient
+    install_openstack_clients python-openstackclient python-heatclient
     if [[ $SCENARIO == zun ]]; then
-        ~/openstackclient-venv/bin/pip install python-zunclient
+        install_openstack_clients python-zunclient
     fi
     if [[ $SCENARIO == ironic ]]; then
-        ~/openstackclient-venv/bin/pip install python-ironicclient
+        install_openstack_clients python-ironicclient
     fi
     if [[ $SCENARIO == masakari ]]; then
-        ~/openstackclient-venv/bin/pip install python-masakariclient
+        install_openstack_clients python-masakariclient
     fi
 }
 
