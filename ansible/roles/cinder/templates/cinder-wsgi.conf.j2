@@ -25,4 +25,9 @@ LogLevel info
     ErrorLog /var/log/kolla/cinder/cinder-api.log
     LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
     CustomLog /var/log/kolla/cinder/cinder-api-access.log logformat
+{% if cinder_tls_backend_enabled | bool %}
+    SSLEngine On
+    SSLCertificateFile /etc/cinder/certs/cinder-api.pem
+    SSLCertificateKeyFile /etc/cinder/certs/cinder-api.key
+{% endif %}
 </VirtualHost>
