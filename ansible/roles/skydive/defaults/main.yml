@@ -20,6 +20,11 @@ skydive_services:
         mode: "http"
         external: true
         port: "{{ skydive_analyzer_port }}"
+      skydive_server_admin:
+        enabled: "{{ enable_skydive|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ skydive_analyzer_port }}"
   skydive-agent:
     container_name: skydive_agent
     group: skydive-agent

@@ -20,6 +20,11 @@ vitrage_services:
         mode: "http"
         external: true
         port: "{{ vitrage_api_port }}"
+      vitrage_api_admin:
+        enabled: "{{ enable_vitrage|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ vitrage_api_port }}"
   vitrage-notifier:
     container_name: vitrage_notifier
     group: vitrage-notifier
@@ -107,7 +112,7 @@ vitrage_ml_extra_volumes: "{{ vitrage_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-vitrage_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
+vitrage_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
 vitrage_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
 vitrage_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
 

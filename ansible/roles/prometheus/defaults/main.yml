@@ -73,6 +73,13 @@ prometheus_services:
         port: "{{ prometheus_alertmanager_port }}"
         auth_user: "{{ prometheus_alertmanager_user }}"
         auth_pass: "{{ prometheus_alertmanager_password }}"
+      prometheus_alertmanager_admin:
+        enabled: "{{ enable_prometheus_alertmanager|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ prometheus_alertmanager_port }}"
+        auth_user: "{{ prometheus_alertmanager_user }}"
+        auth_pass: "{{ prometheus_alertmanager_password }}"
   prometheus-openstack-exporter:
     container_name: "prometheus_openstack_exporter"
     group: "prometheus-openstack-exporter"

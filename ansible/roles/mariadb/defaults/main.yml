@@ -11,7 +11,7 @@ mariadb_services:
     dimensions: "{{ mariadb_dimensions }}"
     haproxy:
       mariadb:
-        enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
+        enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool and not enable_admin_mariadb_load_balancer|bool }}"
         mode: "tcp"
         port: "{{ database_port }}"
         listen_port: "{{ mariadb_port }}"
@@ -35,6 +35,18 @@ mariadb_services:
           - "option srvtcpka"
           - "timeout server 3600s"
         custom_member_list: "{{ external_haproxy_members.split(';') }}"
+      mariadb_admin:
+        enabled: "{{ enable_admin_mariadb_load_balancer|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "tcp"
+        port: "{{ database_port }}"
+        listen_port: "{{ mariadb_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{{ admin_haproxy_members.split(';') }}"
 
 ####################
 # Database
@@ -47,6 +59,7 @@ database_max_timeout: 120
 ####################
 internal_haproxy_members: "{% for host in groups['mariadb'] %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
 external_haproxy_members: "{% for host in groups['mariadb'] %}server {{ host }} {{ host }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
+admin_haproxy_members: "{% for host in groups['mariadb'] %}server {{ host }} {{ host }}:{{ mariadb_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
 
 ####################
 # Docker

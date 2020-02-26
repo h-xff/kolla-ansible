@@ -20,6 +20,11 @@ murano_services:
         mode: "http"
         external: true
         port: "{{ murano_api_port }}"
+      murano_api_admin:
+        enabled: "{{ enable_murano|bool and no kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ murano_api_port }}"
   murano-engine:
     container_name: murano_engine
     group: murano-engine
@@ -72,7 +77,7 @@ murano_engine_extra_volumes: "{{ murano_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-murano_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ murano_api_port }}"
+murano_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ murano_api_port }}"
 murano_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ murano_api_port }}"
 murano_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ murano_api_port }}"
 

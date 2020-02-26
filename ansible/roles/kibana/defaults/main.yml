@@ -24,6 +24,13 @@ kibana_services:
         port: "{{ kibana_server_port }}"
         auth_user: "{{ kibana_user }}"
         auth_pass: "{{ kibana_password }}"
+      kibana_admin:
+        enabled: "{{ enable_kibana|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ kibana_server_port }}"
+        auth_user: "{{ kibana_user }}"
+        auth_pass: "{{ kibana_password }}"
 
 
 ####################
