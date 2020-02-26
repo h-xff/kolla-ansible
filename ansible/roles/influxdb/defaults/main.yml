@@ -15,6 +15,11 @@ influxdb_services:
         mode: "http"
         external: false
         port: "{{ influxdb_http_port }}"
+      influxdb_http_admin:
+        enabled: "{{ enable_influxdb|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ influxdb_http_port }}"
 
 ####################
 # InfluxDB

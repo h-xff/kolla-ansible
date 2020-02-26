@@ -20,6 +20,11 @@ zun_services:
         mode: "http"
         external: true
         port: "{{ zun_api_port }}"
+      zun_api_admin:
+        enabled: "{{ enable_zun|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ zun_api_port }}"
   zun-wsproxy:
     container_name: zun_wsproxy
     group: zun-wsproxy
@@ -37,6 +42,11 @@ zun_services:
         enabled: "{{ enable_zun }}"
         mode: "http"
         external: true
+        port: "{{ zun_wsproxy_port }}"
+      zun_wsproxy:
+        enabled: "{{ enable_zun|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
         port: "{{ zun_wsproxy_port }}"
   zun-compute:
     container_name: zun_compute
@@ -107,7 +117,7 @@ zun_compute_extra_volumes: "{{ zun_extra_volumes }}"
 ####################
 ## OpenStack
 ####################
-zun_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ zun_api_port }}/v1/"
+zun_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ zun_api_port }}/v1/"
 zun_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ zun_api_port }}/v1/"
 zun_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ zun_api_port }}/v1/"
 
