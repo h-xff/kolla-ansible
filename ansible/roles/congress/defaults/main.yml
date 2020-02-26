@@ -20,6 +20,11 @@ congress_services:
         mode: "http"
         external: true
         port: "{{ congress_api_port }}"
+      congress_api_admin:
+        enabled: "{{ enable_congress|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ congress_api_port }}"
   congress-policy-engine:
     container_name: congress_policy_engine
     group: congress-policy-engine
@@ -90,7 +95,7 @@ congress_datasource_extra_volumes: "{{ congress_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-congress_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ congress_api_port }}"
+congress_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ congress_api_port }}"
 congress_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ congress_api_port }}"
 congress_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ congress_api_port }}"
 

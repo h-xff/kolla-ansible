@@ -20,6 +20,11 @@ monasca_services:
         mode: "http"
         external: true
         port: "{{ monasca_api_port }}"
+      monasca_api_admin:
+        enabled: "{{ enable_monasca|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ monasca_api_port }}"
   monasca-log-api:
     container_name: monasca_log_api
     group: monasca-log-api
@@ -37,6 +42,11 @@ monasca_services:
         enabled: "{{ enable_monasca }}"
         mode: "http"
         external: true
+        port: "{{ monasca_log_api_port }}"
+      monasca_log_api_admin:
+        enabled: "{{ enable_monasca|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
         port: "{{ monasca_log_api_port }}"
   monasca-log-transformer:
     container_name: monasca_log_transformer
@@ -119,6 +129,11 @@ monasca_services:
         enabled: "{{ enable_monasca }}"
         mode: "http"
         external: true
+        port: "{{ monasca_grafana_server_port }}"
+      monasca_grafana_server_admin:
+        enabled: "{{ enable_monasca|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
         port: "{{ monasca_grafana_server_port }}"
 
 ####################
@@ -329,11 +344,11 @@ monasca_agent_authorized_roles:
 monasca_delegate_authorized_roles:
   - admin
 
-monasca_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
+monasca_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
 monasca_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
 monasca_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
 
-monasca_log_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
+monasca_log_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
 monasca_log_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
 monasca_log_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
 

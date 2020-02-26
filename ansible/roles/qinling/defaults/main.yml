@@ -20,6 +20,11 @@ qinling_services:
         mode: "http"
         external: true
         port: "{{ qinling_api_port }}"
+      qinling_api_admin:
+        enabled: "{{ enable_qinling|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ qinling_api_port }}"
   qinling-engine:
     container_name: qinling_engine
     group: qinling-engine
@@ -73,7 +78,7 @@ qinling_engine_extra_volumes: "{{ qinling_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-qinling_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
+qinling_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
 qinling_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
 qinling_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
 

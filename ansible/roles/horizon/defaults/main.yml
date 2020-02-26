@@ -67,6 +67,20 @@ horizon_services:
         external: true
         port: "{{ horizon_port }}"
         listen_port: "{{ horizon_listen_port }}"
+      horizon_admin:
+        enabled: "{{ enable_horizon|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{% if kolla_enable_tls_admin|bool %}443{% else %}{{ horizon_port }}{% endif %}"
+        listen_port: "{{ horizon_listen_port }}"
+        frontend_http_extra:
+          - "balance source"
+      horizon_redirect_admin:
+        enabled: "{{ enable_horizon|bool and kolla_enable_tls_admin|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "redirect"
+        external: false
+        port: "{{ horizon_port }}"
+        listen_port: "{{ horizon_listen_port }}"
 horizon_keystone_domain_choices:
   Default: default
 
