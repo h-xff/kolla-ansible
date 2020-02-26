@@ -19,6 +19,13 @@ elasticsearch_services:
         port: "{{ elasticsearch_port }}"
         frontend_http_extra:
           - "option dontlog-normal"
+      elasticsearch_admin:
+        enabled: "{{ enable_elasticsearch|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ elasticsearch_port }}"
+        frontend_http_extra:
+          - "option dontlog-normal"
   elasticsearch-curator:
     container_name: elasticsearch_curator
     group: elasticsearch-curator

@@ -36,6 +36,12 @@ solum_services:
         external: true
         port: "{{ solum_application_deployment_port }}"
         host_group: "solum-application-deployment"
+      solum_application_deployment_admin:
+        enabled: "{{ enable_solum|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ solum_application_deployment_port }}"
+        host_group: "solum-application-deployment"
       solum_image_builder:
         enabled: "{{ enable_solum }}"
         mode: "http"
@@ -46,6 +52,12 @@ solum_services:
         enabled: "{{ enable_solum }}"
         mode: "http"
         external: true
+        port: "{{ solum_image_builder_port }}"
+        host_group: "solum-image-builder"
+      solum_image_builder_admin:
+        enabled: "{{ enable_solum|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
         port: "{{ solum_image_builder_port }}"
         host_group: "solum-image-builder"
   solum-conductor:
@@ -121,11 +133,11 @@ solum_conductor_extra_volumes: "{{ solum_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-solum_image_builder_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ solum_image_builder_port }}"
+solum_image_builder_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ solum_image_builder_port }}"
 solum_image_builder_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ solum_image_builder_port }}"
 solum_image_builder_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ solum_image_builder_port }}"
 
-solum_application_deployment_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ solum_application_deployment_port }}"
+solum_application_deployment_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ solum_application_deployment_port }}"
 solum_application_deployment_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ solum_application_deployment_port }}"
 solum_application_deployment_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ solum_application_deployment_port }}"
 

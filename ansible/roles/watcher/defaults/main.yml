@@ -20,6 +20,11 @@ watcher_services:
         mode: "http"
         external: true
         port: "{{ watcher_api_port }}"
+      watcher_api_admin:
+        enabled: "{{ enable_watcher|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ watcher_api_port }}"
   watcher-applier:
     container_name: watcher_applier
     group: watcher-applier
@@ -90,7 +95,7 @@ watcher_engine_extra_volumes: "{{ watcher_extra_volumes }}"
 ####################
 # OpenStack
 ####################
-watcher_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ watcher_api_port }}"
+watcher_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ watcher_api_port }}"
 watcher_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ watcher_api_port }}"
 watcher_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ watcher_api_port }}"
 

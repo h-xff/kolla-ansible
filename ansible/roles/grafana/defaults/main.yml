@@ -20,6 +20,11 @@ grafana_services:
         mode: "http"
         external: true
         port: "{{ grafana_server_port }}"
+      grafana_server_admin:
+        enabled: "{{ enable_grafana|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ grafana_server_port }}"
 
 ####################
 # Database

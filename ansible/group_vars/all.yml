@@ -32,10 +32,13 @@ kolla_base_distro: "centos"
 # Valid options are [ binary, source ]
 kolla_install_type: "binary"
 
+kolla_admin_vip_address: "{{ kolla_internal_vip_address }}"
+kolla_admin_fqdn: "{{ kolla_internal_fqdn if kolla_same_internal_admin_vip | bool else kolla_admin_vip_address }}"
 kolla_internal_vip_address: "{{ kolla_internal_address }}"
 kolla_internal_fqdn: "{{ kolla_internal_vip_address }}"
 kolla_external_vip_address: "{{ kolla_internal_vip_address }}"
 kolla_same_external_internal_vip: "{{ kolla_external_vip_address == kolla_internal_vip_address }}"
+kolla_same_internal_admin_vip: "{{ kolla_internal_vip_address == kolla_admin_vip_address }}"
 kolla_external_fqdn: "{{ kolla_internal_fqdn if kolla_same_external_internal_vip | bool else kolla_external_vip_address }}"
 
 kolla_enable_sanity_checks: "no"
@@ -223,11 +226,13 @@ neutron_ipam_driver: "internal"
 
 # The default ports used by each service.
 # The list should be in alphabetical order
+aodh_admin_fqdn: "{{ kolla_admin_fqdn }}"
 aodh_internal_fqdn: "{{ kolla_internal_fqdn }}"
 aodh_external_fqdn: "{{ kolla_external_fqdn }}"
 aodh_api_port: "8042"
 aodh_api_listen_port: "{{ aodh_api_port }}"
 
+barbican_admin_fqdn: "{{ kolla_admin_fqdn }}"
 barbican_internal_fqdn: "{{ kolla_internal_fqdn }}"
 barbican_external_fqdn: "{{ kolla_external_fqdn }}"
 barbican_api_port: "9311"
@@ -235,6 +240,7 @@ barbican_api_listen_port: "{{ barbican_api_port }}"
 
 blazar_api_port: "1234"
 
+cinder_admin_fqdn: "{{ kolla_admin_fqdn }}"
 cinder_internal_fqdn: "{{ kolla_internal_fqdn }}"
 cinder_external_fqdn: "{{ kolla_external_fqdn }}"
 cinder_api_port: "8776"
@@ -248,6 +254,7 @@ collectd_udp_port: "25826"
 
 cyborg_api_port: "6666"
 
+designate_admin_fqdn: "{{ kolla_admin_fqdn }}"
 designate_internal_fqdn: "{{ kolla_internal_fqdn }}"
 designate_external_fqdn: "{{ kolla_external_fqdn }}"
 designate_api_port: "9001"
@@ -265,11 +272,13 @@ fluentd_syslog_port: "5140"
 
 freezer_api_port: "9090"
 
+glance_admin_fqdn: "{{ kolla_admin_fqdn }}"
 glance_internal_fqdn: "{{ kolla_internal_fqdn }}"
 glance_external_fqdn: "{{ kolla_external_fqdn }}"
 glance_api_port: "9292"
 glance_api_listen_port: "{{ glance_api_port }}"
 
+gnocchi_admin_fqdn: "{{ kolla_admin_fqdn }}"
 gnocchi_internal_fqdn: "{{ kolla_internal_fqdn }}"
 gnocchi_external_fqdn: "{{ kolla_external_fqdn }}"
 gnocchi_api_port: "8041"
@@ -280,10 +289,12 @@ grafana_server_port: "3000"
 haproxy_stats_port: "1984"
 haproxy_monitor_port: "61313"
 
+heat_admin_fqdn: "{{ kolla_admin_fqdn }}"
 heat_internal_fqdn: "{{ kolla_internal_fqdn }}"
 heat_external_fqdn: "{{ kolla_external_fqdn }}"
 heat_api_port: "8004"
 heat_api_listen_port: "{{ heat_api_port }}"
+heat_cfn_admin_fqdn: "{{ kolla_admin_fqdn }}"
 heat_cfn_internal_fqdn: "{{ kolla_internal_fqdn }}"
 heat_cfn_external_fqdn: "{{ kolla_external_fqdn }}"
 heat_api_cfn_port: "8000"
@@ -294,10 +305,12 @@ horizon_listen_port: "{{ horizon_port }}"
 
 influxdb_http_port: "8086"
 
+ironic_admin_fqdn: "{{ kolla_admin_fqdn }}"
 ironic_internal_fqdn: "{{ kolla_internal_fqdn }}"
 ironic_external_fqdn: "{{ kolla_external_fqdn }}"
 ironic_api_port: "6385"
 ironic_api_listen_port: "{{ ironic_api_port }}"
+ironic_inspector_admin_fqdn: "{{ kolla_admin_fqdn }}"
 ironic_inspector_internal_fqdn: "{{ kolla_internal_fqdn }}"
 ironic_inspector_external_fqdn: "{{ kolla_external_fqdn }}"
 ironic_inspector_port: "5050"
@@ -346,11 +359,13 @@ mongodb_web_port: "28017"
 
 murano_api_port: "8082"
 
+neutron_admin_fqdn: "{{ kolla_admin_fqdn }}"
 neutron_internal_fqdn: "{{ kolla_internal_fqdn }}"
 neutron_external_fqdn: "{{ kolla_external_fqdn }}"
 neutron_server_port: "9696"
 neutron_server_listen_port: "{{ neutron_server_port }}"
 
+nova_admin_fqdn: "{{ kolla_admin_fqdn }}"
 nova_internal_fqdn: "{{ kolla_internal_fqdn }}"
 nova_external_fqdn: "{{ kolla_external_fqdn }}"
 nova_api_port: "8774"
@@ -368,6 +383,7 @@ nova_serialproxy_port: "6083"
 nova_serialproxy_listen_port: "{{ nova_serialproxy_port }}"
 nova_serialproxy_protocol: "{{ 'wss' if kolla_enable_tls_external | bool else 'ws' }}"
 
+octavia_admin_fqdn: "{{ kolla_admin_fqdn }}"
 octavia_internal_fqdn: "{{ kolla_internal_fqdn }}"
 octavia_external_fqdn: "{{ kolla_external_fqdn }}"
 octavia_api_port: "9876"
@@ -383,6 +399,7 @@ ovsdb_port: "6640"
 
 panko_api_port: "8977"
 
+placement_admin_fqdn: "{{ kolla_admin_fqdn }}"
 placement_internal_fqdn: "{{ kolla_internal_fqdn }}"
 placement_external_fqdn: "{{ kolla_external_fqdn }}"
 # Default Placement API port of 8778 already in use
@@ -428,6 +445,7 @@ sahara_api_port: "8386"
 
 searchlight_api_port: "9393"
 
+senlin_admin_fqdn: "{{ kolla_admin_fqdn }}"
 senlin_internal_fqdn: "{{ kolla_internal_fqdn }}"
 senlin_external_fqdn: "{{ kolla_external_fqdn }}"
 senlin_api_port: "8778"
@@ -448,6 +466,7 @@ storm_worker_port_range:
   start: 6700
   end: 6703
 
+swift_admin_fqdn: "{{ kolla_admin_fqdn }}"
 swift_internal_fqdn: "{{ kolla_internal_fqdn }}"
 swift_external_fqdn: "{{ kolla_external_fqdn }}"
 swift_proxy_server_port: "8080"
@@ -747,7 +766,9 @@ qdrouterd_user: "openstack"
 ####################
 haproxy_user: "openstack"
 haproxy_enable_external_vip: "{{ 'no' if kolla_same_external_internal_vip | bool else 'yes' }}"
+haproxy_enable_admin_vip: "{{ 'no' if kolla_same_internal_admin_vip | bool else 'yes' }}"
 kolla_enable_tls_internal: "no"
+kolla_enable_tls_admin: "{{ kolla_enable_tls_internal if kolla_same_internal_admin_vip | bool else 'no' }}"
 kolla_enable_tls_external: "{{ kolla_enable_tls_internal if kolla_same_external_internal_vip | bool else 'no' }}"
 kolla_external_fqdn_cert: "{{ node_config }}/certificates/haproxy.pem"
 kolla_internal_fqdn_cert: "{{ node_config }}/certificates/haproxy-internal.pem"
@@ -764,9 +785,10 @@ kibana_log_prefix: "flog"
 ####################
 # Keystone options
 ####################
+keystone_admin_fqdn: "{{ kolla_admin_fqdn }}"
 keystone_internal_fqdn: "{{ kolla_internal_fqdn }}"
 keystone_external_fqdn: "{{ kolla_external_fqdn }}"
-keystone_admin_url: "{{ admin_protocol }}://{{ keystone_internal_fqdn | put_address_in_context('url') }}:{{ keystone_admin_port }}"
+keystone_admin_url: "{{ admin_protocol }}://{{ keystone_admin_fqdn | put_address_in_context('url') }}:{{ keystone_admin_port }}"
 keystone_internal_url: "{{ internal_protocol }}://{{ keystone_internal_fqdn | put_address_in_context('url') }}:{{ keystone_public_port }}"
 keystone_public_url: "{{ public_protocol }}://{{ keystone_external_fqdn | put_address_in_context('url') }}:{{ keystone_public_port }}"
 
@@ -1006,6 +1028,7 @@ xenapi_facts_file: "facts.json"
 # Whether to configure haproxy to load balance
 # the external MariaDB server(s)
 enable_external_mariadb_load_balancer: "no"
+enable_admin_mariadb_load_balancer: "no"
 # Whether to use pre-configured databases / users
 use_preconfigured_databases: "no"
 # whether to use a common, preconfigured user
