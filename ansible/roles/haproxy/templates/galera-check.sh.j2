@@ -1,0 +1,16 @@
+#!/bin/bash
+
+MYSQL_USER=haproxy
+MYSQL_HOST=$3
+MYSQL_PORT=$4
+
+MYSQL_CONNECT_STRING="mysql -nNE --connect-timeout=${MYSQL_TIMEOUT} \
+                                 --user=${MYSQL_USER} \
+                                 --host=${MYSQL_HOST} \
+                                 --port=${MYSQL_PORT}"
+
+WSREP_STATE=$(${MYSQL_CONNECT_STRING} -e "SHOW STATUS LIKE 'wsrep_local_state';" | tail -1)
+
+if [[ "${WSREP_STATE}" != "4" ]]; then
+    exit 1
+fi
