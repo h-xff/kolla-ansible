@@ -49,6 +49,20 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over galera-check.sh
+  vars:
+    service: "{{ haproxy_services['haproxy'] }}"
+  template:
+    src: "galera-check.sh.j2"
+    dest: "{{ node_config_directory }}/haproxy/galera-check.sh"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart haproxy container"
+
 - name: Copying over haproxy.cfg
   vars:
     service: "{{ haproxy_services['haproxy'] }}"
