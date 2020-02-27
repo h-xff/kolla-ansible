@@ -1,9 +1,9 @@
 #!/bin/bash
 
 set -o xtrace
-set -o errexit
+#set -o errexit
 set -o nounset
-set -o pipefail
+#set -o pipefail
 
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
@@ -22,6 +22,10 @@ function mariadb_recovery {
     # Recover the database cluster.
     echo "Recovering the database cluster"
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_recovery --tags mariadb --skip-tags common
+    echo "Clustercheck output"
+    sudo docker exec -it mariadb_clustercheck clustercheck
+    echo "WSREP vars dump"
+    sudo docker exec mariadb mysql -u haproxy -e "show global status like 'wsrep%';"
 }
 
 function test_recovery {
