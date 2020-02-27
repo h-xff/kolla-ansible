@@ -66,6 +66,19 @@
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host
 
+- name: Copying over config.json files for mariadb_clustercheck
+  vars:
+    service_name: "mariadb_clustercheck"
+    service: "{{ mariadb_services[service_name] }}"
+  template:
+    src: "{{ service_name }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
 - name: Copying over galera.cnf
   vars:
     service_name: "mariadb"
@@ -96,6 +109,21 @@
   with_dict: "{{ mariadb_services }}"
   notify:
     - restart mariadb
+
+- name: Copying over xinetd clustercheck.conf
+  vars:
+    service_name: "mariadb_clustercheck"
+    service: "{{ mariadb_services[service_name] }}"
+  template:
+    src: "{{ role_path }}/templates/xinetd_clustercheck.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/clustercheck"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - restart mariadb_clustercheck
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
