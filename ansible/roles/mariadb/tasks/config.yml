@@ -97,5 +97,20 @@
   notify:
     - restart mariadb
 
+- name: Copying over xinetd clustercheck.conf
+  vars:
+    service_name: "mariadb_clustercheck"
+    service: "{{ mariadb_services[service_name] }}"
+  template:
+    src: "{{ role_path }}/templates/xinetd_clustercheck.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/clustercheck"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - restart mariadb_clustercheck
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
