@@ -1,0 +1,19 @@
+{% raw %}
+# default: on
+# description: mysqlchk
+service mysqlchk
+{
+        disable = no
+        flags = REUSE
+        socket_type = stream
+        type = UNLISTED
+        port = 9200
+        wait = no
+        user = mysql
+        server = /usr/bin/clustercheck
+        log_type       = FILE /var/log/kolla/mariadb/xinetd.log
+        log_on_failure = HOST ATTEMPT
+        log_on_success = HOST EXIT
+        per_source = UNLIMITED
+}
+{% endraw %}

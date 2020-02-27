@@ -218,10 +218,13 @@
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
-    name: "{{ mariadb_service.container_name }}"
-    image: "{{ mariadb_service.image }}"
-    volumes: "{{ mariadb_service.volumes }}"
-    dimensions: "{{ mariadb_service.dimensions }}"
+    name: "{{ item.container_name }}"
+    image: "{{ item.image }}"
+    volumes: "{{ item.volumes }}"
+    dimensions: "{{ item.dimensions }}"
+  with_items:
+    - "{{ mariadb_service }}"
+    - "{{ mariadb_clustercheck_service }}"
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
@@ -236,7 +239,7 @@
   register: check_mariadb_port
   until: check_mariadb_port is success
   retries: 10
-  delay: 6
+  delay: 12
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
