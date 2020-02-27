@@ -22,6 +22,7 @@ function mariadb_recovery {
     # Recover the database cluster.
     echo "Recovering the database cluster"
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_recovery --tags mariadb --skip-tags common
+    docker exec -it mariadb_clustercheck clustercheck
 }
 
 function test_recovery {
