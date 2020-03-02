@@ -1,5 +1,8 @@
 ---
-{% if ansible_os_family == 'RedHat' and ansible_distribution_major_version == '7' %}
+{% if scenario == '7-8-migration' %}
+# CentOS 7 to 8 migration: use python 2 on CentOS 7 and python 3 on CentOS 8.
+ansible_python_interpreter: "{{ '/usr/bin/python2' if 'centos-7' in group_names else '/usr/bin/python3' }}"
+{% elif ansible_os_family == 'RedHat' and ansible_distribution_major_version == '7' %}
 # Force the use of python2 on CentOS7 remote hosts. This is necessary for
 # delegate_to: localhost, which will otherwise use the local python interpreter
 # (python3).  On CentOS 7, that fails due to a lack of python3 bindings for

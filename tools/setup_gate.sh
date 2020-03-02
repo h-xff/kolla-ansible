@@ -6,8 +6,6 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-GIT_PROJECT_DIR=$(mktemp -d)
-
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     local packages=(python-openstackclient python-heatclient)
@@ -117,6 +115,4 @@ setup_openstack_clients
 
 setup_config
 
-RAW_INVENTORY=/etc/kolla/inventory
-tools/kolla-ansible -i ${RAW_INVENTORY} -e ansible_user=$USER -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 prepare_images
