@@ -20,7 +20,7 @@
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
-        openstack_core_tested: "{{ scenario in ['core', 'ceph', 'zun', 'cells', 'swift'] }}"
+        openstack_core_tested: "{{ scenario in ['c7-8-migration', 'core', 'ceph', 'zun', 'cells', 'swift'] }}"
         dashboard_enabled: "{{ openstack_core_enabled }}"
         # NOTE(mgoddard): Use Python 3 only for CentOS 8 on stable/train.
         playbook_python_version: "{{ '3' if ansible_os_family == 'RedHat' and ansible_distribution_major_version == '8' else '2' }}"
@@ -103,6 +103,7 @@
       become: "{{ item.become | default(false) }}"
       vars:
         is_previous_release: "{{ is_upgrade }}"
+        migration_phase: "deploy"
       with_items:
         # Docker daemon.json
         # TODO(mgoddard): Remove templating of docker daemon.json in Ussuri cycle.
@@ -232,6 +233,12 @@
     # we use the local copy of these scripts, rather than the one on the remote
     # host, which could be checked out to a previous release (in an upgrade
     # job).
+    - name: Run bootstrap-servers.sh script
+      script:
+        cmd: bootstrap-servers.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+
     - name: Run setup_gate.sh script
       script:
         cmd: setup_gate.sh
@@ -480,8 +487,155 @@
             chdir: "{{ kolla_ansible_src_dir }}"
       when: scenario == "bifrost"
 
+# NOTE(mgoddard): CentOS 7 to 8 migration - test initial CentOS 7 deployment.
+# NOTE(yoctozepto): each host checks itself
+- hosts: centos-7
+  any_errors_fatal: true
+  tasks:
+    - name: Post-deploy/upgrade sanity checks
+      block:
+        - name: Run check-failure.sh script
+          shell:
+            cmd: tests/check-failure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-config.sh script
+          shell:
+            cmd: tests/check-config.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-logs.sh script
+          shell:
+            cmd: tests/check-logs.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+# CentOS 7 to 8 migration - expand cluster to all nodes.
+- hosts: primary
+  any_errors_fatal: true
+  tasks:
+    - block:
+        - name: Generate configuration files
+          template:
+            src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+            dest: "{{ item.dest }}"
+          vars:
+            is_previous_release: false
+            migration_phase: "expand"
+          with_items:
+            # Ansible inventory
+            - src: "tests/templates/inventory.j2"
+              dest: "{{ kolla_inventory_path }}"
+
+        - name: Run bootstrap-servers.sh script
+          script:
+            cmd: bootstrap-servers.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        # Expand the cluster to all nodes.
+        - name: Run migration-expand.sh script
+          shell:
+            cmd: tests/migration-expand.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        # NOTE(yoctozepto): this is nice as the first step after the upgrade
+        # because it waits for the services to stabilize well enough so that
+        # the dashboard is able to show the login prompt
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: dashboard_enabled
+
+        - name: Run test-core-openstack.sh script
+          shell:
+            cmd: tests/test-core-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            SCENARIO: "{{ scenario }}"
+          when: openstack_core_tested
+      when: scenario == 'c7-8-migration'
+
 # NOTE(yoctozepto): each host checks itself
 - hosts: all
+  any_errors_fatal: true
+  tasks:
+    - name: Post-deploy/upgrade sanity checks
+      block:
+        - name: Run check-failure.sh script
+          shell:
+            cmd: tests/check-failure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-config.sh script
+          shell:
+            cmd: tests/check-config.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-logs.sh script
+          shell:
+            cmd: tests/check-logs.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+# TODO(mgoddard): We need to actually disable services on the CentOS 7 nodes at
+# this point.
+
+# CentOS 7 to 8 migration - remove CentOS 7 nodes from cluster.
+- hosts: primary
+  any_errors_fatal: true
+  tasks:
+    - block:
+        - name: Generate configuration files
+          template:
+            src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+            dest: "{{ item.dest }}"
+          vars:
+            is_previous_release: false
+            migration_phase: "contract"
+          with_items:
+            # Ansible inventory
+            - src: "tests/templates/inventory.j2"
+              dest: "{{ kolla_inventory_path }}"
+
+        # Expand the cluster to all nodes.
+        - name: Run migration-contract.sh script
+          shell:
+            cmd: tests/migration-contract.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        # NOTE(yoctozepto): this is nice as the first step after the upgrade
+        # because it waits for the services to stabilize well enough so that
+        # the dashboard is able to show the login prompt
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: dashboard_enabled
+
+        - name: Run test-core-openstack.sh script
+          shell:
+            cmd: tests/test-core-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            SCENARIO: "{{ scenario }}"
+          when: openstack_core_tested
+      when: scenario == 'c7-8-migration'
+
+# NOTE(mgoddard): CentOS 7 to 8 migration - test final CentOS 8 deployment.
+# NOTE(yoctozepto): each host checks itself
+- hosts: centos-8
   any_errors_fatal: true
   tasks:
     - name: Post-deploy/upgrade sanity checks
@@ -517,7 +671,7 @@
         - scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
-- hosts: all
+- hosts: "{{ 'centos-8' if scenario == 'c7-8-migration' else 'all' }}"
   any_errors_fatal: true
   tasks:
     - name: Post-reconfigure sanity checks
