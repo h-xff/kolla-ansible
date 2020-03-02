@@ -1,9 +1,15 @@
 ---
+{% if scenario == 'c7-8-migration' %}
+# CentOS 7 to 8 migration: use platform-python to avoid specifying Python 2 or 3.
+ansible_python_interpreter: /usr/libexec/platform-python
+rabbitmq_use_3_7_24_on_centos7: true
+{% else %}
 # Force the use of python2 on Ubuntu/Debian and CentOS7 remote hosts. This is
 # necessary for delegate_to: localhost, which will otherwise use the local
 # python interpreter (python3).  On CentOS 7, that fails due to a lack of
 # python3 bindings for SELinux.  https://bugs.centos.org/view.php?id=16389
 ansible_python_interpreter: /usr/bin/python{{ '2' if ansible_os_family != 'RedHat' or ansible_distribution_major_version == '7' else '3' }}
+{% endif %}
 
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
@@ -40,7 +46,7 @@ docker_namespace: "lokolla"
 # docker does not support referencing registry via an IPv6 address
 # see: https://github.com/moby/moby/issues/39033
 docker_registry: "primary:4000"
-openstack_tag: "{{ build_image_tag }}"
+openstack_tag: "{% raw %}{% if ansible_distribution_major_version | int == 7 %}{% endraw %}{{ build_image_tag }}{% raw %}{% else %}{{ openstack_release ~ openstack_tag_suffix }}{% endif %}{% endraw %}"
 {% else %}
 # use docker hub images
 docker_namespace: "kolla"
