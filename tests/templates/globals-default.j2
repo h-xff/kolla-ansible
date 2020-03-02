@@ -45,7 +45,7 @@ docker_namespace: "lokolla"
 # docker does not support referencing registry via an IPv6 address
 # see: https://github.com/moby/moby/issues/39033
 docker_registry: "primary:4000"
-openstack_tag: "{{ build_image_tag }}"
+openstack_tag: "{% raw %}{% if ansible_distribution_major_version | int == 7 %}{% endraw %}{{ build_image_tag }}{% raw %}{% else %}{{ openstack_release ~ openstack_tag_suffix }}{% endif %}{% endraw %}"
 {% else %}
 # use docker hub images
 docker_namespace: "kolla"
