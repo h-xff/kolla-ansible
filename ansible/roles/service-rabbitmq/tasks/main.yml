@@ -13,27 +13,30 @@
       delay: "{{ service_rabbitmq_delay }}"
 
     - name: "{{ project_name }} | Ensure RabbitMQ users exist"
+      vars:
+        rabbitmq_user: "{{ service_rabbitmq_users[item] }}"
       kolla_toolbox:
         module_name: rabbitmq_user
         module_args:
-          user: "{{ item.user }}"
-          password: "{{ item.password }}"
+          user: "{{ rabbitmq_user.user }}"
+          password: "{{ rabbitmq_user.password }}"
           update_password: always
-          vhost: "{{ item.vhost }}"
+          vhost: "{{ rabbitmq_user.vhost }}"
           configure_priv: ".*"
           read_priv: ".*"
           write_priv: ".*"
         user: rabbitmq
-      loop: "{{ service_rabbitmq_users }}"
+      # NOTE(mgoddard): Avoid leaking password in logs by looping over list
+      # indices.
+      loop: "{{ range(service_rabbitmq_users | length)}}"
       loop_control:
         label:
-          user: "{{ item.user }}"
-          vhost: "{{ item.vhost }}"
+          user: "{{ rabbitmq_user.user }}"
+          vhost: "{{ rabbitmq_user.vhost }}"
       register: service_rabbitmq_result
       until: service_rabbitmq_result is success
       retries: "{{ service_rabbitmq_retries }}"
       delay: "{{ service_rabbitmq_delay }}"
-      no_log: True
 
   become: true
   when: service_rabbitmq_when | bool
