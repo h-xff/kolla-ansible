@@ -14,30 +14,34 @@
       delay: "{{ service_rabbitmq_delay }}"
 
     - name: "{{ project_name }} | Ensure RabbitMQ users exist"
+      vars:
+        service_rabbitmq_user: "{{ service_rabbitmq_users[index] }}"
       kolla_toolbox:
         container_engine: "{{ kolla_container_engine }}"
         module_name: rabbitmq_user
         module_args:
-          user: "{{ item.user }}"
-          password: "{{ item.password }}"
+          user: "{{ service_rabbitmq_user.user }}"
+          password: "{{ service_rabbitmq_user.password }}"
           node: "rabbit@{{ ansible_facts.hostname }}"
+          vhost: "{{ service_rabbitmq_user.vhost }}"
           update_password: always
-          vhost: "{{ item.vhost }}"
           configure_priv: ".*"
           read_priv: ".*"
-          tags: "{{ item.tags | default([]) | join(',') }}"
+          tags: "{{ service_rabbitmq_user.tags | default([]) | join(',') }}"
           write_priv: ".*"
         user: rabbitmq
-      loop: "{{ service_rabbitmq_users }}"
+      # NOTE(mgoddard): Avoid leaking password in logs by looping over
+      # usernames.
+      loop: "{{ service_rabbitmq_users | map(attribute='user') | list }}"
       loop_control:
         label:
-          user: "{{ item.user }}"
-          vhost: "{{ item.vhost }}"
+          user: "{{ service_rabbitmq_user.user }}"
+          vhost: "{{ service_rabbitmq_user.vhost }}"
+        index_var: index
       register: service_rabbitmq_result
       until: service_rabbitmq_result is success
       retries: "{{ service_rabbitmq_retries }}"
       delay: "{{ service_rabbitmq_delay }}"
-      no_log: True
 
   become: true
   when: service_rabbitmq_when | bool
