@@ -4,6 +4,10 @@
 VMware - Nova Virtualisation Driver
 ===================================
 
+.. note::
+
+   In Victoria support for VMware will be removed.
+
 Overview
 ~~~~~~~~
 
