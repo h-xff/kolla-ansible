@@ -4,6 +4,10 @@
 XenServer - Nova Virtualisation Driver
 ======================================
 
+.. note::
+
+   In Victoria support for XenServer will be removed.
+
 Overview
 ========
 
