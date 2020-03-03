@@ -4,6 +4,10 @@
 Nova HyperV
 ===========
 
+.. note::
+
+   In Victoria support for HyperV will be removed.
+
 Overview
 ~~~~~~~~
 Currently, Kolla can deploy the following OpenStack services for Hyper-V:
