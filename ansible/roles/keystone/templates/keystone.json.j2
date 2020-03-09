@@ -1,7 +1,5 @@
-{% set keystone_cmd = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
-{% set keystone_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "/usr/sbin/{{ keystone_cmd }}",
+    "command": "uwsgi --master --emperor /etc/keystone/vassals",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/keystone.conf",
@@ -10,8 +8,20 @@
             "perm": "0600"
         },
         {
-            "source": "{{ container_config_directory }}/keystone-paste.ini",
-            "dest": "/etc/keystone/keystone-paste.ini",
+            "source": "{{ container_config_directory }}/vassals/keystone-public.ini",
+            "dest": "/etc/keystone/vassals/keystone-public.ini",
+            "owner": "keystone",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/vassals/keystone-admin.ini",
+            "dest": "/etc/keystone/vassals/keystone-admin.ini",
+            "owner": "keystone",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/vassals/keystone-paste.ini",
+            "dest": "/etc/keystone/vassals/keystone-paste.ini",
             "owner": "keystone",
             "perm": "0600",
             "optional": true
@@ -28,13 +38,20 @@
             "dest": "/etc/keystone/{{ keystone_policy_file }}",
             "owner": "keystone",
             "perm": "0600"
-        }{% endif %},
+        }{% endif %}
+        {% if keystone_tls_backend_enabled | bool %},
         {
-            "source": "{{ container_config_directory }}/wsgi-keystone.conf",
-            "dest": "/etc/{{ keystone_dir }}/wsgi-keystone.conf",
+            "source": "{{ container_config_directory }}/keystone.pem",
+            "dest": "/etc/keystone/certs/keystone.pem",
             "owner": "keystone",
             "perm": "0600"
-        }
+        },
+        {
+            "source": "{{ container_config_directory }}/keystone.key",
+            "dest": "/etc/keystone/certs/keystone.key",
+            "owner": "keystone",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {
@@ -44,6 +61,11 @@
         {
             "path": "/var/log/kolla/keystone/keystone.log",
             "owner": "keystone:keystone"
+        },
+        {
+            "path": "/var/log/kolla/keystone/",
+            "owner": "keystone:keystone",
+            "perm": "0770"
         },
         {
             "path": "/etc/keystone/fernet-keys",
