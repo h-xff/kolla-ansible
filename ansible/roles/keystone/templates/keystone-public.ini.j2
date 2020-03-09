@@ -1,0 +1,23 @@
+[uwsgi]
+master = true
+{% if keystone_tls_backend_enabled | bool %}
+https = {{ api_interface_address | put_address_in_context('url') }}:{{ keystone_public_listen_port }},/etc/keystone/certs/keystone.pem,/etc/keystone/certs/keystone.key
+{% else %}
+http = {{ api_interface_address | put_address_in_context('url') }}:{{ keystone_public_listen_port }}
+{% endif %}
+uid = keystone
+gid = keystone
+processes = {{ openstack_service_workers }}
+enable-threads = true
+vacuum = true
+lazy = true
+die-on-term = true
+no-default-app = true
+memory-report = true
+logger = file:/var/log/kolla/keystone/keystone-public.log
+wsgi-file = /var/lib/kolla/venv/bin/keystone-wsgi-public
+buffer-size = 65535
+hook-master-start = unix_signal:15 gracefully_kill_them_all
+thunder-lock = true
+worker-reload-mercy = 90
+exit-on-reload = false
