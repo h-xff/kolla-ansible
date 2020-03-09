@@ -11,6 +11,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+          validate_certs: "{{ kolla_verify_internal_ca_certs }}"
       loop: "{{ service_ks_register_services }}"
       loop_control:
         label:
@@ -33,6 +34,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+          validate_certs: "{{ kolla_verify_internal_ca_certs }}"
       with_subelements:
         - "{{ service_ks_register_services }}"
         - endpoints
@@ -93,6 +95,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+          validate_certs: "{{ kolla_verify_internal_ca_certs }}"
       with_items: "{{ service_ks_register_users | map(attribute='role') | unique | list + service_ks_register_roles }}"
       register: service_ks_register_result
       until: service_ks_register_result is success
@@ -111,6 +114,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+          validate_certs: "{{ kolla_verify_internal_ca_certs }}"
       with_items: "{{ service_ks_register_users + service_ks_register_user_roles }}"
       loop_control:
         label:
