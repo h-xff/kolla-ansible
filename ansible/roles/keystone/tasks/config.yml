@@ -12,6 +12,56 @@
     - item.value.enabled | bool
   with_dict: "{{ keystone_services }}"
 
+- name: Ensuring vassals config directories exist
+  vars:
+    service: "{{ keystone_services['keystone'] }}"
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items:
+    - "keystone/vassals"
+
+- name: Copying over keystone-public.ini
+  vars:
+    service: "{{ keystone_services['keystone'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/keystone-public.ini.j2"
+      - "{{ node_custom_config }}/keystone/keystone.ini"
+      - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone-public.ini"
+    dest: "{{ node_config_directory }}/keystone/vassals/keystone-public.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart keystone container
+
+- name: Copying over keystone-admin.ini
+  vars:
+    service: "{{ keystone_services['keystone'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/keystone-admin.ini.j2"
+      - "{{ node_custom_config }}/keystone/keystone.ini"
+      - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone-admin.ini"
+    dest: "{{ node_config_directory }}/keystone/vassals/keystone-admin.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart keystone container
+
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
@@ -38,17 +88,9 @@
   run_once: True
   register: keystone_domain_directory
 
-- name: Copying over extra CA certificates
-  become: true
-  copy:
-    src: "{{ node_config }}/certificates/ca/"
-    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
-    mode: "0644"
+- include_tasks: copy-certs.yml
   when:
-    - item.value.enabled | bool
-    - inventory_hostname in groups[item.value.group]
-    - kolla_copy_ca_into_containers | bool
-  with_dict: "{{ keystone_services }}"
+    - kolla_copy_ca_into_containers | bool or keystone_tls_backend_enabled | bool
 
 - name: Copying over config.json files for services
   template:
@@ -138,24 +180,6 @@
   notify:
     - Restart {{ item.key }} container
 
-- name: Copying over wsgi-keystone.conf
-  vars:
-    keystone: "{{ keystone_services.keystone }}"
-  template:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/keystone/wsgi-keystone.conf"
-    mode: "0660"
-  become: true
-  when:
-    - inventory_hostname in groups[keystone.group]
-    - keystone.enabled | bool
-  with_first_found:
-    - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/wsgi-keystone.conf"
-    - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
-    - "wsgi-keystone.conf.j2"
-  notify:
-    - Restart keystone container
-
 - name: Checking whether keystone-paste.ini file exists
   vars:
     keystone: "{{ keystone_services.keystone }}"
@@ -172,7 +196,7 @@
     keystone: "{{ keystone_services.keystone }}"
   template:
     src: "{{ node_custom_config }}/keystone/keystone-paste.ini"
-    dest: "{{ node_config_directory }}/keystone/keystone-paste.ini"
+    dest: "{{ node_config_directory }}/keystone/vassals/keystone-paste.ini"
     mode: "0660"
   become: true
   when:
