@@ -70,12 +70,19 @@ function test_instance_boot {
         echo "SUCCESS: Cinder volume attachment"
     fi
 
-    echo "TESTING: Floating ip allocation"
-    fip_addr=$(openstack floating ip create public1 -f value -c floating_ip_address)
-    openstack server add floating ip kolla_boot_test ${fip_addr}
-    echo "SUCCESS: Floating ip allocation"
+    if [[ $IP_VERSION -eq 4 ]]; then
+        echo "TESTING: Floating ip allocation"
+        fip_addr=$(openstack floating ip create public1 -f value -c floating_ip_address)
+        openstack server add floating ip kolla_boot_test ${fip_addr}
+        echo "SUCCESS: Floating ip allocation"
+    else
+        # NOTE(yoctozepto): Neutron has no IPv6 NAT support, hence no floating ip addresses
+        local instance_addresses
+        instance_addresses=$(openstack server show kolla_boot_test  -f value -c addresses)
+        fip_addr=${instance_addresses#demo-net=}
+    fi
 
-    echo "TESTING: PING&SSH to floating ip"
+    echo "TESTING: PING&SSH to instance"
     attempts=12
     for i in $(seq 1 ${attempts}); do
         if ping -c1 -W1 ${fip_addr} && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} hostname; then
@@ -90,12 +97,14 @@ function test_instance_boot {
         fi
         sleep 10
     done
-    echo "SUCCESS: PING&SSH to floating ip"
+    echo "SUCCESS: PING&SSH to instance"
 
-    echo "TESTING: Floating ip deallocation"
-    openstack server remove floating ip kolla_boot_test ${fip_addr}
-    openstack floating ip delete ${fip_addr}
-    echo "SUCCESS: Floating ip deallocation"
+    if [[ $IP_VERSION -eq 4 ]]; then
+        echo "TESTING: Floating ip deallocation"
+        openstack server remove floating ip kolla_boot_test ${fip_addr}
+        openstack floating ip delete ${fip_addr}
+        echo "SUCCESS: Floating ip deallocation"
+    fi
 
     echo "TESTING: Server deletion"
     openstack server delete --wait kolla_boot_test
