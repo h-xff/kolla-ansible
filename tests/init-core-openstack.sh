@@ -26,6 +26,12 @@ function init_runonce {
         sudo ip link set ${devname} up
     fi
     sudo ip addr add ${EXT_NET_LOCAL_ADDR} dev ${devname}
+
+    if [[ $IP_VERSION -eq 6 ]]; then
+        # NOTE(yoctozepto): In case of IPv6 there is no NAT support in Neutron,
+        # so we have to set up native routing. Static routes are the simplest.
+        sudo ip route add ${DEMO_NET_CIDR} via ${EXT_NET_DEMO_ROUTER_ADDR}
+    fi
 }
 
 
