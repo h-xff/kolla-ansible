@@ -95,6 +95,7 @@
         - nova
         - bifrost
         - swift
+        - neutron
 
     - name: generate configuration files
       template:
@@ -119,6 +120,10 @@
         # nova-compute.conf
         - src: "tests/templates/nova-compute-overrides.j2"
           dest: /etc/kolla/config/nova/nova-compute.conf
+          when: "{{ openstack_core_enabled }}"
+        # ml2_conf.ini
+        - src: "tests/templates/ml2-overrides.j2"
+          dest: /etc/kolla/config/neutron/ml2_conf.ini
           when: "{{ openstack_core_enabled }}"
         # ceph.conf
         - src: "tests/templates/ceph-overrides.j2"
@@ -399,6 +404,9 @@
             # nova-compute.conf
             - src: "tests/templates/nova-compute-overrides.j2"
               dest: /etc/kolla/config/nova/nova-compute.conf
+            # ml2_conf.ini
+            - src: "tests/templates/ml2-overrides.j2"
+              dest: /etc/kolla/config/neutron/ml2_conf.ini
             # ceph.conf
             - src: "tests/templates/ceph-overrides.j2"
               dest: /etc/kolla/config/ceph.conf
