@@ -2,11 +2,11 @@
 
 set -o xtrace
 set -o errexit
+set -o pipefail
 
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-GIT_PROJECT_DIR=$(mktemp -d)
 
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
@@ -25,6 +25,7 @@ function setup_openstack_clients {
     ~/openstackclient-venv/bin/pip install -c $UPPER_CONSTRAINTS ${packages[@]}
 }
 
+<<<<<<< HEAD   (9a65b7 [CI] EM - Stop periodics)
 function setup_config {
     # Use Infra provided pypi.
     # Wheel package mirror may be not compatible. So do not enable it.
@@ -40,6 +41,15 @@ EOF
 
     if [[ $ACTION != "bifrost" ]]; then
         GATE_IMAGES="cron,fluentd,glance,haproxy,keepalived,keystone,kolla-toolbox,mariadb,memcached,neutron,nova,openvswitch,rabbitmq,horizon,chrony,heat,placement"
+=======
+function prepare_images {
+    if [[ "${BUILD_IMAGE}" == "False" ]]; then
+        return
+    fi
+
+    if [[ $SCENARIO != "bifrost" ]]; then
+        GATE_IMAGES="^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^chrony,^heat,^placement"
+>>>>>>> CHANGE (c34bc5 CI: Avoid tox (and clean up gate setup))
     else
         GATE_IMAGES="bifrost"
     fi
@@ -67,7 +77,22 @@ EOF
         GATE_IMAGES="cron,haproxy,keepalived,kolla-toolbox,mariadb"
     fi
 
+<<<<<<< HEAD   (9a65b7 [CI] EM - Stop periodics)
     cat <<EOF | sudo tee /etc/kolla/kolla-build.conf
+=======
+    if [[ $SCENARIO == "prometheus-efk" ]]; then
+        GATE_IMAGES="^cron,^elasticsearch,^fluentd,^grafana,^haproxy,^keepalived,^kibana,^kolla-toolbox,^mariadb,^memcached,^prometheus,^rabbitmq"
+    fi
+
+    # NOTE(yoctozepto): we cannot build and push at the same time on debian
+    # buster see https://github.com/docker/for-linux/issues/711.
+    PUSH="true"
+    if [[ "debian" == $BASE_DISTRO ]]; then
+        PUSH="false"
+    fi
+
+    sudo tee /etc/kolla/kolla-build.conf <<EOF
+>>>>>>> CHANGE (c34bc5 CI: Avoid tox (and clean up gate setup))
 [DEFAULT]
 include_header = /etc/kolla/header
 namespace = lokolla
@@ -79,12 +104,23 @@ registry = 127.0.0.1:4000
 push = true
 logs_dir = /tmp/logs/build
 template_override = /etc/kolla/template_overrides.j2
+EOF
 
+    # TODO(mgoddard): Remove this if block when CentOS 7 is no longer
+    # supported.
+    if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 8 ]]; then
+        sudo tee -a /etc/kolla/kolla-build.conf <<EOF
+base_tag = 8
+EOF
+    fi
+
+    sudo tee -a /etc/kolla/kolla-build.conf <<EOF
 [profiles]
 gate = ${GATE_IMAGES}
 EOF
 
     mkdir -p /tmp/logs/build
+<<<<<<< HEAD   (9a65b7 [CI] EM - Stop periodics)
 
     if [[ "${DISTRO}" == "Debian" ]]; then
         # Infra does not sign their mirrors so we ignore gpg signing in the gate
@@ -146,22 +182,46 @@ EOF
 function setup_node {
     ansible-playbook -i ${RAW_INVENTORY} -e ansible_user=$USER tools/playbook-setup-nodes.yml
 }
+=======
+>>>>>>> CHANGE (c34bc5 CI: Avoid tox (and clean up gate setup))
 
-function prepare_images {
-    if [[ "${BUILD_IMAGE}" == "False" ]]; then
-        return
-    fi
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
+<<<<<<< HEAD   (9a65b7 [CI] EM - Stop periodics)
     pushd "${KOLLA_SRC_DIR}"
     sudo $TOX_VENV/bin/tox -e "build-${BASE_DISTRO}-${INSTALL_TYPE}"
     popd
+=======
+
+    virtualenv ~/kolla-venv
+    . ~/kolla-venv/bin/activate
+
+    pip install -c $UPPER_CONSTRAINTS "${KOLLA_SRC_DIR}"
+
+    sudo ~/kolla-venv/bin/kolla-build
+
+    # NOTE(yoctozepto): due to debian buster we push after images are built
+    # see https://github.com/docker/for-linux/issues/711
+    if [[ "debian" == $BASE_DISTRO ]]; then
+        for img in $(sudo docker image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
+            sudo docker push $img;
+        done
+    fi
+
+    deactivate
+>>>>>>> CHANGE (c34bc5 CI: Avoid tox (and clean up gate setup))
 }
+
 
 setup_openstack_clients
 
+<<<<<<< HEAD   (9a65b7 [CI] EM - Stop periodics)
 setup_ansible
 setup_config
 setup_node
 
+=======
+RAW_INVENTORY=/etc/kolla/inventory
+>>>>>>> CHANGE (c34bc5 CI: Avoid tox (and clean up gate setup))
 tools/kolla-ansible -i ${RAW_INVENTORY} -e ansible_user=$USER -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+
 prepare_images
