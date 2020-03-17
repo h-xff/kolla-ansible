@@ -7,6 +7,25 @@
   with_items:
     - "rabbitmq"
 
+- name: Reading cluster configuration file
+  become: True
+  slurp:
+    src: "{{ node_config_directory }}/rabbitmq/rabbitmq-clusterer.config"
+  register: cluster_config
+  failed_when: False
+
+- name: Establishing existing cluster version number
+  set_fact:
+    rabbitmq_cluster_version: "{{ cluster_config['content'] | b64decode | regex_search(regexp,'\\1', multiline=True) | first }}"
+  vars:
+    regexp: '\{version, (\d+)\},'
+  when: cluster_config['content'] is defined
+
+- name: Establishing default cluster version number
+  set_fact:
+    rabbitmq_cluster_version: 1
+  when: cluster_config['content'] is not defined
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item }}.json.j2"
@@ -15,11 +34,35 @@
     - "rabbitmq"
 
 - name: Copying over rabbitmq configs
+  vars:
+    cluster_version: "{{ rabbitmq_cluster_version }}"
   template:
     src: "{{ item }}.j2"
     dest: "{{ node_config_directory }}/rabbitmq/{{ item }}"
+  register: rabbitmq_confs
   with_items:
      - "rabbitmq-env.conf"
      - "rabbitmq.config"
      - "rabbitmq-clusterer.config"
      - "definitions.json"
+
+- name: Bumping cluster version
+  vars:
+    service: "{{ rabbitmq_services['rabbitmq'] }}"
+  set_fact:
+    rabbitmq_cluster_version: "{{ rabbitmq_cluster_version | int + 1 }}"
+  when:
+    - rabbitmq_confs.changed | bool
+    - cluster_config['content'] is defined
+
+- name: Updating cluster version
+  vars:
+    cluster_version: "{{ rabbitmq_cluster_version }}"
+  template:
+    src: "{{ item }}.j2"
+    dest: "{{ node_config_directory }}/rabbitmq/{{ item }}"
+  when:
+    - rabbitmq_confs.changed | bool
+    - cluster_config['content'] is defined
+  with_items:
+    - "rabbitmq-clusterer.config"
