@@ -25,6 +25,12 @@
     osds: "{{ (osd_lookup.stdout.split('localhost | SUCCESS => ')[1]|from_json).disks|from_json }}"
   when: inventory_hostname in groups['ceph-osd']
 
+- name: Debug - list permissions on /var/lib/ceph/osd
+  command: "ls -la /var/lib/ceph/osd/"
+
+- name: Debug - list permissions on /var/lib/ceph/osd/fs_uuid
+  command: "ls -la /var/lib/ceph/osd/{{ item['fs_uuid'] }}/"
+
 - name: Gathering OSD IDs
   command: "cat /var/lib/ceph/osd/{{ item['fs_uuid'] }}/whoami"
   with_items: "{{ osds|default({}) }}"
