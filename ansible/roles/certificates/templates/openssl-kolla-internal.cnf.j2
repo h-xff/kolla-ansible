@@ -16,6 +16,16 @@ subjectAltName = @alt_names
 [alt_names]
 {% if kolla_internal_fqdn != kolla_internal_vip_address %}
 DNS.1 = {{ kolla_internal_fqdn }}
+{% for host in hostvars %}
+{% if host not in ansible_play_hosts %}
+DNS.{{ loop.index + 1 }} = {{ host }}
+{% endif %}
+{% endfor %}
 {% else %}
 IP.1 = {{ kolla_internal_fqdn }}
+{% for host in hostvars %}
+{% if host not in ansible_play_hosts %}
+IP.{{ loop.index + 1 }} = {{ host }}
+{% endif %}
+{% endfor %}
 {% endif %}
