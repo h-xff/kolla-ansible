@@ -1,0 +1,8 @@
+---
+- name: "Copy certificates and keys for {{ project_name }}"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services: "{{ keystone_services }}"
+  notify:
+    - Restart {{ item.key }} container

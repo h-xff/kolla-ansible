@@ -16,6 +16,24 @@ subjectAltName = @alt_names
 [alt_names]
 {% if kolla_external_fqdn != kolla_external_vip_address %}
 DNS.1 = {{ kolla_external_fqdn }}
+{% for host in hostvars %}
+{% if host not in ansible_play_hosts %}
+{% if 'ansible_host' in hostvars[host] %}
+IP.{{ loop.index }} = {{ hostvars[host]['ansible_host'] }}
+{% else %}
+IP.{{ loop.index }} = {{ host }}
+{% endif %}
+{% endif %}
+{% endfor %}
 {% else %}
 IP.1 = {{ kolla_external_fqdn }}
+{% for host in hostvars %}
+{% if host not in ansible_play_hosts %}
+{% if 'ansible_host' in hostvars[host] %}
+IP.{{ loop.index + 1 }} = {{ hostvars[host]['ansible_host'] }}
+{% else %}
+IP.{{ loop.index + 1 }} = {{ host }}
+{% endif %}
+{% endif %}
+{% endfor %}
 {% endif %}
