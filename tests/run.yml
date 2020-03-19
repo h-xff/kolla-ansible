@@ -254,10 +254,14 @@
       shell:
         cmd: ansible all -i {{ kolla_inventory_path }} -e ansible_user={{ ansible_user }} -m setup > /tmp/logs/ansible/initial-setup
 
+    - name: Set tag suffix for AArch64
+      set_fact:
+        tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
+
     - name: Set facts for actions
       set_fact:
         # NOTE(yoctozepto): no support for upgrades for now
-        docker_image_tag: "{{ build_image_tag if need_build_image else zuul.branch | basename }}"
+        docker_image_tag: "{{ build_image_tag if need_build_image else (zuul.branch | basename) ~ tag_suffix}}"
         docker_image_prefix: "{{ 'primary:4000/lokolla/' if need_build_image else 'kolla/' }}"
 
     # NOTE(mgoddard): We are using the script module here and later to ensure
