@@ -85,12 +85,17 @@ if [[ $ENABLE_EXT_NET -eq 1 ]]; then
         --subnet-range ${EXT_NET_CIDR} --gateway ${EXT_NET_GATEWAY} public1-subnet
 fi
 
-$KOLLA_OPENSTACK_COMMAND network create demo-net
-$KOLLA_OPENSTACK_COMMAND subnet create --subnet-range 10.0.0.0/24 --network demo-net \
-    --gateway 10.0.0.1 --dns-nameserver 8.8.8.8 demo-subnet
+$KOLLA_OPENSTACK_COMMAND network create --provider-network-type vxlan demo-net-vxlan
+$KOLLA_OPENSTACK_COMMAND subnet create --subnet-range 10.0.0.0/24 --network demo-net-vxlan \
+    --gateway 10.0.0.1 --dns-nameserver 8.8.8.8 demo-subnet-vxlan
+
+$KOLLA_OPENSTACK_COMMAND network create --provider-network-type geneve demo-net-geneve
+$KOLLA_OPENSTACK_COMMAND subnet create --subnet-range 10.0.1.0/24 --network demo-net-geneve \
+    --gateway 10.0.1.1 --dns-nameserver 8.8.8.8 demo-subnet-geneve
 
 $KOLLA_OPENSTACK_COMMAND router create demo-router
-$KOLLA_OPENSTACK_COMMAND router add subnet demo-router demo-subnet
+$KOLLA_OPENSTACK_COMMAND router add subnet demo-router demo-subnet-vxlan
+$KOLLA_OPENSTACK_COMMAND router add subnet demo-router demo-subnet-geneve
 if [[ $ENABLE_EXT_NET -eq 1 ]]; then
   $KOLLA_OPENSTACK_COMMAND router set --external-gateway public1 demo-router
 fi

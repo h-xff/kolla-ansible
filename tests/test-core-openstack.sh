@@ -18,7 +18,7 @@ function test_smoke {
 
 function test_instance_boot {
     echo "TESTING: Server creation"
-    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test
+    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net-geneve --network demo-net-vxlan kolla_boot_test
     openstack --debug server list
     # If the status is not ACTIVE, print info and exit 1
     if [[ $(openstack server show kolla_boot_test -f value -c status) != "ACTIVE" ]]; then
@@ -76,9 +76,9 @@ function test_instance_boot {
     echo "SUCCESS: Floating ip allocation"
 
     echo "TESTING: PING&SSH to floating ip"
-    attempts=6
+    attempts=12
     for i in $(seq 1 ${attempts}); do
-        if ping -c1 -W1 ${fip_addr} && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} hostname; then
+        if ping -c1 -W1 ${fip_addr} && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} ifconfig; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access server via SSH after ${attempts} attempts"
