@@ -114,7 +114,7 @@
     - bootstrap_host == inventory_hostname
 
 - name: Copying grastate.dat file to mariadb container
-  command: docker cp /tmp/kolla_mariadb_grastate.dat mariadb:/var/lib/mysql/grastate.dat
+  command: docker cp /tmp/kolla_mariadb_grastate.dat {{ mariadb_service.container_name }}:/var/lib/mysql/grastate.dat
   changed_when: false
   when:
     - bootstrap_host is defined
