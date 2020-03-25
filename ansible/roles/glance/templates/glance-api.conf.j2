@@ -25,8 +25,6 @@ show_multiple_locations = True
 property_protection_file = /etc/glance/property-protections-rules.conf
 {% endif %}
 
-cinder_catalog_info = volume:cinder:internalURL
-
 transport_url = {{ rpc_transport_url }}
 
 {% if enable_glance_image_cache | bool %}
@@ -67,6 +65,8 @@ default_backend = vmware
 default_backend = rbd
 {% elif glance_backend_swift | bool %}
 default_backend = swift
+{% elif glance_backend_cinder | bool %}
+default_backend = cinder
 {% else %}
 default_backend = file
 {% endif %}
@@ -74,6 +74,13 @@ default_backend = file
 {% if glance_backend_file | bool %}
 [file]
 filesystem_store_datadir = /var/lib/glance/images/
+{% endif %}
+
+{% if glance_backend_cinder | bool %}
+[cinder]
+cinder_catalog_info = volumev3::internalURL
+cinder_os_region_name = {{ openstack_region_name }}
+cinder_ca_certificates_file = {{ openstack_cacert }}
 {% endif %}
 
 {% if glance_backend_ceph | bool %}

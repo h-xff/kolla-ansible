@@ -14,6 +14,7 @@ Glance can be deployed using Kolla and supports the following
 backends:
 
 * file
+* cinder
 * ceph
 * vmware
 * swift
@@ -35,6 +36,29 @@ Usage of glance file backend under shared filesystem:
 
    glance_backend_file: "yes"
    glance_file_datadir_volume: "/path/to/shared/storage/"
+
+Cinder backend
+~~~~~~~~~~~~~~
+
+To use the ``cinder`` backend in Glance, simply enable it:
+
+.. code-block:: yaml
+
+   glance_backend_cinder: true
+
+Glance will get a backend called ``cinder`` using the ``cinder`` store
+type (driver). It can be customised by setting relevant options in the
+``[cinder]`` config group in ``glance.conf`` overrides. See
+:glance-doc:`Glance's documentation <configuration/configuring.html>` for
+details.
+By default, Glance will use the internal endpoint of Cinder in the same region
+as Glance, with SSL support if available.
+
+This backend has been verified to work with Cinder's iSCSI and FC
+backends.
+
+This backend will be preferred over the ``file`` backend which will be disabled
+by default to allow for high availability of Glance.
 
 Ceph backend
 ~~~~~~~~~~~~
