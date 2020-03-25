@@ -219,6 +219,28 @@ function test_instance_boot {
 
             echo "SUCCESS: Cinder volume upgrade stability (PHASE: $PHASE)"
         fi
+
+        echo "TESTING: Glance image from Cinder volume"
+
+        create_a_volume test_volume_to_image
+        openstack volume show test_volume_from_image
+
+        openstack image create --volume test_volume_to_image test_image_from_volume
+        attempt=1
+        while [[ $(openstack image show test_image_from_volume -f value -c status) != "active" ]]; do
+            attempt=$((attempt+1))
+            if [[ $attempt -eq 10 ]]; then
+                echo "FAILED: Glance image from Cinder volume"
+                openstack image show test_image_from_volume
+                return 1
+            fi
+            sleep 10
+        done
+
+        openstack image delete test_image_from_volume
+        delete_a_volume test_volume_to_image
+
+        echo "SUCCESS: Glance image from Cinder volume"
     fi
 
     echo "TESTING: Floating ip allocation"
