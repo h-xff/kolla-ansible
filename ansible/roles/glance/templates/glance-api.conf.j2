@@ -13,7 +13,7 @@ workers = {{ openstack_service_workers }}
 enabled_backends = {% for key in glance_store_backends %}{{ key.name }}:{{ key.type }}{% if not loop.last %}, {% endif %}{% endfor %}
 {% endif %}
 
-{% if glance_backend_ceph | bool %}
+{% if glance_backend_ceph | bool or glance_backend_cinder | bool %}
 show_multiple_locations = True
 {% endif %}
 
@@ -55,6 +55,8 @@ default_backend = vmware
 default_backend = rbd
 {% elif glance_backend_swift | bool %}
 default_backend = swift
+{% elif glance_backend_cinder | bool %}
+default_backend = cinder
 {% else %}
 default_backend = file
 {% endif %}

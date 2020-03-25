@@ -68,6 +68,37 @@ function test_instance_boot {
         done
         openstack volume delete test_volume
         echo "SUCCESS: Cinder volume attachment"
+
+        echo "TESTING: Cinder volume from Glance image"
+        openstack --debug volume create --image cirros --size 1 test_volume_from_image
+        attempt=1
+        while [[ $(openstack volume show test_volume_from_image -f value -c status) != "available" ]]; do
+            attempt=$((attempt+1))
+            if [[ $attempt -eq 10 ]]; then
+                echo "FAILED: Cinder volume from Glance image"
+                openstack volume show test_volume_from_image
+                return 1
+            fi
+            sleep 10
+        done
+        echo "SUCCESS: Cinder volume from Glance image"
+
+        echo "TESTING: Glance image from Cinder volume"
+        openstack --debug image create --volume test_volume_from_image test_image_from_volume
+        attempt=1
+        while [[ $(openstack image show test_image_from_volume -f value -c status) != "available" ]]; do
+            attempt=$((attempt+1))
+            if [[ $attempt -eq 10 ]]; then
+                echo "FAILED: Glance image from Cinder volume"
+                openstack image show test_image_from_volume
+                return 1
+            fi
+            sleep 10
+        done
+        echo "SUCCESS: Glance image from Cinder volume"
+
+        openstack --debug image delete test_image_from_volume
+        openstack --debug volume delete test_volume_from_image
     fi
 
     echo "TESTING: Floating ip allocation"
