@@ -24,6 +24,10 @@ os_region_name = {{ openstack_region_name }}
 enabled_backends = {{ cinder_enabled_backends|map(attribute='name')|join(',') }}
 {% endif %}
 
+{% if glance_backend_cinder | bool %}
+allowed_direct_url_schemes = cinder
+{% endif %}
+
 {% if service_name == "cinder-backup" and enable_cinder_backup | bool %}
 {% if cinder_backup_driver == "ceph" %}
 backup_driver = cinder.backup.drivers.ceph.CephBackupDriver
@@ -112,6 +116,11 @@ memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_addres
 lock_path = /var/lib/cinder/tmp
 
 
+{% if glance_backend_cinder | bool %}
+[backend_defaults]
+image_upload_use_cinder_backend = True
+{% endif %}
+
 {% if enable_cinder_backend_lvm | bool %}
 [lvm-1]
 volume_group = {{ cinder_volume_group }}
@@ -134,7 +143,8 @@ rados_connect_timeout = 5
 rbd_user = {{ ceph_cinder_volume_user }}
 rbd_secret_uuid = {{ cinder_rbd_secret_uuid }}
 report_discard_supported = True
-image_upload_use_cinder_backend = True
+# FIXME: !!!
+#image_upload_use_cinder_backend = True
 {% endif %}
 
 {% if enable_cinder_backend_nfs | bool %}
