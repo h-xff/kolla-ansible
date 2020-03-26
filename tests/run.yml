@@ -24,6 +24,7 @@
         dashboard_enabled: "{{ openstack_core_enabled }}"
         # NOTE(mgoddard): Use Python 3 only for CentOS 8 on stable/train.
         playbook_python_version: "{{ '3' if ansible_os_family == 'RedHat' and ansible_distribution_major_version == '8' else '2' }}"
+        upper_constraints_file: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
 
     - name: Install xfsprogs package for Swift filesystems
       become: true
@@ -53,6 +54,7 @@
     - name: Ensure tox is installed
       pip:
         name: tox
+        extra_args: "-c {{ upper_constraints_file }}"
       when: need_build_image
       become: true
 
@@ -180,6 +182,7 @@
           - "pyfakefs{% if playbook_python_version == '2' %}<4{% endif %}"
         # TODO(mgoddard): Always use pip3 when previous_release is ussuri.
         executable: "pip{{ playbook_python_version }}"
+        extra_args: "-c {{ upper_constraints_file }}"
       become: true
 
     # TODO(mgoddard): Always use python3 when previous_release is ussuri.
@@ -251,7 +254,7 @@
         TAG: "{{ build_image_tag }}"
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/opendev.org/openstack/kolla"
         SCENARIO: "{{ scenario }}"
-        UPPER_CONSTRAINTS: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
+        UPPER_CONSTRAINTS: "{{ upper_constraints_file }}"
 
     - name: Run init-swift.sh script
       script:
@@ -415,6 +418,7 @@
           pip:
             name: "{{ kolla_ansible_src_dir }}"
             executable: "pip{{ playbook_python_version }}"
+            extra_args: "-c {{ upper_constraints_file }}"
           become: true
 
         # Update passwords.yml to include any new passwords added in this
