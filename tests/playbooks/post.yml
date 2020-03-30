@@ -1,8 +1,17 @@
 ---
 - hosts: all
+  vars_files:
+    ../vars/zuul.yml
   vars:
     logs_dir: "/tmp/logs"
   tasks:
+    # NOTE(yoctozepto): setting vars as facts for all to have them around in all the plays
+    - name: set facts for commonly used variables
+      vars:
+        # NOTE(yoctozepto): needed here to use in other facts too
+        openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb'] }}"
+      set_fact:
+        kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
     - name: Print all facts
       copy:
         content: "{{ hostvars[inventory_hostname] | to_nice_json }}"
@@ -12,14 +21,14 @@
     # regular run due to some earlier failure, yet logs content may
     # still provide insight into that other, breaking issue
     - name: Run check-logs.sh script
-      script: check-logs.sh
+      script: "{{ kolla_ansible_src_dir }}/tests/check-logs.sh"
       failed_when: false
       when: not zuul_success | bool
 
     - name: Run diagnostics script
       environment:
         KOLLA_INTERNAL_VIP_ADDRESS: "{{ kolla_internal_vip_address }}"
-      script: get_logs.sh
+      script: "{{ kolla_ansible_src_dir }}/get_logs.sh"
       register: get_logs_result
       become: true
       failed_when: false
