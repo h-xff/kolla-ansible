@@ -266,7 +266,7 @@
     # job).
     - name: Run setup_gate.sh script
       script:
-        cmd: setup_gate.sh
+        cmd: tests/setup_gate.sh
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       environment:
@@ -281,7 +281,7 @@
 
     - name: Run init-swift.sh script
       script:
-        cmd: init-swift.sh
+        cmd: tests/init-swift.sh
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       environment:
@@ -300,7 +300,7 @@
     - block:
         - name: Run deploy-ceph-ansible.sh script
           script:
-            cmd: deploy-ceph-ansible.sh
+            cmd: tests/deploy-ceph-ansible.sh
             executable: /bin/bash
             chdir: "{{ ceph_ansible_src_dir }}"
           environment:
@@ -343,7 +343,7 @@
     - block:
         - name: Run deploy.sh script
           script:
-            cmd: deploy.sh
+            cmd: tests/deploy.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
@@ -353,7 +353,7 @@
         # the dashboard is able to show the login prompt
         - name: Run test-dashboard.sh script
           script:
-            cmd: test-dashboard.sh
+            cmd: tests/test-dashboard.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
@@ -362,7 +362,7 @@
 
         - name: Run init-core-openstack.sh script
           script:
-            cmd: init-core-openstack.sh
+            cmd: tests/init-core-openstack.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
@@ -376,7 +376,7 @@
 
         - name: Run test-core-openstack.sh script
           script:
-            cmd: test-core-openstack.sh
+            cmd: tests/test-core-openstack.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
@@ -385,42 +385,42 @@
 
         - name: Run test-zun.sh script
           script:
-            cmd: test-zun.sh
+            cmd: tests/test-zun.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'zun'
 
         - name: Run test-swift.sh script
           script:
-            cmd: test-swift.sh
+            cmd: tests/test-swift.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'swift'
 
         - name: Run test-scenario-nfv.sh script
           script:
-            cmd: test-scenario-nfv.sh
+            cmd: tests/test-scenario-nfv.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "scenario_nfv"
 
         - name: Run test-ironic.sh script
           script:
-            cmd: test-ironic.sh
+            cmd: tests/test-ironic.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "ironic"
 
         - name: Run test-masakari.sh script
           script:
-            cmd: test-masakari.sh
+            cmd: tests/test-masakari.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "masakari"
 
         - name: Run test-mariadb.sh script
           script:
-            cmd: test-mariadb.sh
+            cmd: tests/test-mariadb.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "mariadb"
@@ -448,7 +448,7 @@
         # exist in Stein branch.
         - name: Run check-logs.sh script
           script:
-            cmd: check-logs.sh
+            cmd: tests/check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
       when: is_upgrade
@@ -634,7 +634,7 @@
   tasks:
     - name: Run reconfigure.sh script
       script:
-        cmd: reconfigure.sh
+        cmd: tests/reconfigure.sh
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       when:
