@@ -1,0 +1,17 @@
+---
+openstack_core_enabled: "{{ scenario not in ['bifrost', 'mariadb'] }}"
+kolla_inventory_path: "/etc/kolla/inventory"
+logs_dir: "/tmp/logs"
+kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
+infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8082/"
+ceph_ansible_src_dir: "{{ ansible_env.PWD }}/src/github.com/ceph/ceph-ansible"
+need_build_image: false
+build_image_tag: "change_{{ zuul.change | default('none') }}"
+openstack_core_enabled: "{{ openstack_core_enabled }}"
+openstack_core_tested: "{{ scenario in ['core', 'ceph-ansible', 'zun', 'cells', 'swift', 'linuxbridge', 'ovn'] }}"
+dashboard_enabled: "{{ openstack_core_enabled }}"
+# TODO(mgoddard): Remove when previous_release is ussuri.
+playbook_python_version: "{{ '2' if is_upgrade and previous_release == 'train' and ansible_os_family != 'RedHat' else '3' }}"
+upper_constraints_file: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
+docker_image_tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
