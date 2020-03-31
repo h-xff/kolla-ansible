@@ -1,4 +1,13 @@
 ---
+- name: Setting sysctl values
+  sysctl: name={{ item.name }} value={{ item.value }} sysctl_set=yes
+  become: true
+  with_items:
+    - { name: "net.ipv4.ip_nonlocal_bind", value: 1}
+    - { name: "net.ipv6.ip_nonlocal_bind", value: 1}
+  when:
+    - set_sysctl | bool
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ project_name }}"
