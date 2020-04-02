@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "df33271e_18fc50b3",
+        "filename": "ansible/roles/service-cert-copy/tasks/main.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-02T17:41:07Z",
+      "side": 1,
+      "message": "If we assume that all backends will either be tls or none will, then this works. I think that\u0027s safe. Something like this might work to incorporate the bool filter:\n\n- item.value.haproxy.values() | selectattr(\u0027enabled\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027enabled\u0027) | map(\u0027bool\u0027) | list | length \u003e 0\n- item.value.haproxy.values() | selectattr(\u0027tls_backend\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027tls_backend\u0027) | map(\u0027bool\u0027) | list | length \u003e 0\n\nAlternatively we build some magic select_services_with_haproxy_tls_backend filter.",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 118
+      },
+      "revId": "88ab722ce239977a1ab6670e0c761f6c2a19797f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
