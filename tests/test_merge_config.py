@@ -18,7 +18,7 @@ import os
 import sys
 
 from io import StringIO
-import mock
+from unittest import mock
 from oslotest import base
 
 

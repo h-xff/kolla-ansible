@@ -20,10 +20,7 @@ import imp
 import os
 import sys
 
-try:
-    from unittest import mock
-except ImportError:
-    import mock
+from unittest import mock
 from docker import errors as docker_error
 from docker.types import Ulimit
 from oslotest import base

@@ -15,7 +15,7 @@
 import unittest
 
 import jinja2
-import mock
+from unittest import mock
 
 from kolla_ansible import exception
 from kolla_ansible import filters
