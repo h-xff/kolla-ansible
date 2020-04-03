@@ -101,10 +101,10 @@ function install_docker {
         cat >/etc/yum.repos.d/docker.repo <<-EOF
 [dockerrepo]
 name=Docker Repository
-baseurl=https://yum.dockerproject.org/repo/main/centos/7
+baseurl=https://mirrors.mediatemple.net/docker/centos/7
 enabled=1
 gpgcheck=1
-gpgkey=https://yum.dockerproject.org/gpg
+gpgkey=https://developer.yonyoucloud.com/download/yum.dockerproject.org/gpg
 EOF
         # Also upgrade device-mapper here because of:
         # https://github.com/docker/docker/issues/12108
