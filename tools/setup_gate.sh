@@ -81,9 +81,9 @@ function setup_ansible {
     RAW_INVENTORY=/etc/kolla/inventory
 
     # TODO(SamYaple): Move to virtualenv
-    sudo -H pip install -U "ansible>=2,<2.4" "docker>=2.0.0" "python-openstackclient" "ara<0.16" "cmd2<0.9.0"
+    sudo -H pip install -U "ansible>=2,<2.4" "docker>=2.0.0" "python-openstackclient" "ara<0.16" "cmd2<0.9.0" -c $UPPER_CONSTRAINTS
     if [[ $ACTION == "zun" ]]; then
-        sudo -H pip install -U "python-zunclient"
+        sudo -H pip install -U "python-zunclient" -c $UPPER_CONSTRAINTS
     fi
     detect_distro
 
