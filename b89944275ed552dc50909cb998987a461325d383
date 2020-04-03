@@ -1,0 +1,475 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "df33271e_955814fb",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 891,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Should we include geneve if OVN is enabled?",
+      "range": {
+        "startLine": 891,
+        "startChar": 23,
+        "endLine": 891,
+        "endChar": 38
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_755d90e8",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 894,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 894,
+        "startChar": 31,
+        "endLine": 894,
+        "endChar": 36
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_d0390ad9",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 898,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "I think it\u0027s only required when [ovn] enable_distributed_floating_ip is true in ml2_conf.ini, but it is false by default. Maybe we should expose a flag for that?",
+      "range": {
+        "startLine": 898,
+        "startChar": 147,
+        "endLine": 898,
+        "endChar": 176
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_07585a54",
+        "filename": "ansible/inventory/all-in-one",
+        "patchSetId": 120
+      },
+      "lineNbr": 777,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Looking at the refarch (https://docs.openstack.org/networking-ovn/latest/admin/refarch/refarch.html), it defines these types of nodes:\n\n* Controller: openstack services\n* Database: ovn-northd, ovn-nb-db, ovn-sb-db\n* Compute: ovn-controller, ovs-vswitchd, ovsdb-server, ovn-metadata-agent\n* Gateway: ovn-controller, ovs-vswitchd, ovsdb-server\n\nAnd then: \"For functional evaluation only, you can combine the controller and database nodes.\"\n\nI\u0027d say gateway \u003d\u003d network node.\n\nSo I\u0027m wondering if the database services (ovn-northd, ovn-nb-db, ovn-sb-db) should really live on the controller in this setup?\n\nAlso let\u0027s make a group for neutron-ovn-metadata-agent on the computes rather than reusing the compute group.",
+      "range": {
+        "startLine": 759,
+        "startChar": 0,
+        "endLine": 777,
+        "endChar": 7
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_8aa3cf00",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "I think this should be a separate service. It\u0027s a different binary, runs on different hosts, and should have a different name.",
+      "range": {
+        "startLine": 111,
+        "startChar": 2,
+        "endLine": 111,
+        "endChar": 24
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_4477000a",
+        "filename": "ansible/roles/neutron/templates/ml2_conf.ini.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "I think this deserves a comment. Does it depend on IPv4 vs 6?",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 36,
+        "endChar": 15
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_d56a9c19",
+        "filename": "ansible/roles/neutron/templates/neutron_ovn_metadata_agent.ini.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "nit: it\u0027s not required, I\u0027ve proposed a patch to remove it everywhere else.",
+      "range": {
+        "startLine": 2,
+        "startChar": 35,
+        "endLine": 2,
+        "endChar": 50
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_d0f62ad9",
+        "filename": "ansible/roles/neutron/templates/neutron_ovn_metadata_agent.ini.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "neutron",
+      "range": {
+        "startLine": 8,
+        "startChar": 11,
+        "endLine": 8,
+        "endChar": 21
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_90b4a2f4",
+        "filename": "ansible/roles/ovn/tasks/bootstrap.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Would we support OVN without OVN? If not this is redundant.",
+      "range": {
+        "startLine": 24,
+        "startChar": 4,
+        "endLine": 24,
+        "endChar": 35
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_70b91ee8",
+        "filename": "ansible/roles/ovn/tasks/bootstrap.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 32,
+        "startChar": 4,
+        "endLine": 32,
+        "endChar": 35
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_f0eb6ed9",
+        "filename": "ansible/roles/ovn/tasks/bootstrap.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "when: inventory_hostname in groups[\u0027ovn-controller\u0027]",
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_3065d646",
+        "filename": "ansible/roles/ovn/templates/ovn-nb-db.json.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Do we need this if using TCP?",
+      "range": {
+        "startLine": 4,
+        "startChar": 360,
+        "endLine": 4,
+        "endChar": 392
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_f071ae0e",
+        "filename": "ansible/roles/ovn/templates/ovn-northd.json.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Do we need this if using TCP?",
+      "range": {
+        "startLine": 2,
+        "startChar": 233,
+        "endLine": 2,
+        "endChar": 266
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_50c5fa09",
+        "filename": "ansible/roles/ovn/templates/ovn-sb-db.json.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Do we need this if using TCP?",
+      "range": {
+        "startLine": 4,
+        "startChar": 360,
+        "endLine": 4,
+        "endChar": 392
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_70a2be4d",
+        "filename": "doc/source/reference/networking/neutron.rst",
+        "patchSetId": 120
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "As mentioned earlier, this depends on a config option that we aren\u0027t setting.",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 83,
+        "endChar": 38
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_30c156e6",
+        "filename": "releasenotes/notes/implement-ovn-80b3a73e6c8a44e7.yaml",
+        "patchSetId": 120
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "We can offer a bit more info than this. For users, they care that we can now deploy OVN, and provide integration with neutron.",
+      "range": {
+        "startLine": 4,
+        "startChar": 4,
+        "endLine": 4,
+        "endChar": 31
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_10aa5218",
+        "filename": "tests/run.yml",
+        "patchSetId": 120
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "no longer required",
+      "range": {
+        "startLine": 427,
+        "startChar": 12,
+        "endLine": 427,
+        "endChar": 23
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_7070fedd",
+        "filename": "tests/templates/inventory.j2",
+        "patchSetId": 120
+      },
+      "lineNbr": 289,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Not used",
+      "range": {
+        "startLine": 288,
+        "startChar": 0,
+        "endLine": 289,
+        "endChar": 7
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_f58d20d4",
+        "filename": "tests/test-ovn.sh",
+        "patchSetId": 120
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "nit: not required",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 41
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_504a1a83",
+        "filename": "tests/test-ovn.sh",
+        "patchSetId": 120
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "Is there some output we should be looking for?",
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_55bccc6b",
+        "filename": "tests/test-ovn.sh",
+        "patchSetId": 120
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-03T15:50:38Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 25,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 14
+      },
+      "revId": "b89944275ed552dc50909cb998987a461325d383",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
