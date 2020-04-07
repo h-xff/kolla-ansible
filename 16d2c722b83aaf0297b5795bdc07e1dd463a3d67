@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "df33271e_9f02b36e",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 13
+      },
+      "lineNbr": 754,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "Could you update etc/kolla/globals.yml to match these new defaults?\n\nAlso, there is a reference to {{ node_config }}/certificates in doc/source/admin/advanced-configuration.rst.",
+      "range": {
+        "startLine": 750,
+        "startChar": 0,
+        "endLine": 754,
+        "endChar": 82
+      },
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_bf8217c7",
+        "filename": "ansible/roles/certificates/tasks/generate.yml",
+        "patchSetId": 13
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "Could iterate over these instead:\n\n- kolla_tls_backend_cert | dirname\n- kolla_tls_backend_key | dirname",
+      "range": {
+        "startLine": 18,
+        "startChar": 11,
+        "endLine": 18,
+        "endChar": 55
+      },
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_dfa8bbda",
+        "filename": "ansible/roles/certificates/tasks/generate.yml",
+        "patchSetId": 13
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "Might as well go straight to kolla_tls_backend_cert, as you have done for the key.",
+      "range": {
+        "startLine": 166,
+        "startChar": 11,
+        "endLine": 166,
+        "endChar": 67
+      },
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_1f8ce37d",
+        "filename": "ansible/roles/certificates/templates/openssl-kolla-backend.cnf.j2",
+        "patchSetId": 13
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "This doesn\u0027t really make sense. You can drop it and keep the else.",
+      "range": {
+        "startLine": 17,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 79
+      },
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_02976892",
+        "filename": "ansible/roles/service-cert-copy/tasks/main.yml",
+        "patchSetId": 13
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "I still find the mix of .pem and .crt a bit confusing. We have a default backend cert with .crt, but the project and host specific lookups use .pem, as is the destination. I think this will trip people up.\n\nIf there is a requirement for .crt for the CA cert, let\u0027s not let that influence the cert\u0027s extension. Ansible has a splitext filter if you need to rename the cert in the certificates role when copying the CA cert into place. Alternatively just set the name explicitly to backend.crt (or use a role variable).",
+      "range": {
+        "startLine": 17,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 38
+      },
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "df33271e_a2f5dcef",
+        "filename": "doc/source/admin/advanced-configuration.rst",
+        "patchSetId": 13
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-07T09:30:05Z",
+      "side": 1,
+      "message": "We will need some documentation for this. It can be added separately.",
+      "revId": "16d2c722b83aaf0297b5795bdc07e1dd463a3d67",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
