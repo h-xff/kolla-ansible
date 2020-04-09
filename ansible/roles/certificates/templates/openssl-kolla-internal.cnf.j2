@@ -3,11 +3,39 @@ prompt = no
 distinguished_name = req_distinguished_name
 req_extensions = v3_req
 
+[ ca ]
+default_ca = test_root_ca
+
+[ test_root_ca ]
+root_ca_dir = {{ kolla_certificates_dir }}/private/root
+certificate   = {{ kolla_certificates_dir }}/private/root/root.crt
+private_key   = {{ kolla_certificates_dir }}/private/root/root.key
+database      = {{ kolla_certificates_dir }}/private/root/index.txt
+serial        = $root_ca_dir/serial
+
+default_crl_days = 7
+default_days     = 1825
+default_md       = sha256
+policy          = test_root_ca_policy
+x509_extensions = certificate_extensions
+
+[ test_root_ca_policy ]
+commonName = supplied
+stateOrProvinceName = optional
+countryName = optional
+emailAddress = optional
+organizationName = optional
+organizationalUnitName = optional
+domainComponent = optional
+
+[ certificate_extensions ]
+basicConstraints = CA:false
+
 [req_distinguished_name]
 countryName = US
 stateOrProvinceName = NC
 localityName = RTP
-organizationalUnitName = kolla
+organizationalUnitName = kolla-internal
 commonName = {{ kolla_internal_fqdn }}
 
 [v3_req]
