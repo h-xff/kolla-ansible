@@ -18,6 +18,7 @@
       return_content: yes
       body: "{{ elasticsearch_shard_body | to_json }}"
       body_format: json
+      validate_certs: "{{ 'yes' if kolla_validate_certificates | bool else 'no' }}"
   delegate_to: "{{ groups['elasticsearch'][0] }}"
   run_once: true
 
@@ -31,6 +32,7 @@
       status_code: 200
       return_content: yes
       body_format: json
+      validate_certs: "{{ 'yes' if kolla_validate_certificates | bool else 'no' }}"
   delegate_to: "{{ groups['elasticsearch'][0] }}"
   run_once: true
   retries: 10
