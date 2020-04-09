@@ -1,5 +1,10 @@
 #!/bin/bash
 
+set -o xtrace
+set -o errexit
+set -o pipefail
+set -o nounset
+
 function create_servers {
     echo "Creating SFC demo instances"
     DEMO_NET=$(openstack network list | awk '/demo-net/ { print $2 }')
@@ -59,7 +64,6 @@ EOF
 }
 
 function deploy_sfc {
-    bash ./deploy-tacker-demo
     create_servers
     sfc_gen_config
     echo "Creating VNFFGD"

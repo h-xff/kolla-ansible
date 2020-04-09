@@ -1,4 +1,10 @@
 #!/bin/bash
+
+set -o xtrace
+set -o errexit
+set -o pipefail
+set -o nounset
+
 if [[ -f kolla-sample-vnffgd.yaml ]]; then
     echo "Deleting VNFFG"
     openstack vnf graph delete kolla-sample-vnffg
@@ -9,9 +15,21 @@ if [[ -f kolla-sample-vnffgd.yaml ]]; then
 fi
 echo "Deleting sample VNF"
 openstack vnf delete kolla-sample-vnf
-while openstack vnf list | grep -q kolla-sample-vnf; do
-    sleep 1
+
+attempts=6
+for i in $(seq 1 ${attempts}); do
+    vnf_list=`openstack vnf list`
+    if echo "$vnf_list" | grep kolla-sample-vnf; then
+        if [[ $i -eq ${attempts} ]]; then
+            echo "Failed to delete sample VNF after ${attempts} attempts" >&2
+            exit 1
+        fi
+        sleep 10
+    else
+        break
+    fi
 done
+
 echo "Deleting sample VNFD"
 openstack vnf descriptor delete kolla-sample-vnfd
 echo "Deleting sample VIM"
