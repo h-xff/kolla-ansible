@@ -15,11 +15,19 @@ etcd:
   servers:
 {% if enable_etcd | bool %}
 {% for host in groups['etcd'] %}
+{% if kolla_enable_tls_backend | bool %}
+    - https://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% else %}
     - http://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% endif %}
 {% endfor %}
 {% else %}
 {% for host in groups['skydive-analyzer'] %}
+{% if kolla_enable_tls_backend | bool %}
+  - https://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% else %}
   - http://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% endif %}
 {% endfor %}
 {% endif %}
 

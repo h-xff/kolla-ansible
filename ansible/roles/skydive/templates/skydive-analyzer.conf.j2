@@ -26,13 +26,21 @@ etcd:
   embedded: false
   servers:
 {% for host in groups['etcd'] %}
+{% if kolla_enable_tls_backend | bool %}
+    - https://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% else %}
     - http://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% endif %}
 {% endfor %}
 {% else %}
   embedded: true
   servers:
 {% for host in groups['skydive-analyzer'] %}
+{% if kolla_enable_tls_backend | bool %}
+  - https://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% else %}
   - http://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% endif %}
 {% endfor %}
   listen: {{ api_interface_address | put_address_in_context('url') }}:{{ etcd_client_port }}
 {% endif %}

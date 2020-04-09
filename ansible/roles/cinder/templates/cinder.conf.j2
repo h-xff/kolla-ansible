@@ -18,7 +18,7 @@ glance_api_servers = {{ internal_protocol }}://{{ glance_internal_fqdn | put_add
 glance_num_retries = {{ groups['glance-api'] | length }}
 glance_api_version = 2
 glance_ca_certificates_file = {{ openstack_cacert }}
-
+glance_api_insecure = {{ kolla_validate_certificates }}
 os_region_name = {{ openstack_region_name }}
 
 {% if cinder_enabled_backends %}
@@ -216,5 +216,9 @@ backend_url = {{ redis_connection_string }}
 # NOTE(yoctozepto): we must use etcd3gw (aka etcd3+http) due to issues with alternative (etcd3) and eventlet (as used by cinder)
 # see https://bugs.launchpad.net/kolla-ansible/+bug/1854932
 # and https://review.opendev.org/466098 for details
+{% if kolla_enable_tls_backend | boolean %}
+backend_url = etcd3+https://{{ 'api' | kolla_address(groups['etcd'][0]) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% else %}
 backend_url = etcd3+http://{{ 'api' | kolla_address(groups['etcd'][0]) | put_address_in_context('url') }}:{{ etcd_client_port }}
+{% endif %}
 {% endif %}
