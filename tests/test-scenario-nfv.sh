@@ -2,6 +2,8 @@
 
 set -o xtrace
 set -o errexit
+set -o pipefail
+set -o nounset
 
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
@@ -9,11 +11,12 @@ export PYTHONUNBUFFERED=1
 
 function test_tacker {
     echo "TESTING: Tacker VIM,VNFD and VNF creation"
-    sh contrib/demos/tacker/deploy-tacker-demo
+    contrib/demos/tacker/deploy-tacker-demo
     openstack vim list
     openstack vnf list
     openstack vnf descriptor list
 
+    local attempt=0
     while [[ $(openstack vnf show kolla-sample-vnf -f value -c status) != "ACTIVE" ]]; do
             echo "VNF not running yet"
             attempt=$((attempt+1))
