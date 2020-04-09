@@ -1,0 +1,93 @@
+
+---
+- name: Ensuring private root directory exist
+  file:
+    path: "{{ kolla_certificates_dir }}/private/root"
+    state: "directory"
+    recurse: yes
+    mode: "0770"
+
+#  https://stackoverflow.com/questions/13295585/openssl-certificate-verification-on-linux
+
+- name: Ensuring ca directory exist
+  file:
+    path: "{{ kolla_certificates_dir }}/ca"
+    state: "directory"
+    recurse: yes
+    mode: "0770"
+
+- name: Creating root SSL configuration file
+  template:
+    src: "{{ item }}.j2"
+    dest: "{{ kolla_certificates_dir }}/{{ item }}"
+    mode: "0660"
+  with_items:
+    - "openssl-kolla.cnf"
+
+- name: Create root certificate database file
+  copy:
+    content: ""
+    dest: "{{ kolla_certificates_dir }}/private/root/index.txt"
+
+- name: Create root certificate database attr file
+  copy:
+    content: ""
+    dest: "{{ kolla_certificates_dir }}/private/root/index.txt.attr"
+
+- name: Create root certificate serial file
+  copy:
+    content: "01"
+    dest: "{{ kolla_certificates_dir }}/private/root/serial"
+
+- name: Creating external SSL configuration file
+  template:
+    src: "{{ item }}.j2"
+    dest: "{{ kolla_certificates_dir }}/{{ item }}"
+    mode: "0660"
+  with_items:
+    - "openssl-kolla-internal.cnf"
+
+- name: Creating root Server Certificate
+  vars:
+    root_dir: "{{ kolla_certificates_dir }}/private/root"
+  command: openssl req \
+    -newkey rsa:2048 \
+    -sha256 \
+    -keyout "{{ root_dir }}/root.key" \
+    -out "{{ root_dir }}/root-req.pem"
+    -nodes
+    -subj "/CN=SelfSignedCARoot/L=$$$$/"
+  args:
+    creates: "{{ root_dir }}/root-req.pem"
+- name: Setting permissions on root key
+  vars:
+    root_dir: "{{ kolla_certificates_dir }}/private/root"
+  file:
+    path: "{{ root_dir }}/root.key"
+    mode: "0660"
+    state: file
+- name: Signing root Server Certificate
+  vars:
+    root_dir: "{{ kolla_certificates_dir }}/private/root"
+  command: openssl x509 \
+    -req \
+    -in "{{ root_dir }}/root-req.pem" \
+    -sha256 \
+    -signkey "{{ root_dir }}/root.key" \
+    -out "{{ root_dir }}/root.crt"
+  args:
+    creates: "{{ root_dir }}/root.crt"
+
+- name: Setting permissions on root key
+  file:
+    path: "{{ kolla_certificates_dir }}/private/root/root.key"
+    mode: "0660"
+    state: file
+
+- name: Creating root Certificate file to be included in container trusted ca-certificates
+  vars:
+    root_dir: "{{ kolla_certificates_dir }}/private/root"
+  copy:
+    src: "{{ root_dir }}/root.crt"
+    dest: "{{ kolla_certificates_dir }}/ca/root.crt"
+    mode: "0660"
