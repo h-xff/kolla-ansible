@@ -1,0 +1,12 @@
+---
+- name: Restart swift-api container
+  vars:
+    service_name: "swift-api"
+    service: "{{ swift_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+  when:
+    - kolla_action != "config"
