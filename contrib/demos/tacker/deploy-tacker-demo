@@ -6,6 +6,7 @@ function gen_config {
     IMAGE_ID=$(openstack image list | awk '/cirros/ { print $2 }')
     cat > ./kolla-sample-vim.yaml <<EOF
 auth_url: ${OS_AUTH_URL}
+os_cacert: ${OS_CACERT}
 username: ${OS_USERNAME}
 password: ${OS_PASSWORD}
 project_name: ${OS_PROJECT_NAME}
@@ -61,6 +62,8 @@ EOF
 
 function deploy {
     echo "Registering sample VIM"
+    echo "printing cert location"
+    echo $OS_CACERT
     openstack vim register --config-file ./kolla-sample-vim.yaml --description "kolla sample vim" --is-default kolla-sample-vim
     echo "Creating sample VNFD"
     openstack vnf descriptor create --vnfd-file ./kolla-sample-vnfd.yaml kolla-sample-vnfd
