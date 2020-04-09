@@ -109,24 +109,60 @@
         mode: "0660"
       with_items:
         - "openssl-kolla-internal.cnf"
-    - name: Creating internal Key
-      command: creates="{{ item }}" openssl genrsa -out {{ item }}
-      with_items:
-        - "{{ kolla_certificates_dir }}/private/internal/internal.key"
+    - name: Creating internal Server Certificate key
+      vars:
+        internal_dir: "{{ kolla_certificates_dir }}/private/internal"
+      command: openssl genrsa \
+        -out "{{ internal_dir }}/internal.key" 2048
+      args:
+        creates: "{{ internal_dir }}/internal.key"
+    - name: Creating internal Server Certificate signing
+      vars:
+        internal_dir: "{{ kolla_certificates_dir }}/private/internal"
+      command: openssl req \
+        -new
+        -key "{{ internal_dir }}/internal.key" \
+        -out "{{ internal_dir }}/internal.csr" \
+        -config "{{ kolla_certificates_dir }}/openssl-kolla-internal.cnf" \
+        -sha256
+      args:
+        creates: "{{ internal_dir }}/internal.csr"
+    - name: Creating internal Server Certificate
+      vars:
+        internal_dir: "{{ kolla_certificates_dir }}/private/internal"
+        root_dir: "{{ kolla_certificates_dir }}/private/root"
+      command: openssl x509 \
+        -req \
+        -in "{{ internal_dir }}/internal.csr" \
+        -CA "{{ root_dir }}/root.crt" \
+        -CAkey "{{ root_dir }}/root.key" \
+        -CAcreateserial \
+        -out "{{ internal_dir }}/internal.crt" \
+        -days 500 \
+        -sha256
+      args:
+        creates: "{{ internal_dir }}/internal.crt"
     - name: Setting permissions on internal key
+      vars:
+        internal_dir: "{{ kolla_certificates_dir }}/private/internal"
       file:
-        path: "{{ kolla_certificates_dir }}/private/internal/internal.key"
+        path: "{{ internal_dir }}/internal.key"
         mode: "0660"
         state: file
-    - name: Creating internal Server Certificate
-      command: creates="{{ item }}" openssl req -new -nodes -sha256 -x509 \
-        -config {{ kolla_certificates_dir }}/openssl-kolla-internal.cnf \
-        -days 3650 \
-        -extensions v3_req \
-        -key {{ kolla_certificates_dir }}/private/internal/internal.key \
-        -out {{ item }}
-      with_items:
-        - "{{ kolla_certificates_dir }}/private/internal/internal.crt"
+    - name: Signing internal Server Certificate
+      vars:
+        internal_dir: "{{ kolla_certificates_dir }}/private/internal"
+        root_dir: "{{ kolla_certificates_dir }}/private/root"
+      command: openssl x509 \
+        -req \
+        -in "{{ internal_dir }}/internal-req.pem" \
+        -CA "{{ root_dir }}/root.crt" \
+        -CAkey "{{ root_dir }}/root.key" \
+        -sha256 \
+        -CAcreateserial
+        -out "{{ internal_dir }}/internal.crt"
+      args:
+        creates: "{{ internal_dir }}/internal.crt"
     - name: Creating internal CA Certificate File
       copy:
         src: "{{ kolla_certificates_dir }}/private/internal/internal.crt"
