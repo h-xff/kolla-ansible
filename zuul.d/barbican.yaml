@@ -1,0 +1,56 @@
+---
+- job:
+    name: kolla-ansible-barbican-base
+    parent: kolla-ansible-base
+    # FIXME:
+    voting: true
+    files:
+      - ^ansible/roles/(barbican)/
+      - ^tests/test-barbican.sh
+      # NOTE(yoctozepto): no horizon dashboard plugin as of Ussuri
+      #- ^tests/test-dashboard.sh
+    vars:
+      scenario: barbican
+      # FIXME: ?
+      tls_enabled: true
+
+
+- job:
+    name: kolla-ansible-centos8-source-barbican
+    parent: kolla-ansible-barbican-base
+    nodeset: kolla-ansible-centos8
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-centos8-binary-barbican
+    parent: kolla-ansible-barbican-base
+    nodeset: kolla-ansible-centos8
+    vars:
+      base_distro: centos
+      install_type: binary
+
+- job:
+    name: kolla-ansible-ubuntu-source-barbican
+    parent: kolla-ansible-barbican-base
+    nodeset: kolla-ansible-bionic
+    vars:
+      base_distro: ubuntu
+      install_type: source
+
+- job:
+    name: kolla-ansible-ubuntu-binary-barbican
+    parent: kolla-ansible-barbican-base
+    nodeset: kolla-ansible-bionic
+    vars:
+      base_distro: ubuntu
+      install_type: binary
+
+- project:
+    check:
+      jobs:
+        - kolla-ansible-centos8-source-barbican
+        - kolla-ansible-centos8-binary-barbican
+        - kolla-ansible-ubuntu-source-barbican
+        - kolla-ansible-ubuntu-binary-barbican
