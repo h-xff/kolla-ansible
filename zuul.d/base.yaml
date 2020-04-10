@@ -158,3 +158,16 @@
       - ^tests/test-core-openstack.sh
     vars:
       scenario: linuxbridge
+
+- job:
+    name: kolla-ansible-barbican-base
+    parent: kolla-ansible-base
+    # FIXME:
+    voting: true
+    files:
+      - ^ansible/roles/(barbican)/
+      - ^tests/test-barbican.sh
+      # NOTE(yoctozepto): no horizon dashboard plugin as of Ussuri
+      #- ^tests/test-dashboard.sh
+    vars:
+      scenario: barbican
