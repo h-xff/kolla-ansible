@@ -2,6 +2,40 @@
   "comments": [
     {
       "key": {
+        "uuid": "3f4c43b2_6c3bd5ea",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 17
+      },
+      "lineNbr": 1127,
+      "author": {
+        "id": 29100
+      },
+      "writtenOn": "2020-04-14T23:12:44Z",
+      "side": 1,
+      "message": "What is the reason for listing these separately from identity_providers, given that each identity_provider can only support one mapping? Placing the mapping information directly in identity_providers could avoid confusion:\n\n  - name: myidp1\n    protocol: openid\n    identifier: https://accounts.google.com\n    public_name: Authenticate via myidp1\n    client_id: myidp1.client.id\n    client_secret: \"{{ myidp1_client_secret }}\"\n    mapping_file: \"{{ node_custom_config }}/keystone/myidp1_mapping.json\"\n    organization_domain_name: \"xyz.com\"\n    certificate_url: \"\"\n    certificate_transformer: \"\"\n    key_id: \"\"\n    key_transformer: \"\"\n\nAlso, I don\u0027t see organization_domain_name used anywhere--is that hiding somewhere?",
+      "revId": "63353bb54d36cf6e995781ffad4ef0b4f9ed4ec2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f4c43b2_c732c2f1",
+        "filename": "ansible/roles/keystone/defaults/main.yml",
+        "patchSetId": 17
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 29100
+      },
+      "writtenOn": "2020-04-14T23:12:44Z",
+      "side": 1,
+      "message": "In my experience, if this has a valid default value, nobody will change it :)\n\nSuggest removing it here and placing it in the passwords.yml template. That way, users who have generated passwords will have a nice random value, and users who have not will be given an error that this value is undefined.",
+      "revId": "63353bb54d36cf6e995781ffad4ef0b4f9ed4ec2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "df33271e_1787c8d9",
         "filename": "ansible/roles/keystone/defaults/main.yml",
         "patchSetId": 17
