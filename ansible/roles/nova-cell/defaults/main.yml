@@ -193,6 +193,7 @@ nova_libvirt_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ do
 nova_libvirt_tag: "{{ nova_tag }}"
 nova_libvirt_image_full: "{{ nova_libvirt_image }}:{{ nova_libvirt_tag }}"
 nova_libvirt_cpu_mode: "{{ 'host-passthrough' if ansible_architecture == 'aarch64' else '' }}"
+nova_libvirt_nums_pcie_ports:
 
 nova_ssh_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-nova-ssh"
 nova_ssh_tag: "{{ nova_tag }}"
@@ -407,6 +408,12 @@ libvirt_tls_manage_certs: true
 # libvirt cert we are presented.  As such we can't use IP's here, but keep the
 # ability for people to override the hostname to use.
 migration_hostname: "{{ ansible_nodename }}"
+
+# On x86-64/q35 and aarch64/virt instances libvirt adds as many pcie-root-port entries
+# (aka virtual pcie slots) as it needs and adds one free. If we want to hotplug network
+# interfaces or storage devices then we quickly run out of available pcie slots. Valid
+# nums are from 0 to 28. Default value in Nova is 0 if not set.
+nova_libvirt_num_pcie_ports: 0
 
 ####################
 # Kolla
