@@ -1,0 +1,21 @@
+---
+upgrade:
+  - |
+    [`bug 1872960 <https://bugs.launchpad.net/kolla-ansible/+bug/1872960>`_]
+    `force_metadata` is no longer set to true for neutron dhcp_agents. This
+    should be an improvement on past behaviour and matches upstream default.
+    Where the metadata-api service runs may change as a result. Pay careful
+    attention to host firewall settings, especially if you have an
+    environment with no routers or running cloud-init is important.
+
+fixes:
+  - |
+    [`bug 1872960 <https://bugs.launchpad.net/kolla-ansible/+bug/1872960>`_]
+    Previously, `force_metadata` was set to true, which would always run
+    metadata-api on dhcp-agents. This is not the upstream default and may
+    lead to problems if dhcp-agent fails, e.g.  requests may fail or run into
+    timeouts.
+
+    We now don't set `force_metadata` and just follow the behaviour of 
+    `enable_isolated_metadata`. This will switch between metadata-api running on
+    routers (if available) or dhcp-agent (if there is no router).
