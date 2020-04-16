@@ -79,3 +79,15 @@
       hostname:
         name: "{{ inventory_hostname }}"
       become: true
+
+    - name: Add mappings to /etc/hosts for pebble
+      vars:
+        letsencrypt_pebble: "{{ letsencrypt_services['letsencrypt-pebble'] }}"
+      blockinfile:
+        path: /etc/hosts
+        block: |
+          127.0.0.1 {{ letsencrypt_pebble_domain_name }}
+        marker: "# {mark} ANSIBLE MANAGED BLOCK for pebble service"
+      when:
+        - inventory_hostname in groups[letsencrypt_pebble.group]
+        - letsencrypt_pebble.enabled | bool

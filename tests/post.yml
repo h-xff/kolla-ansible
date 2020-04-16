@@ -3,6 +3,17 @@
   vars:
     logs_dir: "/tmp/logs"
   tasks:
+    - name: Remove mappings to /etc/hosts for pebble
+        vars:
+          letsencrypt_pebble: "{{ letsencrypt_services['letsencrypt-pebble'] }}"
+        blockinfile:
+          path: /etc/hosts
+          block:
+          marker: "# {mark} ANSIBLE MANAGED BLOCK for pebble service"
+        when:
+          - inventory_hostname in groups[letsencrypt_pebble.group]
+          - letsencrypt_pebble.enabled | bool
+
     - name: Print all facts
       copy:
         content: "{{ hostvars[inventory_hostname] | to_nice_json }}"
