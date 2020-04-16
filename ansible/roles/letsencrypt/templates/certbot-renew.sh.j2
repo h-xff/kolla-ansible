@@ -1,0 +1,7 @@
+#!/bin/bash
+
+certbot renew
+
+echo "merging certs and keys in case they were renewed"
+cat "$le_base/$domain/fullchain.pem" "$le_base/$domain/privkey.pem" \
+    >"$le_base/$domain/haproxy.pem"

@@ -1,0 +1,37 @@
+---
+project_name: "letsencrypt"
+
+letsencrypt_services:
+  letsencrypt:
+    container_name: letsencrypt
+    group: letsencrypt
+    enabled: true
+    image: "{{ letsencrypt_image_full }}"
+    volumes: "{{ letsencrypt_default_volumes + letsencrypt_extra_volumes }}"
+    dimensions: "{{ letsencrypt_dimensions }}"
+    haproxy:
+      letsencrypt_server:
+        enabled: "{{ enable_letsencrypt }}"
+        mode: "http"
+        external: false
+        port: "{{ letsencrypt_acme_port }}"
+
+##############
+# LetsEncrypt
+##############
+letsencrypt_install_type: "{{ kolla_install_type }}"
+letsencrypt_logging_debug: "{{ openstack_logging_debug }}"
+
+letsencrypt_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt"
+letsencrypt_tag: "{{ openstack_tag }}"
+letsencrypt_image_full: "{{ letsencrypt_image }}:{{ letsencrypt_tag }}"
+
+letsencrypt_dimensions: "{{ default_container_dimensions }}"
+
+letsencrypt_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt_webroot:/www/data"
+  - "kolla_logs:/var/log/kolla/"
+  - "letsencrypt_certs:/etc/letsencrypt"
+letsencrypt_extra_volumes: "{{ default_extra_volumes }}"
