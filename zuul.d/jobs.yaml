@@ -7,6 +7,7 @@
     vars:
       base_distro: centos
       tls_enabled: true
+      le_enabled: false
       kolla_build_images: true
 
 - job:
@@ -24,6 +25,7 @@
     vars:
       base_distro: debian
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-openeuler
@@ -33,6 +35,7 @@
     vars:
       base_distro: ubuntu
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-rocky9
@@ -41,6 +44,7 @@
     vars:
       base_distro: rocky
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-ubuntu
@@ -49,6 +53,7 @@
     vars:
       base_distro: ubuntu
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-rocky9-kvm
@@ -119,6 +124,7 @@
       base_distro: rocky
       is_upgrade: yes
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-debian-upgrade
@@ -129,6 +135,7 @@
       base_distro: debian
       is_upgrade: yes
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-debian-upgrade-aarch64
@@ -144,6 +151,7 @@
       base_distro: ubuntu
       is_upgrade: yes
       tls_enabled: true
+      le_enabled: false
 
 - job:
     name: kolla-ansible-rocky9-upgrade-cephadm
@@ -358,6 +366,22 @@
     nodeset: kolla-ansible-jammy-multi
     vars:
       base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-ubuntu-lets-encrypt
+    parent: kolla-ansible-lets-encrypt-base
+    nodeset: kolla-ansible-jammy-multi
+    vars:
+      base_distro: ubuntu
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-lets-encrypt
+    parent: kolla-ansible-lets-encrypt-base
+    nodeset: kolla-ansible-rocky9-multi
+    vars:
+      base_distro: rocky
+      install_type: source
 
 - job:
     name: kolla-ansible-rocky9-prometheus-opensearch
