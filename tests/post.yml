@@ -2,6 +2,7 @@
 - hosts: all
   vars:
     logs_dir: "/tmp/logs"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   tasks:
     - name: Print all facts
       copy:
@@ -50,6 +51,7 @@
           - "--quiet"
 
 - hosts: primary
+  vars:
   environment:
     PATH: "{{ ansible_env.HOME + '/.local/bin:' + ansible_env.PATH }}"
   tasks:
