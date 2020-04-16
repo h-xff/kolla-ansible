@@ -1,0 +1,51 @@
+le_haproxy_base=/etc/letsencrypt/haproxy
+le_live_base=/etc/letsencrypt/live
+
+bin_path=/usr/bin
+
+{% if not kolla_same_external_internal_vip | bool %}
+external_cert_path=$le_haproxy_base/haproxy.pem
+external_fullchain_path=$le_live_base/{{ kolla_external_fqdn }}/fullchain.pem
+md5_external_cert=$(md5sum "$external_fullchain_path" | cut -d ' ' -f1)
+
+{% endif %}
+internal_cert_path=$le_haproxy_base/haproxy-internal.pem
+internal_fullchain_path=$le_live_base/{{ kolla_internal_fqdn }}/fullchain.pem
+md5_internal_cert=$(md5sum "$internal_fullchain_path" | cut -d ' ' -f1)
+
+# if Lets Encrypt haproxy.pem has not been generated, execute certbot.
+# Otherwise, try to renew the certificate.
+
+{% if not kolla_same_external_internal_vip | bool %}
+if [ ! -f "$external_cert_path" ]; then
+    echo "Execute certbot for domain: {{ kolla_external_fqdn }}"
+    $bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_external_fqdn }} --no-eff-email --agree-tos -d {{ kolla_external_fqdn }} --cert-name {{ kolla_external_fqdn }}
+else
+    echo "Execute certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ "$md5_external_cert" != "$(md5sum "$external_fullchain_path" | cut -d ' ' -f1)" ]; then
+    # create single certificate
+    cat "$external_fullchain_path" "$le_live_base/{{ kolla_external_fqdn }}/privkey.pem" \
+        > "$external_cert_path"
+    echo "ssh certificate to other nodes"
+    {% for host in groups['letsencrypt-ssh'] %}{% if inventory_hostname != host %}/usr/bin/rsync -azr -e 'ssh -i /var/lib/letsencrypt/.ssh/id_rsa -p {{ hostvars[host]['letsencrypt_ssh_port'] }} -F /var/lib/letsencrypt/.ssh/config' $external_cert_path  letsencrypt@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:$le_haproxy_base
+{% endif %}{% endfor %}fi
+
+{% endif %}
+if [ ! -f "$internal_cert_path" ]; then
+    echo "Execute certbot for domain: {{ kolla_internal_fqdn }}"
+    $bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_internal_fqdn }} --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --cert-name {{ kolla_internal_fqdn }}
+else
+    echo "Execute certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ "$md5_internal_cert" != "$(md5sum "$internal_fullchain_path" | cut -d ' ' -f1)" ]; then
+    # create single certificate
+    cat "$internal_fullchain_path" "$le_live_base/{{ kolla_internal_fqdn }}/privkey.pem" \
+        > "$internal_cert_path"
+    # ssh certificate to other nodes
+    {% for host in groups['letsencrypt-ssh'] %}{% if inventory_hostname != host %}/usr/bin/rsync -azr -e 'ssh -i /var/lib/letsencrypt/.ssh/id_rsa -p {{ hostvars[host]['letsencrypt_ssh_port'] }} -F /var/lib/letsencrypt/.ssh/config'  $internal_cert_path letsencrypt@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:$le_haproxy_base
+{% endif %}{% endfor %}fi
