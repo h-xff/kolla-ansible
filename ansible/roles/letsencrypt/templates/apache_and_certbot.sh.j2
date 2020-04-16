@@ -1,0 +1,35 @@
+#!/bin/bash
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+
+set -o errexit
+set -o pipefail
+
+echo "create domain directories"
+
+for domain in {{ letsencrypt_domains | join(' ') }}; do
+  mkdir -p /www/data/$domain
+done
+
+echo "Start apache"
+
+apache2ctl start
+
+le_base=/etc/letsencrypt/live
+for domain in {{ letsencrypt_domains | join(' ') }}; do
+    if [ ! -f "$le_base/$domain/haproxy.pem" ]; then
+        echo "execute cert bot for domain: $domain"
+        certbot --apache -d $domain -v --no-eff-email --agree-tos --http-01-port {{ letsencrypt_acme_port }} --http-01-address {{ kolla_external_vip_address }}
+
+        # create single certificate
+        echo "merging certs and keys"
+        cat "$le_base/$domain/fullchain.pem" "$le_base/$domain/privkey.pem" \
+            >"$le_base/$domain/haproxy.pem"
+    else
+        echo "LetsEncrypt certificate already generated for domain: $domain"
+    fi
+done
+
+# start cron job in foreground for certificate renewal
+echo "start cron"
+{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
+{{ cron_cmd }}
