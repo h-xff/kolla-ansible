@@ -359,6 +359,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+            PEBBLE_ENABLED: "{{ letsencrypt_pebble_enabled }}"
           when: dashboard_enabled
 
         - name: Run init-core-openstack.sh script
@@ -580,6 +581,7 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+            PEBBLE_ENABLED: "{{ letsencrypt_pebble_enabled }}"
           when: dashboard_enabled
 
         - name: Run test-core-openstack.sh script
@@ -638,6 +640,14 @@
             cmd: tests/check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-lets-encrypt.sh script
+          script:
+            cmd: check-lets-encrypt.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
 
 - hosts: primary
   any_errors_fatal: true
