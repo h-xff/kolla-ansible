@@ -1,0 +1,20 @@
+#!/bin/bash
+
+internal_cert=/www/data/{{ kolla_internal_fqdn }}/certificates/{{ kolla_internal_fqdn }}.pem
+
+if [ -f "$internal_cert" ]; then
+    # strip out whitespace
+    sed -i '/^$/d' $internal_cert
+{% for host in groups['loadbalancer'] %}
+    # scp the cert to the haproxy
+    scp -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config $internal_cert haproxy@{{ 'api' | kolla_address(host) }}:/etc/letsencrypt/
+    # backup the haproxy-internal.pem certificate
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} 'cp /etc/letsencrypt/haproxy-internal.pem /etc/letsencrypt/haproxy-internal.pem.$(date +%Y%m%d%H%M%S)'
+    # replace haproxy-internal.pem with the new certificate
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} 'cp /etc/letsencrypt/{{ kolla_internal_fqdn }}.pem /etc/letsencrypt/haproxy-internal.pem'
+    # update haproxy with new certificate
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} 'echo -e "set ssl cert /etc/letsencrypt/haproxy-internal.pem <<\n$(cat /etc/letsencrypt/haproxy-internal.pem)\n" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock  -'
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} 'echo "commit ssl cert /etc/letsencrypt/haproxy-internal.pem" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock  -'
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} 'echo "show ssl cert /etc/letsencrypt/haproxy-internal.pem" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock  -'
+{% endfor %}
+fi

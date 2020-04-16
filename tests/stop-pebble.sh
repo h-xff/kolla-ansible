@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -o xtrace
+set -o errexit
+
+function stop_pebble_logged {
+    sudo docker logs pebble
+    sudo docker stop pebble
+}
+
+function stop_pebble {
+    echo "Stopping Pebble"
+    stop_pebble_logged &> /tmp/logs/ansible/stop-pebble
+}
+
+stop_pebble
