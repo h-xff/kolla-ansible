@@ -1,0 +1,76 @@
+le_haproxy_base=/etc/letsencrypt/haproxy
+le_live_base=/etc/letsencrypt/live
+
+bin_path=/usr/bin
+
+external_cert_path=$le_haproxy_base/haproxy.pem
+
+{% if letsencrypt_pebble_domain_name | length > 0 %}
+external_domain_name={{ letsencrypt_pebble_domain_name }}
+internal_domain_name={{ letsencrypt_pebble_domain_name }}
+{% else %}
+external_domain_name={{ kolla_external_fqdn }}
+internal_domain_name={{ kolla_internal_fqdn }}
+{% endif %}
+
+external_fullchain_path=$le_live_base/$external_domain_name/fullchain.pem
+md5_external_cert=$(md5sum "$external_fullchain_path" | cut -d ' ' -f1)
+
+internal_cert_path=$le_haproxy_base/haproxy-internal.pem
+
+# if Lets Encrypt haproxy.pem has not been generated, execute certbot.
+# Otherwise, try to renew the certificate.
+
+if [ ! -f "$external_cert_path" ]; then
+    echo "Execute certbot for domain: $external_domain_name"
+    $bin_path/certbot certonly -v -n --no-eff-email --agree-tos -d $external_domain_name --cert-name $external_domain_name {% if letsencrypt_pebble_server | length > 0 %} --standalone --server https://{{ letsencrypt_pebble_server }}:14000/dir --no-verify-ssl --http-01-port=5002 {% else %} --webroot -w /www/data/$external_domain_name {% endif %}
+
+else
+    echo "Execute certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ "$md5_external_cert" != "$(md5sum "$external_fullchain_path" | cut -d ' ' -f1)" ]; then
+    # create external certificate
+    cat "$external_fullchain_path" "$le_live_base/$external_domain_name/privkey.pem" \
+        > "$external_cert_path"
+    echo "ssh external certificate to other nodes"
+    {% for host in groups['letsencrypt-ssh'] %}{% if inventory_hostname != host %}/usr/bin/rsync -azvr -e 'ssh -i /var/lib/letsencrypt/.ssh/id_rsa -p {{ hostvars[host]['letsencrypt_ssh_port'] }} -F /var/lib/letsencrypt/.ssh/config' $external_cert_path  letsencrypt@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:$le_haproxy_base{% endif %}
+
+    {% endfor %}
+
+    {% if kolla_same_external_internal_vip | bool %}
+    # duplicate certificate for internal
+    cp "$external_cert_path" "$internal_cert_path"
+    echo "ssh internal certificate to other nodes"
+    {% for host in groups['letsencrypt-ssh'] %}{% if inventory_hostname != host %}/usr/bin/rsync -azvr -e 'ssh -i /var/lib/letsencrypt/.ssh/id_rsa -p {{ hostvars[host]['letsencrypt_ssh_port'] }} -F /var/lib/letsencrypt/.ssh/config' $internal_cert_path  letsencrypt@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:$le_haproxy_base{% endif %}
+
+    {% endfor %}
+    {% endif %}
+
+fi
+
+{% if not kolla_same_external_internal_vip | bool %}
+internal_fullchain_path=$le_live_base/$internal_domain_name/fullchain.pem
+md5_internal_cert=$(md5sum "$internal_fullchain_path" | cut -d ' ' -f1)
+
+if [ ! -f "$internal_cert_path" ]; then
+    echo "Execute certbot for domain: {{ kolla_internal_fqdn }}"
+    $bin_path/certbot certonly -v -n --no-eff-email --agree-tos -d $internal_domain_name --cert-name $internal_domain_name {% if letsencrypt_pebble_server | length > 0 %} --standalone --server https://{{ letsencrypt_pebble_server }}:14000/dir --no-verify-ssl --http-01-port=5002{% else %} --webroot -w /www/data/$internal_domain_name{% endif %}
+
+else
+    echo "Execute certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ "$md5_internal_cert" != "$(md5sum "$internal_fullchain_path" | cut -d ' ' -f1)" ]; then
+    # create internal certificate
+    cat "$internal_fullchain_path" "$le_live_base/{{ kolla_internal_fqdn }}/privkey.pem" \
+        > "$internal_cert_path"
+    # ssh internal certificate to other nodes
+    {% for host in groups['letsencrypt-ssh'] %}{% if inventory_hostname != host %}/usr/bin/rsync -avzr -e 'ssh -i /var/lib/letsencrypt/.ssh/id_rsa -p {{ hostvars[host]['letsencrypt_ssh_port'] }} -F /var/lib/letsencrypt/.ssh/config'  $internal_cert_path letsencrypt@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:$le_haproxy_base{% endif %}
+
+    {% endfor %}
+
+fi
+{% endif %}
