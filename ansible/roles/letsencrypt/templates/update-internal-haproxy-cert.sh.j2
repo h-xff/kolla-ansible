@@ -1,0 +1,15 @@
+#!/bin/bash
+
+internal_cert=/www/data/{{ kolla_internal_fqdn }}/certificates/{{ kolla_internal_fqdn }}.pem
+
+if [ -f "$internal_cert" ]; then
+    # strip out whitespace
+    sed -i '/^$/d' $internal_cert
+{% for host in groups['loadbalancer'] %}
+    echo "updating internal certificate on haproxy {{ 'api' | kolla_address(host) }}"
+    # scp the cert to the haproxy
+    scp -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config $internal_cert haproxy@{{ 'api' | kolla_address(host) }}:/etc/letsencrypt/
+    # execute update certificate script for haproxy
+    ssh -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} '/usr/bin/update-haproxy-cert.sh haproxy-internal {{ kolla_internal_fqdn }}'
+{% endfor %}
+fi
