@@ -105,6 +105,7 @@
     - enable_keepalived | bool
     - keepalived_vip_prechecks
     - enable_haproxy | bool
+    - not letsencrypt_pebble_server | length > 0
 
 - name: Checking free port for HAProxy stats
   wait_for:
@@ -142,6 +143,7 @@
     - haproxy_vip_prechecks
     - inventory_hostname in groups['haproxy']
     - api_interface_address != kolla_internal_vip_address
+    - not letsencrypt_pebble_server | length > 0
 
 # FIXME(yoctozepto): this req seems arbitrary, they need not be, just routable is fine
 - name: Checking if kolla_internal_vip_address is in the same network as api_interface on all nodes
@@ -157,6 +159,7 @@
     - enable_keepalived | bool
     - container_facts['keepalived'] is not defined
     - inventory_hostname in groups['haproxy']
+    - not letsencrypt_pebble_server | length > 0
 
 - name: Getting haproxy stat
   shell: echo "show stat" | docker exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
