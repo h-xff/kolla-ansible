@@ -34,6 +34,9 @@
         {{ 'api' | kolla_address(host) }} {{ hostnames | unique | join(' ') }}
         {% endif %}
         {% endfor %}
+        {% if letsencrypt_pebble_domain_name | length > 0 %}
+        {{ kolla_internal_vip_address }} {{ letsencrypt_pebble_domain_name }}
+        {% endif %}
   become: True
   when:
     - customize_etc_hosts | bool
