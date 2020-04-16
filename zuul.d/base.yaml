@@ -264,3 +264,17 @@
       - ^specs/
       - ^kolla_ansible/tests/
       - ^zuul\.d/
+
+- job:
+    name: kolla-ansible-lets-encrypt-base
+    parent: kolla-ansible-base
+    voting: false
+    files:
+      - ^ansible/roles/letsencrypt/
+      - ^tests/test-core-openstack.sh
+      - ^tests/start-pebble.sh
+      - ^tests/update-ca-cert.sh
+      - ^tests/stop-pebble.sh
+    vars:
+      scenario: lets-encrypt
+      tls_enabled: true
