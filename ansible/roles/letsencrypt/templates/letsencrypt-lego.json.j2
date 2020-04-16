@@ -1,0 +1,54 @@
+{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
+{
+    "command": "/usr/bin/fetch-cert-and-start-cron.sh",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/letsencrypt-cert.sh",
+            "dest": "/usr/bin/letsencrypt-cert.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/update-internal-haproxy-cert.sh",
+            "dest": "/usr/bin/update-internal-haproxy-cert.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/update-external-haproxy-cert.sh",
+            "dest": "/usr/bin/update-external-haproxy-cert.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/fetch-cert-and-start-cron.sh",
+            "dest": "/usr/bin/fetch-cert-and-start-cron.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/crontab",
+            "dest": "{{ cron_path }}",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/ssh_config",
+            "dest": "/var/lib/letsencrypt/.ssh/config",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa",
+            "dest": "/var/lib/letsencrypt/.ssh/id_rsa",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/pebble.minica.pem",
+            "dest": "/opt/pebble.minica.pem",
+            "owner": "root",
+            "perm": "0600"
+        }
+    ]
+}
