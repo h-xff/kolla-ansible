@@ -639,6 +639,14 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
+        - name: Run check-lets-encrypt.sh script
+          script:
+            cmd: check-lets-encrypt.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
+
 - hosts: primary
   any_errors_fatal: true
   environment: "{{ pip_user_path_env }}"
