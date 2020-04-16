@@ -1,0 +1,24 @@
+{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
+{
+    "command": "/usr/bin/fetch-cert-and-start-cron.sh",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/letsencrypt-cert.sh",
+            "dest": "/usr/bin/letsencrypt-cert.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/fetch-cert-and-start-cron.sh",
+            "dest": "/usr/bin/fetch-cert-and-start-cron.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/crontab",
+            "dest": "{{ cron_path }}",
+            "owner": "root",
+            "perm": "0600"
+        }
+    ]
+}
