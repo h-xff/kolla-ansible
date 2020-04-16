@@ -1,0 +1,27 @@
+le_base=/etc/letsencrypt/live
+if [ ! -f "$le_base/{{ kolla_external_fqdn }}/haproxy.pem" ]; then
+    echo "execute cert bot for domain: {{ kolla_external_fqdn }}"
+    certbot certonly -v --webroot -w /www/data/{{ kolla_external_fqdn }} --no-eff-email --agree-tos -d {{ kolla_external_fqdn }} --cert-name {{ kolla_external_fqdn }}
+    # create single certificate
+    echo "merging certs and keys"
+    cat "$le_base/{{ kolla_external_fqdn }}/fullchain.pem" "$le_base/{{ kolla_external_fqdn }}/privkey.pem" \
+        > "$le_base/{{ kolla_external_fqdn }}/haproxy.pem"
+else
+    echo "LetsEncrypt certificate already generated for domain: {{ kolla_external_fqdn }}"
+fi
+
+if [ ! -f "$le_base/{{ kolla_internal_fqdn }}/haproxy-internal.pem" ]; then
+    echo "execute cert bot for domain: {{ kolla_internal_fqdn }}"
+    certbot certonly -v --webroot -w /www/data/{{ kolla_internal_fqdn }} --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --cert-name {{ kolla_internal_fqdn }}
+    # create single certificate
+    echo "merging certs and keys"
+    cat "$le_base/{{ kolla_internal_fqdn }}/fullchain.pem" "$le_base/{{ kolla_internal_fqdn }}/privkey.pem" \
+        > "$le_base/{{ kolla_internal_fqdn }}/haproxy-internal.pem"
+else
+    echo "LetsEncrypt certificate already generated for domain: {{ kolla_internal_fqdn }}"
+fi
+
+# start cron job in foreground for certificate renewal
+echo "start cron"
+{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
+{{ cron_cmd }}

@@ -1,0 +1,31 @@
+{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
+{
+    "command": "/usr/bin/certbot.sh",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/letsencrypt.ini",
+            "dest": "/etc/letsencrypt/cli.ini",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/certbot-renew.sh",
+            "dest": "/usr/bin/certbot-renew.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/certbot.sh",
+            "dest": "/usr/bin/certbot.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/crontab",
+            "dest": "{{ cron_path }}",
+            "owner": "root",
+            "perm": "0600"
+        }
+    ],
+    "permissions": []
+}

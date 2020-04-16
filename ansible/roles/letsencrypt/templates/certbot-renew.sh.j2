@@ -1,0 +1,12 @@
+#!/bin/bash
+
+certbot renew
+
+# merging certs and keys in case they were updated
+le_base=/etc/letsencrypt/live
+
+cat "$le_base/{{ kolla_external_fqdn }}/fullchain.pem" "$le_base/{{ kolla_external_fqdn }}/privkey.pem" \
+    > "$le_base/{{ kolla_external_fqdn }}/haproxy.pem"
+
+cat "$le_base/{{ kolla_internal_fqdn }}/fullchain.pem" "$le_base/{{ kolla_internal_fqdn }}/privkey.pem" \
+    > "$le_base/{{ kolla_internal_fqdn }}/haproxy-internal.pem"
