@@ -300,6 +300,13 @@
                            | join(' ') }}"
       when: scenario == 'swift'
 
+    - name: Run start-pebble.sh script
+      script:
+        cmd: start-pebble.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == "lets-encrypt"
+
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
@@ -349,6 +356,14 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+
+        - name: Run update-ca-cert.sh script
+          script:
+            cmd: update-ca-cert.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
         # the dashboard is able to show the login prompt
@@ -359,7 +374,8 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
-          when: dashboard_enabled
+          when:
+            - dashboard_enabled
 
         - name: Run init-core-openstack.sh script
           script:
@@ -580,7 +596,8 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
-          when: dashboard_enabled
+          when:
+            - dashboard_enabled
 
         - name: Run test-core-openstack.sh script
           shell:
@@ -621,6 +638,13 @@
   tasks:
     - name: Post-deploy/upgrade sanity checks
       block:
+        - name: Run stop-pebble.sh script
+          script:
+            cmd: stop-pebble.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         - name: Run check-failure.sh script
           shell:
             cmd: tests/check-failure.sh
@@ -639,6 +663,14 @@
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
+        - name: Run check-lets-encrypt.sh script
+          script:
+            cmd: check-lets-encrypt.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
+
 - hosts: primary
   any_errors_fatal: true
   environment: "{{ pip_user_path_env }}"
@@ -651,6 +683,7 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
 
 # NOTE(yoctozepto): each host checks itself
 - hosts: all
@@ -678,3 +711,4 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
