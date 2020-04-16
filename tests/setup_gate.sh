@@ -90,6 +90,10 @@ function prepare_images {
         GATE_IMAGES="^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb"
     fi
 
+    if [[ $SCENARIO == "letsencrypt" ]]; then
+        GATE_IMAGES+=",^letsencrypt"
+    fi
+
     if [[ $SCENARIO == "prometheus-efk" ]]; then
         GATE_IMAGES="^cron,^elasticsearch,^fluentd,^grafana,^haproxy,^keepalived,^kibana,^kolla-toolbox,^mariadb,^memcached,^prometheus,^rabbitmq"
     fi
