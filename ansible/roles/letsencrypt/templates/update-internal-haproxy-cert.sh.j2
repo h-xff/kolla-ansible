@@ -1,0 +1,22 @@
+#!/bin/bash
+
+internal_cert_dir=/etc/letsencrypt/live/{{ kolla_internal_fqdn }}
+
+if [ -f "$internal_cert_dir/fullchain.pem" ]; then
+    # combine full chain cert and private key
+    cat "$internal_cert_dir/fullchain.pem" "$internal_cert_dir/privkey.pem" > "$internal_cert_dir/fullcert.pem"
+    # strip out whitespace
+    sed -i '/^$/d' $internal_cert_dir/fullcert.pem
+{% for host in groups['loadbalancer'] %}
+    echo -e "set ssl cert /etc/haproxy/haproxy-internal.pem <<\n$(cat $internal_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "commit ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "show ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+{% if kolla_same_external_internal_vip | bool %}
+{% for host in groups['loadbalancer'] %}
+    echo -e "set ssl cert /etc/haproxy/haproxy.pem <<\n$(cat $internal_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "commit ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "show ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+{% endif %}
+fi
