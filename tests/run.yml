@@ -342,6 +342,13 @@
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
+        - name: Run start-pebble.sh script
+          script:
+            cmd: start-pebble.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         - name: Run deploy.sh script
           script:
             cmd: deploy.sh
@@ -349,6 +356,14 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+
+        - name: Run update-ca-cert.sh script
+          script:
+            cmd: update-ca-cert.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
         # the dashboard is able to show the login prompt
