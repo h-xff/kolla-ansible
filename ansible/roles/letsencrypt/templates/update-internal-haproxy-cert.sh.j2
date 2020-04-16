@@ -1,0 +1,28 @@
+#!/bin/bash
+
+set -x
+
+internal_cert="/www/data/{{ kolla_internal_fqdn }}/certificates/{{ kolla_internal_fqdn }}.pem"
+
+echo "[i] Starting update internal haproxy certificate."
+echo "[i] Checking if internal certificate ${internal_cert} exist."
+
+if [ ! -f "$internal_cert" ]; then
+    echo "[w] Internal certificate $internal_cert doesn't exist"
+    echo "[i] Waiting for 10 sec ..."
+    sleep 10
+fi
+
+if [ -f "$internal_cert" ]; then
+    # strip out whitespace
+    sed -i '/^$/d' $internal_cert
+{% for host in groups['loadbalancer'] %}
+    echo "[i] Copying internal certificate to haproxy instance {{ 'api' | kolla_address(host) }}."
+    scp -O -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config $internal_cert haproxy@{{ 'api' | kolla_address(host) }}:/etc/letsencrypt/
+    echo "[i] Updating internal certificate to haproxy instance {{ 'api' | kolla_address(host) }}."
+    ssh -O -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} '/usr/bin/update-haproxy-cert.sh haproxy-internal {{ kolla_internal_fqdn }}'
+{% endfor %}
+else
+    echo "[e] Internal certificate $internal_cert doesn't exist."
+    exit 1
+fi
