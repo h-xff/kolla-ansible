@@ -21,6 +21,8 @@
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
         openstack_core_tested: "{{ scenario in ['core', 'ceph-ansible', 'zun', 'cells', 'swift', 'linuxbridge', 'ovn'] }}"
+        kolla_internal_fqdn: "{{ kolla_internal_fqdn }}"
+        kolla_internal_vip_address: "{{ kolla_internal_vip_address }}"
         dashboard_enabled: "{{ openstack_core_enabled or scenario in ['monasca'] }}"
         upper_constraints_file: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
         docker_image_tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
@@ -342,6 +344,23 @@
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
+        - name: Update /etc/hosts with pebble domain name
+          blockinfile:
+            dest: /etc/hosts
+            marker: "# {mark} ANSIBLE GENERATED PEBBLE HOST"
+            block: |
+              {{ kolla_internal_vip_address }} {{ kolla_internal_fqdn }}
+          become: True
+          when:
+            - scenario == "lets-encrypt"
+
+        - name: Run start-pebble.sh script
+          script:
+            cmd: start-pebble.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         - name: Run deploy.sh script
           script:
             cmd: deploy.sh
@@ -349,6 +368,14 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+
+        - name: Run update-ca-cert.sh script
+          script:
+            cmd: update-ca-cert.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
         # the dashboard is able to show the login prompt
@@ -465,6 +492,21 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "prometheus-efk"
 
+        - name: Run stop-pebble.sh script
+          script:
+            cmd: stop-pebble.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
+        - name: Update /etc/hosts to remove pebble domain name
+          blockinfile:
+            dest: /etc/hosts
+            marker: "# {mark} ANSIBLE GENERATED PEBBLE HOST"
+            block: ""
+          become: True
+          when:
+            - scenario == "lets-encrypt"
       when: scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
@@ -651,6 +693,7 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
 
 # NOTE(yoctozepto): each host checks itself
 - hosts: all
@@ -678,3 +721,4 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
