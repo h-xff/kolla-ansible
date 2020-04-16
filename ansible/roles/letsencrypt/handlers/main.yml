@@ -1,0 +1,47 @@
+---
+- name: Restart letsencrypt-webserver container
+  vars:
+    service_name: "letsencrypt-webserver"
+    service: "{{ letsencrypt_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+    environment: "{{ service.environment | default(omit) }}"
+  when:
+    - kolla_action != "config"
+
+      #- name: Wait for letsencrypt-webserver will be listening
+      #  wait_for:
+      #    host: "{{ api_interface_address }}"
+      #    port: "{{ letsencrypt_webserver_port }}"
+      #    connect_timeout: 1
+      #    timeout: 60
+      #  register: check_letsencrypt_webserver_port
+      #  until: check_letsencrypt_webserver_port is success
+      #  retries: 10
+      #  delay: 6
+      #  listen: Restart letsencrypt-lego container
+
+- name: Restart letsencrypt-lego container
+  vars:
+    service_name: "letsencrypt-lego"
+    service: "{{ letsencrypt_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+    environment: "{{ service.environment | default(omit) }}"
+  when:
+    - kolla_action != "config"
+      #  listen: Restart letsencrypt-lego container
