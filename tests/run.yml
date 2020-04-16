@@ -21,6 +21,7 @@
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
         openstack_core_tested: "{{ scenario in ['core', 'ceph-ansible', 'zun', 'cells', 'swift', 'linuxbridge', 'ovn'] }}"
+        kolla_internal_fqdn: "kolla.example.com"
         dashboard_enabled: "{{ openstack_core_enabled or scenario in ['monasca'] }}"
         upper_constraints_file: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
         docker_image_tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
@@ -45,6 +46,16 @@
       become: true
       vars:
         disk_type: "{{ 'ceph-lvm' if scenario in ['cephadm'] else scenario }}"
+
+    - name: Update /etc/hosts with internal API FQDN
+      blockinfile:
+        dest: /etc/hosts
+        marker: "# {mark} ANSIBLE GENERATED INTERNAL API FQDN"
+        block: |
+          {{ kolla_internal_vip_address }} {{ kolla_internal_fqdn }}
+      become: True
+      when:
+        - scenario == "lets-encrypt"
 
 - hosts: primary
   any_errors_fatal: true
@@ -300,6 +311,13 @@
                            | join(' ') }}"
       when: scenario == 'swift'
 
+    - name: Run start-pebble.sh script
+      script:
+        cmd: start-pebble.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == "lets-encrypt"
+
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
     # the scenario being exercised.
@@ -349,6 +367,14 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
+
+        - name: Run update-ca-cert.sh script
+          script:
+            cmd: update-ca-cert.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
+
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
         # the dashboard is able to show the login prompt
@@ -465,6 +491,12 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "prometheus-efk"
 
+        - name: Run stop-pebble.sh script
+          script:
+            cmd: stop-pebble.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "lets-encrypt"
       when: scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
@@ -651,6 +683,7 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
 
 # NOTE(yoctozepto): each host checks itself
 - hosts: all
@@ -678,3 +711,4 @@
       when:
         - not is_upgrade
         - scenario != "bifrost"
+        - scenario != "lets-encrypt"
