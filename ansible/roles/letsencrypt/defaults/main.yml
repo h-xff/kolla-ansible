@@ -1,0 +1,69 @@
+---
+letsencrypt_services:
+  letsencrypt-webserver:
+    container_name: letsencrypt_webserver
+    group: letsencrypt-webserver
+    enabled: true
+    image: "{{ letsencrypt_webserver_image_full }}"
+    volumes: "{{ letsencrypt_webserver_default_volumes + letsencrypt_webserver_extra_volumes }}"
+    dimensions: "{{ letsencrypt_webserver_dimensions }}"
+    healthcheck: "{{ letsencrypt_webserver_healthcheck }}"
+  letsencrypt-lego:
+    container_name: letsencrypt_lego
+    group: letsencrypt-lego
+    enabled: true
+    image: "{{ letsencrypt_lego_image_full }}"
+    volumes: "{{ letsencrypt_lego_default_volumes + letsencrypt_lego_extra_volumes }}"
+    dimensions: "{{ letsencrypt_lego_dimensions }}"
+
+##############
+# LetsEncrypt
+##############
+letsencrypt_tag: "{{ openstack_tag }}"
+letsencrypt_logging_debug: "{{ openstack_logging_debug }}"
+
+letsencrypt_webserver_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/letsencrypt-webserver"
+letsencrypt_webserver_tag: "{{ openstack_tag }}"
+letsencrypt_webserver_image_full: "{{ letsencrypt_webserver_image }}:{{ letsencrypt_webserver_tag }}"
+
+letsencrypt_lego_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/letsencrypt-lego"
+letsencrypt_lego_tag: "{{ openstack_tag }}"
+letsencrypt_lego_image_full: "{{ letsencrypt_lego_image }}:{{ letsencrypt_lego_tag }}"
+
+letsencrypt_webserver_dimensions: "{{ default_container_dimensions }}"
+letsencrypt_lego_dimensions: "{{ default_container_dimensions }}"
+
+letsencrypt_webserver_enable_healthchecks: "{{ enable_container_healthchecks }}"
+letsencrypt_webserver_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+letsencrypt_webserver_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+letsencrypt_webserver_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+letsencrypt_webserver_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ letsencrypt_webserver_port }}"]
+letsencrypt_webserver_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+letsencrypt_webserver_healthcheck:
+  interval: "{{ letsencrypt_webserver_healthcheck_interval }}"
+  retries: "{{ letsencrypt_webserver_healthcheck_retries }}"
+  start_period: "{{ letsencrypt_webserver_healthcheck_start_period }}"
+  test: "{% if letsencrypt_webserver_enable_healthchecks | bool %}{{ letsencrypt_webserver_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ letsencrypt_webserver_healthcheck_timeout }}"
+
+letsencrypt_webserver_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-webserver/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt_webserver_webroot_internal:/www/data/{{ kolla_internal_fqdn }}"
+  - "{% if not kolla_same_external_internal_vip | bool %}letsencrypt_webserver_webroot_external:/www/data/{{ kolla_external_fqdn }}{% endif %}"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_webserver_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_lego_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-lego/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt_webserver_webroot_internal:/www/data/{{ kolla_internal_fqdn }}"
+  - "{% if not kolla_same_external_internal_vip | bool %}letsencrypt_webserver_webroot_external:/www/data/{{ kolla_external_fqdn }}{% endif %}"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_lego_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_cert_server: "https://acme-v02.api.letsencrypt.org/directory"
+# attempt to renew Let's Encrypt certificate every 12 hours
+letsencrypt_cron_renew_schedule: "0   */12   *   *   *"
+# The email used for certificate registration and recovery contact. Required.
+letsencrypt_email: ""
