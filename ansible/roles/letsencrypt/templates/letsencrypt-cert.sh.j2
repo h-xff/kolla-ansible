@@ -1,0 +1,77 @@
+#!/bin/bash
+
+external_cert_dir=/etc/letsencrypt/live/{{ kolla_external_fqdn }}
+internal_cert_dir=/etc/letsencrypt/live/{{ kolla_internal_fqdn }}
+
+update_haproxy_external_cert() {
+    if [ -f "$external_cert_dir/fullchain.pem" ]; then
+        # combine full chain cert and private key
+        cat "$external_cert_dir/fullchain.pem" "$external_cert_dir/privkey.pem" > "$external_cert_dir/fullcert.pem"
+        # strip out whitespace
+        sed -i '/^$/d' $external_cert_dir/fullcert.pem
+{% for host in groups['loadbalancer'] %}
+        echo -e "set ssl cert /etc/haproxy/haproxy.pem <<\n$(cat $external_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "commit ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "show ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+{% if kolla_same_external_internal_vip | bool %}
+{% for host in groups['loadbalancer'] %}
+        echo -e "set ssl cert /etc/haproxy/haproxy-internal.pem <<\n$(cat $external_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "commit ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "show ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+{% endif %}
+    fi
+}
+
+update_haproxy_internal_cert() {
+    if [ -f "internal_cert_dir/fullchain.pem" ]; then
+        # combine full chain cert and private key
+        cat "$internal_cert_dir/fullchain.pem" "$internal_cert_dir/privkey.pem" > "$internal_cert_dir/fullcert.pem"
+        # strip out whitespace
+        sed -i '/^$/d' $internal_cert_dir/fullcert.pem
+{% for host in groups['loadbalancer'] %}
+        echo -e "set ssl cert /etc/haproxy/haproxy-internal.pem <<\n$(cat $internal_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "commit ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+        echo "show ssl cert /etc/haproxy/haproxy-internal.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+    fi
+}
+
+{% if kolla_enable_tls_external | bool %}
+if [ ! -f "$external_cert_dir/fullcert.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_external_fqdn }}"
+    OUTPUT=$(certbot certonly -v -n --no-eff-email --agree-tos -d {{ kolla_external_fqdn }} --server "{{ letsencrypt_cert_server }}" --cert-name {{ kolla_external_fqdn }} --email "{{ letsencrypt_email }}" {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %} --webroot -w "/www/data/{{ kolla_external_fqdn }}")
+    # check if certificate generation suceeded
+    if [[ $OUTPUT =~ "Congratulations"  ]];then
+        update_haproxy_external_cert
+    fi
+else
+    echo "Execute certbot renew for domain: {{ kolla_external_fqdn }}"
+    OUTPUT=$(certbot renew --cert-name {{ kolla_external_fqdn }})
+    # check if renew suceeded
+    if [[ ! $OUTPUT =~ "No renewals were attempted" ]];then
+        update_haproxy_external_cert
+    fi
+fi
+{% endif %}
+
+{% if not kolla_same_external_internal_vip | bool %}
+{% if kolla_enable_tls_internal | bool %}
+if [ ! -f "$internal_cert_dir/fullcert.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_internal_fqdn }}"
+    OUTPUT=$(certbot certonly -v -n --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --server "{{ letsencrypt_cert_server }}" --cert-name {{ kolla_internal_fqdn }} --email "{{ letsencrypt_email }}" {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %} --webroot -w "/www/data/{{ kolla_internal_fqdn }}")
+    # check if certificate generation suceeded
+    if [[ $OUTPUT =~ "Congratulations"  ]];then
+        update_haproxy_internal_cert
+    fi
+else
+    echo "Execute certbot renew for domain: {{ kolla_internal_fqdn }}"
+    OUTPUT=$(certbot renew --cert-name {{ kolla_internal_fqdn }})
+    # check if renew suceeded
+    if [[ ! $OUTPUT =~ "No renewals were attempted"  ]];then
+        update_haproxy_internal_cert
+    fi
+fi
+{% endif %}
+{% endif %}
