@@ -1,0 +1,48 @@
+---
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    name:
+      - letsencrypt_acme
+      - letsencrypt_ssh
+  register: container_facts
+
+- name: Checking free ports for LetsEncrypt Pebble
+  vars:
+    letsencrypt_pebble: "{{ letsencrypt_services['letsencrypt-pebble'] }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ letsencrypt_pebble_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['letsencrypt_pebble'] is not defined
+    - letsencrypt_pebble.enabled | bool
+    - inventory_hostname in groups['letsencrypt-pebble']
+
+- name: Checking free port for LetsEncrypt server
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ letsencrypt_acme_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['letsencrypt_acme'] is not defined
+    - inventory_hostname in groups['letsencrypt-acme']
+    - letsencrypt_acme.enabled | bool
+
+- name: Checking free port for LetsEncrypt SSH
+  vars:
+    letsencrypt_ssh: "{{ letsencrypt_services['letsencrypt-ssh'] }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ letsencrypt_ssh_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['letsencrypt_ssh'] is not defined
+    - letsencrypt_ssh.enabled | bool
+    - inventory_hostname in groups['letsencrypt']
