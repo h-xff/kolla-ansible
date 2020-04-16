@@ -202,3 +202,13 @@ enable_elasticsearch: "yes"
 enable_keystone: "yes"
 enable_venus: "yes"
 {% endif %}
+
+{% if scenario == "lets-encrypt" %}
+enable_letsencrypt: "yes"
+letsencrypt_email: "test@openstack.org"
+letsencrypt_cert_server: "https://localhost:14000/dir"
+letsencrypt_cron_renew_schedule:  "*/1  *  *  *  *"
+kolla_internal_fqdn: "{{ kolla_internal_fqdn }}"
+letsencrypt_validate_certificate: "no"
+letsencrypt_ca_cacert: "/opt/pebble.minica.pem"
+{% endif %}
