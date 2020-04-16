@@ -1,0 +1,10 @@
+[supervisord]
+nodaemon=true
+user=root
+
+[program:cron]
+{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -n' %}
+command={{ cron_cmd }}
+
+[program:haproxy]
+command=/usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/haproxy/haproxy.cfg -f /etc/haproxy/services.d/
