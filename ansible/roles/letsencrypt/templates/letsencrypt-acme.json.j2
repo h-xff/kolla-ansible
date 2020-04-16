@@ -1,0 +1,30 @@
+{% set letsencrypt_apache_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+
+{
+    "command": "/usr/sbin/{{ apache_binary }} -DFOREGROUND",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/acme-apache.conf",
+            "dest": "/etc/{{ letsencrypt_apache_dir }}/acme-apache.conf",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/index.html",
+            "dest": "/www/data/{{ kolla_external_fqdn }}/index.html",
+            "owner": "letsencrypt",
+            "perm": "0655"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/www/data/{{ kolla_internal_fqdn }}",
+            "owner": "letsencrypt:letsencrypt"
+        }{% if not kolla_same_external_internal_vip | bool %},
+        {
+            "path": "/www/data/{{ kolla_external_fqdn }}",
+            "owner": "letsencrypt:letsencrypt"
+        }{% endif %}
+    ]
+}
