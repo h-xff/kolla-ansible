@@ -1,0 +1,15 @@
+#!/bin/bash
+
+external_cert_dir=/etc/letsencrypt/live/{{ kolla_external_fqdn }}
+
+if [ -f "$external_cert_dir/fullchain.pem" ]; then
+    # combine full chain cert and private key
+    cat "$external_cert_dir/fullchain.pem" "$external_cert_dir/privkey.pem" > "$external_cert_dir/fullcert.pem"
+    # strip out whitespace
+    sed -i '/^$/d' $external_cert_dir/fullcert.pem
+{% for host in groups['loadbalancer'] %}
+    echo -e "set ssl cert /etc/haproxy/haproxy.pem <<\n$(cat $external_cert_dir/fullcert.pem)\n" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "commit ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host) }}:{{ haproxy_runtime_api_port }} -
+    echo "show ssl cert /etc/haproxy/haproxy.pem" | socat tcp-connect:{{ 'api' | kolla_address(host)  }}:{{ haproxy_runtime_api_port }} -
+{% endfor %}
+fi

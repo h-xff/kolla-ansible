@@ -1,0 +1,26 @@
+#!/bin/bash
+
+external_cert_dir=/etc/letsencrypt/live/{{ kolla_external_fqdn }}
+internal_cert_dir=/etc/letsencrypt/live/{{ kolla_internal_fqdn }}
+
+{% if kolla_enable_tls_internal | bool %}
+if [ ! -f "$internal_cert_dir/fullcert.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_internal_fqdn }}"
+    certbot certonly -v -n --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --server "{{ letsencrypt_cert_server }}" --cert-name {{ kolla_internal_fqdn }} --email "{{ letsencrypt_email }}" {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %} --webroot -w "/www/data/{{ kolla_internal_fqdn }}" --deploy-hook "update-internal-haproxy-cert.sh"
+else
+    echo "Execute certbot renew for domain: {{ kolla_internal_fqdn }}"
+    certbot renew --cert-name {{ kolla_internal_fqdn }} {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %}  --deploy-hook "update-internal-haproxy-cert.sh"
+fi
+{% endif %}
+
+{% if not kolla_same_external_internal_vip | bool %}
+{% if kolla_enable_tls_external | bool %}
+if [ ! -f "$external_cert_dir/fullcert.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_external_fqdn }}"
+    certbot certonly -v -n --no-eff-email --agree-tos -d {{ kolla_external_fqdn }} --server "{{ letsencrypt_cert_server }}" --cert-name {{ kolla_external_fqdn }} --email "{{ letsencrypt_email }}" {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %} --webroot -w "/www/data/{{ kolla_external_fqdn }}" --deploy-hook "update-internal-haproxy-cert.sh"
+else
+    echo "Execute certbot renew for domain: {{ kolla_external_fqdn }}"
+    certbot renew --cert-name {{ kolla_external_fqdn }} {% if not letsencrypt_validate_certificate | bool %}--no-verify-ssl{% endif %} --deploy-hook "update-external-haproxy-cert.sh"
+fi
+{% endif %}
+{% endif %}
