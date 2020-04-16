@@ -1,0 +1,139 @@
+---
+project_name: "letsencrypt"
+
+letsencrypt_services:
+  letsencrypt-acme:
+    container_name: letsencrypt_acme
+    group: letsencrypt-acme
+    enabled: true
+    image: "{{ letsencrypt_acme_image_full }}"
+    volumes: "{{ letsencrypt_acme_default_volumes + letsencrypt_acme_extra_volumes }}"
+    dimensions: "{{ letsencrypt_acme_dimensions }}"
+    host_in_groups: "{{ inventory_hostname in groups['letsencrypt'] }}"
+    healthcheck: "{{ letsencrypt_acme_healthcheck }}"
+  letsencrypt-certbot:
+    container_name: letsencrypt_certbot
+    group: letsencrypt-certbot
+    enabled: true
+    image: "{{ letsencrypt_certbot_image_full }}"
+    volumes: "{{ letsencrypt_certbot_default_volumes + letsencrypt_certbot_extra_volumes }}"
+    dimensions: "{{ letsencrypt_certbot_dimensions }}"
+    host_in_groups: "{{ inventory_hostname in groups['letsencrypt'] }}"
+  letsencrypt-ssh:
+    container_name: letsencrypt_ssh
+    group: letsencrypt-ssh
+    enabled: true
+    image: "{{ letsencrypt_ssh_image_full }}"
+    volumes: "{{ letsencrypt_ssh_default_volumes + letsencrypt_ssh_extra_volumes }}"
+    dimensions: "{{ letsencrypt_ssh_dimensions }}"
+    healthcheck: "{{ letsencrypt_ssh_healthcheck }}"
+    host_in_groups: "{{ inventory_hostname in groups['letsencrypt'] }}"
+  letsencrypt-pebble:
+    container_name: letsencrypt_pebble
+    group: letsencrypt-pebble
+    enabled: "{{ letsencrypt_pebble_enabled }}"
+    image: "{{ letsencrypt_pebble_image_full }}"
+    volumes: "{{ letsencrypt_pebble_default_volumes }}"
+    dimensions: "{{ letsencrypt_pebble_dimensions }}"
+    host_in_groups: "{{ inventory_hostname in groups['letsencrypt-pebble'] }}"
+  letsencrypt-pebble-challtestsrv:
+    container_name: letsencrypt_pebble_challtestsrv
+    group: letsencrypt-pebble-challtestsrv
+    enabled: "{{ letsencrypt_pebble_enabled }}"
+    image: "{{ letsencrypt_pebble_challtestsrv_image_full }}"
+    volumes: "{{ letsencrypt_pebble_challtestsrv_default_volumes }}"
+    dimensions: "{{ letsencrypt_pebble_challtestsrv_dimensions }}"
+    host_in_groups: "{{ inventory_hostname in groups['letsencrypt-pebble-challtestsrv'] }}"
+
+##############
+# LetsEncrypt
+##############
+letsencrypt_install_type: "{{ kolla_install_type }}"
+letsencrypt_logging_debug: "{{ openstack_logging_debug }}"
+
+letsencrypt_acme_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt-certbot"
+letsencrypt_acme_tag: "{{ openstack_tag }}"
+letsencrypt_acme_image_full: "{{ letsencrypt_acme_image }}:{{ letsencrypt_acme_tag }}"
+
+letsencrypt_certbot_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt-certbot"
+letsencrypt_certbot_tag: "{{ openstack_tag }}"
+letsencrypt_certbot_image_full: "{{ letsencrypt_certbot_image }}:{{ letsencrypt_certbot_tag }}"
+
+letsencrypt_ssh_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt-ssh"
+letsencrypt_ssh_tag: "{{ openstack_tag }}"
+letsencrypt_ssh_image_full: "{{ letsencrypt_ssh_image }}:{{ letsencrypt_ssh_tag }}"
+
+letsencrypt_pebble_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt-pebble"
+letsencrypt_pebble_tag: "{{ openstack_tag }}"
+letsencrypt_pebble_image_full: "{{ letsencrypt_pebble_image }}:{{ letsencrypt_pebble_tag }}"
+
+letsencrypt_pebble_challtestsrv_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ letsencrypt_install_type }}-letsencrypt-pebble-challtestsrv"
+letsencrypt_pebble_challtestsrv_tag: "{{ openstack_tag }}"
+letsencrypt_pebble_challtestsrv_image_full: "{{ letsencrypt_pebble_challtestsrv_image }}:{{ letsencrypt_pebble_challtestsrv_tag }}"
+
+letsencrypt_acme_dimensions: "{{ default_container_dimensions }}"
+letsencrypt_certbot_dimensions: "{{ default_container_dimensions }}"
+letsencrypt_ssh_dimensions: "{{ default_container_dimensions }}"
+letsencrypt_pebble_dimensions: "{{ default_container_dimensions }}"
+letsencrypt_pebble_challtestsrv_dimensions: "{{ default_container_dimensions }}"
+
+letsencrypt_acme_enable_healthchecks: "{{ enable_container_healthchecks }}"
+letsencrypt_acme_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+letsencrypt_acme_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+letsencrypt_acme_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+letsencrypt_acme_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ letsencrypt_acme_port }}"]
+letsencrypt_acme_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+letsencrypt_acme_healthcheck:
+  interval: "{{ letsencrypt_acme_healthcheck_interval }}"
+  retries: "{{ letsencrypt_acme_healthcheck_retries }}"
+  start_period: "{{ letsencrypt_acme_healthcheck_start_period }}"
+  test: "{% if letsencrypt_acme_enable_healthchecks | bool %}{{ letsencrypt_acme_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ letsencrypt_acme_healthcheck_timeout }}"
+
+letsencrypt_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
+letsencrypt_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+letsencrypt_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+letsencrypt_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+letsencrypt_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ letsencrypt_ssh_port }}"]
+letsencrypt_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+letsencrypt_ssh_healthcheck:
+  interval: "{{ letsencrypt_ssh_healthcheck_interval }}"
+  retries: "{{ letsencrypt_ssh_healthcheck_retries }}"
+  start_period: "{{ letsencrypt_ssh_healthcheck_start_period }}"
+  test: "{% if letsencrypt_ssh_enable_healthchecks | bool %}{{ letsencrypt_ssh_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ letsencrypt_ssh_healthcheck_timeout }}"
+
+letsencrypt_acme_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-acme/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt_acme_webroot:/www/data"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_acme_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_certbot_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-certbot/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt:/etc/letsencrypt"
+  - "letsencrypt_haproxy:/etc/letsencrypt/haproxy"
+  - "letsencrypt_acme_webroot:/www/data"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_certbot_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_ssh_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-ssh/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "letsencrypt_haproxy:/etc/letsencrypt/haproxy"
+  - "letsencrypt:/etc/letsencrypt"
+letsencrypt_ssh_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_pebble_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-pebble/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_pebble_extra_volumes: "{{ default_extra_volumes }}"
+
+letsencrypt_pebble_challtestsrv_default_volumes:
+  - "{{ node_config_directory }}/letsencrypt-pebble-challtestsrv/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "kolla_logs:/var/log/kolla/"
+letsencrypt_pebble_challtestsrv_extra_volumes: "{{ default_extra_volumes }}"
