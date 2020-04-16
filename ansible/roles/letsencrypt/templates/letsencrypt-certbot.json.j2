@@ -1,0 +1,49 @@
+{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
+{
+    "command": "/usr/bin/start-certbot-and-cron.sh",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/letsencrypt.ini",
+            "dest": "/etc/letsencrypt/cli.ini",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/certbot.sh",
+            "dest": "/usr/bin/certbot.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/start-certbot-and-cron.sh",
+            "dest": "/usr/bin/start-certbot-and-cron.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/crontab",
+            "dest": "{{ cron_path }}",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/ssh_config",
+            "dest": "/var/lib/letsencrypt/.ssh/config",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa",
+            "dest": "/var/lib/letsencrypt/.ssh/id_rsa",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+            {
+                "path": "/etc/letsencrypt/haproxy",
+                "owner": "letsencrypt:letsencrypt",
+                "perm": "0770"
+            }
+    ]
+}
