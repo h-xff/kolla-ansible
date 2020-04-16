@@ -1,0 +1,19 @@
+{% set letsencrypt_apache_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
+{
+    "command": "/usr/bin/apache.sh",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/certbot-apache.conf",
+            "dest": "/etc/{{ letsencrypt_apache_dir }}/certbot-apache.conf",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/apache.sh",
+            "dest": "/usr/bin/apache.sh",
+            "owner": "root",
+            "perm": "0700"
+        }
+    ],
+    "permissions": []
+}
