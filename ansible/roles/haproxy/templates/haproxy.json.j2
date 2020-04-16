@@ -32,6 +32,18 @@
             "owner": "root",
             "perm": "0600",
             "optional": {{ (not kolla_enable_tls_internal | bool) | string | lower }}
-        }
+        }{% if enable_letsencrypt | bool %},
+        {
+            "source": "{{ container_config_directory }}/check-for-new-certificates.sh",
+            "dest": "/usr/bin/check-for-new-certificates.sh",
+            "owner": "root",
+            "perm": "0700"
+        },
+        {
+            "source": "{{ container_config_directory }}/supervisord.conf",
+            "dest": "/etc/supervisord.conf",
+            "owner": "root",
+            "perm": "0600"
+        }{% endif %}
     ]
 }
