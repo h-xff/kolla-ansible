@@ -1,0 +1,112 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ letsencrypt_services }}"
+
+- name: Copying over config.json files
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ letsencrypt_services }}"
+  notify:
+    - Restart {{ item.key }} container
+
+- name: Copying files for letsencrypt-pebble
+  vars:
+    letsencrypt_pebble: "{{ letsencrypt_services['letsencrypt-pebble'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/letsencrypt-pebble/{{ item.dest }}"
+    mode: "0660"
+  become: true
+  with_items:
+    - { src: "pebble-config.json.j2", dest: "pebble-config.json" }
+    - { src: "start-pebble.sh", dest: "start-pebble.sh" }
+    - { src: "cert.pem", dest: "cert.pem" }
+    - { src: "key.pem", dest: "key.pem" }
+  when:
+    - inventory_hostname in groups[letsencrypt_pebble.group]
+    - letsencrypt_pebble.enabled | bool
+  notify:
+    - Restart letsencrypt-pebble container
+
+- name: Copying files for letsencrypt-acme
+  vars:
+    letsencrypt_acme: "{{ letsencrypt_services['letsencrypt-acme'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/letsencrypt-acme/{{ item.dest }}"
+    mode: "0660"
+  become: true
+  with_items:
+    - { src: "certbot-apache.conf.j2", dest: "certbot-apache.conf" }
+    - { src: "apache.sh.j2", dest: "apache.sh" }
+  when:
+    - inventory_hostname in groups[letsencrypt_acme.group]
+    - letsencrypt_acme.enabled | bool
+  notify:
+    - Restart letsencrypt-acme container
+
+- name: Copying files for letsencrypt-certbot
+  vars:
+    letsencrypt_certbot: "{{ letsencrypt_services['letsencrypt-certbot'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/letsencrypt-certbot/{{ item.dest }}"
+    mode: "{{ item.mode | default('0660') }}"
+  become: true
+  with_items:
+    - { src: "letsencrypt.ini.j2", dest: "letsencrypt.ini" }
+    - { src: "start-certbot-and-cron.sh.j2", dest: "start-certbot-and-cron.sh", mode: "0770" }
+    - { src: "certbot.sh.j2", dest: "certbot.sh", mode: "0770" }
+    - { src: "crontab.j2", dest: "crontab", mode: "0600" }
+    - { src: "id_rsa", dest: "id_rsa" }
+    - { src: "ssh_config.j2", dest: "ssh_config" }
+  when:
+    - inventory_hostname in groups[letsencrypt_certbot.group]
+    - letsencrypt_certbot.enabled | bool
+  notify:
+    - Restart letsencrypt-certbot container
+
+- name: Copying files for letsencrypt-ssh
+  vars:
+    letsencrypt_ssh: "{{ letsencrypt_services['letsencrypt-ssh'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/letsencrypt-ssh/{{ item.dest }}"
+    mode: "0660"
+  become: true
+  with_items:
+    - { src: "sshd_config.j2", dest: "sshd_config" }
+    - { src: "id_rsa.pub", dest: "id_rsa.pub" }
+  when:
+    - inventory_hostname in groups[letsencrypt_ssh.group]
+    - letsencrypt_ssh.enabled | bool
+  notify:
+    - Restart letsencrypt-ssh container
+
+#- name: Add mappings to /etc/hosts for pebble
+#  vars:
+#    letsencrypt_pebble: "{{ letsencrypt_services['letsencrypt-pebble'] }}"
+#  blockinfile:
+#    path: /etc/hosts
+#    block: |
+#      127.0.0.1 {{ letsencrypt_pebble_domain_name }}
+#    marker: "# {mark} ANSIBLE MANAGED BLOCK for pebble service"
+#  when:
+#    - inventory_hostname in groups[letsencrypt_pebble.group]
+#    - letsencrypt_pebble.enabled | bool
