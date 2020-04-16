@@ -1,0 +1,19 @@
+{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
+{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
+{
+    "command": "{{ cron_cmd }}",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/crontab",
+            "dest": "{{ cron_path }}",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/check-for-new-certificates.sh",
+            "dest": "/usr/bin/check-for-new-certificates.sh",
+            "owner": "root",
+            "perm": "0700"
+        }
+    ]
+}

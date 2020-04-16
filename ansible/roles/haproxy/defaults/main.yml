@@ -11,6 +11,14 @@ haproxy_services:
     volumes: "{{ haproxy_default_volumes + haproxy_extra_volumes }}"
     dimensions: "{{ haproxy_dimensions }}"
     healthcheck: "{{ haproxy_healthcheck }}"
+  haproxy_certificate_monitor:
+    container_name: haproxy_certificate_monitor
+    group: haproxy
+    enabled: "{% if enable_letsencrypt | bool %}True{% endif %}"
+    image: "{{ haproxy_image_full }}"
+    privileged: True
+    volumes: "{{ haproxy_certificate_monitor_default_volumes + haproxy_extra_volumes }}"
+    dimensions: "{{ haproxy_dimensions }}"
   keepalived:
     container_name: keepalived
     group: haproxy
@@ -67,7 +75,16 @@ haproxy_default_volumes:
   - "{{ node_config_directory }}/haproxy/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "{% if enable_letsencrypt | bool %}letsencrypt_haproxy:/etc/letsencrypt/haproxy{% endif %}"
   - "haproxy_socket:/var/lib/kolla/haproxy/"
+
+haproxy_certificate_monitor_default_volumes:
+  - "{{ node_config_directory }}/haproxy_certificate_monitor/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "{% if enable_letsencrypt | bool %}letsencrypt_haproxy:/etc/letsencrypt/haproxy{% endif %}"
+  - "haproxy_socket:/var/lib/kolla/haproxy/"
+
 keepalived_default_volumes:
   - "{{ node_config_directory }}/keepalived/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
