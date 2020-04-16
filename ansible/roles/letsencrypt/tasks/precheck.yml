@@ -1,0 +1,22 @@
+---
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    container_engine: "{{ kolla_container_engine }}"
+    name:
+      - letsencrypt_lego
+  register: container_facts
+
+- name: Checking free port for LetsEncrypt server
+  vars:
+    letsencrypt_lego: "{{ letsencrypt_services['letsencrypt-lego'] }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ letsencrypt_webserver_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['letsencrypt_lego'] is not defined
+    - inventory_hostname in groups[letsencrypt_lego.group]
+    - letsencrypt_lego.enabled | bool
