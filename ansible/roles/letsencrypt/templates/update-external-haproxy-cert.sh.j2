@@ -1,0 +1,28 @@
+#!/bin/bash
+
+set -x
+
+external_cert="/www/data/{{ kolla_external_fqdn }}/certificates/{{ kolla_external_fqdn }}.pem"
+
+echo "[i] Starting update external haproxy certificate."
+echo "[i] Checking if external certificate ${external_cert} exist."
+
+if [ ! -f "$external_cert" ]; then
+    echo "[w] External certificate $external_cert doesn't exist"
+    echo "[i] Waiting for 10 sec ..."
+    sleep 10
+fi
+
+if [ -f "$external_cert" ]; then
+    # strip out whitespace
+    sed -i '/^$/d' $external_cert
+{% for host in groups['loadbalancer'] %}
+    echo "[i] Copying external certificate to haproxy instance {{ 'api' | kolla_address(host) }}."
+    scp -O -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config $external_cert haproxy@{{ 'api' | kolla_address(host) }}:/etc/letsencrypt/
+    echo "[i] Updating external certificate to haproxy instance {{ 'api' | kolla_address(host) }}."
+    ssh -O -i /var/lib/letsencrypt/.ssh/id_rsa -F /var/lib/letsencrypt/.ssh/config haproxy@{{ 'api' | kolla_address(host) }} '/usr/bin/update-haproxy-cert.sh haproxy {{ kolla_external_fqdn }}'
+{% endfor %}
+else
+    echo "[e] External certificate $external_cert doesn't exist."
+    exit 1
+fi
