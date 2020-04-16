@@ -1,0 +1,35 @@
+{
+    "command": "/usr/sbin/sshd -D",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/sshd_config",
+            "dest": "/etc/ssh/sshd_config",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa.pub",
+            "dest": "/var/lib/letsencrypt/.ssh/authorized_keys",
+            "owner": "letsencrypt",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/etc/letsencrypt/live",
+            "owner": "letsencrypt:letsencrypt",
+            "perm": "0770"
+        },
+        {
+            "path": "/etc/letsencrypt/live/{{ kolla_internal_fqdn }}",
+            "owner": "letsencrypt:letsencrypt",
+            "perm": "0770"
+        }{% if not kolla_same_external_internal_vip | bool %},
+        {
+            "path": "/etc/letsencrypt/live/{{kolla_external_fqdn }}",
+            "owner": "letsencrypt:letsencrypt",
+            "perm": "0770"
+        }{% endif %}
+
+    ]
+}
