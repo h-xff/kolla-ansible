@@ -2,6 +2,7 @@
 - hosts: all
   vars:
     logs_dir: "/tmp/logs"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   tasks:
     - name: Print all facts
       copy:
@@ -48,6 +49,13 @@
         mode: pull
         rsync_opts:
           - "--quiet"
+
+    - name: Run stop-pebble.sh script
+      script:
+        cmd: stop-pebble.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == "lets-encrypt"
 
 - hosts: primary
   environment:
