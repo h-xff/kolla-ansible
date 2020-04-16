@@ -1,0 +1,38 @@
+#!/bin/bash
+
+le_base=/etc/letsencrypt/live
+
+for cert in haproxy.pem haproxy-internal.pem
+do
+    if [[ "$cert" == "haproxy.pem" ]]; then
+        domain={{ kolla_external_fqdn }}
+    else
+        domain={{ kolla_internal_fqdn }}
+    fi
+
+    if [[ -d "$le_base" ]]; then
+        ha_cert=/etc/haproxy/$cert
+        le_cert=$le_base/$domain/$cert
+
+        # check if the lets encrypt certificate has been updated
+        if ! cmp "$ha_cert" "$le_cert" > /dev/null 2>&1 ; then
+            echo "Backing up $cert"
+            datetime="$(date '+%Y-%m-%d_%H:%M:%S')"
+            ha_cert_back="${ha_cert}_${datetime}"
+            echo "$ha_cert_back"
+            cp $ha_cert $ha_cert_back
+
+            echo "Updating $ha_cert"
+            cp $le_cert $ha_cert
+
+            ha_parent_pid=$(ps -ef | grep "haproxy_run\.sh"  | awk '{print $2}')
+            ha_pid=$(ps --no-headers --ppid $ha_parent_pid  -o pid | awk '{print $1}')
+            echo "Reloading HaProxy - process ${ha_pid}"
+            kill -USR2 $ha_pid
+
+            #TODO distribute certs to HAProxy instance on other servers
+        else
+            echo "Same certificates, not updating"
+        fi
+    fi
+done

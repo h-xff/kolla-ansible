@@ -1,0 +1,40 @@
+le_base=/etc/letsencrypt/live
+bin_path=/var/lib/kolla/venv/bin
+
+# if Lets Encrypt haproxy.pem has not been generated, always attempt to
+# execute certbot. It is possible that the VIP has been updated to this node
+# since this script last executed. If the VIP does not route to this node,
+# certbot will fail since the acme server listening on the VIP will not be
+# updated for the certbot web challenge.
+
+if [ ! -f "$le_base/{{ kolla_external_fqdn }}/haproxy.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_external_fqdn }}"
+    echo "$bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_external_fqdn }} --no-eff-email --agree-tos -d {{ kolla_external_fqdn }}"
+    $bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_external_fqdn }} --no-eff-email --agree-tos -d {{ kolla_external_fqdn }} --cert-name {{ kolla_external_fqdn }}
+else
+    echo "Execute certbot renew"
+    echo "$bin_path/certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ -f "$le_base/{{ kolla_external_fqdn }}/fullchain.pem" ]; then
+    # create single certificate
+    cat "$le_base/{{ kolla_external_fqdn }}/fullchain.pem" "$le_base/{{ kolla_external_fqdn }}/privkey.pem" \
+        > "$le_base/{{ kolla_external_fqdn }}/haproxy.pem"
+fi
+
+if [ ! -f "$le_base/{{ kolla_internal_fqdn }}/haproxy-internal.pem" ]; then
+    echo "Execute certbot for domain: {{ kolla_internal_fqdn }}"
+    echo "$bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_internal_fqdn }} --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --cert-name {{ kolla_internal_fqdn }}"
+    $bin_path/certbot certonly -v --webroot -w /www/data/{{ kolla_internal_fqdn }} --no-eff-email --agree-tos -d {{ kolla_internal_fqdn }} --cert-name {{ kolla_internal_fqdn }}
+else
+    echo "Execute certbot renew"
+    echo "$bin_path/certbot renew"
+    $bin_path/certbot renew
+fi
+
+if [ -f "$le_base/{{ kolla_internal_fqdn }}/fullchain.pem" ]; then
+    # create single certificate
+    cat "$le_base/{{ kolla_internal_fqdn }}/fullchain.pem" "$le_base/{{ kolla_internal_fqdn }}/privkey.pem" \
+        > "$le_base/{{ kolla_internal_fqdn }}/haproxy-internal.pem"
+fi

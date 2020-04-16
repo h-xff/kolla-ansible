@@ -1,0 +1,14 @@
+#!/bin/bash
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+
+set -o errexit
+set -o pipefail
+
+echo "create domain directories"
+
+mkdir -p /www/data/{{ kolla_external_fqdn }}
+mkdir -p /www/data/{{ kolla_internal_fqdn }}
+
+echo "Start apache"
+
+/usr/sbin/{{ apache_binary }} -DFOREGROUND
