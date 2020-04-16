@@ -1,0 +1,33 @@
+#!/bin/bash
+
+le_haproxy_base=/etc/letsencrypt/haproxy
+
+for cert in {% if not kolla_same_external_internal_vip | bool %}
+haproxy.pem {% endif %}haproxy-internal.pem
+do
+    le_cert=$le_haproxy_base/$cert
+
+    if [[ -f "$le_cert" ]]; then
+        ha_cert=/etc/haproxy/$cert
+
+        # check if the lets encrypt certificate has been updated
+        if ! cmp "$ha_cert" "$le_cert" > /dev/null 2>&1 ; then
+            echo "Backing up $cert"
+            datetime="$(date '+%Y-%m-%d_%H:%M:%S')"
+            ha_cert_back="${ha_cert}_${datetime}"
+            echo "$ha_cert_back"
+            cp $ha_cert $ha_cert_back
+
+            echo "Updating $ha_cert"
+            cp $le_cert $ha_cert
+
+            ha_parent_pid=$(ps -ef | grep "haproxy\.pid" | grep "root" | awk '{print $2}')
+            echo "Reloading HaProxy - process ${ha_parent_pid}"
+            kill -USR2 $ha_parent_pid
+
+            #TODO distribute certs to HAProxy instance on other servers
+        else
+            echo "Same certificates, not updating"
+        fi
+    fi
+done
