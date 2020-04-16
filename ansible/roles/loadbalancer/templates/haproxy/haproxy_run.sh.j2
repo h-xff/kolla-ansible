@@ -1,5 +1,19 @@
 #!/bin/bash -x
 
+{% if enable_letsencrypt | bool %}
+{% if kolla_enable_tls_internal | bool %}
+if [ ! -f /etc/letsencrypt/haproxy-internal.pem ]; then
+    cp /etc/haproxy/haproxy-internal.pem /etc/letsencrypt/haproxy-internal.pem
+    chown haproxy: /etc/letsencrypt/haproxy-internal.pem
+fi
+{% endif %}
+{% if kolla_enable_tls_external | bool %}
+if [ ! -f /etc/letsencrypt/haproxy.pem ]; then
+    cp /etc/haproxy/haproxy.pem /etc/letsencrypt/haproxy.pem
+    chown haproxy: /etc/letsencrypt/haproxy.pem
+fi
+{% endif %}
+{% endif %}
 # We need to run haproxy with one `-f` for each service, because including an
 # entire config directory was not a feature until version 1.7 of HAProxy.
 # So, append "-f $cfg" to the haproxy command for each service file.

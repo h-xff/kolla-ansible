@@ -28,6 +28,7 @@
         - enable_collectd_{{ enable_collectd | bool }}
         - enable_cyborg_{{ enable_cyborg | bool }}
         - enable_designate_{{ enable_designate | bool }}
+        - enable_elasticsearch_{{ enable_elasticsearch | bool }}
         - enable_etcd_{{ enable_etcd | bool }}
         - enable_freezer_{{ enable_freezer | bool }}
         - enable_glance_{{ enable_glance | bool }}
@@ -200,6 +201,11 @@
             tasks_from: loadbalancer
           tags: keystone
           when: enable_keystone | bool
+        - include_role:
+            name: letsencrypt
+            tasks_from: loadbalancer
+          tags: letsencrypt
+          when: enable_letsencrypt | bool
         - include_role:
             name: magnum
             tasks_from: loadbalancer
@@ -1008,3 +1014,14 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role letsencrypt
+  gather_facts: false
+  hosts:
+    - letsencrypt-acme
+    - letsencrypt-lego
+    - '&enable_letsencrypt_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: letsencrypt,
+        tags: letsencrypt }

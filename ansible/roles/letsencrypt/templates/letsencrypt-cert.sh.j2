@@ -1,0 +1,30 @@
+#!/bin/bash
+
+{% if letsencrypt_ca_cacert|length %}
+export LEGO_CA_CERTIFICATES={{ letsencrypt_ca_cacert }}
+{% endif %}
+
+internal_cert=/www/data/{{ kolla_internal_fqdn }}/certificates/{{ kolla_internal_fqdn }}.pem
+external_cert=/www/data/{{ kolla_external_fqdn }}/certificates/{{ kolla_external_fqdn }}.pem
+
+{% if kolla_enable_tls_internal | bool %}
+if [ ! -f $internal_cert ]; then
+    echo "Execute lego for domain: {{ kolla_internal_fqdn }}"
+    /opt/lego --email="{{ letsencrypt_email }}" --domains="{{ kolla_internal_fqdn }}" --server "{{ letsencrypt_cert_server }}"  --path "/www/data/{{ kolla_internal_fqdn }}/" --http.webroot "/www/data/{{ kolla_internal_fqdn }}" --accept-tos --http --pem run --run-hook="/usr/bin/update-internal-haproxy-cert.sh"
+else
+    echo "Execute lego renew for domain: {{ kolla_internal_fqdn }}"
+    /opt/lego --email="{{ letsencrypt_email }}" --domains="{{ kolla_internal_fqdn }}" --server "{{ letsencrypt_cert_server }}"  --path "/www/data/{{ kolla_internal_fqdn }}/" --http.webroot "/www/data/{{ kolla_internal_fqdn }}" --accept-tos --http --pem renew --renew-hook="/usr/bin/update-internal-haproxy-cert.sh"
+fi
+{% endif %}
+
+{% if not kolla_same_external_internal_vip | bool %}
+{% if kolla_enable_tls_external | bool %}
+if [ ! -f $external_cert ]; then
+    echo "Execute lego for domain: {{ kolla_external_fqdn }}"
+    /opt/lego --email="{{ letsencrypt_email }}" --domains="{{ kolla_external_fqdn }}" --server "{{ letsencrypt_cert_server }}"  --path "/www/data/{{ kolla_external_fqdn }}/" --http.webroot "/www/data/{{ kolla_external_fqdn }}" --accept-tos --http --pem run --run-hook="/usr/bin/update-external-haproxy-cert.sh"
+else
+    echo "Execute lego renew for domain: {{ kolla_external_fqdn }}"
+    /opt/lego --email="{{ letsencrypt_email }}" --domains="{{ kolla_external_fqdn }}" --server "{{ letsencrypt_cert_server }}"  --path "/www/data/{{ kolla_external_fqdn }}/" --http.webroot "/www/data/{{ kolla_external_fqdn }}" --accept-tos --http --pem renew --renew-hook="/usr/bin/update-external-haproxy-cert.sh"
+fi
+{% endif %}
+{% endif %}

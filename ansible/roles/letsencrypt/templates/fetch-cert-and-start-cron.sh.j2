@@ -1,0 +1,16 @@
+# run script to fetch Let's Encrypt certificate
+source letsencrypt-cert.sh
+
+# Create custom stdout and stderr named pipes
+mkfifo /tmp/stdout /tmp/stderr
+chmod 0666 /tmp/stdout /tmp/stderr
+
+# Have the main Docker process tail the files to produce stdout and stderr
+# for the main process that Docker will actually show in docker logs.
+tail -f /tmp/stdout &
+tail -f /tmp/stderr >&2 &
+
+# Run cron
+echo "start cron"
+{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
+{{ cron_cmd }}
