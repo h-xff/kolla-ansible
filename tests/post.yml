@@ -2,6 +2,7 @@
 - hosts: all
   vars:
     logs_dir: "/tmp/logs"
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   tasks:
     - name: Print all facts
       copy:
@@ -50,9 +51,18 @@
           - "--quiet"
 
 - hosts: primary
+  vars:
+    kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
   environment:
     PATH: "{{ ansible_env.HOME + '/.local/bin:' + ansible_env.PATH }}"
   tasks:
+    - name: Run stop-pebble.sh script
+      script:
+        cmd: stop-pebble.sh
+        executable: /bin/bash
+        chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == "lets-encrypt"
+
     - name: check for existence of ara sqlite
       stat:
         path: "{{ ansible_env.HOME }}/.ara/ansible.sqlite"
