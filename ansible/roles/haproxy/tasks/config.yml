@@ -96,15 +96,13 @@
     service: "{{ haproxy_services['haproxy'] }}"
   copy:
     src: "{{ kolla_external_fqdn_cert }}"
-    dest: "{{ node_config_directory }}/haproxy/{{ item }}"
+    dest: "{{ node_config_directory }}/haproxy/haproxy.pem"
     mode: "0660"
   become: true
   when:
     - kolla_enable_tls_external | bool
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  with_items:
-    - "haproxy.pem"
   notify:
     - Restart haproxy container
 
@@ -113,15 +111,13 @@
     service: "{{ haproxy_services['haproxy'] }}"
   copy:
     src: "{{ kolla_internal_fqdn_cert }}"
-    dest: "{{ node_config_directory }}/haproxy/{{ item }}"
+    dest: "{{ node_config_directory }}/haproxy/haproxy-internal.pem"
     mode: "0660"
   become: true
   when:
     - kolla_enable_tls_internal | bool
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  with_items:
-    - "haproxy-internal.pem"
   notify:
     - Restart haproxy container
 
@@ -144,5 +140,37 @@
     - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_run.sh"
     - "{{ node_custom_config }}/haproxy/haproxy_run.sh"
     - "haproxy_run.sh.j2"
+  notify:
+    - Restart haproxy container
+
+- name: Copying over supervisor config
+  vars:
+    service: "{{ haproxy_services['haproxy'] }}"
+  template:
+    src: "supervisord.conf.j2"
+    dest: "{{ node_config_directory }}/haproxy/supervisord.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - enable_letsencrypt | bool
+  notify:
+    - Restart haproxy container
+
+- name: Copying new certificate monitoring script
+  vars:
+    service: "{{ haproxy_services['haproxy'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/haproxy/{{ item.dest }}"
+    mode: "{{ item.mode | default('0660') }}"
+  become: true
+  with_items:
+    - { src: "check-for-new-certificates.sh.j2", dest: "check-for-new-certificates.sh", mode: "0770" }
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - enable_letsencrypt | bool
   notify:
     - Restart haproxy container
