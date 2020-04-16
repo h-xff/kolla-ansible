@@ -288,6 +288,42 @@ disable verification of the backend certificate:
 
 .. _admin-tls-generating-a-private-ca:
 
+Generating TLS certificates with Let's Encrypt
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Let's Encrypt is a free, automated, and open certificate authority.
+
+To enable OpenStack to deploy the Let's Encrypt container to fetch
+certificates from the Let's Encrypt certificate authority, the following
+must be configured in ``globals.yml``:
+
+.. code-block:: yaml
+
+  enable_letsencrypt: "yes"
+  letsencrypt_email: "<The email used for registration and recovery contact>"
+
+The Let's Encrypt container in OpenStack uses the Lego client to
+fetch and renew certificates from the Let’s Encrypt service.
+
+To use Let's Encrypt certificates there are several steps to deployment.
+
+First, generated self signed certificate to configure HAProxy to use
+TLS certificates.
+
+.. code-block:: console
+
+  kolla-ansible -i multinode certificates
+
+Deploy the OpenStack containers.
+
+.. code-block:: console
+
+  kolla-ansible -i multinode deploy
+
+The Let's Encrypt container will attempt to renew your certificates every 12
+hours. If the certificates are renewed, they will automatically be deployed
+to the HAProxy containers.
+
 Generating a Private Certificate Authority
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -101,6 +101,7 @@
     - inventory_hostname in groups[service.group]
     - inventory_hostname in groups[item.value.group]
     - item.key != 'keepalived'
+    - item.key != 'haproxy-ssh'
     - item.value.enabled | bool
     - service.enabled | bool
   notify:
@@ -264,3 +265,21 @@
     - "proxysql/proxysql_run.sh.j2"
   notify:
     - Restart proxysql container
+
+- name: Copying files for haproxy-ssh
+  vars:
+    haproxy_ssh: "{{ loadbalancer_services['haproxy-ssh'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/haproxy-ssh/{{ item.dest }}"
+    mode: "0660"
+  become: true
+  with_items:
+    - { src: "haproxy-ssh/sshd_config.j2", dest: "sshd_config" }
+    - { src: "haproxy-ssh/id_rsa.pub", dest: "id_rsa.pub" }
+    - { src: "haproxy-ssh/update-haproxy-cert.sh.j2", dest: "update-haproxy-cert.sh" }
+  when:
+    - inventory_hostname in groups[haproxy_ssh.group]
+    - haproxy_ssh.enabled | bool
+  notify:
+    - Restart haproxy-ssh container
