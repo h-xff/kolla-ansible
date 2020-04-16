@@ -1,0 +1,30 @@
+{
+    "command": "/usr/sbin/sshd -D",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/sshd_config",
+            "dest": "/etc/ssh/sshd_config",
+            "owner": "root",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa.pub",
+            "dest": "/var/lib/haproxy/.ssh/authorized_keys",
+            "owner": "haproxy",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/update-haproxy-cert.sh",
+            "dest": "/usr/bin/update-haproxy-cert.sh",
+            "owner": "haproxy",
+            "perm": "0700"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/etc/letsencrypt",
+            "owner": "haproxy:haproxy",
+            "perm": "0660"
+        }
+    ]
+}
