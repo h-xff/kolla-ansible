@@ -322,3 +322,47 @@ The combined certificate and key file ``haproxy.pem`` (which is the default
 value for ``kolla_external_fqdn_cert``) will be generated and stored in the
 ``/etc/kolla/certificates/`` directory, and a copy of the CA certificate
 (``root.crt``) will be stored in the ``/etc/kolla/certificates/ca/`` directory.
+
+Certificates generated with Let's Encrypt Service
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Let's Encrypt service, which generates trusted, production ready TLS
+certificates, is directly supported in Kolla Ansible. To use the Let's Encrypt
+service, you must own domain names that resolve to the VIP addresses.
+
+Configure the following options in ``globals.yml`` to match your domain names:
+
+- ``kolla_internal_fqdn``
+- ``kolla_external_fqdn``
+
+Enable the following options:
+
+.. code-block:: yaml
+
+  kolla_enable_tls_external: "yes"
+  kolla_enable_tls_internal: "yes"
+  kolla_copy_ca_into_containers: "yes"
+  kolla_enable_tls_backend: "yes"
+  enable_letsencrypt: "yes"
+  kolla_verify_tls_backend: "yes"
+
+Configure:
+
+.. code-block:: yaml
+
+  kolla_admin_openrc_cacert: "{{ kolla_certificates_dir }}/ca/root.crt"
+  acme_client_servers:
+    - server certbot <openstack server domain name or ip>:8081
+  letsencrypt_email: "example@email.org"
+
+OpenStack initially uses self signed TLS certificates to bootstrap during
+deployment. After deployment has completed, the Let's Encrypt container
+will execute the "certbot" process to generate the trusted TLS certificates.
+After the certificates are successfully generated, the HAProxy container will
+replace the self signed certificates with the Let's Encrypt certificates. The
+Let's Encrypt certificates will then be distributed to the other openstack
+nodes that are running the HAProxy container.
+
+The Let's Encrypt container will attempt to renew the certificates every 12
+hours, and will automatically distribute new certificates to the OpenStack
+deployment.
