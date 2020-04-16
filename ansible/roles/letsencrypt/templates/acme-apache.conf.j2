@@ -1,0 +1,46 @@
+{% set letsencrypt_log_dir = '/var/log/kolla/letsencrypt' %}
+Listen {{ kolla_external_fqdn | put_address_in_context('url') }}:{{ letsencrypt_acme_port }}
+
+ServerSignature Off
+ServerTokens Prod
+TraceEnable off
+KeepAliveTimeout {{ kolla_httpd_keep_alive }}
+
+ErrorLog "{{ letsencrypt_log_dir }}/acme-apache-error.log"
+<IfModule log_config_module>
+    CustomLog "{{ letsencrypt_log_dir }}/acme-apache-access.log" common
+</IfModule>
+
+{% if letsencrypt_logging_debug | bool %}
+LogLevel info
+{% endif %}
+
+{% if not kolla_same_external_internal_vip | bool %}
+<Directory "/www/data/{{ kolla_external_fqdn }}">
+    AllowOverride None
+    Options None
+    Require all granted
+</Directory>
+
+{% endif %}
+<Directory "/www/data/{{ kolla_internal_fqdn }}">
+    AllowOverride None
+    Options None
+    Require all granted
+</Directory>
+
+{% if not kolla_same_external_internal_vip | bool %}
+<VirtualHost *:{{ letsencrypt_acme_port }}>
+  DocumentRoot "/www/data/{{ kolla_external_fqdn }}"
+  ServerName {{ kolla_external_fqdn }}
+  ErrorLog "{{ letsencrypt_log_dir }}/{{ kolla_external_fqdn }}-error_log"
+  TransferLog "{{ letsencrypt_log_dir }}/{{ kolla_external_fqdn }}-access_log"
+</VirtualHost>
+
+{% endif %}
+<VirtualHost *:{{ letsencrypt_acme_port }}>
+  DocumentRoot "/www/data/{{ kolla_internal_fqdn }}"
+  ServerName {{ kolla_internal_fqdn }}
+  ErrorLog "{{ letsencrypt_log_dir }}/{{ kolla_internal_fqdn }}-error_log"
+  TransferLog "{{ letsencrypt_log_dir }}/{{ kolla_internal_fqdn }}-access_log"
+</VirtualHost>
