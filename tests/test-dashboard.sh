@@ -18,7 +18,9 @@ function check_dashboard {
     )
     if [[ "$TLS_ENABLED" = "True" ]]; then
         args+=(--cacert $OS_CACERT)
+        cat $OS_CACERT
     fi
+
     if ! curl "${args[@]}" $DASHBOARD_URL > $output_path; then
         return 1
     fi
