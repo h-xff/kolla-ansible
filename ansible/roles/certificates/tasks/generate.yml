@@ -67,7 +67,7 @@
         dest: "{{ kolla_external_fqdn_cert }}"
         mode: "0660"
   when:
-    - kolla_enable_tls_external | bool
+    - kolla_enable_tls_external | bool and not enable_letsencrypt | bool
 
 - block:
     - name: Copy the external PEM file to be the internal when internal + external are same network
@@ -77,6 +77,7 @@
         remote_src: yes
         mode: "0660"
   when:
+    - not enable_letsencrypt | bool
     - kolla_enable_tls_external | bool
     - kolla_enable_tls_internal | bool
     - kolla_same_external_internal_vip | bool
@@ -137,5 +138,5 @@
         dest: "{{ kolla_internal_fqdn_cert }}"
         mode: "0660"
   when:
-    - kolla_enable_tls_internal | bool
+    - kolla_enable_tls_internal | bool and not enable_letsencrypt | bool
     - not kolla_same_external_internal_vip | bool
