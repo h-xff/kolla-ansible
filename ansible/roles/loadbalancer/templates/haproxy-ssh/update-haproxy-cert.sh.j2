@@ -1,0 +1,8 @@
+# backup the letsencrypt certificate
+cp /etc/letsencrypt/$1.pem /etc/letsencrypt/$1.pem.$(date +%Y%m%d%H%M%S)
+# replace old certificate with the new certificate
+cp /etc/letsencrypt/$2.pem /etc/letsencrypt/$1.pem
+# update haproxy with new certificate
+echo -e "set ssl cert /etc/letsencrypt/$1.pem <<\n$(cat /etc/letsencrypt/$1.pem)\n" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock  -
+echo "commit ssl cert /etc/letsencrypt/$1.pem" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock -
+echo "show ssl cert /etc/letsencrypt/$1.pem" | socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock  -
