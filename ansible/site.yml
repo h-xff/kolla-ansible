@@ -1,4 +1,13 @@
 ---
+- name: Prepare the Ansible environment
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Override Ansible Python interpreter
+      set_fact:
+        ansible_python_interpreter: "{{ virtualenv }}/bin/python"
+      when: virtualenv is not none
+
 - import_playbook: gather-facts.yml
 
 # NOTE(mgoddard): In large environments, even tasks that are skipped can take a

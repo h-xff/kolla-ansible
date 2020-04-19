@@ -1,10 +1,4 @@
 ---
-{% if ansible_os_family == 'Debian' %}
-# Force the use of python3 on Debian and Ubuntu remote hosts. These distros
-# typically have an unversioned Python interpreter which links to python2.7.
-ansible_python_interpreter: /usr/bin/python3
-{% endif %}
-
 kolla_base_distro: "{{ base_distro }}"
 kolla_install_type: "{{ install_type }}"
 network_interface: "{{ api_interface_name }}"
@@ -14,6 +8,8 @@ docker_custom_config:
   debug: true
   registry-mirrors:
     - {{ infra_dockerhub_mirror }}
+
+virtualenv: /opt/kolla-target-host-venv
 
 # Use a random router id, otherwise it may result in the same router id
 # in the CI gate.
