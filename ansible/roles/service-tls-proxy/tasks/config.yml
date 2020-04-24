@@ -1,0 +1,52 @@
+---
+- name: "{{ project_name }} | Ensuring config directories exist"
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}/"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - item.value.host_in_groups | bool
+    - item.value.enabled | bool
+  with_dict: "{{ tls_proxy_services }}"
+
+- include_tasks: copy-certs.yml
+
+- name: "{{ project_name }} | Creating backend internal PEM File"
+  assemble:
+    src: "{{ node_config_directory }}/{{ item.key }}/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ project_name }}-cert-and-key.pem"
+    mode: "0660"
+    regexp: "^{{ project_name }}-(cert|key)\\.pem$"
+    remote_src: true
+  become: true
+  with_dict: "{{ tls_proxy_services }}"
+
+- name: "{{ project_name }} | Copying over {{ project_name }}-haproxy-tls.cfg"
+  vars:
+    tls_proxy: "{{ tls_proxy_services['tls-proxy'] }}"
+  template:
+    src: "{{ role_path }}/templates/haproxy-tls-proxy.cfg.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/haproxy-tls-proxy.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - tls_proxy.host_in_groups | bool
+  notify:
+    - "Restart {{ project_name }} tls-proxy container"
+  with_dict: "{{ tls_proxy_services }}"
+
+- name: "{{ project_name }} | Copying over config.json files for services"
+  template:
+    src: "haproxy-tls-proxy.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ tls_proxy_services }}"
+  notify:
+    - "Restart {{ project_name }} tls-proxy container"

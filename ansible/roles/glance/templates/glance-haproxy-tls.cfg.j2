@@ -1,0 +1,32 @@
+#jinja2: lstrip_blocks: True
+global
+    chroot /var/lib/haproxy
+    user glance
+    group glance
+    daemon
+    log {{ syslog_tls_proxy_server }}:{{ syslog_udp_port }} {{ syslog_tls_proxy_facility }}
+    maxconn {{ tls_proxy_max_connections }}
+    nbproc {{ tls_proxy_processes }}
+    {% if (tls_proxy_processes | int > 1) and (tls_proxy_process_cpu_map | bool) %}
+        {% for cpu_idx in range(0, tls_proxy_processes) %}
+    cpu-map {{ cpu_idx + 1 }} {{ cpu_idx }}
+        {% endfor %}
+    {% endif %}
+    {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
+    ssl-default-bind-ciphers DEFAULT:!MEDIUM:!3DES
+    ssl-default-bind-options no-sslv3 no-tlsv10 no-tlsv11
+    tune.ssl.default-dh-param 4096
+    {% endif %}
+
+defaults
+    log global
+    option redispatch
+    retries 3
+    timeout http-request {{ tls_proxy_http_request_timeout }}
+    timeout queue {{ tls_proxy_queue_timeout }}
+    timeout connect {{ tls_proxy_connect_timeout }}
+    timeout client {{ tls_proxy_client_timeout }}
+    timeout server {{ tls_proxy_server_timeout }}
+    timeout check {{ tls_proxy_check_timeout }}
+    balance {{ tls_proxy_defaults_balance }}
+    maxconn {{ tls_proxy_defaults_max_connections }}
