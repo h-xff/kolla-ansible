@@ -37,7 +37,49 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or glance_enable_tls_backend | bool
+
+- name: Create private certificate directory
+  file:
+    path: "{{ node_config_directory }}/glance-haproxy-tls/private/certs"
+    state: "directory"
+    recurse: yes
+    mode: "0770"
+  when:
+    - glance_enable_tls_backend | bool
+
+- name: Copying CA Certificate File
+  copy:
+    src: "{{ kolla_tls_backend_cert }}"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/private/certs"
+    mode: "0660"
+  when:
+    - glance_enable_tls_backend | bool
+
+- name: Creating internal CA Certificate File
+  copy:
+    src: "{{ kolla_tls_backend_key }}"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/private/certs"
+    mode: "0660"
+  when:
+    - glance_enable_tls_backend | bool
+
+- name: Creating internal Server PEM File
+  assemble:
+    src: "{{ node_config_directory }}/glance-haproxy-tls/private/certs"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/private/glance-backend-tls.pem"
+    mode: "0660"
+  when:
+    - glance_enable_tls_backend | bool
+
+- name: Creating internal CA Certificate File
+  copy:
+    src: "{{ kolla_tls_backend_key }}"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/private/certs"
+    mode: "0660"
+  when:
+    - glance_enable_tls_backend | bool
+
 
 - name: Copying over config.json files for services
   template:
@@ -52,25 +94,49 @@
   notify:
     - Restart {{ item.key }} container
 
-- name: Copying over glance-*.conf
+- name: Copying over glance-api.conf
   vars:
-    service_name: "{{ item.key }}"
+    glance_api: "{{ glance_services['glance-api'] }}"
   merge_configs:
     sources:
-      - "{{ role_path }}/templates/{{ item.key }}.conf.j2"
+      - "{{ role_path }}/templates/glance-api.conf.j2"
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/glance.conf"
-      - "{{ node_custom_config }}/glance/{{ item.key }}.conf"
-      - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/{{ item.key }}.conf"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ item.key }}.conf"
+      - "{{ node_custom_config }}/glance/glance-api.conf"
+      - "{{ node_custom_config }}/glance/{{ inventory_hostname }}/glance-api.conf"
+    dest: "{{ node_config_directory }}/glance-api/glance-api.conf"
     mode: "0660"
   become: true
   when:
-    - item.value.enabled | bool
-    - item.value.host_in_groups | bool
-  with_dict: "{{ glance_services }}"
+    - glance_api.enabled | bool
+    - glance_api.host_in_groups | bool
   notify:
-    - Restart {{ item.key }} container
+    - Restart glance-api container
+
+- name: Copying over haproxy-run.sh
+  vars:
+    glance_haproxy_tls: "{{ glance_services['glance-haproxy-tls'] }}"
+  copy:
+    src: "{{ role_path }}/templates/haproxy_run.sh.j2"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/haproxy_run.sh"
+    mode: "0660"
+  become: true
+  when:
+    - glance_haproxy_tls.enabled | bool
+
+- name: Copying over glance-haproxy-tls.cfg
+  vars:
+    glance_haproxy_tls: "{{ glance_services['glance-haproxy-tls'] }}"
+  template:
+    src: "{{ role_path }}/templates/glance-haproxy-tls.cfg.j2"
+    dest: "{{ node_config_directory }}/glance-haproxy-tls/glance-haproxy-tls.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - glance_haproxy_tls.enabled | bool
+    - glance_haproxy_tls.host_in_groups | bool
+  notify:
+    - Restart glance-haproxy-tls container
 
 - name: Copying over glance-cache.conf for glance_api
   vars:
@@ -111,18 +177,19 @@
     - Restart glance-api container
 
 - name: Copying over existing policy file
+  vars:
+    glance_api: "{{ glance_services['glance-api'] }}"
   template:
     src: "{{ glance_policy_file_path }}"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ glance_policy_file }}"
+    dest: "{{ node_config_directory }}/glance-api/{{ glance_policy_file }}"
     mode: "0660"
   become: true
   when:
     - glance_policy_file is defined
-    - item.value.host_in_groups | bool
-    - item.value.enabled | bool
-  with_dict: "{{ glance_services }}"
+    - glance_api.host_in_groups | bool
+    - glance_api.enabled | bool
   notify:
-    - Restart {{ item.key }} container
+    - Restart glance-api container
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
