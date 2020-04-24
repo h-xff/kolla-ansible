@@ -1,0 +1,12 @@
+---
+- name: "{{ project_name }} | Stop tls-proxy service"
+  vars:
+    tls_proxy: "{{ tls_proxy_services['tls-proxy'] }}"
+  become: true
+  kolla_docker:
+    action: "stop_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ tls_proxy.container_name }}"
+  when:
+    - tls_proxy.host_in_groups | bool
+    - tls_proxy.enabled | bool
