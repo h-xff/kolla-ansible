@@ -2,6 +2,37 @@
 #
 # This script can be used to interact with kolla via ansible.
 
+function check_environment_coherence {
+    local ansible_path
+    ansible_path=$(which ansible)
+
+    if [[ -z "$ansible_path" ]]; then
+        echo "ERROR: Ansible is not installed in the current (virtual) environment." >&2
+        exit 1
+    fi
+
+    local ansible_python_path
+    ansible_python_path=$(head -n 1 "$ansible_path")
+    ansible_python_path=${ansible_python_path#\#\!}
+
+    if [[ -z "$ansible_python_path" ]]; then
+        echo "ERROR: Ansible script is malformed (missing shebang line)." >&2
+        exit 1
+    fi
+
+    if ! "$ansible_python_path" --version >/dev/null; then
+        echo "ERROR: Ansible Python is not functional." >&2
+        exit 1
+    fi
+
+    # Check for existence of kolla_ansible module using Ansible's Python.
+    if ! "$ansible_python_path" -c 'import kolla_ansible' &>/dev/null; then
+        echo "ERROR: kolla_ansible has to be available in the Ansible PYTHONPATH." >&2
+        echo "Please install both in the same (virtual) environment." >&2
+        exit 1
+    fi
+}
+
 function check_ansible_compatibility {
     ANSIBLE_VERSION_MIN=2.8
     ANSIBLE_VERSION_MAX=2.9
@@ -15,8 +46,8 @@ function check_ansible_compatibility {
 }
 
 function find_base_dir {
-    local real_path=$(python3 -c "import os;print(os.path.realpath('$0'))")
-    local dir_name="$(dirname "$real_path")"
+    local dir_name
+    dir_name=$(cd "$(dirname "$0")" &>/dev/null && pwd)
     if [ -z "$SNAP" ]; then
         if [[ ${dir_name} == "/usr/bin" ]]; then
             BASEDIR=/usr/share/kolla-ansible
@@ -131,6 +162,8 @@ prune-images
 EOF
 }
 
+check_environment_coherence
+
 check_ansible_compatibility
 
 SHORT_OPTS="hi:p:t:k:e:v"
@@ -138,12 +171,6 @@ LONG_OPTS="help,inventory:,playbook:,skip-tags:,tags:,key:,extra:,verbose,config
 
 RAW_ARGS="$*"
 ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
-
-# Check for existence of kolla_ansible module using python3 interpreter.
-if ! python3 -c 'import kolla_ansible' &>/dev/null; then
-    echo "ERROR: kolla_ansible has to be available in the PYTHONPATH (e.g. installed)" >&2
-    exit 1
-fi
 
 eval set -- "$ARGS"
 
