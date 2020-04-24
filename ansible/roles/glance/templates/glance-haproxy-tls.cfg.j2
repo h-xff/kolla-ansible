@@ -1,0 +1,15 @@
+defaults
+    timeout connect 10s
+    timeout client 30s
+    timeout server 30s
+    log 127.0.0.1 local0
+    mode http
+    option httplog
+    maxconn 3000
+
+frontend glance_backend_tls
+    bind {{ api_interface_address }}:{{ glance_api_listen_port }} ssl crt /etc/glance/private/glance-backend-tls.pem
+    default_backend web_servers
+
+backend web_servers
+    server glance-api 127.0.0.1:{{ glance_api_listen_port }} check
