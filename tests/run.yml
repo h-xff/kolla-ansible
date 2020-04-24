@@ -595,6 +595,12 @@
           environment:
             SCENARIO: "{{ scenario }}"
           when: openstack_core_tested
+
+        - name: Run test-swift.sh script
+          command:
+            cmd: tests/test-swift.sh
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == 'swift'
       when: is_upgrade
 
     # Bifrost testing.
