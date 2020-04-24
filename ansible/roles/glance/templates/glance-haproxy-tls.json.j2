@@ -1,0 +1,24 @@
+{
+    "command": "xargs /usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/glance/glance-haproxy-tls.cfg",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/glance-haproxy-tls.cfg",
+            "dest": "/etc/glance/glance-haproxy-tls.cfg",
+            "owner": "glance",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/glance-cert-and-key.pem",
+            "dest": "/etc/glance/glance-cert-and-key.pem",
+            "owner": "glance",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/glance",
+            "owner": "glance:glance",
+            "recurse": true
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+defaults
+    timeout connect 10s
+    timeout client {{ haproxy_glance_api_client_timeout }}
+    timeout server {{ haproxy_glance_api_server_timeout }}
+    log 127.0.0.1 local0
+    mode http
+    option httplog
+    maxconn 3000
+
+frontend glance_backend_tls
+    bind {{ api_interface_address }}:{{ glance_api_listen_port }} ssl crt /etc/glance/glance-cert-and-key.pem
+    default_backend glance_api
+
+backend glance_api
+    server glance-api 127.0.0.1:{{ glance_api_listen_port }} check
