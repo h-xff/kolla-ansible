@@ -34,11 +34,10 @@ glance_services:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
         custom_member_list: "{{ haproxy_members.split(';') }}"
 
-
 ####################
 # HAProxy
 ####################
-haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5{% if (glance_enable_tls_backend | bool) %} ssl verify required ca-file {{ haproxy_backend_cacert }}{% endif %};{% endfor %}"
 
 ####################
 # Keystone
@@ -166,3 +165,8 @@ vmware_datastore_name:
 ###################
 # Default maximum size of 10Gb
 glance_cache_max_size: "10737418240"
+
+####################
+# TLS
+####################
+glance_enable_tls_backend: "{{ kolla_enable_tls_backend }}"

@@ -1,0 +1,24 @@
+{
+    "command": "/usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/tls-proxy/haproxy-tls-proxy.cfg",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/haproxy-tls-proxy.cfg",
+            "dest": "/etc/tls-proxy/haproxy-tls-proxy.cfg",
+            "owner": "{{ project_name }}",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/{{ project_name }}-cert-and-key.pem",
+            "dest": "/etc/tls-proxy/{{ project_name }}-cert-and-key.pem",
+            "owner": "{{ project_name }}",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/tls-proxy",
+            "owner": "{{ project_name }}:{{ project_name }}",
+            "recurse": true
+        }
+    ]
+}

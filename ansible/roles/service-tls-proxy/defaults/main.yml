@@ -1,0 +1,75 @@
+---
+tls_proxy_services:
+  tls-proxy:
+    container_name: "{{ project_name }}_tls_proxy"
+    group: "{{ service_group }}"
+    host_in_groups: "{{ service_host_in_groups }}"
+    enabled: "{{ kolla_enable_tls_backend }}"
+    image: "{{ haproxy_tls_proxy_image_full }}"
+    volumes: "{{ haproxy_tls_proxy_default_volumes + haproxy_tls_proxy_extra_volumes }}"
+    dimensions: "{{ haproxy_tls_proxy_dimensions }}"
+    haproxy:
+      haproxy_tls_proxy:
+        enabled: true
+        mode: "http"
+        external: false
+        port: "{{ service_port }}"
+        frontend_http_extra:
+          - "timeout client {{ tls_proxy_client_timeout }}"
+        backend_http_extra:
+          - "timeout server {{ tls_proxy_server_timeout }}"
+        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
+        tls_backend: "yes"
+      haproxy_tls_proxy_external:
+        enabled: true
+        mode: "http"
+        external: true
+        port: "{{ service_port }}"
+        frontend_http_extra:
+          - "timeout client {{ tls_proxy_client_timeout }}"
+        backend_http_extra:
+          - "timeout server {{ tls_proxy_server_timeout }}"
+        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
+        tls_backend: "yes"
+
+haproxy_tls_proxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ kolla_install_type }}-haproxy"
+haproxy_tls_proxy_tag: "{{ openstack_tag }}"
+haproxy_tls_proxy_image_full: "{{ haproxy_tls_proxy_image }}:{{ haproxy_tls_proxy_tag }}"
+
+haproxy_tls_proxy_dimensions: "{{ default_container_dimensions }}"
+
+haproxy_tls_proxy_default_volumes:
+  - "{{ node_config_directory }}/tls-proxy/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if kolla_base_distro in ['debian', 'ubuntu'] else '' }}"
+
+haproxy_tls_proxy_extra_volumes: "{{ default_extra_volumes }}"
+
+
+####################
+# HAProxy
+####################
+haproxy_tls_members: "{% for host in service_hosts %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ service_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
+
+
+####################
+# Backend TLS proxy
+####################
+syslog_tls_proxy_server: "{{ api_interface_address }}"
+syslog_tls_proxy_facility: "local2"
+
+tls_proxy_max_connections: 40000
+tls_proxy_processes: 1
+tls_proxy_process_cpu_map: "no"
+# Matches the mariadb 10000 max connections limit
+tls_proxy_defaults_max_connections: 10000
+tls_proxy_http_request_timeout: "10s"
+tls_proxy_queue_timeout: "1m"
+tls_proxy_connect_timeout: "10s"
+tls_proxy_client_timeout: "1m"
+tls_proxy_server_timeout: "1m"
+tls_proxy_check_timeout: "10s"
+
+# Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
+tls_proxy_defaults_balance: "roundrobin"
