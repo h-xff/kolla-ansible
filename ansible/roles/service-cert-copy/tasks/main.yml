@@ -9,7 +9,7 @@
     - kolla_copy_ca_into_containers | bool
   with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - "{{ restart_task }}"
 
 - name: "{{ project_name }} | Copying over backend internal TLS certificate"
   vars:
@@ -30,7 +30,7 @@
     - item.value.haproxy.values() | selectattr('tls_backend', 'defined') | map(attribute='tls_backend') | map('bool') | select | list | length > 0
   with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - "{{ restart_task }}"
 
 - name: "{{ project_name }} | Copying over backend internal TLS key"
   vars:
@@ -51,4 +51,4 @@
     - item.value.haproxy.values() | selectattr('tls_backend', 'defined') | map(attribute='tls_backend') | map('bool') | select | list | length > 0
   with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - "{{ restart_task }}"

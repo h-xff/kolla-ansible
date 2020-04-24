@@ -1,0 +1,11 @@
+---
+- name: "Deploy a backend tls proxy container for {{ project_name }}"
+  import_role:
+    role: service-tls-proxy
+  vars:
+    service_group: "glance-api"
+    service_hosts: "{{ glance_api_hosts }}"
+    service_listen_port: "{{ glance_api_listen_port }}"
+    service_host_in_groups: "{{ inventory_hostname in glance_api_hosts }}"
+    service_port: "{{ glance_api_port }}"
+    project_name: "glance"
