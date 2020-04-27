@@ -1,0 +1,159 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "1f493fa4_37542353",
+        "filename": "ansible/roles/glance/defaults/main.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "Why not use config.json?",
+      "range": {
+        "startLine": 144,
+        "startChar": 0,
+        "endLine": 145,
+        "endChar": 106
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_d764df24",
+        "filename": "ansible/roles/glance/tasks/config.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "I think you just need one task here. The files should have been copied into place in copy-certs.yml, and are at {{ node_config_directory }}/glance-haproxy-tls/glance-cert.pem and {{ node_config_directory }}/glance-haproxy-tls/glance-key.pem.\n\nSo you could do something like this:\n\n- name: Creating backend internal PEM File\n  assemble:\n    src: \"{{ node_config_directory }}/glance-haproxy-tls/\"\n    dest: \"{{ node_config_directory }}/glance-haproxy-tls/glance-cert-and-key.pem\"\n    mode: \"0660\"\n    regexp: \"^glance-(cert|key)\\.pem$\"\n    remote_src: true\n  when:\n    - glance_enable_tls_backend | bool",
+      "range": {
+        "startLine": 67,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 38
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_f76f5bf9",
+        "filename": "ansible/roles/glance/tasks/config.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "I don\u0027t think we need this complexity for a single service.",
+      "range": {
+        "startLine": 107,
+        "startChar": 0,
+        "endLine": 130,
+        "endChar": 42
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_173927f1",
+        "filename": "ansible/roles/glance/templates/glance-haproxy-tls.cfg.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "These should probably use haproxy_glance_api_client_timeout and haproxy_glance_api_server_timeout.",
+      "range": {
+        "startLine": 3,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 22
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_b73793ff",
+        "filename": "ansible/roles/glance/templates/glance-haproxy-tls.cfg.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": ":( logging is a pain with HAProxy. Might need a new facility.",
+      "range": {
+        "startLine": 5,
+        "startChar": 18,
+        "endLine": 5,
+        "endChar": 24
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_f748fb87",
+        "filename": "ansible/roles/glance/templates/glance-haproxy-tls.cfg.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "glance_api",
+      "range": {
+        "startLine": 14,
+        "startChar": 8,
+        "endLine": 14,
+        "endChar": 19
+      },
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_d71b3f7e",
+        "filename": "ansible/roles/glance/templates/haproxy_run.sh.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-27T11:24:45Z",
+      "side": 1,
+      "message": "No need for this script - just put this in config.json.",
+      "revId": "e08130384f777ee15d8061f59dfafa02ba6432c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
