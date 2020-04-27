@@ -1,5 +1,5 @@
 ---
-- name: Deploy haproxy containers
+- name: Check HA containers
   become: true
   kolla_docker:
     action: "compare_container"
@@ -14,4 +14,4 @@
     - item.value.enabled | bool
   with_dict: "{{ haproxy_services }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - Restart HA containers

@@ -37,7 +37,7 @@
     - item.value.enabled | bool
   with_dict: "{{ haproxy_services }}"
   notify:
-    - "Restart {{ item.key }} container"
+    - Restart HA containers
 
 - name: Copying over haproxy.cfg
   vars:
@@ -55,7 +55,7 @@
     - "{{ node_custom_config }}/haproxy/haproxy_main.cfg"
     - "haproxy_main.cfg.j2"
   notify:
-    - Restart haproxy container
+    - Restart HA containers
 
 - name: Copying over custom haproxy services configuration
   vars:
@@ -71,7 +71,7 @@
   with_fileglob:
     - "{{ node_custom_config }}/haproxy/services.d/*.cfg"
   notify:
-    - Restart haproxy container
+    - Restart HA containers
 
 - name: Copying over keepalived.conf
   vars:
@@ -89,7 +89,7 @@
     - "{{ node_custom_config }}/keepalived/keepalived.conf"
     - "keepalived.conf.j2"
   notify:
-    - Restart keepalived container
+    - Restart HA containers
 
 - name: Copying over haproxy.pem
   vars:
@@ -106,7 +106,7 @@
   with_items:
     - "haproxy.pem"
   notify:
-    - Restart haproxy container
+    - Restart HA containers
 
 - name: Copying over haproxy-internal.pem
   vars:
@@ -123,7 +123,7 @@
   with_items:
     - "haproxy-internal.pem"
   notify:
-    - Restart haproxy container
+    - Restart HA containers
 
 - include_tasks: copy-certs.yml
   when:
@@ -145,7 +145,7 @@
     - "{{ node_custom_config }}/haproxy/haproxy_run.sh"
     - "haproxy_run.sh.j2"
   notify:
-    - Restart haproxy container
+    - Restart HA containers
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
