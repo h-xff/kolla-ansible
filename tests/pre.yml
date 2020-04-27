@@ -25,10 +25,24 @@
   tasks:
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
-    - name: Install gawk
+    - name: Install gawk and Python modules
       package:
-        name: gawk
+        name:
+        - gawk
+        - python3-pip
+        - python3-setuptools
+        - python3-virtualenv
+        - python3-wheel
       become: true
+
+      # NOTE(hrw): On RedHat systems it is part of python3-virtualenv
+    - name: Install virtualenv on Debian systems
+      package:
+        name:
+        - virtualenv
+      become: true
+      when:
+        ansible_os_family == "Debian"
 
     - name: Ensure /tmp/logs/ dir
       file:
