@@ -48,6 +48,30 @@
     },
     {
       "key": {
+        "uuid": "1f493fa4_a3ce1e2a",
+        "filename": "ansible/roles/glance/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-28T09:44:40Z",
+      "side": 1,
+      "message": "It\u0027s required for the certs to be copied.",
+      "parentUuid": "1f493fa4_d8223552",
+      "range": {
+        "startLine": 55,
+        "startChar": 8,
+        "endLine": 55,
+        "endChar": 26
+      },
+      "revId": "bf692c7f5fcb4e7318c6b5079f326c08be719274",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1f493fa4_3866b9c2",
         "filename": "ansible/roles/glance/defaults/main.yml",
         "patchSetId": 4
@@ -71,6 +95,30 @@
     },
     {
       "key": {
+        "uuid": "1f493fa4_23e20ea1",
+        "filename": "ansible/roles/glance/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-28T09:44:40Z",
+      "side": 1,
+      "message": "If TLS backend is enabled, we want glance_haproxy_tls to be the backend configured in (main) HAProxy, otherwise glance-api is configured as the backend. Doing it this way means we can use the existing service-cert-copy role to copy the certs into the glance_haproxy_tls config dir.",
+      "parentUuid": "1f493fa4_3866b9c2",
+      "range": {
+        "startLine": 44,
+        "startChar": 0,
+        "endLine": 66,
+        "endChar": 26
+      },
+      "revId": "bf692c7f5fcb4e7318c6b5079f326c08be719274",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1f493fa4_b8712979",
         "filename": "ansible/roles/glance/defaults/main.yml",
         "patchSetId": 4
@@ -82,6 +130,23 @@
       "writtenOn": "2020-04-28T08:16:13Z",
       "side": 1,
       "message": "and timezone too",
+      "revId": "bf692c7f5fcb4e7318c6b5079f326c08be719274",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1f493fa4_3e050112",
+        "filename": "ansible/roles/glance/templates/glance-haproxy-tls.cfg.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-04-28T09:44:40Z",
+      "side": 1,
+      "message": "Comparing with the main HAProxy config:\n\nglobal\n    chroot /var/lib/haproxy\n    user haproxy\n    group haproxy\n    daemon\n    log {{ syslog_server }}:{{ syslog_udp_port }} {{ syslog_haproxy_facility }}\n    maxconn {{ haproxy_max_connections }}\n    nbproc {{ haproxy_processes }}\n    {% if (haproxy_processes | int \u003e 1) and (haproxy_process_cpu_map | bool) %}\n        {% for cpu_idx in range(0, haproxy_processes) %}\n    cpu-map {{ cpu_idx + 1 }} {{ cpu_idx }}\n        {% endfor %}\n    {% endif %}\n    stats socket /var/lib/kolla/haproxy/haproxy.sock group kolla mode 660 \n    {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}\n    ssl-default-bind-ciphers DEFAULT:!MEDIUM:!3DES\n    ssl-default-bind-options no-sslv3 no-tlsv10 no-tlsv11\n    tune.ssl.default-dh-param 4096\n    {% endif %}\n    {% if kolla_enable_tls_internal | bool or kolla_enable_tls_external | bool %}\n    ca-base {{ haproxy_backend_cacert_dir }}\n    {% endif %}\n\ndefaults\n    log global\n    option redispatch\n    retries 3\n    timeout http-request {{ haproxy_http_request_timeout }}\n    timeout queue {{ haproxy_queue_timeout }}\n    timeout connect {{ haproxy_connect_timeout }}\n    timeout client {{ haproxy_client_timeout }}\n    timeout server {{ haproxy_server_timeout }}\n    timeout check {{ haproxy_check_timeout }}\n    balance {{ haproxy_defaults_balance }}\n    maxconn {{ haproxy_defaults_max_connections }}\n\nOf these we can probably do without stats stuff, switch user/group to glance, and ignore ca-base. Syslog facility should be changed, and fluentd config updated to consume it.",
       "revId": "bf692c7f5fcb4e7318c6b5079f326c08be719274",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
