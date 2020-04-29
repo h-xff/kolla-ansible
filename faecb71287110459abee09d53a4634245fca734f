@@ -76,6 +76,24 @@
     },
     {
       "key": {
+        "uuid": "1f493fa4_6fcdf483",
+        "filename": "ansible/roles/prometheus/tasks/config.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 28048
+      },
+      "writtenOn": "2020-04-29T14:32:00Z",
+      "side": 1,
+      "message": "Hard to support that with the current implementation of extend lists as you may want to completely override the scrape targets on one particular host. One workaround to prevent duplication would be to symlink files from the less specific directory into the more specific one. \n\nAnother option would be to use a meta-key to do merging on a case by case basis. Here is what that could look like:\n\n  _kolla_ansible_extend_list: [\"scrape_config\"]\n\n  scape_config:\n    - item1\n\n  nested:\n    _kolla_ansible_extend_list: [\"key1\"]\n    key1:\n      - item1\n    key2:\n      - item1\n\nThe default behaviour would be to replace. The meta-key would be stripped from the final output.\n\nThoughts anyone?",
+      "parentUuid": "1f493fa4_7e1029a9",
+      "revId": "faecb71287110459abee09d53a4634245fca734f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1f493fa4_7e37894e",
         "filename": "ansible/roles/prometheus/tasks/config.yml",
         "patchSetId": 9
