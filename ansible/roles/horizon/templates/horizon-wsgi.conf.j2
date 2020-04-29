@@ -1,0 +1,43 @@
+{% set log_dir = '/var/log/kolla/horizon' %}
+{% if horizon_install_type == 'binary' %}
+    {% set python_path = '/usr/lib/python3/dist-packages' if kolla_base_distro in ['debian', 'ubuntu'] else '/usr/lib/python' ~ distro_python_version ~ '/site-packages' %}
+{% else %}
+    {% set python_path = '/var/lib/kolla/venv/lib/python' + distro_python_version + '/site-packages' %}
+{% endif %}
+{% set wsgi_directory = '/usr/bin' if horizon_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+{% if horizon_enable_tls_backend | bool %}
+LoadModule ssl_module /usr/lib/apache2/modules/mod_ssl.so
+{% endif %}
+Listen {{ api_interface_address | put_address_in_context('url') }}:{{ horizon_api_listen_port }}
+
+ServerSignature Off
+ServerTokens Prod
+TraceEnable off
+
+{% if horizon_logging_debug | bool %}
+LogLevel info
+{% endif %}
+
+<VirtualHost *:{{ horizon_api_listen_port }}>
+    WSGIDaemonProcess horizon-api processes={{ openstack_service_workers }} threads=1 user=horizon group=horizon display-name=%{GROUP} python-path={{ python_path }}
+    WSGIProcessGroup horizon-api
+    WSGIScriptAlias / {{ wsgi_directory }}/horizon-api
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIPassAuthorization On
+    <IfVersion >= 2.4>
+      ErrorLogFormat "%{cu}t %M"
+    </IfVersion>
+    ErrorLog "{{ log_dir }}/horizon-api.log"
+    LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
+    CustomLog "{{ log_dir }}/horizon-api-access.log" logformat
+    <Directory {{ wsgi_directory }}>
+        <Files horizon-api>
+            Require all granted
+        </Files>
+    </Directory>
+    {% if horizon_enable_tls_backend | bool %}
+        SSLEngine on
+        SSLCertificateFile /etc/horizon/certs/horizon-cert.pem
+        SSLCertificateKeyFile /etc/horizon/certs/horizon-key.pem
+    {% endif %}
+</VirtualHost>
