@@ -6,6 +6,7 @@
     module_args:
       url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ grafana_server_port }}/login"
       status_code: 200
+      validate_certs: "{{ 'no' if enable_self_signed_certificates | bool else 'yes' }}"
   register: result
   until: result.get('status') == 200
   retries: 30
@@ -25,6 +26,7 @@
       body_format: json
       force_basic_auth: yes
       status_code: 200, 409
+      validate_certs: "{{ 'no' if enable_self_signed_certificates | bool else 'yes' }}"
   register: response
   run_once: True
   changed_when: response.status == 200
@@ -44,6 +46,7 @@
       password: "{{ grafana_admin_password }}"
       force_basic_auth: yes
       status_code: 200
+      validate_certs: "{{ 'no' if enable_self_signed_certificates | bool else 'yes' }}"
   register: grafana_response
   changed_when: grafana_response.status == 200
   run_once: true
