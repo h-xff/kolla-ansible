@@ -6,6 +6,7 @@
     module_args:
       url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_grafana_server_port }}/login"
       status_code: 200
+      validate_certs: "no"
   register: result
   until: result.get('status') == 200
   retries: 10
@@ -27,6 +28,7 @@
       password: '{{ monasca_grafana_admin_password }}'
       return_content: true
       force_basic_auth: true
+      validate_certs: "no"
   run_once: True
   register: monasca_grafana_orgs
 
@@ -45,6 +47,7 @@
       body_format: json
       body: "{{ monasca_orgs_body | to_json }}"
       force_basic_auth: true
+      validate_certs: "no"
   run_once: True
   when: monasca_grafana_control_plane_org not in monasca_grafana_orgs.json|map(attribute='name')|unique
 
@@ -59,6 +62,7 @@
       password: '{{ monasca_grafana_admin_password }}'
       return_content: true
       force_basic_auth: true
+      validate_certs: "no"
   run_once: True
   register: monasca_grafana_conf_org
 
@@ -79,6 +83,7 @@
       force_basic_auth: true
       body_format: json
       status_code: 200, 409
+      validate_certs: "no"
   register: monasca_grafana_add_user_response
   run_once: True
   changed_when: monasca_grafana_add_user_response.status == 200
@@ -95,6 +100,7 @@
       user: '{{ monasca_grafana_admin_username }}'
       password: '{{ monasca_grafana_admin_password }}'
       force_basic_auth: true
+      validate_certs: "no"
   run_once: True
 
 - name: Enable Monasca Grafana datasource for control plane organisation
@@ -110,6 +116,7 @@
       body_format: json
       force_basic_auth: true
       status_code: 200, 409
+      validate_certs: "no"
   register: monasca_grafana_datasource_response
   run_once: True
   changed_when: monasca_grafana_datasource_response.status == 200
