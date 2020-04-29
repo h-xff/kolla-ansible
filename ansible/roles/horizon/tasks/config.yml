@@ -133,9 +133,23 @@
   notify:
     - Restart horizon container
 
+- name: Copying over horizon wsgi configuration
+  become: true
+  vars:
+    service: "{{ horizon_services['horizon'] }}"
+  template:
+    src: "horizon-wsgi.conf.j2"
+    dest: "{{ node_config_directory }}/horizion/horizion-wsgi.conf"
+    mode: "0660"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart horizion container
+
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or horizon_enable_tls_backend | bool
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
