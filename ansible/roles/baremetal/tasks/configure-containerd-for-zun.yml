@@ -33,18 +33,3 @@
     dest: "{{ cni_bin_dir }}/zun-cni"
     mode: "0775"
   become: True
-
-- name: Copying over containerd config
-  template:
-    src: "containerd_config.toml.j2"
-    dest: "/etc/containerd/config.toml"
-    mode: "0660"
-  become: true
-  register: containerd_configured
-
-- name: Restart containerd
-  service:
-    name: containerd
-    state: restarted
-  become: True
-  when: cni_configured.changed or containerd_configured.changed
