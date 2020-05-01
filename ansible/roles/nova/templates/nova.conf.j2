@@ -29,6 +29,10 @@ instance_usage_audit_period = hour
 
 transport_url = {{ rpc_transport_url }}
 
+{% if service_name == "nova-api" and nova_enable_tls_backend | bool %}
+enabled_ssl_apis = osapi_compute
+{% endif %}
+
 [filter_scheduler]
 {% if enable_blazar | bool %}
 available_filters = nova.scheduler.filters.all_filters
@@ -147,12 +151,6 @@ helper_command=sudo nova-rootwrap /etc/nova/rootwrap.conf privsep-helper --confi
 
 [guestfs]
 debug = {{ nova_logging_debug }}
-
-[wsgi]
-api_paste_config = /etc/nova/api-paste.ini
-{% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
-secure_proxy_ssl_header = HTTP_X_FORWARDED_PROTO
-{% endif %}
 
 [scheduler]
 max_attempts = 10
