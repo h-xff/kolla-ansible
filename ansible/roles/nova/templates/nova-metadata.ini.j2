@@ -1,0 +1,17 @@
+[uwsgi]
+{% if nova_enable_tls_backend | bool %}
+https = {{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port }},/etc/nova/certs/nova-cert.pem,/etc/nova/certs/nova-key.pem
+{% else %}
+http = {{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port }}
+{% endif %}
+processes = {{ openstack_service_workers }}
+lazy = true
+vacuum = true
+plugins = python3, logfile, http, https
+add-header = Connection: close
+logger = file:/var/log/kolla/nova/nova-metadata-uwsgi.log
+home = /var/lib/kolla/venv
+wsgi-file = /var/lib/kolla/venv/bin/nova-metadata-wsgi
+uid = nova
+gid = nova
+

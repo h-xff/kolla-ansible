@@ -12,6 +12,56 @@
     - item.value.enabled | bool
   with_dict: "{{ nova_services }}"
 
+- name: Ensuring vassals config directories exist
+  vars:
+    service: "{{ nova_services['nova-api'] }}"
+  file:
+    path: "{{ node_config_directory }}/{{ item }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items:
+    - "nova-api/vassals"
+
+- name: Copying over nova-api.ini
+  vars:
+    service: "{{ nova_services['nova-api'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/nova-api.ini.j2"
+      - "{{ node_custom_config }}/nova/nova-api.ini"
+      - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/nova-api.ini"
+    dest: "{{ node_config_directory }}/nova-api/vassals/nova-api.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart nova-api container
+
+- name: Copying over nova-metadata.ini
+  vars:
+    service: "{{ nova_services['nova-api'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/nova-metadata.ini.j2"
+      - "{{ node_custom_config }}/nova/nova.ini"
+      - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/nova-metadata.ini"
+    dest: "{{ node_config_directory }}/nova-api/vassals/nova-metadata.ini"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart nova-api container
+
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
@@ -33,7 +83,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or nova_enable_tls_backend | bool
 
 - name: Copying over config.json files for services
   become: true
