@@ -49,12 +49,22 @@
     - keystone_ssh.enabled | bool
     - inventory_hostname in groups['keystone']
 
-- name: Checking fernet_token_expiry in globals.yml. Update fernet_token_expiry to allowed value if this task fails
+- name: Checking fernet_token_expiry
   run_once: true
-  command:
-    cmd: awk '/^fernet_token_expiry/ { print $2 }' "{{ node_config }}/globals.yml"
-  delegate_to: localhost
-  register: result
-  changed_when: false
-  failed_when:
-    - result.stdout | regex_replace('(60|120|180|240|300|360|600|720|900|1200|1800|3600|7200|10800|14400|21600|28800|43200|86400|604800)', '') is search(".+")
+  assert:
+    that:
+      - fernet_token_expiry is number
+      # Check that it is not a floating point number
+      - fernet_token_expiry | int == fernet_token_expiry
+      - fernet_token_expiry >= 0
+      # NOTE(wszumski): fernet_rotate_cron_generator.py doesn't support a span
+      # greater than a week.
+      - fernet_token_expiry <= 10800
+    # The suggested values can be equispaced as they can divide 7 days without
+    # remainder.
+    msg: >-
+      fernet_token_expiry must be an integer. You can set this in `globals.yml`.
+      Suggested values are: 60, 120, 180, 240, 360, 720, 1008, 2016, 2520, 3360
+      5040, 10800
+  when:
+    - keystone_token_provider == 'fernet'
