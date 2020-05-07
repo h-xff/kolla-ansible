@@ -1,11 +1,19 @@
 [uwsgi]
-socket = {{ api_interface_address | put_address_in_context('url') }}:{{ barbican_api_listen_port }}
-protocol = http
+master = true
+{% if barbican_enable_tls_backend | bool %}
+https = {{ api_interface_address | put_address_in_context('url') }}:{{ barbican_api_listen_port }},/etc/barbican/certs/barbican-cert.pem,/etc/barbican/certs/barbican-key.pem
+{% else %}
+http = {{ api_interface_address | put_address_in_context('url') }}:{{ barbican_api_listen_port }}
+{% endif %}
 processes = {{ openstack_service_workers }}
-lazy = true
+enable-threads = true
 vacuum = true
+lazy = true
+die-on-term = true
 no-default-app = true
 memory-report = true
-plugins = python
+wsgi-file = /var/lib/kolla/venv/bin/barbican-wsgi-api
+buffer-size = 65535
+hook-master-start = unix_signal:15 gracefully_kill_them_all
+worker-reload-mercy = 90
 paste = config:/etc/barbican/barbican-api-paste.ini
-add-header = Connection: close
