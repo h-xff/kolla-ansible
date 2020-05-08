@@ -819,10 +819,9 @@ class DockerWorker(object):
             self.module.exit_json(**envs)
 
     def get_container_state(self):
-        name = self.params.get('name')
         info = self.get_container_info()
         if not info:
-            self.module.fail_json(msg="No such container: {}".format(name))
+            self.module.exit_json(**{'Status': 'NotExists'})
         else:
             self.module.exit_json(**info['State'])
 

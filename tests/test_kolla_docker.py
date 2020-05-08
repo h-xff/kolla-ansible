@@ -508,6 +508,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.module.exit_json.assert_called_once_with(**State)
 
     def test_get_container_state_negative(self):
+        State = {'Status': u'NotExists'}
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'get_container_state'})
         self.dw.dc.containers.return_value = self.fake_data['containers']
@@ -515,8 +516,7 @@ class TestContainer(base.BaseTestCase):
 
         self.assertFalse(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.module.fail_json.assert_called_once_with(
-            msg="No such container: fake_container")
+        self.dw.module.exit_json.assert_called_once_with(**State)
 
     def test_recreate_or_restart_container_not_container(self):
         self.dw = get_DockerWorker({

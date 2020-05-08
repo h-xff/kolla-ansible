@@ -11,9 +11,20 @@
   group_by:
     key: mariadb_had_volume_{{ mariadb_volume is not changed }}
 
+- name: Get MariaDB container status
+  become: true
+  kolla_docker:
+    action: "get_container_state"
+    name: "mariadb"
+  register: mariadb_container
+
+- name: Divide hosts by their MariaDB container exists
+  group_by:
+    key: mariadb_container_{{ 'exists' if mariadb_container['Status'] != 'NotExists' }}
+
 - name: Establish whether the cluster has already existed
   set_fact:
-    mariadb_cluster_exists: "{{ groups.mariadb_had_volume_True is defined }}"
+    mariadb_cluster_exists: "{{ groups.mariadb_had_volume_True is defined and groups.mariadb_container_exists is defined }}"
 
 - block:
     - name: Check MariaDB service port liveness
