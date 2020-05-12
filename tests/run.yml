@@ -195,11 +195,11 @@
     - name: install kolla-ansible and dependencies
       vars:
         # Test latest ansible version on Ubuntu, minimum supported on others.
-        ansible_version_constraint: "{{ '==2.9.*' if base_distro == 'ubuntu' else '==2.8.*' }}"
+        ansible_version_constraint: "git+https://github.com/stackhpc/ansible@issues/69450#egg=ansible"
       pip:
         name:
           - "{{ kolla_ansible_src_dir }}"
-          - "ansible{{ ansible_version_constraint }}"
+          - "{{ ansible_version_constraint }}"
           - "ara<1.0.0"
         # TODO(mgoddard): Always use pip3 when previous_release is ussuri.
         executable: "pip{{ playbook_python_version }}"
@@ -522,10 +522,10 @@
             - name: install ansible and ARA for python 3
               vars:
                 # Test latest ansible version on Ubuntu, minimum supported on others.
-                ansible_version_constraint: "{{ '==2.9.*' if base_distro == 'ubuntu' else '==2.8.*' }}"
+                ansible_version_constraint: "git+https://github.com/stackhpc/ansible@issues/69450#egg=ansible"
               pip:
                 name:
-                  - "ansible{{ ansible_version_constraint }}"
+                  - "{{ ansible_version_constraint }}"
                   - "ara<1.0.0"
                 executable: pip3
                 extra_args: "-c {{ upper_constraints_file }}"
