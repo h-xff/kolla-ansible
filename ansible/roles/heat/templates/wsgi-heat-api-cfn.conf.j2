@@ -26,6 +26,10 @@ TraceEnable off
     </FilesMatch>
 </Directory>
 
+ErrorLog "{{ heat_log_dir }}/apache-cfn-error.log"
+<IfModule log_config_module>
+CustomLog "{{ heat_log_dir }}/apache-cfn-access.log" common
+</IfModule>
 
 <VirtualHost *:{{ heat_api_cfn_listen_port }}>
     WSGIDaemonProcess heat-api-cfn processes={{ openstack_service_workers }} threads=1 user=heat group=heat display-name=%{GROUP} python-path={{ python_path }}
