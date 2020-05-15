@@ -47,6 +47,16 @@ mariadb_services:
       MYSQL_PASSWORD: ""
       MYSQL_HOST: "{{ api_interface_address }}"
       AVAILABLE_WHEN_DONOR: "1"
+  mariadb_arbitrator:
+    container_name: mariadb_arbitrator
+    group: mariadb_arbitrator
+    enabled: "{{ enable_mariadb_arbitrator | bool }}"
+    image: "{{ mariadb_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/mariadb_arbitrator/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+    dimensions: "{{ mariadb_dimensions }}"
 
 ####################
 # Database

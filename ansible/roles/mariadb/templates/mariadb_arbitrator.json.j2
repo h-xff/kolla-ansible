@@ -1,0 +1,20 @@
+{% set mysql_dir = 'mysql' if kolla_base_distro in ['ubuntu', 'debian'] else '' %}
+{
+    "command": "garbd --cfg /etc/{{ mysql_dir }}/mariadb_arbitrator.cnf --log /var/log/kolla/mariadb/mariadb_arbitrator.log",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/mariadb_arbitrator.cnf",
+            "dest": "/etc/{{ mysql_dir }}/mariadb_arbitrator.cnf",
+            "owner": "mysql",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/mariadb",
+            "owner": "mysql:mysql",
+            "recurse": true
+        }
+    ]
+}
+
