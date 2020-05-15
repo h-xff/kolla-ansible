@@ -442,11 +442,13 @@
   gather_facts: false
   hosts:
     - mariadb
+    - mariadb_arbitrator
     - '&enable_mariadb_True'
   roles:
     - { role: mariadb,
         tags: mariadb,
-        when: enable_mariadb | bool }
+        when: enable_mariadb | bool
+          or enable_mariadb_arbitrator | bool }
 
 - name: Apply role memcached
   gather_facts: false
