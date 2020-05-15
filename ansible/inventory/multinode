@@ -33,11 +33,12 @@ storage01
 localhost       ansible_connection=local
 
 [baremetal:children]
-control
-network
 compute
-storage
+control
 monitoring
+network
+storage
+mariadb_arbitrator
 
 [tls-backend:children]
 control
@@ -48,11 +49,12 @@ control
 haproxy
 
 [chrony:children]
-control
-network
 compute
-storage
+control
 monitoring
+network
+storage
+mariadb_arbitrator
 
 [collectd:children]
 compute
@@ -84,6 +86,7 @@ control
 monitoring
 network
 storage
+mariadb_arbitrator
 
 [elasticsearch:children]
 control
@@ -104,6 +107,9 @@ network
 [mariadb:children]
 control
 
+[mariadb_arbitrator]
+arbitrator01
+
 [rabbitmq:children]
 control
 
@@ -119,12 +125,16 @@ control
 monitoring
 network
 storage
+mariadb_arbitrator
 
 [monasca:children]
 monitoring
 
 [storm:children]
 monitoring
+
+[mongodb:children]
+control
 
 [keystone:children]
 control
@@ -200,6 +210,9 @@ control
 [cyborg:children]
 control
 compute
+
+[congress:children]
+control
 
 [panko:children]
 control
@@ -445,6 +458,9 @@ monasca
 [monasca-grafana:children]
 monasca
 
+[monasca-log-api:children]
+monasca
+
 [monasca-log-transformer:children]
 monasca
 
@@ -574,6 +590,16 @@ compute
 
 [cyborg-conductor:children]
 cyborg
+
+# Congress
+[congress-api:children]
+congress
+
+[congress-datasource:children]
+congress
+
+[congress-policy-engine:children]
+congress
 
 # Panko
 [panko-api:children]
@@ -731,6 +757,7 @@ control
 compute
 network
 storage
+mariadb_arbitrator
 
 [prometheus-mysqld-exporter:children]
 mariadb

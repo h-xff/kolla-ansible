@@ -9,3 +9,4 @@ Admin Guides
    mariadb-backup-and-restore
    production-architecture-guide
    deployment-philosophy
+   mariadb-deploy-arbitrator
