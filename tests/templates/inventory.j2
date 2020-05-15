@@ -30,6 +30,11 @@
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
 {% endfor %}
 
+[mariadb_arbitrator]
+{% for host in hostvars %}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endfor %}
+
 {% if scenario == 'cells' %}
 {% for host in hostvars %}
 {% set cell_name = 'cell' ~ loop.index %}
@@ -52,6 +57,7 @@ network
 compute
 storage
 monitoring
+mariadb_arbitrator
 
 [tls-backend:children]
 control
@@ -67,6 +73,7 @@ network
 compute
 storage
 monitoring
+mariadb_arbitrator
 
 [collectd:children]
 compute
@@ -98,6 +105,7 @@ control
 monitoring
 network
 storage
+mariadb_arbitrator
 
 [elasticsearch:children]
 control
@@ -133,6 +141,7 @@ control
 monitoring
 network
 storage
+mariadb_arbitrator
 
 [monasca:children]
 monitoring
@@ -742,6 +751,7 @@ control
 compute
 network
 storage
+mariadb_arbitrator
 
 [prometheus-mysqld-exporter:children]
 mariadb
