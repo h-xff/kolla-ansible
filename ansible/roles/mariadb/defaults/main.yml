@@ -35,6 +35,16 @@ mariadb_services:
           - "option srvtcpka"
           - "timeout server 3600s"
         custom_member_list: "{{ external_haproxy_members.split(';') }}"
+  mariadb_arbitrator:
+    container_name: mariadb_arbitrator
+    group: mariadb_arbitrator
+    enabled: "{{ enable_mariadb_arbitrator | bool }}"
+    image: "{{ mariadb_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/mariadb_arbitrator/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "kolla_logs:/var/log/kolla/"
+    dimensions: "{{ mariadb_dimensions }}"
 
 ####################
 # Database
