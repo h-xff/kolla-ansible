@@ -1,5 +1,17 @@
 # mysqld and its wrapper script mysqld_safe output logs using a different timestamp.
 # Defer parsing the logs until the different formats have been retagged.
+{%if enable_mariadb_arbitrator | bool and inventory_hostname in groups['mariadb_arbitrator'] %}
+<source>
+  @type tail
+  path /var/log/kolla/mariadb/mariadb_arbitrator.log
+  pos_file /var/run/{{ fluentd_binary }}/mariadb_arbitrator.pos
+  tag infra.mariadb_arbitrator
+  format multiline
+  format_firstline /^(\d{4}-\d{2}-\d{2}|\d{6}) /
+  format1 /^(?<Payload>.*)/
+  enable_watch_timer false
+</source>
+{% endif %}
 <source>
   @type tail
   path /var/log/kolla/mariadb/mariadb.log
