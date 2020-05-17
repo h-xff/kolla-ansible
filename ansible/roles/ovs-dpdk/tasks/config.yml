@@ -31,7 +31,7 @@
 
 - name: Install ovs-dpdkctl service and config
   become: True
-  command: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.sh install"
+  script: ovs-dpdkctl.sh install
   environment:
     CONFIG_FILE: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.conf"
     bridge_mappings: "{{ ovs_bridge_mappings }}"
@@ -44,7 +44,7 @@
 
 - name: Binds the interface to the target driver specifed in the config
   become: True
-  command: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.sh bind_nics"
+  script: ovs-dpdkctl.sh bind_nics 
   environment:
     CONFIG_FILE: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.conf"
     bridge_mappings: "{{ ovs_bridge_mappings }}"
