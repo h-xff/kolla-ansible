@@ -15,6 +15,7 @@
     - kolla_action != "config"
   notify:
     - Waiting the ovs db service to be ready
+    - Copying ovs-dpdkctl tool
     - Ensuring ovsdpdk bridges are properly setup indexed
     - Restart ovsdpdk-vswitchd container
     - Ensuring ovsdpdk bridges are properly setup named
@@ -32,6 +33,12 @@
   changed_when: False
   retries: 30
   delay: 2
+
+- name: Copying ovs-dpdkctl tool
+  copy:
+    src: ../tools/ovs-dpdkctl.sh
+    dest: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.sh"
+    mode: "0770"
 
 - name: Ensuring ovsdpdk bridges are properly setup indexed
   vars:
