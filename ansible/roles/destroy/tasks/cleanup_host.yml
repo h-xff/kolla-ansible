@@ -15,3 +15,9 @@
     kolla_external_vip_address: "{{ kolla_external_vip_address }}"
     kolla_dev_repos_directory: "{{ kolla_dev_repos_directory }}"
     destroy_include_dev: "{{ destroy_include_dev }}"
+
+- name: Uninstalling ovs-dpdk service files and tools
+  become: true
+  script: ../tools/ovs-dpdkctl.sh uninstall 
+  environment:
+    CONFIG_FILE: "{{ node_config_directory }}/ovsdpdk-db/ovs-dpdkctl.conf"
