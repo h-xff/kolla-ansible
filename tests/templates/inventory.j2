@@ -2,27 +2,37 @@
 # additional groups are for more control of the environment.
 [control]
 {% for host in hostvars %}
+{% if host == 'primary' %}
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endif %}
 {% endfor %}
 
 [network]
 {% for host in hostvars %}
+{% if host == 'primary' %}
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endif %}
 {% endfor %}
 
 [compute]
 {% for host in hostvars %}
+{% if host == 'secondary1' %}
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endif %}
 {% endfor %}
 
 [storage]
 {% for host in hostvars %}
+{% if host == 'secondary2' %}
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endif %}
 {% endfor %}
 
 [monitoring]
 {% for host in hostvars %}
+{% if host == 'primary' %}
 {{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{% endif %}
 {% endfor %}
 
 [deployment]
