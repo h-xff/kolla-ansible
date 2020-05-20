@@ -38,13 +38,8 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = u'kolla-ansible'
 copyright = u'2013, OpenStack Foundation'
 
-# The version info for the project you're documenting, acts as replacement for
-# |version| and |release|, also used in various other places throughout the
-# built documents.
-#
 # The short X.Y version.
 # The full version, including alpha/beta/rc tags.
 release = kolla_version.version_string_with_vcs()
@@ -93,9 +88,10 @@ latex_documents = [
 latex_use_xindy = False
 
 # openstackdocstheme options
-repository_name = 'openstack/kolla-ansible'
-bug_project = 'kolla-ansible'
-bug_tag = ''
+openstackdocs_repo_name = 'openstack/kolla-ansible'
+openstackdocs_pdf_link = True
+openstackdocs_bug_project = 'kolla-ansible'
+openstackdocs_bug_tag = ''
 openstack_projects = [
     'bifrost',
     'cinder',
