@@ -93,9 +93,9 @@ latex_documents = [
 latex_use_xindy = False
 
 # openstackdocstheme options
-repository_name = 'openstack/kolla-ansible'
-bug_project = 'kolla-ansible'
-bug_tag = ''
+openstackdocs_repo_name = 'openstack/python-ironicclient'
+openstackdocs_pdf_link = True
+openstackdocs_use_storyboard = True
 openstack_projects = [
     'bifrost',
     'cinder',
