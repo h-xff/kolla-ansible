@@ -29,9 +29,10 @@ LogLevel info
   </Directory>
 
   ## Logging
-  ErrorLog "{{ vitrage_log_dir }}/vitrage_wsgi_error.log"
+  ErrorLog "{{ vitrage_log_dir }}/vitrage-api-error.log"
+  LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
   ServerSignature Off
-  CustomLog "{{ vitrage_log_dir }}/vitrage_wsgi_access.log" combined
+  CustomLog "{{ vitrage_log_dir }}/vitrage-api-access.log" combined
   WSGIApplicationGroup %{GLOBAL}
   WSGIDaemonProcess vitrage group=vitrage processes={{ openstack_service_workers }} threads=1 user=vitrage python-path={{ python_path }}
   WSGIProcessGroup vitrage

@@ -30,9 +30,9 @@ LogLevel info
 
 <VirtualHost *:{{ masakari_api_port }}>
   ## Logging
-  ErrorLog "{{ masakari_log_dir }}/masakari_wsgi_error.log"
+  ErrorLog "{{ masakari_log_dir }}/masakari-api-error.log"
   LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
-  CustomLog "{{ masakari_log_dir }}/masakari_wsgi_access.log" logformat
+  CustomLog "{{ masakari_log_dir }}/masakari-api-access.log" logformat
   WSGIApplicationGroup %{GLOBAL}
   WSGIDaemonProcess masakari group=masakari processes={{ openstack_service_workers }} threads=1 user=masakari python-path={{ python_path }}
   WSGIProcessGroup masakari
