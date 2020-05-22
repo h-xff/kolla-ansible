@@ -30,10 +30,10 @@ LogLevel info
 
 <VirtualHost *:{{ aodh_api_listen_port }}>
   ## Logging
-  ErrorLog "{{ aodh_log_dir }}/aodh_wsgi_error.log"
+  ErrorLog "{{ aodh_log_dir }}/aodh-api-error.log"
   ServerSignature Off
   LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
-  CustomLog "{{ aodh_log_dir }}/aodh_wsgi_access.log" logformat
+  CustomLog "{{ aodh_log_dir }}/aodh-api-access.log" logformat
   WSGIApplicationGroup %{GLOBAL}
   WSGIDaemonProcess aodh group=aodh processes={{ openstack_service_workers }} threads=1 user=aodh python-path={{ python_path }}
   WSGIProcessGroup aodh
