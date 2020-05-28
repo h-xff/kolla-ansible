@@ -105,6 +105,9 @@ EOF
     python3 -m venv ~/kolla-venv
     . ~/kolla-venv/bin/activate
 
+    # NOTE(hrw): use local wheel cache on CI
+    cp /etc/pip.conf "${KOLLA_SRC_DIR}/docker/base"
+
     pip install "${KOLLA_SRC_DIR}"
 
     sudo ~/kolla-venv/bin/kolla-build
