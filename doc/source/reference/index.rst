@@ -15,5 +15,6 @@ Projects Deployment Configuration Reference
    containers/index
    databases/index
    message-queues/index
+   load-balancers/index
    deployment-config/index
    deployment-and-bootstrapping/index
