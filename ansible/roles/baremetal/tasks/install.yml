@@ -57,6 +57,11 @@
   with_items: "{{ redhat_pkg_install }}"
   when: ansible_os_family == 'RedHat'
 
+- name: Install legacy Docker package
+  shell: "yum install -y --setopt=obsoletes=0 docker-engine-1.12.0"
+  become: True
+  when: ansible_os_family == 'RedHat'
+
 - name: Install virtualenv packages
   package:
     name: python-virtualenv
