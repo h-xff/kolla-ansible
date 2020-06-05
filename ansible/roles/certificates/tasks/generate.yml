@@ -64,12 +64,6 @@
         src: "{{ external_dir }}"
         dest: "{{ kolla_external_fqdn_cert }}"
         mode: "0660"
-
-    - name: Creating external CA Certificate File
-      copy:
-        src: "{{ external_dir }}/external.crt"
-        dest: "{{ kolla_external_fqdn_cacert }}"
-        mode: "0660"
   when:
     - kolla_enable_tls_external | bool
 
@@ -80,13 +74,6 @@
         dest: "{{ kolla_internal_fqdn_cert }}"
         remote_src: yes
         mode: "0660"
-
-    - name: Copy the external CA Certificate file to be the internal when internal + external are same network
-        copy:
-          src: "{{ kolla_external_fqdn_cacert }}"
-          dest: "{{ kolla_internal_fqdn_cacert }}"
-          remote_src: yes
-          mode: "0660"
   when:
     - kolla_enable_tls_external | bool
     - kolla_enable_tls_internal | bool
@@ -138,12 +125,6 @@
         path: "{{ internal_dir }}/internal.key"
         mode: "0660"
         state: file
-
-    - name: Creating external CA Certificate File
-      copy:
-        src: "{{ external_dir }}/external.crt"
-        dest: "{{ kolla_external_fqdn_cacert }}"
-        mode: "0660"
 
     - name: Creating internal Server PEM File
       assemble:
