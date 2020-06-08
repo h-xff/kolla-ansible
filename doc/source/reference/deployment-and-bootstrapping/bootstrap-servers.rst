@@ -213,7 +213,7 @@ on PyPI. See :ref:`virtual-environments-target-hosts` for further information.
 Configuration of Apparmor
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-On Ubuntu systems, the ``libvirtd`` Apparmor profile will be removed.
+On Ubuntu systems, the ``libvirtd`` and ``chronyd`` Apparmor profile will be removed.
 
 Configuration of SELinux
 ~~~~~~~~~~~~~~~~~~~~~~~~
