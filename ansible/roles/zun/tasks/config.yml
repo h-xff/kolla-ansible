@@ -95,5 +95,17 @@
   notify:
     - Restart {{ item.key }} container
 
+- name: Ensuring /opt/cni/bin directory exists
+  file:
+    path: "/opt/cni/bin"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0775"
+  become: true
+  when:
+    - inventory_hostname in groups['zun-cni-daemon']
+    - zun_services['zun-cni-daemon'].enabled | bool
+
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
