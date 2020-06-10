@@ -19,12 +19,20 @@ Add support for multiple globals files
 
 https://blueprints.launchpad.net/kolla-ansible/+spec/multiple-globals-files
 
-Adding this feature to the kolla-ansible script, which will make it, automatically, read multiple globals files. This would give operators the ability to have separate globals files for some services, giving them a bit more granular control, without the need to add the ``-e @/path/to/file`` flag. These files will be placed under a new ``/etc/kolla/globals.d`` directory and ``kolla-ansible`` will search for ``globals.d/*.yml`` files. The main ``globals.yml`` file will still exist under ``/etc/kolla``, as usual.
+Adding this feature to the kolla-ansible script, which will make it, automatically,
+read multiple globals files. This would give operators the ability to have
+separate globals files for some services, giving them a bit more granular control,
+without the need to add the ``-e @/path/to/file`` flag. These files will be placed
+under a new ``/etc/kolla/globals.d`` directory and ``kolla-ansible`` will search
+for ``globals.d/*.yml`` files. The main ``globals.yml`` file will still exist
+under ``/etc/kolla``, as usual.
 
 Problem description
 ===================
 
-There's no problem, per say, to solve, although This feature will basically give operators the ability to have separate globals files for some services, giving them a bit more granular control, without the need to add the ``-e @/path/to/file`` flag.
+There's no problem, per say, to solve. This feature will basically give operators
+the ability to have separate globals files for some services, giving them a bit
+more granular control, without the need to add the ``-e @/path/to/file`` flag.
 
 Use cases
 ---------
@@ -72,7 +80,8 @@ Work Items
 
 Testing
 =======
-Test the new kolla-ansible script when the ``globals.d`` directory exists and includes some more yml files, as well as when it doesn't exist.
+Test the new kolla-ansible script when the ``globals.d`` directory exists and
+includes some more yml files, as well as when it doesn't exist.
 
 Documentation Impact
 ====================
