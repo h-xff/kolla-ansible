@@ -1,0 +1,16 @@
+---
+- name: Cloning octavia source repository for development
+  become: true
+  git:
+    repo: "{{ octavia_git_repository }}"
+    dest: "{{ kolla_dev_repos_directory }}/{{ project_name }}"
+    update: "{{ octavia_dev_repos_pull }}"
+    version: "{{ octavia_source_version }}"
+
+- name: Cloning octavia_lib source repository for development
+  become: true
+  git:
+    repo: "{{ octavia_lib_git_repository }}"
+    dest: "{{ kolla_dev_repos_directory }}/octavia-lib"
+    update: "{{ octavia_lib_dev_repos_pull }}"
+    version: "{{ octavia_lib_source_version }}"
