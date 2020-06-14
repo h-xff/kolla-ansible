@@ -112,22 +112,6 @@
   notify:
     - Restart masakari-api container
 
-- name: Copying over masakari-api-paste.ini
-  vars:
-    service: "{{ masakari_services['masakari-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/masakari-api-paste.ini.j2"
-      - "{{ node_custom_config }}/masakari/masakari-api/masakari-api-paste.ini"
-    dest: "{{ node_config_directory }}/masakari-api/masakari-api-paste.ini"
-    mode: "0660"
-  become: true
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-  notify:
-    - Restart masakari-api container
-
 - name: Check masakari containers
   become: true
   kolla_docker:
