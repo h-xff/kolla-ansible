@@ -47,6 +47,25 @@
   when:
     - barbican_policy.results
 
+- name: Check if barbican-api-paste.ini shall be overwritten
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: barbican_api_paste
+  with_first_found:
+    - files: "barbican-api-paste.ini"
+      paths:
+        - "{{ node_custom_config }}/barbican/"
+      skip: true
+
+- name: Set barbican barbican_api_paste.ini file
+  set_fact:
+    barbican_api_paste_file: "{{ barbican_api_paste.results.0.stat.path | basename }}"
+    barbican_api_paste_file_path: "{{ barbican_api_paste.results.0.stat.path }}"
+  when:
+    - barbican_api_paste.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool or barbican_enable_tls_backend | bool
@@ -78,33 +97,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart barbican-api container
-
-- name: Checking whether barbican-api-paste.ini file exists
-  vars:
-    service: "{{ barbican_services['barbican-api'] }}"
-  stat:
-    path: "{{ node_custom_config }}/barbican/barbican-api-paste.ini"
-  run_once: True
-  delegate_to: localhost
-  register: check_barbican_api_paste_ini
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-
-- name: Copying over barbican-api-paste.ini
-  vars:
-    service: "{{ barbican_services['barbican-api'] }}"
-  template:
-    src: "{{ node_custom_config }}/barbican/barbican-api-paste.ini"
-    dest: "{{ node_config_directory }}/barbican-api/barbican-api-paste.ini"
-    mode: "0660"
-  become: true
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-    - check_barbican_api_paste_ini.stat.exists
   notify:
     - Restart barbican-api container
 
@@ -141,6 +133,21 @@
   with_dict: "{{ barbican_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over existing barbican-api-paste.ini file
+  vars:
+    service: "{{ barbican_services['barbican-api'] }}"
+  template:
+    src: "{{ barbican_api_paste_file_path }}"
+    dest: "{{ node_config_directory }}/barbican-api/{{ barbican_api_paste_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - barbican_api_paste_file is defined
+    - inventory_hostname in groups['barbican-api']
+    - service.enabled | bool
+  notify:
+    - Restart barbican-api container
 
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
