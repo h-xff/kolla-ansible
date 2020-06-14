@@ -82,20 +82,5 @@
   notify:
     - Restart {{ item.key }} container
 
-- name: Copying over cyborg-api-paste.ini
-  vars:
-    service: "{{ cyborg_services['cyborg-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/cyborg-api-paste.ini.j2"
-      - "{{ node_custom_config }}/cyborg/cyborg-api-paste.ini"
-    dest: "{{ node_config_directory }}/cyborg-api/api-paste.ini"
-    mode: "0660"
-  when:
-    - inventory_hostname in groups['cyborg-api']
-    - service.enabled | bool
-  notify:
-    - Restart cyborg-api container
-
 - include_tasks: check-containers.yml
   when: kolla_action != "config"
