@@ -6,19 +6,6 @@
             "dest": "/etc/barbican/barbican.conf",
             "owner": "barbican",
             "perm": "0600"
-        },
-        {
-            "source": "{{ container_config_directory }}/vassals/barbican-api.ini",
-            "dest": "/etc/barbican/vassals/barbican-api.ini",
-            "owner": "barbican",
-            "perm": "0600"
-        },
-        {
-            "source": "{{ container_config_directory }}/barbican-api-paste.ini",
-            "dest": "/etc/barbican/barbican-api-paste.ini",
-            "owner": "barbican",
-            "perm": "0600",
-            "optional": true
         }{% if barbican_enable_tls_backend | bool %},
         {
             "source": "{{ container_config_directory }}/barbican-cert.pem",
@@ -35,6 +22,12 @@
         {
             "source": "{{ container_config_directory }}/{{ barbican_policy_file }}",
             "dest": "/etc/barbican/{{ barbican_policy_file }}",
+            "owner": "barbican",
+            "perm": "0600"
+        }{% endif %}{% if barbican_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ barbican_api_paste_file }}",
+            "dest": "/etc/barbican/{{ barbican_api_paste_file }}",
             "owner": "barbican",
             "perm": "0600"
         }{% endif %}
