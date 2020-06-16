@@ -15,11 +15,16 @@
         fail_msg: >-
           The nodepool private IP address {{ nodepool.private_ipv4 }} is not assigned
 
-    - name: Install dbus for debian system
-      apt: name=dbus
-      when:
-        - ansible_os_family == 'Debian'
+    - name: Install Python2 modules
+      package:
+        name:
+          - python-pip
+          - python-setuptools
+          - python-virtualenv
+          - python-wheel
       become: true
+      when:
+        - not (ansible_os_family == "RedHat" and ansible_distribution_major_version | int == 8)
 
     - name: Ensure /tmp/logs/ dir
       file:
