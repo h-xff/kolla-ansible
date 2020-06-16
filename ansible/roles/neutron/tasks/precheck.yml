@@ -52,3 +52,12 @@
   when:
     - enable_ironic_neutron_agent | bool
     - not (enable_ironic | bool)
+
+- name: Checking whether VPNaaS is enabled with DVR
+  fail:
+    msg: "Neutron VPNaaS Extension is now working with DVR mode."
+  changed_when: false
+  run_once: True
+  when:
+    - enable_neutron_vpnaas | bool
+    - enable_neutron_dvr | bool
