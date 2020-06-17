@@ -41,7 +41,7 @@ file_system_dir = /var/lib/qinling/package
 {% if enable_etcd | bool %}
 host = {{ api_interface_address }}
 port = {{ etcd_client_port }}
-protocol = {{ internal_protocol }}
+protocol = {{ 'https' if kolla_enable_tls_backend | bool else 'http' }}
 {% endif %}
 
 [oslo_messaging_notifications]
