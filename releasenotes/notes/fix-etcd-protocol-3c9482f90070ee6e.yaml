@@ -1,0 +1,12 @@
+---
+fixes:
+  - |
+    Fix the configuration of the etcd service so that the protocol is
+    independant of the value of the "internal_protocol" parameter. The etcd
+    service is not load balanced by a HAProxy container, so there is no proxy
+    layer to do TLS termination when internal_protocol is configured to be
+    "https".
+
+    Until the etcd service is configured to deploy with native TLS
+    termination, the protocol etcd uses should be independent of
+    internal_protocol, and "http" by default.
