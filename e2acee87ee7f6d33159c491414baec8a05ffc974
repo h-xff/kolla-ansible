@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "bf51134e_95b60cfa",
+        "filename": "ansible/roles/etcd/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-06-18T09:13:41Z",
+      "side": 0,
+      "message": "I think the problem here is that enabling *frontend* internal TLS will make this HTTPS, but etcd is not load balanced, and is HTTP only. This affects Ussuri and Train, so we need a minimal fix we can backport.\n\nI would suggest changing internal_protocol to etcd_protocol, and setting it to http. That is a fix we can backport (and it probably needs a bug report).\n\nThen in Victoria we can support HTTPS for etcd by adding an etcd_enable_tls flag.",
+      "range": {
+        "startLine": 12,
+        "startChar": 38,
+        "endLine": 12,
+        "endChar": 55
+      },
+      "revId": "e2acee87ee7f6d33159c491414baec8a05ffc974",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
