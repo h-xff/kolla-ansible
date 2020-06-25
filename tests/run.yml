@@ -283,6 +283,13 @@
             chdir: "{{ ceph_ansible_src_dir }}"
           environment:
             BASE_DISTRO: "{{ base_distro }}"
+            IS_UPGRADE: "{{ is_upgrade }}"
+            CEPH_RELEASE: "{{ ceph_release }}"
+            CEPH_PREVIOUS_RELEASE: "{{ ceph_previous_release }}"
+            CEPH_PREVIOUS_TAG: "{{ ceph_previous_tag }}"
+            CEPH_RELEASE: "{{ ceph_release }}"
+            CEPH_TAG: "{{ ceph_tag }}"
+            PYTHON_INTERPRETER: "{{ '/usr/libexec/platform-python' if base_distro == 'centos' else '/usr/bin/python3' }}"
 
         - name: Ensure required kolla config directories exist
           file:
