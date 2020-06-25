@@ -135,6 +135,19 @@
 # if vmware_nsxv3 is selected, enable_openvswitch MUST be set to "no" (default is yes)
 #neutron_plugin_agent: "openvswitch"
 
+# Valid option are [ iptables, iptables_hybrid, openvswitch ]
+# default value neutron.agent.linux.iptables_firewall.OVSHybridIptablesFirewallDriver
+# is currently set by full path because :
+# - it is hardcoded in previous versions
+# - stevedore was not loading entrypoints correctly in past
+#
+# [neutron.agent.firewall_drivers]
+# iptables = neutron.agent.linux.iptables_firewall:IptablesFirewallDriver
+# iptables_hybrid = neutron.agent.linux.iptables_firewall:OVSHybridIptablesFirewallDriver
+# noop = neutron.agent.firewall:NoopFirewallDriver
+# openvswitch = neutron.agent.linux.openvswitch_firewall:OVSFirewallDriver
+#neutron_agent_secgroup_fw_driver: "neutron.agent.linux.iptables_firewall.OVSHybridIptablesFirewallDriver"
+
 # Valid options are [ internal, infoblox ]
 #neutron_ipam_driver: "internal"
 
