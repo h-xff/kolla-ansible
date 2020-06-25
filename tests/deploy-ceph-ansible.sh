@@ -13,13 +13,18 @@ function setup_ceph_ansible {
     ~/ceph-venv/bin/pip install -IU selinux
 }
 
+# TODO(mnasiadka): revert back to using ansible_python_interpreter=auto when
+# ansible bug #70168 is fixed (2.9.11 probably)
 function deploy_ceph_ansible {
     RAW_INVENTORY=/etc/kolla/ceph-inventory
 
     . ~/ceph-venv/bin/activate
 
     cp site-container.yml.sample site-container.yml
-    ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
+    if [[ "$IS_UPGRADE" == "True" ]]; then
+        ansible-playbook -i ${RAW_INVENTORY} -e ansible_python_interpreter=/usr/libexec/platform-python -e @/etc/kolla/ceph-ansible.yml -vvv infrastructure-playbooks/rolling_update.yml -e ireallymeanit=yes --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
+    fi
+    ansible-playbook -i ${RAW_INVENTORY} -e ansible_python_interpreter=/usr/libexec/platform-python -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
 }
 
 setup_ceph_ansible
