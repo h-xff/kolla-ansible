@@ -19,6 +19,9 @@ function deploy_ceph_ansible {
     . ~/ceph-venv/bin/activate
 
     cp site-container.yml.sample site-container.yml
+    if [[ $IS_UPGRADE ]]; then
+        ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv infrastructure-playbooks/rolling_update.yml -e ireallymeanit=yes --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
+    fi
     ansible-playbook -i ${RAW_INVENTORY} -e @/etc/kolla/ceph-ansible.yml -vvv site-container.yml --skip-tags=with_pkg &> /tmp/logs/ansible/deploy-ceph
 }
 
