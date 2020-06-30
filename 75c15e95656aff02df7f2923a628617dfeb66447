@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "bf51134e_02032b11",
+        "filename": "ansible/roles/monasca/templates/monasca-persister/persister.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 31806
+      },
+      "writtenOn": "2020-06-30T14:12:30Z",
+      "side": 1,
+      "message": "I would propose something like this:\nStart of file:\n{% set num_nodes \u003d groups[\u0027influxdb\u0027] | length %}\n\nand on this line:\n{% if num_nodes \u003d\u003d 1 %}\nip_address \u003d {{ \u0027api\u0027 | kolla_address | put_address_in_context(\u0027url\u0027) }}\n{% else %}\nip_address \u003d {{ hostvars[inventory_hostname][\u0027ansible_int\u0027][\u0027ipv4\u0027][\u0027address\u0027] }}\n{% endif %}\n\n2 notes: havent tested this, its more of a pseudocode that will automatically pick-up a single or multiple node setup. Also if the else close we probably have to take into account the interface that the user is using. probably from the globals.yaml settings",
+      "revId": "75c15e95656aff02df7f2923a628617dfeb66447",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
