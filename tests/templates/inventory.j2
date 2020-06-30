@@ -94,8 +94,12 @@ monitoring
 control
 
 [influxdb:children]
-# NOTE(dszumski): This doesn't support clustering
-primary
+# NOTE(dszumski): If there is more than one node in this group, multiple
+# instances of InfluxDB will be deployed stand-alone. Kafka is then used
+# to ensure that they are all replicas of each other, and the Monasca API
+# talks to the replicas via HAProxy which load balances queries across
+# the replicas.
+monitoring
 
 [prometheus:children]
 monitoring
