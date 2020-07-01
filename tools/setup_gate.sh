@@ -123,6 +123,13 @@ EOF
     deactivate
 }
 
+function debug_time {
+    sudo timedatectl status
+}
+
+debug_time &> /tmp/logs/debug_time.txt
+
+exit 1
 
 setup_openstack_clients
 
