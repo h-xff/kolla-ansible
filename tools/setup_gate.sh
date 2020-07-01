@@ -123,6 +123,16 @@ EOF
     deactivate
 }
 
+systemctl list-units --all
+
+systemctl list-unit-files
+
+timedatectl status
+
+dpkg -l || rpm -qa
+
+exit 1
+
 
 setup_openstack_clients
 
