@@ -123,6 +123,18 @@ EOF
     deactivate
 }
 
+whoami
+
+sudo systemctl list-units --all
+
+sudo systemctl list-unit-files
+
+sudo timedatectl status
+
+sudo dpkg -l || sudo rpm -qa
+
+exit 1
+
 
 setup_openstack_clients
 
