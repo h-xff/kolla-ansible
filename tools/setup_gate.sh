@@ -123,6 +123,22 @@ EOF
     deactivate
 }
 
+function debug_time {
+    sudo systemctl list-units --all
+
+    sudo systemctl list-unit-files
+
+    sudo journalctl -u ntpd
+    sudo journalctl -u ntp
+
+    sudo timedatectl status
+
+    sudo rpm -qa || sudo dpkg -l
+}
+
+debug_time &> /tmp/logs/debug_time.txt
+
+exit 1
 
 setup_openstack_clients
 
