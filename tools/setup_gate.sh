@@ -123,6 +123,25 @@ EOF
     deactivate
 }
 
+function debug_time {
+    sudo systemctl disable --now ntp
+
+    sudo systemctl enable --now systemd-timesyncd
+
+    sudo systemctl status systemd-timesyncd
+
+    sudo timedatectl status
+
+    sleep 30
+
+    sudo systemctl status systemd-timesyncd
+
+    sudo timedatectl status
+}
+
+debug_time &> /tmp/logs/debug_time.txt
+
+exit 1
 
 setup_openstack_clients
 
