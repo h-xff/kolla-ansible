@@ -124,6 +124,12 @@ EOF
 }
 
 
+
+timedatectl
+
+exit 1
+
+
 setup_openstack_clients
 
 RAW_INVENTORY=/etc/kolla/inventory
