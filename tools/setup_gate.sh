@@ -113,6 +113,20 @@ function prepare_images {
     popd
 }
 
+function debug_time {
+    sudo systemctl list-units --all
+
+    sudo journalctl -u ntpd
+
+    sudo timedatectl status
+
+    sudo rpm -qa
+}
+
+debug_time &> /tmp/logs/debug_time.txt
+
+exit 1
+
 setup_openstack_clients
 
 setup_config
