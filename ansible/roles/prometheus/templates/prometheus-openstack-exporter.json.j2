@@ -1,5 +1,5 @@
 {
-    "command": "/opt/openstack-exporter/openstack-exporter --os-client-config=/etc/openstack/clouds.yml --web.listen-address={{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_openstack_exporter_port }} default",
+    "command": "/opt/openstack-exporter/openstack-exporter --os-client-config=/etc/openstack/clouds.yml --web.listen-address={{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_openstack_exporter_port }} default {% if not enable_cinder | bool %}--disable-service.volume{% endif %}{% if not enable_designate | bool %} --disable-service.dns{% endif %}{% if not enable_swift | bool %} --disable-service.object-store{% endif %}{% if not enable_octavia | bool %} --disable-service.load-balancer --disable-metric=neutron-loadbalancers --disable-metric=neutron-loadbalancers_not_active{% endif %}",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/clouds.yml",
