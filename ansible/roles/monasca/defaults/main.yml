@@ -215,7 +215,6 @@ monasca_grafana_image_full: "{{ monasca_grafana_image }}:{{ monasca_grafana_tag 
 
 monasca_agent_dimensions: "{{ default_container_dimensions }}"
 monasca_api_dimensions: "{{ default_container_dimensions }}"
-monasca_log_api_dimensions: "{{ default_container_dimensions }}"
 monasca_log_transformer_dimensions: "{{ default_container_dimensions }}"
 monasca_log_persister_dimensions: "{{ default_container_dimensions }}"
 monasca_log_metrics_dimensions: "{{ default_container_dimensions }}"
@@ -317,10 +316,6 @@ monasca_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put
 monasca_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
 monasca_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ monasca_api_port }}/v2.0"
 
-monasca_log_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
-monasca_log_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
-monasca_log_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
-
 monasca_logging_debug: "{{ openstack_logging_debug }}"
 
 ####################
@@ -334,13 +329,6 @@ monasca_ks_services:
       - {'interface': 'admin', 'url': '{{ monasca_api_admin_endpoint }}'}
       - {'interface': 'internal', 'url': '{{ monasca_api_internal_endpoint }}'}
       - {'interface': 'public', 'url': '{{ monasca_api_public_endpoint }}'}
-  - name: "monasca-log-api"
-    type: "logging"
-    description: "Monasca logging as a service"
-    endpoints:
-      - {'interface': 'admin', 'url': '{{ monasca_log_api_admin_endpoint }}'}
-      - {'interface': 'internal', 'url': '{{ monasca_log_api_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ monasca_log_api_public_endpoint }}'}
 
 monasca_ks_users:
   - project: "service"
