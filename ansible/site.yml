@@ -403,11 +403,9 @@
   gather_facts: false
   hosts:
     - prometheus
-    - prometheus-node-exporter
     - prometheus-mysqld-exporter
     - prometheus-haproxy-exporter
     - prometheus-memcached-exporter
-    - prometheus-cadvisor
     - prometheus-alertmanager
     - prometheus-openstack-exporter
     - prometheus-elasticsearch-exporter
@@ -418,6 +416,18 @@
   roles:
     - { role: prometheus,
         tags: prometheus }
+
+- name: Apply role prometheus-node-exporters
+  gather_facts: false
+  hosts:
+    - prometheus-node-exporter
+    - prometheus-cadvisor
+    - '&enable_prometheus_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: prometheus-node-exporters,
+        tags: [prometheus, prometheus-node-exporters],
+        when: enable_prometheus | bool }
 
 - name: Apply role iscsi
   gather_facts: false
