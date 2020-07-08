@@ -71,6 +71,10 @@ function prepare_images {
         GATE_IMAGES+=",^ovn"
     fi
 
+    if [[ $SCENARIO == "ceilometer" ]]; then
+        GATE_IMAGES+=",^ceilometer-,^gnocchi-"
+    fi
+
     if [[ $SCENARIO == "mariadb" ]]; then
         GATE_IMAGES="^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb"
     fi
