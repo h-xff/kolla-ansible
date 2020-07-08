@@ -12,10 +12,9 @@
     container_engine: "{{ kolla_container_engine }}"
     name:
       - prometheus_server
-      - prometheus_node_exporter
+      - prometheus_haproxy_exporter
       - prometheus_memcached_exporter
       - prometheus_mysqld_exporter
-      - prometheus_cadvisor
       - prometheus_alertmanager
       - prometheus_openstack_exporter
       - prometheus_elasticsearch_exporter
@@ -66,6 +65,8 @@
     - inventory_hostname in groups['prometheus']
     - enable_prometheus_server | bool
 
+<<<<<<< PATCH SET (191df8 Performance: Split out prometheus node exporter and cadvisor)
+=======
 - name: Checking free port for Prometheus node_exporter
   wait_for:
     host: "{{ 'api' | kolla_address }}"
@@ -78,6 +79,7 @@
     - inventory_hostname in groups['prometheus-node-exporter']
     - enable_prometheus_node_exporter | bool
 
+>>>>>>> BASE      (0e6bab Merge "ceilometer: Disable healthchecks for compute and cent)
 - name: Checking free port for Prometheus mysqld_exporter
   wait_for:
     host: "{{ 'api' | kolla_address }}"
@@ -102,6 +104,8 @@
     - inventory_hostname in groups['prometheus-memcached-exporter']
     - enable_prometheus_memcached_exporter | bool
 
+<<<<<<< PATCH SET (191df8 Performance: Split out prometheus node exporter and cadvisor)
+=======
 - name: Checking free port for Prometheus cAdvisor
   wait_for:
     host: "{{ 'api' | kolla_address }}"
@@ -114,6 +118,7 @@
     - inventory_hostname in groups['prometheus-cadvisor']
     - enable_prometheus_cadvisor | bool
 
+>>>>>>> BASE      (0e6bab Merge "ceilometer: Disable healthchecks for compute and cent)
 - name: Checking free ports for Prometheus Alertmanager
   wait_for:
     host: "{{ 'api' | kolla_address }}"
