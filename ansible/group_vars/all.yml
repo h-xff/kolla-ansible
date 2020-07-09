@@ -202,7 +202,7 @@ swift_storage_interface: "{{ storage_interface }}"
 swift_replication_interface: "{{ swift_storage_interface }}"
 migration_interface: "{{ api_interface }}"
 tunnel_interface: "{{ network_interface }}"
-octavia_network_interface: "{{ api_interface }}"
+octavia_network_interface: "o-hm0"
 bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
 
@@ -379,6 +379,7 @@ octavia_internal_fqdn: "{{ kolla_internal_fqdn }}"
 octavia_external_fqdn: "{{ kolla_external_fqdn }}"
 octavia_api_port: "9876"
 octavia_api_listen_port: "{{ octavia_api_port }}"
+octavia_amphora_listen_port: "9443"
 octavia_health_manager_port: "5555"
 
 ovn_nb_db_port: "6641"
@@ -983,9 +984,40 @@ horizon_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | p
 #################
 # Load balancer topology options are [ SINGLE, ACTIVE_STANDBY ]
 octavia_loadbalancer_topology: "SINGLE"
+octavia_auto_configure: yes
 octavia_amp_boot_network_list:
 octavia_amp_secgroup_list:
 octavia_amp_flavor_id:
+octavia_amphora_flavor:
+  flavorid:
+  is_public: no
+  name: "amphora"
+  vcpus: 1
+  ram: 1024
+  disk: 5
+octavia_tenant_network:
+  name: lb-mgmt-net
+  subnet:
+    name: lb-mgmt-subnet
+    cidr: 10.0.0.0/8
+    allocation_pool_start:
+    allocation_pool_end:
+octavia_provider_network:
+  name: lb-provider-net
+  provider_network_type:
+  provider_physical_network: physnet1
+  provider_segmentation_id:
+  external: yes
+  shared: no
+  subnet:
+    name: lb-provider-subnet
+    cidr: 10.0.0.0/8
+    gateway_ip: 10.0.0.1
+    allocation_pool_start: 10.0.0.2
+    allocation_pool_end: 10.255.255.254
+octavia_certs_generate: "yes"
+octavia_amp_image_tag: "amphora"
+octavia_network_type: "tenant"
 
 #################
 # Qinling options
