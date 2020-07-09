@@ -1,0 +1,15 @@
+[Unit]
+Description=Octavia Interface Creator
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStartPre=/usr/bin/sudo /sbin/ip link set dev {{ lb_mgmt_network['hm_iface_name'] }} address {{ port_info.port.mac_address }}
+ExecStart=/usr/bin/sudo /sbin/dhclient -v {{ lb_mgmt_network['hm_iface_name'] }} -cf /etc/dhcp/octavia-dhclient.conf
+ExecStop=/usr/bin/sudo /sbin/dhclient -r {{ lb_mgmt_network['hm_iface_name'] }}
+
+[Install]
+WantedBy=multi-user.target
+

@@ -201,7 +201,7 @@ swift_storage_interface: "{{ storage_interface }}"
 swift_replication_interface: "{{ swift_storage_interface }}"
 migration_interface: "{{ api_interface }}"
 tunnel_interface: "{{ network_interface }}"
-octavia_network_interface: "{{ api_interface }}"
+octavia_network_interface: "{{ lb_mgmt_network['hm_iface_name'] }}"
 bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
 
@@ -946,9 +946,22 @@ enable_nova_horizon_policy_file: "{{ enable_nova }}"
 #################
 # Load balancer topology options are [ SINGLE, ACTIVE_STANDBY ]
 octavia_loadbalancer_topology: "SINGLE"
+auto_configure_octavia: yes
 octavia_amp_boot_network_list:
-octavia_amp_secgroup_list:
-octavia_amp_flavor_id:
+amphora_flavor:
+  name: "amphora"
+  vcpus: 1
+  ram: 1024
+  disk: 5
+lb_mgmt_network:
+  name: lb-mgmt-net
+  hm_iface_name: o-hm0
+  subnet:
+    subnet_name: lb-mgmt-subnet
+    cidr: 172.16.0.0/24
+    start:
+    end:
+auto_generate_certs: "no"
 
 #################
 # Qinling options
