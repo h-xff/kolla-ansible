@@ -1,0 +1,46 @@
+---
+- name: Create amphora flavor
+  kolla_toolbox:
+    module_name: os_nova_flavor
+    module_args:
+      auth: "{{ octavia_user_auth }}"
+      state: present
+      name: "{{ amphora_flavor.name }}"
+      vcpus: "{{ amphora_flavor.vcpus }}"
+      ram: "{{ amphora_flavor.ram }}"
+      disk: "{{ amphora_flavor.disk }}"
+      is_public: no
+  run_once: True
+  delegate_to: "{{ groups['octavia-api'][0] }}"
+  register: amphora_flavor_info
+
+- name: Create security groups for octavia
+  kolla_toolbox:
+    module_name: os_security_group
+    module_args:
+      auth: "{{ octavia_user_auth }}"
+      state: present
+      name: "{{ item.name }}"
+  loop:
+    - "{{ security_groups['mgmt-sec-grp'] }}"
+    - "{{ security_groups['health-mgr-sec-grp'] }}"
+  loop_control:
+    label: "{{ item.name }}"
+  run_once: True
+  delegate_to: "{{ groups['octavia-api'][0] }}"
+  register: sec_grp_info
+
+- name: Add rules for security groups
+  kolla_toolbox:
+    module_name: os_security_group_rule
+    module_args:
+      auth: "{{ octavia_user_auth }}"
+      security_group: "{{ item.0.name }}"
+      protocol: "{{ item.1.protocol }}"
+      port_range_min: "{{ item.1.dst_port if item.1.dst_port is defined else -1 }}"
+      port_range_max: "{{ item.1.dst_port if item.1.dst_port is defined else -1 }}"
+  with_subelements:
+    - "{{ security_groups }}"
+    - rules
+  run_once: True
+  delegate_to: "{{ groups['octavia-api'][0] }}"
