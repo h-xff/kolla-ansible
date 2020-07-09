@@ -154,3 +154,70 @@ octavia_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 octavia_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 octavia_dev_mode: "{{ kolla_dev_mode }}"
 octavia_source_version: "{{ kolla_source_version }}"
+
+#####################
+# integration Options
+#####################
+octavia_ssh_key_name: "octavia_ssh_key"
+octavia_certs_work_dir: "/tmp/certs"
+octavia_health_manager_port: "5555"
+octavia_certs_generate: "yes"
+octavia_amp_image_tag: "amphora"
+octavia_network_type: "tenant"
+
+octavia_user_auth:
+  auth_url: "{{ keystone_admin_url }}"
+  username: "octavia"
+  password: "{{ octavia_keystone_password }}"
+  project_name: "{{ octavia_service_auth_project }}"
+  domain_name: "{{ default_project_domain_name }}"
+
+octavia_security_groups:
+  mgmt-sec-grp:
+    name: "lb-mgmt-sec-grp"
+    rules:
+      - protocol: icmp
+      - protocol: tcp
+        src_port: 22
+        dst_port: 22
+      - protocol: tcp
+        src_port: "{{ octavia_amphora_listen_port }}"
+        dst_port: "{{ octavia_amphora_listen_port }}"
+  health-mgr-sec-grp:
+    name: "lb-health-mgr-sec-grp"
+    rules:
+      - protocol: udp
+        src_port: "{{ octavia_health_manager_port }}"
+        dst_port: "{{ octavia_health_manager_port }}"
+
+octavia_amphora_flavor:
+  flavorid:
+  is_public: no
+  name: "amphora"
+  vcpus: 1
+  ram: 1024
+  disk: 5
+  ephemeral:
+  swap:
+
+octavia_tenant_network:
+  name: lb-mgmt-net
+  subnet:
+    name: lb-mgmt-subnet
+    cidr: 10.0.0.0/8
+    allocation_pool_start:
+    allocation_pool_end:
+
+octavia_provider_network:
+  name: lb-provider-net
+  provider_network_type:
+  provider_physical_network: physnet1
+  provider_segmentation_id:
+  external: yes
+  shared: no
+  subnet:
+    name: lb-provider-subnet
+    cidr: 10.0.0.0/8
+    gateway_ip: 10.0.0.1
+    allocation_pool_start: 10.0.0.2
+    allocation_pool_end: 10.255.255.254
