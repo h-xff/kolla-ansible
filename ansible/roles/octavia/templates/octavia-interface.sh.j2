@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -ex
+
+# wait bridge appears after reboot, otherwise o-bhm0 will failed to bond
+while true
+do
+ ip link show dev {{ 'brq' + network_tenant_info.id[0:11] }} && break || sleep 10 > /dev/null 2>&1
+done
+
+ip link add {{ octavia_network_interface}} type veth peer name o-bhm0
+ip link set dev o-bhm0 master {{ 'brq' + network_tenant_info.id[0:11] }}
+ip link set o-bhm0 up
+ip link set dev {{ octavia_network_interface}} address {{ port_info.port.mac_address }}
+ip link set {{ octavia_network_interface}} up

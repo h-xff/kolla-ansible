@@ -1,0 +1,21 @@
+[Unit]
+Description=Octavia Interface Creator
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+{% if neutron_plugin_agent == 'openvswitch' %}
+ExecStartPre=/usr/bin/sudo /sbin/ip link set dev {{ octavia_network_interface}} address {{ port_info.port.mac_address }}
+ExecStart=/usr/bin/sudo /sbin/dhclient -v {{ octavia_network_interface }} -cf /etc/dhcp/octavia-dhclient.conf
+ExecStop=/usr/bin/sudo /sbin/dhclient -r {{ octavia_network_interface }}
+{% elif neutron_plugin_agent == 'linuxbridge' %}
+ExecStartPre= {{ octavia_interface_service_dir }}/octavia-interface.sh
+ExecStart=/usr/bin/sudo /sbin/dhclient -v {{ octavia_network_interface }} -cf /etc/dhcp/octavia-dhclient.conf
+ExecStop=/usr/bin/sudo /sbin/ip link delete dev {{ octavia_network_interface}} type veth peer o-bhm0
+{% endif %}
+
+[Install]
+WantedBy=multi-user.target
+
