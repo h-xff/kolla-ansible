@@ -2,6 +2,9 @@
 - include_tasks: register.yml
   when: inventory_hostname in groups['octavia-api']
 
+- include_tasks: prepare.yml
+  when: auto_configure_octavia | bool
+
 - include_tasks: config.yml
   when: inventory_hostname in groups['octavia-api'] or
         inventory_hostname in groups['octavia-health-manager'] or
