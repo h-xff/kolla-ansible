@@ -1,0 +1,15 @@
+---
+- name: Create amphora flavor
+  kolla_toolbox:
+    module_name: os_nova_flavor
+    module_args:
+      auth: "{{ octavia_user_auth }}"
+      state: present
+      name: "{{ amphora_flavor.name }}"
+      vcpus: "{{ amphora_flavor.vcpus }}"
+      ram: "{{ amphora_flavor.ram }}"
+      disk: "{{ amphora_flavor.disk }}"
+      is_public: no
+  run_once: True
+  delegate_to: "{{ groups['octavia-api'][0] }}"
+  register: amphora_flavor_info
