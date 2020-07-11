@@ -176,6 +176,11 @@ options:
       - How many times to attempt a restart if 'on-failure' policy is set
     type: int
     default: 10
+  runtime:
+    description:
+      - Container runtime to use
+    required: False
+    type: str
   volumes:
     description:
       - Set volumes for docker to use
@@ -341,8 +346,20 @@ class DockerWorker(object):
             self.compare_environment(container_info) or
             self.compare_container_state(container_info) or
             self.compare_dimensions(container_info) or
-            self.compare_command(container_info)
+            self.compare_command(container_info) or
+            self.compare_runtime(container_info)
         )
+
+    def compare_runtime(self, container_info):
+        new_runtime = self.params.get('runtime')
+        current_runtime = container_info['HostConfig'].get('Runtime')
+        if not current_runtime:
+            current_runtime = None
+
+        # only check runtime if it is specified
+        if new_runtime is not None and new_runtime != current_runtime:
+            return True
+        return False
 
     def compare_ipc_mode(self, container_info):
         new_ipc_mode = self.params.get('ipc_mode')
@@ -680,6 +697,7 @@ class DockerWorker(object):
             'security_opt': self.params.get('security_opt'),
             'pid_mode': self.params.get('pid_mode'),
             'privileged': self.params.get('privileged'),
+            'runtime': self.params.get('runtime'),
             'volumes_from': self.params.get('volumes_from')
         }
 
@@ -952,6 +970,7 @@ def generate_module():
                             'always',
                             'unless-stopped']),
         restart_retries=dict(required=False, type='int', default=10),
+        runtime=dict(required=False, type='str'),
         state=dict(required=False, type='str', default='running',
                    choices=['running',
                             'exited',
@@ -1007,6 +1026,9 @@ def generate_module():
     # if ipc_mode = ""/None/False, remove it
     if not new_args.get('ipc_mode', False):
         new_args.pop('ipc_mode', None)
+    # if runtime = ""/None/False, remove it
+    if not new_args.get('runtime', False):
+        new_args.pop('runtime', None)
 
     module.params = new_args
     return module
