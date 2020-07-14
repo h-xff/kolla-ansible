@@ -32,6 +32,8 @@
     ( 'keystone', enable_keystone ),
     ( 'kibana', enable_kibana ),
     ( 'kuryr', enable_kuryr ),
+    ( 'logstash', 'yes' if enable_monasca | bool and not (ansible_os_family == 'RedHat' and ansible_distribution_major_version | int >= 8) else 'no' ),
+    ( 'logstash', enable_monasca ),
     ( 'magnum', enable_magnum ),
     ( 'manila', enable_manila ),
     ( 'mariadb', enable_mariadb ),
