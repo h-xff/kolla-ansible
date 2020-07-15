@@ -16,6 +16,24 @@
       "revId": "75c15e95656aff02df7f2923a628617dfeb66447",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bf51134e_9bf18b6e",
+        "filename": "ansible/roles/monasca/templates/monasca-persister/persister.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2020-07-15T15:57:07Z",
+      "side": 1,
+      "message": "Thanks Nikolaos - they way I was thinking this should work is that we have monasca-persister on every node that hosts InfluxDB. So at the moment, the IP set here should be the IP of the InfluxDB instance on the same node. Then the Monasca API talks to InfluxDB via HAProxy, eg it has this in all instances of the Monasca API config file:\n\n```\n[influxdb]\ndatabase_name \u003d monasca\nip_address \u003d 192.0.2.10\nport \u003d 8086\n```\n\nThen HAProxy load balances over the replicas, eg:\n\n```\nbind 192.0.2.10:8086\n    server secondary1 192.0.2.2:8086 check inter 2000 rise 2 fall 5 \n    server secondary2 192.0.2.3:8086 check inter 2000 rise 2 fall 5 \n    server primary 192.0.2.1:8086 check inter 2000 rise 2 fall 5 \n```\n\nDoes that make sense, or did I miss something?",
+      "parentUuid": "bf51134e_02032b11",
+      "revId": "75c15e95656aff02df7f2923a628617dfeb66447",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
