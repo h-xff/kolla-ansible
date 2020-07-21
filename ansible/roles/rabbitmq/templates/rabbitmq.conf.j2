@@ -13,4 +13,6 @@ cluster_formation.peer_discovery_backend = rabbit_peer_discovery_classic_config
 cluster_formation.classic_config.nodes.{{ loop.index0 }} = rabbit@{{ hostvars[host]['ansible_hostname'] }}
 {% endfor %}
 
+{% if role_rabbitmq_configure_prometheus_port %}
 prometheus.tcp.port = {{ role_rabbitmq_prometheus_port }}
+{% endif %}
