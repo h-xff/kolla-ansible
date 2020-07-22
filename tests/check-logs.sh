@@ -8,12 +8,17 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+declare -a FluentChecks=("got incomplete line before first line" "pattern not matched")
 
 function check_file_for_level {
     # $1: file
     # $2: log level
     # Filter out false positives from logged config options.
     sudo egrep " $2 " $1 | egrep -v "(logging_exception_prefix|rate_limit_except_level)"
+}
+
+function check_file_for_content {
+    sudo egrep " $2 " $1
 }
 
 function filter_out_expected_critical {
@@ -65,6 +70,19 @@ for level in CRITICAL ERROR WARNING; do
     fi
 done
 
+echo "Checking fluentd stdout/stderr logs"
+
+for string in ${FluentChecks[@]}; do
+    fluentlog="/tmp/logs/docker_logs/fluent.txt"
+    all_file=/tmp/logs/kolla-all-CRITICAL.log
+    if check_file_for_content $fluentlog $string >/dev/null; then
+        any_critical=1
+    fi
+    echo "fluentd" >> $all_file
+    check_file_for_content $fluentlog $string >> $all_file
+    echo >> $all_file
+done
+    
 if [[ $any_critical -eq 1 ]]; then
     echo "Found critical log messages - failing job."
     exit 1
