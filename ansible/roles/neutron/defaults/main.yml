@@ -1,6 +1,9 @@
 ---
 project_name: "neutron"
 
+neutron_sriov_physnet_mappings:
+  sriovnet1: "{{ tunnel_interface }}"
+
 neutron_services:
   neutron-server:
     container_name: "neutron_server"
@@ -365,6 +368,8 @@ mechanism_drivers:
     enabled: "{{ not enable_hyperv | bool and neutron_plugin_agent != 'ovn' }}"
   - name: "ovn"
     enabled: "{{ neutron_plugin_agent == 'ovn' }}"
+  - name: "sriovnicswitch"
+    enabled: "{{ enable_neutron_sriov | bool }}"
 
 neutron_mechanism_drivers: "{{ mechanism_drivers | selectattr('enabled', 'equalto', true) | list }}"
 
