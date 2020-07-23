@@ -20,10 +20,10 @@ Modify the ``/etc/kolla/globals.yml`` file as the following example shows:
 
    enable_neutron_sriov: "yes"
 
-Modify the ``/etc/kolla/config/neutron/ml2_conf.ini`` file and add
-``sriovnicswitch`` to the ``mechanism_drivers``. Also, the provider
-networks used by SRIOV should be configured. Both flat and VLAN are configured
-with the same physical network name in this example:
+This automatically appends ``sriovnicswitch`` to the ``mechanism_drivers`` inside
+``/etc/kolla/config/neutron/ml2_conf.ini``.  However, the provider networks
+used by SRIOV should be configured. Both flat and VLAN are configured with the
+same physical network name in this example:
 
 .. path /etc/kolla/config/neutron/ml2_conf.ini
 .. code-block:: ini
