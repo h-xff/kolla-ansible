@@ -41,3 +41,13 @@ ovn_sb_connection = {{ ovn_sb_connection }}
 ovn_metadata_enabled = True
 enable_distributed_floating_ip = {{ neutron_ovn_distributed_fip | bool }}
 {% endif %}
+
+{% if enable_neutron_sriov | bool %}
+[agent]
+# fbd allows instances not using sriov ports to communicate with instances that do,
+# see: https://docs.openstack.org/neutron/latest/admin/config-sriov.html
+extensions = fdb
+
+[FDB]
+shared_physical_device_mappings = {% for physnet, dev in neutron_sriov_physnet_mappings.items() %}{{ (loop.index0 > 0)|ternary(',','') }}{{ physnet }}:{{ dev }}{% endfor %}
+{% endif %}
