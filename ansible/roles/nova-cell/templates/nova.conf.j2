@@ -236,3 +236,8 @@ disable_group_policy_check_upcall = true
 # info updates to the scheduler, so just disable it.
 track_instance_changes = false
 {% endif %}
+
+{% if enable_neutron_sriov | bool %}
+[pci]
+passthrough_whitelist = [{% for physnet, dev in neutron_sriov_physnet_mappings.items() %}{{ (loop.index0 > 0)|ternary(',','') }}{ "devname": "{{ dev }}", "physical_network": "{{ physnet }}" }{% endfor %}]
+{% endif %}
