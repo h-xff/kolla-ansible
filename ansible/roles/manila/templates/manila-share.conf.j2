@@ -136,4 +136,12 @@ glusterfs_servers = {% for ip in manila_glusterfs_servers %}{% if manila_gluster
 {% if manila_glusterfs_mount_point_base is defined %}glusterfs_mount_point_base = {{ manila_glusterfs_mount_point_base }}{% endif %}
 
 {% if manila_glusterfs_ssh_password is defined %}glusterfs_server_password = {{ manila_glusterfs_ssh_password }}{% endif %}
+{% if enable_manila_backend_lvm | bool %}
+
+[lvm]
+share_backend_name = LVM
+share_driver = manila.share.drivers.lvm.LVMShareDriver
+driver_handles_share_servers = False
+lvm_share_volume_group = {{ manila_volume_group }}
+lvm_share_export_ips = {{ manila_lvm_share_export_ips }}
 {% endif %}
