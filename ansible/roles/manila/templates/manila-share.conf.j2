@@ -117,3 +117,12 @@ cephfs_enable_snapshots = False
 cephfs_ganesha_server_is_remote= False
 cephfs_ganesha_server_ip = {{ api_interface_address }}
 {% endif %}
+
+{% if enable_manila_backend_lvm | bool %}
+[lvm]
+share_backend_name = LVM
+share_driver = manila.share.drivers.lvm.LVMShareDriver
+driver_handles_share_servers = False
+lvm_share_volume_group = manila-volumes
+lvm_share_export_ips = {{ manila_lvm_share_export_ips }}
+{% endif %}

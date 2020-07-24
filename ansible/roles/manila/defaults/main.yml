@@ -161,6 +161,12 @@ manila_backends:
     protocols:
       - "NFS"
       - "CIFS"
+  - name: "lvm"
+    driver: "lvm"
+    enabled: "{{ enable_manila_backend_lvm | bool }}"
+    protocols:
+      - "NFS"
+      - "CIFS"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
 
@@ -208,3 +214,10 @@ manila_ks_users:
     user: "{{ manila_keystone_user }}"
     password: "{{ manila_keystone_password }}"
     role: "admin"
+
+
+######################################
+# Manila - Shared File Systems Options
+######################################
+# LVM backend configuration
+manila_lvm_share_export_ips: "{{ storage_interface_address }}"
