@@ -172,6 +172,12 @@ manila_backends:
     enabled: "{{ enable_manila_backend_glusterfs_nfs | bool }}"
     protocols:
       - "NFS"
+  - name: "lvm"
+    driver: "lvm"
+    enabled: "{{ enable_manila_backend_lvm | bool }}"
+    protocols:
+      - "NFS"
+      - "CIFS"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
 
@@ -225,3 +231,12 @@ manila_ks_users:
 ####################
 manila_glusterfs_share_layout: "layout_volume.GlusterfsVolumeMappedLayout"
 manila_glusterfs_nfs_server_type: "Gluster"
+manila_glusterfs_volume_pattern: "manila-share-volume-\\d+$"
+manila_glusterfs_mount_point_base: "$state_path/mnt"
+
+######################################
+# Manila - Shared File Systems Options
+######################################
+# LVM backend configuration
+manila_volume_group: "manila-volume"
+manila_lvm_share_export_ips: "{{ storage_interface_address }}"
