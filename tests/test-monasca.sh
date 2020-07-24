@@ -5,66 +5,66 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-function test_monasca_metrics {
-    # Check that the monitoring endpoints are registered
-    openstack endpoint list -f value --service monitoring --interface internal -c URL
-    openstack endpoint list -f value --service monitoring --interface public -c URL
+function test_monasca {
+    # Run Monasca Tempest plugin against deployment
+
+    # TODO(dszumski): Investigate
+    openstack role create monasca-user
+
+    source tempest-venv/bin/activate
+    pip install tempest
+    # TODO(dszumski): Remove fork when patch is merged
+    pip install git+https://github.com/stackhpc/monasca-tempest-plugin.git@feature/configuration
+    tempest init monasca_tempest
+
+    # Set Tempest user credentials. Note that we can't do this using env vars, since access is
+    # blocked. We also can't write to /etc/tempest.
+    cat >> ./monasca_tempest/etc/tempest.conf <<EOF
+[auth]
+admin_username=$(grep -Po 'export OS_USERNAME=\K.*' /etc/kolla/admin-openrc.sh)
+admin_project_name=$(grep -Po 'export OS_PROJECT_NAME=\K.*' /etc/kolla/admin-openrc.sh)
+admin_password=$(grep -Po 'export OS_PASSWORD=\K.*' /etc/kolla/admin-openrc.sh)
+admin_domain_name=$(grep -Po 'export OS_PROJECT_DOMAIN_NAME=\K.*' /etc/kolla/admin-openrc.sh)
+
+[identity]
+uri_v3=$(grep -Po 'export OS_AUTH_URL=\K.*' /etc/kolla/admin-openrc.sh)
+
+[monitoring]
+log_query_message_field="log.message"
+catalog_type_log_query="log-storage"
+catalog_type_logs="logging"
+log_uri_path="v2.0/logs"
+log_api_max_log_size=10485760
+log_project_id_path: _source, meta, tenantId
+EOF
+
+    # Run metrics tests
+    # TODO(dszumski): A small number of these fail occasionally since InfluxDB doesn't always
+    # immediately return dimensions after a metric is written. Need to patch Monasca Tempest
+    # plugin.
+    tempest run --workspace monasca_tempest --regex monasca_tempest_tests.tests.api
+
+    # Run logging tests
+    tempest run --workspace monasca_tempest --regex monasca_tempest_tests.tests.log
 
     # Run some CLI commands
     MONASCA_PROJECT_ID=$(openstack project list --user monasca-agent -f value -c ID)
     monasca metric-list --tenant-id "$MONASCA_PROJECT_ID"
     monasca alarm-list
     monasca notification-list
-
-    # Test the metric pipeline by waiting for some metrics to arrive from the
-    # Monasca Agent. If the metric doesn't yet exist, nothing is returned.
-    METRIC_STATS_CMD="monasca metric-statistics mem.free_mb --tenant-id $MONASCA_PROJECT_ID COUNT -300 --merge_metrics"
-    for i in {1..60}; do
-        if [[ $($METRIC_STATS_CMD) == *'mem.free_mb'* ]]; then
-            return 0
-        fi
-        sleep 1
-    done
-    return 1
 }
 
-function test_monasca_logs {
-    # Check that the logging endpoints are registered
-    openstack endpoint list -f value --service logging --interface internal -c URL
-    openstack endpoint list -f value --service logging --interface public -c URL
-
-    # Test the logging pipeline by waiting for some logs to arrive from
-    # Fluentd into the Monasca Elasticsearch index
-    # TODO: Use index name set in config
-
-    # NOTE(dszumski): When querying logs via the Monasca Log API *is*
-    # supported, we can replace this in favour of calling querying the Log API.
-    ELASTICSEARCH_URL=${OS_AUTH_URL%:*}:9200
-    for i in {1..60}; do
-        if [[ $(curl -s -X GET $ELASTICSEARCH_URL/_cat/indices?v) == *"monasca-"* ]]; then
-            return 0
-        fi
-        sleep 1
-    done
-    return 1
-}
 
 function test_monasca_logged {
     . /etc/kolla/admin-openrc.sh
+
     # Activate virtualenv to access Monasca client
     . ~/openstackclient-venv/bin/activate
 
-    test_monasca_metrics
+    test_monasca
     result=$?
     if [[ $result != 0 ]]; then
-        echo "Failed testing metrics pipeline"
-        return $result
-    fi
-
-    test_monasca_logs
-    result=$?
-    if [[ $result != 0 ]]; then
-        echo "Failed testing logging pipeline"
+        echo "Failed running Monasca tests"
         return $result
     fi
 }
