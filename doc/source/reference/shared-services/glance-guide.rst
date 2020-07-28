@@ -146,3 +146,25 @@ Glance caches are not cleaned up automatically, the glance team recommends to
 use a cron service to regularly clean cached images. In the future kolla will
 deploy a cron container to manage such clean ups.  Please refer to
 :glance-doc:`Glance image cache <admin/cache.html>`.
+
+Property protection
+~~~~~~~~~~~~~~~~~~~
+
+`Property protection <https://docs.openstack.org/glance/latest/admin/property-protections.html>`_
+can be enabled by defining:
+
+.. code-block:: yaml
+
+   glance_enable_property_protection: "yes"
+   glance_property_protection_file: "property-protections-roles.conf"
+   glance_property_protection_rule_format: "roles"
+
+The ``glance_property_protection_file`` needs to be defined under
+``{{ node_custom_config }}/glance/``
+
+Interoperable image import
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The `interoperable image import <https://docs.openstack.org/glance/latest/admin/interoperable-image-import.html>`_
+can be configured by defining ``glance-image-import.conf`` under
+``{{ node_custom_config }}/glance/``.

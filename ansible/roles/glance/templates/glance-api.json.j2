@@ -1,5 +1,9 @@
 {
+    {% if glance_image_import is defined %}
+    "command": "glance-api --config-dir /etc/glance",
+    {% else %}
     "command": "glance-api",
+    {% endif %}
     "config_files": [
         {
             "source": "{{ container_config_directory }}/glance-api.conf",
@@ -34,6 +38,18 @@
         {
             "source": "{{ container_config_directory }}/glance-cache.conf",
             "dest": "/etc/glance/glance-cache.conf",
+            "owner": "glance",
+            "perm": "0600"
+        }{% endif %}{% if glance_image_import is defined %},
+        {
+            "source": "{{ container_config_directory }}/glance-image-import.conf",
+            "dest": "/etc/glance/glance-image-import.conf",
+            "owner": "glance",
+            "perm": "0600"
+        }{% endif %}{% if glance_enable_property_protection | bool %},
+        {
+            "source": "{{ container_config_directory }}/{{ glance_property_protection_file }}",
+            "dest": "/etc/glance/{{ glance_property_protection_file }}",
             "owner": "glance",
             "perm": "0600"
         }{% endif %}
