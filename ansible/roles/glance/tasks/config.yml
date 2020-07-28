@@ -35,6 +35,32 @@
   when:
     - glance_policy.results
 
+- name: Check if glance-image-import.conf exists
+  stat:
+    path: "{{ node_custom_config }}/glance/glance-image-import.conf"
+  delegate_to: localhost
+  run_once: True
+  register: glance_image_import_file
+
+- name: Set glance image import
+  set_fact:
+    glance_image_import: "{{ glance_image_import_file.stat.path | basename }}"
+  when:
+    - glance_image_import_file.stat.exists
+
+- name: Check if property-protections-rules.conf exists
+  stat:
+    path: "{{ node_custom_config }}/glance/property-protections-rules.conf"
+  delegate_to: localhost
+  run_once: True
+  register: glance_property_protection_file
+
+- name: Set glance property protection
+  set_fact:
+    glance_property_protection: "{{ glance_property_protection_file.stat.path | basename }}"
+  when:
+    - glance_property_protection_file.stat.exists
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool or glance_enable_tls_backend | bool
@@ -120,6 +146,36 @@
     - glance_api.enabled | bool
     - glance_api.host_in_groups | bool
     - glance_backend_swift | bool
+  notify:
+    - Restart glance-api container
+
+- name: Copying over glance-image-import.conf
+  vars:
+    glance_api: "{{ glance_services['glance-api'] }}"
+  copy:
+    src: "{{ node_custom_config }}/glance/glance-image-import.conf"
+    dest: "{{ node_config_directory }}/glance-api/glance-image-import.conf"
+    mode: "0660"
+  become: true
+  when:
+    - glance_api.enabled | bool
+    - inventory_hostname in groups[glance_api.group]
+    - glance_image_import is defined
+  notify:
+    - Restart glance-api container
+
+- name: Copying over property-protections-rules.conf
+  vars:
+    glance_api: "{{ glance_services['glance-api'] }}"
+  copy:
+    src: "{{ node_custom_config }}/glance/property-protections-rules.conf"
+    dest: "{{ node_config_directory }}/glance-api/property-protections-rules.conf"
+    mode: "0660"
+  become: true
+  when:
+    - glance_api.enabled | bool
+    - inventory_hostname in groups[glance_api.group]
+    - glance_property_protection is defined
   notify:
     - Restart glance-api container
 
