@@ -13,5 +13,16 @@ password = {{ masakari_keystone_password }}
 cafile = {{ openstack_cacert }}
 api_interface = internal
 
+{% if service_name == 'masakari-instancemonitor' %}
 [libvirt]
 connection_uri = "qemu+tcp://{{ migration_interface_address | put_address_in_context('url') }}/system"
+{% endif %}
+
+{% if service_name == 'masakari-hostmonitor' %}
+[host]
+{% if inventory_hostname in groups['hacluster'] %}
+pacemaker_node_type = cluster
+{% elif inventory_hostname in groups['hacluster-remote'] %}
+pacemaker_node_type = remote
+{% endif %}
+{% endif %}
