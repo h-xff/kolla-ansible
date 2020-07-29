@@ -13,5 +13,7 @@ password = {{ masakari_keystone_password }}
 cafile = {{ openstack_cacert }}
 api_interface = internal
 
+{% if service_name == 'masakari-instancemonitor' %}
 [libvirt]
 connection_uri = "qemu+tcp://{{ migration_interface_address | put_address_in_context('url') }}/system"
+{% endif %}
