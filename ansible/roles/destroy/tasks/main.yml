@@ -6,3 +6,9 @@
 - include_tasks: cleanup_images.yml
 
 - include_tasks: cleanup_host.yml
+
+- include_tasks: clean_octavia.yml
+  when:
+    - enable_octavia | bool
+    - octavia_auto_configure | bool
+    - octavia_network_type == 'tenant'
