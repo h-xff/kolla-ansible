@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "9f560f44_c5945447",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 31806
+      },
+      "writtenOn": "2020-07-30T09:47:01Z",
+      "side": 1,
+      "message": "You are right. Since some of the other remarks will require changes, i\u0027ll split it into 2 commits one for the glance-image-import and one for the propert-protection",
+      "parentUuid": "9f560f44_9aeab772",
+      "revId": "6b619785c43db45208d9bc7f03de94ef68219079",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9f560f44_3a2e0bfa",
         "filename": "ansible/roles/glance/templates/glance-api.conf.j2",
         "patchSetId": 5
@@ -65,6 +83,30 @@
     },
     {
       "key": {
+        "uuid": "9f560f44_05c64c49",
+        "filename": "ansible/roles/glance/templates/glance-api.conf.j2",
+        "patchSetId": 5
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 31806
+      },
+      "writtenOn": "2020-07-30T09:47:01Z",
+      "side": 1,
+      "message": "Good point. This will lower the configuration options as well",
+      "parentUuid": "9f560f44_9ae757e5",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 76
+      },
+      "revId": "6b619785c43db45208d9bc7f03de94ef68219079",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9f560f44_fadf73d3",
         "filename": "ansible/roles/glance/templates/glance-api.json.j2",
         "patchSetId": 5
@@ -82,6 +124,24 @@
     },
     {
       "key": {
+        "uuid": "9f560f44_a59de058",
+        "filename": "ansible/roles/glance/templates/glance-api.json.j2",
+        "patchSetId": 5
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 31806
+      },
+      "writtenOn": "2020-07-30T09:47:01Z",
+      "side": 1,
+      "message": "This is due to this issue after discussing it with glance ppl: https://bugs.launchpad.net/glance/+bug/1775782.\n\nfor property_protection it is not required as you define the file location in glace-api.conf and therefore it is picked up. For the glance_image_import that wasn\u0027t the case. I will change to copy it into `/etc/glance/glance.conf.d/` to see if it automatically picks it up without specifying the config_dir. Otherwise I will set it always.",
+      "parentUuid": "9f560f44_fadf73d3",
+      "revId": "6b619785c43db45208d9bc7f03de94ef68219079",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9f560f44_da5f0f3f",
         "filename": "doc/source/reference/shared-services/glance-guide.rst",
         "patchSetId": 5
@@ -93,6 +153,24 @@
       "writtenOn": "2020-07-30T08:52:51Z",
       "side": 1,
       "message": "I think it would be reasonable to hard code the name of this, and then if it exists we can automatically enable this feature. That way there is less configuration for the user.",
+      "revId": "6b619785c43db45208d9bc7f03de94ef68219079",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9f560f44_e571980e",
+        "filename": "doc/source/reference/shared-services/glance-guide.rst",
+        "patchSetId": 5
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 31806
+      },
+      "writtenOn": "2020-07-30T09:47:01Z",
+      "side": 1,
+      "message": "The reason why i went with this approach (which generates more config options) is that on glance level you specify the filename to use for property_protections, therefore i implemented it in a way to give this option to k-a users.\n\nWe could change that and say that the file is always property-protections.conf. If defined then it will be copied and glance-api.conf configured accordingly. This will remove all configuration options.\n\nI will change it to have this approach. And also work on the other remarks. Thanks :)",
+      "parentUuid": "9f560f44_da5f0f3f",
       "revId": "6b619785c43db45208d9bc7f03de94ef68219079",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
