@@ -3,6 +3,9 @@
 
 - include_tasks: config.yml
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 - name: Stopping all slave keepalived containers
   vars:
     key: "{{ 'ipv6' if api_address_family == 'ipv6' else 'ipv4_secondaries' }}"

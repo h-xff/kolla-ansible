@@ -7,6 +7,9 @@
 
 - include_tasks: config.yml
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 - include_tasks: bootstrap.yml
   when: inventory_hostname in groups['manila-api']
 

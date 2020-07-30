@@ -6,6 +6,9 @@
   vars:
     pin_release_version: "{{ openstack_previous_release_name }}"
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 - include_tasks: bootstrap_service.yml
 
 # TODO(donghm): Flush_handlers to restart ironic services
@@ -18,6 +21,9 @@
 
 # Unpin version
 - include_tasks: config.yml
+
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
 
 # Restart ironic services with unpinned release version
 - name: Flush handlers

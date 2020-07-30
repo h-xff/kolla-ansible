@@ -1,6 +1,9 @@
 ---
 - include_tasks: config.yml
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 - include_tasks: clone.yml
   when:
     - horizon_dev_mode | bool

@@ -42,6 +42,9 @@
 
 - include_tasks: config.yml
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 - name: Check the configs
   become: true
   command: docker exec -u root {{ item.name }} /usr/local/bin/kolla_set_configs --check

@@ -1,6 +1,9 @@
 ---
 - include_tasks: config.yml
 
+- import_tasks: check-containers.yml
+  when: kolla_action != "config"
+
 # NOTE(pbourke): because the images that are used to start Swift containers
 # were refactored for Mitaka, we need to completely remove the existing
 # containers or we get a conflict when attempting to start the new ones.

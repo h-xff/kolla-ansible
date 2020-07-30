@@ -74,6 +74,11 @@
 - include_tasks: config.yml
   when: inventory_hostname != glance_api_hosts[0]
 
+- import_tasks: check-containers.yml
+  when:
+    - kolla_action != "config"
+    - inventory_hostname != glance_api_hosts[0]
+
 - name: Flush handlers
   meta: flush_handlers
 
