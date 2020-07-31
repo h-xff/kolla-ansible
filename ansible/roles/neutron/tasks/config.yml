@@ -68,8 +68,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over config.json files for services
   become: true
@@ -81,8 +79,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over neutron.conf
   become: true
@@ -118,8 +114,6 @@
     - item.value.host_in_groups | bool
     - item.key in services_need_neutron_conf
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over neutron_vpnaas.conf
   become: true
@@ -140,8 +134,6 @@
     - item.value.host_in_groups | bool
     - item.key in services_need_neutron_vpnaas_conf
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over ssh key
   become: true
@@ -174,8 +166,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over linuxbridge_agent.ini
   become: true
@@ -191,8 +181,6 @@
   when:
     - neutron_services[service_name].enabled | bool
     - neutron_services[service_name].host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over openvswitch_agent.ini
   become: true
@@ -208,8 +196,6 @@
   when:
     - neutron_services[service_name].enabled | bool
     - neutron_services[service_name].host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over sriov_agent.ini
   become: true
@@ -226,8 +212,6 @@
   when:
     - neutron_sriov_agent.enabled | bool
     - neutron_sriov_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over mlnx_agent.ini
   become: true
@@ -244,8 +228,6 @@
   when:
     - neutron_mlnx_agent.enabled | bool
     - neutron_mlnx_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over eswitchd.conf
   become: true
@@ -262,8 +244,6 @@
   when:
     - neutron_eswitchd.enabled | bool
     - neutron_eswitchd.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over dhcp_agent.ini
   become: true
@@ -280,8 +260,6 @@
   when:
     - neutron_dhcp_agent.enabled | bool
     - neutron_dhcp_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over dnsmasq.conf
   become: true
@@ -299,8 +277,6 @@
   when:
     - neutron_dhcp_agent.enabled | bool
     - neutron_dhcp_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over l3_agent.ini
   become: true
@@ -320,8 +296,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over fwaas_driver.ini
   become: true
@@ -342,8 +316,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over metadata_agent.ini
   become: true
@@ -359,8 +331,6 @@
   when:
     - neutron_metadata_agent.enabled | bool
     - neutron_metadata_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over neutron_ovn_metadata_agent.ini
   become: true
@@ -376,8 +346,6 @@
   when:
     - neutron_ovn_metadata_agent.enabled | bool
     - neutron_ovn_metadata_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over metering_agent.ini
   become: true
@@ -393,8 +361,6 @@
   when:
     - neutron_metering_agent.enabled | bool
     - neutron_metering_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over ironic_neutron_agent.ini
   become: true
@@ -410,8 +376,6 @@
   when:
     - ironic_neutron_agent.enabled | bool
     - ironic_neutron_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over bgp_dragent.ini
   become: true
@@ -427,8 +391,6 @@
   when:
     - neutron_bgp_dragent.enabled | bool
     - neutron_bgp_dragent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over ovn_agent.ini
   become: true
@@ -444,8 +406,6 @@
   when:
     - neutron_ovn_agent.enabled | bool
     - neutron_ovn_agent.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over nsx.ini
   become: true
@@ -463,8 +423,6 @@
     - neutron_server.enabled | bool
     - neutron_server.host_in_groups | bool
     - neutron_plugin_agent in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp', 'vmware_dvs']
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copy neutron-l3-agent-wrapper script
   become: true
@@ -478,8 +436,6 @@
   when:
     - service.enabled | bool
     - service.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
 
 - name: Copying over extra ml2 plugins
   become: true
@@ -501,8 +457,6 @@
   with_nested:
     - "{{ neutron_services | dictsort }}"
     - "{{ check_extra_ml2_plugins.files }}"
-  notify:
-    - "Restart {{ item.0 }} container"
 
 - name: Copying over neutron-tls-proxy.cfg
   vars:
@@ -519,8 +473,6 @@
   when:
     - neutron_tls_proxy.enabled | bool
     - neutron_tls_proxy.host_in_groups | bool
-  notify:
-    - Restart neutron-tls-proxy container
 
 - name: Copying over neutron_taas.conf
   become: true
@@ -542,5 +494,3 @@
     - item.value.host_in_groups | bool
     - item.key in services_need_neutron_taas_conf
   with_dict: "{{ neutron_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
