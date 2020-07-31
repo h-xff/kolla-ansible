@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ rabbitmq_services }}"
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over rabbitmq-env.conf
   become: true
@@ -40,8 +38,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over rabbitmq.conf
   become: true
@@ -58,8 +54,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over erl_inetrc
   become: true
@@ -76,8 +70,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over advanced.config
   become: true
@@ -94,8 +86,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over definitions.json
   become: true
@@ -112,8 +102,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - name: Copying over enabled_plugins
   become: true
@@ -130,8 +118,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart rabbitmq container
 
 - include_tasks: copy-certs.yml
   when: rabbitmq_enable_tls | bool
