@@ -70,7 +70,7 @@
     - inventory_hostname in groups.mariadb_port_alive_True
     - groups.mariadb_port_alive_True.index(inventory_hostname) % 4 == item
     - kolla_action != "config"
-  listen: restart mariadb
+  listen: Restart mariadb container
   loop:
     - 0
     - 1
@@ -84,7 +84,7 @@
     - groups.mariadb_port_alive_False is defined
     - inventory_hostname in groups.mariadb_port_alive_False
     - kolla_action != "config"
-  listen: restart mariadb
+  listen: Restart mariadb container
 
 - name: Ensure MariaDB is running normally on bootstrap host
   include_tasks: 'restart_services.yml'
@@ -103,5 +103,3 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     environment: "{{ service.environment }}"
-  listen:
-    - restart mariadb-clustercheck
