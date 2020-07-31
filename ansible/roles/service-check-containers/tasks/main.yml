@@ -1,0 +1,9 @@
+---
+- name: "{{ project_name }} | Check containers"
+  # NOTE(yoctozepto): The 'include' indirection is necessary to avoid ansible quirk
+  # with looped notifies (which trigger all possible handlers - more than necessary).
+  include_tasks: check-service.yml
+  vars:
+    service_name: "{{ item.key }}"
+    service: "{{ item.value }}"
+  with_dict: "{{ lookup('vars', project_name + '_services') | select_services_enabled_and_mapped_to_host }}"
