@@ -60,8 +60,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Check if the folder ["{{ node_custom_config }}/ceilometer/{{ ceilometer_dynamic_pollsters_local_folder }}"] for dynamic pollsters definitions exist
   stat:
@@ -100,8 +98,6 @@
   when:
     - should_copy_dynamic_pollster_definitions
     - inventory_hostname in groups['ceilometer-central']
-  notify:
-    - "Restart ceilometer-central container"
 
 - name: Check if custom polling.yaml exists
   stat:
@@ -121,8 +117,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Set ceilometer polling file's path
   set_fact:
@@ -148,8 +142,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Set ceilometer gnocchi_resources file's path
   set_fact:
@@ -190,8 +182,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over ceilometer.conf
   vars:
@@ -210,8 +200,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Check custom event_definitions.yaml exists
   stat:
@@ -233,8 +221,6 @@
     - ceilometer_event_definitions_file.stat.exists
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ceilometer-notification container
 
 - name: Copying over event_definitions.yaml for notification service
   vars:
@@ -249,8 +235,6 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - not ceilometer_event_definitions_file.stat.exists
-  notify:
-    - Restart ceilometer-notification container
 
 - name: Copying over event_pipeline.yaml
   vars:
@@ -266,8 +250,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ceilometer-notification container
 
 - name: Check custom pipeline.yaml exists
   stat:
@@ -294,8 +276,6 @@
     - item.value.enabled | bool
     - item.key in services_require_pipeline
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over pipeline.yaml file
   vars:
@@ -314,8 +294,6 @@
     - item.key in services_require_pipeline
     - not ceilometer_pipeline_file.stat.exists
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying VMware vCenter CA file
   become: true
@@ -330,8 +308,6 @@
     - not vmware_vcenter_insecure | bool
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ceilometer-compute container
 
 - name: Copying over existing policy file
   template:
@@ -344,5 +320,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ceilometer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"

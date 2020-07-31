@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over wsgi-freezer-api.conf
   vars:
@@ -59,8 +57,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart freezer-api container
 
 - name: Copying over freezer confs
   vars:
@@ -79,8 +75,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over existing policy file
   template:
@@ -93,5 +87,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ freezer_services }}"
-  notify:
-    - "Restart {{ item.key }} container"

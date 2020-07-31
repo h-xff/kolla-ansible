@@ -23,8 +23,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ hacluster_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over corosync.conf into hacluster-corosync
   vars:
@@ -41,8 +39,6 @@
     - "{{ node_custom_config }}/hacluster-corosync/{{ inventory_hostname }}/corosync.conf"
     - "{{ node_custom_config }}/hacluster-corosync/corosync.conf"
     - "hacluster_corosync.conf.j2"
-  notify:
-    - Restart hacluster-corosync container
 
 - name: Copying over Corosync authkey file
   vars:
@@ -58,8 +54,6 @@
   with_first_found:
     - "{{ node_custom_config }}/hacluster-corosync/{{ inventory_hostname }}/authkey"
     - "{{ node_custom_config }}/hacluster-corosync/authkey"
-  notify:
-    - Restart hacluster-corosync container
 
 - name: Copying over Pacemaker authkey file
   vars:
@@ -75,8 +69,6 @@
   with_first_found:
     - "{{ node_custom_config }}/hacluster-pacemaker/{{ inventory_hostname }}/authkey"
     - "{{ node_custom_config }}/hacluster-pacemaker/authkey"
-  notify:
-    - Restart hacluster-pacemaker container
 
 - name: Copying over Pacemaker authkey file into hacluster-pacemaker-remote
   vars:
@@ -92,5 +84,3 @@
   with_first_found:
     - "{{ node_custom_config }}/hacluster-pacemaker/{{ inventory_hostname }}/authkey"
     - "{{ node_custom_config }}/hacluster-pacemaker/authkey"
-  notify:
-    - Restart hacluster-pacemaker-remote container

@@ -52,8 +52,6 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over keystone.conf
   vars:
@@ -73,8 +71,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.key in [ "keystone", "keystone-fernet" ]
     - item.value.enabled | bool
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying keystone-startup script for keystone
   vars:
@@ -87,8 +83,6 @@
   when:
     - inventory_hostname in groups[keystone.group]
     - keystone.enabled | bool
-  notify:
-    - Restart keystone container
 
 - name: Create Keystone domain-specific config directory
   vars:
@@ -126,8 +120,6 @@
     - keystone.enabled | bool
     - keystone_domain_directory.stat.exists
   with_items: "{{ keystone_domains.files | default([]) }}"
-  notify:
-    - Restart keystone container
 
 - name: Copying over existing policy file
   template:
@@ -141,8 +133,6 @@
     - item.value.enabled | bool
     - keystone_policy_file is defined
   with_dict: "{{ keystone_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - include_tasks: config-federation-oidc.yml
   when:
@@ -163,8 +153,6 @@
     - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/wsgi-keystone.conf"
     - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
     - "wsgi-keystone.conf.j2"
-  notify:
-    - Restart keystone container
 
 - name: Checking whether keystone-paste.ini file exists
   vars:
@@ -189,8 +177,6 @@
     - inventory_hostname in groups[keystone.group]
     - keystone.enabled | bool
     - check_keystone_paste_ini.stat.exists
-  notify:
-    - Restart keystone container
 
 - name: Generate the required cron jobs for the node
   command: >
@@ -229,8 +215,6 @@
   when:
     - inventory_hostname in groups[keystone_fernet.group]
     - keystone_fernet.enabled | bool
-  notify:
-    - Restart keystone-fernet container
 
 - name: Copying files for keystone-ssh
   vars:
@@ -246,5 +230,3 @@
   when:
     - inventory_hostname in groups[keystone_ssh.group]
     - keystone_ssh.enabled | bool
-  notify:
-    - Restart keystone-ssh container

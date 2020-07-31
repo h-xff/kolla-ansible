@@ -26,8 +26,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ prometheus_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Find custom prometheus alert rules files
   find:
@@ -52,8 +50,6 @@
     - service.enabled | bool and enable_prometheus_alertmanager | bool
     - prometheus_alert_rules is defined and prometheus_alert_rules.files | length > 0
   with_items: "{{ prometheus_alert_rules.files }}"
-  notify:
-    - Restart prometheus-server container
 
 - name: Find prometheus common config overrides
   find:
@@ -94,8 +90,6 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus.yml"
     - "{{ node_custom_config }}/prometheus/prometheus.yml"
     - "{{ role_path }}/templates/prometheus.yml.j2"
-  notify:
-    - Restart prometheus-server container
 
 - name: Copying over prometheus web config file
   become: true
@@ -112,8 +106,6 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/web.yml"
     - "{{ node_custom_config }}/prometheus/web.yml"
     - "{{ role_path }}/templates/prometheus-web.yml.j2"
-  notify:
-    - Restart prometheus-server container
 
 - name: Copying over prometheus alertmanager config file
   become: true
@@ -130,8 +122,6 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus-alertmanager.yml"
     - "{{ node_custom_config }}/prometheus/prometheus-alertmanager.yml"
     - "{{ role_path }}/templates/prometheus-alertmanager.yml.j2"
-  notify:
-    - Restart prometheus-alertmanager container
 
 - name: Find custom Alertmanager alert notification templates
   find:
@@ -156,8 +146,6 @@
     - service.enabled | bool
     - alertmanager_notification_templates is defined and alertmanager_notification_templates.files | length > 0
   with_items: "{{ alertmanager_notification_templates.files }}"
-  notify:
-    - Restart prometheus-alertmanager container
 
 - name: Copying over my.cnf for mysqld_exporter
   become: true
@@ -173,8 +161,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart prometheus-mysqld-exporter container
 
 - name: Copying cloud config file for openstack exporter
   become: true
@@ -191,8 +177,6 @@
     - "{{ node_custom_config }}/prometheus-openstack-exporter/{{ inventory_hostname }}/clouds.yml"
     - "{{ node_custom_config }}/prometheus-openstack-exporter/clouds.yml"
     - "{{ role_path }}/templates/clouds.yml.j2"
-  notify:
-    - Restart prometheus-openstack-exporter container
 
 - name: Copying config file for blackbox exporter
   become: true
@@ -209,8 +193,6 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus-blackbox-exporter.yml"
     - "{{ node_custom_config }}/prometheus/prometheus-blackbox-exporter.yml"
     - "{{ role_path }}/templates/prometheus-blackbox-exporter.yml.j2"
-  notify:
-    - Restart prometheus-blackbox-exporter container
 
 - block:
     - name: Find extra prometheus server config files
@@ -247,8 +229,6 @@
         dest: "{{ node_config_directory }}/prometheus-server/{{ relpath }}"
         mode: "0660"
       with_items: "{{ prometheus_config_extras_result.files | default([]) | map(attribute='path') | list }}"
-      notify:
-        - Restart prometheus-server container
   vars:
     base: "{{ node_custom_config }}/prometheus/"
     service: "{{ prometheus_services['prometheus-server'] }}"
@@ -270,8 +250,6 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus-msteams.yml"
     - "{{ node_custom_config }}/prometheus/prometheus-msteams.yml"
     - "{{ role_path }}/templates/prometheus-msteams.yml.j2"
-  notify:
-    - Restart prometheus-msteams container
 
 - name: Copying over prometheus msteams template file
   vars:
@@ -287,5 +265,3 @@
     - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus-msteams.tmpl"
     - "{{ node_custom_config }}/prometheus/prometheus-msteams.tmpl"
     - "{{ role_path }}/templates/prometheus-msteams.tmpl"
-  notify:
-    - Restart prometheus-msteams container

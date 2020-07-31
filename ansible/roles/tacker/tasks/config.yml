@@ -45,8 +45,6 @@
   when:
     - item.value.host_in_groups | bool
     - item.value.enabled
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over tacker.conf
   vars:
@@ -65,8 +63,6 @@
   when:
     - item.value.host_in_groups | bool
     - item.value.enabled | bool
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over existing policy file
   template:
@@ -79,5 +75,3 @@
     - item.value.enabled | bool
     - tacker_policy_file is defined
   with_dict: "{{ tacker_services }}"
-  notify:
-    - Restart {{ item.key }} container
