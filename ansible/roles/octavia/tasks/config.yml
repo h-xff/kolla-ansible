@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ octavia_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - include_tasks: copy-certs.yml
   when:
@@ -62,8 +60,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ octavia_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over octavia-wsgi.conf
   vars:
@@ -80,8 +76,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart octavia-api container
 
 - name: Copying over octavia.conf
   vars:
@@ -100,8 +94,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ octavia_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - block:
 
@@ -129,8 +121,6 @@
         - inventory_hostname in groups[service.group]
         - service.enabled | bool
       with_items: "{{ octavia_amphora_keys }}"
-      notify:
-        - Restart octavia-worker container
 
     - name: Copying certificate files for octavia-housekeeping
       vars:
@@ -144,8 +134,6 @@
         - inventory_hostname in groups[service.group]
         - service.enabled | bool
       with_items: "{{ octavia_amphora_keys }}"
-      notify:
-        - Restart octavia-housekeeping container
 
     - name: Copying certificate files for octavia-health-manager
       vars:
@@ -159,8 +147,6 @@
         - inventory_hostname in groups[service.group]
         - service.enabled | bool
       with_items: "{{ octavia_amphora_keys }}"
-      notify:
-        - Restart octavia-health-manager container
 
   when: "'amphora' in octavia_provider_drivers"
   vars:

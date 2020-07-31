@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ vitrage_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over vitrage.conf
   vars:
@@ -66,8 +64,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ vitrage_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over wsgi-vitrage files for services
   template:
@@ -77,8 +73,6 @@
   become: true
   with_items:
     - "vitrage-api"
-  notify:
-    - Restart vitrage-api container
 
 - name: Copying over prometheus_conf.yml file for service
   vars:
@@ -92,8 +86,6 @@
     - enable_vitrage_prometheus_datasource | bool
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart vitrage-graph container
 
 - name: Copying over existing policy file
   template:
@@ -106,5 +98,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ vitrage_services }}"
-  notify:
-    - Restart {{ item.key }} container

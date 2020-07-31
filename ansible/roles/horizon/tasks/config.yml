@@ -56,8 +56,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over horizon.conf
   become: true
@@ -74,8 +72,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over kolla-settings.py
   become: true
@@ -92,8 +88,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over custom-settings.py
   become: true
@@ -110,8 +104,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over existing policy file
   become: true
@@ -125,8 +117,6 @@
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
   with_items: "{{ custom_policy }}"
-  notify:
-    - Restart horizon container
 
 - name: Copying over custom themes
   become: true
@@ -141,8 +131,6 @@
     - inventory_hostname in groups[horizon.group]
     - horizon_custom_themes | length > 0
   with_items: "{{ horizon_custom_themes }}"
-  notify:
-    - Restart horizon container
 
 - include_tasks: copy-certs.yml
   when:

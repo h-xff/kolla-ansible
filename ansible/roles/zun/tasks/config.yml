@@ -50,8 +50,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ zun_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over zun.conf
   vars:
@@ -70,8 +68,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ zun_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over wsgi-zun files for services
   vars:
@@ -84,8 +80,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart zun-api container
 
 - name: Copying over existing policy file
   template:
@@ -97,5 +91,3 @@
     - zun_policy_file is defined
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ zun_services }}"
-  notify:
-    - Restart {{ item.key }} container
