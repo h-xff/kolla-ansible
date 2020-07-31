@@ -49,8 +49,6 @@
     - item.value.enabled | bool
     - magnum_kubeconfig_file.stat.exists
   with_dict: "{{ magnum_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Set magnum kubeconfig file's path
   set_fact:
@@ -72,8 +70,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ magnum_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over magnum.conf
   vars:
@@ -92,8 +88,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ magnum_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over existing policy file
   template:
@@ -106,5 +100,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ magnum_services }}"
-  notify:
-    - Restart {{ item.key }} container

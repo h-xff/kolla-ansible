@@ -51,8 +51,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ cinder_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over cinder-wsgi.conf
   vars:
@@ -69,8 +67,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart cinder-api container
 
 - name: Copying over cinder.conf
   vars:
@@ -89,8 +85,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ cinder_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Generating 'hostnqn' file for cinder_volume
   vars:
@@ -104,8 +98,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart cinder-volume container
 
 - name: Copying over existing policy file
   become: true
@@ -118,8 +110,6 @@
     - cinder_policy_file is defined
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ cinder_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over nfs_shares files for cinder_volume
   become: true
@@ -139,5 +129,3 @@
         - "{{ node_custom_config }}/cinder/{{ inventory_hostname }}/nfs_shares"
       skip: "{{ not enable_cinder_backend_nfs | bool and not enable_cinder_backend_hnas_nfs | bool }}"
   when: inventory_hostname in groups['cinder-volume']
-  notify:
-    - Restart cinder-volume container

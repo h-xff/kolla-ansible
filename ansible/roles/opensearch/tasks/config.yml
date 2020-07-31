@@ -26,8 +26,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ opensearch_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over opensearch service config file
   merge_yaml:
@@ -42,8 +40,6 @@
   when:
     - inventory_hostname in groups['opensearch']
     - opensearch_services['opensearch'].enabled | bool
-  notify:
-    - Restart opensearch container
 
 - name: Copying over opensearch-dashboards config file
   vars:
@@ -59,5 +55,3 @@
   when:
     - inventory_hostname in groups['opensearch-dashboards']
     - opensearch_dashboards.enabled | bool
-  notify:
-    - Restart opensearch-dashboards container
