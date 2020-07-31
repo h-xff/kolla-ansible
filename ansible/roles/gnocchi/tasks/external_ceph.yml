@@ -24,8 +24,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ gnocchi_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copy over ceph Gnocchi keyrings
   template:
@@ -37,8 +35,6 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Ensuring config directory has correct owner and permission
   become: true
