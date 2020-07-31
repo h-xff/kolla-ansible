@@ -71,6 +71,18 @@ elasticsearch_curator_soft_retention_period_days: 30
 elasticsearch_curator_hard_retention_period_days: 60
 
 ####################
+# Keystone
+####################
+elasticsearch_openstack_auth: "{{ openstack_auth }}"
+
+elasticsearch_ks_services:
+  - name: "elasticsearch"
+    type: "log-storage"
+    description: "Elasticsearch"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ elasticsearch_internal_endpoint }}'}
+
+####################
 # Docker
 ####################
 elasticsearch_install_type: "{{ kolla_install_type }}"
