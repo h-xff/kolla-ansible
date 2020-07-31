@@ -1,0 +1,7 @@
+---
+- name: "{{ project_name }} | Check containers"
+  include_tasks: check-service.yml
+  vars:
+    service_name: "{{ item.key }}"
+    service: "{{ item.value }}"
+  with_dict: "{{ lookup('vars', project_name + '_services') | select_services_enabled_and_mapped_to_host }}"
