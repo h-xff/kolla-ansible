@@ -57,8 +57,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over horizon.conf
   become: true
@@ -75,8 +73,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over local_settings
   become: true
@@ -93,8 +89,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over custom_local_settings
   become: true
@@ -111,8 +105,6 @@
   when:
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
-  notify:
-    - Restart horizon container
 
 - name: Copying over existing policy file
   become: true
@@ -126,8 +118,6 @@
     - horizon.enabled | bool
     - inventory_hostname in groups[horizon.group]
   with_items: "{{ custom_policy }}"
-  notify:
-    - Restart horizon container
 
 - include_tasks: copy-certs.yml
   when:

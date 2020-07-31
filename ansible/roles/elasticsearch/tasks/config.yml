@@ -26,8 +26,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ elasticsearch_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over elasticsearch service config files
   merge_yaml:
@@ -43,8 +41,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ elasticsearch_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over elasticsearch curator actions
   vars:
@@ -60,8 +56,6 @@
   with_first_found:
     - "{{ node_custom_config }}/elasticsearch/elasticsearch-curator-actions.yml"
     - "{{ role_path }}/templates/elasticsearch-curator-actions.yml.j2"
-  notify:
-    - Restart elasticsearch-curator container
 
 - name: Copying over elasticsearch curator crontab
   vars:
@@ -74,5 +68,3 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart elasticsearch-curator container

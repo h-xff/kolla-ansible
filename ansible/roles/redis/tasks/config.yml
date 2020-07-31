@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ redis_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over redis config files
   template:
@@ -35,5 +33,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ redis_services }}"
-  notify:
-    - Restart {{ item.key }} container

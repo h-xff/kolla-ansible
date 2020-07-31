@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ qdrouterd_services }}"
-  notify:
-    - Restart qdrouterd container
 
 - name: Copying over qdrouterd config
   vars:
@@ -40,8 +38,6 @@
     - "{{ node_custom_config }}/qdrouterd/{{ inventory_hostname }}/qdrouterd.conf"
     - "{{ node_custom_config }}/qdrouterd/qdrouterd.conf"
     - "qdrouterd.conf.j2"
-  notify:
-    - Restart qdrouterd container
 
 - name: Copying over qdrouterd sasl config
   vars:
@@ -58,5 +54,3 @@
     - "{{ node_custom_config }}/qdrouterd/{{ inventory_hostname }}/qdrouterd-sasl.conf"
     - "{{ node_custom_config }}/qdrouterd/qdrouterd-sasl.conf"
     - "qdrouterd-sasl.conf.j2"
-  notify:
-    - Restart qdrouterd container

@@ -26,8 +26,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ telegraf_services }}"
-  notify:
-    - Restart telegraf container
 
 - name: Copying over telegraf config file
   vars:
@@ -44,8 +42,6 @@
     - "{{ node_custom_config }}/telegraf/{{ inventory_hostname }}/telegraf.conf"
     - "{{ node_custom_config }}/telegraf/telegraf.conf"
     - "telegraf.conf.j2"
-  notify:
-    - Restart telegraf container
 
 - name: Copying over telegraf plugin files
   vars:
@@ -60,5 +56,3 @@
     - item.value.enabled | bool
   with_fileglob:
     - "{{ role_path }}/templates/config/*.conf"
-  notify:
-    - Restart telegraf container

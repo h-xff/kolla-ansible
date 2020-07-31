@@ -49,8 +49,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ gnocchi_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over gnocchi.conf
   vars:
@@ -69,8 +67,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ gnocchi_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over wsgi-gnocchi.conf
   vars:
@@ -85,8 +81,6 @@
     - service.enabled | bool
   with_items:
     - "gnocchi-api"
-  notify:
-    - Restart gnocchi-api container
 
 - name: Copying over existing policy file
   template:
@@ -99,5 +93,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ gnocchi_services }}"
-  notify:
-    - Restart {{ item.key }} container

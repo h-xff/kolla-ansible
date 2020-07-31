@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ kafka_services }}"
-  notify:
-    - Restart kafka container
 
 - name: Copying over kafka config
   merge_configs:
@@ -38,5 +36,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ kafka_services }}"
-  notify:
-    - Restart kafka container

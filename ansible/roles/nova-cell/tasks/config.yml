@@ -50,8 +50,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ nova_cell_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over nova.conf
   become: true
@@ -71,8 +69,6 @@
     - item.value.enabled | bool
     - item.key in nova_cell_services_require_nova_conf
   with_dict: "{{ nova_cell_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over libvirt configuration
   become: true
@@ -88,8 +84,6 @@
   with_items:
     - { src: "qemu.conf.j2", dest: "qemu.conf" }
     - { src: "libvirtd.conf.j2", dest: "libvirtd.conf" }
-  notify:
-    - Restart nova-libvirt container
 
 - name: Copying over libvirt TLS keys
   include_tasks: config-libvirt-tls.yml
@@ -113,8 +107,6 @@
     - { src: "id_rsa", dest: "id_rsa" }
     - { src: "id_rsa.pub", dest: "id_rsa.pub" }
     - { src: "ssh_config.j2", dest: "ssh_config" }
-  notify:
-    - Restart nova-ssh container
 
 - name: Copying VMware vCenter CA file
   vars:
@@ -128,8 +120,6 @@
     - not vmware_vcenter_insecure | bool
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart nova-compute container
 
 - name: Copying 'release' file for nova_compute
   vars:
@@ -147,8 +137,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart nova-compute container
 
 - name: Copying over existing policy file
   become: true
@@ -162,5 +150,3 @@
     - nova_policy_file is defined
     - item.key in nova_cell_services_require_policy_json
   with_dict: "{{ nova_cell_services }}"
-  notify:
-    - "Restart {{ item.key }} container"

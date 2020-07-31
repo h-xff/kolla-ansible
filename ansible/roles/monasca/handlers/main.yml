@@ -11,8 +11,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-log-transformer container
   vars:
@@ -26,8 +24,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-log-persister container
   vars:
@@ -41,8 +37,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-log-metrics container
   vars:
@@ -56,8 +50,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-thresh container
   vars:
@@ -71,8 +63,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-notification container
   vars:
@@ -86,8 +76,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-persister container
   vars:
@@ -101,8 +89,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-agent-collector container
   vars:
@@ -117,8 +103,6 @@
     pid_mode: "{{ service.pid_mode }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-agent-forwarder container
   vars:
@@ -132,8 +116,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart monasca-agent-statsd container
   vars:
@@ -147,8 +129,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-  when:
-    - kolla_action != "config"
 
 - name: Restart first monasca-grafana container
   listen: Restart monasca-grafana container
@@ -164,7 +144,6 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - inventory_hostname == groups[service.group]|first
 
 - name: Waiting for monasca-grafana to start on first node
@@ -199,5 +178,4 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - inventory_hostname != groups[service.group]|first

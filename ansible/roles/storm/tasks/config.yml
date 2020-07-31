@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ storm_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over storm worker config
   vars:
@@ -40,8 +38,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart storm-worker container
 
 - name: Copying over storm nimbus config
   vars:
@@ -58,5 +54,3 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart storm-nimbus container

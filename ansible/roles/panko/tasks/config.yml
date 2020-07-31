@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ panko_services }}"
-  notify:
-    - Restart panko-api container
 
 - name: Copying over panko.conf
   merge_configs:
@@ -63,8 +61,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ panko_services }}"
-  notify:
-    - Restart panko-api container
 
 - name: Copying over wsgi-panko files for services
   vars:
@@ -79,8 +75,6 @@
     - service.enabled | bool
   with_items:
     - "panko-api"
-  notify:
-    - Restart panko-api container
 
 - name: Copying over existing policy file
   template:
@@ -93,5 +87,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ panko_services }}"
-  notify:
-    - Restart panko-api container

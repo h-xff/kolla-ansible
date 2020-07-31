@@ -36,8 +36,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ haproxy_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over haproxy.cfg
   vars:
@@ -54,8 +52,6 @@
     - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_main.cfg"
     - "{{ node_custom_config }}/haproxy/haproxy_main.cfg"
     - "haproxy_main.cfg.j2"
-  notify:
-    - Restart haproxy container
 
 - name: Copying over custom haproxy services configuration
   vars:
@@ -70,8 +66,6 @@
     - service.enabled | bool
   with_fileglob:
     - "{{ node_custom_config }}/haproxy/services.d/*.cfg"
-  notify:
-    - Restart haproxy container
 
 - name: Copying over keepalived.conf
   vars:
@@ -88,8 +82,6 @@
     - "{{ node_custom_config }}/keepalived/{{ inventory_hostname }}/keepalived.conf"
     - "{{ node_custom_config }}/keepalived/keepalived.conf"
     - "keepalived.conf.j2"
-  notify:
-    - Restart keepalived container
 
 - name: Copying over haproxy.pem
   vars:
@@ -105,8 +97,6 @@
     - service.enabled | bool
   with_items:
     - "haproxy.pem"
-  notify:
-    - Restart haproxy container
 
 - name: Copying over haproxy-internal.pem
   vars:
@@ -122,8 +112,6 @@
     - service.enabled | bool
   with_items:
     - "haproxy-internal.pem"
-  notify:
-    - Restart haproxy container
 
 - include_tasks: copy-certs.yml
   when:
@@ -144,5 +132,3 @@
     - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_run.sh"
     - "{{ node_custom_config }}/haproxy/haproxy_run.sh"
     - "haproxy_run.sh.j2"
-  notify:
-    - Restart haproxy container

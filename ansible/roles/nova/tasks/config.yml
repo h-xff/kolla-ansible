@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ nova_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over nova.conf
   become: true
@@ -65,8 +63,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ nova_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over existing policy file
   become: true
@@ -80,8 +76,6 @@
     - nova_policy_file is defined
     - item.key in nova_services_require_policy_json
   with_dict: "{{ nova_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over nova-api-wsgi.conf
   template:
@@ -92,5 +86,3 @@
   when:
     - inventory_hostname in groups["nova-api"]
     - nova_services["nova-api"].enabled | bool
-  notify:
-    - "Restart nova-api container"

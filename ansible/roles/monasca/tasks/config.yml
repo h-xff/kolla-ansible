@@ -26,8 +26,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ monasca_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over monasca-agent-collector config
   vars:
@@ -45,8 +43,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-agent-collector container
 
 - name: Ensuring monasca-agent collector plugin config directory exists
   vars:
@@ -85,8 +81,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-agent-collector container
 
 - name: Copying over monasca-agent-forwarder config
   vars:
@@ -104,8 +98,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-agent-forwarder container
 
 - name: Copying over monasca-agent-statsd config
   vars:
@@ -123,8 +115,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-agent-statsd container
 
 - name: Copying over monasca-api config
   vars:
@@ -143,8 +133,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-api container
 
 - name: Copying over monasca-api wsgi config
   vars:
@@ -157,8 +145,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-api container
 
 - name: Copying over monasca-log-transformer config
   vars:
@@ -175,8 +161,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-log-transformer container
 
 - name: Ensuring logstash patterns folder exists
   vars:
@@ -210,8 +194,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-log-transformer container
 
 - name: Copying over monasca-log-persister config
   vars:
@@ -228,8 +210,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-log-persister container
 
 - name: Copying over monasca-log-persister elasticsearch template
   vars:
@@ -246,8 +226,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-log-persister container
 
 - name: Copying over monasca-log-metrics config
   vars:
@@ -264,8 +242,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-log-metrics container
 
 - name: Copying over monasca-thresh config
   vars:
@@ -285,8 +261,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-thresh container
 
 - name: Copying over monasca-thresh storm config
   vars:
@@ -303,8 +277,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-thresh container
 
 - name: Copying over monasca-notification config
   vars:
@@ -322,8 +294,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-notification container
 
 - name: Check for monasca-notification templates
   stat:
@@ -344,8 +314,6 @@
     - notification_templates.stat.exists and notification_templates.stat.isdir
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-notification container
 
 - name: Copying over monasca-persister config
   vars:
@@ -363,8 +331,6 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-persister container
 
 - name: Copying over monasca-grafana config file
   vars:
@@ -382,5 +348,3 @@
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
-  notify:
-    - Restart monasca-grafana container
