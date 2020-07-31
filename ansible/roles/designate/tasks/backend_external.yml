@@ -11,8 +11,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over rndc.key (designate_backend_external)
   template:
@@ -26,5 +24,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
