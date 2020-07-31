@@ -42,8 +42,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ masakari_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over config.json files for services
   template:
@@ -55,8 +53,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ masakari_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - include_tasks: copy-certs.yml
   when:
@@ -79,8 +75,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ masakari_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over masakari-monitors.conf
   vars:
@@ -99,8 +93,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ masakari_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over wsgi-masakari file for services
   vars:
@@ -113,8 +105,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart masakari-api container
 
 - name: Copying over masakari-api-paste.ini
   vars:
@@ -129,5 +119,3 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart masakari-api container

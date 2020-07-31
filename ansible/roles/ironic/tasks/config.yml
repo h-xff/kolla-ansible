@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ironic_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over ironic.conf
   vars:
@@ -66,8 +64,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ironic_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over inspector.conf
   vars:
@@ -85,8 +81,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ironic-inspector container
 
 - name: Copying over dnsmasq.conf
   vars:
@@ -103,8 +97,6 @@
     - "{{ node_custom_config }}/ironic/ironic-dnsmasq.conf"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic-dnsmasq.conf"
     - "ironic-dnsmasq.conf.j2"
-  notify:
-    - Restart ironic-dnsmasq container
 
 - name: Copying pxelinux.cfg default
   vars:
@@ -125,8 +117,6 @@
     - service.enabled | bool
     - not enable_ironic_pxe_uefi | bool
     - not enable_ironic_ipxe | bool
-  notify:
-    - Restart ironic-pxe container
 
 - name: Copying ironic_pxe_uefi.cfg default
   vars:
@@ -144,8 +134,6 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
     - enable_ironic_pxe_uefi | bool
-  notify:
-    - Restart ironic-pxe container
 
 - name: Copying ironic-agent kernel and initramfs (PXE)
   vars:
@@ -165,8 +153,6 @@
     - service.enabled | bool
     - not enable_ironic_pxe_uefi | bool
     - not enable_ironic_ipxe | bool
-  notify:
-    - Restart ironic-pxe container
 
 - name: Copying ironic-agent kernel and initramfs (iPXE)
   vars:
@@ -184,8 +170,6 @@
     - groups['ironic-inspector'] | length > 0
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ironic-ipxe container
 
 - name: Copying inspector.ipxe
   vars:
@@ -204,8 +188,6 @@
     - groups['ironic-inspector'] | length > 0
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-  notify:
-    - Restart ironic-ipxe container
 
 - name: Copying iPXE apache config
   vars:
@@ -221,8 +203,6 @@
   when:
     - service.enabled | bool
     - inventory_hostname in groups[service.group]
-  notify:
-    - Restart ironic-ipxe container
 
 - name: Copying over existing policy file
   vars:
@@ -241,8 +221,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ ironic_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over ironic-api-wsgi.conf
   template:
@@ -253,5 +231,3 @@
   when:
     - inventory_hostname in groups["ironic-api"]
     - ironic_services["ironic-api"].enabled | bool
-  notify:
-    - "Restart ironic-api container"

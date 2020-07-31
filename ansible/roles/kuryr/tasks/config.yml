@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ kuryr_services }}"
-  notify:
-    - Restart kuryr container
 
 - name: Copying over kuryr.conf
   vars:
@@ -65,8 +63,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ kuryr_services }}"
-  notify:
-    - Restart kuryr container
 
 - name: Copying over kuryr.spec
   vars:
@@ -81,8 +77,6 @@
     - service.enabled | bool
   with_items:
     - "kuryr"
-  notify:
-    - Restart kuryr container
 
 - name: Copying over existing policy file
   template:
@@ -95,5 +89,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ kuryr_services }}"
-  notify:
-    - Restart kuryr container

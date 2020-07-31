@@ -69,7 +69,6 @@
     - groups.mariadb_port_alive_True is defined
     - inventory_hostname in groups.mariadb_port_alive_True
     - groups.mariadb_port_alive_True.index(inventory_hostname) % 4 == item
-    - kolla_action != "config"
   listen: restart mariadb
   loop:
     - 0
@@ -83,7 +82,6 @@
     - bootstrap_host is not defined or bootstrap_host != inventory_hostname
     - groups.mariadb_port_alive_False is defined
     - inventory_hostname in groups.mariadb_port_alive_False
-    - kolla_action != "config"
   listen: restart mariadb
 
 - name: Ensure MariaDB is running normally on bootstrap host

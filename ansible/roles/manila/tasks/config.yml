@@ -50,8 +50,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ manila_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over manila.conf
   vars:
@@ -71,8 +69,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ manila_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over manila-share.conf
   vars:
@@ -95,8 +91,6 @@
     - service.enabled | bool
   with_items:
     - "manila-share"
-  notify:
-    - Restart manila-share container
 
 - name: Copying over existing policy file
   template:
@@ -108,5 +102,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ manila_services }}"
-  notify:
-    - "Restart {{ item.key }} container"

@@ -13,7 +13,6 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - inventory_hostname == groups[service.group]|first
 
 - name: Waiting for grafana to start on first node
@@ -48,5 +47,4 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - inventory_hostname != groups[service.group]|first

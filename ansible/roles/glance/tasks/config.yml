@@ -63,8 +63,6 @@
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ glance_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over glance-api.conf
   vars:
@@ -82,8 +80,6 @@
   when:
     - glance_api.enabled | bool
     - glance_api.host_in_groups | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over glance-cache.conf for glance_api
   vars:
@@ -101,8 +97,6 @@
     - glance_api.enabled | bool
     - glance_api.host_in_groups | bool
     - enable_glance_image_cache | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over glance-swift.conf for glance_api
   vars:
@@ -120,8 +114,6 @@
     - glance_api.enabled | bool
     - glance_api.host_in_groups | bool
     - glance_backend_swift | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over glance-image-import.conf
   vars:
@@ -135,8 +127,6 @@
     - glance_api.enabled | bool
     - inventory_hostname in groups[glance_api.group]
     - glance_enable_interoperable_image_import | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over property-protections-rules.conf
   vars:
@@ -150,8 +140,6 @@
     - glance_api.enabled | bool
     - inventory_hostname in groups[glance_api.group]
     - glance_enable_property_protection | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over existing policy file
   vars:
@@ -165,8 +153,6 @@
     - glance_policy_file is defined
     - glance_api.host_in_groups | bool
     - glance_api.enabled | bool
-  notify:
-    - Restart glance-api container
 
 - name: Copying over glance-haproxy-tls.cfg
   vars:
@@ -183,5 +169,3 @@
   when:
     - glance_tls_proxy.enabled | bool
     - glance_tls_proxy.host_in_groups | bool
-  notify:
-    - Restart glance-tls-proxy container
