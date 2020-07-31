@@ -28,8 +28,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ skyline_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over gunicorn.py files for services
   vars:
@@ -45,8 +43,6 @@
   with_first_found:
     - "{{ node_custom_config }}/skyline/gunicorn.py"
     - "gunicorn.py.j2"
-  notify:
-    - "Restart skyline-apiserver container"
 
 - name: Copying over nginx.conf files for services
   vars:
@@ -62,8 +58,6 @@
   with_first_found:
     - "{{ node_custom_config }}/skyline/nginx.conf"
     - "nginx.conf.j2"
-  notify:
-    - "Restart skyline-console container"
 
 - name: Copying over config.json files for services
   template:
@@ -75,8 +69,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ skyline_services }}"
-  notify:
-    - "Restart {{ item.key }} container"
 
 - name: Copying over custom logos
   become: true
@@ -91,5 +83,3 @@
     - inventory_hostname in groups[skyline_console.group]
     - skyline_custom_logos | length > 0
   with_items: "{{ skyline_custom_logos }}"
-  notify:
-    - Restart skyline-console container
