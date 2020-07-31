@@ -25,8 +25,6 @@
     mode: "0644"
   become: true
   with_dict: "{{ etcd_services | select_services_enabled_and_mapped_to_host }}"
-  notify:
-    - "Restart {{ item.key }} container"
   when:
     - etcd_enable_tls | bool
 
@@ -44,7 +42,5 @@
     mode: "0600"
   become: true
   with_dict: "{{ etcd_services | select_services_enabled_and_mapped_to_host }}"
-  notify:
-    - "Restart {{ item.key }} container"
   when:
     - etcd_enable_tls | bool

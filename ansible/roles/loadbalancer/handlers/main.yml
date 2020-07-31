@@ -19,8 +19,6 @@
   command: ip -{{ version }} -o addr show dev {{ api_interface }}
   register: ip_addr_output
   changed_when: false
-  when:
-    - kolla_action != "config"
   listen:
     - Restart haproxy container
     - Restart proxysql container
@@ -32,8 +30,6 @@
   group_by:
     key: kolla_ha_is_master_{{ ip_addr_output.stdout is regex('\b' + re_safe_address + '\b') }}
   changed_when: false
-  when:
-    - kolla_action != "config"
   listen:
     - Restart haproxy container
     - Restart proxysql container
@@ -48,7 +44,6 @@
     common_options: "{{ docker_common_options }}"
     name: "keepalived"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
   listen:
@@ -66,7 +61,6 @@
     common_options: "{{ docker_common_options }}"
     name: "haproxy"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
   listen:
@@ -82,7 +76,6 @@
     common_options: "{{ docker_common_options }}"
     name: "proxysql"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
   listen:
@@ -108,7 +101,6 @@
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
     - service.enabled | bool
@@ -138,7 +130,6 @@
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
     - service.enabled | bool
@@ -171,7 +162,6 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
     - inventory_hostname in groups.kolla_ha_is_master_False
     - service.enabled | bool
@@ -191,7 +181,6 @@
     common_options: "{{ docker_common_options }}"
     name: "haproxy"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
   listen:
@@ -206,7 +195,6 @@
     name: "proxysql"
     ignore_missing: true
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
   listen:
@@ -221,7 +209,6 @@
     name: "keepalived"
     ignore_missing: true
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
   listen:
@@ -242,7 +229,6 @@
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
     - service.enabled | bool
@@ -272,7 +258,6 @@
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
     - service.enabled | bool
@@ -301,7 +286,6 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
-    - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
     - inventory_hostname in groups.kolla_ha_is_master_True
     - service.enabled | bool
@@ -347,5 +331,3 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
-  when:
-    - kolla_action != "config"

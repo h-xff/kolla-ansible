@@ -22,8 +22,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ influxdb_services }}"
-  notify:
-    - Restart influxdb container
 
 - name: Copying over influxdb config file
   vars:
@@ -40,5 +38,3 @@
     - "{{ node_custom_config }}/influxdb/{{ inventory_hostname }}/influxdb.conf"
     - "{{ node_custom_config }}/influxdb.conf"
     - "influxdb.conf.j2"
-  notify:
-    - Restart influxdb container

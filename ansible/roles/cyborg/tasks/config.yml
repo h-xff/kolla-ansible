@@ -42,8 +42,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ cyborg_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - include_tasks: copy-certs.yml
   when:
@@ -59,8 +57,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ cyborg_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over cyborg.conf
   vars:
@@ -79,8 +75,6 @@
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ cyborg_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over cyborg-api-paste.ini
   vars:
@@ -95,5 +89,3 @@
   when:
     - inventory_hostname in groups['cyborg-api']
     - service.enabled | bool
-  notify:
-    - Restart cyborg-api container

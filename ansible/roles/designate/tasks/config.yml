@@ -45,8 +45,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over designate.conf
   vars:
@@ -65,8 +63,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over pools.yaml
   vars:
@@ -82,8 +78,6 @@
   with_first_found:
     - "{{ node_custom_config }}/designate/pools.yaml"
     - "{{ role_path }}/templates/pools.yaml.j2"
-  notify:
-    - Restart designate-worker container
 
 - name: Copying over named.conf
   vars:
@@ -102,8 +96,6 @@
     - "{{ node_custom_config }}/designate/designate-backend-bind9/named.conf"
     - "{{ node_custom_config }}/designate/named.conf"
     - "{{ role_path }}/templates/named.conf.j2"
-  notify:
-    - Restart designate-backend-bind9 container
 
 - name: Copying over rndc.conf
   template:
@@ -117,8 +109,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - name: Copying over rndc.key
   template:
@@ -132,8 +122,6 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
 
 - include_tasks: backend_external.yml
   when: designate_backend_external == 'bind9'
@@ -149,5 +137,3 @@
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"
-  notify:
-    - Restart {{ item.key }} container
