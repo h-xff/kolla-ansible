@@ -172,7 +172,7 @@ Set the IDs of the resources registered previously:
    octavia_amp_boot_network_list: <ID of lb-mgmt-net>
    octavia_amp_secgroup_list: <ID of lb-mgmt-sec-grp>
    octavia_amp_flavor_id: <ID of amphora flavor>
-
+   octavia_amp_ssh_key_name: <Name of amphora ssh-key>
 Passwords
 ---------
 
