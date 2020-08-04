@@ -173,6 +173,12 @@ Set the IDs of the resources registered previously:
    octavia_amp_secgroup_list: <ID of lb-mgmt-sec-grp>
    octavia_amp_flavor_id: <ID of amphora flavor>
 
+Optionally set the SSH key name. The default is ``octavia_ssh_key``.
+
+.. code-block:: yaml
+
+   octavia_amp_ssh_key_name: <Name of amphora ssh-key>
+
 Passwords
 ---------
 
