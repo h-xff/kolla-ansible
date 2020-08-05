@@ -1,4 +1,28 @@
 ---
+- name: Running kolla_toolbox container to set distro_python_version
+  vars:
+    service_name: "kolla-toolbox"
+    service: "{{ common_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    command: "bash -c 'ls /usr/bin/python3.?'"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    dimensions: "{{ service.dimensions }}"
+    image: "{{ service.image }}"
+    name: "kolla_toolbox_check"
+    privileged: "{{ service.privileged | default(False) }}"
+    volumes: "{{ service.volumes }}"
+    restart_policy: no
+  run_once: True
+  register: kolla_toolbox_python_version
+  failed_when: "'/usr/bin/python3' not in kolla_toolbox_python_version.stdout"
+
+- name: Set distro_python_version
+  set_fact:
+    distro_python_version: "{{ kolla_toolbox_python_version.stdout | trim }}"
+  
 - name: Ensuring config directories exist
   vars:
     service_name: "{{ item.0.service_name }}"
