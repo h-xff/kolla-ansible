@@ -322,7 +322,9 @@ class DockerWorker(object):
 
     def compare_container(self):
         container = self.check_container()
-        if not container or self.check_container_differs():
+        if (not container or
+                self.check_container_differs() or
+                self.compare_config()):
             self.changed = True
         return self.changed
 
@@ -535,6 +537,21 @@ class DockerWorker(object):
                     new_args != container_info['Args']):
                 return True
 
+    def compare_config(self):
+        command = ['/usr/local/bin/kolla_set_configs', '--check']
+        job = self.dc.exec_create(self.params['name'], command, user='root')
+        output = self.dc.exec_start(job)
+        exec_inspect = self.dc.exec_inspect(job)
+        # Exit codes:
+        # 0: no change
+        # 1: changed
+        # >1: error
+        if exec_inspect['ExitCode'] == 1:
+            return True
+        elif exec_inspect['ExitCode'] > 1:
+            raise Exception('Failed to compare container configuration: '
+                            '%s' % output)
+
     def parse_image(self):
         full_image = self.params.get('image')
 
@@ -746,8 +763,6 @@ class DockerWorker(object):
         if not container:
             self.start_container()
             return
-        # If config_strategy is COPY_ONCE or container's parameters are
-        # changed, try to start a new one.
         if config_strategy == 'COPY_ONCE' or self.check_container_differs():
             # NOTE(mgoddard): Pull the image if necessary before stopping the
             # container, otherwise a failure to pull the image will leave the
@@ -757,8 +772,10 @@ class DockerWorker(object):
             self.stop_container()
             self.remove_container()
             self.start_container()
-        elif config_strategy == 'COPY_ALWAYS':
+        elif config_strategy == 'COPY_ALWAYS' and self.compare_config():
             self.restart_container()
+        else:
+            self.changed = False
 
     def start_container(self):
         if not self.check_image():
