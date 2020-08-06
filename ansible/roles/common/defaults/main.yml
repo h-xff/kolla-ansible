@@ -71,6 +71,23 @@ syslog_haproxy_facility: "local1"
 syslog_glance_tls_proxy_facility: "local2"
 syslog_neutron_tls_proxy_facility: "local4"
 
+syslog_facilities:
+  - name: "swift"
+    enabled: "{{ enable_swift | bool }}"
+    facility: "{{ syslog_swift_facility }}"
+    logdir: "swift"
+    logfilematch: "swift_latest.*.log"
+  - name: "haproxy"
+    enabled: "{{ enable_haproxy | bool }}"
+    facility: "{{ syslog_haproxy_facility }}"
+    logdir: "haproxy"
+    logfilematch: "haproxy_latest.*.log"
+  - name: "glance_tls_proxy"
+    enabled: "{{ glance_enable_tls_backend | bool }}"
+    facility: "{{ syslog_glance_tls_proxy_facility }}"
+    logdir: "glance-tls-proxy"
+    logfilematch: "glance-tls-proxy.*.log"
+
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
