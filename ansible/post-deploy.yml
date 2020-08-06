@@ -1,10 +1,31 @@
 ---
+# NOTE(mgoddard): Previously this play was executed with become: true, and the
+# admin-openrc.sh file templated without a mode specified, which resulted in
+# admin-openrc.sh being owned by root with 644 permissions. We now provide
+# transitional code to fix the ownership to the current user. The mode is now
+# 600, since it contains sensitive information.
+
 - name: Creating admin openrc file on the deploy node
   hosts: localhost
-  become: true
   tasks:
+    - name: Stat admin-openrc.sh
+      stat:
+        path: "{{ node_config }}/admin-openrc.sh"
+      register: admin_openrc_stat
+
+    - name: Fix ownership of admin-openrc.sh
+      become: true
+      file:
+        path: "{{ node_config }}/admin-openrc.sh"
+        owner: "{{ ansible_user_uid }}"
+        group: "{{ ansible_user_gid }}"
+      when:
+        - admin_openrc_stat.stat.exists
+        - admin_openrc_stat.stat.uid != ansible_user_uid or
+          admin_openrc_stat.stat.gid != ansible_user_gid
+
     - name: Template out admin-openrc.sh
       template:
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config }}/admin-openrc.sh"
-      run_once: True
+        mode: 0600
