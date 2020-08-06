@@ -67,10 +67,12 @@ fluentd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 fluentd_tag: "{{ common_tag }}"
 fluentd_image_full: "{{ fluentd_image }}:{{ fluentd_tag }}"
 
-syslog_swift_facility: "local0"
-syslog_haproxy_facility: "local1"
-syslog_glance_tls_proxy_facility: "local2"
-
+syslog_facilities:
+  swift: "local0"
+  haproxy: "local1"
+  glance_tls_proxy: "local2"
+  keepalived: "local3"
+    
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
