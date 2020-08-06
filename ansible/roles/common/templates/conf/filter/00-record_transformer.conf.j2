@@ -22,26 +22,16 @@
     </record>
 </filter>
 
-<filter syslog.local0.**>
+{% for (key,value) in syslog_facilities.items() %}
+{% if value.enabled %}
+<filter syslog.{{ value.facility }}.**>
     @type record_transformer
     <record>
-        programname swift
+        programname {{ value.logdir }}
     </record>
 </filter>
-
-<filter syslog.local1.**>
-    @type record_transformer
-    <record>
-        programname haproxy
-    </record>
-</filter>
-
-<filter syslog.{{ syslog_glance_tls_proxy_facility }}.**>
-    @type record_transformer
-    <record>
-        programname glance-tls-proxy
-    </record>
-</filter>
+{% endif %}
+{% endfor %}
 
 # Rename internal Fluent message field to match other logs. This removes
 # all other fields by default, including the original message field. This is

@@ -70,6 +70,24 @@ fluentd_image_full: "{{ fluentd_image }}:{{ fluentd_tag }}"
 syslog_swift_facility: "local0"
 syslog_haproxy_facility: "local1"
 syslog_glance_tls_proxy_facility: "local2"
+syslog_keepalived_facility: "local3"
+
+syslog_facilities:
+  swift:
+    enabled: "{{ enable_swift | bool }}"
+    facility: "{{ syslog_swift_facility }}"
+    logdir: "swift"
+    logfilematch: "swift_latest.*.log"
+  haproxy:
+    enabled: "{{ enable_haproxy | bool }}"
+    facility: "{{ syslog_haproxy_facility }}"
+    logdir: "haproxy"
+    logfilematch: "haproxy_latest.*.log"
+  glance_tls_proxy:
+    enabled: "{{ glance_enable_tls_backend | bool }}"
+    facility: "{{ syslog_glance_tls_proxy_facility }}"
+    logdir: "glance-tls-proxy"
+    logfilematch: "glance-tls-proxy.*.log"
 
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
