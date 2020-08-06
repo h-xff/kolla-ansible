@@ -20,6 +20,8 @@ TraceEnable off
 LogLevel info
 {% endif %}
 
+KeepAliveTimeout {{ kolla_httpd_keep_alive }}
+
 <VirtualHost *:{{ cinder_api_listen_port }}>
     WSGIDaemonProcess cinder-api processes={{ openstack_service_workers }} threads=1 user=cinder group=cinder display-name=%{GROUP} python-path={{ python_path }}
     WSGIProcessGroup cinder-api

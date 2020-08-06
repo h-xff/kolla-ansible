@@ -15,6 +15,8 @@ ErrorLog "{{ freezer_log_dir }}/apache-error.log"
 LogLevel info
 {% endif %}
 
+KeepAliveTimeout {{ kolla_httpd_keep_alive }}
+
 <VirtualHost *:{{ freezer_api_port }}>
     WSGIDaemonProcess freezer-api processes={{ openstack_service_workers }} threads=1 user=freezer display-name=%{GROUP}
     WSGIProcessGroup freezer-api
