@@ -1,14 +1,15 @@
-{% if enable_swift | bool and (inventory_hostname in groups['swift-proxy-server'] or inventory_hostname in groups['swift-account-server'] or inventory_hostname in groups['swift-container-server'] or inventory_hostname in groups['swift-object-server']) %}
-<match syslog.{{ syslog_swift_facility }}.**>
+{% for item in syslog_facilities | selectattr('enabled') %}
+<match syslog.{{ item.facility }}.**>
   @type copy
   <store>
     @type file
-    path /var/log/kolla/swift/swift_latest
+    path /var/log/kolla/{{ item.logdir }}/{{ item.logfile }}
     append true
     # Disable timestamp in filename for logs
     <buffer []>
-      path /var/log/kolla/swift/swift_latest.*.buffer
+      path /var/log/kolla/{{ item.logdir }}/{{ item.logfile }}.*.buffer
     </buffer>
+<<<<<<< HEAD   (f0294f Fix remove libvirt apparmor disabled profile)
   </store>
 {% if log_direct_to_elasticsearch %}
   <store>
@@ -72,9 +73,11 @@
       path /var/log/kolla/haproxy/haproxy_latest.*.buffer
     </buffer>
     # Don't prepend syslog tag or timestamp to log output
+=======
+>>>>>>> CHANGE (9c532f Refactor fluentd syslog logging)
     <format>
-      output_tag false
-      output_time false
+      output_tag {{ item.output_tag | default(false) | lower }}
+      output_time {{ item.output_time | default(false) | lower }}
     </format>
   </store>
 {% if log_direct_to_elasticsearch %}
@@ -102,7 +105,12 @@
        flush_interval 15s
        reconnect_on_error true
        buffer_type file
+<<<<<<< HEAD   (f0294f Fix remove libvirt apparmor disabled profile)
        buffer_path /var/lib/fluentd/data/elasticsearch.buffer/{{ syslog_haproxy_facility }}.*
+=======
+       buffer_path /var/lib/fluentd/data/elasticsearch.buffer/{{ item.facility }}.*
+       suppress_type_name true
+>>>>>>> CHANGE (9c532f Refactor fluentd syslog logging)
   </store>
 {% elif enable_monasca | bool %}
   <store>
@@ -116,7 +124,7 @@
      project_name {{ monasca_control_plane_project }}
      message_field_name Payload
      buffer_type file
-     buffer_path /var/lib/fluentd/data/monasca.buffer/{{ syslog_haproxy_facility }}.*
+     buffer_path /var/lib/fluentd/data/monasca.buffer/{{ item.facility }}.*
      max_retry_wait 1800s
      disable_retry_limit true
      <buffer>
@@ -125,6 +133,7 @@
   </store>
 {% endif %}
 </match>
+<<<<<<< HEAD   (f0294f Fix remove libvirt apparmor disabled profile)
 {% endif %}
 
 {% if glance_enable_tls_backend | bool %}
@@ -254,3 +263,6 @@
 {% endif %}
 </match>
 {% endif %}
+=======
+{% endfor %}
+>>>>>>> CHANGE (9c532f Refactor fluentd syslog logging)
