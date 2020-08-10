@@ -313,6 +313,14 @@
           - { name: 'nova', keyring: "ceph.client.cinder.keyring" }
       when: scenario == "ceph-ansible"
 
+    - name: Remove primary from the inventory
+      become: true
+      replace:
+        path: "{{ kolla_inventory_path }}"
+        regexp: '^secondary1'
+        replace: '#secondary1'
+      when: scenario == 'expand'
+
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
         - name: Run deploy.sh script
@@ -582,6 +590,65 @@
             cmd: tests/check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario != 'expand' or inventory_hostname != 'primary'
+
+- hosts: primary
+  any_errors_fatal: true
+  tasks:
+    - block:
+        - name: Replace primary in the inventory
+          replace:
+            path: "{{ kolla_inventory_path }}"
+            regexp: '^#secondary1'
+            replace: 'secondary1'
+
+        - name: Run expand.sh script to expand cluster
+          script:
+            cmd: expand.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: dashboard_enabled
+
+        - name: Run test-core-openstack.sh script
+          shell:
+            cmd: tests/test-core-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            SCENARIO: "{{ scenario }}"
+          when: openstack_core_tested
+      when: scenario == "expand"
+
+# NOTE(yoctozepto): each host checks itself
+- hosts: all
+  any_errors_fatal: true
+  tasks:
+    - name: Post-expand sanity checks
+      block:
+        - name: Run check-failure.sh script
+          shell:
+            cmd: tests/check-failure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-config.sh script
+          shell:
+            cmd: tests/check-config.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-logs.sh script
+          shell:
+            cmd: tests/check-logs.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == 'expand'
 
 - hosts: primary
   any_errors_fatal: true
