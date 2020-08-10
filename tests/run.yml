@@ -21,10 +21,11 @@
         need_build_image: false
         build_image_tag: "change_{{ zuul.change | default('none') }}"
         openstack_core_enabled: "{{ openstack_core_enabled }}"
-        openstack_core_tested: "{{ scenario in ['core', 'ceph-ansible', 'zun', 'cells', 'swift', 'linuxbridge', 'ovn'] }}"
+        openstack_core_tested: "{{ scenario in ['core', 'ceph-ansible', 'zun', 'cells', 'swift', 'linuxbridge', 'ovn', 'expand'] }}"
         dashboard_enabled: "{{ openstack_core_enabled }}"
         upper_constraints_file: "{{ ansible_env.HOME }}/src/opendev.org/openstack/requirements/upper-constraints.txt"
         docker_image_tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
+        expand_host: "secondary1"
 
     - name: Install xfsprogs package for Swift filesystems
       become: true
@@ -313,6 +314,14 @@
           - { name: 'nova', keyring: "ceph.client.cinder.keyring" }
       when: scenario == "ceph-ansible"
 
+    - name: "Remove {{ expand_host }} from the inventory"
+      become: true
+      replace:
+        path: "{{ kolla_inventory_path }}"
+        regexp: '^{{ expand_host }}'
+        replace: '#{{ expand_host }}'
+      when: scenario == 'expand'
+
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
         - name: Run deploy.sh script
@@ -582,6 +591,67 @@
             cmd: tests/check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario != 'expand' or inventory_hostname != expand_host
+
+- hosts: primary
+  any_errors_fatal: true
+  tasks:
+    - block:
+        - name: "Replace {{ expand_host }} in the inventory"
+          replace:
+            path: "{{ kolla_inventory_path }}"
+            regexp: '^#{{ expand_host }}'
+            replace: '{{ expand_host }}'
+
+        - name: Run expand.sh script to expand cluster
+          script:
+            cmd: expand.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            EXPAND_HOST: "{{ expand_host }}"
+
+        - name: Run test-dashboard.sh script
+          shell:
+            cmd: tests/test-dashboard.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: dashboard_enabled
+
+        - name: Run test-core-openstack.sh script
+          shell:
+            cmd: tests/test-core-openstack.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            SCENARIO: "{{ scenario }}"
+          when: openstack_core_tested
+      when: scenario == "expand"
+
+# NOTE(yoctozepto): each host checks itself
+- name: Post-expand sanity checks
+  hosts: all
+  any_errors_fatal: true
+  tasks:
+    - block:
+        - name: Run check-failure.sh script
+          shell:
+            cmd: tests/check-failure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-config.sh script
+          shell:
+            cmd: tests/check-config.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Run check-logs.sh script
+          shell:
+            cmd: tests/check-logs.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+      when: scenario == 'expand'
 
 - hosts: primary
   any_errors_fatal: true
