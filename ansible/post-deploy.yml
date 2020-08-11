@@ -8,3 +8,16 @@
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config }}/admin-openrc.sh"
       run_once: True
+
+- name: Creating octavia openrc file on the deploy node
+  hosts: localhost
+  vars_files:
+    - "roles/octavia/defaults/main.yml"
+  become: true
+  tasks:
+    - name: Template out octavia-openrc.sh
+      template:
+        src: "roles/octavia/templates/octavia-openrc.sh.j2"
+        dest: "{{ node_config }}/octavia-openrc.sh"
+      run_once: True
+      when: enable_octavia | bool
