@@ -10,3 +10,18 @@
         owner: "{{ ansible_user_uid }}"
         group: "{{ ansible_user_gid }}"
         mode: 0600
+
+- name: Creating octavia openrc file on the deploy node
+  hosts: localhost
+  vars_files:
+    - "roles/octavia/defaults/main.yml"
+  tasks:
+    - name: Template out octavia-openrc.sh
+      become: true
+      template:
+        src: "roles/octavia/templates/octavia-openrc.sh.j2"
+        dest: "{{ node_config }}/octavia-openrc.sh"
+        owner: "{{ ansible_user_uid }}"
+        group: "{{ ansible_user_gid }}"
+        mode: 0600
+      when: enable_octavia | bool
