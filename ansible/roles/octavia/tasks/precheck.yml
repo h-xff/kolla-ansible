@@ -55,3 +55,16 @@
     - client_ca.cert.pem
     - server_ca.cert.pem
     - server_ca.key.pem
+
+- name: failed when neutron plugin agent is not supported
+  fail:
+    msg: >
+      {{ neutron_plugin_agent }} is not support when octavia_network_type is tenant,
+      we only support openvswitch agent currently
+  delegate_to: localhost
+  run_once: True
+  when:
+    - octavia_auto_configure | bool
+    - octavia_network_type == "tenant"
+    - neutron_plugin_agent != 'openvswitch'
+
