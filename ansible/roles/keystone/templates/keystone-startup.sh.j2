@@ -7,19 +7,12 @@ set -o pipefail
 TOKEN_DIR="/etc/keystone/fernet-keys"
 
 # Ensure tokens are populated, check for 0 (staging) key
-n=0
-while [ ! -f "${TOKEN_DIR}/0" ]; do
-    if [ $n -lt 36 ]; then
-        n=$(( n + 1 ))
-        echo "ERROR: Fernet tokens have not been populated, rechecking in 5 seconds"
-        echo "DEBUG: ${TOKEN_DIR} contents:"
-        ls -l ${TOKEN_DIR}
-        sleep 5
-    else
-        echo "CRITICAL: Waited for 10 minutes - failing"
-        exit 1
-    fi
-done
+if [ ! -f "${TOKEN_DIR}/0" ]; then
+    echo "ERROR: Fernet tokens have not been populated"
+    echo "DEBUG: ${TOKEN_DIR} contents:"
+    ls -l ${TOKEN_DIR}
+    exit 1
+fi
 
 # Ensure tokens are not stale
 # Get primary token (file with highest number)
