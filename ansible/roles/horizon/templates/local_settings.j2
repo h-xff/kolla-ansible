@@ -2,6 +2,7 @@
 
 import os
 
+from django.utils.translation import pgettext_lazy
 from django.utils.translation import ugettext_lazy as _
 
 from openstack_dashboard import exceptions
@@ -111,7 +112,7 @@ OPENSTACK_KEYSTONE_DOMAIN_CHOICES = (
 # Also, you will most likely have a value in the keystone policy file like this
 #    "cloud_admin": "rule:admin_required and domain_id:<your domain id>"
 # This value must match the domain id specified there.
-#OPENSTACK_KEYSTONE_DEFAULT_DOMAIN = 'default'
+#OPENSTACK_KEYSTONE_DEFAULT_DOMAIN = 'Default'
 
 # Set this to True to enable panels that provide the ability for users to
 # manage Identity Providers (IdPs) and establish a set of rules to map
@@ -123,6 +124,11 @@ OPENSTACK_KEYSTONE_DOMAIN_CHOICES = (
 # valid options are "AUTO"(default), "VNC", "SPICE", "RDP", "SERIAL" or None
 # Set to None explicitly if you want to deactivate the console.
 #CONSOLE_TYPE = "AUTO"
+
+# A dictionary of default settings for create image modal.
+CREATE_IMAGE_DEFAULTS = {
+    'image_visibility': "public",
+}
 
 # If provided, a "Report Bug" link will be displayed in the site header
 # which links to the value of this setting (ideally a URL containing
@@ -290,7 +296,13 @@ OPENSTACK_KEYSTONE_BACKEND = {
 # properties found in the Launch Instance modal.
 #LAUNCH_INSTANCE_DEFAULTS = {
 #    'config_drive': False,
-#    'enable_scheduler_hints': True
+#    'create_volume': True,
+#    'hide_create_volume': False,
+#    'disable_image': False,
+#    'disable_instance_snapshot': False,
+#    'disable_volume': False,
+#    'disable_volume_snapshot': False,
+#    'enable_scheduler_hints': True,
 #}
 
 # The Xen Hypervisor has the ability to set the mount point for volumes
@@ -414,6 +426,10 @@ IMAGE_RESERVED_CUSTOM_PROPERTIES = []
 # image form. See documentation for deployment considerations.
 #HORIZON_IMAGES_UPLOAD_MODE = 'legacy'
 
+# A default instance boot source. Allowed values are: "image", "snapshot",
+# "volume" and "volume_snapshot"
+DEFAULT_BOOT_SOURCE = "image"
+
 # OPENSTACK_ENDPOINT_TYPE specifies the endpoint type to use for the endpoints
 # in the Keystone service catalog. Use this setting when Horizon is running
 # external to the OpenStack environment. The default is 'publicURL'.
@@ -437,6 +453,11 @@ SWIFT_FILE_TRANSFER_CHUNK_SIZE = 512 * 1024
 
 # Specify a maximum number of items to display in a dropdown.
 DROPDOWN_MAX_ITEMS = 30
+
+# Set this to True to display an 'Admin Password' field on the Change Password
+# form to verify that it is indeed the admin logged-in who wants to change
+# the password.
+ENFORCE_PASSWORD_CHECK = False
 
 # The timezone of the server. This should correspond with the timezone
 # of your entire OpenStack installation, and hopefully be in UTC.
@@ -785,10 +806,16 @@ SECURITY_GROUP_RULES = {
 # the enabled panel configuration.
 # You should not add settings to this list for out of tree extensions.
 # See: https://wiki.openstack.org/wiki/Horizon/RESTAPI
-REST_API_REQUIRED_SETTINGS = ['OPENSTACK_HYPERVISOR_FEATURES',
-                              'LAUNCH_INSTANCE_DEFAULTS',
-                              'OPENSTACK_IMAGE_FORMATS']
-
+REST_API_REQUIRED_SETTINGS = [
+    'CREATE_IMAGE_DEFAULTS',
+    'DEFAULT_BOOT_SOURCE'
+    'ENFORCE_PASSWORD_CHECK'
+    'LAUNCH_INSTANCE_DEFAULTS',
+    'OPENSTACK_HYPERVISOR_FEATURES',
+    'OPENSTACK_IMAGE_FORMATS',
+    'OPENSTACK_KEYSTONE_BACKEND',
+    'OPENSTACK_KEYSTONE_DEFAULT_DOMAIN',
+]
 # Additional settings can be made available to the client side for
 # extensibility by specifying them in REST_API_ADDITIONAL_SETTINGS
 # !! Please use extreme caution as the settings are transferred via HTTP/S
