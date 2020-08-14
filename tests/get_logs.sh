@@ -96,6 +96,7 @@ copy_logs() {
         done
         docker exec bifrost_deploy journalctl -u mariadb > ${LOG_DIR}/kolla/mariadb/mariadb.txt
         docker exec bifrost_deploy journalctl -u rabbitmq-server > ${LOG_DIR}/kolla/rabbitmq-server/rabbitmq.txt
+        docker exec bifrost_deploy journalctl --no-pager > ${LOG_DIR}/kolla/bifrost-journal.txt
     fi
 
     # haproxy related logs
