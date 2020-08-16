@@ -161,6 +161,12 @@ manila_backends:
     protocols:
       - "NFS"
       - "CIFS"
+  - name: "glusterfs1"
+    driver: "glusterfs"
+    enabled: "{{ enable_manila_backend_gluster_nfs | bool }}"
+    protocols:
+      - "NFS"
+      - "CIFS"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
 
@@ -208,3 +214,10 @@ manila_ks_users:
     user: "{{ manila_keystone_user }}"
     password: "{{ manila_keystone_password }}"
     role: "admin"
+
+####################
+# gluster
+####################
+ip_link: "{{ '@' if glusterfs_vol_user != 'none' else '' }}"
+glusterfs_user: "{{ glusterfs_vol_user if glusterfs_vol_user != 'none' else '' }}"
+layout: "{{ 'layout_directory.GlusterfsDirectoryMappedLayout' if glusterfs_share_layout == 'directory' else 'layout_volume.GlusterfsVolumeMappedLayout' }}"
