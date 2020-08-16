@@ -7,35 +7,39 @@ of Octavia for the Amphora driver. See the :octavia-doc:`Octavia documentation
 <>` for full details. The :octavia-doc:`installation guide
 <install/install-ubuntu.html>` is a useful reference.
 
-Resources
-=========
+Configuration on Kolla deployment
+=================================
 
-Currently in Kolla Ansible it is necessary to manually register the OpenStack
-resources required by Octavia. Kolla Ansible aims to automate this in the
-future.
+installation
+------------
+
+Enable octavia service in ``/etc/kolla/globals.yml``
+
+.. code-block:: yaml
+
+   enable_octavia: "yes"
 
 .. note::
 
-   In Train and earlier releases, resources should be registered in the
-   ``admin`` project. This is configured via ``octavia_service_auth_project``,
-   and may be set to ``service`` to avoid a breaking change when upgrading to
-   Ussuri. Changing the project on an existing system requires at a minimum
-   registering a new security group in the new project. Ideally the flavor and
-   network should be recreated in the new project, although this will impact
-   existing Amphorae.
+   octavia uses two-way TLS Authentication, so we need create 4 certificates for
+   octavia, by default, for security, we don't generate certificates automatically.
+   if you want to generate certificates automatically, you can enable octavia_certs_generate
+   in ``/etc/kolla/globals.yml``
 
-All resources should be registered in the ``service`` project. This can be done
-as follows:
+Enable octavia_certs_generate(optional)
+
+.. code-block:: yaml
+
+   octavia_certs_generate: "yes"
+
+Install octavia with kolla
 
 .. code-block:: console
 
-   source admin-openrc.sh
-   export OS_USERNAME=octavia
-   export OS_PASSWORD=<octavia keystone password>
-   export OS_PROJECT_NAME=service
-   export OS_TENANT_NAME=service
+   kolla-ansible -i ~/<your_inventory_file> deploy --tags octavia
 
-You can find the Octavia password in ``passwords.yml``.
+Waiting the installation is complete, you need register a amphora image
+in glance.
 
 Amphora image
 -------------
@@ -74,117 +78,94 @@ Create the Amphora image:
    cd octavia/diskimage-create
    ./diskimage-create.sh
 
+Source octavia user openrc
+
+.. code-block:: console
+
+   source /etc/kolla/octavia-openrc.sh
+
+.. note::
+
+   Ensure that you have executed ``kolla-ansible post-deploy``
+
 Register the image in Glance:
 
 .. code-block:: console
 
    openstack image create amphora-x64-haproxy.qcow2 --container-format bare --disk-format qcow2 --private --tag amphora --file amphora-x64-haproxy.qcow2
 
-Octavia uses the tag to determine which image to use.
+.. note::
 
-Amphora flavor
---------------
+   the tag should match the ``octavia_amp_image_tag`` in ``/etc/kolla/globals.yml``, by default,
+   the tag is "amphora", octavia uses the tag to determine which image to use.
 
-Register the flavor in Nova:
+Customize resources
+================
 
-.. code-block:: console
+Customize Amphora flavor
+---------------------
 
-   openstack flavor create --vcpus 1 --ram 1024 --disk 2 "amphora" --private
+The default amphora flavor is called amphora with 1 vcpus, 1G ram,
+and 5G disk. you can Customize this flavor by change
+``octavia_amphora_flavor`` in ``/etc/kolla/globals.yml``
 
-Make a note of the ID of the flavor, or specify one via ``--id``.
-
-Keypair
--------
-
-Register the keypair in Nova:
-
-.. code-block:: console
-
-   openstack keypair create --public-key <path to octavia public key> octavia_ssh_key
-
-Network and subnet
-------------------
-
-Register the management network and subnet in Neutron. This must be a network
-that is accessible from the controllers. Typically a VLAN provider network is
-used. In that case it will be necessary to enable Neutron provider networks.
-
-.. code-block:: console
-
-   OCTAVIA_MGMT_SUBNET=192.168.43.0/24
-   OCTAVIA_MGMT_SUBNET_START=192.168.43.10
-   OCTAVIA_MGMT_SUBNET_END=192.168.43.254
-
-   openstack network create lb-mgmt-net --provider-network-type vlan --provider-segment 107  --provider-physical-network physnet1
-   openstack subnet create --subnet-range $OCTAVIA_MGMT_SUBNET --allocation-pool \
-     start=$OCTAVIA_MGMT_SUBNET_START,end=$OCTAVIA_MGMT_SUBNET_END \
-     --network lb-mgmt-net lb-mgmt-subnet
-
-Make a note of the ID of the network.
-
-Security group
---------------
-
-Register the security group in Neutron.
-
-.. code-block:: console
-
-   openstack security group create lb-mgmt-sec-grp
-   openstack security group rule create --protocol icmp lb-mgmt-sec-grp
-   openstack security group rule create --protocol tcp --dst-port 22 lb-mgmt-sec-grp
-   openstack security group rule create --protocol tcp --dst-port 9443 lb-mgmt-sec-grp
-
-Make a note of the ID of the security group.
-
-Kolla Ansible configuration
-===========================
-
-Globals
--------
-
-The following options should be added to ``globals.yml``.
-
-Enable the Octavia service:
 
 .. code-block:: yaml
 
-   enable_octavia: yes
+   octavia_amphora_flavor:
+     flavorid:
+     name: "amphora"
+     vcpus: 1
+     ram: 1024
+     disk: 5
 
-If using a VLAN for the Octavia management network, enable Neutron provider
-networks:
+Customize Network and subnet
+-------------------------
+
+There are two types network in the deployment of octavia,
+one is tenant and the other is called provider.
+
+by default, we use tenant network type, we will create a neutron port
+and a dummy network nic 'o-hm0', the neutron port bind to the o-hmo
+network nic and the 'o-hm0' nic used as `octavia_network_interface`,
+then we will get through the communication between amphora and
+octavia-worker.
+
+.. note::
+
+   only the openvswtich of neutron plugin agent is supported currently.
+
+provide network type indicates that we will create a provider network,
+this network must is accessible from the octavia worker nodes.
+Typically a VLAN provider network is used. in this case, you should change
+``octavia_provider_network`` to match your external switch.
+
+configure provider network
 
 .. code-block:: yaml
+
+   octavia_network_type: "provider"
+
+   octavia_provider_network:
+     name: lb-provider-net
+     provider_network_type: vlan
+     provider_physical_network: physnet1
+     provider_segmentation_id: 1000
+     external: yes
+     shared: no
+     subnet:
+       name: lb-provider-subnet
+       cidr: 192.168.124.0/24 (ensure the cidr match the external switch configuration)
+       gateway_ip: 192.168.124.1
+       allocation_pool_start: 192.168.124.100
+       allocation_pool_end: 192.168.124.120
+
+   octavia_network_interface: "eth0" (the nic which the network created above can access)
 
    enable_neutron_provider_networks: yes
 
-Configure the name of the network interface on the controllers used to access
-the Octavia management network. If using a VLAN provider network, ensure that
-the traffic is also bridged to Open vSwitch on the controllers.
-
-.. code-block:: yaml
-
-   octavia_network_interface: <network interface on controllers>
-
-Set the IDs of the resources registered previously:
-
-.. code-block:: yaml
-
-   octavia_amp_boot_network_list: <ID of lb-mgmt-net>
-   octavia_amp_secgroup_list: <ID of lb-mgmt-sec-grp>
-   octavia_amp_flavor_id: <ID of amphora flavor>
-
-Passwords
----------
-
-The following option should be set in ``passwords.yml``, matching the password
-used to encrypt the CA key:
-
-.. code-block:: yaml
-
-   octavia_ca_password: <CA key password>
-
-Certificates
-============
+Customize Certificates
+-------------------
 
 Follow the :octavia-doc:`octavia documentation
 <admin/guides/certificates.html>` to generate certificates for Amphorae. These
@@ -196,3 +177,26 @@ should be copied to the Kolla Ansible configuration as follows:
    cp server_ca/certs/ca.cert.pem /etc/kolla/config/octavia/server_ca.cert.pem
    cp server_ca/private/ca.key.pem /etc/kolla/config/octavia/server_ca.key.pem
    cp client_ca/private/client.cert-and-key.pem /etc/kolla/config/octavia/client.cert-and-key.pem
+
+Debug
+=====
+
+only octavia worker nodes can access amphora when
+``octavia_network_type`` is tenant.
+
+login into one of octavia-worker nodes, and ssh into amphora.
+
+.. code-block:: console
+
+   ssh -i /etc/kolla/octavia-worker/.ssh/octavia_ssh_key ubuntu@<amphora_ip>
+
+.. note::
+
+   amphora private key is located at ``/etc/kolla/octavia-worker/.ssh`` on all
+   octavia-worker nodes.
+
+Upgrade
+=======
+
+if you Upgrade from 'Ussuri', just disable ``octavia_auto_configure`` in
+``/etc/kolla/globals.yml``, then configure octavia like before.
