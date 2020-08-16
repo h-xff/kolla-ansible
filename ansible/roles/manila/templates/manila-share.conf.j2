@@ -117,3 +117,24 @@ cephfs_enable_snapshots = False
 cephfs_ganesha_server_is_remote= False
 cephfs_ganesha_server_ip = {{ api_interface_address }}
 {% endif %}
+
+{% if enable_manila_backend_gluster_nfs | bool %}
+[glusterfs1]
+driver_handles_share_servers = False
+share_backend_name = GLUSTERFS1
+share_driver = manila.share.drivers.glusterfs.GlusterfsShareDriver
+glusterfs_share_layout = {{ layout }}
+glusterfs_nfs_server_type = Gluster
+{% if glusterfs_share_layout == 'volume' %}
+glusterfs_servers = {% for ip in glusterfs_vol_ip %}{{ glusterfs_user }}{{ ip_link }}{{ ip }}{% if not loop.last %},{% endif %}{% endfor %}
+
+glusterfs_server_password = {{ glusterfs_vol_passwork }}
+glusterfs_volume_pattern = {{ glusterfs_volume_pattern }}
+{% endif %}
+{% if glusterfs_share_layout == 'directory' %}
+glusterfs_target = {{ glusterfs_target }}
+glusterfs_mount_point_base = {{ glusterfs_mount_point_base }}
+glusterfs_server_password = {{ glusterfs_dir_passwork }}
+{% endif %}
+{% endif %}
+
