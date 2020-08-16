@@ -361,3 +361,33 @@ migration process.
 
 For more information about how to manage shares, see the
 :manila-doc:`Manage shares <user/create-and-manage-shares.html>`.
+
+GlusterFS
+~~~~~~~~~
+
+We have support for enabling Manila to provide users access to volumes from an
+external GlusterFS. For more details on the GlusterfsShareDriver, please
+see:
+https://docs.openstack.org/manila/latest/admin/glusterfs_driver.html
+
+To enable this backend, add the following to in ``/etc/kolla/globals.yml``:
+
+.. code-block:: console
+
+    enable_manila_backend_glusterfs_nfs: "yes"
+
+You will also need to add the following configuration options to ensure the
+driver can connect to GlusterFS and exposes the correct subset of existing
+volumes in the system by adding the following in ``/etc/kolla/globals.yml``:
+
+.. code-block:: console
+
+    manila_glusterfs_servers:
+      - glusterfs1.example.com
+      - glusterfs2.example.com
+    manila_glusterfs_ssh_user: "root"
+    manila_glusterfs_ssh_password: "<glusterfs ssh password>"
+    manila_glusterfs_volume_pattern: "manila-share-volume-\\d+$"
+
+If it is a remote Manila shared server, you need to add
+"manila_glusterfs_ssh_password" and "manila_glusterfs_ssh_user".
