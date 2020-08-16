@@ -167,6 +167,11 @@ manila_backends:
     protocols:
       - "NFS"
       - "CIFS"
+  - name: "glusterfs1"
+    driver: "glusterfs"
+    enabled: "{{ enable_manila_backend_gluster_nfs | bool }}"
+    protocols:
+      - "NFS"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
 
@@ -214,3 +219,20 @@ manila_ks_users:
     user: "{{ manila_keystone_user }}"
     password: "{{ manila_keystone_password }}"
     role: "admin"
+
+####################
+# Gluster
+####################
+manila_glusterfs_share_layout: "layout_volume.GlusterfsVolumeMappedLayout"
+manila_glusterfs_nfs_server_type: "Gluster"
+
+# Volume layout Options
+manila_glusterfs_vol_ip:
+  - "10.0.1.1"
+manila_glusterfs_ssh_user:
+manila_glusterfs_ssh_password:
+manila_glusterfs_volume_pattern: "manila-share-volume-\\d+$"
+
+# Directory layout Options
+manila_glusterfs_target:
+manila_glusterfs_mount_point_base:
