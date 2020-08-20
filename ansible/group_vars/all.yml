@@ -228,7 +228,7 @@ migration_interface_address: "{{ 'migration' | kolla_address }}"
 tunnel_interface_address: "{{ 'tunnel' | kolla_address }}"
 octavia_network_interface_address: "{{ 'octavia_network' | kolla_address }}"
 
-# Valid options are [ openvswitch, ovn, linuxbridge, vmware_nsxv, vmware_nsxv3, vmware_dvs ]
+# Valid options are [ openvswitch, ovn, linuxbridge ]
 neutron_plugin_agent: "openvswitch"
 
 # Valid options are [ internal, infoblox ]
@@ -837,9 +837,8 @@ openstack_auth:
 #######################
 # Glance options
 #######################
-glance_backend_file: "{{ not (glance_backend_ceph | bool or glance_backend_swift | bool or glance_backend_vmware | bool) }}"
+glance_backend_file: "{{ not (glance_backend_ceph | bool or glance_backend_swift | bool }}"
 glance_backend_ceph: "no"
-glance_backend_vmware: "no"
 enable_glance_image_cache: "no"
 glance_backend_swift: "{{ enable_swift | bool }}"
 glance_file_datadir_volume: "glance"
@@ -877,7 +876,6 @@ gnocchi_metric_datadir_volume: "gnocchi"
 # Cinder options
 #################################
 cinder_backend_ceph: "no"
-cinder_backend_vmwarevc_vmdk: "no"
 cinder_volume_group: "cinder-volumes"
 cinder_target_helper: "{{ 'lioadm' if ansible_os_family == 'RedHat' else 'tgtadm' }}"
 # Valid options are [ '', redis, etcd ]
@@ -949,7 +947,7 @@ neutron_public_endpoint: "{{ public_protocol }}://{{ neutron_external_fqdn | put
 #######################
 nova_backend_ceph: "no"
 nova_backend: "{{ 'rbd' if nova_backend_ceph | bool else 'default' }}"
-# Valid options are [ kvm, qemu, vmware ]
+# Valid options are [ kvm, qemu ]
 nova_compute_virt_type: "kvm"
 nova_instance_datadir_volume: "nova_compute"
 nova_safety_upgrade: "no"
@@ -1025,14 +1023,6 @@ ceph_glance_keyring: "ceph.client.glance.keyring"
 ceph_gnocchi_keyring: "ceph.client.gnocchi.keyring"
 ceph_manila_keyring: "ceph.client.manila.keyring"
 ceph_nova_keyring: "{{ ceph_cinder_keyring }}"
-
-#####################
-# VMware support
-######################
-vmware_vcenter_host_ip: "127.0.0.1"
-vmware_vcenter_host_username: "username"
-vmware_vcenter_cluster_name: "cluster-1"
-vmware_vcenter_insecure: "True"
 
 #############################################
 # MariaDB component-specific database details

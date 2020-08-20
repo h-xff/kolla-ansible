@@ -57,9 +57,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_addres
 flavor = {% if enable_glance_image_cache | bool %}keystone+cachemanagement{% else %}keystone{% endif %}
 
 [glance_store]
-{% if glance_backend_vmware | bool %}
-default_backend = vmware
-{% elif glance_backend_ceph | bool %}
+{% if glance_backend_ceph | bool %}
 default_backend = rbd
 {% elif glance_backend_swift | bool %}
 default_backend = swift
@@ -89,15 +87,6 @@ swift_store_region = {{ openstack_region_name }}
 default_swift_reference = swift
 swift_store_config_file = /etc/glance/glance-swift.conf
 swift_store_auth_insecure = True
-{% endif %}
-
-{% if glance_backend_vmware | bool %}
-[vmware]
-vmware_server_host = {{ vmware_vcenter_host_ip }}
-vmware_server_username = {{ vmware_vcenter_host_username }}
-vmware_server_password = {{ vmware_vcenter_host_password }}
-vmware_datastores = {{ vmware_vcenter_name }}:{{ vmware_datastore_name }}
-vmware_insecure = True
 {% endif %}
 
 [os_glance_tasks_store]
