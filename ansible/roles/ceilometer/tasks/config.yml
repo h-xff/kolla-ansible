@@ -361,22 +361,6 @@
   notify:
     - "Restart {{ item.key }} container"
 
-- name: Copying VMware vCenter CA file
-  become: true
-  vars:
-    service: "{{ ceilometer_services['ceilometer-compute'] }}"
-  copy:
-    src: "{{ node_custom_config }}/vmware_ca"
-    dest: "{{ node_config_directory }}/ceilometer-compute/vmware_ca"
-    mode: "0660"
-  when:
-    - nova_compute_virt_type == "vmware"
-    - not vmware_vcenter_insecure | bool
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
-  notify:
-    - Restart ceilometer-compute container
-
 - name: Copying over existing policy file
   template:
     src: "{{ ceilometer_policy_file_path }}"
