@@ -397,6 +397,8 @@
             cmd: test-ovn.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            OVN_EXPECTED_CLUSTER_SIZE: "{{ groups['control'] | length }}"
           when: scenario == "ovn"
 
         - name: Run test-mariadb.sh script

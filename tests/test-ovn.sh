@@ -29,14 +29,14 @@ function test_ovn_logged {
         OVNSB_STATUS=$(sudo docker exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: NB Cluster does not have 3 nodes"
+    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "${OVN_EXPECTED_CLUSTER_SIZE}" ]]; then
+        echo "ERR: NB Cluster does not have ${OVN_EXPECTED_CLUSTER_SIZE} nodes"
         echo "Output: ${OVNNB_STATUS}"
         exit 1
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: SB Cluster does not have 3 nodes"
+    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "${OVN_EXPECTED_CLUSTER_SIZE}" ]]; then
+        echo "ERR: SB Cluster does not have ${OVN_EXPECTED_CLUSTER_SIZE} nodes"
         echo "Output: ${OVNSB_STATUS}"
         exit 1
     fi
