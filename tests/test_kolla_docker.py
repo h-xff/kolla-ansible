@@ -16,7 +16,7 @@
 # FIXME(yoctozepto): tests do not imitate how ansible would handle module args
 
 import copy
-import imp
+import importlib 
 import os
 import sys
 from unittest import mock
@@ -25,10 +25,19 @@ from docker import errors as docker_error
 from docker.types import Ulimit
 from oslotest import base
 
+
+def load_module(name, path):
+    module_spec = importlib.util.spec_from_file_location(
+        name, path
+    )
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
 this_dir = os.path.dirname(sys.modules[__name__].__file__)
 kolla_docker_file = os.path.join(this_dir, '..', 'ansible',
                                  'library', 'kolla_docker.py')
-kd = imp.load_source('kolla_docker', kolla_docker_file)
+kd = load_module('kolla_docker', kolla_docker_file)
 
 
 class ModuleArgsTest(base.BaseTestCase):
