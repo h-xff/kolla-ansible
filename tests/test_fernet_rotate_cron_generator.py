@@ -12,17 +12,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import imp
+import importlib.util
 import os
 import sys
 
 from oslotest import base
 
+
+def load_module(name, path):
+    module_spec = importlib.util.spec_from_file_location(
+        name, path
+    )
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
+
 this_dir = os.path.dirname(sys.modules[__name__].__file__)
 file_under_test = os.path.join(this_dir, '..', 'ansible',
                                'roles', 'keystone', 'files',
                                'fernet_rotate_cron_generator.py')
-generator = imp.load_source('generator', file_under_test)
+generator = load_module('generator', file_under_test)
 
 
 class FernetRotateCronGeneratorTest(base.BaseTestCase):
