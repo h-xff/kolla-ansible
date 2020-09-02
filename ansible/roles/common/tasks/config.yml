@@ -76,7 +76,7 @@
   run_once: True
   register: find_custom_fluentd_inputs
   delegate_to: localhost
-  when: common_services.fluentd | service_enabled_and_mapped_to_host
+  when: common_services.fluentd.enabled | bool
 
 - name: Copying over fluentd input config files
   vars:
@@ -128,8 +128,7 @@
   run_once: True
   register: find_custom_fluentd_outputs
   delegate_to: localhost
-  when:
-    - common_services.fluentd | service_enabled_and_mapped_to_host
+  when: common_services.fluentd.enabled | bool
 
 - name: Copying over fluentd output config files
   vars:
@@ -188,8 +187,7 @@
   run_once: True
   register: find_custom_fluentd_format
   delegate_to: localhost
-  when:
-    - common_services.fluentd | service_enabled_and_mapped_to_host
+  when: common_services.fluentd.enabled | bool
 
 - name: Copying over fluentd format config files
   vars:
@@ -226,7 +224,7 @@
   run_once: True
   register: find_custom_fluentd_filters
   delegate_to: localhost
-  when: common_services.fluentd | service_enabled_and_mapped_to_host
+  when: common_services.fluentd.enabled | bool
 
 - name: Copying over fluentd filter config files
   vars:
