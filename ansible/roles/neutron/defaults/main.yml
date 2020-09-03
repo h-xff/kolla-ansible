@@ -17,12 +17,22 @@ neutron_services:
         external: false
         port: "{{ neutron_server_port }}"
         listen_port: "{{ neutron_server_listen_port }}"
+        tls_backend: "{{ neutron_enable_tls_backend }}"
       neutron_server_external:
         enabled: "{{ enable_neutron }}"
         mode: "http"
         external: true
         port: "{{ neutron_server_port }}"
         listen_port: "{{ neutron_server_listen_port }}"
+        tls_backend: "{{ neutron_enable_tls_backend }}"
+  neutron-rpc-server:
+    container_name: "neutron_rpc_server"
+    image: "{{ neutron_server_image_full }}"
+    enabled: true
+    group: "neutron-rpc-server"
+    host_in_groups: "{{ inventory_hostname in groups['neutron-rpc-server'] }}"
+    volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
+    dimensions: "{{ neutron_server_dimensions }}"
   neutron-openvswitch-agent:
     container_name: "neutron_openvswitch_agent"
     image: "{{ neutron_openvswitch_agent_image_full }}"
@@ -574,3 +584,8 @@ neutron_ks_users:
     user: "{{ neutron_keystone_user }}"
     password: "{{ neutron_keystone_password }}"
     role: "admin"
+
+####################
+# TLS
+####################
+neutron_enable_tls_backend: "{{ kolla_enable_tls_backend }}"

@@ -1,4 +1,26 @@
 ---
+- name: Running Neutron rpc server bootstrap container
+  vars:
+    neutron_rpc_server: "{{ neutron_services['neutron-rpc-server'] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ neutron_rpc_server.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_neutron_rpc_server"
+    restart_policy: no
+    volumes: "{{ neutron_rpc_server.volumes }}"
+  run_once: True
+  delegate_to: "{{ groups[neutron_rpc_server.group][0] }}"
+  when: (kolla_action == "deploy")
+        or (not neutron_enable_rolling_upgrade | bool)
+
 - name: Running Neutron bootstrap container
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
@@ -19,7 +41,7 @@
   run_once: True
   delegate_to: "{{ groups[neutron_server.group][0] }}"
   when: (kolla_action == "deploy")
-        or (not neutron_enable_rolling_upgrade | bool)
+    or (not neutron_enable_rolling_upgrade | bool)
 
 - name: Running Neutron sfc bootstrap container
   vars:
