@@ -22,7 +22,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or neutron_enable_tls_backend | bool
 
 - name: Check if policies shall be overwritten
   stat:
@@ -84,6 +84,7 @@
       - "neutron-metering-agent"
       - "neutron-openvswitch-agent"
       - "neutron-server"
+      - "neutron-rpc-server"
       - "neutron-bgp-dragent"
       - "neutron-infoblox-ipam-agent"
       - "neutron-sriov-agent"
@@ -112,6 +113,7 @@
     service_name: "{{ item.key }}"
     services_need_neutron_vpnaas_conf:
       - "neutron-server"
+      - "neutron-rpc-server"
       - "neutron-l3-agent"
   merge_configs:
     sources:
@@ -135,6 +137,7 @@
     services_need_ml2_conf_ini:
       - "neutron-infoblox-ipam-agent"
       - "neutron-server"
+      - "neutron-rpc-server"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/ml2_conf.ini.j2"
@@ -423,6 +426,7 @@
       - "neutron-linuxbridge-agent"
       - "neutron-openvswitch-agent"
       - "neutron-server"
+      - "neutron-rpc-server"
   template:
     src: "{{ item.2.path }}"
     dest: "{{ node_config_directory }}/{{ service_name }}/{{ item.2.path | basename }}"
@@ -437,6 +441,18 @@
     - "{{ check_extra_ml2_plugins.files }}"
   notify:
     - "Restart {{ item.0 }} container"
+
+- name: Copying over wsgi-neutron.conf
+  template:
+    src: "wsgi-neutron.conf.j2"
+    dest: "{{ node_config_directory }}/neutron-server/wsgi-neutron.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups["neutron-server"]
+    - neutron_services["neutron-server"].enabled | bool
+  notify:
+    - "Restart neutron-server container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

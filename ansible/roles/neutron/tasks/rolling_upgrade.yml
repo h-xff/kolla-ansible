@@ -49,6 +49,7 @@
 - name: Stopping all neutron-server for contract db
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
+    neutron_rpc_server: "{{ neutron_services['neutron-rpc-server'] }}"
     first_neutron_server_host: "{{ groups[neutron_server.group][0] }}"
     results_of_check_pending_contract_scripts: "{{ hostvars[first_neutron_server_host]['neutron_check_contract_db_stdout'] }}"
     filter_rc: "results[?rc!=`0`]"
@@ -57,12 +58,16 @@
   kolla_docker:
     action: "stop_container"
     common_options: "{{ docker_common_options }}"
-    name: "{{ neutron_server.container_name }}"
+    name: "{{ item }}"
   when:
     - is_stop_neutron_server|length > 0
     - neutron_server.host_in_groups | bool
   notify:
     - "Restart neutron-server container"
+    - "Restart neutron-rpc-server container"
+  loop:
+    - "{{ neutron_server.container_name }}"
+    - "{{ neutron_rpc_server.container_name }}"
 
 - name: Running Neutron database contract container
   vars:
