@@ -22,7 +22,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or neutron_enable_tls_backend | bool
 
 - name: Check if policies shall be overwritten
   stat:
@@ -437,6 +437,18 @@
     - "{{ check_extra_ml2_plugins.files }}"
   notify:
     - "Restart {{ item.0 }} container"
+
+- name: Copying over wsgi-neutron.conf
+  template:
+    src: "wsgi-neutron.conf.j2"
+    dest: "{{ node_config_directory }}/neutron-api/wsgi-neutron.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups["neutron-server"]
+    - neutron_services["neutron-server"].enabled | bool
+  notify:
+    - "Restart neutron-api container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"
