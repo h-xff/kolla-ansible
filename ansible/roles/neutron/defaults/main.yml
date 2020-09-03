@@ -17,12 +17,23 @@ neutron_services:
         external: false
         port: "{{ neutron_server_port }}"
         listen_port: "{{ neutron_server_listen_port }}"
+        tls_backend: "{{ neutron_enable_tls_backend }}"
       neutron_server_external:
         enabled: "{{ enable_neutron }}"
         mode: "http"
         external: true
         port: "{{ neutron_server_port }}"
         listen_port: "{{ neutron_server_listen_port }}"
+        tls_backend: "{{ neutron_enable_tls_backend }}"
+  neutron-rpc-server:
+    container_name: "neutron_rpc_server"
+    image: "{{ neutron_server_image_full }}"
+    enabled: true
+    group: "neutron-rpc-server"
+    host_in_groups: "{{ inventory_hostname in groups['neutron-rpc-server'] }}"
+    volumes: "{{ neutron_rpc_server_default_volumes +
+    neutron_server_extra_volumes }}"
+    dimensions: "{{ neutron_server_dimensions }}"
   neutron-openvswitch-agent:
     container_name: "neutron_openvswitch_agent"
     image: "{{ neutron_openvswitch_agent_image_full }}"
@@ -327,6 +338,13 @@ neutron_server_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
+neutron_rpc_server_default_volumes:
+  - "{{ node_config_directory }}/neutron-rpc-server/:{{
+  container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
 neutron_bgp_dragent_default_volumes:
   - "{{ node_config_directory }}/neutron-bgp-dragent/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -574,3 +592,8 @@ neutron_ks_users:
     user: "{{ neutron_keystone_user }}"
     password: "{{ neutron_keystone_password }}"
     role: "admin"
+
+####################
+# TLS
+####################
+neutron_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
