@@ -87,7 +87,7 @@
   command: "{{ item.command }} -c 3 {{ item.address }}"
   register: ping_output
   changed_when: false
-  failed_when: ping_output.rc != 1
+  failed_when: ping_output.rc != 1 and ping_output.rc != 2
   with_items:
     - address: "{{ kolla_internal_vip_address }}"
       command: "{{ 'ping' if kolla_internal_vip_address|ipv4 else 'ping6' }}"
