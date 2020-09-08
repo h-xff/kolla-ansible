@@ -1,3 +1,4 @@
+<<<<<<< HEAD   (018b99 CI: pull images before deploy)
 #!/bin/bash
 
 set -o xtrace
@@ -139,3 +140,5 @@ RAW_INVENTORY=/etc/kolla/inventory
 tools/kolla-ansible -i ${RAW_INVENTORY} -e ansible_user=$USER -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 
 prepare_images
+=======
+>>>>>>> CHANGE (ae6b25 [CI] Remove setup_gate.sh symlink)
