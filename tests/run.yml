@@ -42,6 +42,22 @@
 
 - hosts: primary
   any_errors_fatal: true
+  vars:
+    kolla_build_config:
+      DEFAULT:
+        logs_dir: /tmp/logs/build
+        # NOTE(yoctozepto): we cannot build and push at the same time on debian
+        # buster see https://github.com/docker/for-linux/issues/711.
+        push: "{{ base_distro != 'debian' }}"
+        base: "{{ base_distro }}"
+        install_type: "{{ install_type }}"
+        registry: "127.0.0.1:4000"
+        namespace: lokolla
+        tag: "{{ build_image_tag }}"
+        template_override: /etc/kolla/template_overrides.j2
+        # NOTE(yoctozepto): to avoid issues with IPv6 not enabled in the docker daemon
+        # and since we don't need isolated networks here, use host networking
+        network_mode: host
   tasks:
     - name: detect whether need build images
       set_fact:
@@ -83,6 +99,10 @@
         state: "directory"
         mode: 0777
       become: true
+
+    - import_role:
+        name: kolla-build-config
+      when: need_build_image
 
     # NOTE(yoctozepto): required to customize kolla to use local mirrors
     - name: Template template_overrides.j2
@@ -247,9 +267,7 @@
         chdir: "{{ kolla_ansible_src_dir }}"
       environment:
         BASE_DISTRO: "{{ base_distro }}"
-        INSTALL_TYPE: "{{ install_type }}"
         BUILD_IMAGE: "{{ need_build_image }}"
-        TAG: "{{ build_image_tag }}"
         KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/opendev.org/openstack/kolla"
         SCENARIO: "{{ scenario }}"
         UPPER_CONSTRAINTS: "{{ upper_constraints_file }}"
