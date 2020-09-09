@@ -15,6 +15,12 @@
     external_ids:ovn-remote={{ ovn_sb_connection }}
   when: inventory_hostname in groups['ovn-controller']
 
+- name: Get OVN bridge mappings
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl get Open_vSwitch . external_ids:ovn-bridge-mappings
+  register: ovn_bridge_mappings
+  changed_when: false
+
 - name: Set OVN bridge mappings
   vars:
     ovn_mappings: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}"
@@ -23,6 +29,13 @@
   when:
     - inventory_hostname in groups["ovn-controller-network"]
       or (inventory_hostname in groups["ovn-controller-compute"] and computes_need_external_bridge | bool)
+    - ovn_bridge_mappings.stdout.find(ovn_mappings) != -1
+
+- name: Get OVN cms options
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl get Open_vSwitch . external_ids:ovn-cms-options
+  register: ovn_cms_options
+  changed_when: false
 
 - name: Enable chassis as gateway
   become: true
@@ -30,6 +43,14 @@
   when:
     - inventory_hostname in groups["ovn-controller-network"]
       or (inventory_hostname in groups["ovn-controller-compute"] and neutron_ovn_distributed_fip | bool)
+    - ovn_cms_options.stdout.find("enable-chassis-as-gw") != -1
+
+- name: Disable chassis as gateway (where not needed)
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external-ids:ovn-cms-options=""
+  when:
+    - inventory_hostname in groups["ovn-controller-compute"] and not neutron_ovn_distributed_fip | bool
+    - ovn_cms_options.stdout.find("enable-chassis-as-gw") == 1
 
 - name: Set OVN remote probe interval
   become: true
