@@ -4,6 +4,9 @@
 - import_tasks: check-containers.yml
 
 - import_tasks: bootstrap.yml
+  when:
+    - inventory_hostname in groups['ovn-controller']
+    - inventory_hostname in groups['openvswitch']
 
 - name: Flush handlers
   meta: flush_handlers
