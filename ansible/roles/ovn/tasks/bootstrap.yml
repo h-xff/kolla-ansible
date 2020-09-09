@@ -8,33 +8,75 @@
 
 - name: Set OVN encapsulation settings
   become: true
-  command: >
-    docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch .
-    external_ids:ovn-encap-ip={{ tunnel_interface_address }}
-    external_ids:ovn-encap-type=geneve
-    external_ids:ovn-remote={{ ovn_sb_connection }}
+  kolla_toolbox: 
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: external_ids
+      key: "{{ item.name }}"
+      value: "{{ item.value }}"
+  loop:
+    - { name: ovn-encap-ip, value: "{{ tunnel_interface_address }}" }
+    - { name: ovn-encap-type, value: geneve }
+    - { name: ovn-remote, value: "{{ ovn_sb_connection }}" }
   when: inventory_hostname in groups['ovn-controller']
 
 - name: Set OVN bridge mappings
   vars:
     ovn_mappings: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}"
   become: true
-  command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external_ids:ovn-bridge-mappings={{ ovn_mappings }}
+  kolla_toolbox:
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: external_ids
+      key: ovn-bridge-mappings
+      value: "{{ ovn_mappings }}"
   when:
     - inventory_hostname in groups["ovn-controller-network"]
       or (inventory_hostname in groups["ovn-controller-compute"] and computes_need_external_bridge | bool)
+    - ovn_bridge_mappings.stdout.find(ovn_mappings) != -1
 
 - name: Enable chassis as gateway
   become: true
-  command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external-ids:ovn-cms-options="enable-chassis-as-gw"
+  kolla_toolbox:
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: external_ids
+      key: ovn-cms-options
+      value: enable-chassis-as-gw
   when:
     - inventory_hostname in groups["ovn-controller-network"]
       or (inventory_hostname in groups["ovn-controller-compute"] and neutron_ovn_distributed_fip | bool)
+    - ovn_cms_options.stdout.find("enable-chassis-as-gw") != -1
+
+- name: Disable chassis as gateway (where not needed)
+  become: true
+  kolla_toolbox:
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: external_ids
+      key: ovn-cms-options
+      value: ''  
+  when:
+    - inventory_hostname in groups["ovn-controller-compute"] and not neutron_ovn_distributed_fip | bool
+    - ovn_cms_options.stdout.find("enable-chassis-as-gw") == 1
 
 - name: Set OVN remote probe interval
   become: true
-  command: >
-    docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch .
-    external_ids:ovn-remote-probe-interval={{ ovn_remote_probe_interval }}
+  kolla_toolbox:
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: external_ids
+      key: ovn-remote-probe-interval
+      value: "{{ ovn_remote_probe_interval }}"
   when:
     - inventory_hostname in groups["ovn-controller"]
