@@ -103,6 +103,7 @@ function test_ironic_logged {
     baremetal_driver_list=$(openstack baremetal driver list)
     openstack baremetal node list
     openstack baremetal port list
+    false
 
     # Sanity check.
     if ! echo "$baremetal_driver_list" | grep fake-hardware; then
