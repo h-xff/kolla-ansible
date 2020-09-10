@@ -71,6 +71,7 @@
     {% if openstack_cacert != '' %}--os-cacert={{ openstack_cacert }} {% endif %}
     mapping create
     --rules "{{ keystone_container_federation_oidc_attribute_mappings_folder }}/{{ item.file | basename }}"
+    --schema-version "{{ item.schema_version }}"
     {{ item.name }}
   run_once: True
   when:
@@ -92,6 +93,7 @@
     {% if openstack_cacert != '' %}--os-cacert={{ openstack_cacert }} {% endif %}
     mapping set
     --rules="{{ keystone_container_federation_oidc_attribute_mappings_folder }}/{{ item.file | basename }}"
+    --schema-version "{{ item.schema_version }}"
     {{ item.name }}
   run_once: True
   when:
