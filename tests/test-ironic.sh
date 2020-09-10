@@ -103,6 +103,12 @@ function test_ironic_logged {
     baremetal_driver_list=$(openstack baremetal driver list)
     openstack baremetal node list
     openstack baremetal port list
+    # Ironic Inspector API
+    openstack --debug baremetal introspection rule list
+    if [[ ! $? -eq 0 ]]; then
+        echo "FAILED: Failed to list introspection rules from Ironic Inspector API"
+	exit 1
+    fi
 
     # Sanity check.
     if ! echo "$baremetal_driver_list" | grep fake-hardware; then
