@@ -88,7 +88,8 @@ kolla-ansible globals configuration:
     identity_providers_attribute_mappings:
       - {
             name: "mappingId1",
-            file: "/full/qualified/path/to/mapping/json/file/to/mappingId1"
+            file: "/full/qualified/path/to/mapping/json/file/to/mappingId1",
+            schema_version: "1.0"
         }
 
 Identity providers configurations
