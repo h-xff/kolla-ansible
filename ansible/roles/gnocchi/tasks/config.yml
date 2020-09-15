@@ -35,6 +35,26 @@
   when:
     - gnocchi_policy.results
 
+- name: Check if gnocchi custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: gnocchi_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/gnocchi/"
+      skip: true
+
+- name: Set gnocchi logging conf file
+  set_fact:
+    gnocchi_logging_file: "{{ gnocchi_logging.results.0.stat.path | basename }}"
+    gnocchi_logging_file_path: "{{ gnocchi_logging.results.0.stat.path }}"
+  when:
+    - gnocchi_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -101,6 +121,20 @@
   with_dict: "{{ gnocchi_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying gnocchi custom logging.conf file
+  template:
+    src: "{{ gnocchi_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ gnocchi_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - gnocchi_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ gnocchi_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

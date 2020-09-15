@@ -2,6 +2,9 @@
 debug = {{ heat_logging_debug }}
 
 log_dir = /var/log/kolla/heat
+{% if heat_logging_file is defined %}
+log_config_append =  /etc/heat/{{ heat_logging_file }}
+{% endif %}
 log_file = $log_dir/{{ service_name }}.log
 heat_metadata_server_url = {{ heat_cfn_public_base_endpoint }}
 heat_waitcondition_server_url = {{ heat_cfn_public_base_endpoint }}/v1/waitcondition

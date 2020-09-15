@@ -3,6 +3,9 @@
 debug = {{ neutron_logging_debug }}
 
 log_dir = /var/log/kolla/neutron
+{% if neutron_logging_file is defined %}
+log_config_append =  /etc/neutron/{{ neutron_logging_file }}
+{% endif %}
 
 # NOTE(elemoine): set use_stderr to False or the logs will also be sent to
 # stderr and collected by Docker

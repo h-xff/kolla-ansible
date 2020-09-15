@@ -2,6 +2,9 @@
 
 debug = {{ glance_logging_debug }}
 log_file = /var/log/kolla/glance/glance-cache.log
+{% if glance_logging_file is defined %}
+log_config_append =  /etc/glance/{{ glance_logging_file }}
+{% endif %}
 
 image_cache_max_size = {{ glance_cache_max_size }}
 image_cache_dir = /var/lib/glance/image-cache

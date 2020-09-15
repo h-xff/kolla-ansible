@@ -1,6 +1,9 @@
 [DEFAULT]
 auth_strategy = keystone
 log_dir = /var/log/kolla/cyborg
+{% if cyborg_logging_file is defined %}
+log_config_append =  /etc/cyborg/{{ cyborg_logging_file }}
+{% endif %}
 debug = {{ cyborg_logging_debug }}
 notification_topics = notifications
 

@@ -2,6 +2,9 @@
 debug = {{ gnocchi_logging_debug }}
 
 log_dir = /var/log/kolla/gnocchi
+{% if gnocchi_logging_file is defined %}
+log_config_append =  /etc/gnocchi/{{ gnocchi_logging_file }}
+{% endif %}
 
 {% if enable_redis | bool %}
 coordination_url = {{ redis_connection_string }}

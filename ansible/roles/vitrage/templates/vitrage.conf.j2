@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ vitrage_logging_debug }}
 log_dir = /var/log/kolla/vitrage
+{% if vitrage_logging_file is defined %}
+log_config_append =  /etc/vitrage/{{ vitrage_logging_file }}
+{% endif %}
 
 {% if service_name == 'vitrage-api' %}
 # Force vitrage-api.log or will use app.wsgi
