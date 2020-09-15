@@ -36,6 +36,26 @@
   when:
     - manila_policy.results
 
+- name: Check if manila custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: manila_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/manila/"
+      skip: true
+
+- name: Set manila logging file
+  set_fact:
+    manila_logging_file: "{{ manila_logging.results.0.stat.path | basename }}"
+    manila_logging_file_path: "{{ manila_logging.results.0.stat.path }}"
+  when:
+    - manila_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -105,6 +125,20 @@
     mode: "0660"
   when:
     - manila_policy_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ manila_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying manila custom logging.conf file
+  template:
+    src: "{{ manila_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ manila_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - manila_logging_file is defined
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ manila_services }}"

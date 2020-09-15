@@ -12,6 +12,9 @@ auth_strategy = noauth
 debug = {{ ironic_logging_debug }}
 
 log_dir = /var/log/kolla/ironic
+{% if ironic_logging_file is defined %}
+log_config_append =  /etc/ironic/{{ ironic_logging_file }}
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 

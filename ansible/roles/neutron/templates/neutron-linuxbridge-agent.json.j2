@@ -12,6 +12,12 @@
             "dest": "/etc/neutron/{{ neutron_policy_file }}",
             "owner": "neutron",
             "perm": "0600"
+        },{% endif %}{% neutron_logging_file is defined %}
+        {
+            "source": "{{ container_config_directory }}/{{ neutron_logging_file }}",
+            "dest": "/etc/neutron/{{ neutron_logging_file }}",
+            "owner": "neutron",
+            "perm": "0600"
         },{% endif %}
 {% if check_extra_ml2_plugins is defined and check_extra_ml2_plugins.matched > 0 %}{% for plugin in check_extra_ml2_plugins.files %}
         {

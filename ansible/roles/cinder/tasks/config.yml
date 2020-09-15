@@ -37,6 +37,26 @@
   when:
     - cinder_policy.results
 
+- name: Check if cinder custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: cinder_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/cinder/"
+      skip: true
+
+- name: Set cinder logging conf file
+  set_fact:
+    cinder_logging_file: "{{ cinder_logging.results.0.stat.path | basename }}"
+    cinder_logging_file_path: "{{ cinder_logging.results.0.stat.path }}"
+  when:
+    - cinder_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -101,6 +121,20 @@
   when:
     - item.value.enabled | bool
     - cinder_policy_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ cinder_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying cinder custom logging.conf file
+  template:
+    src: "{{ cinder_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ cinder_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - cinder_logging_file is defined
     - inventory_hostname in groups[item.value.group]
   with_dict: "{{ cinder_services }}"
   notify:

@@ -31,6 +31,26 @@
   when:
     - designate_policy.results
 
+- name: Check if designate custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: designate_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/designate/"
+      skip: true
+
+- name: Set designate logging conf file
+  set_fact:
+    designate_logging_file: "{{ designate_logging.results.0.stat.path | basename }}"
+    designate_logging_file_path: "{{ designate_logging.results.0.stat.path }}"
+  when:
+    - designate_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -146,6 +166,20 @@
   become: true
   when:
     - designate_policy_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ designate_services }}"
+  notify:
+    - Restart {{ item.key }} container
+
+- name: Copying designate custom logging.conf file
+  template:
+    src: "{{ designate_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ designate_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - designate_logging_file is defined
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ designate_services }}"

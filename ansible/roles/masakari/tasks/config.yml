@@ -31,6 +31,26 @@
   when:
     - masakari_policy.results
 
+- name: Check if masakari custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: masakari_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/masakari/"
+      skip: true
+
+- name: Set masakari logging conf file
+  set_fact:
+    masakari_logging_file: "{{ masakari_logging.results.0.stat.path | basename }}"
+    masakari_logging_file_path: "{{ masakari_logging.results.0.stat.path }}"
+  when:
+    - masakari_logging.results
+
 - name: Copying over existing policy file
   template:
     src: "{{ masakari_policy_file_path }}"
@@ -44,6 +64,20 @@
   with_dict: "{{ masakari_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying masakari custom logging.conf file
+  template:
+    src: "{{ masakari_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ masakari_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - masakari_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ masakari_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over config.json files for services
   template:

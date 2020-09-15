@@ -31,6 +31,26 @@
   when:
     - keystone_policy.results
 
+- name: Check if keystone custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: keystone_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/keystone/"
+      skip: true
+
+- name: Set keystone logging file
+  set_fact:
+    keystone_logging_file: "{{ keystone_logging.results.0.stat.path | basename }}"
+    keystone_logging_file_path: "{{ keystone_logging.results.0.stat.path }}"
+  when:
+    - keystone_logging.results
+
 - name: Check if Keystone domain-specific config is supplied
   stat:
     path: "{{ node_custom_config }}/keystone/domains"
@@ -143,6 +163,21 @@
   with_dict: "{{ keystone_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying keystone custom logging.conf file
+  template:
+    src: "{{ keystone_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ keystone_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.key in [ "keystone", "keystone-fernet" ]
+    - item.value.enabled | bool
+    - keystone_logging_file is defined
+  with_dict: "{{ keystone_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over wsgi-keystone.conf
   vars:
