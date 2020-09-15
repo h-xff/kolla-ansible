@@ -2,6 +2,9 @@
 debug = {{ magnum_logging_debug }}
 state_path = /var/lib/magnum
 log_dir = /var/log/kolla/magnum
+{% if magnum_logging_file is defined %}
+log_config_append =  /etc/magnum/{{ magnum_logging_file }}
+{% endif %}
 
 host = {{ api_interface_address }}
 

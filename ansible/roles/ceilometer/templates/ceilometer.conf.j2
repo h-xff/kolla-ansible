@@ -2,6 +2,9 @@
 debug = {{ ceilometer_logging_debug }}
 
 log_dir = /var/log/kolla/ceilometer
+{% if ceilometer_logging_file is defined %}
+log_config_append =  /etc/ceilometer/{{ ceilometer_logging_file }}
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 

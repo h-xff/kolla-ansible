@@ -1,6 +1,10 @@
 [DEFAULT]
 debug = {{ masakari_logging_debug }}
 log_dir = /var/log/kolla/masakari
+{% if masakari_logging_file is defined %}
+log_config_append =  /etc/masakari/{{ masakari_logging_file }}
+{% endif %}
+
 masakari_api_listen = {{ api_interface_address }}
 masakari_api_listen_port = {{ masakari_api_port }}
 enabled_apis = masakari_api

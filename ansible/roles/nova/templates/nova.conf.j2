@@ -3,6 +3,9 @@
 debug = {{ nova_logging_debug }}
 
 log_dir = /var/log/kolla/nova
+{% if service_name in nova_services_supports_custom_logging and nova_logging_file is defined %}
+log_config_append =  /etc/nova/{{ nova_logging_file }}
+{% endif %}
 {% if service_name == "nova-super-conductor" %}
 log_file = /var/log/kolla/nova/nova-super-conductor.log
 {% endif %}

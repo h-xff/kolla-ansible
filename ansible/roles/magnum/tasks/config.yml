@@ -31,6 +31,26 @@
   when:
     - magnum_policy.results
 
+- name: Check if magnum custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: magnum_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/magnum/"
+      skip: true
+
+- name: Set magnum logging file
+  set_fact:
+    magnum_logging_file: "{{ magnum_logging.results.0.stat.path | basename }}"
+    magnum_logging_file_path: "{{ magnum_logging.results.0.stat.path }}"
+  when:
+    - magnum_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -81,6 +101,20 @@
   with_dict: "{{ magnum_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying magnum custom logging.conf file
+  template:
+    src: "{{ magnum_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ magnum_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - magnum_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ magnum_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

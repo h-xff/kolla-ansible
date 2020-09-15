@@ -3,6 +3,9 @@ debug = {{ glance_logging_debug }}
 
 # NOTE(elemoine) log_dir alone does not work for Glance
 log_file = /var/log/kolla/glance/glance-api.log
+{% if service_name in glance_services_supports_custom_logging and glance_logging_file is defined %}
+log_config_append =  /etc/glance/{{ glance_logging_file }}
+{% endif %}
 use_forwarded_for = true
 
 {% if glance_enable_tls_backend | bool %}
