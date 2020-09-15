@@ -40,6 +40,26 @@
   when:
     - nova_policy.results
 
+- name: Check if nova custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: nova_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Set nova logging conf file
+  set_fact:
+    nova_logging_file: "{{ nova_logging.results.0.stat.path | basename }}"
+    nova_logging_file_path: "{{ nova_logging.results.0.stat.path }}"
+  when:
+    - nova_logging.results
+
 - name: Copying over config.json files for services
   become: true
   template:
@@ -161,6 +181,20 @@
     - item.value.enabled | bool
     - nova_policy_file is defined
     - item.key in nova_cell_services_require_policy_json
+  with_dict: "{{ nova_cell_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying nova custom logging.conf file
+  template:
+    src: "{{ nova_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ nova_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - nova_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
   with_dict: "{{ nova_cell_services }}"
   notify:
     - "Restart {{ item.key }} container"

@@ -2,6 +2,9 @@
 debug = {{ trove_logging_debug }}
 
 log_dir = /var/log/kolla/trove
+{% if trove_logging_file is defined %}
+log_config_append =  /etc/trove/{{ trove_logging_file }}
+{% endif %}
 
 {% if enable_trove_singletenant | bool %}
 nova_proxy_admin_pass = {{ trove_keystone_password }}

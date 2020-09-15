@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ ironic_logging_debug }}
 log_dir = /var/log/kolla/ironic-inspector
+{% if ironic_logging_file is defined %}
+log_config_append =  /etc/ironic/{{ ironic_logging_file }}
+{% endif %}
 
 {% if not enable_keystone | bool %}
 auth_strategy = noauth
