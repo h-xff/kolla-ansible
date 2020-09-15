@@ -2,6 +2,9 @@
 kuryr_uri = {{ kuryr_internal_endpoint }}
 debug = {{ kuryr_logging_debug }}
 log_dir = /var/log/kolla/kuryr
+{% if kuryr_logging_file is defined %}
+log_config_append =  /etc/kuryr/{{ kuryr_logging_file }}
+{% endif %}
 
 capability_scope = global
 bindir = /var/lib/kolla/venv/libexec/kuryr

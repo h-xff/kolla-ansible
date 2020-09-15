@@ -12,6 +12,12 @@
             "dest": "/etc/glance/{{ glance_policy_file }}",
             "owner": "glance",
             "perm": "0600"
+        }{% endif %}{% if glance_logging_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ glance_logging_file }}",
+            "dest": "/etc/glance/{{ glance_logging_file }}",
+            "owner": "glance",
+            "perm": "0600"
         }{% endif %}{% if glance_backend_ceph | bool %},
         {
             "source": "{{ container_config_directory }}/{{ ceph_glance_keyring }}",

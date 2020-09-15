@@ -31,6 +31,26 @@
   when:
     - nova_policy.results
 
+- name: Check if custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: nova_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/nova/"
+      skip: true
+
+- name: Set nova logging file
+  set_fact:
+    nova_logging_file: "{{ nova_logging.results.0.stat.path | basename }}"
+    nova_logging_file_path: "{{ nova_logging.results.0.stat.path }}"
+  when:
+    - nova_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool or nova_enable_tls_backend | bool
@@ -79,6 +99,20 @@
     - item.value.enabled | bool
     - nova_policy_file is defined
     - item.key in nova_services_require_policy_json
+  with_dict: "{{ nova_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying custom logging.conf file
+  become: true
+  template:
+    src: "{{ nova_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ nova_logging_file }}"
+    mode: "0660"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - nova_logging_file is defined
+    - item.value.enabled | bool
   with_dict: "{{ nova_services }}"
   notify:
     - "Restart {{ item.key }} container"

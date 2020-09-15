@@ -12,7 +12,13 @@
             "dest": "/etc/neutron/plugins/ml2/eswitchd.conf",
             "owner": "neutron",
             "perm": "0600"
-        }
+        }{% if neutron_logging_conf_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ neutron_logging_file }}",
+            "dest": "/etc/neutron/{{ neutron_logging_file }}",
+            "owner": "neutron",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {
