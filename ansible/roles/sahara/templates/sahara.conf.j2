@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ sahara_logging_debug }}
 log_dir = /var/log/kolla/sahara
+{% if sahara_logging_file is defined %}
+log_config_append =  /etc/sahara/{{ sahara_logging_file }}
+{% endif %}
 port = {{ sahara_api_port }}
 host = {{ api_interface_address }}
 transport_url = {{ rpc_transport_url }}

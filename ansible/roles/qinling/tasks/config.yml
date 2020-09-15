@@ -36,6 +36,26 @@
   when:
     - qinling_policy.results
 
+- name: Check if qinling custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: qinling_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/qinling/"
+      skip: true
+
+- name: Set qinling logging conf file
+  set_fact:
+    qinling_logging_file: "{{ qinling_logging.results.0.stat.path | basename }}"
+    qinling_logging_file_path: "{{ qinling_logging.results.0.stat.path }}"
+  when:
+    - qinling_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -100,6 +120,20 @@
   with_dict: "{{ qinling_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying qinling custom logging.conf file
+  template:
+    src: "{{ qinling_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ qinling_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - qinling_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ qinling_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

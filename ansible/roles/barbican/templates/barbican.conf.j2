@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ barbican_logging_debug }}
 log_dir = /var/log/kolla/barbican
+{% if barbican_logging_file is defined %}
+log_config_append =  /etc/barbican/{{ barbican_logging_file }}
+{% endif %}
 
 bind_port = {{ barbican_api_listen_port }}
 bind_host = {{ api_interface_address }}

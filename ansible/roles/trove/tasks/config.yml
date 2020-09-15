@@ -31,6 +31,26 @@
   when:
     - trove_policy.results
 
+- name: Check if trove custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: trove_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/trove/"
+      skip: true
+
+- name: Set trove logging conf file
+  set_fact:
+    trove_logging_file: "{{ trove_logging.results.0.stat.path | basename }}"
+    trove_logging_file_path: "{{ trove_logging.results.0.stat.path }}"
+  when:
+    - trove_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -123,6 +143,20 @@
   with_dict: "{{ trove_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying trove custom logging.conf file
+  template:
+    src: "{{ trove_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ trove_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - trove_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ trove_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

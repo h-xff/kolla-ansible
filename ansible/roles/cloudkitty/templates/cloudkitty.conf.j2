@@ -2,6 +2,9 @@
 debug = {{ cloudkitty_logging_debug }}
 
 log_dir = /var/log/kolla/cloudkitty
+{% if cloudkitty_logging_file is defined %}
+log_config_append =  /etc/cloudkitty/{{ cloudkitty_logging_file }}
+{% endif %}
 
 {% if service_name == 'cloudkitty-api' %}
 # Force cloudkitty-api.log or will use app.wsgi

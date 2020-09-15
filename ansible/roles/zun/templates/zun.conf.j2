@@ -5,6 +5,9 @@ debug = {{ zun_logging_debug }}
 # Force zun-api.log or will use app.wsgi
 log_file = /var/log/kolla/zun/zun-api.log
 {% endif %}
+{% if zun_logging_file is defined %}
+log_config_append =  /etc/zun/{{ zun_logging_file }}
+{% endif %}
 
 log_dir = /var/log/kolla/zun
 transport_url = {{ rpc_transport_url }}

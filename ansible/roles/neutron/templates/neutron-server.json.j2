@@ -18,6 +18,12 @@
             "dest": "/etc/neutron/{{ neutron_policy_file }}",
             "owner": "neutron",
             "perm": "0600"
+        },{% endif %}{% if neutron_logging_file is defined %}
+        {
+            "source": "{{ container_config_directory }}/{{ neutron_logging_file }}",
+            "dest": "/etc/neutron/{{ neutron_logging_file }}",
+            "owner": "neutron",
+            "perm": "0600"
         },{% endif %}
 {% if neutron_plugin_agent in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_dvs'] -%}
         {
