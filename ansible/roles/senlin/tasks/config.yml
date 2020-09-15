@@ -31,6 +31,26 @@
   when:
     - senlin_policy.results
 
+- name: Check if senlin custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: senlin_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/senlin/"
+      skip: true
+
+- name: Set senlin logging conf file
+  set_fact:
+    senlin_logging_file: "{{ senlin_logging.results.0.stat.path | basename }}"
+    senlin_logging_file_path: "{{ senlin_logging.results.0.stat.path }}"
+  when:
+    - senlin_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -81,6 +101,20 @@
   with_dict: "{{ senlin_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying senlin custom logging.conf file
+  template:
+    src: "{{ senlin_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ senlin_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - senlin_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ senlin_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

@@ -31,6 +31,26 @@
   when:
     - kuryr_policy.results
 
+- name: Check if kuryr custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: kuryr_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/kuryr/"
+      skip: true
+
+- name: Set kuryr logging conf file
+  set_fact:
+    kuryr_logging_file: "{{ kuryr_logging.results.0.stat.path | basename }}"
+    kuryr_logging_file_path: "{{ kuryr_logging.results.0.stat.path }}"
+  when:
+    - kuryr_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -97,6 +117,20 @@
   with_dict: "{{ kuryr_services }}"
   notify:
     - Restart kuryr container
+
+- name: Copying kuryr custom logging.conf file
+  template:
+    src: "{{ kuryr_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ kuryr_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - kuryr_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ kuryr_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

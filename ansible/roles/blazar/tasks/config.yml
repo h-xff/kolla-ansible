@@ -31,6 +31,26 @@
   when:
     - blazar_policy.results
 
+- name: Check if blazar custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: blazar_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/blazar/"
+      skip: true
+
+- name: Set blazar logging conf file
+  set_fact:
+    blazar_logging_file: "{{ blazar_logging.results.0.stat.path | basename }}"
+    blazar_logging_file_path: "{{ blazar_logging.results.0.stat.path }}"
+  when:
+    - blazar_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -81,6 +101,20 @@
   with_dict: "{{ blazar_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying blazar custom logging.conf file
+  template:
+    src: "{{ blazar_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ blazar_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - blazar_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ blazar_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

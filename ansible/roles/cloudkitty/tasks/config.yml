@@ -31,6 +31,26 @@
   when:
     - cloudkitty_policy.results
 
+- name: Check if cloudkitty custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: cloudkitty_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/cloudkitty/"
+      skip: true
+
+- name: Set cloudkitty logging conf file
+  set_fact:
+    cloudkitty_logging_file: "{{ cloudkitty_logging.results.0.stat.path | basename }}"
+    cloudkitty_logging_file_path: "{{ cloudkitty_logging.results.0.stat.path }}"
+  when:
+    - cloudkitty_logging.results
+
 - name: Check if custom {{ cloudkitty_custom_metrics_yaml_file }} exists
   stat:
     path: "{{ node_custom_config }}/cloudkitty/{{ cloudkitty_custom_metrics_yaml_file }}"
@@ -119,6 +139,20 @@
   with_dict: "{{ cloudkitty_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying cloudkitty custom logging.conf file
+  template:
+    src: "{{ cloudkitty_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ cloudkitty_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - cloudkitty_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ cloudkitty_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

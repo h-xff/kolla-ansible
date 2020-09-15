@@ -2,6 +2,9 @@
 [DEFAULT]
 auth_strategy = keystone
 log_dir = /var/log/kolla/aodh
+{% if aodh_logging_file is defined %}
+log_config_append =  /etc/aodh/{{ aodh_logging_file }}
+{% endif %}
 debug = {{ aodh_logging_debug }}
 evaluation_interval = {{ aodh_evaluation_interval }}
 transport_url = {{ rpc_transport_url }}

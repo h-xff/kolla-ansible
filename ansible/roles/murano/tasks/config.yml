@@ -31,6 +31,26 @@
   when:
     - murano_policy.results
 
+- name: Check if murano custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: murano_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/murano/"
+      skip: true
+
+- name: Set murano logging file
+  set_fact:
+    murano_logging_file: "{{ murano_logging.results.0.stat.path | basename }}"
+    murano_logging_file_path: "{{ murano_logging.results.0.stat.path }}"
+  when:
+    - murano_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -75,6 +95,20 @@
     mode: "0660"
   when:
     - murano_policy_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ murano_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying murano custom logging.conf file
+  template:
+    src: "{{ murano_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ murano_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - murano_logging_file is defined
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ murano_services }}"

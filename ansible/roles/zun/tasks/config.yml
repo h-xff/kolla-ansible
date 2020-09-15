@@ -31,6 +31,26 @@
   when:
     - zun_policy.results
 
+- name: Check if zun custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: zun_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/zun/"
+      skip: true
+
+- name: Set zun logging conf file
+  set_fact:
+    zun_logging_file: "{{ zun_logging.results.0.stat.path | basename }}"
+    zun_logging_file_path: "{{ zun_logging.results.0.stat.path }}"
+  when:
+    - zun_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -94,6 +114,20 @@
   with_dict: "{{ zun_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying zun custom logging.conf file
+  template:
+    src: "{{ zun_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ zun_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - zun_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ zun_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - import_tasks: check-containers.yml
   when: kolla_action != "config"

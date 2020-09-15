@@ -2,6 +2,9 @@
 debug = {{ trove_logging_debug }}
 
 log_dir = /var/log/kolla/trove
+{% if trove_logging_file is defined %}
+log_config_append =  /etc/trove/{{ trove_logging_file }}
+{% endif %}
 conductor_manager = trove.conductor.manager.Manager
 control_exchange = trove
 

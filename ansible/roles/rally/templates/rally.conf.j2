@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ openstack_logging_debug }}
 log_file = rally.log
+{% if rally_logging_file is defined %}
+log_config_append =  /etc/rally/{{ rally_logging_file }}
+{% endif %}
 use_stderr = False
 log_dir = /var/log/kolla/rally/
 
