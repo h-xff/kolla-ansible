@@ -13,16 +13,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import imp
+import importlib.util
 import os
 
 from ansible.errors import AnsibleModuleError
 from oslotest import base
 
+def load_module(name, path):
+    module_spec = importlib.util.spec_from_file_location(
+        name, path
+    )
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
 PROJECT_DIR = os.path.abspath(os.path.join(os. path.dirname(__file__), '../'))
 MERGE_YAML_FILE = os.path.join(PROJECT_DIR,
                                'ansible/action_plugins/merge_yaml.py')
-merge_yaml = imp.load_source('merge_yaml', MERGE_YAML_FILE)
+merge_yaml = load_module('merge_yaml', MERGE_YAML_FILE)
 
 
 class MergeYamlConfigTest(base.BaseTestCase):
