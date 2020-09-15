@@ -3,6 +3,9 @@
 debug = {{ designate_logging_debug }}
 
 log_dir = /var/log/kolla/designate
+{% if service_name in designate_services_supports_custom_logging and designate_logging_file is defined %}
+log_config_append =  /etc/designate/{{ designate_logging_file }}
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 

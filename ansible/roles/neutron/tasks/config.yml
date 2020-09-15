@@ -43,6 +43,26 @@
   when:
     - neutron_policy.results
 
+- name: Check if neutron custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: neutron_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/neutron/"
+      skip: true
+
+- name: Set neutron logging file
+  set_fact:
+    neutron_logging_file: "{{ neutron_logging.results.0.stat.path | basename }}"
+    neutron_logging_file_path: "{{ neutron_logging.results.0.stat.path }}"
+  when:
+    - neutron_logging.results
+
 - name: Copying over existing policy file
   template:
     src: "{{ neutron_policy_file_path }}"
@@ -51,6 +71,20 @@
   become: true
   when:
     - neutron_policy_file is defined
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying neutron custom logging.conf file
+  template:
+    src: "{{ neutron_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ neutron_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - neutron_logging_file is defined
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
   with_dict: "{{ neutron_services }}"
