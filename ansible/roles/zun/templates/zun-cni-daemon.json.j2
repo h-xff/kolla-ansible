@@ -6,7 +6,13 @@
             "dest": "/etc/zun/zun.conf",
             "owner": "zun",
             "perm": "0600"
-        }
+        }{% if zun_logging_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ zun_logging_file }}",
+            "dest": "/etc/zun/{{ zun_logging_file }}",
+            "owner": "zun",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {

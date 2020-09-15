@@ -2,6 +2,9 @@
 debug = {{ freezer_logging_debug }}
 
 log_dir = /var/log/kolla/freezer
+{% if freezer_logging_file is defined %}
+log_config_append =  /etc/freezer/{{ freezer_logging_file }}
+{% endif %}
 
 {% if service_name == 'freezer-api' %}
 bind_host = {{ api_interface_address }}
