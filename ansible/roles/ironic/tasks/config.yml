@@ -31,6 +31,26 @@
   when:
     - ironic_policy.results
 
+- name: Check if ironic custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: ironic_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/ironic/"
+      skip: true
+
+- name: Set ironic logging file
+  set_fact:
+    ironic_logging_file: "{{ ironic_logging.results.0.stat.path | basename }}"
+    ironic_logging_file_path: "{{ ironic_logging.results.0.stat.path }}"
+  when:
+    - ironic_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -240,6 +260,21 @@
     - item.key in services_require_policy_json
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+  with_dict: "{{ ironic_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying ironic custom logging.conf file
+  template:
+    src: "{{ ironic_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ ironic_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - ironic_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+    - item.key in ironic_services_with_logging_conf_support
   with_dict: "{{ ironic_services }}"
   notify:
     - "Restart {{ item.key }} container"

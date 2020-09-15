@@ -3,6 +3,9 @@
 debug = {{ nova_logging_debug }}
 
 log_dir = /var/log/kolla/nova
+{% if nova_logging_file is defined %}
+log_config_append =  /etc/nova/{{ nova_logging_file }}
+{% endif %}
 
 state_path = /var/lib/nova
 

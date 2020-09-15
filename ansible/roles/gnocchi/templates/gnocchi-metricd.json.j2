@@ -12,6 +12,12 @@
             "dest": "/etc/gnocchi/{{ gnocchi_policy_file }}",
             "owner": "gnocchi",
             "perm": "0600"
+        }{% endif %}{% if gnocchi_logging_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ gnocchi_logging_file }}",
+            "dest": "/etc/gnocchi/{{ gnocchi_logging_file }}",
+            "owner": "gnocchi",
+            "perm": "0600"
         }{% endif %}{% if gnocchi_backend_storage == 'ceph' %},
         {
             "source": "{{ container_config_directory }}/ceph.conf",

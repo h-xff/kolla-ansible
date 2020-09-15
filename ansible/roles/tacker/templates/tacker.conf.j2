@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ tacker_logging_debug }}
 log_dir = /var/log/kolla/tacker
+{% if tacker_logging_file is defined %}
+log_config_append =  /etc/tacker/{{ tacker_logging_file }}
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 

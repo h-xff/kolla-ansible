@@ -2,6 +2,9 @@
 debug = {{ murano_logging_debug }}
 
 log_dir = /var/log/kolla/murano
+{% if murano_logging_file is defined %}
+log_config_append =  /etc/murano/{{ murano_logging_file }}
+{% endif %}
 
 {% if service_name == 'murano-api' %}
 bind_host = {{ api_interface_address }}

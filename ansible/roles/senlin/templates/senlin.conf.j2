@@ -2,6 +2,9 @@
 debug = {{ senlin_logging_debug }}
 
 log_dir = /var/log/kolla/senlin
+{% if senlin_logging_file is defined %}
+log_config_append =  /etc/senlin/{{ senlin_logging_file }}
+{% endif %}
 
 transport_url = {{ rpc_transport_url }}
 
