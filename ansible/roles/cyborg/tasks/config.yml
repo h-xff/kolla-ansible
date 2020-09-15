@@ -31,6 +31,26 @@
   when:
     - cyborg_policy.results
 
+- name: Check if cyborg custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: cyborg_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/cyborg/"
+      skip: true
+
+- name: Set cyborg logging conf file
+  set_fact:
+    cyborg_logging_file: "{{ cyborg_logging.results.0.stat.path | basename }}"
+    cyborg_logging_file_path: "{{ cyborg_logging.results.0.stat.path }}"
+  when:
+    - cyborg_logging.results
+
 - name: Copying over existing policy file
   template:
     src: "{{ cyborg_policy_file_path }}"
@@ -44,6 +64,20 @@
   with_dict: "{{ cyborg_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying cyborg custom logging.conf file
+  template:
+    src: "{{ cyborg_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ cyborg_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+    - cyborg_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ cyborg_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - include_tasks: copy-certs.yml
   when:

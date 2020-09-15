@@ -15,3 +15,4 @@ logging and monitoring services available in kolla.
    osprofiler-guide
    prometheus-guide
    skydive-guide
+   custom-logging-guide

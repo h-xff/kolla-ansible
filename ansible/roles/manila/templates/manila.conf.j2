@@ -2,6 +2,9 @@
 debug = {{ manila_logging_debug }}
 
 log_dir = /var/log/kolla/manila
+{% if manila_logging_file is defined %}
+log_config_append =  /etc/manila/{{ manila_logging_file }}
+{% endif %}
 use_forwarded_for = true
 
 my_ip = {{ api_interface_address }}

@@ -31,6 +31,26 @@
   when:
     - mistral_policy.results
 
+- name: Check if mistral custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: mistral_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/mistral/"
+      skip: true
+
+- name: Set mistral logging file
+  set_fact:
+    mistral_logging_file: "{{ mistral_logging.results.0.stat.path | basename }}"
+    mistral_logging_file_path: "{{ mistral_logging.results.0.stat.path }}"
+  when:
+    - mistral_logging.results
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool
@@ -81,6 +101,20 @@
   with_dict: "{{ mistral_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying mistral custom logging.conf file
+  template:
+    src: "{{ mistral_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ mistral_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - mistral_logging_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ mistral_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over event_definitions.yaml
   become: true

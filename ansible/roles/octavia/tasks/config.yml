@@ -31,6 +31,26 @@
   when:
     - octavia_policy.results
 
+- name: Check if octavia custom logging.conf is present
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: octavia_logging
+  with_first_found:
+    - files:
+        - "logging.conf"
+      paths:
+        - "{{ node_custom_config }}/octavia/"
+      skip: true
+
+- name: Set octavia logging file
+  set_fact:
+    octavia_logging_file: "{{ octavia_logging.results.0.stat.path | basename }}"
+    octavia_logging_file_path: "{{ octavia_logging.results.0.stat.path }}"
+  when:
+    - octavia_logging.results
+
 - name: Copying over existing policy file
   template:
     src: "{{ octavia_policy_file_path }}"
@@ -39,6 +59,20 @@
   become: true
   when:
     - octavia_policy_file is defined
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ octavia_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying octavia custom logging.conf file
+  template:
+    src: "{{ octavia_logging_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ octavia_logging_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - octavia_logging_file is defined
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
   with_dict: "{{ octavia_services }}"
