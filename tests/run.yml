@@ -175,18 +175,12 @@
     - name: install kolla-ansible and dependencies
       vars:
         # Test latest ansible version on Ubuntu, minimum supported on others.
-        ansible_version_constraint: "{{ '==2.9.*,!=2.9.8,!=2.9.12' if base_distro == 'ubuntu' else '==2.8.*,!=2.8.14' }}"
-      pip:
-        name:
-          - "{{ kolla_ansible_src_dir }}"
-          - "ansible{{ ansible_version_constraint }}"
-          - "ara<1.0.0"
-        executable: "pip3"
-        extra_args: "-c {{ upper_constraints_file }}"
+        ansible_version_constraint: "===2.10.0rc1"
+      command: "python3.8 -m pip install -c {{ upper_constraints_file }} {{ kolla_ansible_src_dir }} ansible{{ ansible_version_constraint }} ara<1.0.0"
       become: true
 
     - name: get ARA callback plugin path
-      command: "python3 -m ara.setup.callback_plugins"
+      command: "python3.8 -m ara.setup.callback_plugins"
       changed_when: false
       register: ara_callback_plugins
 
@@ -484,10 +478,7 @@
           when: item.when | default(true)
 
         - name: upgrade kolla-ansible
-          pip:
-            name: "{{ kolla_ansible_src_dir }}"
-            executable: pip3
-            extra_args: "-c {{ upper_constraints_file }}"
+          command: "python3.8 -m pip install -c {{ upper_constraints_file }} {{ kolla_ansible_src_dir }}"
           become: true
 
         # Update passwords.yml to include any new passwords added in this
