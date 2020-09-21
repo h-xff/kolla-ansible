@@ -1,12 +1,22 @@
 ---
 - name: Setting sysctl values
   become: true
+  vars:
+    should_set: "{{ item.value != 'KOLLA_UNSET' }}"
   sysctl:
     name: "{{ item.name }}"
+<<<<<<< HEAD   (1b7b21 Merge "docs: Add note about internal VIP when HAProxy is dis)
     value: "{{ item.value }}"
     sysctl_set: yes
+=======
+    state: "{{ should_set | ternary('present', 'absent') }}"
+    value: "{{ should_set | ternary(item.value, omit) }}"
+    sysctl_set: "{{ should_set }}"
+    sysctl_file: "{{ kolla_sysctl_conf_path }}"
+>>>>>>> CHANGE (bce266 Allow to skip and unset sysctl vars)
   with_items:
     - { name: "vm.max_map_count", value: 262144}
   when:
     - set_sysctl | bool
+    - item.value != 'KOLLA_SKIP'
     - inventory_hostname in groups['elasticsearch']
