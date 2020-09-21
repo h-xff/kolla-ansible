@@ -54,8 +54,26 @@ region_name = {{ openstack_region_name }}
 
 {% if cloudkitty_collector_backend == "gnocchi" %}
 [collector_gnocchi]
-auth_section = keystone_authtoken
+gnocchi_auth_type = {{ cloudkitty_gnocchi_auth_type }}
+gnocchi_user = {{ cloudkitty_gnocchi_user }}
+gnocchi_endpoint = {{ cloudkitty_gnocchi_endpoint }}
+interface = {{ cloudkitty_gnocchi_interface }}
 region_name = {{ openstack_region_name }}
+{% endif %}
+
+{% if cloudkitty_collector_backend == "monasca" %}
+[collector_monasca]
+monasca_service_name = monasca
+interface = {{ cloudkitty_monasca_interface }}
+{% endif %}
+
+{% if cloudkitty_collector_backend == "prometheus" %}
+[collector_prometheus]
+prometheus_url = {{ cloudkitty_prometheus_url }}
+prometheus_user = {{ cloudkitty_prometheus_user }}
+prometheus_password = {{ cloudkitty_prometheus_password }}
+cafile = {{ cloudkitty_prometheus_cafile }}
+insecure = {{ cloudkitty_prometheus_insecure_connections }}
 {% endif %}
 
 [api]
@@ -68,7 +86,7 @@ max_workers = {{ openstack_service_workers }}
 
 [storage]
 backend = {{ cloudkitty_storage_backend }}
-{% if cloudkitty_storage_backend == 'influxdb' %}
+{% if cloudkitty_storage_backend == 'influxdb' or 'elasticsearch' %}
 version = 2
 {% endif %}
 {% if cloudkitty_storage_backend == 'sqlalchemy' %}
@@ -97,4 +115,13 @@ insecure = {{ cloudkitty_influxdb_insecure_connections }}
 cafile = {{ cloudkitty_influxdb_cafile }}
 {% endif %}
 
+{% endif %}
+
+{% if cloudkitty_storage_backend == 'elasticsearch' %}
+[storage_elasticsearch]
+host = {{ elasticsearch_host }}
+index_name = {{ cloudkitty_elasticsearch_index_name }}
+insecure = {{ cloudkitty_elasticsearch_insecure_connections }}
+cafile = {{ cloudkitty_elasticsearch_cafile }}
+scroll_duration = {{ cloudkitty_elasticsearch_scroll_duration }}
 {% endif %}
