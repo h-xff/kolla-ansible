@@ -11,6 +11,11 @@ common_services:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
     dimensions: "{{ fluentd_dimensions }}"
+    haproxy:
+      fluentd:
+        enabled: "{{ enable_fluentd|bool }}"
+        mode: "tcp"
+        port: "{{ fluentd_forwarder_port }}"
   kolla-toolbox:
     container_name: kolla_toolbox
     group: kolla-toolbox
