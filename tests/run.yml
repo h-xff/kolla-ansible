@@ -173,6 +173,10 @@
         - src: "tests/templates/ceph-ansible.j2"
           dest: /etc/kolla/ceph-ansible.yml
           when: "{{ scenario == 'ceph-ansible' }}"
+        # octavia.conf
+        - src: "tests/templates/octavia-overrides.j2"
+          dest: /etc/kolla/config/octavia.conf
+          when: "{{ scenario == 'magnum' }}"
 
       when: item.when | default(true)
 
