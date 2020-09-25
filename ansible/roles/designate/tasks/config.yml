@@ -64,6 +64,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - item.key != 'designate-sink'
   with_dict: "{{ designate_services }}"
   notify:
     - Restart {{ item.key }} container

@@ -1,0 +1,49 @@
+---
+- name: Update DNS pools
+  become: true
+  command: docker exec -t designate_worker designate-manage pool update --file /etc/designate/pools.yaml
+  run_once: True
+  delegate_to: "{{ groups['designate-worker'][0] }}"
+
+- name: Create default zone
+  become: true
+  kolla_toolbox:
+    module_name: os_zone
+    module_args:
+      auth: "{{ designate_user_auth }}"
+      cacert: "{{ openstack_cacert }}"
+      endpoint_type: "{{ openstack_interface }}"
+      region_name: "{{ openstack_region_name }}"
+      state: present
+      name:  "{{ default_zone['name'] }}"
+      email: "{{ default_zone['email'] | default(omit, true) }}"
+      zone_type: "{{ default_zone['zone_type']  | default(omit, true) }}"
+      description: "{{ default_zone['description']  | default(omit, true) }}"
+      masters: "{{ default_zone['masters']  | default(omit, true) }}"
+      timeout: "{{ default_zone['timeout']  | default(omit, true) }}"
+      ttl: "{{ default_zone['ttl'] | default(omit, true) }}"
+  run_once: True
+  delegate_to: "{{ groups['designate-api'][0] }}"
+  register: default_zone_fact
+  when: zone_id is none
+
+- name: use default_zone_fact to configure designate sink
+  vars:
+    service_name: "{{ item.key }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/designate.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/designate.conf"
+      - "{{ node_custom_config }}/designate/{{ item.key }}.conf"
+      - "{{ node_custom_config }}/designate/{{ inventory_hostname }}/designate.conf"
+    dest: "{{ node_config_directory }}/{{ item.key }}/designate.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+    - item.key == 'designate-sink'
+  with_dict: "{{ designate_services }}"
+  notify:
+    - Restart {{ item.key }} container
