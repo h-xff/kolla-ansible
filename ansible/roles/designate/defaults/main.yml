@@ -239,3 +239,28 @@ designate_ks_users:
     user: "{{ designate_keystone_user }}"
     password: "{{ designate_keystone_password }}"
     role: "admin"
+
+################
+# Designate auth
+################
+designate_user_auth:
+  auth_url: "{{ keystone_admin_url }}"
+  username: "designate"
+  password: "{{ designate_keystone_password }}"
+  project_name: "service"
+  domain_name: "{{ default_project_domain_name }}"
+
+##############
+# default zone
+##############
+designate_zone_id:
+designate_default_zone:
+  # must end with a dot
+  name: "openstack.org."
+  zone_type: "primary"
+  email: "admin@openstack.org"
+  description: "default zone"
+  # Master nameservers (only applies if zone_type is secondary)
+  masters:
+  timeout: "180"
+  ttl: "3600"
