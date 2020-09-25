@@ -18,11 +18,16 @@ function test_octavia {
     openstack loadbalancer list
 }
 
+function test_designate {
+    openstack zone list
+}
+
 function test_magnum_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_magnum_clusters
     test_octavia
+    test_designate
 }
 
 function test_magnum {
@@ -30,9 +35,9 @@ function test_magnum {
     test_magnum_logged > /tmp/logs/ansible/test-magnum 2>&1
     result=$?
     if [[ $result != 0 ]]; then
-        echo "Testing Magnum and Octavia failed. See ansible/test-magnum for details"
+        echo "Testing Magnum, Octavia and Designate failed. See ansible/test-magnum for details"
     else
-        echo "Successfully tested Magnum and Octavia. See ansible/test-magnum for details"
+        echo "Successfully tested Magnum, Octavia and Designate . See ansible/test-magnum for details"
     fi
     return $result
 }
