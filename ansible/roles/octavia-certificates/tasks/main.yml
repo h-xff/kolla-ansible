@@ -1,0 +1,19 @@
+---
+- name: Ensuring octavia custom config directory exist
+  file:
+    path: "{{ node_custom_config }}/octavia/"
+    state: "directory"
+    mode: "0770"
+
+- name: Ensure octavia certificates exist
+  stat:
+    path: "{{ node_custom_config }}/octavia/{{ item }}"
+  loop:
+    - client_ca.cert.pem
+    - client.cert-and-key.pem
+    - server_ca.cert.pem
+    - server_ca.key.pem
+  register: cert_info
+
+- import_tasks: generate_certificates.yml
+  when: (cert_info.results | selectattr('stat.exists', 'equalto', true) | list | length) != 4
