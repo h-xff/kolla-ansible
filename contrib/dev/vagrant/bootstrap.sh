@@ -156,60 +156,6 @@ function configure_kolla {
     # Use local docker registry
     sed -i -r "s,^[# ]*namespace *=.+$,namespace = ${REGISTRY}/lokolla," /etc/kolla/kolla-build.conf
     sed -i -r "s,^[# ]*push *=.+$,push = True," /etc/kolla/kolla-build.conf
-    kolla-cli property set docker_registry ${REGISTRY}
-    kolla-cli property set docker_namespace lokolla
-    kolla-cli property set docker_insecure_registry True
-    # Set network interfaces
-    kolla-cli property set network_interface eth1
-    kolla-cli property set neutron_external_interface eth2
-    # Set VIP address to be on the vagrant private network
-    kolla-cli property set kolla_internal_vip_address 172.28.128.254
-}
-
-function configure_kolla_cli {
-    # Run the CLI setup script
-    pushd ${KOLLA_CLI_PATH}
-    python ./cli_setup.py
-    popd
-
-    # Set up the kolla-cli inventory
-    if [ "$MODE" == 'aio' ]; then
-        kolla-cli setdeploy local
-        kolla-cli host add localhost
-        for group in control deployment compute monitoring network storage; do
-            kolla-cli group addhost $group localhost
-        done
-    else
-        for node_num in $(seq 1 ${NUMBER_OF_COMPUTE_NODES}); do
-            node_name="compute0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost compute $node_name
-        done
-
-        for node_num in $(seq 1 ${NUMBER_OF_STORAGE_NODES}); do
-            node_name="storage0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost storage $node_name
-        done
-
-        for node_num in $(seq 1 ${NUMBER_OF_NETWORK_NODES}); do
-            node_name="network0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost network $node_name
-        done
-
-        for node_num in $(seq 1 ${NUMBER_OF_CONTROL_NODES}); do
-            node_name="control0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost control $node_name
-        done
-
-        for node_num in $(seq 1 ${NUMBER_OF_MONITOR_NODES}); do
-            node_name="monitor0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost monitoring $node_name
-        done
-    fi
 }
 
 # Configure the operator node and install some additional packages.
@@ -227,7 +173,6 @@ function configure_operator {
 
     pip install ${KOLLA_ANSIBLE_PATH}
     pip install ${KOLLA_PATH}
-    pip install ${KOLLA_CLI_PATH}
 
     # Set selinux to permissive
     if [[ "$(getenforce)" == "Enforcing" ]]; then
