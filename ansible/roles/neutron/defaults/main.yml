@@ -420,10 +420,23 @@ extension_drivers:
 neutron_extension_drivers: "{{ extension_drivers | selectattr('enabled', 'equalto', true) | list }}"
 
 ####################
+# Neutron migrations
+####################
+neutron_migrations_services:
+  - name: "neutron-dynamic-routing"
+    enabled: "{{ enable_neutron_bgp_dragent | bool }}"
+  - name: "neutron-sfc"
+    enabled: "{{ enable_neutron_sfc | bool }}"
+  - name: "neutron-vpnaas"
+    enabled: "{{ enable_neutron_vpnaas | bool }}"
+
+neutron_bootstrap_services: "{{ neutron_migrations_services | selectattr('enabled') | map(attribute='name') | list }}"
+
+####################
 # Neutron upgrade
 ####################
 neutron_enable_rolling_upgrade: "yes"
-neutron_rolling_upgrade_services: ["neutron", "neutron-vpnaas"]
+neutron_rolling_upgrade_services: "{{ neutron_migrations_services | selectattr('enabled') | map(attribute='name') | list }}"
 
 ####################
 # Service Plugins
