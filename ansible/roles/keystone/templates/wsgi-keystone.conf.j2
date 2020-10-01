@@ -39,6 +39,27 @@ LogLevel info
     WSGIScriptAlias / {{ binary_path }}/keystone-wsgi-public
     WSGIApplicationGroup %{GLOBAL}
     WSGIPassAuthorization On
+{% if keystone_mellon_wsgi_config | bool %}
+{% for provider in keystone_identity_providers %}
+<Location /v3>
+    MellonEnable "info"
+    MellonSPPrivateKeyFile /etc/keystone/mellon/{{ provider.spkey }}
+    MellonSPCertFile /etc/keystone/mellon/{{ provider.spcert }}
+    MellonSPMetadataFile /etc/keystone/mellon/{{ provider.spmetadata }}
+{% for provider in keystone_identity_providers %}
+    MellonIdPMetadataFile /etc/keystone/mellon/{{ provider.idpmetadata }}
+    MellonEndpointPath /v3/OS-FEDERATION/identity_providers/{{ provider.name }}/protocols/mapped/auth/mellon
+{% endfor %}
+    MellonIdP "IDP"
+</Location>
+
+{% for provider in keystone_identity_providers %}
+<Location /v3/OS-FEDERATION/identity_providers/{{ provider.name }}/protocols/mapped/auth>
+    AuthType "Mellon"
+    MellonEnable "auth"
+</Location>
+{% endfor %}
+{% endif %}
     <IfVersion >= 2.4>
       ErrorLogFormat "%{cu}t %M"
     </IfVersion>

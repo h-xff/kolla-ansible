@@ -129,6 +129,52 @@
   notify:
     - Restart keystone container
 
+- name: Check if Keystone mod_mellon config is supplied
+  stat:
+    path: "{{ node_custom_config }}/keystone/mellon"
+  delegate_to: localhost
+  run_once: True
+  register: keystone_mellon_directory
+
+- name: Create Keystone domain-specific config directory
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  file:
+    dest: "{{ node_config_directory }}/keystone/mellon/"
+    state: "directory"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - keystone_mellon_directory.stat.exists
+
+- name: Get file list in mellon folder
+  find:
+    path: "{{ node_custom_config }}/keystone/mellon"
+    recurse: no
+    file_type: file
+  delegate_to: localhost
+  register: keystone_mellon
+  when: keystone_mellon_directory.stat.exists
+
+- name: Copying Keystone mod_mellon specific settings
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  template:
+    src: "{{ item.path }}"
+    dest: "{{ node_config_directory }}/keystone/domains/"
+    mode: "0660"
+  become: true
+  register: keystone_domains
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - keystone_mellon_directory.stat.exists
+  with_items: "{{ keystone_mellon.files|default([]) }}"
+  notify:
+    - Restart keystone container
+
 - name: Copying over existing policy file
   template:
     src: "{{ keystone_policy_file_path }}"
