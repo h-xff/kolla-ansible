@@ -1,4 +1,5 @@
 {% set keystone_log_dir = '/var/log/kolla/keystone' %}
+{% set keystone_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {% set binary_path = '/usr/bin' if keystone_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
 {% if keystone_enable_tls_backend | bool %}
 {% if kolla_base_distro in ['centos']  %}
@@ -34,11 +35,39 @@ LogLevel info
 
 
 <VirtualHost *:{{ keystone_public_listen_port }}>
+    ServerName {{ external_protocol }}://{{ kolla_external_fqdn }}:{{ keystone_public_listen_port }}
     WSGIDaemonProcess keystone-public processes={{ openstack_service_workers }} threads=1 user=keystone group=keystone display-name=%{GROUP}
     WSGIProcessGroup keystone-public
     WSGIScriptAlias / {{ binary_path }}/keystone-wsgi-public
     WSGIApplicationGroup %{GLOBAL}
     WSGIPassAuthorization On
+{% if keystone_federation_mellon_config | bool %}
+    <Location /v3>
+      MellonEnable "info"
+      MellonSPPrivateKeyFile /etc/{{ keystone_dir }}/mellon/{{ keystone_mellon_sp.sp_private_key_file }}
+      MellonSPCertFile /etc/{{ keystone_dir }}/mellon/{{ keystone_mellon_sp.sp_cert_file }}
+      MellonSPMetadataFile /etc/{{ keystone_dir }}/mellon/{{ keystone_mellon_sp.sp_metadata_file }}
+{% for provider in keystone_mellon_idp | dict2items %}
+      MellonIdPMetadataFile /etc/{{ keystone_dir }}/mellon/{{ provider.value.idp_metadata_file }}
+      MellonEndpointPath /v3/OS-FEDERATION/identity_providers/{{ provider.key }}/protocols/mapped/auth/mellon
+{% endfor %}
+      MellonIdP "IDP"
+    </Location>
+{% for provider in keystone_mellon_idp | dict2items %}
+    <Location /v3/OS-FEDERATION/identity_providers/{{ provider.key }}/protocols/mapped/auth>
+      AuthType "Mellon"
+      MellonEnable "auth"
+    </Location>
+    <Location ~ "/v3/auth/OS-FEDERATION/websso/mapped">
+      AuthType "Mellon"
+      MellonEnable "auth"
+    </Location>
+    <Location ~ "/v3/auth/OS-FEDERATION/identity_providers/{{ provider.key }}/protocols/mapped/websso">
+        AuthType "Mellon"
+        MellonEnable "auth"
+    </Location>
+{% endfor %}
+{% endif %}
     <IfVersion >= 2.4>
       ErrorLogFormat "%{cu}t %M"
     </IfVersion>

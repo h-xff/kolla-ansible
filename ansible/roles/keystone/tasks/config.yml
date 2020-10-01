@@ -129,6 +129,25 @@
   notify:
     - Restart keystone container
 
+- name: Copying Keystone mod_auth_mellon specific files
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  copy:
+    src: "{{ item.path }}"
+    dest: "{{ node_config_directory }}/keystone/mellon/"
+    mode: "0660"
+  become: true
+  register: keystone_domains
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - keystone_federation_mellon_config | bool
+  with_dict:
+    - "{{ keystone_mellon_sp }}"
+    - "{{ keystone_mellon_idp }}"
+  notify:
+    - Restart keystone container
+
 - name: Copying over existing policy file
   template:
     src: "{{ keystone_policy_file_path }}"
