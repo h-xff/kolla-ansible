@@ -130,3 +130,46 @@
       gateway_ip: "{{ octavia_amp_network['gateway_ip'] | default(omit, true) }}"
   run_once: True
   delegate_to: "{{ groups['octavia-api'][0] }}"
+
+
+- block:
+    - name: Create ports for Octavia health-manager nodes
+      become: true
+      kolla_toolbox:
+        module_name: os_port
+        module_args:
+          auth: "{{ octavia_user_auth }}"
+          cacert: "{{ openstack_cacert }}"
+          endpoint_type: "{{ openstack_interface }}"
+          region_name: "{{ openstack_region_name }}"
+          state: present
+          network: "{{ octavia_network['name'] }}"
+          security_groups: "{{ octavia_security_groups['health-mgr-sec-grp']['name'] }}"
+          device_owner: 'Octavia:health-mgr'
+          name: "octava-listen-port-{{ ansible_nodename }}"
+      register: port_info
+
+    # ansible os_port module does not support 'host' parameter, but we need set the port's host
+    # value to {{ ansible_nodename }}, once os_port support this parameter, remove the task below
+    # https://docs.ansible.com/ansible/latest/modules/os_port_module.html#parameters
+    - name: Update Octavia health manager port host_id
+      become: True
+      vars:
+        port_id: "{{ port_info.id }}"
+      command: >
+        docker exec kolla_toolbox openstack
+        --os-interface {{ openstack_interface }}
+        --os-auth-url {{ octavia_user_auth.auth_url }}
+        --os-identity-api-version 3
+        --os-project-domain-name {{ octavia_user_auth.domain_name }}
+        --os-project-name {{ octavia_user_auth.project_name }}
+        --os-region-name {{ openstack_region_name }}
+        --os-username {{ octavia_user_auth.username }}
+        --os-password {{ octavia_user_auth.password }}
+        {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+        port set --host {{ ansible_nodename }} {{ port_id }}
+      when:
+        - port_info.changed
+  when:
+    - octavia_network_type == "tenant"
+    - inventory_hostname in groups[octavia_services['octavia-health-manager']['group']]
