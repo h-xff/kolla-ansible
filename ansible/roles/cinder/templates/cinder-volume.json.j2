@@ -33,6 +33,12 @@
             "dest": "/etc/cinder/{{ cinder_policy_file }}",
             "owner": "cinder",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/cinder/logging.conf",
+            "owner": "cinder",
+            "perm": "0600"
         }{% endif %}
     ],
     "permissions": [
