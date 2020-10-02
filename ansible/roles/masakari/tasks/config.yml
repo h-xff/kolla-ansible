@@ -155,3 +155,9 @@
     - { src: "auth.conf.j2", dest: "auth.conf", service: "masakari-instancemonitor" }
   notify:
     - Restart {{ service_name }} container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ masakari_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluent_logger | bool)"
