@@ -247,3 +247,9 @@
     - keystone_ssh.enabled | bool
   notify:
     - Restart keystone-ssh container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ keystone_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

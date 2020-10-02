@@ -1,6 +1,11 @@
 [DEFAULT]
 debug = {{ masakari_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/masakari/logging.conf
+{% else %}
 log_dir = /var/log/kolla/masakari
+{% endif %}
+
 masakari_api_listen = {{ api_interface_address }}
 masakari_api_listen_port = {{ masakari_api_port }}
 enabled_apis = masakari_api
