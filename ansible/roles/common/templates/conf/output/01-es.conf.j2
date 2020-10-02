@@ -4,6 +4,8 @@
        @type elasticsearch
        host {{ elasticsearch_address }}
        port {{ elasticsearch_port }}
+       include_tag_key true
+       log_es_400_reason true
        scheme {{ fluentd_elasticsearch_scheme }}
 {% if fluentd_elasticsearch_path != '' %}
        path {{ fluentd_elasticsearch_path }}
@@ -20,7 +22,7 @@
        password {{ fluentd_elasticsearch_password }}
 {% endif %}
        logstash_format true
-       logstash_prefix {{ kibana_log_prefix }}
+       logstash_prefix {{ kibana_log_prefix }}.${tag}
        flush_interval 15s
        reconnect_on_error true
        buffer_type file
