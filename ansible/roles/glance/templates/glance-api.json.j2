@@ -12,6 +12,12 @@
             "dest": "/etc/glance/{{ glance_policy_file }}",
             "owner": "glance",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/glance/logging.conf",
+            "owner": "glance",
+            "perm": "0600"
         }{% endif %}{% if glance_backend_ceph | bool %},
         {
             "source": "{{ container_config_directory }}/{{ ceph_glance_keyring }}",

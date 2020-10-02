@@ -97,3 +97,9 @@
   with_dict: "{{ kuryr_services }}"
   notify:
     - Restart kuryr container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ kuryr_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

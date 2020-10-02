@@ -30,6 +30,12 @@
             "dest": "/etc/octavia/certs/server_ca.key.pem",
             "owner": "octavia",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/octavia/logging.conf",
+            "owner": "octavia",
+            "perm": "0600"
         }{% endif %}
     ]
 }

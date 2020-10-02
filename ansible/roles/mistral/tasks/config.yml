@@ -99,3 +99,9 @@
     - "{{ role_path }}/templates/event_definitions.yaml.j2"
   notify:
     - "Restart mistral-event-engine container"
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ mistral_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

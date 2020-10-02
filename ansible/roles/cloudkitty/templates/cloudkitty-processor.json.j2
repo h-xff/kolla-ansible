@@ -12,6 +12,12 @@
             "dest": "/etc/cloudkitty/{{ cloudkitty_policy_file }}",
             "owner": "cloudkitty",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/cloudkitty/logging.conf",
+            "owner": "cloudkitty",
+            "perm": "0600"
         }{% endif %}{% if cloudkitty_custom_metrics_used %},
         {
             "source": "{{ container_config_directory }}/{{ cloudkitty_custom_metrics_yaml_file }}",
