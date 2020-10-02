@@ -2,7 +2,18 @@
 [DEFAULT]
 debug = {{ nova_logging_debug }}
 
+{% if service_name == "nova-cell-bootstrap" %}
 log_dir = /var/log/kolla/nova
+{% else %}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/nova/logging.conf
+{% else %}
+log_dir = /var/log/kolla/nova
+{% if service_name == "nova-compute-ironic" %}
+log_file = /var/log/kolla/nova/nova-compute-ironic.log
+{% endif %}
+{% endif %}
+{% endif %}
 
 state_path = /var/lib/nova
 

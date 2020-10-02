@@ -1,7 +1,12 @@
 [DEFAULT]
 debug = {{ solum_logging_debug }}
-log_dir = /var/log/kolla/solum
 transport_url = {{ rpc_transport_url }}
+
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/solum/logging.conf
+{% else %}
+log_dir = /var/log/kolla/solum
+{% endif %}
 
 {% if service_name == 'solum-api' %}
 bind_host = {{ api_interface_address }}

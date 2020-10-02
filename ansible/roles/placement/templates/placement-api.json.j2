@@ -38,7 +38,13 @@
             "dest": "/etc/placement/certs/placement-key.pem",
             "owner": "placement",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/placement/logging.conf",
+            "owner": "nova",
+            "perm": "0600"
+         }{% endif %}
     ],
     "permissions": [
         {
