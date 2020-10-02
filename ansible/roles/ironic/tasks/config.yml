@@ -244,6 +244,12 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ ironic_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
+
 - name: Copying over ironic-api-wsgi.conf
   template:
     src: "ironic-api-wsgi.conf.j2"

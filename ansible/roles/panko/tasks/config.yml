@@ -95,3 +95,9 @@
   with_dict: "{{ panko_services }}"
   notify:
     - Restart panko-api container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ panko_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

@@ -83,6 +83,12 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ nova_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
+
 - name: Copying over nova-api-wsgi.conf
   template:
     src: "nova-api-wsgi.conf.j2"

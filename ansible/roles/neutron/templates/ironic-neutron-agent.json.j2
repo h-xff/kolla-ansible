@@ -12,7 +12,13 @@
             "dest": "/etc/neutron/plugins/ml2/ironic_neutron_agent.ini",
             "owner": "neutron",
             "perm": "0600"
-        }
+        }{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/neutron/logging.conf",
+            "owner": "neutron",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {

@@ -1,0 +1,190 @@
+[loggers]
+keys = root, {{ project_name }}, amqp, amqplib, boto, qpid, sqlalchemy, suds, oslomessaging, oslo_messaging, iso8601, requestspackagesurllib3connectionpool, urllib3connectionpool, websocket, requestspackagesurllib3utilretry, urllib3utilretry, keystonemiddleware, routesmiddleware, stevedore, taskflow, keystoneauth, oslocache, oslo_policy, dogpilecoredogpile
+
+[handlers]
+keys = stderr, stdout, null, fluent, filehandler
+
+[formatters]
+keys = default, fluent, fileformatter
+
+##############
+# Main loggers - both set to debug as level is set in handlers section
+##############
+
+[logger_root]
+level = INFO
+handlers = fluent, stdout, filehandler
+
+[logger_{{ project_name }}]
+level = INFO
+handlers = null
+qualname = {{ project_name }}
+
+##############
+# Handlers
+##############
+
+[handler_stderr]
+level=INFO
+class = StreamHandler
+args = (sys.stderr,)
+formatter = fileformatter
+
+[handler_stdout]
+level=INFO
+class = StreamHandler
+args = (sys.stdout,)
+formatter = fileformatter
+
+[handler_null]
+class = logging.NullHandler
+formatter = default
+args = ()
+
+[handler_fluent]
+level=INFO
+class = fluent.handler.FluentHandler
+formatter = fluent
+args = ('openstack.{{ project_name }}', '127.0.0.1', 24224)
+
+[handler_filehandler]
+class=FileHandler
+level=DEBUG
+formatter=fileformatter
+args=('/var/log/kolla/{{ project_name }}/{{ service_name }}.log',)
+
+##############
+# Formatters
+##############
+
+[formatter_fileformatter]
+class = oslo_log.formatters.ContextFormatter
+format = %(asctime)s.%(msecs)03d %(process)d %(levelname)s %(name)s [-] %(instance)s%(message)s
+context_format=%(asctime)s.%(msecs)03d %(process)d %(levelname)s %(name)s [%(request_id)s %(user_identity)s] %(instance)s%(message)s
+debug_format_suffix=%(funcName)s %(pathname)s:%(lineno)d
+exception_prefix = %(asctime)s.%(msecs)03d %(process)d ERROR %(name)s %(instance)s
+user_identity_format = %(user)s %(tenant)s %(domain)s %(user_domain)s %(project_domain)s
+instance_format = "[instance: %(uuid)s] "
+instance_uuid_format = "[instance: %(uuid)s] "
+
+[formatter_default]
+format = %(message)s
+
+[formatter_fluent]
+class = oslo_log.formatters.FluentFormatter
+
+##############
+# Default log levels
+##############
+
+# Setting log levels for modules to prevent logs from overflow with unnecessary information
+
+[logger_amqp]
+qualname = amqp
+level = WARN
+handlers = stderr
+
+[logger_amqplib]
+qualname = amqplib
+level = WARN
+handlers = stderr
+
+[logger_boto]
+qualname = boto
+level = WARN
+handlers = stderr
+
+[logger_qpid]
+qualname = qpid
+level = WARN
+handlers = stderr
+
+[logger_sqlalchemy]
+qualname = sqlalchemy
+level = WARN
+handlers = stderr
+
+[logger_suds]
+qualname = suds
+level = INFO
+handlers = stderr
+
+[logger_oslomessaging]
+qualname = oslo.messaging
+level = INFO
+handlers = stderr
+
+[logger_oslo_messaging]
+qualname = oslo_messaging
+level = INFO
+handlers = stderr
+
+[logger_iso8601]
+qualname = iso8601
+level = WARN
+handlers = stderr
+
+[logger_requestspackagesurllib3connectionpool]
+qualname = requests.packages.urllib3.connectionpool
+level = WARN
+handlers = stderr
+
+[logger_urllib3connectionpool]
+qualname = urllib3.connectionpool
+level = WARN
+handlers = stderr
+
+[logger_websocket]
+qualname = websocket
+level = WARN
+handlers = stderr
+
+[logger_requestspackagesurllib3utilretry]
+qualname = requests.packages.urllib3.util.retry
+level = WARN
+handlers = stderr
+
+[logger_urllib3utilretry]
+qualname = urllib3.util.retry
+level = WARN
+handlers = stderr
+
+[logger_keystonemiddleware]
+qualname = keystonemiddleware
+level = WARN
+handlers = stderr
+
+[logger_routesmiddleware]
+qualname = routes.middleware
+level = WARN
+handlers = stderr
+
+[logger_stevedore]
+qualname = stevedore
+level = WARN
+handlers = stderr
+
+[logger_taskflow]
+qualname = taskflow
+level = WARN
+handlers = stderr
+
+[logger_keystoneauth]
+qualname = keystoneauth
+level = WARN
+handlers = stderr
+
+[logger_oslocache]
+qualname = oslo.cache
+level = INFO
+handlers = stderr
+
+[logger_oslo_policy]
+qualname = oslo_policy
+level = INFO
+handlers = stderr
+
+[logger_dogpilecoredogpile]
+qualname = dogpile.core.dogpile
+level = INFO
+handlers = stderr

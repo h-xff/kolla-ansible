@@ -1,11 +1,15 @@
 [DEFAULT]
 debug = {{ vitrage_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/vitrage/logging.conf
+{% else %}
 log_dir = /var/log/kolla/vitrage
-
 {% if service_name == 'vitrage-api' %}
 # Force vitrage-api.log or will use app.wsgi
 log_file = /var/log/kolla/vitrage/vitrage-api.log
 {% endif %}
+{% endif %}
+
 
 {% if vitrage_notifiers %}
 notifiers = {{ vitrage_notifiers|map(attribute='name')|join(',') }}

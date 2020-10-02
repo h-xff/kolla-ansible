@@ -1,8 +1,12 @@
 [DEFAULT]
 debug = {{ openstack_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/rally/logging.conf
+{% else %}
 log_file = rally.log
-use_stderr = False
 log_dir = /var/log/kolla/rally/
+{% endif %}
+use_stderr = False
 
 [database]
 connection = mysql+pymysql://{{ rally_database_user }}:{{ rally_database_password }}@{{ rally_database_address }}/{{ rally_database_name }}
