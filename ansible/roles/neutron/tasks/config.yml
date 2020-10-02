@@ -469,3 +469,9 @@
     - neutron_tls_proxy.host_in_groups | bool
   notify:
     - Restart neutron-tls-proxy container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ neutron_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

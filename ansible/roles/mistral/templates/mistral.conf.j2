@@ -1,6 +1,9 @@
 [DEFAULT]
 debug = {{ mistral_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/mistral/logging.conf
+{% else %}
 log_dir = /var/log/kolla/mistral
 {% if service_name == 'mistral-engine' %}
 log_file = /var/log/kolla/mistral/mistral-engine.log
@@ -8,6 +11,7 @@ log_file = /var/log/kolla/mistral/mistral-engine.log
 log_file = /var/log/kolla/mistral/mistral-event-engine.log
 {% elif service_name == 'mistral-executor' %}
 log_file = /var/log/kolla/mistral/mistral-executor.log
+{% endif %}
 {% endif %}
 
 # NOTE(elemoine): set use_stderr to False or the logs will also be sent to

@@ -94,3 +94,9 @@
     - nova_services["nova-api"].enabled | bool
   notify:
     - "Restart nova-api container"
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ nova_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
