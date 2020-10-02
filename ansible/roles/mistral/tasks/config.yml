@@ -82,6 +82,12 @@
   notify:
     - Restart {{ item.key }} container
 
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ mistral_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
+
 - name: Copying over event_definitions.yaml
   become: true
   vars:

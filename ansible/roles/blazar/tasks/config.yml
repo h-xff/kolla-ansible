@@ -81,3 +81,9 @@
   with_dict: "{{ blazar_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ blazar_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
