@@ -1,7 +1,12 @@
 [DEFAULT]
 debug = {{ karbor_logging_debug }}
-log_dir = /var/log/kolla/karbor
 transport_url = {{ rpc_transport_url }}
+
+{% if enable_central_logging | bool %}
+log_config_append =  /etc/karbor/logging.conf
+{% else %}
+log_dir = /var/log/kolla/karbor
+{% endif %}
 
 {% if service_name == 'karbor-api' %}
 osapi_karbor_listen = {{ api_interface_address }}
