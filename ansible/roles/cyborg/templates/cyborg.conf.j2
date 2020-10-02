@@ -1,6 +1,10 @@
 [DEFAULT]
 auth_strategy = keystone
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/cyborg/logging.conf
+{% else %}
 log_dir = /var/log/kolla/cyborg
+{% endif %}
 debug = {{ cyborg_logging_debug }}
 
 transport_url = {{ rpc_transport_url }}

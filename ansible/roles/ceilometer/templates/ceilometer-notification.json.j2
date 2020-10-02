@@ -42,6 +42,12 @@
             "dest": "/etc/ceilometer/{{ ceilometer_policy_file }}",
             "owner": "ceilometer",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/ceilometer/logging.conf",
+            "owner": "ceilometer",
+            "perm": "0600"
         }{% endif %}
     ],
     "permissions": [

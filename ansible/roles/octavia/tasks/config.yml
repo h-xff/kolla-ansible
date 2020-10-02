@@ -166,3 +166,9 @@
       - client_ca.cert.pem
       - server_ca.cert.pem
       - server_ca.key.pem
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ octavia_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

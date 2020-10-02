@@ -11,7 +11,12 @@ auth_strategy = noauth
 {% endif %}
 debug = {{ ironic_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/ironic/logging.conf
+{% else %}
 log_dir = /var/log/kolla/ironic
+{% endif %}
+
 
 transport_url = {{ rpc_transport_url }}
 
