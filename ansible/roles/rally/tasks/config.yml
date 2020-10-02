@@ -79,5 +79,11 @@
   notify:
     - Restart rally container
 
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ rally_services }}"
+  when: enable_central_logging | bool
+
 - import_tasks: check-containers.yml
   when: kolla_action != "config"
