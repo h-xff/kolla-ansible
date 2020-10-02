@@ -18,6 +18,12 @@
             "dest": "/etc/kuryr/{{ kuryr_policy_file }}",
             "owner": "kuryr",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/kuryr/logging.conf",
+            "owner": "kuryr",
+            "perm": "0600"
         }{% endif %}
     ],
     "permissions": [
