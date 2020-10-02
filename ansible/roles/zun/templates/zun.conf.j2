@@ -1,12 +1,16 @@
 [DEFAULT]
 debug = {{ zun_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/zun/logging.conf
+{% else %}
+log_dir = /var/log/kolla/zun
 {% if service_name == 'zun-api' %}
 # Force zun-api.log or will use app.wsgi
 log_file = /var/log/kolla/zun/zun-api.log
 {% endif %}
+{% endif %}
 
-log_dir = /var/log/kolla/zun
 transport_url = {{ rpc_transport_url }}
 
 state_path = /var/lib/zun

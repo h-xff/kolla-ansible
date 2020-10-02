@@ -347,3 +347,9 @@
     - service.enabled | bool
   notify:
     - Restart monasca-persister container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ monasca_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
