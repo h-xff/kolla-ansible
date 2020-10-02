@@ -12,6 +12,12 @@
             "dest": "/etc/qinling/{{ qinling_policy_file }}",
             "owner": "qinling",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/qinling/logging.conf",
+            "owner": "qinling",
+            "perm": "0600"
         }{% endif %}{% if qinling_kubernetes_certificates is defined and qinling_kubernetes_certificates | bool %},
         {
             "source": "{{ container_config_directory }}/kubernetes_ca.crt",

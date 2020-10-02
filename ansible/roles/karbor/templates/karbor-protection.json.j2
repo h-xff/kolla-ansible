@@ -12,7 +12,13 @@
             "dest": "/etc/karbor/providers.d/",
             "owner": "karbor",
             "perm": "0600"
-        }
+        }{% if enable_central_logging | bool and native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/karbor/logging.conf",
+            "owner": "karbor",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {

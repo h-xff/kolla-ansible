@@ -1,6 +1,10 @@
 [DEFAULT]
 debug = {{ qinling_logging_debug }}
+{% if enable_central_logging | bool and native_fluentd_logger | bool %}
+log_config_append =  /etc/qinling/logging.conf
+{% else %}
 log_dir = /var/log/kolla/qinling
+{% endif %}
 transport_url = {{ rpc_transport_url }}
 
 {% if service_name == 'qinling-api' %}
