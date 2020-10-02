@@ -12,6 +12,12 @@
             "dest": "/etc/neutron/{{ neutron_policy_file }}",
             "owner": "neutron",
             "perm": "0600"
+        },{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/neutron/logging.conf",
+            "owner": "neutron",
+            "perm": "0600"
         },{% endif %}
 {% if check_extra_ml2_plugins is defined and check_extra_ml2_plugins.matched > 0 %}{% for plugin in check_extra_ml2_plugins.files %}
         {

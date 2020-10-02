@@ -14,6 +14,12 @@
             "dest": "/etc/panko/{{ panko_policy_file }}",
             "owner": "panko",
             "perm": "0600"
+        }{% endif %}{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %},
+        {
+            "source": "{{ container_config_directory }}/logging.conf",
+            "dest": "/etc/panko/logging.conf",
+            "owner": "panko",
+            "perm": "0600"
         }{% endif %},
         {
             "source": "{{ container_config_directory }}/wsgi-panko.conf",

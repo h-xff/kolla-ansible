@@ -1,7 +1,11 @@
 [DEFAULT]
 debug = {{ murano_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/murano/logging.conf
+{% else %}
 log_dir = /var/log/kolla/murano
+{% endif %}
 
 {% if service_name == 'murano-api' %}
 bind_host = {{ api_interface_address }}

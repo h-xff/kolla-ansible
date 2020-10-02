@@ -1,7 +1,11 @@
 [DEFAULT]
 kuryr_uri = {{ kuryr_internal_endpoint }}
 debug = {{ kuryr_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/kuryr/logging.conf
+{% else %}
 log_dir = /var/log/kolla/kuryr
+{% endif %}
 
 capability_scope = global
 bindir = /var/lib/kolla/venv/libexec/kuryr

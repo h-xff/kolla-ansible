@@ -1,7 +1,11 @@
 [DEFAULT]
 debug = {{ cinder_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/cinder/logging.conf
+{% else %}
 log_dir = /var/log/kolla/cinder
+{% endif %}
 use_forwarded_for = true
 
 # Set use_stderr to False or the logs will also be sent to stderr
