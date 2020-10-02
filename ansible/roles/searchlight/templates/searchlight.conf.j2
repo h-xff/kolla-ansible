@@ -1,7 +1,11 @@
 [DEFAULT]
 debug = {{ searchlight_logging_debug }}
 
+{% if enable_central_logging | bool %}
+log_config_append =  /etc/searchlight/logging.conf
+{% else %}
 log_dir = /var/log/kolla/searchlight
+{% endif %}
 transport_url = {{ rpc_transport_url }}
 
 [api]
