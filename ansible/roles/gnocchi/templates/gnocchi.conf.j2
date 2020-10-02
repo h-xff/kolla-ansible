@@ -1,15 +1,18 @@
 [DEFAULT]
 debug = {{ gnocchi_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/gnocchi/logging.conf
+{% else %}
 log_dir = /var/log/kolla/gnocchi
-
-{% if enable_redis | bool %}
-coordination_url = {{ redis_connection_string }}
-{% endif %}
-
 {% if service_name == 'gnocchi-api' %}
 # Force gnocchi-api.log or will use app.wsgi
 log_file = /var/log/kolla/gnocchi/gnocchi-api.log
+{% endif %}
+{% endif %}
+
+{% if enable_redis | bool %}
+coordination_url = {{ redis_connection_string }}
 {% endif %}
 
 [api]

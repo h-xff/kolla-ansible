@@ -1,7 +1,11 @@
 [DEFAULT]
 
 debug = {{ glance_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/glance/logging.conf
+{% else %}
 log_file = /var/log/kolla/glance/glance-cache.log
+{% endif %}
 
 image_cache_max_size = {{ glance_cache_max_size }}
 image_cache_dir = /var/lib/glance/image-cache

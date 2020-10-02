@@ -1,10 +1,14 @@
 #jinja2: trim_blocks: False
 [DEFAULT]
-log_dir = /var/log/kolla/panko
 debug = {{ panko_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/panko/logging.conf
+{% else %}
+log_dir = /var/log/kolla/panko
 # Force panko-api.log or will use app.wsgi
 log_file = /var/log/kolla/panko/panko-api.log
+{% endif %}
 
 
 [database]

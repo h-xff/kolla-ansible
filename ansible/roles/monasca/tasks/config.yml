@@ -12,6 +12,12 @@
     - item.value.enabled | bool
   with_dict: "{{ monasca_services }}"
 
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ monasca_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"
+
 - include_tasks: copy-certs.yml
   when:
     - kolla_copy_ca_into_containers | bool

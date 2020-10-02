@@ -2,7 +2,11 @@
 [DEFAULT]
 debug = {{ neutron_logging_debug }}
 
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/neutron/logging.conf
+{% else %}
 log_dir = /var/log/kolla/neutron
+{% endif %}
 
 # NOTE(elemoine): set use_stderr to False or the logs will also be sent to
 # stderr and collected by Docker

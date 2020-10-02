@@ -78,3 +78,9 @@
   with_dict: "{{ rally_services }}"
   notify:
     - Restart rally container
+
+- import_role:
+    name: central-logging
+  vars:
+    services: "{{ rally_services }}"
+  when: "(enable_central_logging | bool) and (central_logging_native_fluentd_logger | bool)"

@@ -1,8 +1,12 @@
 [DEFAULT]
 debug = {{ barbican_logging_debug }}
+{% if enable_central_logging | bool and central_logging_native_fluentd_logger | bool %}
+log_config_append =  /etc/barbican/logging.conf
+{% else %}
 log_dir = /var/log/kolla/barbican
 {% if service_name == "barbican-api" %}
 log_file = barbican-api.log
+{% endif %}
 {% endif %}
 
 bind_port = {{ barbican_api_listen_port }}
