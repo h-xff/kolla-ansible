@@ -134,3 +134,28 @@ For each batch, the high level workflow is:
 * bootstrap the batch of hosts
 * deploy services to the batch of hosts
 * verify the operation was successful
+
+Controllers
+###########
+
+For example, in a system with 3 controllers, each should be migrated
+individually to avoid losing quorum in clustered services.
+
+* `remove batch of CentOS 7 controllers from the cluster
+  <removing-existing-controllers>`
+* reinstall host OS using CentOS 8 (out of scope for Kolla Ansible)
+* `add batch of CentOS 8 hosts to the cluster <adding-new-controllers>`
+* verify the controllers are functioning correctly
+
+Compute nodes
+#############
+
+Migration of compute nodes will need to consider the spare
+capacity available for migrating workloads around, while providing some
+overhead for potential failures.
+
+* `remove batch of CentOS 7 compute nodes from the cluster
+  <removing-existing-compute-nodes>`
+* reinstall host OS using CentOS 8 (out of scope for Kolla Ansible)
+* `add batch of CentOS 8 hosts to the cluster <adding-new-compute-nodes>`
+* verify the compute nodes are functioning correctly
