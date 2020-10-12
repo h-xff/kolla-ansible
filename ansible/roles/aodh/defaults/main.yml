@@ -135,7 +135,10 @@ aodh_notifier_extra_volumes: "{{ aodh_extra_volumes }}"
 ####################
 aodh_admin_endpoint: "{{ admin_protocol }}://{{ aodh_internal_fqdn | put_address_in_context('url') }}:{{ aodh_api_port }}"
 aodh_internal_endpoint: "{{ internal_protocol }}://{{ aodh_internal_fqdn | put_address_in_context('url') }}:{{ aodh_api_port }}"
-aodh_public_endpoint: "{{ public_protocol }}://{{ aodh_external_fqdn | put_address_in_context('url') }}:{{ aodh_api_port }}"
+
+aodh_public_server_and_port: "{{ aodh_external_fqdn | put_address_in_context('url') }}:{{ aodh_api_port }}"
+aodh_public_server_address: "aodh.{{ endpoints_base_domain_name }}"
+aodh_public_endpoint: "{{ public_protocol }}://{{ aodh_public_server_address if use_public_endpoints_dns_names else aodh_public_server_and_port }}"
 
 aodh_logging_debug: "{{ openstack_logging_debug }}"
 

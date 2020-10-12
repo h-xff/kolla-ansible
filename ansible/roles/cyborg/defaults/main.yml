@@ -83,7 +83,11 @@ cyborg_conductor_extra_volumes: "{{ cyborg_extra_volumes }}"
 ####################
 cyborg_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ cyborg_api_port }}"
 cyborg_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ cyborg_api_port }}"
-cyborg_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ cyborg_api_port }}"
+
+cyborg_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ cyborg_api_port }}"
+cyborg_public_server_address: "cyborg.{{ endpoints_base_domain_name }}"
+
+cyborg_public_endpoint: "{{ public_protocol }}://{{ cyborg_public_server_address if use_public_endpoints_dns_names else cyborg_public_server_and_port }}"
 
 cyborg_logging_debug: "{{ openstack_logging_debug }}"
 

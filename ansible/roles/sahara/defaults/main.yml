@@ -80,7 +80,11 @@ sahara_engine_extra_volumes: "{{ sahara_extra_volumes }}"
 ####################
 sahara_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ sahara_api_port }}"
 sahara_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ sahara_api_port }}"
-sahara_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ sahara_api_port }}"
+
+sahara_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ sahara_api_port }}"
+sahara_public_server_address: "sahara.{{ endpoints_base_domain_name }}"
+
+sahara_public_endpoint: "{{ public_protocol }}://{{ sahara_public_server_address if use_public_endpoints_dns_names else sahara_public_server_and_port }}"
 
 sahara_logging_debug: "{{ openstack_logging_debug }}"
 

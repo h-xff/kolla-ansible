@@ -71,6 +71,23 @@ container_proxy:
 # to the api_interface.  Allow the bind address to be an override.
 api_interface_address: "{{ 'api' | kolla_address }}"
 
+
+# A base domain name to be concatenated with the service/project name.
+# This option facilitates the `override` of public (external) URLs with
+# the following standard: '<component/serviceName>.<companyBaseUrl>'.
+# This allows operators to easily and automatically create more friendly URLs.
+# E.g. keystone.<endpoints_base_domain_name>
+#
+# By default we will keep using IP address + service port.
+# Therefore, this feature is only activated when `endpoints_base_domain_name`
+# is set to some base domain name such as `xyz.com`.
+#
+# This feature does not configure the webproxy that executes the SSL termination
+# to implemente the loadbalance based on DNS names. The operator would have to
+# implement such a feature.
+endpoints_base_domain_name: ''
+use_public_endpoints_dns_names: "{{ endpoints_base_domain_name | bool }}"
+
 ################
 # Chrony options
 ################
@@ -716,11 +733,19 @@ enable_destroy_images: "no"
 ####################
 monasca_api_admin_base_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn  | put_address_in_context('url') }}:{{ monasca_api_port }}"
 monasca_api_internal_base_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn  | put_address_in_context('url') }}:{{ monasca_api_port }}"
-monasca_api_public_base_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn  | put_address_in_context('url') }}:{{ monasca_api_port }}"
+
+monasca_api_public_server_and_port: "{{ kolla_external_fqdn  | put_address_in_context('url') }}:{{ monasca_api_port }}"
+monasca_api_public_server_address: "monasca.{{ endpoints_base_domain_name }}"
+
+monasca_api_public_base_endpoint: "{{ public_protocol }}://{{ monasca_api_public_server_address if use_public_endpoints_dns_names else monasca_api_public_server_and_port }}"
 
 monasca_log_api_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn  | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
 monasca_log_api_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn  | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
-monasca_log_api_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn  | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
+
+monasca_log_api_public_server_and_port: "{{ kolla_external_fqdn  | put_address_in_context('url') }}:{{ monasca_log_api_port }}"
+monasca_log_api_public_server_address: "monasca-log.{{ endpoints_base_domain_name }}"
+
+monasca_log_api_public_endpoint: "{{ public_protocol }}://{{ monasca_log_api_public_server_address if use_public_endpoints_dns_names else monasca_log_api_public_server_and_port }}"
 
 # The OpenStack username used by the Monasca Agent and the Fluentd Monasca
 # plugin to post logs and metrics from the control plane to Monasca.
@@ -829,7 +854,11 @@ keystone_external_fqdn: "{{ kolla_external_fqdn }}"
 
 keystone_admin_url: "{{ admin_protocol }}://{{ keystone_internal_fqdn | put_address_in_context('url') }}:{{ keystone_admin_port }}"
 keystone_internal_url: "{{ internal_protocol }}://{{ keystone_internal_fqdn | put_address_in_context('url') }}:{{ keystone_public_port }}"
-keystone_public_url: "{{ public_protocol }}://{{ keystone_external_fqdn | put_address_in_context('url') }}:{{ keystone_public_port }}"
+
+keystone_public_server_and_port: "{{ keystone_external_fqdn | put_address_in_context('url') }}:{{ keystone_public_port }}"
+keystone_public_server_address: "keystone.{{ endpoints_base_domain_name }}"
+
+keystone_public_url: "{{ public_protocol }}://{{ keystone_public_server_address if use_public_endpoints_dns_names else keystone_public_server_and_port }}"
 
 keystone_admin_user: "admin"
 keystone_admin_project: "admin"
@@ -882,7 +911,11 @@ glance_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 
 glance_admin_endpoint: "{{ admin_protocol }}://{{ glance_internal_fqdn | put_address_in_context('url') }}:{{ glance_api_port }}"
 glance_internal_endpoint: "{{ internal_protocol }}://{{ glance_internal_fqdn | put_address_in_context('url') }}:{{ glance_api_port }}"
-glance_public_endpoint: "{{ public_protocol }}://{{ glance_external_fqdn | put_address_in_context('url') }}:{{ glance_api_port }}"
+
+glance_public_server_and_port: "{{ glance_external_fqdn | put_address_in_context('url') }}:{{ glance_api_port }}"
+glance_public_server_address: "glance.{{ endpoints_base_domain_name }}"
+
+glance_public_endpoint: "{{ public_protocol }}://{{ glance_public_server_address if use_public_endpoints_dns_names else glance_public_server_and_port }}"
 
 #######################
 # Barbican options
@@ -893,7 +926,11 @@ barbican_library_path: "/usr/lib/libCryptoki2_64.so"
 
 barbican_admin_endpoint: "{{ admin_protocol }}://{{ barbican_internal_fqdn | put_address_in_context('url') }}:{{ barbican_api_port }}"
 barbican_internal_endpoint: "{{ internal_protocol }}://{{ barbican_internal_fqdn | put_address_in_context('url') }}:{{ barbican_api_port }}"
-barbican_public_endpoint: "{{ public_protocol }}://{{ barbican_external_fqdn | put_address_in_context('url') }}:{{ barbican_api_port }}"
+
+barbican_public_server_and_port: "{{ barbican_external_fqdn | put_address_in_context('url') }}:{{ barbican_api_port }}"
+barbican_public_server_address: "barbican.{{ endpoints_base_domain_name }}"
+
+barbican_public_endpoint: "{{ public_protocol }}://{{ barbican_public_server_address if use_public_endpoints_dns_names else barbican_public_server_and_port }}"
 
 #################
 # Gnocchi options
@@ -945,7 +982,11 @@ designate_coordination_backend: "{{ 'redis' if enable_redis|bool else '' }}"
 
 designate_admin_endpoint: "{{ admin_protocol }}://{{ designate_internal_fqdn | put_address_in_context('url') }}:{{ designate_api_port }}"
 designate_internal_endpoint: "{{ internal_protocol }}://{{ designate_internal_fqdn | put_address_in_context('url') }}:{{ designate_api_port }}"
-designate_public_endpoint: "{{ public_protocol }}://{{ designate_external_fqdn | put_address_in_context('url') }}:{{ designate_api_port }}"
+
+designate_public_server_and_port: "{{ designate_external_fqdn | put_address_in_context('url') }}:{{ designate_api_port }}"
+designate_public_server_address: "designate.{{ endpoints_base_domain_name }}"
+
+designate_public_endpoint: "{{ public_protocol }}://{{ designate_public_server_address if use_public_endpoints_dns_names else designate_public_server_and_port }}"
 
 #######################
 # Neutron options
@@ -973,7 +1014,11 @@ neutron_ovn_distributed_fip: "no"
 
 neutron_admin_endpoint: "{{ admin_protocol }}://{{ neutron_internal_fqdn | put_address_in_context('url') }}:{{ neutron_server_port }}"
 neutron_internal_endpoint: "{{ internal_protocol }}://{{ neutron_internal_fqdn | put_address_in_context('url') }}:{{ neutron_server_port }}"
-neutron_public_endpoint: "{{ public_protocol }}://{{ neutron_external_fqdn | put_address_in_context('url') }}:{{ neutron_server_port }}"
+
+neutron_public_server_and_port: "{{ neutron_external_fqdn | put_address_in_context('url') }}:{{ neutron_server_port }}"
+neutron_public_server_address: "neutron.{{ endpoints_base_domain_name }}"
+
+neutron_public_endpoint: "{{ public_protocol }}://{{ neutron_public_server_address if use_public_endpoints_dns_names else neutron_public_server_and_port }}"
 
 # SRIOV physnet:interface mappings when SRIOV is enabled
 # "sriovnet1" and tunnel_interface used here as placeholders
@@ -1135,7 +1180,11 @@ telegraf_enable_docker_input: "no"
 
 vitrage_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
 vitrage_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
-vitrage_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
+
+vitrage_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ vitrage_api_port }}"
+vitrage_public_server_address: "vitrage.{{ endpoints_base_domain_name }}"
+
+vitrage_public_endpoint: "{{ public_protocol }}://{{ vitrage_public_server_address if use_public_endpoints_dns_names else vitrage_public_server_and_port }}"
 
 ####################
 # Grafana
@@ -1148,7 +1197,11 @@ grafana_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_a
 #############
 ironic_admin_endpoint: "{{ admin_protocol }}://{{ ironic_internal_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
 ironic_internal_endpoint: "{{ internal_protocol }}://{{ ironic_internal_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
-ironic_public_endpoint: "{{ public_protocol }}://{{ ironic_external_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
+
+ironic_api_public_server_and_port: "{{ ironic_external_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
+ironic_api_public_server_address: "ironic.{{ endpoints_base_domain_name }}"
+
+ironic_public_endpoint: "{{ public_protocol }}://{{ ironic_api_public_server_address if use_public_endpoints_dns_names else ironic_api_public_server_and_port }}"
 
 ########
 # Swift
@@ -1157,11 +1210,19 @@ swift_internal_base_endpoint: "{{ internal_protocol }}://{{ swift_internal_fqdn 
 
 swift_admin_endpoint: "{{ admin_protocol }}://{{ swift_internal_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}/v1"
 swift_internal_endpoint: "{{ swift_internal_base_endpoint }}/v1/AUTH_%(tenant_id)s"
-swift_public_endpoint: "{{ public_protocol }}://{{ swift_external_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}/v1/AUTH_%(tenant_id)s"
+
+swift_public_server_and_port: "{{ swift_external_fqdn | put_address_in_context('url') }}:{{ swift_proxy_server_port }}"
+swift_public_server_address: "swift.{{ endpoints_base_domain_name }}"
+
+swift_public_endpoint: "{{ public_protocol }}://{{ swift_public_server_address if use_public_endpoints_dns_names else swift_public_server_and_port }}/v1/AUTH_%(tenant_id)s"
 
 ##########
 # Octavia
 ##########
 octavia_admin_endpoint: "{{ admin_protocol }}://{{ octavia_internal_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
 octavia_internal_endpoint: "{{ internal_protocol }}://{{ octavia_internal_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
-octavia_public_endpoint: "{{ public_protocol }}://{{ octavia_external_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
+
+octavia_public_server_and_port: "{{ octavia_external_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
+octavia_public_server_address: "octavia.{{ endpoints_base_domain_name }}"
+
+octavia_public_endpoint: "{{ public_protocol }}://{{ octavia_public_server_address if use_public_endpoints_dns_names else octavia_public_server_and_port }}"

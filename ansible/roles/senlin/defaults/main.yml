@@ -115,7 +115,10 @@ senlin_health_manager_extra_volumes: "{{ senlin_extra_volumes }}"
 ####################
 senlin_admin_endpoint: "{{ admin_protocol }}://{{ senlin_internal_fqdn | put_address_in_context('url') }}:{{ senlin_api_port }}"
 senlin_internal_endpoint: "{{ internal_protocol }}://{{ senlin_internal_fqdn | put_address_in_context('url') }}:{{ senlin_api_port }}"
-senlin_public_endpoint: "{{ public_protocol }}://{{ senlin_external_fqdn | put_address_in_context('url') }}:{{ senlin_api_port }}"
+
+senlin_public_server_and_port: "{{ senlin_external_fqdn | put_address_in_context('url') }}:{{ senlin_api_port }}"
+senlin_public_server_address: "senlin.{{ endpoints_base_domain_name }}"
+senlin_public_endpoint: "{{ public_protocol }}://{{ senlin_public_server_address if use_public_endpoints_dns_names else senlin_public_server_and_port }}"
 
 senlin_logging_debug: "{{ openstack_logging_debug }}"
 

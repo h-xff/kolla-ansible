@@ -81,7 +81,11 @@ blazar_manager_extra_volumes: "{{ blazar_extra_volumes }}"
 ####################
 blazar_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ blazar_api_port }}/v1"
 blazar_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ blazar_api_port }}/v1"
-blazar_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ blazar_api_port }}/v1"
+
+blazar_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ blazar_api_port }}"
+blazar_public_server_address: "blazar.{{ endpoints_base_domain_name }}"
+
+blazar_public_endpoint: "{{ public_protocol }}://{{ blazar_public_server_address if use_public_endpoints_dns_names else blazar_public_server_and_port }}/v1"
 
 blazar_logging_debug: "{{ openstack_logging_debug }}"
 
