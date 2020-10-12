@@ -76,7 +76,11 @@ cloudkitty_api_extra_volumes: "{{ cloudkitty_extra_volumes }}"
 ####################
 cloudkitty_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"
 cloudkitty_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"
-cloudkitty_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"
+
+cloudkitty_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"
+cloudkitty_public_server_address: "cloudkitty.{{ endpoints_base_domain_name }}"
+
+cloudkitty_public_endpoint: "{{ public_protocol }}://{{ cloudkitty_public_server_address if use_public_endpoints_dns_names else cloudkitty_public_server_and_port }}"
 
 cloudkitty_logging_debug: "{{ openstack_logging_debug }}"
 

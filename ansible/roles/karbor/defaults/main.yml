@@ -92,7 +92,10 @@ karbor_api_extra_volumes: "{{ karbor_extra_volumes }}"
 ####################
 karbor_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ karbor_api_port }}/v1/%(project_id)s"
 karbor_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ karbor_api_port }}/v1/%(project_id)s"
-karbor_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ karbor_api_port }}/v1/%(project_id)s"
+
+karbor_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ karbor_api_port }}"
+karbor_public_server_address: "karbor.{{ endpoints_base_domain_name }}"
+karbor_public_endpoint: "{{ public_protocol }}://{{ karbor_public_server_address if use_public_endpoints_dns_names else karbor_public_server_and_port }}/v1/%(project_id)s"
 
 karbor_logging_debug: "{{ openstack_logging_debug }}"
 

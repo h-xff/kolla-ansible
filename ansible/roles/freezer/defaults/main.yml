@@ -81,7 +81,10 @@ freezer_scheduler_extra_volumes: "{{ freezer_extra_volumes }}"
 ####################
 freezer_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ freezer_api_port }}"
 freezer_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ freezer_api_port }}"
-freezer_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ freezer_api_port }}"
+
+freezer_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ freezer_api_port }}"
+freezer_public_server_address: "freezer.{{ endpoints_base_domain_name }}"
+freezer_public_endpoint: "{{ public_protocol }}://{{ freezer_public_server_address if use_public_endpoints_dns_names else freezer_public_server_and_port }}"
 
 freezer_logging_debug: "{{ openstack_logging_debug }}"
 
