@@ -97,7 +97,11 @@ masakari_instancemonitor_default_volumes:
 ####################
 masakari_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
 masakari_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
-masakari_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
+
+masakari_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
+masakari_public_server_address: "masakari.{{ endpoints_base_domain_name }}"
+
+masakari_public_endpoint: "{{ public_protocol }}://{{ masakari_public_server_address if use_public_endpoints_dns_names else masakari_public_server_and_port }}"
 
 masakari_logging_debug: "{{ openstack_logging_debug }}"
 

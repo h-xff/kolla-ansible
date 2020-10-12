@@ -72,7 +72,11 @@ placement_api_extra_volumes: "{{ default_extra_volumes }}"
 ####################
 placement_admin_endpoint: "{{ admin_protocol }}://{{ placement_internal_fqdn | put_address_in_context('url') }}:{{ placement_api_port }}"
 placement_internal_endpoint: "{{ internal_protocol }}://{{ placement_internal_fqdn | put_address_in_context('url') }}:{{ placement_api_port }}"
-placement_public_endpoint: "{{ public_protocol }}://{{ placement_external_fqdn | put_address_in_context('url') }}:{{ placement_api_port }}"
+
+placement_public_server_and_port: "{{ placement_external_fqdn | put_address_in_context('url') }}:{{ placement_api_port }}"
+placement_public_server_address: "placement.{{ endpoints_base_domain_name }}"
+
+placement_public_endpoint: "{{ public_protocol }}://{{ placement_public_server_address if use_public_endpoints_dns_names else placement_public_server_and_port }}"
 
 placement_logging_debug: "{{ openstack_logging_debug }}"
 

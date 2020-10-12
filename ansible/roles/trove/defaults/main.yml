@@ -98,7 +98,10 @@ trove_taskmanager_extra_volumes: "{{ trove_extra_volumes }}"
 ####################
 trove_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ trove_api_port }}/v1.0/%(tenant_id)s"
 trove_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ trove_api_port }}/v1.0/%(tenant_id)s"
-trove_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ trove_api_port }}/v1.0/%(tenant_id)s"
+
+trove_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ trove_api_port }}"
+trove_public_server_address: "trove.{{ endpoints_base_domain_name }}"
+trove_public_endpoint: "{{ public_protocol }}://{{ trove_public_server_address if use_public_endpoints_dns_names else trove_public_server_and_port }}/v1.0/%(tenant_id)s"
 
 trove_logging_debug: "{{ openstack_logging_debug }}"
 

@@ -77,7 +77,11 @@ qinling_engine_extra_volumes: "{{ qinling_extra_volumes }}"
 ####################
 qinling_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
 qinling_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
-qinling_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
+
+qinling_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ qinling_api_port }}"
+qinling_public_server_address: "qinling.{{ endpoints_base_domain_name }}"
+
+qinling_public_endpoint: "{{ public_protocol }}://{{ qinling_public_server_address if use_public_endpoints_dns_names else qinling_public_server_and_port }}"
 
 qinling_logging_debug: "{{ openstack_logging_debug }}"
 

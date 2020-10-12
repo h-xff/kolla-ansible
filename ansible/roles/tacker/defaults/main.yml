@@ -90,7 +90,11 @@ tacker_hosts: "{{ [groups['tacker']|first] }}"
 ####################
 tacker_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ tacker_server_port }}"
 tacker_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ tacker_server_port }}"
-tacker_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ tacker_server_port }}"
+
+tacker_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ tacker_server_port }}"
+tacker_public_server_address: "tacker.{{ endpoints_base_domain_name }}"
+
+tacker_public_endpoint: "{{ public_protocol }}://{{ tacker_public_server_address if use_public_endpoints_dns_names else tacker_public_server_and_port }}"
 
 tacker_logging_debug: "{{ openstack_logging_debug }}"
 

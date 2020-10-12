@@ -184,7 +184,11 @@ ironic_inspector_keystone_user: "ironic-inspector"
 
 ironic_inspector_admin_endpoint: "{{ admin_protocol }}://{{ ironic_inspector_internal_fqdn | put_address_in_context('url') }}:{{ ironic_inspector_port }}"
 ironic_inspector_internal_endpoint: "{{ internal_protocol }}://{{ ironic_inspector_internal_fqdn | put_address_in_context('url') }}:{{ ironic_inspector_port }}"
-ironic_inspector_public_endpoint: "{{ public_protocol }}://{{ ironic_inspector_external_fqdn | put_address_in_context('url') }}:{{ ironic_inspector_port }}"
+
+ironic_inspector_public_server_and_port: "{{ ironic_inspector_external_fqdn | put_address_in_context('url') }}:{{ ironic_inspector_port }}"
+ironic_inspector_public_server_address: "ironic-inspector.{{ endpoints_base_domain_name }}"
+
+ironic_inspector_public_endpoint: "{{ public_protocol }}://{{ ironic_inspector_public_server_address if use_public_endpoints_dns_names else ironic_inspector_public_server_and_port }}"
 
 ironic_logging_debug: "{{ openstack_logging_debug }}"
 
