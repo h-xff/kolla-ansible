@@ -120,7 +120,11 @@ manila_data_extra_volumes: "{{ manila_extra_volumes }}"
 #####################
 manila_admin_base_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
 manila_internal_base_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
-manila_public_base_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
+
+manila_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
+manila_public_server_address: "manila.{{ endpoints_base_domain_name }}"
+
+manila_public_base_endpoint: "{{ public_protocol }}://{{ manila_public_server_address if use_public_endpoints_dns_names else manila_public_server_and_port }}"
 
 
 manila_admin_endpoint: "{{ manila_admin_base_endpoint }}/v1/%(tenant_id)s"

@@ -104,7 +104,12 @@ gnocchi_statsd_extra_volumes: "{{ gnocchi_extra_volumes }}"
 ####################
 gnocchi_admin_endpoint: "{{ admin_protocol }}://{{ gnocchi_internal_fqdn | put_address_in_context('url') }}:{{ gnocchi_api_port }}"
 gnocchi_internal_endpoint: "{{ internal_protocol }}://{{ gnocchi_internal_fqdn | put_address_in_context('url') }}:{{ gnocchi_api_port }}"
-gnocchi_public_endpoint: "{{ public_protocol }}://{{ gnocchi_external_fqdn | put_address_in_context('url') }}:{{ gnocchi_api_port }}"
+
+
+gnocchi_public_server_and_port: "{{ gnocchi_external_fqdn | put_address_in_context('url') }}:{{ gnocchi_api_port }}"
+gnocchi_public_server_address: "gnocchi.{{ endpoints_base_domain_name }}"
+
+gnocchi_public_endpoint: "{{ public_protocol }}://{{ gnocchi_public_server_address if use_public_endpoints_dns_names else gnocchi_public_server_and_port }}"
 
 gnocchi_logging_debug: "{{ openstack_logging_debug }}"
 

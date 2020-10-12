@@ -116,7 +116,10 @@ mistral_internal_base_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqd
 
 mistral_admin_endpoint: "{{ admin_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ mistral_api_port }}/v2"
 mistral_internal_endpoint: "{{ mistral_internal_base_endpoint }}/v2"
-mistral_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ mistral_api_port }}/v2"
+
+mistral_public_server_and_port: "{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ mistral_api_port }}"
+mistral_public_server_address: "mistral.{{ endpoints_base_domain_name }}"
+mistral_public_endpoint: "{{ public_protocol }}://{{ mistral_public_server_address if use_public_endpoints_dns_names else mistral_public_server_and_port }}/v2"
 
 mistral_logging_debug: "{{ openstack_logging_debug }}"
 
