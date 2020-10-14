@@ -24,7 +24,7 @@ listen {{ service_name }}
     http-request auth realm basicauth unless auth_acl
         {% endif %}
     {# Delete any pre-populated XFP header #}
-    http-request del-header X-Forwarded-Proto
+    http-request del-header X-Forwarded-Proto if { ssl_fc }
         {% for http_option in haproxy_http_extra %}
     {{ http_option }}
         {% endfor %}
