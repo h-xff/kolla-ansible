@@ -17,7 +17,7 @@ frontend {{ service_name }}_front
     {% endif %}
     {% if service_mode == 'http' %}
     {# Delete any pre-populated XFP header #}
-    http-request del-header X-Forwarded-Proto
+    http-request del-header X-Forwarded-Proto if { ssl_fc }
         {% for http_option in frontend_http_extra %}
     {{ http_option }}
         {% endfor %}
