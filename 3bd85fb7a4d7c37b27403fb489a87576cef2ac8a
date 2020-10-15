@@ -1,0 +1,84 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7f6b1bfe_745f2441",
+        "filename": "ansible/roles/cloudkitty/tasks/bootstrap.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-10-15T13:14:57Z",
+      "side": 1,
+      "message": "indentation",
+      "revId": "3bd85fb7a4d7c37b27403fb489a87576cef2ac8a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f6b1bfe_545ca84a",
+        "filename": "ansible/roles/cloudkitty/tasks/bootstrap.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-10-15T13:14:57Z",
+      "side": 1,
+      "message": "spelling",
+      "range": {
+        "startLine": 48,
+        "startChar": 30,
+        "endLine": 48,
+        "endChar": 42
+      },
+      "revId": "3bd85fb7a4d7c37b27403fb489a87576cef2ac8a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f6b1bfe_ef619d3b",
+        "filename": "ansible/roles/cloudkitty/tasks/bootstrap.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-10-15T13:14:57Z",
+      "side": 1,
+      "message": "Not idempotent - fails on the second run with a 400. I ended up with this:\n\n\n+- name: Checking if Cloudkitty elasticsearch index exists\n+  become: true\n+  kolla_toolbox:\n+    module_name: uri\n+    module_args:\n+      url: \"{{ cloudkitty_elasticsearch_url }}/{{ cloudkitty_elasticsearch_index_name }}\"\n+      status_code: 200, 404\n+  run_once: true\n+  delegate_to: \"{{ groups[\u0027cloudkitty-api\u0027][0] }}\"\n+  register: cloudkitty_index\n+  when: cloudkitty_storage_backend \u003d\u003d \u0027elasticsearch\u0027\n+\n+- name: Creating Cloudkitty elasticsearch index\n+  become: true\n+  kolla_toolbox:\n+    module_name: uri\n+    module_args:\n+      url: \"{{ cloudkitty_elasticsearch_url }}/{{ cloudkitty_elasticsearch_index_name }}\"\n+      method: PUT\n+      return_content: yes\n+      body: |\n+        {}\n+      body_format: json\n+  run_once: True\n+  delegate_to: \"{{ groups[\u0027cloudkitty-api\u0027][0] }}\"\n+  when:\n+    - cloudkitty_storage_backend \u003d\u003d \u0027elasticsearch\u0027\n+    - cloudkitty_index.get(\u0027status\u0027) !\u003d 200\n+",
+      "revId": "3bd85fb7a4d7c37b27403fb489a87576cef2ac8a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f6b1bfe_144b5084",
+        "filename": "ansible/roles/cloudkitty/tasks/bootstrap.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2020-10-15T13:14:57Z",
+      "side": 1,
+      "message": "spelling",
+      "range": {
+        "startLine": 62,
+        "startChar": 39,
+        "endLine": 62,
+        "endChar": 51
+      },
+      "revId": "3bd85fb7a4d7c37b27403fb489a87576cef2ac8a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    }
+  ]
+}
