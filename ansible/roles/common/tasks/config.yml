@@ -106,6 +106,7 @@
     src: "{{ item.path }}"
     dest: "{{ node_config_directory }}/fluentd/input/{{ item.path | basename }}"
     mode: "0660"
+  become: true
   when:
     - enable_fluentd | bool
   with_items: "{{ find_custom_fluentd_inputs.files }}"
@@ -210,6 +211,7 @@
     src: "{{ item.path }}"
     dest: "{{ node_config_directory }}/fluentd/format/{{ item.path | basename }}"
     mode: "0660"
+  become: true
   when:
     - enable_fluentd | bool
   with_items: "{{ find_custom_fluentd_format.files }}"
