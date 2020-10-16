@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from multiprocessing import context
+import ipaddress
 import unittest
 
 import jinja2
@@ -50,6 +52,15 @@ class TestAddressContextFilter(unittest.TestCase):
         addr = 'fd::'
         self.assertEqual(put_address_in_context(addr, context),
                          'inet6:[{}]'.format(addr))
+
+    def test_rabbitmq_context(self):
+        context = 'rabbitmq'
+        addr = '192.168.1.1'
+        self.assertEqual(put_address_in_context(addr, context),
+                         '192,168,1,1'.format(addr))
+        addr = 'fd::'
+        self.assertEqual(put_address_in_context(addr, context),
+                         '253,0,0,0,0,0,0,1'.format(addr))
 
     def test_unknown_context(self):
         self.assertRaises(FilterError, put_address_in_context, '', 'lol')
