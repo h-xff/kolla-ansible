@@ -1,3 +1,8 @@
+{kernel, [
+  {inet_dist_use_interface, {% raw %}{{% endraw %}{{ api_interface_address | regex_replace('\.', ',') }}}},
+  {inet_dist_listen_min, {{ role_rabbitmq_cluster_port }}},
+  {inet_dist_listen_max, {{ role_rabbitmq_cluster_port }}}
+]}
 # NOTE(yoctozepto): rabbitmq uses the raw format (e.g. fd::) of IPv6 address;
 # despite specifying port via colon, the url format (e.g. [fd::]) is not accepted
 {% if rabbitmq_enable_tls | bool %}
