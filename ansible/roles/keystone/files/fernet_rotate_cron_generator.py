@@ -45,24 +45,29 @@ def generate(host_index, total_hosts, total_rotation_mins):
     if host_index >= total_hosts:
         return crons
 
-    # We need to rotate the key every total_rotation_mins minutes.
-    # When there are N hosts, each host should rotate once every N *
-    # total_rotation_mins minutes, in a round-robin manner.
-    # We can generate a cycle for index 0, then add an offset specific to each
-    # host.
-    # NOTE: Minor under-rotation is better than over-rotation since tokens
-    # may become invalid if keys are over-rotated.
-    host_rotation_mins = total_rotation_mins * total_hosts
-    host_rotation_offset = total_rotation_mins * host_index
-
     # Can't currently rotate less than once per week.
     if total_rotation_mins > WEEK_SPAN:
         msg = ("Unable to schedule fernet key rotation with an interval "
                "greater than 1 week divided by the number of hosts")
         raise RotationIntervalTooLong(msg)
 
+    # We need to rotate the key every total_rotation_mins minutes.
+    # When there are N hosts, each host should rotate once every N *
+    # total_rotation_mins minutes, in a round-robin manner.
+    # We can generate a cycle for index 0, then add an offset specific to each
+    # host.
+    # NOTE: Minor over-rotation is better than under-rotation since tokens may
+    # become invalid if keys are under-rotated.
+    rotations = WEEK_SPAN // total_rotation_mins
+    if WEEK_SPAN % total_rotation_mins != 0:
+        rotations += 1
+    total_rotation_mins = WEEK_SPAN // rotations
+
+    host_rotation_mins = total_rotation_mins * total_hosts
+    host_rotation_offset = total_rotation_mins * host_index
+
     # Build crons multiple of a day
-    elif host_rotation_mins > DAY_SPAN:
+    if host_rotation_mins > DAY_SPAN:
         time = host_rotation_offset
         while time + total_rotation_mins <= WEEK_SPAN:
             day = time // DAY_SPAN
@@ -99,7 +104,8 @@ def main():
         intervals for a node in a group of nodes to ensure each node runs
         a cron in round robin style.''')
     parser.add_argument('-t', '--time',
-                        help='Time in minutes for a key rotation cycle',
+                        help='Time in minutes for a key rotation cycle '
+                             '(upper limit)',
                         required=True,
                         type=int)
     parser.add_argument('-i', '--index',

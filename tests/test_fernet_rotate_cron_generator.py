@@ -88,7 +88,7 @@ class FernetRotateCronGeneratorTest(base.BaseTestCase):
     def test_3_days_1_host(self):
         # NOTE: This is the default config in kolla-ansible for 1 host.
         expected = [{"min": 0, "hour": 0, "day": day}
-                    for day in range(0, 6, 3)]
+                    for day in range(0, 6, 2)]
         self._test(0, 1, 3 * 24 * 60, expected)
 
     def test_3_days_3_hosts(self):
@@ -96,10 +96,10 @@ class FernetRotateCronGeneratorTest(base.BaseTestCase):
         expected = [{"min": 0, "hour": 0, "day": 0}]
         self._test(0, 3, 3 * 24 * 60, expected)
 
-        expected = [{"min": 0, "hour": 0, "day": 3}]
+        expected = [{"min": 0, "hour": 0, "day": 2}]
         self._test(1, 3, 3 * 24 * 60, expected)
 
-        expected = []
+        expected = [{"min": 0, "hour": 0, "day": 4}]
         self._test(2, 3, 3 * 24 * 60, expected)
 
     def test_1_week_1_host(self):
