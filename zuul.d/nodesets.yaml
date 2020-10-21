@@ -6,6 +6,12 @@
         label: centos-8
 
 - nodeset:
+    name: kolla-ansible-centos8s
+    nodes:
+      - name: primary
+        label: centos-8-stream
+
+- nodeset:
     name: kolla-ansible-debian
     nodes:
       - name: primary
@@ -56,6 +62,24 @@
         label: centos-8
       - name: secondary2
         label: centos-8
+    groups:
+      - name: switch
+        nodes:
+          - primary
+      - name: peers
+        nodes:
+          - secondary1
+          - secondary2
+
+- nodeset:
+    name: kolla-ansible-centos8s-multi
+    nodes:
+      - name: primary
+        label: centos-8-stream
+      - name: secondary1
+        label: centos-8-stream
+      - name: secondary2
+        label: centos-8-stream
     groups:
       - name: switch
         nodes:
