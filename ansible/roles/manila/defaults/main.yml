@@ -172,6 +172,11 @@ manila_backends:
     enabled: "{{ enable_manila_backend_glusterfs_nfs | bool }}"
     protocols:
       - "NFS"
+  - name: "glusterfsnative1"
+    driver: "glusterfsnative"
+    enabled: "{{ enable_manila_backend_glusterfs_native | bool }}"
+    protocols:
+      - "GLUSTERFS"
 
 manila_enabled_backends: "{{ manila_backends|selectattr('enabled', 'equalto', true)|list }}"
 
