@@ -94,6 +94,30 @@
       "revId": "abc163196350ad300d35612381650a0dfaf0b08e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "3f65232a_8692734a",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2020-10-27T10:05:33Z",
+      "side": 1,
+      "message": "My guess is, that RABBITMQ_NODE_IP_ADDRESS is only used for client connections (read: messaging queue clients) but not for inter cluster communication, because this can apparently not be set inside rabbitmq as it is a setting of the erlang/beam vm.\n\nQuote: \"The range used by RabbitMQ can also be controlled via two configuration keys:\n\n    kernel.inet_dist_listen_min in the classic config format only\n    kernel.inet_dist_listen_max in the classic config format only\"\n\nSee: https://www.rabbitmq.com/networking.html#epmd-inet-dist-port-range\n\nThis suggests to me this port ranges can only be configured via classic config format, but I must admit the language is ambigious (at least to me, a non native speaker).\n\nIt is not really documented, if you can set the cluster interface via environment variables, the best I could find is this google groups/ rabbitmq ml message from 2014:\n\nhttps://groups.google.com/g/rabbitmq-users/c/6dpj7NeJswI\n\nwhere Simon McMullen says:\n\nOn 14/07/2014 4:19AM, hung david wrote:\n\u003e But it seems there\u0027s no option to bind clustering protocol to a specific\n\u003e interface. The default is to bind to all interface.\n\u003e I just want clustering protocol to bind to my LAN only. So is there any\n\u003e way I can do that?\n\u003e Thanks.\n\nIt\u0027s an Erlang feature rather than a RabbitMQ one, but maybe we should\ndocument it.\n\nYou can set the kernel config item \"inet_dist_use_interface\", e.g.:\n\n[{kernel, [{inet_dist_use_interface, {192, 168, 1, 100}}]},\n{rabbit, [{tcp_listeners, ...}]}].\n\nSee http://erlang.org/doc/man/kernel_app.html \n\n\nSo in short: I will try to test this in our CI (which might take some time) and report back.\n\nAnother question: Would you refrain from making this setting truly configurable? I know it was not really configurable before, but this would make my life a whole lot easier.\n\nIf you wish I can split this up, and firstly reinstate the old behaviour of defaulting to the api_interface and submit a second changeset which makes it configurable.",
+      "parentUuid": "3f65232a_438e8dd0",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 3,
+        "endChar": 62
+      },
+      "revId": "abc163196350ad300d35612381650a0dfaf0b08e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
