@@ -132,8 +132,25 @@ function test_prometheus {
     echo "SUCCESS: Prometheus"
 }
 
+function migrate_to_elk_6 {
+    echo "Upgrading Elasticsearch & Kibana to 6.x"
+    cat << EOF >> /etc/kolla/globals.yml
+elasticsearch_use_v6: true
+kibana_use_v6: true
+EOF
+    RAW_INVENTORY=/etc/kolla/inventory
+
+    tools/kolla-ansible -i ${RAW_INVENTORY} -vvv -t elasticsearch,kibana upgrade &> /tmp/logs/ansible/migrate-elk
+}
+
 function test_prometheus_efk_logged {
     . /etc/kolla/admin-openrc.sh
+
+    test_kibana
+    test_grafana
+    test_prometheus
+
+    migrate_to_elk_6
 
     test_kibana
     test_grafana
