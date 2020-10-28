@@ -72,6 +72,10 @@ function wait_for_placement_resources {
 }
 
 function create_resources {
+    if openstack baremetal node show node-0 &> /dev/null; then
+        return
+    fi
+
     # Create a bare metal node and port.
     openstack baremetal node create \
         --name node-0 \
