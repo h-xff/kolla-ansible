@@ -578,6 +578,13 @@
           environment:
             SCENARIO: "{{ scenario }}"
           when: openstack_core_tested
+
+        - name: Run test-prometheus-efk.sh script
+          script:
+            cmd: test-prometheus-efk.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "prometheus-efk"
       when: is_upgrade
 
     # Bifrost testing.
