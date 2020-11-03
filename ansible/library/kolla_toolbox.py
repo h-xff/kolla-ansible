@@ -105,6 +105,8 @@ NON_JSON_REG = re.compile((r'^(?P<host>\w+) \| (?P<status>\w+)!? \| '
 
 def gen_commandline(params):
     command = ['ansible', 'localhost']
+    if params.get('become'):
+        command.extend(['-b'])
     if params.get('module_name'):
         command.extend(['-m', params.get('module_name')])
     if params.get('module_args'):
@@ -138,6 +140,7 @@ def main():
         api_version=dict(required=False, type='str', default='auto'),
         timeout=dict(required=False, type='int', default=180),
         user=dict(required=False, type='str'),
+        become=dict(required=False, type='bool'),
     )
     module = AnsibleModule(argument_spec=specs, bypass_checks=True)
     client = get_docker_client()(
