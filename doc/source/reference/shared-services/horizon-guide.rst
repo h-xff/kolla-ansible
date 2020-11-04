@@ -27,3 +27,15 @@ a file named custom_local_settings should be created under the directory
                 ('material', 'Material', 'themes/material'),
    ]
 
+Adding custom themes
+--------------------
+
+It is possible to add custom themes to be available for Horizon
+by using ``horizon_custom_themes`` configuration variable in ``globals.yml``.
+
+.. code-block:: yaml
+
+   horizon_custom_themes
+     - name: my_custom_theme
+       label: CustomTheme
+
