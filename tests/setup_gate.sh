@@ -29,6 +29,9 @@ function setup_openstack_clients {
     if [[ $SCENARIO == monasca ]]; then
         packages+=(python-monascaclient)
     fi
+    if [[ $SCENARIO == ovn ]]; then
+        packages+=(python-octaviaclient)
+    fi
     if [[ "debian" == $BASE_DISTRO ]]; then
         sudo apt -y install python3-venv
     fi
