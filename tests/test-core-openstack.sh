@@ -170,6 +170,7 @@ function test_openstack_logged {
     . ~/openstackclient-venv/bin/activate
     test_smoke
     test_instance_boot
+    deactivate
 }
 
 function test_openstack {
