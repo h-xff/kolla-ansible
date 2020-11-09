@@ -7,7 +7,10 @@ set -o pipefail
 # Enable unbuffered output
 export PYTHONUNBUFFERED=1
 
-function test_ovn_logged {
+# Source test-magnum.sh to use Octavia function
+. ./test-magnum.sh
+
+function test_ovn_cluster {
     # NOTE(yoctozepto): could use real ini parsing but this is fine for now
     local neutron_ml2_conf_path=/etc/kolla/neutron-server/ml2_conf.ini
     ovn_nb_connection=$(sudo grep -P -o -e "(?<=^ovn_nb_connection = ).*" "$neutron_ml2_conf_path")
@@ -40,6 +43,23 @@ function test_ovn_logged {
         echo "Output: ${OVNSB_STATUS}"
         exit 1
     fi
+}
+
+function test_octavia {
+    openstack loadbalancer list
+    openstack loadbalancer create --provider ovn --vip-network-id demo-net --name ovn_lb
+    openstack loadbalancer listener create --protocol TCP --protocol-port 22 --name ovn_lb_listener ovn_lb
+    openstack loadbalancer pool create --protocol TCP --lb-algorithm SOURCE_IP_PORT --listener ovn_lb_listener
+    openstack loadbalancer member create --address 10.0.0.100 --protocol-port 22 ovn_lb
+    sudo docker exec ovn_northd ovn-nbctl --db "$ovn_nb_connection" list load_balancer
+    sudo docker exec ovn_northd ovn-nbctl --db "$ovn_nb_connection" lb-list
+}
+
+function test_ovn_logged {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    test_ovn
+    test_octavia
 }
 
 function test_ovn {
