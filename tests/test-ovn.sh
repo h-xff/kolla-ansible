@@ -40,6 +40,17 @@ function test_ovn_logged {
         echo "Output: ${OVNSB_STATUS}"
         exit 1
     fi
+
+    echo "Creating Octavia OVN LB:"
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    openstack loadbalancer create --vip-network-id demo-net --provider ovn --name test_ovn_lb
+    openstack loadbalancer listener create --protocol TCP --protocol-port 60415 --name test_ovn_lb_listener test_ovn_lb
+    openstack loadbalancer pool create --protocol TCP --lb-algorithm SOURCE_IP_PORT --listener test_ovn_lb_listener --name test_ovn_lb_pool
+    SUBNET_ID=$(openstack subnet list -c ID -f value --name demo-subnet)
+    openstack loadbalancer member create --address 10.0.0.100 --subnet-id ${SUBNET_ID}--protocol-port 60415 test_ovn_lb_pool
+    echo "OVN NB entries for LB:"
+    sudo docker exec ovn_northd ovn-nbctl --db "$ovn_nb_connection" list load_balancer
 }
 
 function test_ovn {
@@ -53,5 +64,7 @@ function test_ovn {
     fi
     return $result
 }
+
+
 
 test_ovn
