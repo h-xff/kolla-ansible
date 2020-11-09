@@ -26,6 +26,15 @@ function setup_openstack_clients {
     if [[ $SCENARIO == scenario_nfv ]]; then
         packages+=(python-tackerclient python-barbicanclient python-mistralclient)
     fi
+<<<<<<< HEAD   (4c5958 Merge "don't use the same CIDR in octavia_amp_network_cidr a)
+=======
+    if [[ $SCENARIO == monasca ]]; then
+        packages+=(python-monascaclient)
+    fi
+    if [[ $SCENARIO == ovn ]]; then
+        packages+=(python-octaviaclient)
+    fi
+>>>>>>> CHANGE (7a066f Add missing octavia-driver-agent)
     if [[ "debian" == $BASE_DISTRO ]]; then
         sudo apt -y install python3-venv
     fi
@@ -74,7 +83,7 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "ovn" ]]; then
-        GATE_IMAGES+=",^ovn"
+        GATE_IMAGES+=",^octavia,^ovn"
     fi
 
     if [[ $SCENARIO == "mariadb" ]]; then
