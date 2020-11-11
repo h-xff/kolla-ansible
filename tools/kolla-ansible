@@ -66,7 +66,7 @@ function check_environment_coherence {
 
 function find_base_dir {
     local dir_name
-    dir_name=$(cd "$(dirname "$0")" &>/dev/null && pwd)
+    dir_name=$(readlink -f $(cd "$(dirname "$0")" &>/dev/null && pwd))
     if [ -z "$SNAP" ]; then
         if [[ ${dir_name} == "/usr/bin" ]]; then
             BASEDIR=/usr/share/kolla-ansible
