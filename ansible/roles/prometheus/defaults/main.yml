@@ -94,6 +94,20 @@ prometheus_services:
     image: "{{ prometheus_blackbox_exporter_image_full }}"
     volumes: "{{ prometheus_blackbox_exporter_default_volumes + prometheus_blackbox_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_blackbox_exporter_dimensions }}"
+  prometheus-ovn-exporter:
+    container_name: "prometheus_ovn_exporter"
+    group: "prometheus-ovn-exporter"
+    enabled: "{{ enable_prometheus_ovn_exporter | bool }}"
+    image: "{{ prometheus_ovn_exporter_image_full }}"
+    volumes: "{{ prometheus_ovn_exporter_default_volumes + prometheus_ovn_exporter_extra_volumes }}"
+    dimensions: "{{ prometheus_ovn_exporter_dimensions }}"
+  prometheus-ovn-exporter:
+    container_name: "prometheus_ovs_exporter"
+    group: "prometheus-ovs-exporter"
+    enabled: "{{ enable_prometheus_ovs_exporter | bool }}"
+    image: "{{ prometheus_ovs_exporter_image_full }}"
+    volumes: "{{ prometheus_ovs_exporter_default_volumes + prometheus_ovs_exporter_extra_volumes }}"
+    dimensions: "{{ prometheus_ovs_exporter_dimensions }}"
 
 ####################
 # Database
@@ -160,6 +174,14 @@ prometheus_blackbox_exporter_image: "{{ docker_registry ~ '/' if docker_registry
 prometheus_blackbox_exporter_tag: "{{ prometheus_tag }}"
 prometheus_blackbox_exporter_image_full: "{{ prometheus_blackbox_exporter_image }}:{{ prometheus_blackbox_exporter_tag }}"
 
+prometheus_ovn_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ prometheus_install_type }}-prometheus-ovn-exporter"
+prometheus_ovn_exporter_tag: "{{ prometheus_tag }}"
+prometheus_ovn_exporter_image_full: "{{ prometheus_ovn_exporter_image }}:{{ prometheus_ovn_exporter_tag }}"
+
+prometheus_ovs_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ prometheus_install_type }}-prometheus-ovs-exporter"
+prometheus_ovs_exporter_tag: "{{ prometheus_tag }}"
+prometheus_ovs_exporter_image_full: "{{ prometheus_ovs_exporter_image }}:{{ prometheus_ovs_exporter_tag }}"
+
 prometheus_server_dimensions: "{{ default_container_dimensions }}"
 prometheus_haproxy_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_mysqld_exporter_dimensions: "{{ default_container_dimensions }}"
@@ -170,6 +192,8 @@ prometheus_alertmanager_dimensions: "{{ default_container_dimensions }}"
 prometheus_openstack_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_elasticsearch_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_blackbox_exporter_dimensions: "{{ default_container_dimensions }}"
+prometheus_ovn_exporter_dimensions: "{{ default_container_dimensions }}"
+prometheus_ovs_exporter_dimensions: "{{ default_container_dimensions }}"
 
 prometheus_server_default_volumes:
   - "{{ node_config_directory }}/prometheus-server/:{{ container_config_directory }}/:ro"
@@ -231,6 +255,16 @@ prometheus_blackbox_exporter_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
+prometheus_ovn_exporter_default_volumes:
+  - "{{ node_config_directory }}/prometheus-ovn-exporter/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+prometheus_ovs_exporter_default_volumes:
+  - "{{ node_config_directory }}/prometheus-ovs-exporter/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 
 prometheus_extra_volumes: "{{ default_extra_volumes }}"
 prometheus_server_extra_volumes: "{{ prometheus_extra_volumes }}"
@@ -243,6 +277,9 @@ prometheus_alertmanager_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_openstack_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_elasticsearch_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_blackbox_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
+prometheus_ovn_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
+prometheus_ovs_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
+
 
 prometheus_openstack_exporter_disabled_volume: "{{ '--disable-service.volume' if not enable_cinder | bool else '' }}"
 prometheus_openstack_exporter_disabled_dns: "{{ '--disable-service.dns' if not enable_designate | bool else '' }}"
