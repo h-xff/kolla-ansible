@@ -21,6 +21,10 @@ glance_ca_certificates_file = {{ openstack_cacert }}
 
 os_region_name = {{ openstack_region_name }}
 
+{% if cinder_backend_ceph | bool %}
+cluster = ceph
+{% endif %}
+
 {% if cinder_enabled_backends %}
 enabled_backends = {{ cinder_enabled_backends|map(attribute='name')|join(',') }}
 {% endif %}
