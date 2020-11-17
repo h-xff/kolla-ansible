@@ -20,8 +20,13 @@ glance_api_servers = {{ glance_internal_endpoint }}
 glance_num_retries = {{ groups['glance-api'] | length }}
 glance_ca_certificates_file = {{ openstack_cacert }}
 
+<<<<<<< PATCH SET (ffaa20 cinder: add prechecks for active-active HA)
+{% if cinder_backend_ceph | bool %}
+cluster = ceph
+=======
 {% if service_name == "cinder-volume" and cinder_cluster_name != "" %}
 cluster = {{ cinder_cluster_name }}
+>>>>>>> BASE      (603719 Merge "ironic: Make ironic-inspector optional")
 {% endif %}
 
 {% if cinder_enabled_backends %}
