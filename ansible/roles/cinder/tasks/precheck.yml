@@ -55,6 +55,16 @@
     - enable_cinder_backend_lvm | bool
     - inventory_hostname in groups['cinder-volume']
 
+<<<<<<< PATCH SET (da3e9f cinder: start using active-active for rbd)
+- name: Checking for coordination backend if Ceph backend is enabled
+  run_once: True
+  fail:
+    msg: "Please enable redis or etcd when using Cinder Ceph backend"
+  when:
+    - not skip_cinder_backend_check | bool
+    - cinder_backend_ceph | bool
+    - cinder_coordination_backend == ''
+=======
 - name: Check if S3 configurations are defined
   assert:
     that:
@@ -66,3 +76,4 @@
     - cinder_backup_s3_access_key
     - cinder_backup_s3_secret_key
   when: cinder_backup_driver == "s3"
+>>>>>>> BASE      (3c7715 Merge "Revert "Disable new defaults and scope for Ironic (RB)
