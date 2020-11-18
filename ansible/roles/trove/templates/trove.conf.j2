@@ -12,12 +12,24 @@ auth_strategy = keystone
 
 transport_url = {{ rpc_transport_url }}
 
+{% if enable_trove_singletenant | bool %}
+nova_proxy_admin_pass = {{ trove_keystone_password }}
+nova_proxy_admin_tenant_name = service
+nova_proxy_admin_user = trove
+remote_nova_client = trove.common.single_tenant_remote.nova_client_trove_admin
+remote_cinder_client = trove.common.single_tenant_remote.cinder_client_trove_admin
+remote_neutron_client = trove.common.single_tenant_remote.neutron_client_trove_admin
+{% endif %}
+
 nova_compute_endpoint_type = internalURL
 neutron_endpoint_type = internalURL
 cinder_endpoint_type = internalURL
 swift_endpoint_type = internalURL
 glance_endpoint_type = internalURL
 trove_endpoint_type = internalURL
+
+taskmanager_manager = trove.taskmanager.manager.Manager
+
 
 network_driver = trove.network.neutron.NeutronDriver
 
