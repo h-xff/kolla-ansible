@@ -207,30 +207,33 @@
     enabled: yes
   become: True
 
-- name: Stop time service
+- name: Stop time sync service running directly on the host (Debian)
   service:
     name: ntp
     state: stopped
+    enabled: false
+  become: True
+  when:
+    - ansible_os_family == "Debian"
+
+- name: Stop time sync service running directly on the host (RedHat)
+  service:
+    name: chronyd
+    state: stopped
+    enabled: false
+  become: True
+  when:
+    - ansible_os_family == "RedHat"
+    - enable_chrony | bool
+
+- name: Synchronizing time one-time for hosts using ntpd
+  command: ntpd -gq
   become: True
   when:
     - ansible_os_family == "Debian"
     - enable_host_ntp | bool
 
-- name: Stop time service
-  service:
-    name: ntpd
-    state: stopped
-  become: True
-  when:
-    - ansible_os_family == "RedHat"
-    - enable_host_ntp | bool
-
-- name: Synchronizing time one-time
-  command: ntpd -gq
-  become: True
-  when: enable_host_ntp | bool
-
-- name: Start time sync service
+- name: Start time sync service running directly on the host (Debian)
   service:
     name: ntp
     state: started
@@ -240,9 +243,9 @@
     - ansible_os_family == "Debian"
     - enable_host_ntp | bool
 
-- name: Start time sync service
+- name: Start time sync service running directly on the host (RedHat)
   service:
-    name: ntpd
+    name: chronyd
     state: started
     enabled: yes
   become: True

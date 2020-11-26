@@ -5,6 +5,15 @@
   register: timedatectl_status
   changed_when: false
 
+- name: Checking NTP service configuration
+  fail:
+    msg: >-
+      Please enable only one time sync service. This should either be a service
+      running directly on the host, or containerised chronyd.
+  when:
+    - enable_chrony | bool
+    - enable_host_ntp | bool
+
 - name: Fail if no (S)NTP service is running
   fail:
     msg: >-
