@@ -222,8 +222,9 @@ On Red Hat family systems, if ``change_selinux`` is set (default is ``true``),
 then the SELinux state will be set to ``selinux_state`` (default
 ``permissive``). See :doc:`../../user/security` for further information.
 
-Configuration of NTP daemon
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Configuration of host NTP daemon
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This is optional, and enabled by ``enable_host_ntp``, which is ``false`` by
-default.
+default. You must ensure that you have not set ``enabled_chrony`` when using
+this option.
