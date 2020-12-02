@@ -14,14 +14,14 @@ extension_drivers = {{ neutron_extension_drivers | map(attribute='name') | join(
 {% endif %}
 
 [ml2_type_vlan]
-{% if enable_ironic | bool %}
+{% if enable_ironic | bool or enable_octavia | bool %}
 network_vlan_ranges = physnet1
 {% else %}
 network_vlan_ranges =
 {% endif %}
 
 [ml2_type_flat]
-{% if enable_ironic | bool %}
+{% if enable_ironic | bool or enable_octavia | bool %}
 flat_networks = *
 {% else %}
 flat_networks = {% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}{% if not loop.last %},{% endif %}{% endfor %}
