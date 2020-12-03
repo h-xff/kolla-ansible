@@ -266,3 +266,16 @@
       when:
         - enable_nova | bool
         - kolla_action == 'upgrade'
+
+- name: Remove unused nova services
+  gather_facts: false
+  hosts:
+    - nova-conductor
+    - '&enable_nova_True'
+  tasks:
+    - import_role:
+        role: nova
+        tasks_from: remove_unused_services
+      when:
+        - enable_nova | bool
+        - kolla_action == 'upgrade'
