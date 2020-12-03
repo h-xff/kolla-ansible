@@ -1,0 +1,77 @@
+---
+- name: Get all nova-schedulers services
+  become: yes
+  command: >
+    {{ command_openstack }} {{ command_os_compute_api_version }} compute service list -c ID
+    -c Binary -c Host -c State -c 'Updated At' -f json --service nova-scheduler
+  register: nova_schedulers
+  changed_when: false
+  run_once: yes
+  retries: "{{ command_number_of_retries }}"
+  delay: "{{ command_delay_in_sec }}"
+  until:
+    - nova_schedulers is success
+
+- name: Get all nova-schedulers which are down
+  set_fact:
+    schedulers_down: "{{ (schedulers_down | default([])) + [item] }}"
+  loop: "{{ nova_schedulers.stdout | from_json | list }}"
+  run_once: yes
+  when:
+    - nova_schedulers.stdout | from_json | list | length > 0
+    - item.State == "down"
+
+# NOTE(o.horecny2): Here is needed to check if all schedulers which are down are duplicate
+# or not. So it is checking if each scheduler which is down is really duplicate.
+# If yes, then it is removing service which has older Updated At value.
+
+- name: Get only old schedulers
+  vars:
+    date_format: '%Y-%m-%dT%H:%M:%S'
+    timestamp1: "{{ ((item.0['Updated At']).split('.')[0]) }}"
+    timestamp2: "{{ ((item.1['Updated At']).split('.')[0]) }}"
+    time_diff: "{{  ((timestamp1 | to_datetime(date_format)) -
+      (timestamp2 | to_datetime(date_format))).total_seconds() }}"
+  set_fact:
+    schedulers_to_delete: "{{ (schedulers_to_delete | default(schedulers_down))
+      | difference([item.0]) }}"
+  loop: "{{ nova_schedulers.stdout | from_json | list | product(schedulers_down) | list }}"
+  run_once: yes
+  when:
+    - schedulers_down is defined
+    - schedulers_down | length > 0
+    - item.0.Host == item.1.Host
+    - time_diff | int > 0
+
+- name: Delete old nova-schedulers
+  become: yes
+  command: >
+    {{ command_openstack }} {{ command_os_compute_api_version }} compute service delete {{ item.ID }}
+  changed_when: true
+  run_once: yes
+  loop: "{{ schedulers_to_delete }}"
+  when:
+    - schedulers_to_delete is defined
+    - schedulers_to_delete | length > 0
+
+- name: Get all nova-consoleauth services
+  become: yes
+  command: >
+    {{ command_openstack }} {{ command_os_compute_api_version }} compute service list
+    -c ID -f json --service nova-consoleauth
+  register: nova_consoleauths
+  changed_when: false
+  run_once: yes
+  retries: "{{ command_number_of_retries }}"
+  delay: "{{ command_delay_in_sec }}"
+  until:
+    - nova_consoleauths is success
+
+- name: Delete nova-consoleauth services
+  become: yes
+  command: >
+    {{ command_openstack }} {{ command_os_compute_api_version }} compute service delete {{ item.ID }}
+  changed_when: true
+  run_once: yes
+  loop: "{{ nova_consoleauths.stdout | from_json | list }}"
+  when: nova_consoleauths.stdout | from_json | list | length > 0
