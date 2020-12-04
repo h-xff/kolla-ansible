@@ -9,6 +9,7 @@ freezer_services:
     image: "{{ freezer_api_image_full }}"
     volumes: "{{ freezer_api_default_volumes + freezer_api_extra_volumes }}"
     dimensions: "{{ freezer_api_dimensions }}"
+    healthcheck: "{{ freezer_api_healthcheck }}"
     haproxy:
       freezer_api:
         enabled: "{{ enable_freezer }}"
@@ -27,6 +28,7 @@ freezer_services:
     image: "{{ freezer_scheduler_image_full }}"
     volumes: "{{ freezer_scheduler_default_volumes + freezer_scheduler_extra_volumes }}"
     dimensions: "{{ freezer_scheduler_dimensions }}"
+    healthcheck: "{{ freezer_scheduler_healthcheck }}"
 
 ####################
 ## Database
@@ -56,6 +58,34 @@ freezer_scheduler_image_full: "{{ freezer_scheduler_image }}:{{ freezer_schedule
 
 freezer_api_dimensions: "{{ default_container_dimensions }}"
 freezer_scheduler_dimensions: "{{ default_container_dimensions }}"
+
+freezer_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
+freezer_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+freezer_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+freezer_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+# NOTE(wuchunyang): freezer_api returns 5xx code by default.
+freezer_api_healthcheck_test: ["CMD-SHELL", "healthcheck_listen httpd {{ freezer_api_port }}"]
+freezer_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+freezer_api_healthcheck:
+  interval: "{{ freezer_api_healthcheck_interval }}"
+  retries: "{{ freezer_api_healthcheck_retries }}"
+  start_period: "{{ freezer_api_healthcheck_start_period }}"
+  test: "{% if freezer_api_enable_healthchecks | bool %}{{ freezer_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ freezer_api_healthcheck_timeout }}"
+
+freezer_scheduler_enable_healthchecks: "{{ enable_container_healthchecks }}"
+freezer_scheduler_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+freezer_scheduler_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+freezer_scheduler_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+# Note(wuchunyang): freezer_scheduler is a daemon that doesn't listen to rabbitmq.
+freezer_scheduler_healthcheck_test: ["CMD-SHELL", "bash -c 'kill -0 $(pgrep -f freezer-scheduler)'"]
+freezer_scheduler_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+freezer_scheduler_healthcheck:
+  interval: "{{ freezer_scheduler_healthcheck_interval }}"
+  retries: "{{ freezer_scheduler_healthcheck_retries }}"
+  start_period: "{{ freezer_scheduler_healthcheck_start_period }}"
+  test: "{% if freezer_scheduler_enable_healthchecks | bool %}{{ freezer_scheduler_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ freezer_scheduler_healthcheck_timeout }}"
 
 freezer_api_default_volumes:
   - "{{ node_config_directory }}/freezer-api/:{{ container_config_directory }}/:ro"
