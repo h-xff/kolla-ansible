@@ -5,6 +5,14 @@
 
 - import_tasks: check-containers.yml
 
+# NOTE(kevko): Restart services as we
+# need to set password for admin user
+- meta: flush_handlers
+
+- import_tasks: config-maxscale-admin.yml
+  when:
+    - enable_maxscale | bool
+
 # NOTE(yoctozepto): haproxy role handlers should not be flushed early.
 # site.yml handles all haproxy things in a dedicated play.
 # This is to avoid extra haproxy service restart.

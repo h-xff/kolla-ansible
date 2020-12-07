@@ -159,3 +159,20 @@ mistral_ks_users:
     user: "{{ mistral_keystone_user }}"
     password: "{{ mistral_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+mistral_database_shard: "default"
+mistral_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ mistral_database_name }}"
+      user: "{{ mistral_database_user }}"
+      password: "{{ mistral_database_password }}"
+      shard: "{{ mistral_database_shard }}"
+  delegate_to: "{{ 'mistral-api' if not enable_maxscale | bool else 'haproxy' }}"

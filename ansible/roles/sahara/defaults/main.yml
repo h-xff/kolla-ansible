@@ -123,3 +123,20 @@ sahara_ks_users:
     user: "{{ sahara_keystone_user }}"
     password: "{{ sahara_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+sahara_database_shard: "default"
+sahara_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ sahara_database_name }}"
+      user: "{{ sahara_database_user }}" 
+      password: "{{ sahara_database_password }}" 
+      shard: "{{ sahara_database_shard }}"
+  delegate_to: "{{ 'sahara-api' if not enable_maxscale | bool else 'haproxy' }}"

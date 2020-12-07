@@ -76,3 +76,20 @@ grafana_extra_volumes: "{{ default_extra_volumes }}"
 # Prometheus
 ############
 grafana_prometheus_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_port }}"
+
+####################
+# Database sharding
+####################
+grafana_database_shard: "default"
+grafana_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ grafana_database_name }}"
+      user: "{{ grafana_database_user }}" 
+      password: "{{ grafana_database_password }}" 
+      shard: "{{ grafana_database_shard }}"
+  delegate_to: "{{ 'grafana' if not enable_maxscale | bool else 'haproxy' }}"

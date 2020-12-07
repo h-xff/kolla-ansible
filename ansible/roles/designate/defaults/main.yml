@@ -239,3 +239,20 @@ designate_ks_users:
     user: "{{ designate_keystone_user }}"
     password: "{{ designate_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+designate_database_shard: "default"
+designate_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ designate_database_name }}"
+      user: "{{ designate_database_user }}" 
+      password: "{{ designate_database_password }}" 
+      shard: "{{ designate_database_shard }}"
+  delegate_to: "{{ 'designate-central' if not enable_maxscale | bool else 'haproxy' }}"

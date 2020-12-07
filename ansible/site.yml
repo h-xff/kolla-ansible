@@ -43,9 +43,11 @@
         - enable_keystone_{{ enable_keystone | bool }}
         - enable_kibana_{{ enable_kibana | bool }}
         - enable_kuryr_{{ enable_kuryr | bool }}
+        - enable_loadbalancer_{{ enable_loadbalancer | bool }}
         - enable_magnum_{{ enable_magnum | bool }}
         - enable_manila_{{ enable_manila | bool }}
         - enable_mariadb_{{ enable_mariadb | bool }}
+        - enable_maxscale_{{ enable_maxscale | bool }}
         - enable_masakari_{{ enable_masakari | bool }}
         - enable_memcached_{{ enable_memcached | bool }}
         - enable_mistral_{{ enable_mistral | bool }}
@@ -84,6 +86,14 @@
         - enable_zun_{{ enable_zun | bool }}
   tags: always
 
+- name: Group mariadb hosts based on shards
+  hosts: mariadb
+  gather_facts: false
+  tasks:
+    - group_by:
+        key: "mariadb_{{ database_shard | default('default') }}"
+  tags: always
+
 - name: Apply role prechecks
   gather_facts: false
   # Apply only when kolla action is 'precheck'.
@@ -120,7 +130,7 @@
   gather_facts: false
   hosts:
     - haproxy
-    - '&enable_haproxy_True'
+    - '&enable_loadbalancer_True'
   serial: '{{ kolla_serial|default("0") }}'
   tags:
     - haproxy
@@ -238,7 +248,7 @@
             name: mariadb
             tasks_from: loadbalancer
           tags: mariadb
-          when: enable_mariadb | bool or enable_external_mariadb_load_balancer | bool
+          when: (enable_mariadb | bool or enable_external_mariadb_load_balancer | bool) and not enable_maxscale | bool
         - include_role:
             name: masakari
             tasks_from: loadbalancer

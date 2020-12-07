@@ -244,3 +244,26 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# Database sharding
+####################
+nova_database_shard: "default"
+nova_cell0_database_shard: "{{ nova_database_shard }}"
+nova_api_database_shard: "{{ nova_database_shard }}"
+nova_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ nova_cell0_database_name }}"
+      user: "{{ nova_cell0_database_user }}"
+      password: "{{ nova_cell0_database_password }}"
+      shard: "{{ nova_cell0_database_shard }}"
+    - db_name: "{{ nova_api_database_name }}"
+      user: "{{ nova_api_database_user }}"
+      password: "{{ nova_api_database_password }}"
+      shard: "{{ nova_api_database_shard }}"
+  delegate_to: "{{ 'nova-api' if not enable_maxscale | bool else 'haproxy' }}"

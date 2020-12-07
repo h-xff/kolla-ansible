@@ -1,0 +1,13 @@
+---
+- name: Check if password for admin is set
+  become: true
+  command: "docker exec -i maxscale maxctrl -u admin -p {{ maxscale_admin_password }} -h {{ api_interface_address }}:{{ maxscale_admin_port }} alter user admin {{ maxscale_admin_password }}"
+  register: admin_pass_set
+  failed_when: False
+  changed_when: False
+  run_once: True
+
+- name: Change admin user password
+  command: "docker exec -i maxscale maxctrl -u admin -p mariadb -h {{ api_interface_address }}:{{ maxscale_admin_port }} alter user admin {{ maxscale_admin_password }}"
+  when:
+    - "'Access denied' in admin_pass_set.stdout"

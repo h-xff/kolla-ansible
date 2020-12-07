@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# This will return 0 when it successfully talks to the maxscale daemon via localhost
+# Failures return 1
+
+MAXSCALE_HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://{{ api_interface_address }}:{{ maxscale_admin_port }}/v1)
+
+if [[ "${MAXSCALE_HTTP_RESPONSE}" == "200" ]]; then
+	exit 0
+else
+	exit 1
+fi

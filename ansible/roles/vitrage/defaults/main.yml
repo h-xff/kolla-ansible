@@ -208,3 +208,20 @@ vitrage_ks_users:
     user: "{{ vitrage_keystone_user }}"
     password: "{{ vitrage_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+vitrage_database_shard: "default"
+vitrage_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ vitrage_database_name }}"
+      user: "{{ vitrage_database_user }}" 
+      password: "{{ vitrage_database_password }}" 
+      shard: "{{ vitrage_database_shard }}"
+  delegate_to: "{{ 'vitrage-api' if not enable_maxscale | bool else 'haproxy' }}"

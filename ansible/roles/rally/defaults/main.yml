@@ -34,3 +34,20 @@ rally_extra_volumes: "{{ default_extra_volumes }}"
 rally_database_name: "rally"
 rally_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}rally{% endif %}"
 rally_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# Database sharding
+####################
+rally_database_shard: "default"
+rally_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ rally_database_name }}"
+      user: "{{ rally_database_user }}" 
+      password: "{{ rally_database_password }}" 
+      shard: "{{ rally_database_shard }}"
+  delegate_to: "{{ 'rally' if not enable_maxscale | bool else 'haproxy' }}"
