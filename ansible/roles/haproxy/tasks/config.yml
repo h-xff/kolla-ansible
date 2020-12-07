@@ -1,4 +1,12 @@
 ---
+- name: Gather info about mariadb shards and their backends
+  vars:
+    shard_name: "{{ hostvars[item]['database_shard'] | default('default') }}"
+    ip: "{{ 'api' | kolla_address(item) }}"
+  set_fact:
+    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_name, 'hostname': item, 'ip': ip }] }}"
+  with_items: "{{ groups['mariadb'] }}"
+
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
@@ -25,6 +33,69 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+
+- name: Ensuring keepalived checks subdir exists
+  vars:
+    service: "{{ haproxy_services['keepalived'] }}"
+  file:
+    path: "{{ node_config_directory }}/keepalived/checks"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0750"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Remove mariadb.cfg if maxscale enabled
+  vars:
+    service: "{{ haproxy_services['keepalived'] }}"
+  file:
+    path: "{{ node_config_directory }}/haproxy/services.d/mariadb.cfg"
+    state: absent
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - haproxy_services.maxscale.enabled | bool
+  notify:
+    - Restart haproxy container
+
+- name: Removing checks for services which are disabled
+  vars:
+    service: "{{ haproxy_services['keepalived'] }}"
+  file:
+    path: "{{ node_config_directory }}/keepalived/checks/check_alive_{{ item.key }}.sh"
+    state: absent
+  become: true
+  with_dict: "{{ haproxy_services }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - inventory_hostname in groups[item.value.group]
+    - item.key != 'keepalived'
+    - not item.value.enabled | bool
+    - service.enabled | bool
+  notify:
+    - Restart keepalived container
+
+- name: Copying checks for services which are enabled
+  vars:
+    service: "{{ haproxy_services['keepalived'] }}"
+  template:
+    src: "check_alive_{{ item.key }}.sh.j2"
+    dest: "{{ node_config_directory }}/keepalived/checks/check_alive_{{ item.key }}.sh"
+    mode: "0750"
+  become: true
+  with_dict: "{{ haproxy_services }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - inventory_hostname in groups[item.value.group]
+    - item.key != 'keepalived'
+    - item.value.enabled | bool
+    - service.enabled | bool
+  notify:
+    - Restart keepalived container
 
 - name: Copying over config.json files for services
   template:
@@ -56,6 +127,24 @@
     - "haproxy_main.cfg.j2"
   notify:
     - Restart haproxy container
+
+- name: Copying over maxscale.cnf
+  vars:
+    service: "{{ haproxy_services['maxscale'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/maxscale/maxscale.cnf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/maxscale/{{ inventory_hostname }}/maxscale.cnf"
+    - "{{ node_custom_config }}/maxscale/maxscale.cnf"
+    - "maxscale.cnf.j2"
+  notify:
+    - Restart maxscale container
 
 - name: Copying over custom haproxy services configuration
   vars:
@@ -146,3 +235,13 @@
     - "haproxy_run.sh.j2"
   notify:
     - Restart haproxy container
+
+- import_role:
+    name: haproxy-config
+  vars:
+    project_services: "{{ maxscale_services }}"
+    project_name: "maxscale"
+    service: "{{ maxscale_services['maxscale'] }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool

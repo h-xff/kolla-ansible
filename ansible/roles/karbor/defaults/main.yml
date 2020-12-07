@@ -127,3 +127,20 @@ karbor_ks_users:
     user: "{{ karbor_keystone_user }}"
     password: "{{ karbor_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+karbor_database_shard: "default"
+karbor_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ karbor_database_name }}"
+      user: "{{ karbor_database_user }}"
+      password: "{{ karbor_database_password }}"
+      shard: "{{ karbor_database_shard }}"
+  delegate_to: "{{ 'karbor-api' if not enable_maxscale | bool else 'haproxy' }}"

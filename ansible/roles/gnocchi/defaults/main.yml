@@ -131,3 +131,20 @@ gnocchi_ks_users:
     user: "{{ gnocchi_keystone_user }}"
     password: "{{ gnocchi_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+gnocchi_database_shard: "default"
+gnocchi_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ gnocchi_database_name }}"
+      user: "{{ gnocchi_database_user }}" 
+      password: "{{ gnocchi_database_password }}" 
+      shard: "{{ gnocchi_database_shard }}"
+  delegate_to: "{{ 'gnocchi-api' if not enable_maxscale | bool else 'haproxy' }}"

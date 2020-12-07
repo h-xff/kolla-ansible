@@ -136,3 +136,20 @@ masakari_ks_users:
     user: "{{ masakari_keystone_user }}"
     password: "{{ masakari_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+masakari_database_shard: "default"
+masakari_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ masakari_database_name }}"
+      user: "{{ masakari_database_user }}"
+      password: "{{ masakari_database_password }}"
+      shard: "{{ masakari_database_shard }}"
+  delegate_to: "{{ 'masakari-api' if not enable_maxscale | bool else 'haproxy' }}"

@@ -225,3 +225,20 @@ manila_ks_users:
 ####################
 manila_glusterfs_share_layout: "layout_volume.GlusterfsVolumeMappedLayout"
 manila_glusterfs_nfs_server_type: "Gluster"
+
+####################
+# Database sharding
+####################
+manila_database_shard: "default"
+manila_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ manila_database_name }}"
+      user: "{{ manila_database_user }}"
+      password: "{{ manila_database_password }}"
+      shard: "{{ manila_database_shard }}"
+  delegate_to: "{{ 'manila-api' if not enable_maxscale | bool else 'haproxy' }}"

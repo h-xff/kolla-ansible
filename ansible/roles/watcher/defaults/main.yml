@@ -139,3 +139,20 @@ watcher_ks_users:
     user: "{{ watcher_keystone_user }}"
     password: "{{ watcher_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+watcher_database_shard: "default"
+watcher_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ watcher_database_name }}"
+      user: "{{ watcher_database_user }}"
+      password: "{{ watcher_database_password }}"
+      shard: "{{ watcher_database_shard }}"
+  delegate_to: "{{ 'watcher-api' if not enable_maxscale | bool else 'haproxy' }}"
