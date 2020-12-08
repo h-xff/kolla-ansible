@@ -20,6 +20,21 @@ and change the following:
 
    enable_prometheus: "yes"
 
+This will deploy backward incompatible Prometheus version 2.x. It means that
+any previous Prometheus 1.x deployment will be replaced and all it's stored
+metrics will be lost. It is not possible to use old data with new Prometheus
+version and deploying both versions with Kolla is currently unsupported.
+If you only rely on Prometheus as a source of alert notifications (in pair with
+Alertmanager), it might be not worth migrating old metrics and they could be
+discarded. Otherwise, it's either possible to use
+`remote storage <https://prometheus.io/docs/prometheus/latest/storage/#remote-storage-integrations>`_
+or scrape Kolla's Prometheus `/federate` endpoint with an external system.
+However, if you want to stay on 1.x series, set the following variable:
+
+.. code-block:: yaml
+
+   enable_prometheus_v2: "no"
+
 Extending the default command line options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
