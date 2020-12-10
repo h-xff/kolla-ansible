@@ -62,6 +62,20 @@ Install dependencies using a virtual environment
 
 If not installing Kolla Ansible in a virtual environment, skip this section.
 
+#. Install the virtualenv package.
+
+   For CentOS or RHEL 8, run:
+
+   .. code-block:: console
+
+      sudo dnf install python3-virtualenv
+
+   For Ubuntu, run:
+
+   .. code-block:: console
+
+      sudo apt-get install python3-venv
+
 #. Create a virtual environment and activate it:
 
    .. code-block:: console
@@ -84,6 +98,7 @@ If not installing Kolla Ansible in a virtual environment, skip this section.
    .. code-block:: console
 
       pip install 'ansible<2.10'
+      sudo mkdir /etc/ansible
 
 Install dependencies not using a virtual environment
 ----------------------------------------------------
