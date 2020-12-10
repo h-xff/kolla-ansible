@@ -27,6 +27,8 @@ function mariadb_recovery {
 function test_recovery {
     # Stop all nodes in the cluster, then recover.
     mariadb_stop
+    # TESTING https://bugs.launchpad.net/kolla-ansible/+bug/190765
+    sudo docker rm mariadb
     mariadb_recovery
 }
 
