@@ -1,7 +1,12 @@
 ---
+- include_tasks: sharding.yml
+  tags: always
+
 - name: "Configure haproxy for {{ project_name }}"
   import_role:
     name: haproxy-config
   vars:
     project_services: "{{ mariadb_services }}"
   tags: always
+  when:
+    - mariadb_backends_info | groupby('shard') | length == 1
