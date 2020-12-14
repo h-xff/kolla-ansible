@@ -5,3 +5,5 @@
   vars:
     project_services: "{{ mariadb_services }}"
   tags: always
+  when:
+    - mariadb_backends_info | groupby('shard') | length == 1
