@@ -1,0 +1,23 @@
+---
+features:
+  - |
+    Refactors the mariadb role to use dynamic created groups instead of
+    single mariadb group. This provides a benefit for operators as they
+    are able to install several clusters at once and maintain with
+    kolla-ansible. This is usefull when deploying db clusters for cells,
+    or db clusters for services that have large demands on the database.
+upgrade:
+  - |
+    The mariadb role is now creating dynamic groups where mariadb clusters
+    are installed. This introduces a few small changes in behaviour:
+
+    * the mariadb role is now run for all hosts in dynamically created group
+      mariadb_ID, rather than single mariadb group.
+    * these dynamic groups are created in mariadb role and their names
+      depends on hostvar ``mariadb_shard_id`` in inventory.
+    * all hosts for all clusters must be in the mariadb group and has hostvar
+      ``mariadb_shard_id`` set to integer (ID) and if it is not defined,
+      value is set to ``mariadb_default_database_shard_id`` automatically.
+    * if it is installed together with kolla-ansible's haproxy loadbalance
+      solution, **only** default cluster is balanced and backuped
+      by kolla-ansible.
