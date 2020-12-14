@@ -66,9 +66,9 @@
 - name: Restart MariaDB on existing cluster members
   include_tasks: 'restart_services.yml'
   when:
-    - groups.mariadb_port_alive_True is defined
-    - inventory_hostname in groups.mariadb_port_alive_True
-    - groups.mariadb_port_alive_True.index(inventory_hostname) % 4 == item
+    - mariadb_shard_port_alive_true_group in groups
+    - inventory_hostname in groups[mariadb_shard_port_alive_true_group]
+    - groups[mariadb_shard_port_alive_true_group].index(inventory_hostname) % 4 == item
     - kolla_action != "config"
   listen: restart mariadb
   loop:
@@ -81,8 +81,8 @@
   include_tasks: 'restart_services.yml'
   when:
     - bootstrap_host is not defined or bootstrap_host != inventory_hostname
-    - groups.mariadb_port_alive_False is defined
-    - inventory_hostname in groups.mariadb_port_alive_False
+    - mariadb_shard_port_alive_false_group in groups
+    - inventory_hostname in groups[mariadb_shard_port_alive_false_group]
     - kolla_action != "config"
   listen: restart mariadb
 

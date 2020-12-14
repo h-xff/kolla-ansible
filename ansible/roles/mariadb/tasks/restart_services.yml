@@ -41,6 +41,6 @@
   when:
     # NOTE(yoctozepto): we don't want to wait for new nodes to fully sync
     # with an existing cluster as this could take time
-    - not mariadb_cluster_exists or
-      (groups.mariadb_port_alive_True is defined and
-      inventory_hostname in groups.mariadb_port_alive_True)
+    - not mariadb_shard_cluster_exists | bool or
+      (mariadb_shard_port_alive_true_group in groups and
+      inventory_hostname in groups[mariadb_shard_port_alive_true_group])
