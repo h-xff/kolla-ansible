@@ -9,5 +9,6 @@ Admin Guides
    tls
    acme
    mariadb-backup-and-restore
+   mariadb-shards
    production-architecture-guide
    deployment-philosophy
