@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    The Mariadb role now allows the creation of multiple clusters.
+    This provides a benefit to operators as they are able to install
+    and maintain several clusters at once using kolla-ansible.
+    This is useful when deploying db clusters for cells or db clusters
+    for services that have large demands on the database.
+upgrade:
+  - |
+    This introduces a few small changes in behaviour:
+    * all hosts for all clusters must be in the mariadb group and have the hostvar
+      ``mariadb_shard_id`` set to an integer which represents the id of the cluster.
+      If it is not defined, it's value is set to ``mariadb_default_database_shard_id``
+      by default.
+    * if it is installed together with kolla-ansible's haproxy load balancing
+      solution, **only** the default cluster is balanced and backed up
+      by kolla-ansible.
