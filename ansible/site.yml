@@ -82,6 +82,14 @@
         - enable_zun_{{ enable_zun | bool }}
   tags: always
 
+- name: Group mariadb hosts based on shards
+  hosts: mariadb
+  gather_facts: false
+  tasks:
+    - group_by:
+        key: "mariadb_{{ database_shard | default('default') }}"
+  tags: always
+
 - name: Apply role prechecks
   gather_facts: false
   # Apply only when kolla action is 'precheck'.
