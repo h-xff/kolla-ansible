@@ -13,7 +13,7 @@
 
 - name: Cleaning up temp file on localhost
   file:
-    path: /tmp/kolla_mariadb_recover_inventory_name
+    path: "{{ mariadb_recover_tmp_file_path }}"
     state: absent
   delegate_to: localhost
   changed_when: false
@@ -76,7 +76,7 @@
           if [[ ! -z {{ hostvars[inventory_hostname]['seqno'] }} && ! -z {{ hostvars[item]['seqno'] }} &&
           {{ hostvars[inventory_hostname]['seqno'] }} =~ ^-?[0-9]+$ && {{ hostvars[item]['seqno'] }} =~ ^-?[0-9]+$ &&
           {{ hostvars[inventory_hostname]['seqno'] }} -lt {{ hostvars[item]['seqno'] }} ]]; then echo {{ hostvars[item]['seqno'] }}; fi
-      with_items: "{{ groups['mariadb'] }}"
+      with_items: "{{ groups[mariadb_shard_group] }}"
       register: seqno_compare
       args:
         executable: /bin/bash
@@ -85,7 +85,7 @@
     - name: Writing hostname of host with the largest seqno to temp file
       copy:
         content: "{{ inventory_hostname }}"
-        dest: /tmp/kolla_mariadb_recover_inventory_name
+        dest: "{{ mariadb_recover_tmp_file_path }}"
         mode: 0644
       delegate_to: localhost
       changed_when: false
@@ -93,7 +93,7 @@
 
     - name: Registering mariadb_recover_inventory_name from temp file
       set_fact:
-        mariadb_recover_inventory_name: "{{ lookup('file', '/tmp/kolla_mariadb_recover_inventory_name') }}"
+        mariadb_recover_inventory_name: "{{ lookup('file', mariadb_recover_tmp_file_path) }}"
   when:
     - mariadb_recover_inventory_name is not defined
 
@@ -230,4 +230,4 @@
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
 
-- import_tasks: wait_for_loadbalancer.yml
+- import_tasks: check.yml
