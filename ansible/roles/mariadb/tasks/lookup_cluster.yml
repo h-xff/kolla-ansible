@@ -7,13 +7,13 @@
     name: "mariadb"
   register: mariadb_volume
 
-- name: Divide hosts by their MariaDB volume availability
+- name: Divide hosts by their MariaDB volume availability per cluster shard
   group_by:
-    key: mariadb_had_volume_{{ mariadb_volume is not changed }}
+    key: "{{ mariadb_shard_group }}_had_volume_{{ mariadb_volume is not changed }}"
 
-- name: Establish whether the cluster has already existed
+- name: Establish whether the cluster shard has already existed
   set_fact:
-    mariadb_cluster_exists: "{{ groups.mariadb_had_volume_True is defined }}"
+    mariadb_shard_cluster_exists: "{{ mariadb_shard_had_volume_true_group in groups }}"
 
 - block:
     - name: Check MariaDB service port liveness
@@ -26,18 +26,18 @@
       register: check_mariadb_port_liveness
       ignore_errors: yes
 
-    - name: Divide hosts by their MariaDB service port liveness
+    - name: Divide hosts by their MariaDB service port liveness per cluster shard
       group_by:
-        key: mariadb_port_alive_{{ check_mariadb_port_liveness is success }}
+        key: "{{ mariadb_shard_group }}_port_alive_{{ check_mariadb_port_liveness is success }}"
 
-    - name: Fail on existing but stopped cluster
+    - name: Fail on existing but stopped cluster shard
       fail:
-        msg: MariaDB cluster exists but is stopped. Please start it using kolla-ansible mariadb_recovery
+        msg: MariaDB cluster shard exists but is stopped. Please start it using kolla-ansible mariadb_recovery
       when:
         # NOTE(yoctozepto): we allow single-node cluster to start
-        - groups['mariadb'] | length > 1
-        - mariadb_cluster_exists
-        - groups.mariadb_port_alive_True is not defined
+        - groups[mariadb_shard] | length > 1
+        - mariadb_shard_cluster_exists | bool
+        - mariadb_shard_port_alive_true_group not in groups
 
     - block:
         - name: Check MariaDB service WSREP sync status
@@ -58,18 +58,19 @@
           set_fact:
             mariadb_sync_status: "{{ check_mariadb_sync_status.stdout.split('\t')[1] }}"
       when:
-        - groups.mariadb_port_alive_True is defined
-        - inventory_hostname in groups.mariadb_port_alive_True
+        - mariadb_shard_port_alive_true_group in groups
+        - inventory_hostname in groups[mariadb_shard_port_alive_true_group]
 
-    - name: Divide hosts by their MariaDB service WSREP sync status
+    - name: Divide hosts by their MariaDB service WSREP sync status per cluster shard
       group_by:
-        key: mariadb_sync_status_{{ mariadb_sync_status | default('NA') }}
+        key: "{{ mariadb_shard_group }}_sync_status_{{ mariadb_sync_status | default('NA') }}"
 
-    - name: Fail when MariaDB services are not synced across the whole cluster
+    - name: Fail when MariaDB services are not synced across the whole cluster shard
       fail:
-        msg: MariaDB cluster is not synced. Please wait for WSREP sync before proceeding.
+        msg: MariaDB cluster shard is not synced. Please wait for WSREP sync before proceeding.
       when:
-        - groups.mariadb_port_alive_True is defined
-        - groups.mariadb_sync_status_Synced is not defined or
-          groups.mariadb_port_alive_True | sort != groups.mariadb_sync_status_Synced | sort
+        - mariadb_shard_port_alive_true_group in groups
+        - mariadb_shard_sync_status_synced_group not in groups or
+          groups[mariadb_shard_port_alive_true_group] | sort != groups[mariadb_shard_sync_status_synced_group] | sort
+
   when: not mariadb_recover | default(False)
