@@ -1,7 +1,17 @@
 ---
+- name: Gather mariadb shard names
+  vars:
+    shard_id: "{{ hostvars[item]['database_shard_id'] | default('1') }}"
+  set_fact:
+    shards: "{{ shards|default([]) + [ shard_id ] }}"
+  tags: always
+  with_items: "{{ groups['mariadb'] }}"
+
 - name: "Configure haproxy for {{ project_name }}"
   import_role:
     name: haproxy-config
   vars:
     project_services: "{{ mariadb_services }}"
   tags: always
+  when:
+    - shards| unique | length == 1
