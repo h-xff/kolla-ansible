@@ -2,7 +2,7 @@
 - name: Cheching for mariadb cluster
   fail:
     msg: "MariaDB cluster was not found. Is your inventory correct?"
-  when: not mariadb_cluster_exists
+  when: not mariadb_shard_cluster_exists | bool
 
 - name: Cleaning up temp file on mariadb hosts
   file:
@@ -76,7 +76,7 @@
           if [[ ! -z {{ hostvars[inventory_hostname]['seqno'] }} && ! -z {{ hostvars[item]['seqno'] }} &&
           {{ hostvars[inventory_hostname]['seqno'] }} =~ ^[0-9]+$ && {{ hostvars[item]['seqno'] }} =~ ^[0-9]+$ &&
           {{ hostvars[inventory_hostname]['seqno'] }} -lt {{ hostvars[item]['seqno'] }} ]]; then echo {{ hostvars[item]['seqno'] }}; fi
-      with_items: "{{ groups['mariadb'] }}"
+      with_items: "{{ groups[mariadb_shard] }}"
       register: seqno_compare
       args:
         executable: /bin/bash
