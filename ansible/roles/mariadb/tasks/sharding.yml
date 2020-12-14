@@ -1,0 +1,14 @@
+---
+# NOTE(kevko): We don't want to generate
+# haproxy config for all mariadb shards's
+# hosts, only if there is default shard 0.
+#
+# This is used in loadbalancer.yml
+- name: Get info about mariadb shards and their backends
+  vars:
+    shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(0) }}"
+    ip: "{{ 'api' | kolla_address(item) }}"
+  set_fact:
+    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip }] }}"
+  tags: always
+  with_items: "{{ groups['mariadb'] }}"
