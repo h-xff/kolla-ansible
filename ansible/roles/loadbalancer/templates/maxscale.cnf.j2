@@ -1,0 +1,100 @@
+# MaxScale documentation:
+# https://mariadb.com/kb/en/mariadb-maxscale-25/
+# Global parameters
+#
+# Complete list of configuration options:
+# https://mariadb.com/kb/en/mariadb-maxscale-25-mariadb-maxscale-configuration-guide/
+
+[maxscale]
+local_address = {{ api_interface_address }}
+threads = {{ maxscale_workers }}
+skip_permission_checks = true
+query_retries = 5
+admin_secure_gui = false
+auth_connect_timeout = 10s
+auth_read_timeout = 3s
+auth_write_timeout = 6s
+max_auth_errors_until_block = 0
+admin_host = {{ api_interface_address }}
+admin_port = {{ maxscale_admin_port }}
+
+###########
+# Backends
+###########
+
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+# {{ shard }}
+{% for host in hosts %}
+[{{ host.hostname }}]
+type = server
+address = {{ host.ip }}
+port = {{ database_port }}
+protocol = MariaDBBackend
+
+{% endfor %}
+{% endfor %}
+###########
+# Monitors
+###########
+
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+# {{ shard }}
+[{{ shard }}-monitor]
+type = monitor
+module = galeramon
+servers = {% for host in hosts %}{{ host.hostname }}{% if not loop.last %},{% endif %}{% endfor %}
+
+user = {{ database_user }}
+password = {{ database_password }}
+monitor_interval = 2000ms
+
+{% endfor %}
+###########
+# Routers
+###########
+
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+# {{ shard }}
+[{{ shard }}-loadbalancer]
+type = service
+router = readconnroute
+servers = {% for host in hosts %}{{ host.hostname }}{% if not loop.last %},{% endif %}{% endfor %}
+
+router_options = master
+user = {{ database_user }}
+password = {{ database_password }}
+enable_root_user = 1
+connection_keepalive = 60s
+
+{% endfor %}
+# ShardRouter
+[ShardRouter]
+type = service
+router = schemarouter
+targets = {% for shard, hosts in mariadb_backends_info|groupby("shard") %}{{ shard }}-loadbalancer{% if not loop.last %},{% endif %}{% endfor %}
+
+user = {{ database_user }}
+password = {{ database_password }}
+enable_root_user = 1
+auth_all_servers = 1
+
+############
+# Listeners
+############
+
+[ShardListener]
+type = listener
+service = ShardRouter
+protocol = MariaDBClient
+address = {{ kolla_internal_vip_address }}
+port = {{ database_port }}
+
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+# {{ shard }}
+[{{ shard }}-unix-listener]
+type = listener
+service = {{ shard }}-loadbalancer
+protocol = MariaDBClient
+socket = /var/lib/kolla/maxscale/{{ shard }}.sock
+
+{% endfor %}
