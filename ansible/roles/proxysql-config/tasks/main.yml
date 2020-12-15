@@ -1,0 +1,24 @@
+---
+- name: "Copying over {{ project_name }} users config"
+  template:
+    src: "users.yaml.j2"
+    dest: "{{ node_config_directory }}/proxysql/users/{{ project_database_shard.project }}.yaml"
+    mode: "0660"
+  become: true
+  when:
+    - enable_proxysql | bool
+    - project_database_shard.users is defined
+  notify:
+    - Restart proxysql container
+
+- name: "Copying over {{ project_name }} rules config"
+  template:
+    src: "rules.yaml.j2"
+    dest: "{{ node_config_directory }}/proxysql/rules/{{ project_database_shard.project }}.yaml"
+    mode: "0660"
+  become: true
+  when:
+    - enable_proxysql | bool
+    - project_database_shard.rules is defined
+  notify:
+    - Restart proxysql container

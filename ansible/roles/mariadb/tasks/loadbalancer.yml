@@ -1,9 +1,15 @@
 ---
-- name: Gather mariadb shard names
+- name: Gather info about mariadb shards
   vars:
     shard_id: "{{ hostvars[item]['database_shard_id'] | default('1') }}"
+    shard_user: "shard_{{ shard_id }}"
+    shard_name: "{{ shard_user }}"
+    shard_password: "{{ database_password }}"
   set_fact:
-    shards: "{{ shards|default([]) + [ shard_id ] }}"
+    mariadb_database_shard: >
+      {{ mariadb_database_shard | default({}) | combine(
+          { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
+      }}
   tags: always
   with_items: "{{ groups['mariadb'] }}"
 
@@ -14,4 +20,14 @@
     project_services: "{{ mariadb_services }}"
   tags: always
   when:
-    - shards| unique | length == 1
+    - mariadb_database_shard | length | int == 1
+    - not enable_proxysql | bool
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "mariadb"
+    project_database_shard: "{{ { 'users': mariadb_database_shard.values() | list , 'project': 'mariadb'} }}"
+  tags: always
+  when: enable_proxysql | bool
