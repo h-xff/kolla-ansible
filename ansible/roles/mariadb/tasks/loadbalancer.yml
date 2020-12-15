@@ -13,3 +13,31 @@
   tags: always
   when:
     - mariadb_shard_ids | length == 0
+    - not enable_proxysql | bool
+
+- name: Gather info about MariaDB shards
+  vars:
+    shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(0) }}"
+    # FIXME: the below should really read it from the role variables
+    # perhaps each host should just produce its
+    shard_name: "shard_{{ shard_id }}"
+    shard_user: "root_{{ shard_name }}"
+    shard_password: "{{ database_password }}"
+  set_fact:
+    mariadb_database_shard: >
+      {{ mariadb_database_shard | default({}) | combine(
+          { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
+      }}
+  tags: always
+  with_items: "{{ groups['mariadb'] }}"
+  run_once: True
+  when: enable_proxysql | bool
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "mariadb"
+    project_database_shard: "{{ { 'users': mariadb_database_shard.values() | list , 'project': 'mariadb'} }}"
+  tags: always
+  when: enable_proxysql | bool
