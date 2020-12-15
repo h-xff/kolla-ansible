@@ -1,0 +1,31 @@
+mysql_users:
+{% if project == 'mariadb' %}
+{% for shard_id, hosts in mariadb_backends_info|groupby("shard_id") %}
+{% set WRITER_GROUP = shard_id | int * 10 %}
+  - username: "root_shard_{{ shard_id | string }}"
+    password: "{{ database_password }}"
+    default_hostgroup: {{ WRITER_GROUP }}
+    transaction_persistent: 1
+    active: 1
+{% if enable_mariabackup | bool %}
+  - username: "backup_shard_{{ shard_id | string }}"
+    password: "{{ database_password }}"
+    default_hostgroup: {{ WRITER_GROUP }}
+    transaction_persistent: 1
+    active: 1
+{% endif %}
+{% endfor %}
+{% else %}
+{% for user in project_database_shard['users'] %}
+{% if user['shard_id'] is defined %}
+{% set WRITER_GROUP = user['shard_id'] | int * 10 %}
+{% endif %}
+  - username: "{{ user['user'] }}"
+    password: "{{ user['password'] }}"
+{% if user['shard_id'] is defined %}
+    default_hostgroup: {{ WRITER_GROUP }}
+{% endif %}
+    transaction_persistent: 1
+    active: 1
+{% endfor %}
+{% endif %}
