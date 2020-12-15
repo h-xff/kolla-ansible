@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# This is just to setup default kolla configured
+# maxscale_admin_password and do not use default
+# maxscale's credentials admin:mariadb
+
+if [ ! -e /var/lib/maxscale/passwd ]; then
+    echo '{{ maxscale_services['maxscale']['admin_user'] | tojson }}' > /var/lib/maxscale/passwd
+    chown maxscale:maxscale /var/lib/maxscale/passwd
+    chmod 0640 /var/lib/maxscale/passwd
+fi
+
+# Start maxscale
+echo "Starting maxscale."
+maxscale -d -L /var/log/kolla/maxscale
