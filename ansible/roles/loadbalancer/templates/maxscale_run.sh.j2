@@ -1,0 +1,39 @@
+#!/bin/bash
+
+MAXSCALE_HTTP_RESPONSE=""
+
+# This "hack" is required if user wants to
+# change admin password whenever he wants
+#
+# Maxscale using default credentials
+# admin:mariadb
+
+echo '{{ maxscale_services['maxscale']['default_user'] | tojson }}' > /var/lib/maxscale/passwd
+chown maxscale:maxscale /var/lib/maxscale/passwd
+chmod 0640 /var/lib/maxscale/passwd
+
+maxscale -d -L /var/log/kolla/maxscale 2>/dev/null &
+MAXSCALE_PID=$!
+
+# Ensure that maxscale is running
+while [ "${MAXSCALE_HTTP_RESPONSE}" != 200 ]; do
+    MAXSCALE_HTTP_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://{{ api_interface_address }}:{{ maxscale_admin_port }}/v1)
+    sleep 0.1
+done
+
+# Set password for admin
+# Kill background maxscale process
+# and run again without background
+
+echo "Setting admin password."
+maxctrl -u admin -p mariadb -h {{ api_interface_address }}:{{ maxscale_admin_port }} alter user admin {{ maxscale_admin_password }} 2>&1
+kill -15 ${MAXSCALE_PID}
+
+# Ensure that maxscale is stopped
+while kill -0 ${MAXSCALE_PID} 2>/dev/null; do
+    sleep 0.1
+done
+
+# Start maxscale
+echo "Starting maxscale."
+maxscale -d -L /var/log/kolla/maxscale
