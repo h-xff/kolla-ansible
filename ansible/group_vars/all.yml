@@ -361,7 +361,7 @@ mariadb_wsrep_port: "4567"
 mariadb_ist_port: "4568"
 mariadb_sst_port: "4444"
 mariadb_clustercheck_port: "4569"
-mariadb_monitor_user: "haproxy"
+mariadb_monitor_user: "{{ 'monitor' if enable_proxysql | bool else 'haproxy' }}"
 
 masakari_api_port: "15868"
 
@@ -444,6 +444,8 @@ prometheus_elasticsearch_exporter_port: "9108"
 
 # Prometheus blackbox-exporter ports
 prometheus_blackbox_exporter_port: "9115"
+
+proxysql_admin_port: "6032"
 
 qdrouterd_port: "31459"
 
@@ -557,7 +559,7 @@ enable_openstack_core: "yes"
 enable_glance: "{{ enable_openstack_core | bool }}"
 enable_haproxy: "yes"
 enable_keepalived: "{{ enable_haproxy | bool }}"
-enable_loadbalancer: "{{ enable_haproxy | bool or enable_keepalived | bool }}"
+enable_loadbalancer: "{{ enable_haproxy | bool or enable_keepalived | bool or enable_proxysql | bool }}"
 enable_keystone: "{{ enable_openstack_core | bool }}"
 enable_mariadb: "yes"
 enable_memcached: "yes"
@@ -667,6 +669,7 @@ enable_osprofiler: "no"
 enable_panko: "no"
 enable_placement: "{{ enable_nova | bool or enable_zun | bool }}"
 enable_prometheus: "no"
+enable_proxysql: "no"
 enable_qdrouterd: "{{ 'yes' if om_rpc_transport == 'amqp' else 'no' }}"
 enable_rally: "no"
 enable_redis: "no"
