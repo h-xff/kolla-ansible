@@ -1,0 +1,136 @@
+datadir="/var/lib/kolla/proxysql"
+errorlog="/var/log/kolla/proxysql/proxysql.log"
+admin_variables=
+{
+   admin_credentials="admin:{{ proxysql_admin_password }};kolla:{{ proxysql_admin_password }}"
+   mysql_ifaces="127.0.0.1:{{ proxysql_admin_port }};{{ api_interface_address }}:{{ proxysql_admin_port }};/var/lib/proxysql/admin.sock"
+   stats_credentials="stats:{{ proxysql_admin_password }};haproxy:"
+   cluster_username="kolla"
+   cluster_password="{{ proxysql_admin_password }}"
+   cluster_check_interval_ms=200
+   cluster_check_status_frequency=100
+   cluster_mysql_query_rules_save_to_disk=true
+   cluster_mysql_servers_save_to_disk=true
+   cluster_mysql_users_save_to_disk=true
+   cluster_proxysql_servers_save_to_disk=true
+   cluster_mysql_query_rules_diffs_before_sync=3
+   cluster_mysql_servers_diffs_before_sync=3
+   cluster_mysql_users_diffs_before_sync=3
+   cluster_proxysql_servers_diffs_before_sync=3
+}
+mysql_variables=
+{
+   threads=4
+   max_connections=2048
+   default_query_delay=0
+   default_query_timeout=36000000
+   have_compress=true
+   poll_timeout=2000
+   interfaces="{{ kolla_internal_vip_address }}:{{ database_port }}"
+   default_schema="information_schema"
+   stacksize=1048576
+   server_version="5.5.30"
+   connect_timeout_server=3000
+   monitor_username="proxysql"
+   monitor_password=""
+   monitor_history=600000
+   monitor_connect_interval=60000
+   monitor_ping_interval=10000
+   monitor_read_only_interval=1500
+   monitor_read_only_timeout=500
+   ping_interval_server_msec=120000
+   ping_timeout_server=500
+   commands_stats=true
+   sessions_sort=true
+   connect_retries_on_failure=10
+}
+# defines all the MariaDB servers
+mysql_servers=
+(
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+{% set WRITER_GROUP = shard | int * 10 %}
+{% set BACKUP_WRITER_GROUP = WRITER_GROUP | int + 1 %}
+{% set READER_GROUP = BACKUP_WRITER_GROUP | int + 1 %}
+{% set OFFLINE_GROUP = READER_GROUP | int + 1 %}
+    # Database shard {{ shard }}
+{% for host in hosts %}
+{% if loop.first %}
+{% set WEIGHT = 100 %}
+{% else %}
+{% set WEIGHT = 10 %}
+{% endif %}
+    {
+       address = "{{ host.ip }}"
+       port = {{ database_port }}
+       hostgroup = {{ WRITER_GROUP }}
+       weight = {{ WEIGHT }}
+       max_replication_lag = 10
+       comment = "Writer"
+{% if not loop.last %}
+    },
+{% endif %}
+{% endfor %}
+{% if not loop.last %}
+    },
+{% elif loop.last %}
+    }
+{% endif %}
+{% endfor %}
+)
+
+#mysql_users =
+#(
+#{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+#{% set WRITER_GROUP = shard | int * 10 %}
+#    {
+#       username = "shard_{{ shard }}"
+#       password = "{{ database_password }}"
+#       default_hostgroup = {{ WRITER_GROUP }}
+#       transaction_persistent = 1
+#       comment = "Root user to shard_{{ shard }}"
+#       max_connections = 10000
+#       active = 1
+#{% if not loop.last %}
+#    },
+#{% else %}
+#    }
+#{% endif %}
+#{% endfor %}
+#)
+mysql_galera_hostgroups =
+(
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+{% set WRITER_GROUP = shard | int * 10 %}
+{% set BACKUP_WRITER_GROUP = WRITER_GROUP | int + 1 %}
+{% set READER_GROUP = BACKUP_WRITER_GROUP | int + 1 %}
+{% set OFFLINE_GROUP = READER_GROUP | int + 1 %}
+    {
+       writer_hostgroup = {{ WRITER_GROUP }}
+       backup_writer_hostgroup = {{ BACKUP_WRITER_GROUP }}
+       reader_hostgroup = {{ READER_GROUP }}
+       offline_hostgroup = {{ OFFLINE_GROUP }}
+       max_writers = 1
+       writer_is_also_reader = 0
+       max_transations_behind = 0
+       comment = "Galera cluster for shard_{{ shard }}"
+{% if not loop.last %}
+    },
+{% else %}
+    }
+{% endif %}
+{% endfor %}
+)
+proxysql_servers =
+(
+{% for host in groups['proxysql'] %}
+    {
+       hostname = "{{ 'api' | kolla_address(host) }}"
+       port = {{ proxysql_admin_port }}
+       comment = "{{ hostvars[host]['ansible_hostname'] }}"
+{% if not loop.last %}
+    },
+{% else %}
+    }
+{% endif %}
+{% endfor %}
+)
