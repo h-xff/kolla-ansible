@@ -1,0 +1,69 @@
+datadir: "/var/lib/kolla/proxysql"
+errorlog: "/var/log/kolla/proxysql/proxysql.log"
+
+admin_variables:
+   admin_credentials: "admin:{{ proxysql_admin_password }};kolla:{{ proxysql_admin_password }}"
+   mysql_ifaces: "127.0.0.1:{{ proxysql_admin_port }};{{ api_interface_address }}:{{ proxysql_admin_port }};/var/lib/proxysql/admin.sock"
+   stats_credentials: "stats:{{ proxysql_admin_password }};haproxy:"
+
+mysql_variables:
+   threads: {{ openstack_service_workers }}
+   max_connections: 2048
+   default_query_delay: 0
+   default_query_timeout: 36000000
+   have_compress: true
+   poll_timeout: 2000
+   interfaces: "{{ kolla_internal_vip_address }}:{{ database_port }}"
+   default_schema: "information_schema"
+   stacksize: 1048576
+   server_version: "5.5.30"
+   connect_timeout_server: 3000
+   monitor_username: "proxysql"
+   monitor_password: ""
+   monitor_history: 600000
+   monitor_connect_interval: 60000
+   monitor_ping_interval: 10000
+   monitor_read_only_interval: 1500
+   monitor_read_only_timeout: 500
+   ping_interval_server_msec: 120000
+   ping_timeout_server: 500
+   commands_stats: true
+   sessions_sort: true
+   connect_retries_on_failure: 10
+
+mysql_servers:
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+{% set WRITER_GROUP = shard | int * 10 %}
+{% set BACKUP_WRITER_GROUP = WRITER_GROUP | int + 1 %}
+{% set READER_GROUP = BACKUP_WRITER_GROUP | int + 1 %}
+{% set OFFLINE_GROUP = READER_GROUP | int + 1 %}
+{% for host in hosts %}
+{% if loop.first %}
+{% set WEIGHT = 100 %}
+{% else %}
+{% set WEIGHT = 10 %}
+{% endif %}
+  - address: "{{ host.ip }}"
+    port :  {{ database_port }}
+    hostgroup :  {{ WRITER_GROUP }}
+    weight :  {{ WEIGHT }}
+    max_replication_lag :  10
+    comment :  "Writer"
+{% endfor %}
+{% endfor %}
+
+mysql_galera_hostgroups:
+{% for shard, hosts in mariadb_backends_info|groupby("shard") %}
+{% set WRITER_GROUP = shard | int * 10 %}
+{% set BACKUP_WRITER_GROUP = WRITER_GROUP | int + 1 %}
+{% set READER_GROUP = BACKUP_WRITER_GROUP | int + 1 %}
+{% set OFFLINE_GROUP = READER_GROUP | int + 1 %}
+  - writer_hostgroup: {{ WRITER_GROUP }}
+    backup_writer_hostgroup: {{ BACKUP_WRITER_GROUP }}
+    reader_hostgroup: {{ READER_GROUP }}
+    offline_hostgroup: {{ OFFLINE_GROUP }}
+    max_writers: 1
+    writer_is_also_reader: 0
+    max_transations_behind: 0
+    comment: "Galera cluster for shard_{{ shard }}"
+{% endfor %}
