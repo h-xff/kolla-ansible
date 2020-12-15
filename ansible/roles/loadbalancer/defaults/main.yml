@@ -1,24 +1,54 @@
 ---
 project_name: "haproxy"
 
-haproxy_services:
+loadbalancer_services:
   haproxy:
     container_name: haproxy
     group: haproxy
-    enabled: true
+    enabled: "{{ enable_haproxy | bool }}"
     image: "{{ haproxy_image_full }}"
     privileged: True
     volumes: "{{ haproxy_default_volumes + haproxy_extra_volumes }}"
     dimensions: "{{ haproxy_dimensions }}"
+    vip: "{{ kolla_internal_vip_address }}"
+    port: "{{ haproxy_monitor_port }}"
+  maxscale:
+    container_name: maxscale
+    group: maxscale
+    enabled: "{{ enable_maxscale | bool }}"
+    image: "{{ maxscale_image_full }}"
+    privileged: True
+    volumes: "{{ maxscale_default_volumes + maxscale_extra_volumes }}"
+    dimensions: "{{ maxscale_dimensions }}"
+    vip: "{{ kolla_internal_vip_address }}"
+    port: "{{ database_port }}"
+    default_user:
+      - name: "admin"
+        account: "admin"
+        password: "{{ maxscale_admin_password | password_hash('sha512', 'MXS') }}"
+    haproxy:
+      maxscale_admin_internal:
+        enabled: "{{ enable_mariadb | bool and enable_maxscale | bool }}"
+        mode: "http"
+        external: false
+        port: "{{ maxscale_admin_port }}"
+        custom_member_list: "{{ haproxy_members.split(';') }}"
   keepalived:
     container_name: keepalived
-    group: haproxy
+    group: keepalived
     enabled: "{{ enable_keepalived | bool }}"
     image: "{{ keepalived_image_full }}"
     privileged: True
     volumes: "{{ keepalived_default_volumes + keepalived_extra_volumes }}"
     dimensions: "{{ keepalived_dimensions }}"
 
+maxscale_services:
+  maxscale: "{{ loadbalancer_services['maxscale'] }}"
+
+#####################
+# HAProxy [maxscale]
+#####################
+haproxy_members: "server {{ hostvars[inventory_hostname]['ansible_hostname'] }} {{ api_interface_address }}:{{ maxscale_admin_port }} check inter 2000 rise 2 fall 5;"
 
 ####################
 # Docker
@@ -33,8 +63,14 @@ haproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 haproxy_tag: "{{ openstack_tag }}"
 haproxy_image_full: "{{ haproxy_image }}:{{ haproxy_tag }}"
 
+maxscale_install_type: "{{ kolla_install_type }}"
+maxscale_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ maxscale_install_type }}-maxscale"
+maxscale_tag: "{{ openstack_tag }}"
+maxscale_image_full: "{{ maxscale_image }}:{{ maxscale_tag }}"
+
 syslog_server: "{{ api_interface_address }}"
 syslog_haproxy_facility: "local1"
+syslog_maxscale_facility: "local1"
 
 # Traffic mode. Valid options are [ multicast, unicast ]
 keepalived_traffic_mode: "multicast"
@@ -47,6 +83,7 @@ haproxy_process_cpu_map: "no"
 haproxy_defaults_max_connections: 10000
 
 haproxy_dimensions: "{{ default_container_dimensions }}"
+maxscale_dimensions: "{{ default_container_dimensions }}"
 keepalived_dimensions: "{{ default_container_dimensions }}"
 
 haproxy_default_volumes:
@@ -54,6 +91,12 @@ haproxy_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
   - "haproxy_socket:/var/lib/kolla/haproxy/"
+maxscale_default_volumes:
+  - "{{ node_config_directory }}/maxscale/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "maxscale_sockets:/var/lib/kolla/maxscale/"
+  - "kolla_logs:/var/log/kolla/"
 keepalived_default_volumes:
   - "{{ node_config_directory }}/keepalived/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -62,7 +105,11 @@ keepalived_default_volumes:
   - "haproxy_socket:/var/lib/kolla/haproxy/"
 
 haproxy_extra_volumes: "{{ default_extra_volumes }}"
+maxscale_extra_volumes: "{{ default_extra_volumes }}"
 keepalived_extra_volumes: "{{ default_extra_volumes }}"
+
+# Default maxscale values
+maxscale_workers: "{{ openstack_service_workers }}"
 
 # Default timeout values
 haproxy_http_request_timeout: "10s"

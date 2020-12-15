@@ -1,0 +1,14 @@
+#!/bin/bash
+
+MAXSCALE_HTTP_RESPONSE=""
+
+# This "hack" is required if user wants to
+# change admin password whenever he wants
+
+echo '{{ maxscale_services['maxscale']['default_user'] | tojson }}' > /var/lib/maxscale/passwd
+chown maxscale:maxscale /var/lib/maxscale/passwd
+chmod 0640 /var/lib/maxscale/passwd
+
+# Start maxscale
+echo "Starting maxscale."
+maxscale -d -L /var/log/kolla/maxscale
