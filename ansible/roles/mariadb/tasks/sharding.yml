@@ -1,14 +1,41 @@
 ---
-# NOTE(kevko): We don't want to generate
-# haproxy config for all mariadb shards's
-# hosts, only if there is default shard 0.
+# NOTE(kevko): This information are needed to
+# generate the proxysql configuration.
+# It is defined here in mariadb role, but this task
+# is included in:
+#  - roles/loadbalancer/tasks/config.yml
+#  - roles/mariadb/tasks/loadbalancer.yml
 #
-# This is used in loadbalancer.yml
+# It's unable to get informations from role
+# defaults/vars as user can run kolla-ansible
+# with tags:
+#  - kolla-ansible -i inventory deploy -t loadbalancer
+#  - kolla-ansible -i inventory deploy -t mariadb
+#
+# In first case loadbalancer role can't use dynamic
+# groups which are created in mariadb role, because
+# mariadb role is running after loadbalancer role.
+# So, it has to get info about shards manually via
+# below set_facts.
+#
+# In second case it is similar, mariadb/tasks/loadbalancer.yml
+# is running before mariadb role itself.
+#
+# This task is just compromise and solving above
+# problems. Also, setting default values for
+# variables not found in inventory.
 - name: Get info about mariadb shards and their backends
   vars:
     shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(0) }}"
+    shard_name: "shard_{{ shard_id }}"
+    shard_user: "root_{{ shard_name }}"
+    shard_password: "{{ database_password }}"
     ip: "{{ 'api' | kolla_address(item) }}"
   set_fact:
     mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip }] }}"
+    mariadb_database_shard: >
+      {{ mariadb_database_shard | default({}) | combine(
+          { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
+      }}
   tags: always
   with_items: "{{ groups['mariadb'] }}"
