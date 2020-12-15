@@ -5,6 +5,33 @@
   tags: always
   run_once: True
 
+- name: Gather Mariadb shard master ips
+  set_fact:
+    mariadb_shard_masters: "{{ mariadb_shard_masters | default({}) | combine({ item.shard: item.ip }) }}"
+  with_items: "{{ mariadb_backends_info }}"
+
+# We have to ignore errors
+# as new deployments has no galera
+# running. In that case, user will be created
+# in mariadb role.
+- name: Creating mysql monitor user
+  become: true
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_host: "{{ item.value }}"
+      login_port: "{{ mariadb_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ mariadb_monitor_user }}"
+      password: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}"
+      host: "%"
+      priv: "*.*:USAGE"
+  ignore_errors: yes
+  with_dict: "{{ mariadb_shard_masters }}"
+  when:
+    - inventory_hostname == groups['loadbalancer'][0]
+
 - name: "Configure haproxy for {{ project_name }}"
   import_role:
     name: haproxy-config
@@ -13,3 +40,31 @@
   tags: always
   when:
     - mariadb_shard_ids | length == 0
+    - not enable_proxysql | bool
+
+- name: Gather info about MariaDB shards
+  vars:
+    shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(0) }}"
+    # FIXME: the below should really read it from the role variables
+    # perhaps each host should just produce its
+    shard_name: "shard_{{ shard_id }}"
+    shard_user: "root_{{ shard_name }}"
+    shard_password: "{{ database_password }}"
+  set_fact:
+    mariadb_database_shard: >
+      {{ mariadb_database_shard | default({}) | combine(
+          { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
+      }}
+  tags: always
+  with_items: "{{ groups['mariadb'] }}"
+  run_once: True
+  when: enable_proxysql | bool
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "mariadb"
+    project_database_shard: "{{ { 'users': mariadb_database_shard.values() | list , 'project': 'mariadb'} }}"
+  tags: always
+  when: enable_proxysql | bool
