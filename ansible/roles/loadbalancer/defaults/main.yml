@@ -11,6 +11,18 @@ loadbalancer_services:
     volumes: "{{ haproxy_default_volumes + haproxy_extra_volumes }}"
     dimensions: "{{ haproxy_dimensions }}"
     healthcheck: "{{ haproxy_healthcheck }}"
+    vip: "{{ kolla_internal_vip_address }}"
+    port: "{{ haproxy_monitor_port }}"
+  proxysql:
+    container_name: proxysql
+    group: proxysql
+    enabled: "{{ enable_proxysql | bool }}"
+    image: "{{ proxysql_image_full }}"
+    privileged: True
+    volumes: "{{ proxysql_default_volumes + proxysql_extra_volumes }}"
+    dimensions: "{{ proxysql_dimensions }}"
+    vip: "{{ kolla_internal_vip_address }}"
+    port: "{{ database_port }}"
   keepalived:
     container_name: keepalived
     group: keepalived
@@ -34,8 +46,14 @@ haproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 haproxy_tag: "{{ openstack_tag }}"
 haproxy_image_full: "{{ haproxy_image }}:{{ haproxy_tag }}"
 
+proxysql_install_type: "{{ kolla_install_type }}"
+proxysql_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ proxysql_install_type }}-proxysql"
+proxysql_tag: "{{ openstack_tag }}"
+proxysql_image_full: "{{ proxysql_image }}:{{ proxysql_tag }}"
+
 syslog_server: "{{ api_interface_address }}"
 syslog_haproxy_facility: "local1"
+syslog_proxysql_facility: "local1"
 
 # Traffic mode. Valid options are [ multicast, unicast ]
 keepalived_traffic_mode: "multicast"
@@ -48,6 +66,7 @@ haproxy_process_cpu_map: "no"
 haproxy_defaults_max_connections: 10000
 
 haproxy_dimensions: "{{ default_container_dimensions }}"
+proxysql_dimensions: "{{ default_container_dimensions }}"
 keepalived_dimensions: "{{ default_container_dimensions }}"
 
 haproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -68,15 +87,28 @@ haproxy_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "haproxy_socket:/var/lib/kolla/haproxy/"
+proxysql_default_volumes:
+  - "{{ node_config_directory }}/proxysql/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "proxysql:/var/lib/proxysql/"
 keepalived_default_volumes:
   - "{{ node_config_directory }}/keepalived/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
   - "haproxy_socket:/var/lib/kolla/haproxy/"
+  - "proxysql:/var/lib/kolla/proxysql/"
 
 haproxy_extra_volumes: "{{ default_extra_volumes }}"
+proxysql_extra_volumes: "{{ default_extra_volumes }}"
 keepalived_extra_volumes: "{{ default_extra_volumes }}"
+
+# Default proxysql values
+proxysql_workers: "{{ openstack_service_workers }}"
+proxysql_max_connections: 40000
+proxysql_backend_max_connections: 10000
 
 # Default timeout values
 haproxy_http_request_timeout: "10s"
