@@ -1,0 +1,111 @@
+---
+# Maxscale user config [SchemaRouter]:
+#  - needs to have users created in all shards
+#  - needs to have grants on shard where database exist
+# https://maxscale.readthedocs.io/en/stable/Documentation/Routers/SchemaRouter/
+
+- name: Gather info about mariadb shards and their backends
+  vars:
+    shard_name: "{{ hostvars[item]['database_shard'] | default('default') }}"
+    ip: "{{ 'api' | kolla_address(item) }}"
+  set_fact:
+    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_name, 'hostname': item, 'ip': ip }] }}"
+  with_items: "{{ groups['mariadb'] }}"
+
+- name: "{{ project_name }} | Creating database"
+  become: true
+  kolla_toolbox:
+    module_name: mysql_db
+    module_args:
+      login_user: "{{ project_database_setup.db_connection.login_user }}"
+      login_password: "{{ project_database_setup.db_connection.login_password }}"
+      login_unix_socket: "/var/lib/kolla/maxscale/{{ item.shard }}.sock"
+      name: "{{ item.db_name }}"
+  run_once: True
+  delegate_to: "{{ groups['maxscale'][0] }}"
+  with_items: "{{ project_database_setup.databases }}"
+  when:
+    - not use_preconfigured_databases | bool
+    - enable_maxscale | bool
+
+- name: "{{ project_name }} | Creating database user"
+  become: true
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_user: "{{ project_database_setup.db_connection.login_user }}"
+      login_password: "{{ project_database_setup.db_connection.login_password }}"
+      login_unix_socket: "/var/lib/kolla/maxscale/{{ item[0] }}.sock"
+      name: "{{ item[1].user }}"
+      password: "{{ item[1].password }}"
+      host: "%"
+  run_once: True
+  no_log: True
+  delegate_to: "{{ groups['maxscale'][0] }}"
+  with_nested:
+    - "{{ mariadb_backends_info|map(attribute='shard')|list|unique }}"
+    - "{{ project_database_setup.databases }}"
+  when:
+    - not use_preconfigured_databases | bool
+    - enable_maxscale | bool
+
+- name: "{{ project_name }} | Creating database user and setting permissions"
+  become: true
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_user: "{{ project_database_setup.db_connection.login_user }}"
+      login_password: "{{ project_database_setup.db_connection.login_password }}"
+      login_unix_socket: "/var/lib/kolla/maxscale/{{ item.shard }}.sock"
+      name: "{{ item.user }}"
+      password: "{{ item.password }}"
+      host: "%"
+      priv: "{{ item.db_name }}.*:ALL"
+      append_privs: "yes"
+  run_once: True
+  no_log: True
+  delegate_to: "{{ groups['maxscale'][0] }}"
+  with_items:
+    - "{{ project_database_setup.databases }}"
+  when:
+    - not use_preconfigured_databases | bool
+    - enable_maxscale | bool
+
+- name: "{{ project_name }} | Creating database"
+  become: true
+  kolla_toolbox:
+    module_name: mysql_db
+    module_args:
+      login_host: "{{ project_database_setup.db_connection.login_host }}"
+      login_port: "{{ project_database_setup.db_connection.login_port }}"
+      login_user: "{{ project_database_setup.db_connection.login_user }}"
+      login_password: "{{ project_database_setup.db_connection.login_password }}"
+      name: "{{ item.db_name }}"
+  run_once: True
+  delegate_to: "{{ groups[project_database_setup.delegate_to][0] }}"
+  with_items: "{{ project_database_setup.databases }}"
+  when:
+    - not use_preconfigured_databases | bool
+    - not enable_maxscale | bool
+
+- name: "{{ project_name }} | Creating database user and setting permissions"
+  become: true
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_host: "{{ project_database_setup.db_connection.login_host }}"
+      login_port: "{{ project_database_setup.db_connection.login_port }}"
+      login_user: "{{ project_database_setup.db_connection.login_user }}"
+      login_password: "{{ project_database_setup.db_connection.login_password }}"
+      name: "{{ item.user }}"
+      password: "{{ item.password }}"
+      host: "%"
+      priv: "{{ item.db_name }}.*:ALL"
+      append_privs: "yes"
+  run_once: True
+  no_log: True
+  delegate_to: "{{ groups[project_database_setup.delegate_to][0] }}"
+  with_items: "{{ project_database_setup.databases }}"
+  when:
+    - not use_preconfigured_databases | bool
+    - not enable_maxscale | bool

@@ -238,3 +238,20 @@ octavia_amp_network:
 
 # Octavia management network subnet CIDR.
 octavia_amp_network_cidr: 10.0.0.0/24
+
+####################
+# Database sharding
+####################
+octavia_database_shard: "default"
+octavia_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ octavia_database_name }}"
+      user: "{{ octavia_database_user }}"
+      password: "{{ octavia_database_password }}"
+      shard: "{{ octavia_database_shard }}"
+  delegate_to: "{{ 'octavia-api' if not enable_maxscale | bool else 'maxscale' }}"

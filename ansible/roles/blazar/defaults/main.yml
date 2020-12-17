@@ -125,3 +125,20 @@ blazar_ks_users:
     user: "{{ blazar_keystone_user }}"
     password: "{{ blazar_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+blazar_database_shard: "default"
+blazar_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ blazar_database_name }}"
+      user: "{{ blazar_database_user }}"
+      password: "{{ blazar_database_password }}"
+      shard: "{{ blazar_database_shard }}"
+  delegate_to: "{{ 'blazar-api' if not enable_maxscale | bool else 'maxscale' }}"

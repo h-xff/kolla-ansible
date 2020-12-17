@@ -167,3 +167,20 @@ zun_ks_users:
     user: "{{ zun_keystone_user }}"
     password: "{{ zun_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+zun_database_shard: "default"
+zun_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ zun_database_name }}"
+      user: "{{ zun_database_user }}"
+      password: "{{ zun_database_password }}"
+      shard: "{{ zun_database_shard }}"
+  delegate_to: "{{ 'zun-api' if not enable_maxscale | bool else 'maxscale' }}"
