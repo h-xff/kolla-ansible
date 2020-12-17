@@ -159,3 +159,20 @@ senlin_ks_users:
     user: "{{ senlin_keystone_user }}"
     password: "{{ senlin_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+senlin_database_shard: "default"
+senlin_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ senlin_database_name }}"
+      user: "{{ senlin_database_user }}"
+      password: "{{ senlin_database_password }}"
+      shard: "{{ senlin_database_shard }}"
+  delegate_to: "{{ 'senlin-api' if not enable_maxscale | bool else 'maxscale' }}"

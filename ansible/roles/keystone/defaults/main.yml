@@ -179,3 +179,20 @@ keystone_ks_services:
 # TLS
 ####################
 keystone_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# Database sharding
+####################
+keystone_database_shard: "default"
+keystone_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ keystone_database_name }}"
+      user: "{{ keystone_database_user }}"
+      password: "{{ keystone_database_password }}"
+      shard: "{{ keystone_database_shard }}"
+  delegate_to: "{{ 'keystone' if not enable_maxscale | bool else 'maxscale' }}"
