@@ -5,7 +5,9 @@
     dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups[item]
+  when:
+    - inventory_hostname in groups[gnocchi_services[item].group]
+    # - gnocchi_services[item].enabled | bool
   with_items:
     - "gnocchi-api"
     - "gnocchi-metricd"
@@ -19,7 +21,9 @@
     dest: "{{ node_config_directory }}/{{ item }}/{{ ceph_gnocchi_keyring }}"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups[item]
+  when:
+    - inventory_hostname in groups[gnocchi_services[item].group]
+    # - gnocchi_services[item].enabled | bool
   with_items:
     - "gnocchi-api"
     - "gnocchi-metricd"
@@ -34,7 +38,9 @@
     recurse: yes
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
-  when: inventory_hostname in groups[item]
+  when:
+    - inventory_hostname in groups[gnocchi_services[item].group]
+    # - gnocchi_services[item].enabled | bool
   with_items:
     - "gnocchi-api"
     - "gnocchi-metricd"
