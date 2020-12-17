@@ -144,3 +144,20 @@ cloudkitty_ks_users:
 
 cloudkitty_ks_roles:
   - "{{ cloudkitty_openstack_keystone_default_role }}"
+
+####################
+# Database sharding
+####################
+cloudkitty_database_shard: "default"
+cloudkitty_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ cloudkitty_database_name }}"
+      user: "{{ cloudkitty_database_user }}"
+      password: "{{ cloudkitty_database_password }}"
+      shard: "{{ cloudkitty_database_shard }}"
+  delegate_to: "{{ 'cloudkitty-api' if not enable_maxscale | bool else 'maxscale' }}"

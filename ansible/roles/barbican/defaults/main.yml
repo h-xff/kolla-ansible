@@ -154,3 +154,20 @@ barbican_enabled_notification_topics: "{{ barbican_notification_topics | selecta
 # TLS
 ####################
 barbican_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# Database sharding
+####################
+barbican_database_shard: "default"
+barbican_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ barbican_database_name }}"
+      user: "{{ barbican_database_user }}"
+      password: "{{ barbican_database_password }}"
+      shard: "{{ barbican_database_shard }}"
+  delegate_to: "{{ 'barbican-api' if not enable_maxscale | bool else 'maxscale' }}"
