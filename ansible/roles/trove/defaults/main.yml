@@ -141,3 +141,20 @@ trove_ks_users:
     user: "{{ trove_keystone_user }}"
     password: "{{ trove_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+trove_database_shard: "default"
+trove_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ trove_database_name }}"
+      user: "{{ trove_database_user }}"
+      password: "{{ trove_database_password }}"
+      shard: "{{ trove_database_shard }}"
+  delegate_to: "{{ 'trove-api' if not enable_maxscale | bool else 'maxscale' }}"

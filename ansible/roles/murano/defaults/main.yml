@@ -118,3 +118,20 @@ murano_ks_users:
     user: "{{ murano_keystone_user }}"
     password: "{{ murano_keystone_password }}"
     role: "admin"
+
+####################
+# Database sharding
+####################
+murano_database_shard: "default"
+murano_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ murano_database_name }}"
+      user: "{{ murano_database_user }}"
+      password: "{{ murano_database_password }}"
+      shard: "{{ murano_database_shard }}"
+  delegate_to: "{{ 'murano-api' if not enable_maxscale | bool else 'maxscale' }}"

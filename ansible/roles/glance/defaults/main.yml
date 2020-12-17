@@ -261,3 +261,20 @@ glance_tls_proxy_check_timeout: "10s"
 
 # Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
 glance_tls_proxy_defaults_balance: "roundrobin"
+
+####################
+# Database sharding
+####################
+glance_database_shard: "default"
+glance_database_setup:
+  db_connection:
+    login_host: "{{ database_address }}"
+    login_port: "{{ database_port }}"
+    login_user: "{{ database_user }}"
+    login_password: "{{ database_password }}"
+  databases:
+    - db_name: "{{ glance_database_name }}"
+      user: "{{ glance_database_user }}"
+      password: "{{ glance_database_password }}"
+      shard: "{{ glance_database_shard }}"
+  delegate_to: "{{ 'glance-api' if not enable_maxscale | bool else 'maxscale' }}"
