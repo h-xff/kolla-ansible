@@ -55,7 +55,7 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "cephadm" ]]; then
-        GATE_IMAGES+=",^cinder"
+        GATE_IMAGES+=",^cinder,^gnocchi"
     fi
 
     if [[ $SCENARIO == "zun" ]]; then
