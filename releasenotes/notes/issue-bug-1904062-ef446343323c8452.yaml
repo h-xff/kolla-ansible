@@ -1,0 +1,23 @@
+---
+issues:
+  - |
+    Since Ussuri, there is a bug in how Ceph (RBD) is handled in the
+    Cinder config: ``backend_host`` is missing from the new recommended
+    way to do external Ceph. However, it has been noted that active-active
+    Cinder, that is affected by this omission (single-host ``cinder-volume``
+    is *not*), should not have been configured with ``backend_host`` in the
+    first place but with ``cluster`` and proper coordination.
+    Some users might have customised their config already to address this
+    issue.
+    The Kolla team is investigating the best way to address this for all its
+    users. In the meantime, please ensure that, before [ deploying /
+    upgrading to ] Ussuri or deploying Victoria, the ``backend_host`` is set
+    to its previous (or arbitrary new in case of new deployments) value
+    via a config override.
+    For more details please refer to the referenced bug.
+    Do note this issue affects both new deployments and upgrades.
+    The symptoms are that the volumes become unmanageable until extra
+    admin action is taken.
+    This does *not* affect the data plane though - running virtual machines
+    are *not* affected.
+    `LP#1904062 <https://bugs.launchpad.net/kolla-ansible/+bug/1904062>`__
