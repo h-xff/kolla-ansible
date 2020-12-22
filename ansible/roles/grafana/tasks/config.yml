@@ -102,3 +102,23 @@
     - "prometheus.yaml.j2"
   notify:
     - Restart grafana container
+
+- name: Import Grafana extra dashboards if exists
+  uri:
+    method: POST
+    url: "{{ grafana_internal_endpoint }}/api/dashboards/db"
+    user: "{{ grafana_admin_username }}"
+    password: "{{ grafana_admin_password }}"
+    body_format: json
+    body: >
+      {
+        "dashboard": {{ lookup("file", item) }},
+        "overwrite": true,
+        "message": "Deployed with kolla-ansible"
+      }
+    force_basic_auth: true
+  changed_when: True
+  when:
+    - item is defined
+  with_fileglob:
+    - "{{ node_custom_config }}/grafana/dashboards/*.json"
