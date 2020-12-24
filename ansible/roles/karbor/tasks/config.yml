@@ -82,3 +82,17 @@
     - service.enabled | bool
   notify:
     - Restart karbor-protection container
+
+- name: Coping over karbor-api-paste.ini
+  vars:
+    service_name: 'karbor-api'
+    service: "{{ karbor_services[service_name] }}"
+  template:
+    src: "{{ role_path }}/templates/karbor-api-paste.ini.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/api-paste.ini"
+  register: karbor_api_paste_ini
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart karbor-api container
