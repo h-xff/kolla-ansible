@@ -16,6 +16,7 @@ Contents
    queens
    pike
    ocata
+   newton
 
 
 Indices and tables
