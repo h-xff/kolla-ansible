@@ -284,6 +284,30 @@
     },
     {
       "key": {
+        "uuid": "3c437bbc_289259d5",
+        "filename": "ansible/roles/horizon/templates/local_settings.j2",
+        "patchSetId": 42
+      },
+      "lineNbr": 245,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-01-07T10:40:39Z",
+      "side": 1,
+      "message": "I\u0027ve had a closer look at this. I think the key of this dictionary is purely in horizon, as a way to map items in WEBSSO_CHOICES to items in WEBSSO_IDP_MAPPING. The idp_id part needs to correspond to the name/ID used in keystone. So I suggest we remove the id field from keystone_identity_providers, and do this:\n\nWEBSSO_CHOICES \u003d (\n    (\"credentials\", _(\"Keystone Credentials\")),\n    {% for idp in keystone_identity_providers %}\n    (\"{{ idp.name }}_{{ idp.protocol }}\", \"{{ idp.public_name }}\"),\n    {% endfor %}\n)\n\n# A dictionary of specific identity provider and federation protocol\n# combinations. From the selected authentication mechanism, the value\n# will be looked up as keys in the dictionary. If a match is found,\n# it will redirect the user to a identity provider and federation protocol\n# specific WebSSO endpoint in keystone, otherwise it will use the value\n# as the protocol_id when redirecting to the WebSSO by protocol endpoint.\n# NOTE: The value is expected to be a tuple formatted as: (\u003cidp_id\u003e, \u003cprotocol_id\u003e).\nWEBSSO_IDP_MAPPING \u003d {\n{% for idp in keystone_identity_providers %}\n    \"{{ idp.name }}_{{ idp.protocol }}\": (\"{{ idp.name }}\", \"{{ idp.protocol }}\"),\n{% endfor %}",
+      "parentUuid": "c8393d27_74ceb4d6",
+      "range": {
+        "startLine": 245,
+        "startChar": 31,
+        "endLine": 245,
+        "endChar": 35
+      },
+      "revId": "6141ed34de8f221a523ca83c7c960e81f88f7dbd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "ec9166b4_605bee08",
         "filename": "ansible/roles/keystone/defaults/main.yml",
         "patchSetId": 42
