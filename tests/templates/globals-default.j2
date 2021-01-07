@@ -157,3 +157,18 @@ enable_magnum: "yes"
 enable_trove: "yes"
 enable_octavia: "yes"
 {% endif %}
+
+keystone_identity_providers:
+  - name: "myidp1"
+    id: "myidp1id"
+    openstack_domain: "my-domain"
+    protocol: "openid"
+    identifier: "https://accounts.google.com"
+    public_name: "Authenticate via myidp1"
+    attribute_mapping: "mappingId1"
+    metadata_folder: "{{ ansible_env.HOME }}/keystone-federation/metadata"
+    certificate_file: "{{ ansible_env.HOME }}/keystone-federation/cert.pem"
+
+keystone_identity_mappings:
+  - name: "mappingId1"
+    file: "{{ ansible_env.HOME }}/keystone-federation/rules.json"
