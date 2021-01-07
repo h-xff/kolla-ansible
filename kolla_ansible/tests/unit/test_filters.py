@@ -37,6 +37,58 @@ class TestFilters(unittest.TestCase):
         return self.env.context_class(
             self.env, parent=parent, name='dummy', blocks={})
 
+    def _test_select_volumes_for_services(self, enabled=True):
+        services = {
+            "foo-subservice-1": {
+                "group": "foo-subservice-1",
+                "enabled": True,
+                "volumes": [
+                    "/etc/kolla/foo-subservice-1/:/etc/foo/:ro",
+                    "/etc/localtime:/etc/localtime:ro",
+                    "",
+                    "kolla_logs:/var/log/kolla",
+                    "foo_subservice_1_data:/var/lib/foo"
+                ]
+            },
+            "foo-subservice-2": {
+                "group": "foo-subservice-2",
+                "enabled": False,
+                "volumes": [
+                    "/etc/kolla/foo-subservice-2/:/etc/foo/:ro",
+                    "/etc/localtime:/etc/localtime:ro",
+                    "",
+                    "kolla_logs:/var/log/kolla",
+                    "foo_subservice_2_data:/var/lib/foo",
+                ]
+            },
+            "foo-subservice-3": {
+                "group": "foo-subservice-3",
+                "enabled": True,
+                "volumes": [
+                    "/etc/kolla/foo-subservice-3/:/etc/foo/:ro",
+                ]
+            }
+        }
+        return filters.select_volumes_for_services(self.context,
+                                                   services,
+                                                   enabled=enabled)
+
+    def test_select_volumes_for_services(self):
+        expected = [
+            {"group": "foo-subservice-1", "volume": "kolla_logs"},
+            {"group": "foo-subservice-1", "volume": "foo_subservice_1_data"},
+        ]
+        actual = self._test_select_volumes_for_services()
+        self.assertEqual(expected, actual)
+
+    def test_select_volumes_for_services_disabled(self):
+        expected = [
+            {"group": "foo-subservice-2", "volume": "kolla_logs"},
+            {"group": "foo-subservice-2", "volume": "foo_subservice_2_data"}
+        ]
+        actual = self._test_select_volumes_for_services(enabled=False)
+        self.assertEqual(expected, actual)
+
     def test_service_enabled_true(self):
         service = {
             'enabled': True

@@ -13,9 +13,47 @@
 # under the License.
 
 import jinja2
+import re
 
 from kolla_ansible import exception
 from kolla_ansible.helpers import _call_bool_filter
+
+
+@jinja2.contextfilter
+def select_volumes_for_services(context, services, enabled=True):
+    """Return docker volumes associated with a top level service
+
+    Note that this may include volumes which are shared with
+    other services.
+
+    :param context: Jinja2 Context object.
+    :param service: Service definition, dict.
+    :param enabled: Bool. When true, return volumes for only
+        enabled sub-services. Note that this is different to
+        whether the service is enabled at the top level by an
+        enable_foo_service flag. When false, return only volumes
+        for disabled sub-services. For example, if the Monasca
+        alerting pipeline is disabled, this could be used to
+        return volumes from the Monasca sub-services which relate
+        to the alerting pipeline.
+    :returns: A list of dicts each mapping a service group to a
+        docker volume
+    """
+    # This pattern is used to filter out bind mounts
+    volume_pattern = re.compile('^((?=[^\/]).*):.*$')  # noqa
+    service_volume_mappings = []
+    for service in services:
+        service_state = services[service]['enabled']
+        assert isinstance(service_state, bool)
+        if service_state != enabled:
+            continue
+        for volume in services[service]['volumes']:
+            if not volume_pattern.match(volume):
+                continue
+            service_volume_mappings.append(
+                {'group': services[service]['group'],
+                 'volume': volume.split(':')[0]})
+    return service_volume_mappings
 
 
 @jinja2.contextfilter
@@ -95,4 +133,6 @@ def get_filters():
             service_enabled_and_mapped_to_host),
         "select_services_enabled_and_mapped_to_host": (
             select_services_enabled_and_mapped_to_host),
+        "select_volumes_for_services": (
+            select_volumes_for_services),
     }

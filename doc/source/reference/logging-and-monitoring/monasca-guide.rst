@@ -331,9 +331,8 @@ Monasca will deploy the following Docker containers:
 * Monasca Agent Statsd
 * Monasca API
 * Monasca Log API
-* Monasca Log Transformer (Logstash)
 * Monasca Log Metrics (Logstash)
-* Monasca Log Perister (Logstash)
+* Monasca Log Persister (Logstash)
 * Monasca Notification
 * Monasca Persister
 * Monasca Thresh (Apache Storm topology)

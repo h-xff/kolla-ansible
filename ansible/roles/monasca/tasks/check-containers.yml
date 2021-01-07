@@ -15,3 +15,24 @@
   with_dict: "{{ monasca_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Stop and remove containers for disabled monasca services
+  become: true
+  kolla_docker:
+    action: "stop_and_remove_container"
+    name: "{{ item.value.container_name }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - not item.value.enabled | bool
+  with_dict: "{{ monasca_services }}"
+
+- name: Remove volumes for disabled monasca services
+  become: true
+  kolla_docker:
+    action: "remove_volume"
+    name: "{{ item.volume }}"
+  when:
+    - item.volume != 'kolla_logs'
+    - inventory_hostname in groups[item.group]
+  with_items:
+    - "{{ monasca_services | select_volumes_for_services(enabled=False) }}"
