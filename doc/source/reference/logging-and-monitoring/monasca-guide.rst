@@ -38,6 +38,13 @@ Enable Monasca in ``/etc/kolla/globals.yml``:
 
    enable_monasca: "yes"
 
+If you wish to disable the alerting and notification pipeline to reduce
+resource usage you can set ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+   monasca_enable_alerting_pipeline: "false"
+
 Currently Monasca is only supported using the ``source`` install type Kolla
 images. If you are using the ``binary`` install type you should set the
 following override in ``/etc/kolla/globals.yml``:
@@ -320,7 +327,7 @@ System requirements and performance impact
 Monasca will deploy the following Docker containers:
 
 * Apache Kafka
-* Apache Storm
+* Apache Storm (optional)
 * Apache Zookeeper
 * Elasticsearch
 * Grafana
@@ -333,9 +340,9 @@ Monasca will deploy the following Docker containers:
 * Monasca Log API
 * Monasca Log Metrics (Logstash, optional, deprecated)
 * Monasca Log Persister (Logstash)
-* Monasca Notification
+* Monasca Notification (optional)
 * Monasca Persister
-* Monasca Thresh (Apache Storm topology)
+* Monasca Thresh (Apache Storm topology, optional)
 
 In addition to these, Monasca will also utilise Kolla deployed MariaDB,
 Keystone, Memcached and HAProxy/Keepalived. The Monasca Agent containers
@@ -351,6 +358,10 @@ in a production environment, you will need at least 32GB RAM and a recent
 multi-core CPU. You will also need enough space to store metrics and logs,
 and to buffer these in Kafka. Whilst Kafka is happy with spinning disks,
 you will likely want to use SSDs to back InfluxDB and Elasticsearch.
+
+If resources are tight, it is possible to disable the alerting and
+notification pipeline which removes the need for Apache Storm, Monasca
+Thresh and Monasca Notification. This can have a significant effect.
 
 Security impact
 ~~~~~~~~~~~~~~~

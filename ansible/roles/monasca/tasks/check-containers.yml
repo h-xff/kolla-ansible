@@ -36,3 +36,33 @@
     - inventory_hostname in groups[item.group]
   with_items:
     - "{{ monasca_services | select_volumes_for_services(enabled=False) }}"
+
+- name: Include vars from Storm
+  include_vars:
+    file: ../../storm/defaults/main.yml
+
+- name: Stop and remove containers for Storm services
+  become: true
+  kolla_docker:
+    action: "stop_and_remove_container"
+    name: "{{ item.value.container_name }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - not enable_storm | bool
+  with_dict: "{{ storm_services }}"
+
+- name: Remove volumes for disabled Storm services
+  become: true
+  kolla_docker:
+    action: "remove_volume"
+    name: "{{ item.volume }}"
+  when:
+    - item.volume != 'kolla_logs'
+    - inventory_hostname in groups[item.group]
+    - not enable_storm | bool
+  with_items:
+    - "{{ storm_services | select_volumes_for_services }}"
+
+- name: Include vars from Monasca to overwrite any conflicting Storm vars
+  include_vars:
+    file: ../defaults/main.yml
