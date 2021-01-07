@@ -331,7 +331,7 @@ Monasca will deploy the following Docker containers:
 * Monasca Agent Statsd
 * Monasca API
 * Monasca Log API
-* Monasca Log Metrics (Logstash)
+* Monasca Log Metrics (Logstash, optional, deprecated)
 * Monasca Log Persister (Logstash)
 * Monasca Notification
 * Monasca Persister
