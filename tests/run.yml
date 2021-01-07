@@ -194,6 +194,28 @@
               dest: ironic-agent.kernel
       when: scenario == "ironic"
 
+    - name: ensure keystone federation config directory exists
+      file:
+        path: "{{ ansible_env.HOME }}/keystone-federation/metadata"
+        state: directory
+
+    - name: ensure keystone federation config exists
+      file:
+        path: "{{ ansible_env.HOME }}/keystone-federation/{{ item }}"
+        state: touch
+      with_items:
+        - cert.pem
+        - metadata
+        - metadata/x.client
+        - metadata/x.conf
+        - metadata/x.provider
+
+    - name: ensure keystone federation mapping rules exist
+      copy:
+        content: |
+          []
+        dest: "{{ ansible_env.HOME }}/keystone-federation/rules.json"
+
     - name: ensure /etc/ansible exists
       file:
         path: /etc/ansible
