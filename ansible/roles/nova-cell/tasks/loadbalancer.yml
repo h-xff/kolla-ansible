@@ -121,3 +121,12 @@
             backend_http_extra:
               - "timeout tunnel {{ haproxy_nova_serialconsole_proxy_tunnel_timeout }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "nova-cell"
+    project_database_shard: "{{ nova_cell_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
