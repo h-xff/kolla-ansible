@@ -137,13 +137,13 @@ nova_cell_serialproxy_group: 'nova-serialproxy'
 ####################
 # Database
 ####################
-nova_cell_database_admin_user: "{{ database_user }}"
+nova_cell_database_admin_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_cell_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
 nova_cell_database_admin_password: "{{ database_password }}"
 
 nova_cell_database_name: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else 'nova' }}"
 nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
 nova_cell_database_password: '{{ nova_database_password }}'
-nova_cell_database_address: "{% if nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address }}{% endif %}"
+nova_cell_database_address: "{% if not enable_proxysql | bool and nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% elif enable_proxysql | bool and nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address }}{% endif %}"
 nova_cell_database_port: '{{ database_port }}'
 
 # Ideally, the cell conductors would not have access to the API database.
@@ -156,6 +156,26 @@ nova_api_database_address: "{{ database_address | put_address_in_context('url') 
 
 # Optional group for cell database. If this is not defined, then the top level database is used.
 # nova_cell_database_group:
+
+####################
+# Database sharding
+####################
+nova_cell_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_cell_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+nova_cell_database_shard_id: "{{ nova_database_shard_id | int }}"
+# If nova-cell is used and proxied through proxysql
+# define nova_cell_database_shard_id to shard_id
+# where cell's DB will be installed.
+#
+# If nova-cell is not used and DBs are proxied
+# through proxysql shards are same:
+#  - nova_cell_database_shard_id = nova_database_shard_id
+nova_cell_database_shard:
+  users:
+    - user: "{{ nova_cell_database_user }}"
+      password: "{{ nova_cell_database_password }}"
+  rules:
+    - schema: "{{ nova_cell_database_name }}"
+      shard_id: "{{ nova_cell_database_shard_id }}"
 
 ####################
 # RabbitMQ
