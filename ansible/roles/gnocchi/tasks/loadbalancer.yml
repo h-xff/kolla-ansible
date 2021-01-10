@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ gnocchi_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "gnocchi"
+    project_database_shard: "{{ gnocchi_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
