@@ -57,6 +57,20 @@ vitrage_database_user: "{% if use_preconfigured_databases | bool and use_common_
 vitrage_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
 ####################
+# Database sharding
+####################
+vitrage_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ vitrage_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+vitrage_database_shard:
+  project: vitrage
+  users:
+    - user: "{{ vitrage_database_user }}"
+      password: "{{ vitrage_database_password }}"
+  rules:
+    - schema: "{{ vitrage_database_name }}"
+      shard_id: "{{ vitrage_database_shard_id }}"
+
+
+####################
 # Docker
 ####################
 
