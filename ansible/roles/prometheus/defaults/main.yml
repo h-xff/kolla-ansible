@@ -101,6 +101,20 @@ prometheus_services:
 prometheus_mysql_exporter_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}prometheus{% endif %}"
 
 ####################
+# Database sharding
+####################
+prometheus_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ prometheus_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+prometheus_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
+prometheus_database_shard:
+  users:
+    - user: "{{ prometheus_database_user }}"
+      password: "{{ prometheus_database_password }}"
+  rules:
+    - schema: "{{ prometheus_database_name }}"
+      shard_id: "{{ prometheus_database_shard_id }}"
+
+
+####################
 # Blackbox
 ####################
 
