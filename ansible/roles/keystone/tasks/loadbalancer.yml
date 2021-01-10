@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ keystone_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "keystone"
+    project_database_shard: "{{ keystone_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
