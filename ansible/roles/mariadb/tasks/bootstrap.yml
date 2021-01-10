@@ -6,10 +6,5 @@
     - not mariadb_shard_cluster_exists | bool
     - inventory_hostname == groups[mariadb_shard][0]
 
-- include_tasks: sharding.yml
-  when:
-    - mariadb_shard_cluster_exists | bool
-    - inventory_hostname == groups[mariadb_shard][0]
-
 - include_tasks: recover_cluster.yml
   when: mariadb_recover | default(False)
