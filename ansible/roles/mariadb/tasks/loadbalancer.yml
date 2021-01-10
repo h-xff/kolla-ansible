@@ -1,21 +1,17 @@
 ---
-- name: Gather info about mariadb shard users
+- name: Gather info about mariadb shards
   vars:
     shard_id: "{{ hostvars[item]['database_shard_id'] | default('1') }}"
     shard_user: "shard_{{ shard_id }}"
+    shard_name: "{{ shard_user }}"
     shard_password: "{{ database_password }}"
   set_fact:
-    mariadb_database_shard_users: >
-            {{ mariadb_database_shard_users | default({}) | combine(
-               { shard_user: { 'shard': shard_id, 'user': shard_user, 'password': shard_password } })
-            }}
+    mariadb_database_shard: >
+      {{ mariadb_database_shard | default({}) | combine(
+          { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
+      }}
   tags: always
   with_items: "{{ groups['mariadb'] }}"
-
-- name: Count mariadb shards
-  set_fact:
-    mariadb_database_shard_count: "{{ mariadb_database_shard_users | length | int }}"
-  tags: always
 
 - name: "Configure haproxy for {{ project_name }}"
   import_role:
@@ -24,14 +20,14 @@
     project_services: "{{ mariadb_services }}"
   tags: always
   when:
-    - mariadb_database_shard_count == 1
+    - mariadb_database_shard | length | int == 1
     - not enable_proxysql | bool
 
 - name: "Configure proxysql for {{ project_name }}"
   import_role:
     name: proxysql-config
   vars:
-    database_users: "{{ mariadb_database_shard_users }}"
-    service_name: "mariadb"
+    project: "mariadb"
+    project_database_shard: "{{ { 'users': mariadb_database_shard.values() | list , 'project': 'mariadb'} }}"
   tags: always
   when: enable_proxysql | bool
