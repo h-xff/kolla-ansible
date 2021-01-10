@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ grafana_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "grafana"
+    project_database_shard: "{{ grafana_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
