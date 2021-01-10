@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ cloudkitty_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "cloudkitty"
+    project_database_shard: "{{ cloudkitty_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
