@@ -30,6 +30,20 @@ panko_database_user: "{% if use_preconfigured_databases | bool and use_common_ma
 panko_database_mysql_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
 ####################
+# Database sharding
+####################
+panko_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ panko_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+panko_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
+panko_database_shard:
+  users:
+    - user: "{{ panko_database_user }}"
+      password: "{{ panko_database_password }}"
+  rules:
+    - schema: "{{ panko_database_name }}"
+      shard_id: "{{ panko_database_shard_id }}"
+
+
+####################
 # Docker
 ####################
 panko_install_type: "{{ kolla_install_type }}"
