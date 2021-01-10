@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ nova_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "nova"
+    project_database_shard: "{{ nova_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
