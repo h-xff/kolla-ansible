@@ -5,3 +5,12 @@
   vars:
     project_services: "{{ blazar_services }}"
   tags: always
+
+- name: "Configure proxysql for {{ project_name }}"
+  import_role:
+    name: proxysql-config
+  vars:
+    project: "blazar"
+    project_database_shard: "{{ blazar_database_shard }}"
+  tags: always
+  when: enable_proxysql | bool
