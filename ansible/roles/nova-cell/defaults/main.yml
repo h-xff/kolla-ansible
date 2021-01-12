@@ -248,7 +248,7 @@ nova_compute_ironic_image: "{{ docker_registry ~ '/' if docker_registry else '' 
 nova_compute_ironic_tag: "{{ nova_tag }}"
 nova_compute_ironic_image_full: "{{ nova_compute_ironic_image }}:{{ nova_compute_ironic_tag }}"
 
-nova_libvirt_dimensions: "{{ default_container_dimensions }}"
+nova_libvirt_dimensions: "{{ default_container_dimensions  | dict2items | rejectattr('key', 'equalto', 'cpuset_cpus') | list | items2dict }}"
 nova_ssh_dimensions: "{{ default_container_dimensions }}"
 nova_novncproxy_dimensions: "{{ default_container_dimensions }}"
 nova_spicehtml5proxy_dimensions: "{{ default_container_dimensions }}"
