@@ -110,6 +110,17 @@ enable_hacluster: "yes"
 
 {% if scenario == "cells" %}
 enable_cells: "yes"
+enable_proxysql: "yes"
+nova_cell_database_shard:
+  users:
+    - user: "{{ nova_cell_database_user }}"
+      password: "{{ nova_cell_database_password }}"
+  rules:
+{% for host in hostvars %}
+{% set cell_name = 'cell' ~ loop.index %}
+    - schema: "nova_{{ cell_name }}"
+      shard_id: "{{ loop.index0 % 2 }}"
+{% endfor %}
 {% endif %}
 
 {% if scenario == "mariadb" %}
