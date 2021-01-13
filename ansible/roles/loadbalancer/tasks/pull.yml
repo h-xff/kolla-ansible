@@ -1,5 +1,5 @@
 ---
-- name: Pulling haproxy images
+- name: Pulling loadbalancer images
   become: true
   kolla_docker:
     action: "pull_image"
@@ -8,4 +8,4 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-  with_dict: "{{ haproxy_services }}"
+  with_dict: "{{ loadbalancer_services }}"
