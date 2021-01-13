@@ -151,8 +151,14 @@ control
 {% endif %}
 {% endfor %}
 
-[haproxy:children]
+[loadbalancer:children]
 network
+
+[keepalived:children]
+loadbalancer
+
+[haproxy:children]
+loadbalancer
 
 [mariadb:children]
 control
