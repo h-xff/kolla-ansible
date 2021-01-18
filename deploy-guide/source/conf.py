@@ -54,7 +54,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = u'Kolla-Ansible'
+project = u'Kolla Ansible'
 bug_tag = u'deploy-guide'
 copyright = u'2016, OpenStack contributors'
 

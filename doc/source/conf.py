@@ -75,7 +75,7 @@ htmlhelp_basename = '%sdoc' % project
 latex_documents = [
     ('index',
      'doc-%s.tex' % project,
-     u'%s Documentation' % project,
+     u'Kolla Ansible Documentation',
      u'OpenStack Foundation', 'manual'),
 ]
 
