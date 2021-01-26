@@ -66,14 +66,12 @@
 
         - name: download ara sqlite
           synchronize:
-            src: "{{ ansible_env.HOME }}/.ara/ansible.sqlite"
+            src: "{{ ansible_env.HOME }}/.ara/server/ansible.sqlite"
             dest: "{{ zuul.executor.log_root }}/{{ inventory_hostname }}/ara-report/"
             mode: pull
 
         - name: Generate HTML from ARA database
-          command: "ara generate html {{ ansible_env.HOME }}/ara-html"
-          environment:
-            ARA_DATABASE: "sqlite:///{{ ansible_env.HOME }}/.ara/ansible.sqlite"
+          command: "ara-manage generate {{ ansible_env.HOME }}/ara-html"
 
         - name: Download ARA HTML
           synchronize:
