@@ -2,7 +2,7 @@
 # additional groups are for more control of the environment.
 [control]
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }} mariadb_shard_id={{ loop.index0 % 2 }}
 {% endfor %}
 
 [network]
@@ -42,6 +42,7 @@ nova_cell_compute_group = {{ cell_name }}
 nova_cell_conductor_group = {{ cell_name }}
 nova_cell_novncproxy_group = {{ cell_name }}
 nova_novncproxy_port = {{ 6080 + loop.index0 }}
+nova_cell_database_shard_id={{ loop.index0 % 2 }}
 
 {% endfor %}
 {% endif %}
