@@ -55,7 +55,7 @@ execution, which is described in
 
    .. code-block:: console
 
-      sudo apt install python3-dev libffi-dev gcc libssl-dev
+      sudo apt install python3-dev libffi-dev gcc libssl-dev python-docker
 
 Install dependencies using a virtual environment
 ------------------------------------------------
