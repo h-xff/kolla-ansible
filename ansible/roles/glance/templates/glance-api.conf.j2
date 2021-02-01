@@ -51,6 +51,7 @@ username = {{ glance_keystone_user }}
 password = {{ glance_keystone_password }}
 cafile = {{ openstack_cacert }}
 
+memcache_use_advanced_pool = True
 memcache_security_strategy = ENCRYPT
 memcache_secret_key = {{ memcache_secret_key }}
 memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
