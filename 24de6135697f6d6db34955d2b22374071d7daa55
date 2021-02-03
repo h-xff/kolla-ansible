@@ -106,6 +106,24 @@
       "revId": "24de6135697f6d6db34955d2b22374071d7daa55",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "9f78010c_1f11e320",
+        "filename": "doc/source/contributor/setup-identity-provider.rst",
+        "patchSetId": 51
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-02-03T16:09:48Z",
+      "side": 1,
+      "message": "Oops, I was checking keystone admin error log but it is actually in the public one. It has this error:\n\noidc_metadata_provider_is_valid: requested issuer (https://localhost:8080/auth/realms/new_realm) does not match the \"issuer\" value in the provider metadata file: http://localhost:8080/auth/realms/new_realm\n\nI tried putting http://localhost:8080/auth/realms/new_realm into the input and it did get me to keycloak, but it says:\n\nWe are sorry...\n\nInvalid parameter: redirect_uri\n\nWSGI config:\n\n\u003cVirtualHost *:5000\u003e\n    WSGIDaemonProcess keystone-public processes\u003d1 threads\u003d1 user\u003dkeystone group\u003dkeystone display-name\u003d%{GROUP}\n    WSGIProcessGroup keystone-public\n    WSGIScriptAlias / /usr/bin/keystone-wsgi-public\n    WSGIApplicationGroup %{GLOBAL}\n    WSGIPassAuthorization On\n    \u003cIfVersion \u003e\u003d 2.4\u003e\n      ErrorLogFormat \"%{cu}t %M\"\n    \u003c/IfVersion\u003e\n    ErrorLog \"/var/log/kolla/keystone/keystone-apache-public-error.log\"\n    LogFormat \"%{X-Forwarded-For}i %l %u %t \\\"%r\\\" %\u003es %b %D \\\"%{Referer}i\\\" \\\"%{User-Agent}i\\\"\" logformat\n    CustomLog \"/var/log/kolla/keystone/keystone-apache-public-access.log\" logformat\n\n\n    OIDCClaimPrefix \"OIDC-\"\n    OIDCClaimDelimiter \";\"\n    OIDCResponseType \"id_token\"\n    OIDCScope \"openid email profile\"\n    OIDCMetadataDir /etc/httpd/metadata\n    OIDCCryptoPassphrase BTB3S4FotVSc8o6jvSRBNcNuY4MVb2jqNXAMll9v\n    OIDCRedirectURI http://192.168.33.2:5000/redirect_uri\n\n    \u003cLocation ~ \"/redirect_uri\"\u003e\n      Require valid-user\n      AuthType openid-connect\n    \u003c/Location\u003e\n\n    \u003cLocation /v3/auth/OS-FEDERATION/websso/openid\u003e\n      Require valid-user\n      AuthType openid-connect\n    \u003c/Location\u003e\n\n    \u003cLocationMatch /v3/auth/OS-FEDERATION/identity_providers/new_realm/protocols/openid/websso\u003e\n      Require valid-user\n      AuthType openid-connect\n    \u003c/LocationMatch\u003e\n\n        \u003cLocationMatch /v3/OS-FEDERATION/identity_providers/new_realm/protocols/openid/auth\u003e\n      Require valid-user\n      AuthType auth-openidc\n    \u003c/LocationMatch\u003e\n\u003c/VirtualHost\u003e",
+      "parentUuid": "d4686ec9_ae5eaf23",
+      "revId": "24de6135697f6d6db34955d2b22374071d7daa55",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
     }
   ]
 }
