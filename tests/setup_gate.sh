@@ -42,8 +42,10 @@ function prepare_images {
         return
     fi
 
+    local common_images="^chrony,^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox"
+
     if [[ $SCENARIO != "bifrost" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^chrony,^heat,^placement"
+        GATE_IMAGES="$common_images,^glance,^heat,^horizon,^keystone,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^placement,^rabbitmq"
     else
         GATE_IMAGES="bifrost"
     fi
@@ -81,16 +83,15 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "mariadb" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb"
+        GATE_IMAGES="$common_images,^mariadb"
     fi
 
     if [[ $SCENARIO == "prometheus-efk" ]]; then
-        GATE_IMAGES="^cron,^elasticsearch,^fluentd,^grafana,^haproxy,^keepalived,^kibana,^kolla-toolbox,^mariadb,^memcached,^prometheus,^rabbitmq"
+        GATE_IMAGES="$common_images,^elasticsearch,^grafana,^horizon,^kibana,^mariadb,^memcached,^prometheus,^rabbitmq"
     fi
 
     if [[ $SCENARIO == "monasca" ]]; then
-        # FIXME(mgoddard): No need for OpenStack core images.
-        GATE_IMAGES+=",^elasticsearch,^influxdb,^kafka,^kibana,^logstash,^monasca,^storm,^zookeeper"
+        GATE_IMAGES="$common_images,^elasticsearch,^influxdb,^kafka,^keystone,^kibana,^logstash,^memcached,^monasca,^storm,^zookeeper"
     fi
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
 [profiles]
