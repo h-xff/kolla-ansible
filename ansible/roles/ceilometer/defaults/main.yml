@@ -180,6 +180,15 @@ ceilometer_ks_users:
     password: "{{ ceilometer_keystone_password }}"
     role: "admin"
 
+ceilometer_ks_roles: []
+
+ceilometer_swift_user_role:
+  project: "service"
+  user: "{{ ceilometer_keystone_user }}"
+  role: "ResellerAdmin"
+
+ceilometer_ks_user_roles: "{{ [ceilometer_swift_user_role] if enable_swift | bool else [] }}"
+
 ####################
 # Backend
 ####################
