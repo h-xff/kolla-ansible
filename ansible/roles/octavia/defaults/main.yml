@@ -57,13 +57,6 @@ octavia_services:
     dimensions: "{{ octavia_worker_dimensions }}"
     healthcheck: "{{ octavia_worker_healthcheck }}"
 
-octavia_required_roles:
-  - load-balancer_observer
-  - load-balancer_global_observer
-  - load-balancer_member
-  - load-balancer_admin
-  - load-balancer_quota_admin
-
 
 ####################
 # Database
@@ -234,6 +227,15 @@ octavia_ks_users:
     user: "{{ octavia_keystone_user }}"
     password: "{{ octavia_keystone_password }}"
     role: "admin"
+
+octavia_required_roles:
+  - load-balancer_observer
+  - load-balancer_global_observer
+  - load-balancer_member
+  - load-balancer_admin
+  - load-balancer_quota_admin
+octavia_ks_roles: "{{ octavia_required_roles }}"
+octavia_ks_user_roles: []
 
 ####################
 # Kolla
