@@ -18,3 +18,11 @@
       Current version is {{ ansible_version.full }} which is not supported.
   run_once: true
   when: ansible_version_host is version(ansible_version_min, '<') or ansible_version_host is version(ansible_version_max, '>')
+
+- name: Gather package facts
+  package_facts:
+
+- name: Check if rsync is installed
+  fail:
+    msg: Rsync is not installed on this host
+  when: "'rsync' not in ansible_facts.packages"

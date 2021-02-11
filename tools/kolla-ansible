@@ -62,6 +62,14 @@ function check_environment_coherence {
         echo "ERROR: Ansible version should be between $ANSIBLE_VERSION_MIN and $ANSIBLE_VERSION_MAX. Current version is $ANSIBLE_VERSION_HOST which is not supported."
         exit 1
     fi
+
+    local rsync_location
+    rsync_location=$(which rsync)
+
+    if [[ $? -ne 0 ]]; then
+        echo "ERROR: Rsync is not installed" >&2
+        exit 1
+    fi
 }
 
 function find_base_dir {
