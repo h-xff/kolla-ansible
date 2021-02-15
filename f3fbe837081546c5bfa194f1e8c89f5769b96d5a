@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "c25bb20e_34f1cc30",
+        "filename": "ansible/roles/keystone/defaults/main.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2021-02-15T20:44:31Z",
+      "side": 1,
+      "message": "This part of making connections to keystone sticky is only required for external URLs as you can\u0027t get no-interactive connections from Openstack cli or sdk with oidc the way you could get it with ECP SAML2 (To my knowledge).\n\nThe only available scenario is if your internal network isn’t a vrf or a private non-routable network and so your admins/operators use that network to directly connect internally to the internal network the way services do it, which is a security concerns if not an issue.",
+      "revId": "f3fbe837081546c5bfa194f1e8c89f5769b96d5a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ffa79d04_7207ba29",
+        "filename": "ansible/roles/keystone/defaults/main.yml",
+        "patchSetId": 57
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2021-02-15T20:44:31Z",
+      "side": 1,
+      "message": "As stated upper on previous patchset, balance source is performing full sticky sessions, meaning that if your node is down your user won’t be able to authenticate as HAProxy will consider the cookie as invalidating the eventual redirect to the remaining node. Additionally if your customer IP change (lease expiration etc, which us highly probable for client side desktop/laptop/phone) the session won’t be valid anymore and you’ll have to login again.\n\nIt would be better to use roundrobin or leastconn with a session cookie, that would let HAProxy to appropriately let you contact the correct backend if the node you were connecting from died or if the lease of your client expired.\n\nAdditionally, there is an optional extra option that can be used to be more deterministic on the way HAproxy is handling the backend chosen for your session which is: hash-type that can be set to many options such as consistent / map-based / sdbm, etc (see haproxy doc about that).\nWe use consistent on our side but that could be something up to the operators to choose.",
+      "revId": "f3fbe837081546c5bfa194f1e8c89f5769b96d5a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    }
+  ]
+}
