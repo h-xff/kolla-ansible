@@ -93,7 +93,8 @@ backend {{ service_name }}_back
         {% for host in groups[host_group] %}
             {% set host_name = hostvars[host]['ansible_hostname'] %}
             {% set host_ip = 'api' | kolla_address(host) %}
-    server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check_final }} {{ backend_tls_info }}
+    {% set service_weight = 'haproxy_' + service_name + '_weight' %}
+    server {{ host_name }} {{ host_ip }}:{{ listen_port }} {{ haproxy_health_check_final }} {{ backend_tls_info }}{% if hostvars[host][service_weight] is defined %} weight {{ hostvars[host][service_weight] }}{% endif %}
         {% endfor %}
     {% endif %}
 {% endmacro %}
