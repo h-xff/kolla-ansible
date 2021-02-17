@@ -174,6 +174,12 @@
     - ansible_os_family == "Debian"
     - enable_chrony | bool
 
+- name: Get status of chronyd apparmor profile
+  command: apparmor_status --json
+  become: True
+  register: apparmor_status
+  ignore_errors: True
+
 - name: Remove apparmor profile for chrony
   command: apparmor_parser -R /etc/apparmor.d/usr.sbin.chronyd
   become: True
@@ -181,6 +187,8 @@
     - ansible_os_family == "Debian"
     - enable_chrony | bool
     - apparmor_chronyd_profile.stat.exists
+    - apparmor_status is succeeded
+    - (apparmor_status.stdout | from_json).profiles["/usr/sbin/chronyd"] | default(false)
 
 - name: Create docker group
   group:
