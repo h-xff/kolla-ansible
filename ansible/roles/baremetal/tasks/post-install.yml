@@ -158,6 +158,14 @@
   register: apparmor_libvirtd_disable_profile
   when: ansible_distribution == "Ubuntu"
 
+- name: Get status of libvirtd apparmor profile
+  command: apparmor_status --json
+  become: True
+  register: apparmor_libvirtd_status
+  ignore_errors: True
+  when:
+    - ansible_os_family == "Ubuntu"
+
 - name: Remove apparmor profile for libvirt
   command: apparmor_parser -R /etc/apparmor.d/usr.sbin.libvirtd
   become: True
@@ -165,11 +173,22 @@
     - ansible_distribution == "Ubuntu"
     - apparmor_libvirtd_profile.stat.exists
     - not apparmor_libvirtd_disable_profile.stat.exists
+    - apparmor_libvirtd_status is succeeded
+    - (apparmor_libvirtd_status.stdout | from_json).profiles["/usr/sbin/libvirtd"] | default(false)
 
 - name: Get stat of chronyd apparmor profile
   stat:
     path: /etc/apparmor.d/usr.sbin.chronyd
   register: apparmor_chronyd_profile
+  when:
+    - ansible_os_family == "Debian"
+    - enable_chrony | bool
+
+- name: Get status of chronyd apparmor profile
+  command: apparmor_status --json
+  become: True
+  register: apparmor_status
+  ignore_errors: True
   when:
     - ansible_os_family == "Debian"
     - enable_chrony | bool
@@ -181,6 +200,8 @@
     - ansible_os_family == "Debian"
     - enable_chrony | bool
     - apparmor_chronyd_profile.stat.exists
+    - apparmor_status is succeeded
+    - (apparmor_status.stdout | from_json).profiles["/usr/sbin/chronyd"] | default(false)
 
 - name: Create docker group
   group:
