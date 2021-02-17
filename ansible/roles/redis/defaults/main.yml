@@ -17,6 +17,8 @@ redis_services:
     volumes: "{{ redis_sentinel_default_volumes + redis_sentinel_extra_volumes }}"
     dimensions: "{{ redis_sentinel_dimensions }}"
 
+redis_replication_syntax: "{{ 'slave' if kolla_base_distro in ['centos','rhel'] and ansible_distribution_major_version is version(8, '<') else 'replica' }}"
+
 ####################
 # Docker
 ####################
