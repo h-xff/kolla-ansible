@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "8ca7f748_830ce1d6",
+        "filename": "ansible/roles/baremetal/tasks/post-install.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 33105
+      },
+      "writtenOn": "2021-02-18T12:31:19Z",
+      "side": 1,
+      "message": "I will say not in debian 10 that has it enabled by default. What I am not 100% sure is what is happening with previous versions that do not have this by default and not even have chrony by default (but ntp I guess). In that case we will still fail on the apparmor_status --json parsing and will skip removal anyway.\nSo I guess we could totally get rid of this and also the corresponding when condition.",
+      "parentUuid": "d1596f4f_8f8d5936",
+      "range": {
+        "startLine": 169,
+        "startChar": 0,
+        "endLine": 175,
+        "endChar": 26
+      },
+      "revId": "45425046ff75c82384880929cae1ad18faf5b57e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "84422ac6_dbc95517",
         "filename": "ansible/roles/baremetal/tasks/post-install.yml",
         "patchSetId": 3
@@ -48,6 +72,30 @@
     },
     {
       "key": {
+        "uuid": "4dcbf73d_e4111e8e",
+        "filename": "ansible/roles/baremetal/tasks/post-install.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 33105
+      },
+      "writtenOn": "2021-02-18T12:31:19Z",
+      "side": 1,
+      "message": "Absolutely. For that I _may_ change the commit message slightly.\nWhat is good, is that libvirt does not come out of the box for debian, and chrony does since Buster. So just not sure if we want to do this here, or in a new change request?",
+      "parentUuid": "84422ac6_dbc95517",
+      "range": {
+        "startLine": 177,
+        "startChar": 8,
+        "endLine": 177,
+        "endChar": 46
+      },
+      "revId": "45425046ff75c82384880929cae1ad18faf5b57e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "ab4de433_f0c66dbd",
         "filename": "ansible/roles/baremetal/tasks/post-install.yml",
         "patchSetId": 3
@@ -59,6 +107,24 @@
       "writtenOn": "2021-02-18T09:28:46Z",
       "side": 1,
       "message": "when: \u003e-\n  (ansible_os_family \u003d\u003d \"Debian\" and enable_chrony | bool) or\n  ansible_distribution \u003d\u003d \"Ubuntu\"",
+      "revId": "45425046ff75c82384880929cae1ad18faf5b57e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "09f5cdb9_7bc8dcde",
+        "filename": "ansible/roles/baremetal/tasks/post-install.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 33105
+      },
+      "writtenOn": "2021-02-18T12:31:19Z",
+      "side": 1,
+      "message": "We could indeed pick up Ubuntu, but to be honest I didn\u0027t test it on Ubuntu, this is why I did not make the change for it. I presume this may be similar as in Debian, but I am not 100% sure.\nWe can definitely this change but I then also wonder why not to check if chrony is enabled for Ubuntu? I would assume enable_chrony needs to be true and then ansible_os_family \u003d\u003d \"Debian\" or ansible_os_family \u003d\u003d \"Ubuntu\".\n\nMaybe rather this?\n\nwhere:\n - (ansible_os_family \u003d\u003d \"Debian\" or ansible_os_family \u003d\u003d \"Ubuntu\") | bool) and enable_chrony\n - the rest...\nOr more readable:\n- (ansible_os_family \u003d\u003d \"Debian\" or ansible_os_family \u003d\u003d \"Ubuntu\") | bool)\n- enable_chrony\n...",
+      "parentUuid": "ab4de433_f0c66dbd",
       "revId": "45425046ff75c82384880929cae1ad18faf5b57e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
