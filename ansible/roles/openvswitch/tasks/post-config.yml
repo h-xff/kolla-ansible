@@ -15,3 +15,45 @@
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
+
+- name: Configure OVSDB settings for OVN
+  block:
+    - name: Create br-int bridge on OpenvSwitch
+      command: >
+        docker exec openvswitch_vswitchd ovs-vsctl --may-exist
+        add-br br-int -- set Bridge br-int fail-mode=secure
+      when: inventory_hostname in groups['ovn-controller']
+
+    - name: Set OVN encapsulation settings
+      command: >
+        docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch .
+        external_ids:ovn-encap-ip={{ tunnel_interface_address }}
+        external_ids:ovn-encap-type=geneve
+        external_ids:ovn-remote={{ ovn_sb_connection }}
+      when: inventory_hostname in groups['ovn-controller']
+
+    - name: Set OVN bridge mappings
+      vars:
+        ovn_mappings: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}"
+      command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external_ids:ovn-bridge-mappings={{ ovn_mappings }}
+      when:
+        - inventory_hostname in groups["ovn-controller-network"]
+          or (inventory_hostname in groups["ovn-controller-compute"] and computes_need_external_bridge | bool)
+
+    - name: Enable chassis as gateway
+      command: docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch . external-ids:ovn-cms-options="enable-chassis-as-gw"
+      when: inventory_hostname in groups["ovn-controller-network"]
+
+    - name: Ensure chassis as gateway is disabled where required
+      command: docker exec openvswitch_vswitchd ovs-vsctl remove Open_vSwitch . external-ids ovn-cms-options
+      when: inventory_hostname not in groups["ovn-controller-network"]
+
+    - name: Set OVN remote probe interval
+      command: >
+        docker exec openvswitch_vswitchd ovs-vsctl set Open_vSwitch .
+        external_ids:ovn-remote-probe-interval={{ ovn_remote_probe_interval }}
+      when:
+        - inventory_hostname in groups["ovn-controller"]
+
+  when: neutron_plugin_agent == "ovn"
+  become: true
