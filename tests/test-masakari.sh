@@ -17,7 +17,7 @@ function test_masakari_logged {
 
     # NOTE:(gtrellu) Masakari client/API has a bug which generate a mismatch
     # between what the client send and what the API should received.
-    CLIENT_OPTS="--os-ha-api-version 1.0"
+    CLIENT_OPTS=""
 
     # Get the first Nova compute
     if ! HYPERVISOR=$(openstack hypervisor list -f value -c 'Hypervisor Hostname' | head -n1); then
