@@ -11,7 +11,9 @@ copy_logs() {
     rm ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
     mkdir ${LOG_DIR}/system_configs/
     cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,docker,systemd} ${LOG_DIR}/system_configs/
-    cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
+    shopt -s extglob
+    cp -rvnL /var/log/!(kolla) ${LOG_DIR}/system_logs/
+    shopt -u extglob
 
 
     if [[ -x "$(command -v journalctl)" ]]; then
