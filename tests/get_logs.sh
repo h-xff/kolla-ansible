@@ -2,6 +2,8 @@
 
 set +o errexit
 
+set -o xtrace
+
 copy_logs() {
     LOG_DIR=/tmp/logs
 
@@ -125,6 +127,8 @@ copy_logs() {
     done
 
     chmod -R 777 ${LOG_DIR}
+
+    du -m ${LOG_DIR}
 }
 
 copy_logs
