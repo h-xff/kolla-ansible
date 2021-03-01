@@ -48,6 +48,10 @@
         disk_type: "{{ ceph_storetype if scenario in ['ceph-ansible'] else scenario }}"
         ceph_storetype: "{{ hostvars[inventory_hostname].get('ceph_osd_storetype') }}"
 
+    # Configure docker to use the buildset registry.
+    - import_role:
+        name: use-buildset-registry
+
 - hosts: primary
   any_errors_fatal: true
   vars:
@@ -69,14 +73,14 @@
         network_mode: host
   environment: "{{ pip_user_path_env }}"
   tasks:
-    - name: detect whether need build images
-      set_fact:
-        need_build_image: true
-      when:
-        # NOTE(yoctozepto): if there is any tested change that does not belong to kolla-ansible,
-        # then kolla images should be built
-        - item.project.short_name != "kolla-ansible"
-      with_items: "{{ zuul['items'] }}"
+      # - name: detect whether need build images
+      #   set_fact:
+      #     need_build_image: true
+      #   when:
+      #     # NOTE(yoctozepto): if there is any tested change that does not belong to kolla-ansible,
+      #     # then kolla images should be built
+      #     - item.project.short_name != "kolla-ansible"
+      #   with_items: "{{ zuul['items'] }}"
 
     # NOTE(yoctozepto): required to template template_overrides.j2 for Zuul
     - name: Include kolla Zuul vars if building new images

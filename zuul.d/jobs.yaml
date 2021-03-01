@@ -2,6 +2,10 @@
 - job:
     name: kolla-ansible-centos8-source
     parent: kolla-ansible-base
+    dependencies:
+      # This dependency ensures that images have been built and pushed to the
+      # intermediate registry before this job starts.
+      - kolla-build-centos8-source
     nodeset: kolla-ansible-centos8
     vars:
       base_distro: centos

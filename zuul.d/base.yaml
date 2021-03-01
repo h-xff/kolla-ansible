@@ -1,10 +1,19 @@
 ---
 - job:
     name: kolla-ansible-base
+    # https://opendev.org/opendev/base-jobs/src/commit/9cb192eba62b2bfc7e0cf1d06d07a669182bbaee/zuul.d/jobs.yaml#L222
+    # This parent job pulls images from the intermediate registry to the
+    # buildset registry.
+    parent: opendev-buildset-registry-consumer
+    dependencies:
+      # https://opendev.org/opendev/base-jobs/src/commit/9cb192eba62b2bfc7e0cf1d06d07a669182bbaee/zuul.d/jobs.yaml#L144
+      # This dependency ensures that the registry is deployed before this job
+      # starts, and that it continues to run for the lifetime of this job.
+      - opendev-buildset-registry
     pre-run: tests/pre.yml
     run: tests/run.yml
     post-run: tests/post.yml
-    attempts: 5
+    attempts: 1
     timeout: 7200
     post-timeout: 1800
     required-projects:
