@@ -1,10 +1,13 @@
 ---
 - job:
     name: kolla-ansible-base
+    parent: opendev-buildset-registry-consumer
+    dependencies:
+      - opendev-buildset-registry
     pre-run: tests/pre.yml
     run: tests/run.yml
     post-run: tests/post.yml
-    attempts: 5
+    attempts: 1
     timeout: 7200
     post-timeout: 1800
     required-projects:
