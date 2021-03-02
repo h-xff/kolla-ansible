@@ -16,6 +16,10 @@ docker_yum_gpgkey: "{{ docker_yum_url }}/gpg"
 docker_yum_gpgcheck: true
 docker_yum_package: "docker-ce"
 
+# Restarting docker on all controllers usually breaks mariadb
+# which can stop traffic for new ovs flows
+docker_update_throttle: 1
+
 customize_etc_hosts: True
 
 create_kolla_user: True

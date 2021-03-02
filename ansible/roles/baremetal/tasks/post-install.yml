@@ -201,11 +201,17 @@
     state: started
   become: True
 
+# If controllers are already running things like mariadb
+# break, which in turn stops ovs being able to find new
+# flows, and tenant traffic gets disrupted.
+# So if containers are running, restart nodes very slowly
+
 - name: Restart docker
   service:
     name: docker
     state: restarted
   become: True
+  throttle: docker_restart_throttle
   when: docker_configured.changed or docker_reloaded.changed
 
 - name: Enable docker
