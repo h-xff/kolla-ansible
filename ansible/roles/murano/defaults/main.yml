@@ -9,6 +9,7 @@ murano_services:
     image: "{{ murano_api_image_full }}"
     volumes: "{{ murano_api_default_volumes + murano_api_extra_volumes }}"
     dimensions: "{{ murano_api_dimensions }}"
+    healthcheck: "{{ murano_api_healthcheck }}"
     haproxy:
       murano_api:
         enabled: "{{ enable_murano }}"
@@ -27,6 +28,7 @@ murano_services:
     image: "{{ murano_engine_image_full }}"
     volumes: "{{ murano_engine_default_volumes + murano_engine_extra_volumes }}"
     dimensions: "{{ murano_engine_dimensions }}"
+    healthcheck: "{{ murano_engine_healthcheck }}"
 
 
 ####################
@@ -53,6 +55,32 @@ murano_engine_image_full: "{{ murano_engine_image }}:{{ murano_engine_tag }}"
 
 murano_api_dimensions: "{{ default_container_dimensions }}"
 murano_engine_dimensions: "{{ default_container_dimensions }}"
+
+murano_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
+murano_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+murano_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+murano_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+murano_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ murano_api_port }}"]
+murano_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+murano_api_healthcheck:
+  interval: "{{ murano_api_healthcheck_interval }}"
+  retries: "{{ murano_api_healthcheck_retries }}"
+  start_period: "{{ murano_api_healthcheck_start_period }}"
+  test: "{% if murano_api_enable_healthchecks | bool %}{{ murano_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ murano_api_healthcheck_timeout }}"
+
+murano_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
+murano_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+murano_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+murano_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+murano_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port murano-engine {{ om_rpc_port }}"]
+murano_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+murano_engine_healthcheck:
+  interval: "{{ murano_engine_healthcheck_interval }}"
+  retries: "{{ murano_engine_healthcheck_retries }}"
+  start_period: "{{ murano_engine_healthcheck_start_period }}"
+  test: "{% if murano_engine_enable_healthchecks | bool %}{{ murano_engine_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ murano_engine_healthcheck_timeout }}"
 
 murano_api_default_volumes:
   - "{{ node_config_directory }}/murano-api/:{{ container_config_directory }}/:ro"
