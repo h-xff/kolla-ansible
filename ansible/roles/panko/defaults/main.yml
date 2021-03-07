@@ -9,6 +9,7 @@ panko_services:
     image: "{{ panko_api_image_full }}"
     volumes: "{{ panko_api_default_volumes + panko_api_extra_volumes }}"
     dimensions: "{{ panko_api_dimensions }}"
+    healthcheck: "{{ panko_api_healthcheck }}"
     haproxy:
       panko_api:
         enabled: "{{ enable_panko }}"
@@ -37,6 +38,19 @@ panko_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 panko_api_tag: "{{ openstack_tag }}"
 panko_api_image_full: "{{ panko_api_image }}:{{ panko_api_tag }}"
 panko_api_dimensions: "{{ default_container_dimensions }}"
+
+panko_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
+panko_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+panko_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+panko_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+panko_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ panko_api_port }}"]
+panko_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+panko_api_healthcheck:
+  interval: "{{ panko_api_healthcheck_interval }}"
+  retries: "{{ panko_api_healthcheck_retries }}"
+  start_period: "{{ panko_api_healthcheck_start_period }}"
+  test: "{% if panko_api_enable_healthchecks | bool %}{{ panko_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ panko_api_healthcheck_timeout }}"
 
 panko_api_default_volumes:
   - "{{ node_config_directory }}/panko-api/:{{ container_config_directory }}/:ro"
