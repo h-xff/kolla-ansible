@@ -9,6 +9,7 @@ influxdb_services:
     image: "{{ influxdb_image_full }}"
     volumes: "{{ influxdb_default_volumes + influxdb_extra_volumes }}"
     dimensions: "{{ influxdb_dimensions }}"
+    healthcheck: "{{ influxdb_healthcheck }}"
     haproxy:
       influxdb_http:
         enabled: "{{ enable_influxdb }}"
@@ -33,6 +34,19 @@ influxdb_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker
 influxdb_tag: "{{ openstack_tag }}"
 influxdb_image_full: "{{ influxdb_image }}:{{ influxdb_tag }}"
 influxdb_dimensions: "{{ default_container_dimensions }}"
+
+influxdb_enable_healthchecks: "{{ enable_container_healthchecks }}"
+influxdb_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+influxdb_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+influxdb_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+influxdb_healthcheck_test: ["CMD-SHELL", "healthcheck_listen influxd {{ influxdb_http_port }}"]
+influxdb_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+influxdb_healthcheck:
+  interval: "{{ influxdb_healthcheck_interval }}"
+  retries: "{{ influxdb_healthcheck_retries }}"
+  start_period: "{{ influxdb_healthcheck_start_period }}"
+  test: "{% if influxdb_enable_healthchecks | bool %}{{ influxdb_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ influxdb_healthcheck_timeout }}"
 
 influxdb_default_volumes:
   - "{{ node_config_directory }}/influxdb/:{{ container_config_directory }}/:ro"
