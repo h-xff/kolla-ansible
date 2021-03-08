@@ -10,6 +10,7 @@ telegraf_services:
     group: "telegraf"
     volumes: "{{ telegraf_default_volumes + telegraf_extra_volumes }}"
     dimensions: "{{ telegraf_dimensions }}"
+    healthcheck: "{{ telegraf_healthcheck }}"
 
 ####################
 # Docker
@@ -19,6 +20,19 @@ telegraf_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker
 telegraf_tag: "{{ openstack_tag }}"
 telegraf_image_full: "{{ telegraf_image }}:{{ telegraf_tag }}"
 telegraf_dimensions: "{{ default_container_dimensions }}"
+
+telegraf_enable_healthchecks: "{{ enable_container_healthchecks }}"
+telegraf_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+telegraf_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+telegraf_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+telegraf_healthcheck_test: ["CMD-SHELL", "healthcheck_port telegraf {{ influxdb_http_port }}"]
+telegraf_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+telegraf_healthcheck:
+  interval: "{{ telegraf_healthcheck_interval }}"
+  retries: "{{ telegraf_healthcheck_retries }}"
+  start_period: "{{ telegraf_healthcheck_start_period }}"
+  test: "{% if telegraf_enable_healthchecks | bool %}{{ telegraf_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ telegraf_healthcheck_timeout }}"
 
 telegraf_default_volumes:
   - "{{ node_config_directory }}/telegraf/:{{ container_config_directory }}/:ro"
