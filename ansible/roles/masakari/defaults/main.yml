@@ -9,6 +9,7 @@ masakari_services:
     image: "{{ masakari_api_image_full }}"
     volumes: "{{ masakari_api_default_volumes + masakari_api_extra_volumes }}"
     dimensions: "{{ masakari_api_dimensions }}"
+    healthcheck: "{{ masakari_api_healthcheck }}"
     haproxy:
       masakari_api:
         enabled: "{{ enable_masakari }}"
@@ -27,6 +28,7 @@ masakari_services:
     image: "{{ masakari_engine_image_full }}"
     volumes: "{{ masakari_engine_default_volumes + masakari_engine_extra_volumes }}"
     dimensions: "{{ masakari_engine_dimensions }}"
+    healthcheck: "{{ masakari_engine_healthcheck }}"
   masakari-instancemonitor:
     container_name: masakari_instancemonitor
     group: masakari-monitors
@@ -70,6 +72,32 @@ masakari_extra_volumes: "{{ default_extra_volumes }}"
 masakari_api_extra_volumes: "{{ masakari_extra_volumes }}"
 masakari_engine_extra_volumes: "{{ masakari_extra_volumes }}"
 masakari_instancemonitor_extra_volumes: "{{ masakari_extra_volumes }}"
+
+masakari_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
+masakari_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+masakari_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+masakari_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+masakari_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ masakari_api_port }}"]
+masakari_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+masakari_api_healthcheck:
+  interval: "{{ masakari_api_healthcheck_interval }}"
+  retries: "{{ masakari_api_healthcheck_retries }}"
+  start_period: "{{ masakari_api_healthcheck_start_period }}"
+  test: "{% if masakari_api_enable_healthchecks | bool %}{{ masakari_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ masakari_api_healthcheck_timeout }}"
+
+masakari_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
+masakari_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+masakari_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+masakari_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+masakari_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port masakari-engine {{ om_rpc_port }}"]
+masakari_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+masakari_engine_healthcheck:
+  interval: "{{ masakari_engine_healthcheck_interval }}"
+  retries: "{{ masakari_engine_healthcheck_retries }}"
+  start_period: "{{ masakari_engine_healthcheck_start_period }}"
+  test: "{% if masakari_engine_enable_healthchecks | bool %}{{ masakari_engine_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ masakari_engine_healthcheck_timeout }}"
 
 masakari_api_default_volumes:
   - "{{ node_config_directory }}/masakari-api/:{{ container_config_directory }}/:ro"
