@@ -73,6 +73,7 @@ def main():
     names = module.params.get('name')
     if names and not isinstance(names, list):
         names = [names]
+    names = [item for sublist in names for item in sublist]
     for container in containers:
         for container_name in container['Names']:
             # remove '/' prefix character

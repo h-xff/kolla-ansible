@@ -5,9 +5,10 @@
     shard_name: "shard_{{ shard_id }}"
     shard_user: "root_{{ shard_name }}"
     shard_password: "{{ database_password }}"
+    shard_role: "{{ hostvars[item]['mariadb_shard_id'] | default('node') }}"
     ip: "{{ 'api' | kolla_address(item) }}"
   set_fact:
-    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip }] }}"
+    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip, 'role': shard_role }] }}"
     mariadb_database_shard: >
       {{ mariadb_database_shard | default({}) | combine(
           { shard_name: { 'user': shard_user, 'password': shard_password, 'shard_id': shard_id } })
