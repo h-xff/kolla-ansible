@@ -1,5 +1,5 @@
 ---
-- name: Check mariadb containers
+- name: Check mariadb node containers
   become: true
   kolla_docker:
     action: "compare_container"
@@ -11,6 +11,32 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - item.value.role in mariadb_shard_role
+    - item.value.role == 'node'
   with_dict: "{{ mariadb_services }}"
   notify:
     - "restart {{ item.key }}"
+
+- name: Check mariadb arbitrator containers
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_services[service_name] }}"
+    env:
+      MARIADB_SHARD_ID: "{{ item | int }}"
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    name: "mariadb_arbitrator_{{ item }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    environment: "{{ env }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - service.role in mariadb_shard_role
+  with_items: "{{ mariadb_shard_arbitrator_ids }}"
+  register: mariadb_arbitrator_check_containers
+  notify:
+    - "restart mariadb-arbitrator"
