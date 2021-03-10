@@ -178,6 +178,8 @@
   when:
     - bootstrap_host is defined
     - bootstrap_host != inventory_hostname
+    - item.value.role in mariadb_shard_role
+    - item.value.role == 'node'
 
 - name: Wait for slave MariaDB
   wait_for:
@@ -208,6 +210,8 @@
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
+    - item.value.role in mariadb_shard_role
+    - item.value.role == 'node'
 
 - name: Wait for master mariadb
   wait_for:
