@@ -230,6 +230,24 @@
     },
     {
       "key": {
+        "uuid": "165564d2_4e832a47",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "Check L128 reply.",
+      "parentUuid": "8787b1c9_fa35b4ac",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "b4800b2d_b19812e9",
         "filename": "ansible/roles/mariadb/defaults/main.yml",
         "patchSetId": 40
@@ -300,6 +318,30 @@
     },
     {
       "key": {
+        "uuid": "2494858b_dd2ac828",
+        "filename": "ansible/roles/mariadb/handlers/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "No, this is haproxy user and I didn\u0027t changed anything here, and I can\u0027t.\nYou have to support also users which are not using clustercheck for check backend liveness when using haproxy - haproxy itself can\u0027t use user with password.\n\nCheck below : \n\n\"option {% if enable_mariadb_clustercheck | bool %}httpchk{% else %}mysql-check user haproxy post-41{% endif %}\"\n\nIf user is using clustercheck, he can also use password ..but for backward compatibility you have to set password to \"\".\n\nWhy are you commenting code which is already reviewed, merged, and not changed in my review ?",
+      "parentUuid": "5b95f81b_abbefd20",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 61,
+        "endChar": 18
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "d808f6bf_f21d0b89",
         "filename": "ansible/roles/mariadb/tasks/loadbalancer.yml",
         "patchSetId": 40
@@ -311,6 +353,24 @@
       "writtenOn": "2021-03-09T14:48:09Z",
       "side": 1,
       "message": "This needs a comment, so that I don\u0027t have to go through the mental steps to work out that although it looks wrong, it should mostly work.\n\nThe mariadb_shard_id in role defaults does not get included in hostvars, so generally only customisations will be in the list. We might assume that they are non-zero, but I think it would be safer to filter out zeroes here.\n\nAlso, see comment in defaults file for an alternative.",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d5577745_35117b61",
+        "filename": "ansible/roles/mariadb/tasks/loadbalancer.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "This is bad, Radoslaw rewrote my original task.\nI will add a comment and change to my original task.",
+      "parentUuid": "d808f6bf_f21d0b89",
       "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
@@ -340,6 +400,30 @@
     },
     {
       "key": {
+        "uuid": "996cd96d_e8d583b1",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "Well, I agree with you, but in fact there are new groups created - from ansible view, so actually there is a change.\n\nBut yes, agree this should be green ...but if this will be changed to \"changed_when: false\" , I would prefer to change it also in whole kolla-ansible.",
+      "parentUuid": "a02d067c_2e0ad0ec",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 36
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "6fd72320_119d0a69",
         "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
         "patchSetId": 40
@@ -351,6 +435,24 @@
       "writtenOn": "2021-03-09T14:48:09Z",
       "side": 1,
       "message": "Have you tested the recovery command with multiple clusters? I expect it would need to recover all clusters simultaneously, rather than just one?",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d328b9f6_f9ca1407",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "If I remember, i tested ..but I will not put my hand in the fire for that.\nWill try again.",
+      "parentUuid": "6fd72320_119d0a69",
       "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
@@ -380,6 +482,30 @@
     },
     {
       "key": {
+        "uuid": "721233c3_2448e28d",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "Will check.",
+      "parentUuid": "637f4e57_bcaf606e",
+      "range": {
+        "startLine": 21,
+        "startChar": 2,
+        "endLine": 21,
+        "endChar": 16
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "97edda57_ba560e9a",
         "filename": "ansible/roles/mariadb/tasks/register.yml",
         "patchSetId": 40
@@ -391,6 +517,24 @@
       "writtenOn": "2021-03-09T14:48:09Z",
       "side": 1,
       "message": "Having two users with root privileges per cluster might make some people nervous. Would it make sense to remove the normal root account for sharded clusters? Or use the option \u0027Disallow root login remotely?\u0027 during mysql_secure_installation?",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b93d3a33_a11518f5",
+        "filename": "ansible/roles/mariadb/tasks/register.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-03-10T12:43:39Z",
+      "side": 1,
+      "message": "Of course, I can remove root user ..but you should not affect users which potentionally can have some scripts with root user.",
+      "parentUuid": "97edda57_ba560e9a",
       "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
