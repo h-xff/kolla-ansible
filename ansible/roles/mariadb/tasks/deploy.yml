@@ -3,11 +3,14 @@
 
 - import_tasks: check-containers.yml
 
-- import_tasks: bootstrap.yml
+- include_tasks: bootstrap.yml
+  when: '"node" in mariadb_shard_role'
 
 - name: Flush handlers
   meta: flush_handlers
 
-- import_tasks: register.yml
+- include_tasks: register.yml
+  when: '"node" in mariadb_shard_role'
 
-- import_tasks: check.yml
+- include_tasks: check.yml
+  when: '"node" in mariadb_shard_role'

@@ -10,6 +10,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - item.value.role in mariadb_shard_role
   with_dict: "{{ mariadb_services }}"
 
 - name: Ensuring database backup config directory exists
@@ -23,6 +24,22 @@
   when:
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host
+
+- name: Ensuring arbitrator config subdir exists
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_services[service_name] }}"
+  file:
+    path: "{{ node_config_directory }}/mariadb-arbitrator/shards"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - service.role in mariadb_shard_role
 
 - name: Copying over my.cnf for mariabackup
   merge_configs:
@@ -48,6 +65,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - item.value.role in mariadb_shard_role
   with_dict: "{{ mariadb_services }}"
   notify:
     - "restart {{ item.key }}"
@@ -79,8 +97,28 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+    - service.role in mariadb_shard_role
   notify:
     - restart mariadb
+
+- name: Copying over garbd.cfg
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_services[service_name] }}"
+    arbitrator_shard_id: "{{ item }}"
+  template:
+    src: "garbd.cfg.j2"
+    dest: "{{ node_config_directory }}/mariadb-arbitrator/shards/garbd-shard-{{ item }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - service.role in mariadb_shard_role
+  with_items: "{{ mariadb_shard_arbitrator_ids }}"
+  register: mariadb_arbitrator_garbd_conf
+  notify:
+    - restart mariadb-arbitrator
 
 - name: Copying over wsrep-notify.sh
   template:
@@ -91,6 +129,7 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - item.value.role in mariadb_shard_role
   with_dict: "{{ mariadb_services }}"
   notify:
     - restart mariadb
@@ -107,5 +146,6 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+    - service.role in mariadb_shard_role
   notify:
     - restart mariadb-clustercheck
