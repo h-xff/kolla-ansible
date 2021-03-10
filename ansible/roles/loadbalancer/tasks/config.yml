@@ -2,9 +2,10 @@
 - name: Get info about mariadb shards and their backends
   vars:
     shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(0) }}"
+    shard_role: "{{ hostvars[item]['mariadb_role'] | default('node') }}"
     ip: "{{ 'api' | kolla_address(item) }}"
   set_fact:
-    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip }] }}"
+    mariadb_backends_info: "{{ mariadb_backends_info|default([]) + [{ 'shard': shard_id, 'hostname': item, 'ip': ip, 'role': shard_role }] }}"
   with_items: "{{ groups['mariadb'] }}"
 
 - name: Ensuring config directories exist
