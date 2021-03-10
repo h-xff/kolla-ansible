@@ -49,6 +49,53 @@
     },
     {
       "key": {
+        "uuid": "b7d7557c_80e6cf10",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 40
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "It\u0027s more the term shard that I object to, since it would be possible to deploy completely separate DB clusters with this patch. This could be useful for Cells. TBH I don\u0027t care that much 😊",
+      "parentUuid": "8cbf4783_2985478f",
+      "range": {
+        "startLine": 7,
+        "startChar": 28,
+        "endLine": 7,
+        "endChar": 34
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d614fabd_acdefee5",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "Remove me.",
+      "range": {
+        "startLine": 364,
+        "startChar": 0,
+        "endLine": 364,
+        "endChar": 31
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "184eed60_d6c7ebb3",
         "filename": "ansible/roles/mariadb/defaults/main.yml",
         "patchSetId": 40
@@ -78,6 +125,24 @@
       "side": 1,
       "message": "Sorry, don\u0027t understand, can u exlain what do u think ?",
       "parentUuid": "184eed60_d6c7ebb3",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "76554731_794b8dac",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "This is what I was thinking of:\n\nenabled: \"{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool and mariadb_shard_id \u003d\u003d 0 }}\"\n\nAlthough I looked at the logic in the haproxy-config role and the enable flag is checked on the haproxy host, not the backends, so it wouldn\u0027t work.",
+      "parentUuid": "3c17c5fe_f3443c05",
       "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
@@ -154,6 +219,30 @@
       "side": 1,
       "message": "Yes, sure, I have it as variable ..but not in this review. I changed in review for proxysql support ..in this point there is not support for different user ..so not changed.\n\nAnd not to mention that this can be removed if proxysql will be used as only LB solution, clustercheck is only used in haproxy to check mariadb node. Below you can find how it is defined in proxysql review.\n\n  mariadb-clustercheck:\n    container_name: mariadb_clustercheck\n    group: \"{{ mariadb_shard_group }}\"\n    enabled: \"{{ enable_mariadb_clustercheck | bool }}\"\n    image: \"{{ mariadb_clustercheck_image_full }}\"\n    volumes: \"{{ mariadb_clustercheck_default_volumes + mariadb_clustercheck_extra_volumes }}\"\n    dimensions: \"{{ mariadb_clustercheck_dimensions }}\"\n    environment:\n      MYSQL_USERNAME: \"{{ mariadb_monitor_user }}\"\n      MYSQL_PASSWORD: \"{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}\"\n      MYSQL_HOST: \"{{ api_interface_address }}\"",
       "parentUuid": "967ecc7c_854ed859",
+      "range": {
+        "startLine": 46,
+        "startChar": 23,
+        "endLine": 46,
+        "endChar": 30
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "494805f6_ed314bf6",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "mariadb_monitor_user is in group_vars/all.yml in this patch.",
+      "parentUuid": "95c9bd8e_4cf7774a",
       "range": {
         "startLine": 46,
         "startChar": 23,
@@ -295,6 +384,30 @@
     },
     {
       "key": {
+        "uuid": "6cbf6390_bb17c3a2",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "As a deployer who is not using proxysql, I would question why there are two users with full privileges - root and root_0. In the proxysql case there is at least an explanation, but I don\u0027t think we should impose it on other users.\n\nPerhaps if the default value for mariadb_shard_id was None, it would make the difference between sharding and not sharding clearer. This can be defined as follows:\n\n  mariadb_shard_id:",
+      "parentUuid": "0839bad5_a143d9a6",
+      "range": {
+        "startLine": 127,
+        "startChar": 0,
+        "endLine": 128,
+        "endChar": 60
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "5b95f81b_abbefd20",
         "filename": "ansible/roles/mariadb/handlers/main.yml",
         "patchSetId": 40
@@ -330,6 +443,30 @@
       "side": 1,
       "message": "No, this is haproxy user and I didn\u0027t changed anything here, and I can\u0027t.\nYou have to support also users which are not using clustercheck for check backend liveness when using haproxy - haproxy itself can\u0027t use user with password.\n\nCheck below : \n\n\"option {% if enable_mariadb_clustercheck | bool %}httpchk{% else %}mysql-check user haproxy post-41{% endif %}\"\n\nIf user is using clustercheck, he can also use password ..but for backward compatibility you have to set password to \"\".\n\nWhy are you commenting code which is already reviewed, merged, and not changed in my review ?",
       "parentUuid": "5b95f81b_abbefd20",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 61,
+        "endChar": 18
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "af158bf6_f7fa31df",
+        "filename": "ansible/roles/mariadb/handlers/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "Because you added mariadb_monitor_password in passwords.yml, I assumed you were using it inconsistently. Perhaps that variable should be in a later patch.",
+      "parentUuid": "2494858b_dd2ac828",
       "range": {
         "startLine": 60,
         "startChar": 0,
@@ -448,6 +585,30 @@
     },
     {
       "key": {
+        "uuid": "5c60f892_a62c1eee",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "+1 for changing in other places",
+      "parentUuid": "51824995_e1cf8299",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 36
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "6fd72320_119d0a69",
         "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
         "patchSetId": 40
@@ -530,6 +691,30 @@
     },
     {
       "key": {
+        "uuid": "a085e862_d611ef99",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "To be clear, the task will work, but only one file will be removed, for the shard of the host that runs the task.",
+      "parentUuid": "721233c3_2448e28d",
+      "range": {
+        "startLine": 21,
+        "startChar": 2,
+        "endLine": 21,
+        "endChar": 16
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "97edda57_ba560e9a",
         "filename": "ansible/roles/mariadb/tasks/register.yml",
         "patchSetId": 40
@@ -559,6 +744,70 @@
       "side": 1,
       "message": "Of course, I can remove root user ..but you should not affect users which potentionally can have some scripts with root user.",
       "parentUuid": "97edda57_ba560e9a",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "599da9f5_2629a0da",
+        "filename": "ansible/roles/mariadb/tasks/register.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "Indeed. Another option is to lock down the root_* users privileges, but that would prevent admins getting a full privilege account to any shard via proxysql.",
+      "parentUuid": "b93d3a33_a11518f5",
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f8a76f79_5abb6e10",
+        "filename": "ansible/roles/mariadb/tasks/register.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "Hard code to haproxy?",
+      "range": {
+        "startLine": 27,
+        "startChar": 16,
+        "endLine": 27,
+        "endChar": 36
+      },
+      "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "9b0358a2_46bd21c2",
+        "filename": "etc/kolla/passwords.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-10T13:42:20Z",
+      "side": 1,
+      "message": "Remove me",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 25
+      },
       "revId": "07d1c7d95b5b8d7829e1ab96e101fb77fe20f5c3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
