@@ -56,7 +56,7 @@ function check_grafana {
 function check_prometheus {
     # Query prometheus graph, and check that the returned page looks like a
     # prometheus page.
-    PROMETHEUS_URL=${OS_AUTH_URL%:*}:9091/graph
+    PROMETHEUS_URL=${OS_AUTH_URL%:*}:9091
     output_path=$1
     args=(
         --include
@@ -66,10 +66,13 @@ function check_prometheus {
     if [[ "$TLS_ENABLED" = "True" ]]; then
         args+=(--cacert $OS_CACERT)
     fi
-    if ! curl "${args[@]}" $PROMETHEUS_URL > $output_path; then
+    if ! curl "${args[@]}" $PROMETHEUS_URL/graph > $output_path; then
         return 1
     fi
     if ! grep '<title>Prometheus' $output_path >/dev/null; then
+        return 1
+    fi
+    if ! curl "${args[@]}" $PROMETHEUS_URL/api/v1/query?query=rabbitmq_channel_consumers | grep rabbitmq_channel_consumers; then
         return 1
     fi
 }
