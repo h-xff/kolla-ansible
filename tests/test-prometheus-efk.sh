@@ -72,6 +72,7 @@ function check_prometheus {
     if ! grep '<title>Prometheus' $output_path >/dev/null; then
         return 1
     fi
+    curl http://192.0.2.1:15692/metrics
 }
 
 function test_kibana {
