@@ -10,6 +10,7 @@
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+      MYSQL_USERNAME: "haproxy"
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
@@ -102,6 +103,7 @@
     name: "{{ service.container_name }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
     environment: "{{ service.environment }}"
   listen:
     - restart mariadb-clustercheck
