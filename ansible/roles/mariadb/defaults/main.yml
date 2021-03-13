@@ -9,6 +9,7 @@ mariadb_services:
     image: "{{ mariadb_image_full }}"
     volumes: "{{ mariadb_default_volumes + mariadb_extra_volumes }}"
     dimensions: "{{ mariadb_dimensions }}"
+    healthcheck: "{{ mariadb_healthcheck }}"
     haproxy:
       mariadb:
         enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
@@ -42,6 +43,7 @@ mariadb_services:
     image: "{{ mariadb_clustercheck_image_full }}"
     volumes: "{{ mariadb_clustercheck_default_volumes + mariadb_clustercheck_extra_volumes }}"
     dimensions: "{{ mariadb_clustercheck_dimensions }}"
+    healthcheck: "{{ mariadb_clustercheck_healthcheck }}"
     environment:
       MYSQL_USERNAME: "haproxy"
       MYSQL_PASSWORD: ""
@@ -75,6 +77,32 @@ mariadb_clustercheck_image_full: "{{ mariadb_clustercheck_image }}:{{ mariadb_cl
 
 mariadb_dimensions: "{{ default_container_dimensions }}"
 mariadb_clustercheck_dimensions: "{{ default_container_dimensions }}"
+
+mariadb_enable_healthchecks: "{{ enable_container_healthchecks }}"
+mariadb_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+mariadb_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+mariadb_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+mariadb_healthcheck_test: ["CMD-SHELL", "healthcheck_listen {{ mariadb_port }}"]
+mariadb_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+mariadb_healthcheck:
+  interval: "{{ mariadb_healthcheck_interval }}"
+  retries: "{{ mariadb_healthcheck_retries }}"
+  start_period: "{{ mariadb_healthcheck_start_period }}"
+  test: "{% if mariadb_enable_healthchecks | bool %}{{ mariadb_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ mariadb_healthcheck_timeout }}"
+
+mariadb_clustercheck_enable_healthchecks: "{{ enable_container_healthchecks }}"
+mariadb_clustercheck_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+mariadb_clustercheck_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+mariadb_clustercheck_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+mariadb_clustercheck_healthcheck_test: ["CMD-SHELL", "healthcheck_listen xinetd {{ mariadb_clustercheck_port }}"]
+mariadb_clustercheck_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+mariadb_clustercheck_healthcheck:
+  interval: "{{ mariadb_clustercheck_healthcheck_interval }}"
+  retries: "{{ mariadb_clustercheck_healthcheck_retries }}"
+  start_period: "{{ mariadb_clustercheck_healthcheck_start_period }}"
+  test: "{% if mariadb_clustercheck_enable_healthchecks | bool %}{{ mariadb_clustercheck_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ mariadb_clustercheck_healthcheck_timeout }}"
 
 mariadb_default_volumes:
   - "{{ node_config_directory }}/mariadb/:{{ container_config_directory }}/:ro"
