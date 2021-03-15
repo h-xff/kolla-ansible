@@ -38,8 +38,16 @@
        logstash_prefix {{ kibana_log_prefix }}
        flush_interval 15s
        reconnect_on_error true
+<<<<<<< HEAD   (e8d94e Refactor fluentd syslog logging)
        buffer_type file
        buffer_path /var/lib/fluentd/data/elasticsearch.buffer/{{ item.facility }}.*
+=======
+       suppress_type_name true
+       <buffer>
+         @type file
+         path /var/lib/fluentd/data/elasticsearch.buffer/{{ item.facility }}.*
+       </buffer>
+>>>>>>> CHANGE (5fadf5 Fix fluentd v1 buffer syntax issue)
   </store>
 {% elif enable_monasca | bool %}
   <store>
@@ -52,11 +60,11 @@
      domain_id default
      project_name {{ monasca_control_plane_project }}
      message_field_name Payload
-     buffer_type file
-     buffer_path /var/lib/fluentd/data/monasca.buffer/{{ item.facility }}.*
      max_retry_wait 1800s
      disable_retry_limit true
      <buffer>
+       @type file
+       path /var/lib/fluentd/data/monasca.buffer/{{ item.facility }}.*
        chunk_limit_size 8m
      </buffer>
   </store>
