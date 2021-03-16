@@ -51,7 +51,7 @@ control
 {% for host in hostvars %}
 {% set cell_name = 'cell' ~ loop.index %}
 [{{ cell_name }}]
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }} mariadb_shard_id={{ loop.index0 % 2 }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} ansible_user=kolla ansible_ssh_private_key_file={{ ansible_env.HOME ~ '/.ssh/id_rsa_kolla' }} {% if loop.index < 3 %}mariadb_shard_id=0 mariadb_role=node{% endif %}{% if loop.index == 3 %}mariadb_shard_ids=0,1 mariadb_role=arbitrator{% endif %}{% if loop.index > 3 %}mariadb_shard_id=1 mariadb_role=node{% endif %}
 
 [{{ cell_name }}:vars]
 nova_cell_name = {{ cell_name }}
@@ -59,7 +59,7 @@ nova_cell_compute_group = {{ cell_name }}
 nova_cell_conductor_group = {{ cell_name }}
 nova_cell_novncproxy_group = {{ cell_name }}
 nova_novncproxy_port = {{ 6080 + loop.index0 }}
-nova_cell_database_shard_id = {{ loop.index0 % 2 }}
+nova_cell_database_shard_id = {% if loop.index < 4 %}0{% endif %}{% if loop.index > 3 %}1{% endif %}
 
 {% endfor %}
 {% endif %}
