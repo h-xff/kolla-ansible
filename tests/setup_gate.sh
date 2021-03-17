@@ -105,7 +105,17 @@ EOF
 
     mkdir -p /tmp/logs/build
 
+    # FIXME(kevko): This is a hacky workaround to fix CI which
+    # was broken after the following patches:
+    # - https://review.opendev.org/c/openstack/kolla-ansible/+/689870
+    # - https://review.opendev.org/c/openstack/kolla-ansible/+/751795
+    sudo mkdir -p /etc/registry-local
     sudo docker run -d -p 4000:5000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
+    sudo docker cp registry:/etc/docker/registry/config.yml /etc/registry-local/
+    sudo sed -i 's/  addr: :5000/  addr: :4000/g' /etc/registry-local/config.yml
+    sudo docker stop registry
+    sudo docker rm registry
+    sudo docker run -d --net host --restart=always -v /opt/kolla_registry/:/var/lib/registry -v /etc/registry-local/config.yml:/etc/docker/registry/config.yml --name registry registry:2
 
     python3 -m venv ~/kolla-venv
     . ~/kolla-venv/bin/activate
