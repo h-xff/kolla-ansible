@@ -50,8 +50,12 @@ docker_namespace: "lokolla"
 docker_registry: "primary:4000"
 openstack_tag: "{{ build_image_tag }}"
 {% else %}
-# use docker hub images
-docker_namespace: "kolla"
+# use the published images from quay.io
+docker_registry: quay.io
+# NOTE(yoctozepto): I think we should default docker_registry_insecure to no.
+# Serve more secure defaults to our users!
+docker_registry_insecure: no
+docker_namespace: openstack.kolla
 {% if docker_image_tag_suffix %}
 openstack_tag_suffix: "{{ docker_image_tag_suffix }}"
 {% endif %}
