@@ -47,8 +47,6 @@ docker_namespace: "lokolla"
 docker_registry: "primary:4000"
 openstack_tag: "{{ build_image_tag }}"
 {% else %}
-# use docker hub images
-docker_namespace: "kolla"
 {% if need_build_image and is_previous_release %}
 # NOTE(mgoddard): Ensure that the insecure local registry is trusted, since it
 # will be the source of images during the upgrade.
@@ -57,7 +55,15 @@ docker_namespace: "kolla"
 docker_custom_option: "--insecure-registry primary:4000"
 {% endif %}
 {% if is_previous_release %}
+# NOTE(yoctozepto): We did not publish Stein to quay.
 openstack_release: "{{ previous_release }}"
+# use docker hub images
+docker_namespace: "kolla"
+{% else %}
+# use the published images from a site mirror of quay.io
+docker_registry: "{{ zuul_site_mirror_fqdn }}:4447"
+docker_registry_insecure: no
+docker_namespace: openstack.kolla
 {% endif %}
 {% endif %}
 
