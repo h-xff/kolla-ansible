@@ -1,0 +1,78 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "ada6fb02_6863b780",
+        "filename": "ansible/roles/haproxy/tasks/config.yml",
+        "patchSetId": 42
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-18T10:01:26Z",
+      "side": 1,
+      "message": "This seems like the wrong place for this task.",
+      "revId": "6f365373b8ce3283cd5729b195dccbcfe0a39937",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "caf57079_c64720b3",
+        "filename": "ansible/roles/mariadb/tasks/loadbalancer.yml",
+        "patchSetId": 42
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-18T10:01:26Z",
+      "side": 1,
+      "message": "I think we can keep this simple. We want either HAProxy or ProxySQL to load balance mariadb. In this patch, proxysql does not exist, so this should be unconditional. When we add proxysql, the condition is just that proxysql is disabled.",
+      "revId": "6f365373b8ce3283cd5729b195dccbcfe0a39937",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "7fc58013_3eb66b5f",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 42
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-18T10:01:26Z",
+      "side": 1,
+      "message": "This is still broken with multiple shards. It only removes the file belonging to one shard. If there are others they will be left.\n\nEither we need to find all values of mariadb_recover_tmp_file_path and remove those files, or use find module with a prefix and remove matching files.",
+      "revId": "6f365373b8ce3283cd5729b195dccbcfe0a39937",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b8572bba_58e63e36",
+        "filename": "etc/kolla/passwords.yml",
+        "patchSetId": 42
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-18T10:01:26Z",
+      "side": 1,
+      "message": "Still needs removing",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 25
+      },
+      "revId": "6f365373b8ce3283cd5729b195dccbcfe0a39937",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    }
+  ]
+}
