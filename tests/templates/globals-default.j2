@@ -47,8 +47,18 @@ docker_namespace: "lokolla"
 docker_registry: "primary:4000"
 openstack_tag: "{{ build_image_tag }}"
 {% else %}
+<<<<<<< HEAD   (b53afa Merge "CI: Add ssh retries" into stable/train)
 # use docker hub images
 docker_namespace: "kolla"
+=======
+# use the published images from a site mirror of quay.io
+docker_registry: "{{ zuul_site_mirror_fqdn }}:4447"
+docker_registry_insecure: no
+docker_namespace: openstack.kolla
+{% if docker_image_tag_suffix %}
+openstack_tag_suffix: "{{ docker_image_tag_suffix }}"
+{% endif %}
+>>>>>>> CHANGE (f48846 [CI] Use images from quay.io)
 {% if need_build_image and is_previous_release %}
 # NOTE(mgoddard): Ensure that the insecure local registry is trusted, since it
 # will be the source of images during the upgrade.
