@@ -396,3 +396,24 @@ Upgrade
 If you upgrade from the Ussuri release, you must disable
 ``octavia_auto_configure`` in ``globals.yml`` and keep your other octavia
 config as before.
+
+Development or Testing
+======================
+
+ Kolla Ansible provides a simple way to setup octavia networking for Development or Testing.
+
+Add ``octavia_network_type`` to globals.yml and set the value to ``tenant``
+
+.. code-block:: yaml
+
+   octavia_network_type: "tenant"
+
+Once the installation is completed, The octavia service should work properly.
+
+.. note::
+
+   In this case, kolla-ansible will create a tenant network and configure the hosts to
+   communicate with octavia services. Please do not use this option in production. the
+   network may be not reliable enough for produciton.
+
+Next，Follow the deployment instructions as normal.
