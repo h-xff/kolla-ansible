@@ -396,3 +396,25 @@ Upgrade
 If you upgrade from the Ussuri release, you must disable
 ``octavia_auto_configure`` in ``globals.yml`` and keep your other octavia
 config as before.
+
+Deveploment or poc
+==================
+
+Kolla-ansible provides a simple way to setup octavia for Deveploment or poc.
+
+Add ``octavia_network_type`` to globals.yml and set the vaule to ``tenant``
+
+.. code-block:: yaml
+
+   octavia_network_type: "tenant"
+
+Once the installation is completed, The octavia service should work properly.
+
+.. note::
+
+   In this case, kolla-ansible will create a tenant network and configure the hosts to
+   communicate with octavia services. Please do not use this option in production. the
+   network may be not reliable enough for produciton.
+
+Finally you need to:ref:`register an amphora image in
+glance <octavia-amphora-image>`.
