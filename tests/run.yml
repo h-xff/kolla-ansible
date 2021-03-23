@@ -348,8 +348,6 @@
             cmd: deploy.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
         # the dashboard is able to show the login prompt
@@ -358,8 +356,6 @@
             cmd: test-dashboard.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
           when: dashboard_enabled
 
         - name: Run init-core-openstack.sh script
@@ -411,8 +407,6 @@
             cmd: test-ironic.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
           when: scenario == "ironic"
 
         - name: Run test-magnum.sh script
@@ -464,6 +458,8 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "prometheus-efk"
 
+      environment:
+        TLS_ENABLED: "{{ tls_enabled }}"
       when: scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
@@ -577,8 +573,6 @@
             cmd: tests/test-dashboard.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
           when: dashboard_enabled
 
         - name: Run test-core-openstack.sh script
@@ -591,6 +585,9 @@
             HAS_UPGRADE: 'yes'
             PHASE: upgrade
           when: openstack_core_tested
+
+      environment:
+        TLS_ENABLED: "{{ tls_enabled }}"
       when: is_upgrade
 
     # Bifrost testing.
