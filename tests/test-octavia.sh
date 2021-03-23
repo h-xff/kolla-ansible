@@ -11,7 +11,13 @@ export PYTHONUNBUFFERED=1
 
 function register_amphora_image {
     amphora_url=https://tarballs.opendev.org/openstack/octavia/test-images/test-only-amphora-x64-haproxy-ubuntu-bionic.qcow2
-    curl -o amphora.qcow2 $amphora_url
+    curl_args=(
+        --include
+        --location
+        --fail
+        -o amphora.qcow2
+    )
+    curl "${curl_args[@]}" $amphora_url
     (. /etc/kolla/octavia-openrc.sh && openstack image create amphora-x64-haproxy --file amphora.qcow2  --tag amphora --disk-format qcow2 --property hw_architecture='x86_64' --property hw_rng_model=virtio)
 }
 
@@ -57,8 +63,13 @@ function test_octavia {
 
     # Attempt to access the load balanced HTTP server.
     attempts=12
+    curl_args=(
+        --include
+        --location
+        --fail
+    )
     for i in $(seq 1 ${attempts}); do
-        if curl $lb_fip:8000; then
+        if curl "${curl_args[@]}" $lb_fip:8000; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access load balanced service after ${attempts} attempts"
