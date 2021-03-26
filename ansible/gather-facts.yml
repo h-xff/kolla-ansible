@@ -5,8 +5,14 @@
 - name: Gather facts for all hosts
   hosts: all
   serial: '{{ kolla_serial|default("0") }}'
-  gather_facts: true
+  gather_facts: "{{ kolla_ansible_facts_filtering_expression is not defined}}"
   tasks:
+    - name: Gather facts
+      setup:
+        filter: "{{ kolla_ansible_facts_filtering_expression }}"
+      when:
+        - "not module_setup | default(false)"
+
     - name: Group hosts to determine when using --limit
       group_by:
         key: "all_using_limit_{{ (ansible_play_batch | length) != (groups['all'] | length) }}"
@@ -22,7 +28,7 @@
 - name: Gather facts for all hosts (if using --limit)
   hosts: all_using_limit_True
   serial: '{{ kolla_serial|default("0") }}'
-  gather_facts: false
+  gather_facts: "{{ kolla_ansible_facts_filtering_expression is not defined}}"
   vars:
     batch_index: "{{ ansible_play_batch.index(inventory_hostname) }}"
     batch_size: "{{ ansible_play_batch | length }}"
@@ -32,6 +38,7 @@
   tasks:
     - name: Gather facts
       setup:
+        filter: "{{ kolla_ansible_facts_filtering_expression }}"
       delegate_facts: True
       delegate_to: "{{ item }}"
       with_items: "{{ delegate_hosts }}"
