@@ -8,6 +8,8 @@
   gather_facts: true
   tasks:
     - name: Group hosts to determine when using --limit
+      setup:
+        filter: "ansible_[!qt]*"
       group_by:
         key: "all_using_limit_{{ (ansible_play_batch | length) != (groups['all'] | length) }}"
       changed_when: false
@@ -32,6 +34,7 @@
   tasks:
     - name: Gather facts
       setup:
+        filter: "ansible_[!qt]*"
       delegate_facts: True
       delegate_to: "{{ item }}"
       with_items: "{{ delegate_hosts }}"
