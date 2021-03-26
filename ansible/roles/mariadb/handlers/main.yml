@@ -92,3 +92,29 @@
     - restart mariadb-clustercheck
   when:
     - kolla_action != "config"
+
+- name: Restart mariadb-arbitrator container
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+    mariadb_arbitrator_shard_id: "{{ item[0].dest | regex_replace('.*-(\\d*)\\.cfg$', '\\1') }}"
+    env:
+      MARIADB_SHARD_ID: "{{ mariadb_arbitrator_shard_id }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    name: "mariadb_arbitrator_{{ mariadb_arbitrator_shard_id }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    environment: "{{ env }}"
+  loop: "{{ mariadb_arbitrator_garbd_conf.results|zip(mariadb_arbitrator_check_containers.results)|list }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - item[0].changed | bool or
+      mariadb_arbitrator_config_json.changed | bool or
+      item[1].changed
+  listen:
+    - restart mariadb-arbitrator

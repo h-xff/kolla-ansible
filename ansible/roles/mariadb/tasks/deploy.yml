@@ -8,6 +8,8 @@
 - name: Flush handlers
   meta: flush_handlers
 
-- import_tasks: register.yml
+- include_tasks: register.yml
+  when: '"arbitrator" not in mariadb_shard_group'
 
-- import_tasks: check.yml
+- include_tasks: check.yml
+  when: '"arbitrator" not in mariadb_shard_group'

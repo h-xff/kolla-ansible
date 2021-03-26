@@ -25,11 +25,13 @@ mysql_servers:
 {% else %}
 {% set WEIGHT = 10 %}
 {% endif %}
+{% if host.role == 'node' %}
   - address: "{{ 'api' | kolla_address(host.hostname) }}"
     port :  {{ database_port }}
     hostgroup :  {{ WRITER_GROUP }}
     weight :  {{ WEIGHT }}
     comment :  "Writer {{ host.hostname }}"
+{% endif %}
 {% endfor %}
 {% endfor %}
 
