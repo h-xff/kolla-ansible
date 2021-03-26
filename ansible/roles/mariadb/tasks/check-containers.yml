@@ -12,6 +12,31 @@
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
+    - '"arbitrator" not in mariadb_shard_group'
   with_dict: "{{ mariadb_services }}"
   notify:
     - "restart {{ item.key }}"
+
+- name: Check mariadb arbitrator containers
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+    env:
+      MARIADB_SHARD_ID: "{{ item | int }}"
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    name: "mariadb_arbitrator_{{ item }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    environment: "{{ env }}"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - '"arbitrator" in mariadb_shard_group'
+  with_items: "{{ mariadb_arbitrator_shard_ids }}"
+  register: mariadb_arbitrator_check_containers
+  notify:
+    - "restart mariadb-arbitrator"
