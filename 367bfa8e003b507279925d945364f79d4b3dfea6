@@ -19,6 +19,24 @@
     },
     {
       "key": {
+        "uuid": "4f35a9b4_f3e1a564",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 626,
+      "author": {
+        "id": 22997
+      },
+      "writtenOn": "2021-03-26T15:56:03Z",
+      "side": 1,
+      "message": "Agree, will set to no by default.",
+      "parentUuid": "11585a0a_6a810614",
+      "revId": "367bfa8e003b507279925d945364f79d4b3dfea6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "9f73db81_fb3ca4a1",
         "filename": "ansible/group_vars/all.yml",
         "patchSetId": 1
@@ -126,6 +144,30 @@
       "side": 1,
       "message": "How about this:\n\n{% if enable_ironic_genericswitch | bool %},vlan{% elif enable_ironic_neutron_agent | bool %},flat{% endif %}\"",
       "parentUuid": "e7f2a437_e0405abb",
+      "range": {
+        "startLine": 952,
+        "startChar": 131,
+        "endLine": 952,
+        "endChar": 140
+      },
+      "revId": "367bfa8e003b507279925d945364f79d4b3dfea6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c93b0c0a_63868ba8",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 952,
+      "author": {
+        "id": 22997
+      },
+      "writtenOn": "2021-03-26T15:56:03Z",
+      "side": 1,
+      "message": "Agree, this might be the typical configuration and use case, according to Ironic doc[1]. Use ironic_neutron_agent for handing flat network and genericswitch to handle vlans.\n\nIn my cloud, my use case is a little complicated. I found that this configuration still applicate to my case.\nI enable both enable_ironic_genericswitch and enable_ironic_neutron_agent for using both Ironic flat (for boot-from-volume) and neutron(for multi-tenant local-disk-boot) network interface. We use only VLAN type network which including provision and tenant networks to connected to the physical network.\n\nFor other use cases, admin can custom the value of neutron_tenant_network_types.\n\n[1]: https://docs.openstack.org/ironic/latest/admin/multitenancy.html#configuring-the-networking-service",
+      "parentUuid": "c52047f0_5060b2b0",
       "range": {
         "startLine": 952,
         "startChar": 131,
