@@ -2,14 +2,16 @@
 - import_role:
     name: service-precheck
   vars:
-    service_precheck_services: "{{ mariadb_services }}"
+    service_precheck_services: "{{ mariadb_services | combine(mariadb_arbitrator_services) }}"
     service_name: "{{ project_name }}"
 
 - name: Get container facts
-  become: true
+  vars:
+    prefix: "mariadb_arbitrator_"
+    container_names: "{{ [prefix] | product(mariadb_arbitrator_shard_ids) | map('join') | list + ['mariadb'] }}"
   kolla_container_facts:
-    name:
-      - mariadb
+    name: "{{ container_names }}"
+  become: true
   register: container_facts
 
 - name: Checking free port for MariaDB
@@ -21,6 +23,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - '"arbitrator" not in mariadb_shard_group'
 
 - name: Checking free port for MariaDB WSREP
   wait_for:
@@ -31,6 +34,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - '"arbitrator" not in mariadb_shard_group'
 
 - name: Checking free port for MariaDB IST
   wait_for:
@@ -41,6 +45,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - '"arbitrator" not in mariadb_shard_group'
 
 - name: Checking free port for MariaDB SST
   wait_for:
@@ -51,3 +56,22 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - '"arbitrator" not in mariadb_shard_group'
+
+- name: Checking free port for MariaDB Arbitrator
+  vars:
+    shard_id: "{{ item }}"
+    garbd_port: "{{ mariadb_wsrep_port | int + shard_id | int }}"
+    container_name: "mariadb_arbitrator_{{ shard_id }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ garbd_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['mariadb'] is not defined
+    - container_facts[container_name] is not defined
+    - '"arbitrator" in mariadb_shard_group'
+  with_items:
+    - "{{ mariadb_arbitrator_shard_ids }}"

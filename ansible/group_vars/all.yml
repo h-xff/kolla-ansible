@@ -381,9 +381,9 @@ mariadb_clustercheck_port: "4569"
 mariadb_monitor_user: "{{ 'monitor' if enable_proxysql | bool else 'haproxy' }}"
 
 mariadb_default_database_shard_id: 0
-mariadb_default_database_shard_hosts: "{% set default_shard = [] %}{% for host in groups['mariadb'] %}{% if hostvars[host]['mariadb_shard_id'] is not defined or hostvars[host]['mariadb_shard_id'] == mariadb_default_database_shard_id %}{{ default_shard.append(host) }}{% endif %}{% endfor %}{{ default_shard }}"
+mariadb_default_database_shard_hosts: "{% set default_shard = [] %}{% for host in groups['mariadb'] %}{% if (hostvars[host]['mariadb_shard_id'] is not defined or hostvars[host]['mariadb_shard_id'] == mariadb_default_database_shard_id) and (hostvars[host]['mariadb_role'] is not defined or hostvars[host]['mariadb_role'] == 'node') %}{{ default_shard.append(host) }}{% endif %}{% endfor %}{{ default_shard }}"
 mariadb_loadbalancer: "{{ 'proxysql' if enable_proxysql | bool else 'haproxy' }}"
-mariadb_backends_info: "{% set backends_info = [] %}{% for host in groups['mariadb'] %}{{ backends_info.append({'shard_id': hostvars[host]['mariadb_shard_id'] | default(mariadb_default_database_shard_id) | int, 'hostname': host }) }}{% endfor %}{{ backends_info }}"
+mariadb_backends_info: "{% set backends_info = [] %}{% for host in groups['mariadb'] %}{{ backends_info.append({'shard_id': hostvars[host]['mariadb_shard_id'] | default(mariadb_default_database_shard_id) | int, 'hostname': host, 'role': hostvars[host]['mariadb_role'] | default('node') }) }}{% endfor %}{{ backends_info }}"
 
 masakari_api_port: "15868"
 
