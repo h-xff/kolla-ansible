@@ -48,6 +48,15 @@ mariadb_services:
       MYSQL_HOST: "{{ api_interface_address }}"
       AVAILABLE_WHEN_DONOR: "1"
 
+mariadb_arbitrator_services:
+  mariadb-arbitrator:
+    container_name: mariadb_arbitrator
+    group: "{{ mariadb_shard_group }}"
+    enabled: "{{ enable_mariadb_arbitrator | bool }}"
+    image: "{{ mariadb_arbitrator_image_full }}"
+    volumes: "{{ mariadb_arbitrator_default_volumes + mariadb_arbitrator_extra_volumes }}"
+    dimensions: "{{ mariadb_arbitrator_dimensions }}"
+
 ####################
 # Database
 ####################
@@ -73,8 +82,14 @@ mariadb_clustercheck_image: "{{ docker_registry ~ '/' if docker_registry else ''
 mariadb_clustercheck_tag: "{{ openstack_tag }}"
 mariadb_clustercheck_image_full: "{{ mariadb_clustercheck_image }}:{{ mariadb_clustercheck_tag }}"
 
+mariadb_arbitrator_install_type: "{{ kolla_install_type }}"
+mariadb_arbitrator_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ mariadb_arbitrator_install_type }}-mariadb-arbitrator"
+mariadb_arbitrator_tag: "{{ openstack_tag }}"
+mariadb_arbitrator_image_full: "{{ mariadb_arbitrator_image }}:{{ mariadb_arbitrator_tag }}"
+
 mariadb_dimensions: "{{ default_container_dimensions }}"
 mariadb_clustercheck_dimensions: "{{ default_container_dimensions }}"
+mariadb_arbitrator_dimensions: "{{ default_container_dimensions }}"
 
 mariadb_default_volumes:
   - "{{ node_config_directory }}/mariadb/:{{ container_config_directory }}/:ro"
@@ -87,15 +102,22 @@ mariadb_clustercheck_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
+mariadb_arbitrator_default_volumes:
+  - "{{ node_config_directory }}/mariadb-arbitrator/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 
 mariadb_extra_volumes: "{{ default_extra_volumes }}"
 mariadb_clustercheck_extra_volumes: "{{ default_extra_volumes }}"
+mariadb_arbitrator_extra_volumes: "{{ default_extra_volumes }}"
 
 ########################################
 # Vars used within recover_cluster.yml
 ########################################
 mariadb_service: "{{ mariadb_services['mariadb'] }}"
 mariadb_recover_tmp_file_path: "/tmp/kolla_mariadb_recover_inventory_name_{{ mariadb_shard_name }}"
+mariadb_seqno_tmp_file_path: "/tmp/kolla_mariadb_seqno_report_{{ mariadb_shard_name }}"
 
 ###############
 # WSREP options
@@ -123,7 +145,17 @@ enable_mariadb_clustercheck: "yes"
 ####################
 # Sharding
 ####################
+mariadb_role: "node"
+
 mariadb_shard_id: "{{ mariadb_default_database_shard_id }}"
 mariadb_shard_name: "shard_{{ mariadb_shard_id }}"
-mariadb_shard_group: "mariadb_{{ mariadb_shard_name }}"
 mariadb_shard_database_user: "{% if mariadb_loadbalancer == 'haproxy' %}{{ database_user }}{% else %}root_{{ mariadb_shard_name }}{% endif %}"
+mariadb_shard_arbitrator: "{% if enable_mariadb_arbitrator | bool and mariadb_role == 'node' %}{% for host in groups['mariadb'] %}{% if hostvars[host]['mariadb_role'] is defined and hostvars[host]['mariadb_role'] == 'arbitrator' %}{% if hostvars[host]['mariadb_shard_ids'] is not defined %}{% set ids = mariadb_default_database_shard_id %}{% else %}{% set ids = hostvars[host]['mariadb_shard_ids'] %}{% endif %}{% if hostvars[host]['mariadb_shard_ids'] is iterable %}{% if mariadb_shard_id | int in ids %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ mariadb_wsrep_port | int + mariadb_shard_id | int }}{% endif %}{% else %}{% if mariadb_shard_id | int == ids | int %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ mariadb_wsrep_port | int + mariadb_shard_id | int }}{% endif %}{% endif %}{% endif %}{% endfor %}{% endif %}"
+
+mariadb_shard_group: "mariadb_{% if mariadb_role == 'arbitrator' %}arbitrator_{{ mariadb_arbitrator_shard_ids | join('_') }}{% else %}{{ mariadb_shard_name }}{% endif %}"
+
+####################
+# Arbitrator
+####################
+enable_mariadb_arbitrator: "no"
+mariadb_arbitrator_shard_ids: "{% set ids = [] %}{% if mariadb_role == 'arbitrator' %}{% if mariadb_shard_ids is defined %}{% if mariadb_shard_ids is iterable %}{% for id in mariadb_shard_ids %}{{ ids.append(id) }}{% endfor %}{% else %}{{ ids.append(mariadb_shard_ids | int) }}{% endif %}{% else %}{{ ids.append(mariadb_default_database_shard_id | int) }}{% endif %}{{ ids }}{% endif %}"

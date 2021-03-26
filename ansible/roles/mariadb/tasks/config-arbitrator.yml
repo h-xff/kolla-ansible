@@ -1,0 +1,64 @@
+---
+- name: Ensuring arbitrator config directories exist
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+  file:
+    path: "{{ node_config_directory }}/{{ service_name }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Ensuring arbitrator config subdir exists
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+  file:
+    path: "{{ node_config_directory }}/{{ service_name }}/shards"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Copying over config.json file for mariadb-arbitrator
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+  template:
+    src: "{{ service_name }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  register: mariadb_arbitrator_config_json
+  notify:
+    - "restart mariadb-arbitrator"
+
+- name: Copying over garbd.cfg
+  vars:
+    service_name: "mariadb-arbitrator"
+    service: "{{ mariadb_arbitrator_services[service_name] }}"
+    arbitrator_shard_id: "{{ item }}"
+  template:
+    src: "garbd.cfg.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/shards/garbd-shard-{{ item }}.cfg"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_items: "{{ mariadb_arbitrator_shard_ids }}"
+  register: mariadb_arbitrator_garbd_conf
+  notify:
+    - restart mariadb-arbitrator

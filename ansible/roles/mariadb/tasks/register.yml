@@ -13,6 +13,7 @@
       host: "%"
       priv: "*.*:ALL,GRANT"
   when:
+    - not mariadb_recover | default(False)
     - inventory_hostname == groups[mariadb_shard_group][0]
 
 - name: Creating mysql monitor user
@@ -29,6 +30,7 @@
       host: "%"
       priv: "*.*:USAGE"
   when:
+    - not mariadb_recover | default(False)
     - inventory_hostname == groups[mariadb_shard_group][0]
 
 - name: Creating the Mariabackup database
