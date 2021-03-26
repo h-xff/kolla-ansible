@@ -64,3 +64,16 @@ the `jsonfile cache plugin
 
 You may also wish to set the expiration timeout for the cache via ``[defaults]
 fact_caching_timeout``.
+
+Fact filtering
+--------------
+
+Ansible facts filtering can be used to speed up fact gathering.
+Production environments with many network interfaces on the network
+and compute nodes can experience very slow processing with
+Kolla-ansible. This happens due to the fact processing after they
+are loaded. Therefore, one alternative is to filter virtual machines'
+virtual interfaces that are created in compute nodes. To address
+this situation one can use the following options
+`kolla_ansible_setup_filter` and  `kolla_ansible_setup_gather_subset`.
+
