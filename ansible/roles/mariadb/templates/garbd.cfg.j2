@@ -1,0 +1,5 @@
+group = "{{ database_cluster_name }}"
+address = gcomm://{% if (groups['mariadb_shard_' + arbitrator_shard_id | string ] | length > 0 and arbitrator_shard_id in mariadb_arbitrator_shard_ids) %}{% for host in groups['mariadb_shard_' + arbitrator_shard_id | string] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ mariadb_wsrep_port }}{% if not loop.last %},{% endif %}{% endfor %}{% if enable_mariadb_arbitrator | bool %},{{ 'api' | kolla_address(inventory_hostname) | put_address_in_context('url') }}:{{ mariadb_wsrep_port | int + arbitrator_shard_id | int }}{% endif %}{% endif %}
+
+options = gmcast.listen_addr=tcp://{{ api_interface_address }}:{{ mariadb_wsrep_port | int + arbitrator_shard_id | int }}
+log = /var/log/kolla/mariadb/mariadb-arbitrator-{{ arbitrator_shard_id }}.log
