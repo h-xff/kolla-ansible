@@ -73,6 +73,30 @@
     },
     {
       "key": {
+        "uuid": "e7f2a437_e0405abb",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 952,
+      "author": {
+        "id": 22997
+      },
+      "writtenOn": "2021-03-26T10:11:10Z",
+      "side": 1,
+      "message": "Ah, I get your point now. You are right. But for your described use case I don\u0027t know how to handle the neutron_tenant_network_types configuration automatically if admin enable both networking-baremetal and networking-generic-switch.\n\nBecause networking-baremetal can handle both VLAN and Flat network types. And networking-generic-switch can only handle VLAN network type. \n\nOnly if admin only enable networking-generic-switch Flat should not set here. We can insure this not happen here by:\n{% if enable_ironic_neutron_agent | bool %},flat{% endif %}{% if enable_ironic_neutron_agent | bool or  enable_ironic_genericswitch | bool %},vlan{% endif %}\"\n\nAnd for other use cases, admin can custom the value of neutron_tenant_network_types. OK?",
+      "parentUuid": "c69567a7_63cdea62",
+      "range": {
+        "startLine": 952,
+        "startChar": 131,
+        "endLine": 952,
+        "endChar": 140
+      },
+      "revId": "367bfa8e003b507279925d945364f79d4b3dfea6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "2dadf990_a0a58c66",
         "filename": "ansible/roles/neutron/tasks/config.yml",
         "patchSetId": 1
