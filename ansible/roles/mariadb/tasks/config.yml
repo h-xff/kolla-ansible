@@ -1,3 +1,7 @@
 ---
 - include_tasks: config-node.yml
+  when: service.host_in_groups | bool
   when: '"arbitrator" not in mariadb_shard_group'
+
+- include_tasks: config-arbitrator.yml
+  when: '"arbitrator" in mariadb_shard_group'
