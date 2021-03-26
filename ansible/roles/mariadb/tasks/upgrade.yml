@@ -1,4 +1,24 @@
 ---
+- name: Get info about current shard_ids in current play batch
+  vars:
+    shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(mariadb_default_database_shard_id) }}"
+  set_fact:
+    shard_ids: "{{ shard_ids|default([]) + [ shard_id ] }}"
+  with_items: "{{ ansible_play_batch }}"
+
+- name: Stop MariaDB arbitrators
+  vars:
+    mariadb_arbitrator_shard_id: "{{ item | string }}"
+  become: true
+  kolla_docker:
+    name: "mariadb_arbitrator_{{ mariadb_arbitrator_shard_id }}"
+    action: "stop_container"
+    ignore_missing: true
+  with_items: "{{ shard_ids | unique }}"
+  when:
+    - '"arbitrator" in mariadb_shard_group'
+    - mariadb_arbitrator_shard_id in mariadb_shard_group
+
 - import_tasks: deploy.yml
 
 - name: Run upgrade in MariaDB container
@@ -23,4 +43,5 @@
     name: "upgrade_mariadb"
     restart_policy: no
     volumes: "{{ service.volumes }}"
+  when: '"arbitrator" not in mariadb_shard_group'
   no_log: true
