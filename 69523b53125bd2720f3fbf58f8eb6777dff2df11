@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "040865cd_11cf17f0",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-03-29T08:50:55Z",
+      "side": 1,
+      "message": "The health checks in the doc I linked should be executed in stages:\n\nrabbitmq-diagnostics -q ping  # stage 1\nrabbitmq-diagnostics -q status  # stage 2\nrabbitmq-diagnostics -q check_running  # stage 3\nrabbitmq-diagnostics -q check_local_alarms  # stage 4\nrabbitmq-diagnostics -q check_port_connectivity  # stage 4\nrabbitmq-diagnostics -q check_virtual_hosts  # stage 5\n\nThe later stages are more complex checks, but may be less reliable. We should choose which stages to include.\n\nhttps://www.rabbitmq.com/monitoring.html#health-checks\n\nGiven the complexity of this health check, we should probably make a script in the image for it.",
+      "revId": "69523b53125bd2720f3fbf58f8eb6777dff2df11",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    }
+  ]
+}
