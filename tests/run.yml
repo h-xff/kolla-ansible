@@ -306,6 +306,15 @@
 
     # Deploy cephadm on cephadm scenarios
     - block:
+        - name: Check free space
+          shell:
+            cmd: df -h
+          register: free_space
+      
+        - name: Print free space
+          debug:
+            var: free_space
+             
         - import_role:
             name: cephadm
 
