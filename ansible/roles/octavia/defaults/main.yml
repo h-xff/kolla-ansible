@@ -206,7 +206,7 @@ octavia_keystone_user: "octavia"
 
 # Project that Octavia will use to interact with other services.  Note that in
 # Train and earlier releases this was "admin".
-octavia_service_auth_project: "service"
+octavia_service_auth_project: "not-service-or-admin"
 
 openstack_octavia_auth: "{{ openstack_auth }}"
 
@@ -224,6 +224,10 @@ octavia_ks_services:
 
 octavia_ks_users:
   - project: "service"
+    user: "{{ octavia_keystone_user }}"
+    password: "{{ octavia_keystone_password }}"
+    role: "admin"
+  - project: "{{ octavia_service_auth_project }}"
     user: "{{ octavia_keystone_user }}"
     password: "{{ octavia_keystone_password }}"
     role: "admin"
