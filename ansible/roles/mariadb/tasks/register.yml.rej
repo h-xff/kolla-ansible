@@ -1,0 +1,30 @@
+***************
+*** 64,69 ****
+    when:
+      - enable_xtrabackup | bool
+  
+  - name: Cleaning up facts
+    set_fact:
+      delegate_host: "bootstraped"
+--- 64,84 ----
+    when:
+      - enable_xtrabackup | bool
+  
++ - name: Creating zabbix mysql user
++   kolla_toolbox:
++     module_name: mysql_user
++     module_args:
++       login_host: "{{ database_address }}"
++       login_port: "{{ database_port }}"
++       login_user: "{{ database_user }}"
++       login_password: "{{ database_password }}"
++       name: "zabbix"
++       password: "{{ zabbix_database_password }}"
++       host: "%"
++       priv: "*.*:PROCESS,REPLICATION CLIENT,SELECT"
++   run_once: True
++   when: zabbix_database_password is defined
++ 
+  - name: Cleaning up facts
+    set_fact:
+      delegate_host: "bootstraped"
