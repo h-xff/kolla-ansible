@@ -171,6 +171,9 @@
         ansible_version_constraint: "{{ '<2.10,!=2.9.12' if ansible_version_latest else '<2.7' }}"
       pip:
         name:
+          # Workaround for distutils.errors.DistutilsError: Could not find
+          # suitable distribution for Requirement.parse('pbr>=2.0.0')
+          - "pbr>=2.0.0"
           - "{{ kolla_ansible_src_dir }}"
           - "ansible{{ ansible_version_constraint }}"
           - "ara<1.0.0"
