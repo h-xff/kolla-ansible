@@ -7,9 +7,14 @@ HOST={{ api_interface_address }}
 PORT={{ mariadb_port }}
 LB_USER=haproxy
 
+{% if kolla_base_distro == "debian" %}
+ENABLE_LB="ALTER USER '${LB_USER}' ACCOUNT LOCK;"
+DISABLE_LB="ALTER USER '${LB_USER}' ACCOUNT UNLOCK;"
+{% else %}
 ENABLE_LB="UPDATE mysql.user SET User='${LB_USER}' WHERE User='${LB_USER}_blocked';"
 DISABLE_LB="UPDATE mysql.user SET User='${LB_USER}_blocked' WHERE User='${LB_USER}';"
-MYSQL_CMD="`type -p mysql` -B -u$USER -p$PSWD -h$HOST -P$PORT"
+{% endif %}
+MYSQL_CMD="`type -p mysql` --connect-timeout=3 -B -u$USER -p$PSWD -h$HOST -P$PORT"
 
 status_update()
 {
