@@ -71,6 +71,11 @@
          ceph orch apply -i /var/run/ceph/cluster.yml
   become: True
 
+- name: Wait until cephadm cleans up
+  wait_for:
+    path: /run/cephadm
+    state: absent
+
 - name: Add osds
   command:
     cmd: >
