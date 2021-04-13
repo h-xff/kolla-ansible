@@ -77,6 +77,8 @@
          cephadm shell --
          ceph orch daemon add osd {{ item }}
   become: True
+  register: cephadm_add_osd
+  until: cephadm_add_osd is succeeded
   loop: "{{ cephadm_ceph_osd_devices }}"
 
 - name: Create and initialise pools for OpenStack services
