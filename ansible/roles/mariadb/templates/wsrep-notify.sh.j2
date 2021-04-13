@@ -9,7 +9,7 @@ LB_USER=haproxy
 
 ENABLE_LB="UPDATE mysql.user SET User='${LB_USER}' WHERE User='${LB_USER}_blocked';"
 DISABLE_LB="UPDATE mysql.user SET User='${LB_USER}_blocked' WHERE User='${LB_USER}';"
-MYSQL_CMD="`type -p mysql` -B -u$USER -p$PSWD -h$HOST -P$PORT"
+MYSQL_CMD="`type -p mysql` --connect-timeout=3 -B -u$USER -p$PSWD -h$HOST -P$PORT"
 
 status_update()
 {
