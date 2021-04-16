@@ -1,0 +1,31 @@
+{% set wsgi_directory = '/usr/bin' if octavia_install_type == 'binary' else '/var/lib/kolla/venv/bin' %}
+Listen {{ api_interface_address | put_address_in_context('url') }}:{{ octavia_api_port }}
+
+ServerSignature Off
+ServerTokens Prod
+TraceEnable off
+TimeOut 60
+KeepAliveTimeout 60
+
+{% if octavia_logging_debug | bool %}
+LogLevel info
+{% endif %}
+
+<VirtualHost *:{{ octavia_api_port }}>
+    WSGIDaemonProcess octavia-api processes={{ openstack_service_workers }} threads=1 user=octavia group=octavia display-name=octavia-api
+    WSGIProcessGroup octavia-api
+    WSGIScriptAlias / {{ wsgi_directory }}/octavia-wsgi
+    WSGIApplicationGroup %{GLOBAL}
+    WSGIPassAuthorization On
+    <IfVersion >= 2.4>
+      ErrorLogFormat "%{cu}t %M"
+    </IfVersion>
+    ErrorLog /var/log/kolla/octavia/octavia-api-error.log
+    LogFormat "%{X-Forwarded-For}i %l %u %t \"%r\" %>s %b %D \"%{Referer}i\" \"%{User-Agent}i\"" logformat
+    CustomLog /var/log/kolla/octavia/octavia-api-access.log logformat
+    <Directory {{ wsgi_directory }}>
+        <Files octavia-wsgi>
+            Require all granted
+        </Files>
+    </Directory>
+</VirtualHost>
