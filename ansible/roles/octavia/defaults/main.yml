@@ -13,6 +13,11 @@ octavia_services:
       - "{{ '/etc/timezone:/etc/timezone:ro' if kolla_base_distro in ['debian', 'ubuntu'] else '' }}"
       - "kolla_logs:/var/log/kolla/"
     dimensions: "{{ octavia_api_dimensions }}"
+    # NOTE(wszumski): This is for backwards compatability with the old image.
+    # We can't change USER in the dockerfile as it would break deploying it with
+    # an older version of kolla-ansible.
+    # See: https://review.opendev.org/c/openstack/kolla/+/779892
+    user: root
     haproxy:
       octavia_api:
         enabled: "{{ enable_octavia }}"
