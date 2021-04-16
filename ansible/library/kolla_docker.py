@@ -168,6 +168,11 @@ options:
       - How many times to attempt a restart if restart_policy is set
     type: int
     default: 10
+  user:
+    description:
+      - Override the value of USER set in the dockerfile
+    required: False
+    type: str
   volumes:
     description:
       - Set volumes for docker to use
@@ -718,6 +723,7 @@ class DockerWorker(object):
             'labels': self.params.get('labels'),
             'image': self.params.get('image'),
             'name': self.params.get('name'),
+            'user': self.params.get('user'),
             'volumes': volumes,
             'tty': self.params.get('tty'),
         }
@@ -934,6 +940,7 @@ def generate_module():
         tls_cert=dict(required=False, type='str'),
         tls_key=dict(required=False, type='str'),
         tls_cacert=dict(required=False, type='str'),
+        user=dict(required=False, type='str'),
         volumes=dict(required=False, type='list'),
         volumes_from=dict(required=False, type='list'),
         dimensions=dict(required=False, type='dict', default=dict()),
