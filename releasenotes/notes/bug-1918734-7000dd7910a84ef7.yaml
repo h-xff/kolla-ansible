@@ -1,0 +1,16 @@
+---
+fixes:
+  - |
+    Fixes an issue with Nova cold migration not working anymore
+    when using a live_migration interface that isn't on the same subnet
+    as the api_interface.
+    When migrating an instance using cold migration or resizing an instance
+    the action would fail.
+    This is due to the fact that cold migration action initiated by
+    nova-compute api use the host_ip of the nova-compute service registered
+    within the database to build the subprocess ssh_cmd passed to the
+    nova-compute host to execute.
+    Because of that, we still need libvirtd and sshd to listen for the
+    api_interface for cold_migration based actions to work as intended in the
+    same time as live_migration based actions.
+    `LP#1918734 <https://bugs.launchpad.net/kolla-ansible/+bug/1918734>`__
