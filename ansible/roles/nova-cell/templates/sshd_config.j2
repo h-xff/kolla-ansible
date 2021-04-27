@@ -1,5 +1,10 @@
 Port {{ nova_ssh_port }}
+{% if migration_interface is not api_interface %}
 ListenAddress {{ migration_interface_address }}
+ListenAddress {{ api_interface_address }}
+{% else %}
+ListenAddress {{ api_interface_address }}
+{% endif %}
 
 SyslogFacility AUTHPRIV
 UsePAM yes
