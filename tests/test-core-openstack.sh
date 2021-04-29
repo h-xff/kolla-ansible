@@ -138,6 +138,13 @@ function test_instance_boot {
     openstack server add floating ip kolla_boot_test ${fip_addr}
     echo "SUCCESS: Floating ip allocation"
 
+    echo "DEBUG: Check l3 agent namespaces"
+    sudo iptables-save
+    sudo ip netns list
+    sudo ip -all netns exec ip a l
+    sudo ip -all netns exec ip r l
+    sudo ip -all netns exec iptables -S -t nat
+
     echo "TESTING: PING&SSH to floating ip"
     attempts=12
     for i in $(seq 1 ${attempts}); do
