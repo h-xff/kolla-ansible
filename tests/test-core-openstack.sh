@@ -147,6 +147,13 @@ function test_instance_boot {
             echo "Failed to access server via SSH after ${attempts} attempts"
             echo "Console log:"
             openstack console log show kolla_boot_test
+            echo "DEBUG: Check l3 agent namespaces"
+            sudo ip netns list
+            sudo ip -all netns exec ip a l
+            sudo ip -all netns exec ip r l
+            sudo ip -all netns exec iptables -L -v -t nat
+            ping -c1 -W1 $(openstack router show demo-router -c external_gateway_info -f json | grep ip_address | awk '{ print $2 }' | tr -d '"')
+            sudo arp -an
             return 1
         else
             echo "Cannot access server - retrying"

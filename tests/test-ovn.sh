@@ -29,14 +29,14 @@ function test_ovn {
         OVNSB_STATUS=$(sudo docker exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: NB Cluster does not have 3 nodes"
+    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "1" ]]; then
+        echo "ERR: NB Cluster does not have 1 nodes"
         echo "Output: ${OVNNB_STATUS}"
         exit 1
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: SB Cluster does not have 3 nodes"
+    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "1" ]]; then
+        echo "ERR: SB Cluster does not have 1 nodes"
         echo "Output: ${OVNSB_STATUS}"
         exit 1
     fi
@@ -117,12 +117,15 @@ function test_octavia {
 
 function test_ovn_logged {
     test_ovn
-    test_octavia
+    # test_octavia
 }
 
 function test_ovn_setup {
     echo "Testing OVN and Octavia OVN provider"
     test_ovn_logged &> /tmp/logs/ansible/test-ovn
+    if [[ -f $log_file ]]; then
+        log_file=${log_file}-upgrade
+    fi
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing OVN failed. See ansible/test-ovn for details"
