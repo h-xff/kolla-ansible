@@ -333,6 +333,17 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-ubuntu-source-linuxbridge-upgrade
+    parent: kolla-ansible-linuxbridge-base
+    nodeset: kolla-ansible-focal
+    timeout: 9000
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      is_upgrade: yes
+      tls_enabled: true
+
+- job:
     name: kolla-ansible-centos8s-source-linuxbridge
     parent: kolla-ansible-linuxbridge-base
     nodeset: kolla-ansible-centos8s
@@ -355,6 +366,18 @@
     vars:
       base_distro: ubuntu
       install_type: source
+
+- job:
+    name: kolla-ansible-ubuntu-source-ovn-upgrade
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-focal
+    timeout: 9000
+    voting: true
+    vars:
+      base_distro: ubuntu
+      install_type: source
+      is_upgrade: yes
+      tls_enabled: true
 
 - job:
     name: kolla-ansible-centos8s-source-prometheus-efk
