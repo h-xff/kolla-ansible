@@ -149,6 +149,15 @@ options:
     default: None
     choices:
       - host
+  cg_mode:
+    description:
+      - Set docker cgroups namespace (default depends on Docker config)
+    required: False
+    type: str
+    default: None
+    choices:
+      - private
+      - host
   privileged:
     description:
       - Set the container to privileged
@@ -400,6 +409,15 @@ class DockerWorker(object):
             current_pid_mode = None
 
         if new_pid_mode != current_pid_mode:
+            return True
+
+    def compare_cg_mode(self, container_info):
+        new_cg_mode = self.params.get('cg_mode')
+        current_cg_mode = container_info['HostConfig'].get('CgroupnsMode')
+        if not current_cg_mode:
+            current_cg_mode = None
+
+        if new_cg_mode != current_cg_mode:
             return True
 
     def compare_privileged(self, container_info):
@@ -760,7 +778,15 @@ class DockerWorker(object):
         if binds:
             options['binds'] = binds
 
-        return self.dc.create_host_config(**options)
+        host_config = self.dc.create_host_config(**options)
+
+        # NOTE(yoctozepto): python-docker does not support CgroupnsMode natively
+        # so we stuff it in manually.
+        cg_mode = self.params.get('cg_mode')
+        if cg_mode:
+            host_config['CgroupnsMode'] = cg_mode
+
+        return host_config
 
     def _inject_env_var(self, environment_info):
         newenv = {
@@ -1074,6 +1100,7 @@ def generate_module():
         cap_add=dict(required=False, type='list', default=list()),
         security_opt=dict(required=False, type='list', default=list()),
         pid_mode=dict(required=False, type='str', choices=['host', '']),
+        cg_mode=dict(required=False, type='str', choices=['private', 'host']),
         privileged=dict(required=False, type='bool', default=False),
         graceful_timeout=dict(required=False, type='int', default=10),
         remove_on_exit=dict(required=False, type='bool', default=True),
