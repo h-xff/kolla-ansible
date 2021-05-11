@@ -135,3 +135,15 @@ RAW_INVENTORY=/etc/kolla/inventory
 tools/kolla-ansible -i ${RAW_INVENTORY} -e ansible_user=$USER -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 
 prepare_images
+
+# the greatest misnomer, this installs systemd-machined
+sudo apt install systemd-container
+sudo systemctl start systemd-machined.service
+
+# ntpd is slow to converge, force it
+# timedatectl for extra debugging
+timedatectl
+sudo systemctl stop ntp.service
+sudo ntpd -gq
+sudo systemctl start ntp.service
+timedatectl
