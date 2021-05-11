@@ -29,3 +29,27 @@
       cacert: "{{ openstack_cacert }}"
       region_name: "{{ openstack_region_name }}"
   run_once: True
+
+- name: Get file list in custom domains folder
+  become: true
+  find:
+    path: "{{ node_config_directory }}/keystone/domains"
+    recurse: no
+    file_type: file
+  register: keystone_domains
+- name: Creating keystone domains
+  become: true
+  kolla_toolbox:
+    module_name: "os_keystone_domain"
+    module_args:
+      name: "{{ item.path | regex_search('keystone\\.(.*)\\.conf$', '\\1') | first }}"
+      description: "{{ item.path }}"
+      auth: "{{ openstack_keystone_auth }}"
+      endpoint_type: "{{ openstack_interface }}"
+      cacert: "{{ openstack_cacert }}"
+      region_name: "{{ openstack_region_name }}"
+      state: present
+  run_once: True
+  with_items: "{{ keystone_domains.files|default([]) }}"
+  notify:
+    - Restart keystone container
