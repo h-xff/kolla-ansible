@@ -25,7 +25,30 @@ function check_kibana {
     if ! curl "${args[@]}" $KIBANA_URL > $output_path; then
         return 1
     fi
+<<<<<<< HEAD   (9d8bd0 Merge "Use @type instead of type" into stable/victoria)
     if ! grep '<title>Kibana</title>' $output_path >/dev/null; then
+=======
+    if ! grep 'Looking good' $output_path >/dev/null; then
+        return 1
+    fi
+}
+
+function check_elasticsearch {
+    # Verify that we see a healthy index created due to Fluentd forwarding logs
+    ELASTICSEARCH_URL=${OS_AUTH_URL%:*}:9200/_cluster/health
+    output_path=$1
+    args=(
+        --include
+        --location
+        --fail
+    )
+    if ! curl "${args[@]}" $ELASTICSEARCH_URL > $output_path; then
+        return 1
+    fi
+    # NOTE(mgoddard): Status may be yellow because no indices have been
+    # created.
+    if ! grep -E '"status":"(green|yellow)"' $output_path >/dev/null; then
+>>>>>>> CHANGE (bfdd36 CI: allow Elasticsearch status to be green or yellow)
         return 1
     fi
 }
