@@ -71,6 +71,7 @@ class ModuleArgsTest(base.BaseTestCase):
             cap_add=dict(required=False, type='list', default=list()),
             security_opt=dict(required=False, type='list', default=list()),
             pid_mode=dict(required=False, type='str', choices=['host', '']),
+            cg_mode=dict(required=False, type='str', choices=['private', 'host']),
             privileged=dict(required=False, type='bool', default=False),
             graceful_timeout=dict(required=False, type='int', default=10),
             remove_on_exit=dict(required=False, type='bool', default=True),
@@ -975,6 +976,21 @@ class TestAttrComp(base.BaseTestCase):
         container_info = {'HostConfig': dict(PidMode='host1')}
         self.dw = get_DockerWorker({'pid_mode': 'host2'})
         self.assertTrue(self.dw.compare_pid_mode(container_info))
+
+    def test_compare_cg_mode_neg(self):
+        container_info = {'HostConfig': dict(CgroupnsMode='host')}
+        self.dw = get_DockerWorker({'cg_mode': 'host'})
+        self.assertFalse(self.dw.compare_cg_mode(container_info))
+
+    def test_compare_cg_mode_pos(self):
+        container_info = {'HostConfig': dict(CgroupnsMode='private')}
+        self.dw = get_DockerWorker({'cg_mode': 'host'})
+        self.assertTrue(self.dw.compare_cg_mode(container_info))
+
+    def test_compare_cg_mode_empty(self):
+        container_info = {'HostConfig': dict()}
+        self.dw = get_DockerWorker({'cg_mode': None})
+        self.assertFalse(self.dw.compare_cg_mode(container_info))
 
     def test_compare_privileged_neg(self):
         container_info = {'HostConfig': dict(Privileged=True)}
