@@ -67,6 +67,13 @@
         network_mode: host
   environment: "{{ pip_user_path_env }}"
   tasks:
+    - name: Change kernel cmdline for cgroup v1 on Debian
+      import_role:
+        name: kernel-cmdline
+      vars:
+        kernel_cmdline: "systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false"
+      when: base_distro == 'debian'
+
     - name: detect whether need build images
       set_fact:
         need_build_image: true
