@@ -4,6 +4,10 @@
   vars:
     logs_dir: "/tmp/logs"
   roles:
+    - role: kernel-cmdline
+      vars:
+        kernel_cmdline: "systemd.unified_cgroup_hierarchy=false systemd.legacy_systemd_cgroup_controller=false"
+      when: base_distro == 'debian'
     - bindep
     - multi-node-firewall
     - role: multi-node-vxlan-overlay
