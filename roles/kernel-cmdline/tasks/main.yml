@@ -1,0 +1,14 @@
+- name: Set kernel cmdline options
+  become: True
+  shell: |
+    set -x
+    sed -i 's/GRUB_CMDLINE_LINUX_DEFAULT=\"\(.*\)\"/GRUB_CMDLINE_LINUX_DEFAULT=\"\1 {{ kernel_cmdline }}\"/' /etc/default/grub
+    grub2-mkconfig -o /boot/grub2/grub.cfg
+    cat /etc/default/grub
+    cat /boot/grub/grub.conf
+    cat /boot/grub2/grubenv
+
+- name: Reboot the machine to apply cmdline options
+  become: True
+  reboot:
+    msg: Applying kernel cmdline options
