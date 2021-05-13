@@ -4,6 +4,14 @@
   command: timedatectl status
   register: timedatectl_status
   changed_when: false
+  ignore_errors: true
+
+- name: Checking ntpq status
+  become: true
+  command: ntpq -pn
+  register: ntpq_status
+  changed_when: false
+  ignore_errors: true
 
 - name: Fail if the clock is not synchronized
   fail:
@@ -11,4 +19,4 @@
       timedatectl sees the system clock as unsynchronized.
       Please wait for synchronization.
   when:
-    - "'synchronized: yes' not in timedatectl_status.stdout"
+    - "'synchronized: yes' not in 'timedatectl_status.stdout'"
