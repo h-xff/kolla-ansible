@@ -268,6 +268,7 @@
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool
   notify:
+    - Reconfiguring monasca-thresh topology
     - Restart monasca-thresh container
 
 - name: Copying over monasca-thresh storm config
@@ -282,6 +283,25 @@
     - "{{ node_custom_config }}/monasca/{{ inventory_hostname }}/storm.yml"
     - "{{ node_custom_config }}/monasca/storm.yml"
     - "{{ role_path }}/templates/monasca-thresh/storm.yml.j2"
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Reconfiguring monasca-thresh topology
+    - Restart monasca-thresh container
+
+- name: Copying over kolla_monasca_extend_start
+  vars:
+    service: "{{ monasca_services['monasca-thresh'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/monasca-thresh/kolla_monasca_extend_start"
+    mode: "0755"
+  become: true
+  with_first_found:
+    - "{{ node_custom_config }}/monasca/{{ inventory_hostname }}/custom_thresh_start"
+    - "{{ node_custom_config }}/monasca/custom_thresh_start"
+    - "{{ role_path }}/templates/monasca-thresh/kolla_monasca_extend_start"
   when:
     - inventory_hostname in groups[service['group']]
     - service.enabled | bool

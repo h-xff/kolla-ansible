@@ -44,18 +44,43 @@
   when:
     - kolla_action != "config"
 
+- name: Reconfiguring monasca-thresh topology
+  vars:
+    service_name: "monasca-thresh"
+    service: "{{ monasca_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}_replace"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    detach: False
+    restart_policy: no
+    remove_on_exit: True
+    environment:
+      MONASCA_THRESH_REPLACE: 1
+  run_once: True
+  delegate_to: "{{ groups[service.group][0] }}"
+  when:
+    - kolla_action != "config"
+
 - name: Restart monasca-thresh container
   vars:
     service_name: "monasca-thresh"
     service: "{{ monasca_services[service_name] }}"
   become: true
   kolla_docker:
-    action: "recreate_or_restart_container"
+    action: "start_container"
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    restart_policy: "on-failure"
+  run_once: True
+  delegate_to: "{{ groups[service.group][0] }}"
   when:
     - kolla_action != "config"
 
