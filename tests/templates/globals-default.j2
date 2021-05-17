@@ -33,7 +33,8 @@ enable_openstack_core: "{{ openstack_core_enabled }}"
 enable_horizon: "{{ dashboard_enabled }}"
 enable_heat: "{{ openstack_core_tested }}"
 
-{% if is_previous_release and scenario != "cephadm" %}
+# TODO(mgoddard): Remove when previous release is Xena.
+{% if is_previous_release and previous_release == "wallaby" and scenario != "cephadm" %}
 # NOTE(mnasiadka): Test chrony cleanup in upgrade jobs
 enable_chrony: "yes"
 {% endif %}
@@ -128,9 +129,6 @@ cinder_backend_ceph: "yes"
 nova_backend_ceph: "yes"
 ceph_nova_user: "cinder"
 
-# TODO(yoctozepto): Remove this in the Xena cycle.
-# cephadm doesn't support chrony in a container (checks for chrony.service)
-enable_chrony: "no"
 {% endif %}
 
 {% if tls_enabled %}
