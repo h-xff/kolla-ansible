@@ -2,13 +2,23 @@
 - name: Remove chrony container
   gather_facts: false
   hosts:
-    - chrony-server
-    - chrony
+    - "{{ 'chrony-server' if 'chrony-server' in  groups else 'all' }}"
+    - "{{ 'chrony' if 'chrony' in  groups else 'all' }}"
   serial: '{{ kolla_serial|default("0") }}'
   tags:
     - chrony
   tasks:
-    - import_role:
-        name: chrony
-        tasks_from: cleanup.yml
-      when: not enable_chrony | bool
+    - block:
+        - name: Stop and remove chrony container
+          become: true
+          kolla_docker:
+            action: "stop_and_remove_container"
+            name: chrony
+
+        - name: Remove config for chrony
+          become: true
+          file:
+            path: "{{ node_config_directory }}/chrony"
+            state: "absent"
+      when:
+        - inventory_hostname not in groups['deployment']|default([])
