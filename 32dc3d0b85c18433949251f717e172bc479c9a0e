@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "72c94fd8_5f66e2a3",
+        "filename": "ansible/roles/monasca/handlers/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2021-05-17T16:51:54Z",
+      "side": 1,
+      "message": "For people upgrading, I think we need to delete the container to update the restart policy. If I apply this patch to a running deployment of Monasca, I see the thresh container constantly restarting after exiting 0 and finding a Storm topology. The restart policy remains as \u0027unless-stopped\u0027. Apart from that it works well.\n\nI was thinking that a simpler approach could be to submit the topology during bootstrap_service.yml. So spin up your one time container in there, on one node, and run your script to submit it if it\u0027s not already running (keep that check in the script). We could add some cleanup logic for the legacy monasca_thresh container and just remove it everywhere.\n\nOn upgrade, we could run the same bootstrap task, but pass in an ENV var to remove the topology  prior to deploying a more recent version. This env var could be optional - Monasca Thresh is rarely updated (unfortunately).\n\nOne other thing is that I see the logs from the topology get written out in the Storm directory. If you have time, please could you include those in the Fluentd config so they end up in Elastic?. If not, we can leave that for another patch, since the current logs aren\u0027t ingested by Fluentd anyway.",
+      "revId": "32dc3d0b85c18433949251f717e172bc479c9a0e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d529f53f_54b378a7",
+        "filename": "ansible/roles/monasca/tasks/config.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 293,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2021-05-17T16:51:54Z",
+      "side": 1,
+      "message": "These extend start scripts are normally included via the Kolla project and get copied into the container in the Dockerfile. Please could you move it there, and add a Depends-On to the commit message here in Kolla Ansible?\n\nExample: https://github.com/openstack/kolla/tree/master/docker/monasca/monasca-api",
+      "revId": "32dc3d0b85c18433949251f717e172bc479c9a0e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    }
+  ]
+}
