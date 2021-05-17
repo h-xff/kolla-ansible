@@ -22,7 +22,6 @@
         - enable_barbican_{{ enable_barbican | bool }}
         - enable_blazar_{{ enable_blazar | bool }}
         - enable_ceilometer_{{ enable_ceilometer | bool }}
-        - enable_chrony_{{ enable_chrony | bool }}
         - enable_cinder_{{ enable_cinder | bool }}
         - enable_cloudkitty_{{ enable_cloudkitty | bool }}
         - enable_collectd_{{ enable_collectd | bool }}
@@ -103,18 +102,6 @@
     - common
   roles:
     - role: common
-
-- name: Apply role chrony
-  gather_facts: false
-  hosts:
-    - chrony-server
-    - chrony
-    - '&enable_chrony_True'
-  serial: '{{ kolla_serial|default("0") }}'
-  roles:
-    - { role: chrony,
-        tags: chrony,
-        when: enable_chrony | bool }
 
 - name: Apply role haproxy
   gather_facts: false
