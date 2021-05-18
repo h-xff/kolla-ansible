@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# TESTME
 # Test deployment of magnum, octavia and designate.
 
 set -o xtrace
