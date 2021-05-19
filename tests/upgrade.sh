@@ -13,6 +13,11 @@ function upgrade {
     if [[ "$TLS_ENABLED" = "True" ]]; then
         tools/kolla-ansible -i ${RAW_INVENTORY} -vvv certificates > /tmp/logs/ansible/certificates
     fi
+    # TODO(mgoddard): Remove this command in the Y cycle after chrony has been
+    # dropped for a cycle.
+    # FIXME(mgoddard): uncomment this
+    # tools/kolla-ansible -i ${RAW_INVENTORY} -vvv chrony-cleanup &> /tmp/logs/ansible/chrony-cleanup
+    # ansible all -i $RAW_INVENTORY -m service -a 'state=started enabled=yes' -b
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/upgrade-prechecks
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull-upgrade
     tools/kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade &> /tmp/logs/ansible/upgrade
