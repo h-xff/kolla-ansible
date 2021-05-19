@@ -116,6 +116,21 @@
         tags: chrony,
         when: enable_chrony | bool }
 
+- name: Remove chrony container
+  gather_facts: false
+  hosts:
+    - chrony-server
+    - chrony
+    - '&kolla_action_upgrade'
+  serial: '{{ kolla_serial|default("0") }}'
+  tags:
+    - chrony
+  tasks:
+    - import_role:
+        name: chrony
+        tasks_from: cleanup.yml
+      when: kolla_action == 'upgrade'
+
 - name: Apply role haproxy
   gather_facts: false
   hosts:
