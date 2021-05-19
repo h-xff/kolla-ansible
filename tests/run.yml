@@ -346,6 +346,18 @@
 
     # Deploy control plane. For upgrade jobs this is the previous release.
     - block:
+        # NOTE(mgoddard): For upgrades, test the case where we are running
+        # chrony container, but keep the default of disabled after the upgrade.
+        - name: Disable host chrony
+          become: true
+          service:
+            name: chrony
+            state: stopped
+            enabled: no
+          when:
+            - is_upgrade
+            - ansible_os_family == 'RedHat'
+
         - name: Run deploy.sh script
           script:
             cmd: deploy.sh

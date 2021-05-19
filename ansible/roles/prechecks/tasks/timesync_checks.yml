@@ -1,4 +1,43 @@
 ---
+# TODO(mgoddard): Remove this check in the Y cycle after chrony has been
+# dropped for a cycle.
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    name:
+      - chrony
+  register: container_facts
+
+- name: Fail if chrony container is running
+  fail:
+    msg: >-
+      A chrony container is running, but 'kolla_enable_chrony' is 'false'. The
+      container may be cleaned up via 'kolla-ansible chrony_cleanup'. You
+      should then install and configure a suitable host NTP daemon before
+      running these prechecks again.
+  when:
+    - "'chrony' in container_facts"
+
+- block:
+    - name: Check for a running host NTP daemon
+      become: true
+      command:
+        cmd: systemctl is-active chrony chronyd ntp ntpd systemd-timesyncd
+      register: systemctl_is_active
+      changed_when: false
+      failed_when: false
+
+    - name: Fail if a host NTP daemon is not running
+      fail:
+        msg: >-
+          No host NTP daemon is running, and the Kolla Ansible chrony container
+          is disabled. Please install and configure a host NTP daemon.
+          Alternatively, set 'prechecks_enable_host_ntp_checks' to 'false' to
+          disable this check.
+      when:
+        - systemctl_is_active.rc != 0
+  when: prechecks_enable_host_ntp_checks | bool
+
 - name: Checking timedatectl status
   become: true
   command: timedatectl status
