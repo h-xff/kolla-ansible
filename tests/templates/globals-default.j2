@@ -37,7 +37,13 @@ enable_heat: "{{ openstack_core_tested }}"
 # We have to keep it for now for upgrades because dropping chronyd inbetween
 # will make prechecks fail due to lack of proper host-level timesync (chronyd
 # is containerized and the host-level client either removed or fought with).
+# Also cephadm doesn't support chrony in a container (checks for chrony.service)
+{% if scenario != "cephadm" and is_previous_release %}
+enable_chrony: "yes"
+{% else %}
 enable_chrony: "no"
+{% endif %}
+
 
 {% if scenario != 'bifrost' %}
 kolla_internal_vip_address: "{{ kolla_internal_vip_address }}"
