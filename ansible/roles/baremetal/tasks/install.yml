@@ -76,22 +76,31 @@
   when: ansible_facts.os_family == 'Debian'
   register: apt_install_result
 
-- name: Install deltarpm packages
-  package:
-    name: drpm
-    state: present
-    update_cache: yes
-  become: True
-  when: ansible_facts.os_family == 'RedHat'
+- block:
+    - name: Install deltarpm packages
+      package:
+        name: drpm
+        state: present
+        update_cache: yes
+      become: True
 
-- name: Install RPM packages
-  package:
-    name: "{{ (redhat_pkg_install | join(' ')).split() }}"
-    state: present
-    update_cache: yes
-  become: True
+      # NOTE(hrw): we need this repo for python3-docker
+    - name: Install RDO repo package
+      package:
+        name: centos-release-openstack-xena
+        state: present
+        update_cache: yes
+      become: True
+
+    - name: Install RPM packages
+      package:
+        name: "{{ (redhat_pkg_install | join(' ')).split() }}"
+        state: present
+        update_cache: yes
+      become: True
+      register: rpm_install_result
+
   when: ansible_facts.os_family == 'RedHat'
-  register: rpm_install_result
 
 # If any packages were updated, and any containers were running, wait for the
 # daemon to come up and start all previously running containers.
@@ -135,17 +144,6 @@
     virtualenv_python: "python{{ host_python_version }}"
   become: True
   when: virtualenv is not none
-
-- name: Install docker SDK for python
-  pip:
-    # NOTE(hrw) docker 2.4.2 is in kolla-ansible requirements
-    # NOTE(mnasiadka): docker 5.0.0 lacks six in deps but requires it
-    name: docker>=2.4.2,<5.0.0
-    executable: "{{ virtualenv is none | ternary('pip3', omit) }}"
-    virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
-    virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
-    virtualenv_python: "{{ virtualenv is none | ternary(omit, 'python' ~ host_python_version) }}"
-  become: True
 
 - name: Remove packages
   package:
