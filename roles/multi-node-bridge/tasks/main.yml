@@ -1,0 +1,24 @@
+---
+- name: Create bridge
+  become: true
+  command: ip link add {{ bridge_name }} type bridge
+
+- name: Bring bridge interface up
+  become: true
+  command: ip link set {{ bridge_name }} up
+
+- name: Add VXLAN interface to bridge
+  become: true
+  command: ip link set {{ bridge_member_name }} master {{ bridge_name }}
+
+- name: Create veth pair
+  become: true
+  command: ip link add veth-{{ bridge_name }} type veth peer name veth-{{ bridge_name }}-ovs
+
+- name: Bring veth pair up
+  become: true
+  shell: ip link set veth-{{ bridge_name }} up && ip link set veth-{{ bridge_name }}-ovs up
+
+- name: Add bridge side veth to bridge
+  become: true
+  command: ip link set veth-{{ bridge_name }} master {{ bridge_name }}
