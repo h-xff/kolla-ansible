@@ -147,6 +147,9 @@ function test_instance_boot {
             echo "Failed to access server via SSH after ${attempts} attempts"
             echo "Console log:"
             openstack console log show kolla_boot_test
+            openstack port list
+            openstack router show demo-router
+            sudo docker run openvswitch_vswitchd ovs-vsctl show 
             return 1
         else
             echo "Cannot access server - retrying"
