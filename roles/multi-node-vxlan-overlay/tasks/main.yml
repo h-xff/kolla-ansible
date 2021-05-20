@@ -48,3 +48,30 @@
 - name: Bring VXLAN interface up
   become: true
   command: ip link set {{ vxlan_interface_name }} up
+
+- block:
+  - name: Create bridge
+    become: true
+    command: ip link add {{ vxlan_bridge_name }} type bridge
+
+  - name: Bring bridge interface up
+    become: true
+    command: ip link set {{ vxlan_bridge_name }} up
+
+  - name: Add VXLAN interface to bridge
+    become: true
+    command: ip link set {{ vxlan_interface_name }} master {{ vxlan_bridge_name }}
+
+  - name: Create veth pair
+    become: true
+    command: ip link add veth-{{ vxlan_bridge_name }} type veth peer name veth-ovs 
+
+  - name: Bring veth pair up
+    become: true
+    shell: ip link set veth-{{ vxlan_bridge_name }} up && ip link set veth-ovs up
+
+  - name: Add br0-veth to bridge
+    become: true
+    command: ip link set veth-{{ vxlan_bridge_name }} master {{ vxlan_bridge_name }}
+
+  when: vxlan_bridge_name != ""
