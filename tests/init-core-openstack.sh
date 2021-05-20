@@ -20,10 +20,7 @@ function init_runonce {
         # hence, we need to find the current name of the external network bridge
         devname=$(basename $(readlink /sys/class/net/${EXT_NET_SLAVE_DEVICE}/master))
     else
-        devname=br-ex
-        # NOTE(yoctozepto): ovs virtual interfaces are down (not used) by default
-        # hence, we need to bring the external network bridge up
-        sudo ip link set ${devname} up
+        devname=${EXT_NET_OVS_DEVICE}
     fi
     sudo ip addr add ${EXT_NET_LOCAL_ADDR} dev ${devname}
 }
