@@ -10,18 +10,13 @@
       vars:
         vxlan_interface_name: "{{ api_interface_name }}"
         vxlan_vni: 10000
+        vxlan_bridge_name: "{{ neutron_external_interface_name }}"
     - role: multi-node-managed-addressing
       vars:
         managed_interface_name: "{{ api_interface_name }}"
         managed_network_prefix: "{{ api_network_prefix }}"
         managed_network_prefix_length: "{{ api_network_prefix_length }}"
         managed_network_address_family: "{{ address_family }}"
-    # NOTE(yoctozepto): no addressing for neutron_external_interface in here
-    # because it is enslaved by a bridge
-    - role: multi-node-vxlan-overlay
-      vars:
-        vxlan_interface_name: "{{ neutron_external_interface_name }}"
-        vxlan_vni: 10001
   tasks:
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
