@@ -37,6 +37,24 @@
     },
     {
       "key": {
+        "uuid": "48cb309c_1da39cc5",
+        "filename": "ansible/roles/monasca/handlers/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 33469
+      },
+      "writtenOn": "2021-05-24T05:20:42Z",
+      "side": 1,
+      "message": "Latest set uses the script which is submitted to Kolla to check/remove the topology.\n\nI decided against the bootstrap idea: topology submissions need to handle changes, and aren\u0027t static initialization.  So now there\u0027s a replacement \"monasca_thresh\" container that submits any missing topology (and should replace any old \"local\" container on upgrade/restart), and also a one-shot+removed \"reconfigure_monasca_thresh\" container triggered by topology changes.  This allows deploys to work cleanly (container exists, and is in the expected \"exited\" state), and still handle any local/upgrade topology changes.  Host restarts should also work w/o problems.\n\nI figured I\u0027ll leave the fluentd issue until later, as there might be an problem with logs creating logs, and I don\u0027t want to create a loop.",
+      "parentUuid": "870a786e_1390455b",
+      "revId": "32dc3d0b85c18433949251f717e172bc479c9a0e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "d529f53f_54b378a7",
         "filename": "ansible/roles/monasca/tasks/config.yml",
         "patchSetId": 5
@@ -105,6 +123,24 @@
       "revId": "32dc3d0b85c18433949251f717e172bc479c9a0e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "9f963f5d_3856c321",
+        "filename": "ansible/roles/monasca/tasks/config.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 293,
+      "author": {
+        "id": 33469
+      },
+      "writtenOn": "2021-05-24T05:20:42Z",
+      "side": 1,
+      "message": "Script is now moved to Change 792751",
+      "parentUuid": "0e658782_9ad10bd9",
+      "revId": "32dc3d0b85c18433949251f717e172bc479c9a0e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
     }
   ]
 }
