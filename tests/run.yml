@@ -469,6 +469,13 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "prometheus-efk"
 
+        - name: Run test-hashicorp-vault-passwords.sh script
+            script:
+              cmd: test-hashicorp-vault-passwords.sh
+              executable: /bin/bash
+              chdir: "{{ kolla_ansible_src_dir }}"
+            when: scenario == "hashicorp-vault-passwords"
+
       when: scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
