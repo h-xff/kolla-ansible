@@ -2,6 +2,23 @@
   "comments": [
     {
       "key": {
+        "uuid": "e146eae0_82b6ab4f",
+        "filename": "ansible/roles/ceph-rgw/defaults/main.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-05-25T09:15:39Z",
+      "side": 1,
+      "message": "One issue here is that we end up with server lines like this:\n\nserver \u003chost or IP\u003e:port \u003chost or IP\u003e:port ..\n\nNormally we would have this:\n\nserver host IP:port ...\n\nWhich means that we get the hostname in haproxy logs, but it does not need to resolve to the correct IP.\n\nI can see two approaches which might make sense.\n\n1. provide some or all of the raw haproxy server config\n\n ceph_rgw_hosts:\n   - \"host1 IP1:port\"\n   - \"host2 IP2:port\"\n\n2. provide a list of dicts with all info\n\n ceph_rgw_hosts:\n   - host: host1\n     ip: host1\n     port: port\n   - host: host2\n     ip: host2\n     port: port",
+      "revId": "5b75fefb7d9f50c197f3cd86e18059cb31ca9984",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "694ffed3_f91f0b51",
         "filename": "ansible/roles/ceph-rgw/defaults/main.yml",
         "patchSetId": 6
