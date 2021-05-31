@@ -9,6 +9,8 @@ nova_cell_services:
     cgroupns_mode: "host"
     privileged: True
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
     healthcheck: "{{ nova_libvirt_healthcheck }}"
   nova-ssh:
@@ -17,6 +19,8 @@ nova_cell_services:
     image: "{{ nova_ssh_image_full }}"
     enabled: "{{ enable_nova_ssh | bool }}"
     volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_ssh_dimensions }}"
     healthcheck: "{{ nova_ssh_healthcheck }}"
   nova-novncproxy:
@@ -25,6 +29,8 @@ nova_cell_services:
     image: "{{ nova_novncproxy_image_full }}"
     enabled: "{{ nova_console == 'novnc' }}"
     volumes: "{{ nova_novncproxy_default_volumes + nova_novncproxy_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_novncproxy_dimensions }}"
     healthcheck: "{{ nova_novncproxy_healthcheck }}"
   nova-spicehtml5proxy:
@@ -33,6 +39,8 @@ nova_cell_services:
     image: "{{ nova_spicehtml5proxy_image_full }}"
     enabled: "{{ nova_console == 'spice' }}"
     volumes: "{{ nova_spicehtml5proxy_default_volumes + nova_spicehtml5proxy_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_spicehtml5proxy_dimensions }}"
     healthcheck: "{{ nova_spicehtml5proxy_healthcheck }}"
   nova-serialproxy:
@@ -41,6 +49,8 @@ nova_cell_services:
     image: "{{ nova_serialproxy_image_full }}"
     enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
     volumes: "{{ nova_serialproxy_default_volumes + nova_serialproxy_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_serialproxy_dimensions }}"
   nova-conductor:
     container_name: "nova_conductor"
@@ -48,6 +58,8 @@ nova_cell_services:
     enabled: True
     image: "{{ nova_conductor_image_full }}"
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_conductor_dimensions }}"
     healthcheck: "{{ nova_conductor_healthcheck }}"
   nova-compute:
@@ -56,6 +68,7 @@ nova_cell_services:
     image: "{{ nova_compute_image_full }}"
     environment:
       LIBGUESTFS_BACKEND: "direct"
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     privileged: True
     enabled: "{{ not enable_nova_fake | bool }}"
     ipc_mode: "host"
@@ -68,6 +81,8 @@ nova_cell_services:
     image: "{{ nova_compute_ironic_image_full }}"
     enabled: "{{ enable_ironic | bool and nova_cell_name == nova_cell_ironic_cell_name }}"
     volumes: "{{ nova_compute_ironic_default_volumes + nova_compute_ironic_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ nova_compute_ironic_dimensions }}"
     healthcheck: "{{ nova_compute_ironic_healthcheck }}"
 
@@ -258,6 +273,7 @@ nova_libvirt_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_libvirt_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_libvirt_healthcheck_test: ["CMD-SHELL", "virsh version --daemon"]
 nova_libvirt_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_libvirt_healthcheck:
   interval: "{{ nova_libvirt_healthcheck_interval }}"
   retries: "{{ nova_libvirt_healthcheck_retries }}"
@@ -271,6 +287,7 @@ nova_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ nova_ssh_port }}"]
 nova_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_ssh_healthcheck:
   interval: "{{ nova_ssh_healthcheck_interval }}"
   retries: "{{ nova_ssh_healthcheck_retries }}"
@@ -284,6 +301,7 @@ nova_novncproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }
 nova_novncproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
 nova_novncproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_novncproxy_healthcheck:
   interval: "{{ nova_novncproxy_healthcheck_interval }}"
   retries: "{{ nova_novncproxy_healthcheck_retries }}"
@@ -310,6 +328,7 @@ nova_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}
 nova_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
 nova_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_conductor_healthcheck:
   interval: "{{ nova_conductor_healthcheck_interval }}"
   retries: "{{ nova_conductor_healthcheck_retries }}"
@@ -323,6 +342,7 @@ nova_compute_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_compute_healthcheck:
   interval: "{{ nova_compute_healthcheck_interval }}"
   retries: "{{ nova_compute_healthcheck_retries }}"
@@ -336,6 +356,7 @@ nova_compute_ironic_healthcheck_retries: "{{ default_container_healthcheck_retri
 nova_compute_ironic_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 nova_compute_ironic_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_ironic_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 nova_compute_ironic_healthcheck:
   interval: "{{ nova_compute_ironic_healthcheck_interval }}"
   retries: "{{ nova_compute_ironic_healthcheck_retries }}"
@@ -348,7 +369,7 @@ nova_libvirt_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
-  - "/run/:/run/:shared"
+  - "{{ '/run/:/run/:shared' if kolla_container_engine == 'docker' else ''}}"   # not working with podman for some reason
   - "/dev:/dev"
   - "/sys/fs/cgroup:/sys/fs/cgroup"
   - "kolla_logs:/var/log/kolla/"
@@ -395,7 +416,7 @@ nova_compute_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
-  - "/run:/run:shared"
+  - "{{ '/run/:/run/:shared' if kolla_container_engine == 'docker' else ''}}"    # not working with podman for some reason
   - "/dev:/dev"
   - "kolla_logs:/var/log/kolla/"
   - "{% if enable_iscsid | bool %}iscsi_info:/etc/iscsi{% endif %}"
@@ -416,6 +437,7 @@ nova_cell_bootstrap_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/nova' if nova_dev_mode | bool else '' }}"
+  - "{{ 'nova-cell:/var/lib/script/' if kolla_container_engine == 'podman' else '' }}"
 
 nova_extra_volumes: "{{ default_extra_volumes }}"
 nova_libvirt_extra_volumes: "{{ nova_extra_volumes }}"

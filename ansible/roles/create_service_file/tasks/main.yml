@@ -1,0 +1,28 @@
+---
+- name: create service file
+  become: true
+  command: 'podman generate systemd --restart-policy="on-failure" --time=30 {{ container_name }}'
+  register: service_file_content
+
+- name: copy service file
+  become: true
+  copy:
+    content: "{{ service_file_content.stdout }}"
+    dest: "{{ systemd_path }}/{{ service_file_name }}"
+
+- name: reload systemctl
+  become: true
+  systemd:
+    daemon_reload: true
+
+- name: enable service
+  become: true
+  systemd:
+    name: "{{ service_name }}"
+    enabled: true
+
+- name: start service
+  become: true
+  systemd:
+    name: "{{ service_name }}"
+    state: started
