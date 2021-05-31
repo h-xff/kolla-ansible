@@ -1,4 +1,12 @@
 ---
+- name: Creating rabbitmq volume
+  become: true
+  kolla_docker:
+    action: "create_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ project_name }}"
+  register: rabbitmq_volume
+
 - name: Check rabbitmq containers
   become: true
   kolla_docker:

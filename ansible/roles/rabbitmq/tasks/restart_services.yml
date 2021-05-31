@@ -19,4 +19,27 @@
     service_name: "rabbitmq"
     service: "{{ rabbitmq_services[service_name] }}"
   become: true
-  command: "docker exec {{ service.container_name }} rabbitmqctl wait {{ rabbitmq_pid_file }}"
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl wait {{ rabbitmq_pid_file }}"
+
+  # for some reason cookie is not replaced and has to be done manually
+- name: Remove erlang.cookie file
+  become: true
+  file:
+    path: /var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    state: absent
+  when: kolla_container_engine == 'podman'
+
+- name: Copy erlang.cookie
+  become: true
+  copy:
+    content: "{{ rabbitmq_cluster_cookie }}"
+    dest: "/var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    mode: "0400"
+  when: kolla_container_engine == 'podman'
+
+- name: Restart service
+  become: true
+  ansible.builtin.systemd:
+    name: rabbitmq-container
+    state: restarted
+  when: kolla_container_engine == 'podman'
