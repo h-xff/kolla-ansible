@@ -5,6 +5,7 @@
       kolla_container_facts:
         name:
           - bifrost_deploy
+        container_engine: '{{ kolla_container_engine }}'
       register: container_facts
 
     - block:
@@ -12,7 +13,7 @@
         # order.
         - name: Stop services gracefully
           become: true
-          command: docker exec bifrost_deploy systemctl stop {{ item }}.service
+          command: "{{ kolla_container_engine }} exec bifrost_deploy systemctl stop {{ item }}.service"
           with_items:
             - ironic-api
             - ironic-conductor
