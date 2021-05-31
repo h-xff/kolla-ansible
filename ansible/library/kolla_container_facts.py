@@ -15,9 +15,13 @@
 # limitations under the License.
 
 
-import docker
+try:
+    import docker
+except ImportError:
+    pass
 
 from ansible.module_utils.basic import AnsibleModule
+from ansible.module_utils.kolla_podman_worker import PodmanWorker
 
 DOCUMENTATION = '''
 ---
@@ -62,13 +66,18 @@ def get_docker_client():
 def main():
     argument_spec = dict(
         name=dict(required=False, type='list', default=[]),
-        api_version=dict(required=False, type='str', default='auto')
+        api_version=dict(required=False, type='str', default='auto'),
+        container_engine=dict(required=False, type='str', default='podman')
     )
 
     module = AnsibleModule(argument_spec=argument_spec)
 
     results = dict(changed=False, _containers=[])
-    client = get_docker_client()(version=module.params.get('api_version'))
+    if module.params['container_engine'] == 'podman':
+        client = PodmanWorker(module).get_info()
+    else:
+        client = get_docker_client()(version=module.params.get('api_version'))
+
     containers = client.containers()
     names = module.params.get('name')
     if names and not isinstance(names, list):

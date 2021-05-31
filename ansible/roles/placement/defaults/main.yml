@@ -6,6 +6,8 @@ placement_services:
     image: "{{ placement_api_image_full }}"
     enabled: True
     volumes: "{{ placement_api_default_volumes + placement_api_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ placement_api_dimensions }}"
     healthcheck: "{{ placement_api_healthcheck }}"
     haproxy:
@@ -49,6 +51,7 @@ placement_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 placement_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 placement_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ placement_api_listen_port }}"]
 placement_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+
 placement_api_healthcheck:
   interval: "{{ placement_api_healthcheck_interval }}"
   retries: "{{ placement_api_healthcheck_retries }}"
