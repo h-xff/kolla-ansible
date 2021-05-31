@@ -9,6 +9,7 @@
   become: true
   kolla_container_facts:
     name: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+    container_engine: '{{ kolla_container_engine }}'
   register: container_facts
 
 - name: Checking free port for Glance API
@@ -22,3 +23,4 @@
     - glance_services['glance-api'].host_in_groups | bool
     - glance_services['glance-api'].enabled | bool
     - container_facts['glance_api'] is not defined
+    - container_facts_podman['glance_api'] is not defined
