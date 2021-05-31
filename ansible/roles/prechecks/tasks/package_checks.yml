@@ -4,8 +4,8 @@
   register: result
   changed_when: false
   when:
-    - inventory_hostname in groups['baremetal']
     - kolla_container_engine == 'docker'
+    - inventory_hostname in groups['baremetal']
   failed_when: result is failed or result.stdout is version(docker_py_version_min, '<')
 
 - name: Checking dbus-python package
