@@ -2,6 +2,7 @@
 - block:
     - name: "{{ project_name }} | Ensure RabbitMQ vhosts exist"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: rabbitmq_vhost
         module_args:
           name: "{{ item }}"
@@ -13,7 +14,9 @@
       delay: "{{ service_rabbitmq_delay }}"
 
     - name: "{{ project_name }} | Ensure RabbitMQ users exist"
+      become: true
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: rabbitmq_user
         module_args:
           user: "{{ item.user }}"
