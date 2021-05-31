@@ -1,0 +1,10 @@
+---
+- name: Stop master memcached container
+  vars:
+    service: "{{ memcached_services.memcached }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"

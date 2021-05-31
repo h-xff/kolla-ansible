@@ -18,6 +18,10 @@
 import docker
 
 from ansible.module_utils.basic import AnsibleModule
+import os
+import sys
+sys.path.append(os.getcwd() + '/library')
+from podman_adapter import PodmanWorker       # noqa: E402
 
 DOCUMENTATION = '''
 ---
@@ -62,12 +66,18 @@ def get_docker_client():
 def main():
     argument_spec = dict(
         name=dict(required=False, type='list', default=[]),
-        api_version=dict(required=False, type='str', default='auto')
+        api_version=dict(required=False, type='str', default='auto'),
+        container_engine=dict(required=False, type='str', default='podman')
     )
 
     module = AnsibleModule(argument_spec=argument_spec)
 
     results = dict(changed=False, _containers=[])
+    if module.params['container_engine'] == 'podman':
+        print(module)
+
+    client = PodmanWorker(module).get_info()
+
     client = get_docker_client()(version=module.params.get('api_version'))
     containers = client.containers()
     names = module.params.get('name')

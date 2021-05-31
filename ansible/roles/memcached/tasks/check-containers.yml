@@ -15,3 +15,14 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify: Restart memcached container
+
+- name: create service file for containers
+  vars:
+    service: "{{ memcached_services.memcached }}"
+    container_name: "{{ service.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - kolla_container_engine == 'podman'

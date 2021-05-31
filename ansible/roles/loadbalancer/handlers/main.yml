@@ -180,3 +180,9 @@
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
     port: "{{ haproxy_monitor_port }}"
+
+- import_tasks: main-docker.yml
+  when: kolla_container_engine == 'docker'
+
+- import_tasks: main-podman.yml
+  when: kolla_container_engine == 'podman'

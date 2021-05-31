@@ -9,6 +9,8 @@ mariadb_services:
     image: "{{ mariadb_image_full }}"
     volumes: "{{ mariadb_default_volumes + mariadb_extra_volumes }}"
     dimensions: "{{ mariadb_dimensions }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     haproxy:
       mariadb:
         enabled: "{{ enable_mariadb|bool and not enable_external_mariadb_load_balancer|bool }}"
@@ -43,6 +45,7 @@ mariadb_services:
     volumes: "{{ mariadb_clustercheck_default_volumes + mariadb_clustercheck_extra_volumes }}"
     dimensions: "{{ mariadb_clustercheck_dimensions }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       MYSQL_USERNAME: "{{ mariadb_monitor_user }}"
       MYSQL_PASSWORD: ""
       MYSQL_HOST: "{{ api_interface_address }}"

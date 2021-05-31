@@ -1,4 +1,6 @@
 ---
+- import_tasks: pull.yml
+
 - import_tasks: config.yml
 
 - import_tasks: check-containers.yml
@@ -9,5 +11,9 @@
   meta: flush_handlers
 
 - import_tasks: register.yml
+  when: kolla_container_engine == 'docker'
+
+- import_tasks: register_podman.yml
+  when: kolla_container_engine == 'podman'
 
 - import_tasks: check.yml

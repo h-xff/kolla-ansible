@@ -1,0 +1,26 @@
+---
+- name: Check chrony container
+  become: true
+  containers.podman.podman_container:
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged }}"
+    volumes: "{{ item.value.volumes }}"
+    network: "host"
+    env:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ chrony_services }}"
+
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ chrony_services }}"

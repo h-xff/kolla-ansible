@@ -1,4 +1,6 @@
 ---
+- import_tasks: pull.yml
+
 - import_tasks: register.yml
 
 - include_tasks: clone.yml
@@ -8,7 +10,8 @@
 
 - import_tasks: check-containers.yml
 
-- import_tasks: bootstrap.yml
+- import_tasks: bootstrap_podman.yml
+  when: kolla_container_engine == 'podman'
 
 - name: Flush handlers
   meta: flush_handlers

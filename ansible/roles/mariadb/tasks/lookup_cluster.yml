@@ -1,12 +1,4 @@
 ---
-- name: Create MariaDB volume
-  become: true
-  kolla_docker:
-    action: "create_volume"
-    common_options: "{{ docker_common_options }}"
-    name: "mariadb"
-  register: mariadb_volume
-
 - name: Divide hosts by their MariaDB volume availability
   group_by:
     key: "{{ mariadb_shard_group }}_had_volume_{{ mariadb_volume is not changed }}"
@@ -45,7 +37,7 @@
         - name: Check MariaDB service WSREP sync status
           become: true
           command: >-
-            docker exec {{ mariadb_service.container_name }}
+            "{{ kolla_container_engine }}" exec {{ mariadb_service.container_name }}
             mysql -uroot -p{{ database_password }}
             --silent --skip-column-names
             -e 'SHOW STATUS LIKE "wsrep_local_state_comment"'

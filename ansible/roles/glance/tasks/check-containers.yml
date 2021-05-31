@@ -17,3 +17,14 @@
   with_dict: "{{ glance_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - item.value.host_in_groups | bool
+    - item.value.enabled | bool
+    - kolla_container_engine == 'podman'
+  with_dict: "{{ glance_services }}"

@@ -1,4 +1,16 @@
 ---
+- name: Creating log volume
+  become: true
+  kolla_docker:
+    action: "create_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "kolla_logs"
+  when:
+    - inventory_hostname in groups['kolla-logs']
+
+# container is created in podman deployment because
+# it has to exists for creating systemd unit
+# and taks is not changed so handlers are not called
 - name: Check common containers
   become: true
   kolla_docker:
@@ -15,3 +27,14 @@
   with_dict: "{{ common_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - item.value | service_enabled_and_mapped_to_host
+    - kolla_container_engine == 'podman'
+  with_dict: "{{ common_services }}"

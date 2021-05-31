@@ -17,3 +17,14 @@
   with_dict: "{{ neutron_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+    - kolla_container_engine == 'podman'
+  with_dict: "{{ neutron_services }}"
