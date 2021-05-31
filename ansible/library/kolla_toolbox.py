@@ -15,9 +15,14 @@
 # limitations under the License.
 
 from distutils.version import StrictVersion
-import docker
+try:
+    import docker
+except ImportError:
+    pass
 import json
+import os
 import re
+from shutil import which
 
 from ansible.module_utils.ansible_release import __version__ as ansible_version
 from ansible.module_utils.basic import AnsibleModule
@@ -106,6 +111,15 @@ NON_JSON_REG = re.compile((r'^(?P<host>\w+) \| (?P<status>\w+)!? \| '
                           re.MULTILINE | re.DOTALL)
 
 
+def get_container_engine():
+    if which('podman'):
+        return('podman')
+    if which('docker'):
+        return('docker')
+    else:
+        return None
+
+
 def gen_commandline(params):
     command = ['ansible', 'localhost']
     if params.get('module_name'):
@@ -136,16 +150,7 @@ def docker_supports_environment_in_exec(client):
     return docker_version >= StrictVersion('1.25')
 
 
-def main():
-    specs = dict(
-        module_name=dict(required=True, type='str'),
-        module_args=dict(type='str'),
-        module_extra_vars=dict(type='json'),
-        api_version=dict(required=False, type='str', default='auto'),
-        timeout=dict(required=False, type='int', default=180),
-        user=dict(required=False, type='str'),
-    )
-    module = AnsibleModule(argument_spec=specs, bypass_checks=True)
+def use_docker(module):
     client = get_docker_client()(
         version=module.params.get('api_version'),
         timeout=module.params.get('timeout'))
@@ -175,7 +180,6 @@ def main():
         job = client.exec_create(kolla_toolbox, command_line,
                                  environment=environment, **kwargs)
         json_output = client.exec_start(job)
-
         try:
             output = json.loads(json_output)
         except Exception:
@@ -233,7 +237,66 @@ def main():
                 # No way to know whether changed - assume yes.
                 ret['changed'] = True
 
-    module.exit_json(**ret)
+    return ret
+
+
+def use_podman(module):
+    options = "-it -u root"
+    args = r' '.join(gen_commandline(module.params))
+    args = args.replace('-a', '-a \"')
+    command = f"podman exec { options } kolla_toolbox {args}\""
+
+    stream = os.popen(command)
+    output = stream.read()
+    exit_code = stream.close()
+
+    if not exit_code:
+        exit_code = 0
+    failed = exit_code != 0
+
+    if exit_code == 32000 and output == '':
+        module.fail_json(msg='kolla_toolbox container is not running.')
+
+    result = dict(rc=exit_code, failed=failed)
+
+    # extract result dictionary from output
+    match = re.findall(r'{.*}', output, re.DOTALL)
+
+    # convert keywords
+    if len(match) != 0:
+        raw_dict = match[0]
+        raw_dict = raw_dict.replace('false', 'False')
+        raw_dict = raw_dict.replace('true', 'True')
+        raw_dict = raw_dict.replace('null', 'None')
+
+        try:
+            result.update(literal_eval(raw_dict))
+        except ValueError:
+            pass
+
+    return result
+
+
+def main():
+    specs = dict(
+        module_name=dict(required=True, type='str'),
+        module_args=dict(type='str'),
+        module_extra_vars=dict(type='json'),
+        api_version=dict(required=False, type='str', default='auto'),
+        timeout=dict(required=False, type='int', default=180),
+        user=dict(required=False, type='str'),
+    )
+    module = AnsibleModule(argument_spec=specs, bypass_checks=True)
+
+    container_engine = get_container_engine()
+    if container_engine == 'docker':
+        result = use_docker(module)
+    elif container_engine == 'podman':
+        result = use_podman(module)
+    else:
+        module.fail_json(msg='Missing container engine.')
+
+    module.exit_json(**result)
 
 
 if __name__ == "__main__":
