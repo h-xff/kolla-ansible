@@ -2,6 +2,7 @@
 - block:
     - name: "{{ project_name }} | Creating services"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_keystone_service"
         module_args:
           name: "{{ item.name }}"
@@ -23,6 +24,7 @@
 
     - name: "{{ project_name }} | Creating endpoints"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_keystone_endpoint"
         module_args:
           service: "{{ item.0.name }}"
@@ -48,6 +50,7 @@
 
     - name: "{{ project_name }} | Creating projects"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_project"
         module_args:
           name: "{{ item }}"
@@ -64,6 +67,7 @@
 
     - name: "{{ project_name }} | Creating users"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_user"
         module_args:
           default_project: "{{ item.project }}"
@@ -86,6 +90,7 @@
 
     - name: "{{ project_name }} | Creating roles"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_keystone_role"
         module_args:
           name: "{{ item }}"
@@ -101,6 +106,7 @@
 
     - name: "{{ project_name }} | Granting user roles"
       kolla_toolbox:
+        common_options: "{{ docker_common_options }}"
         module_name: "os_user_role"
         module_args:
           user: "{{ item.user }}"

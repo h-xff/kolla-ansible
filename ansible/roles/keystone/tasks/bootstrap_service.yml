@@ -4,6 +4,7 @@
   kolla_container_facts:
     name:
       - keystone_fernet
+    container_engine: '{{ kolla_container_engine }}'
   register: container_facts
 
 # FIXME(mgoddard): This does not catch some cases we might consider
@@ -61,10 +62,9 @@
     image: "{{ keystone_fernet.image }}"
     labels:
       BOOTSTRAP:
-    command: >
-      bash -c 'sudo -E kolla_set_configs &&
+    command: 'bash -c "sudo -E kolla_set_configs &&
       keystone-manage --config-file /etc/keystone/keystone.conf
-      fernet_setup --keystone-user {{ keystone_username }} --keystone-group {{ keystone_groupname }}'
+      fernet_setup --keystone-user {{ keystone_username }} --keystone-group {{ keystone_groupname }}"'
     name: "bootstrap_keystone_fernet"
     restart_policy: no
     volumes: "{{ keystone_fernet.volumes | reject('equalto', '') | list }}"

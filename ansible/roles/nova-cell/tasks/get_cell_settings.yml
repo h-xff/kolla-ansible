@@ -5,12 +5,12 @@
   become: true
   kolla_docker:
     action: "start_container"
-    command: bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 list_cells --verbose'
+    command: "bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 list_cells --verbose'"
     common_options: "{{ docker_common_options }}"
     detach: False
     image: "{{ nova_conductor.image }}"
     labels:
-      BOOTSTRAP:
+      BOOTSTRAP: "TRUE"
     name: "nova_list_cells"
     restart_policy: no
     volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
