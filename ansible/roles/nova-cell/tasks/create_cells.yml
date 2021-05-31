@@ -9,12 +9,12 @@
   become: true
   kolla_docker:
     action: "start_container"
-    command: bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 create_cell{% if nova_cell_name %} --name {{ nova_cell_name }}{% endif %}'
+    command: "bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 create_cell{% if nova_cell_name %} --name {{ nova_cell_name }}{% endif %}'"
     common_options: "{{ docker_common_options }}"
     detach: False
     image: "{{ nova_conductor.image }}"
     labels:
-      BOOTSTRAP:
+      BOOTSTRAP: "TRUE"
     name: "create_cell_nova"
     restart_policy: no
     volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
@@ -40,7 +40,7 @@
     detach: False
     image: "{{ nova_conductor.image }}"
     labels:
-      BOOTSTRAP:
+      BOOTSTRAP: "True"
     name: "create_cell_nova"
     restart_policy: no
     volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
