@@ -13,16 +13,14 @@
 # limitations under the License.
 
 
-import docker
-
 from ansible.module_utils.basic import AnsibleModule
 
 DOCUMENTATION = '''
 ---
 module: kolla_container_volume_facts
-short_description: Module for collecting Docker container volume facts
+short_description: Module for collecting container volume facts
 description:
-  - A module targeted at collecting Docker container volume facts. It is used
+  - A module targeted at collecting container volume facts. It is used
     for detecting whether the container volume exists on a host.
 options:
   container_engine:
@@ -49,6 +47,7 @@ EXAMPLES = '''
   tasks:
     - name: Gather docker facts
       kolla_container_volume_facts:
+        container_engine: docker
 
     - name: Gather glance container facts
       kolla_container_volume_facts:
@@ -59,8 +58,35 @@ EXAMPLES = '''
 '''
 
 
-def get_docker_client():
-    return docker.APIClient
+def use_docker(module, names, results):
+    import docker
+
+    client = docker.APIClient(version=module.params.get('api_version'))
+    volumes = client.volumes()
+    for volume in volumes['Volumes']:
+        volume_name = volume['Name']
+        if names and volume_name not in names:
+            continue
+        results['_volumes'].append(volume)
+        results[volume_name] = volume
+
+
+def use_podman(module, names, results):
+    import podman
+
+    client = podman.PodmanClient(base_url="unix:/run/podman/podman.sock")
+
+    try:
+        volumes = client.volumes.list(all=True, ignore_removed=True)
+    except podman.errors.APIError as e:
+        module.fail_json(failed=True, msg=f"Internal error: {e.explanation}")
+
+    for volume in volumes:
+        volume_name = volume['Name']
+        if names and volume_name not in names:
+            continue
+        results['_volumes'].append(volume)
+        results[volume_name] = volume
 
 
 def main():
@@ -73,17 +99,15 @@ def main():
     module = AnsibleModule(argument_spec=argument_spec)
 
     results = dict(changed=False, _volumes=[])
-    client = get_docker_client()(version=module.params.get('api_version'))
-    volumes = client.volumes()
     names = module.params.get('name')
     if names and not isinstance(names, list):
         names = [names]
-    for volume in volumes['Volumes']:
-        volume_name = volume['Name']
-        if names and volume_name not in names:
-            continue
-        results['_volumes'].append(volume)
-        results[volume_name] = volume
+
+    if module.params['container_engine'] == 'podman':
+        use_podman(module, names, results)
+    else:
+        use_docker(module, names, results)
+
     module.exit_json(**results)
 
 
