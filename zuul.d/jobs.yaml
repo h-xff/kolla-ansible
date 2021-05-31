@@ -18,12 +18,31 @@
       - openstack/kolla
 
 - job:
+    name: kolla-ansible-debian-aarch64-podman
+    parent: kolla-ansible-debian
+    nodeset: kolla-ansible-debian-bullseye-aarch64
+    timeout: 10800
+    vars:
+      container_engine: podman
+    required-projects:
+      - openstack/kolla
+
+- job:
     name: kolla-ansible-debian
     parent: kolla-ansible-base
     nodeset: kolla-ansible-debian-bullseye
     vars:
       base_distro: debian
       tls_enabled: true
+
+- job:
+    name: kolla-ansible-debian-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-debian-bullseye
+    vars:
+      base_distro: debian
+      tls_enabled: true
+      container_engine: podman
 
 - job:
     name: kolla-ansible-openeuler
@@ -43,12 +62,30 @@
       tls_enabled: true
 
 - job:
+    name: kolla-ansible-rocky9-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: rocky
+      tls_enabled: true
+      container_engine: podman
+
+- job:
     name: kolla-ansible-ubuntu
     parent: kolla-ansible-base
     nodeset: kolla-ansible-jammy
     vars:
       base_distro: ubuntu
       tls_enabled: true
+
+- job:
+    name: kolla-ansible-ubuntu-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-jammy
+    vars:
+      base_distro: ubuntu
+      tls_enabled: true
+      container_engine: podman
 
 - job:
     name: kolla-ansible-rocky9-kvm
@@ -121,6 +158,17 @@
       tls_enabled: true
 
 - job:
+    name: kolla-ansible-rocky9-upgrade-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rocky9
+    timeout: 9000
+    vars:
+      base_distro: rocky
+      is_upgrade: yes
+      tls_enabled: true
+      container_engine: podman
+
+- job:
     name: kolla-ansible-debian-upgrade
     parent: kolla-ansible-base
     nodeset: kolla-ansible-debian-bullseye
@@ -129,6 +177,17 @@
       base_distro: debian
       is_upgrade: yes
       tls_enabled: true
+
+- job:
+    name: kolla-ansible-debian-upgrade-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-debian-bullseye
+    timeout: 9000
+    vars:
+      base_distro: debian
+      is_upgrade: yes
+      tls_enabled: true
+      container_engine: podman
 
 - job:
     name: kolla-ansible-debian-upgrade-aarch64
@@ -144,6 +203,17 @@
       base_distro: ubuntu
       is_upgrade: yes
       tls_enabled: true
+
+- job:
+    name: kolla-ansible-ubuntu-upgrade-podman
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-jammy
+    timeout: 9000
+    vars:
+      base_distro: ubuntu
+      is_upgrade: yes
+      tls_enabled: true
+      container_engine: podman
 
 - job:
     name: kolla-ansible-rocky9-upgrade-cephadm

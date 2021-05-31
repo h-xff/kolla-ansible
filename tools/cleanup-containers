@@ -15,10 +15,10 @@ containers_running=$(sudo $engine ps --filter "label=kolla_version" --format "{{
 QEMU_PIDS=$(pgrep -l qemu | awk '!/qemu-ga/  && !/qemu-img/ {print $1}')
 if [[ "${containers_running}" =~ "nova_libvirt" ]] && [[ $QEMU_PIDS ]] && [[ $(ps --no-headers wwwup $QEMU_PIDS | grep --invert-match '\-xen\-domid 0') ]]; then
     echo "Some qemu processes were detected."
-    echo "Docker will not be able to stop the nova_libvirt container with those running."
+    echo "Container engine ($engine) will not be able to stop the nova_libvirt container with those running."
     echo "Please clean them up before rerunning this script."
     exit 1
-fi
+fi 
 
 if [ -n "$1" ]; then
     containers_to_kill=$(sudo $engine ps --filter "label=kolla_version" --format "{{.Names}}" -a | grep -E "$1" | awk '{print $1}')
@@ -40,9 +40,7 @@ echo "Removing ovs bridge..."
 fi
 
 echo "Stopping containers..."
-for container in ${containers_to_kill}; do
-sudo systemctl stop kolla-${container}-container.service
-done
+sudo systemctl stop kolla-*-container.service
 
 echo "Removing containers..."
 (sudo $engine rm -v -f ${containers_to_kill} 2>&1) > /dev/null
