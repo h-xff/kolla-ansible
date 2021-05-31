@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # NOTE(hinermar): During deployment, Ansible handles module discovery
-# automatically. In testing environment this feature is
+# through it's config file. In testing environment this feature is
 # not present so it's necessary to link module files to environment
 # package directory so they can be discovered by python interpreter.
 
