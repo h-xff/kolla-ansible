@@ -15,10 +15,16 @@
 # limitations under the License.
 
 
-import docker
+# try:
+#     import docker
+# except ImportError:
+#     pass
 
 from ansible.module_utils.basic import AnsibleModule
-
+# try:
+#     from ansible.module_utils.kolla_podman_worker import PodmanWorker
+# except ImportError:
+#     pass
 DOCUMENTATION = '''
 ---
 module: kolla_container_facts
@@ -56,19 +62,13 @@ EXAMPLES = '''
 
 
 def get_docker_client():
+    import docker
     return docker.APIClient
 
 
-def main():
-    argument_spec = dict(
-        name=dict(required=False, type='list', default=[]),
-        api_version=dict(required=False, type='str', default='auto')
-    )
-
-    module = AnsibleModule(argument_spec=argument_spec)
-
-    results = dict(changed=False, _containers=[])
+def use_docker(module, results):
     client = get_docker_client()(version=module.params.get('api_version'))
+
     containers = client.containers()
     names = module.params.get('name')
     if names and not isinstance(names, list):
@@ -81,6 +81,38 @@ def main():
                 continue
             results['_containers'].append(container)
             results[container_name] = container
+
+
+def use_podman(module, results):
+    from ansible.module_utils.kolla_podman_worker import PodmanWorker
+    module.params['executable'] = 'podman'
+
+    names = module.params.get('name').copy()
+    if names and not isinstance(names, list):
+        names = [names]
+
+    for name in names:
+        module.params['name'] = name
+        container = PodmanWorker(module).get_container_info()
+        results['_containers'].append(container)
+        results[name] = container
+
+
+def main():
+    argument_spec = dict(
+        name=dict(required=False, type='list', default=[]),
+        api_version=dict(required=False, type='str', default='auto'),
+        container_engine=dict(required=False, type='str', default='podman')
+    )
+
+    module = AnsibleModule(argument_spec=argument_spec)
+
+    results = dict(changed=False, _containers=[])
+    if module.params['container_engine'] == 'podman':
+        use_podman(module, results)
+    else:
+        use_docker(module, results)
+
     module.exit_json(**results)
 
 

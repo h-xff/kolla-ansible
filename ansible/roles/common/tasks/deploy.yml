@@ -1,9 +1,16 @@
 ---
+- name: Checking for any running keystone_fernet containers
+  become: true
+  kolla_container_facts:
+    name: keystone_fernet
+    container_engine: '{{ kolla_container_engine }}'
+  register: container_facts
+
+- import_tasks: bootstrap.yml
+
 - import_tasks: config.yml
 
 - import_tasks: check-containers.yml
-
-- import_tasks: bootstrap.yml
 
 - name: Flush handlers
   meta: flush_handlers
