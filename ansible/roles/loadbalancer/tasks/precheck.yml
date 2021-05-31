@@ -5,6 +5,14 @@
     service_precheck_services: "{{ loadbalancer_services }}"
     service_name: "{{ project_name }}"
 
+- name: Make sure podman service is running
+  become: true
+  service:
+    name: podman.socket
+    state: started
+    enabled: yes
+  when: kolla_container_engine == "podman"
+
 - name: Get container facts
   become: true
   kolla_container_facts:
