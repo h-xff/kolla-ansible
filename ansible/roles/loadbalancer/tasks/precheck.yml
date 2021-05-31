@@ -12,6 +12,7 @@
       - haproxy
       - proxysql
       - keepalived
+    container_engine: '{{ kolla_container_engine }}'
   register: container_facts
 
 - name: Group hosts by whether they are running keepalived
@@ -185,7 +186,7 @@
   changed_when: false
   failed_when: >-
     ( ip_addr_output is failed or
-     kolla_internal_vip_address | ipaddr(ip_addr_output.stdout.split()[3]) is none)
+     kolla_internal_vip_address | ansible.utils.ipaddr(ip_addr_output.stdout.split()[3]) is none)
   when:
     - enable_haproxy | bool
     - enable_keepalived | bool
@@ -194,7 +195,7 @@
 
 - name: Getting haproxy stat
   become: true
-  shell: echo "show stat" | docker exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa risky-shell-pipe
+  shell: echo "show stat" | {{ kolla_container_engine }} exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa risky-shell-pipe
   register: haproxy_stat_shell
   changed_when: false
   when: container_facts['haproxy'] is defined
