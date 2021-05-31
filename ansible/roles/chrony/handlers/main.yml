@@ -14,3 +14,16 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == 'docker'
+
+- name: Restart chrony container
+  vars:
+    service_name: "chrony"
+    service: "{{ chrony_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_container_engine == 'podman'
+    - kolla_action != "config"

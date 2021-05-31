@@ -1,0 +1,30 @@
+---
+- name: Creating log volume
+  become: true
+  containers.podman.podman_volume:
+    name: "kolla_logs"
+    state: present
+  when: inventory_hostname in groups['kolla-logs']
+
+- name: Check common containers
+  become: true
+  containers.podman.podman_container:
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    network: "host"
+    env:
+      "{{ item.value.environment }}"
+  when:
+    - item.value | service_enabled_and_mapped_to_host
+  with_dict: "{{ common_services }}"
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - item.value | service_enabled_and_mapped_to_host
+  with_dict: "{{ common_services }}"

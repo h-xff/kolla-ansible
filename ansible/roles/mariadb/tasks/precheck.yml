@@ -11,6 +11,15 @@
     name:
       - mariadb
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - mariadb
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for MariaDB
   wait_for:
@@ -21,6 +30,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - container_facts_podman['mariadb'] is not defined
 
 - name: Checking free port for MariaDB WSREP
   wait_for:
@@ -31,6 +41,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - container_facts_podman['mariadb'] is not defined
 
 - name: Checking free port for MariaDB IST
   wait_for:
@@ -41,6 +52,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - container_facts_podman['mariadb'] is not defined
 
 - name: Checking free port for MariaDB SST
   wait_for:
@@ -51,3 +63,4 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - container_facts_podman['mariadb'] is not defined

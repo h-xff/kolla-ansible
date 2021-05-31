@@ -8,6 +8,8 @@ placement_services:
     image: "{{ placement_api_image_full }}"
     enabled: True
     volumes: "{{ placement_api_default_volumes + placement_api_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ placement_api_dimensions }}"
     healthcheck: "{{ placement_api_healthcheck }}"
     haproxy:
@@ -51,11 +53,20 @@ placement_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 placement_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 placement_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ placement_api_listen_port }}"]
 placement_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-placement_api_healthcheck:
+placement_api_healthcheck: "{% if kolla_container_engine=='docker' %}{{ placement_api_healthcheck_docker }}{% else %}{{ placement_api_healthcheck_podman }}{% endif %}"
+
+placement_api_healthcheck_docker:
   interval: "{{ placement_api_healthcheck_interval }}"
   retries: "{{ placement_api_healthcheck_retries }}"
   start_period: "{{ placement_api_healthcheck_start_period }}"
   test: "{% if placement_api_enable_healthchecks | bool %}{{ placement_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ placement_api_healthcheck_timeout }}"
+
+placement_api_healthcheck_podman:
+  interval: "{{ placement_api_healthcheck_interval }}"
+  retries: "{{ placement_api_healthcheck_retries }}"
+  start_period: "{{ placement_api_healthcheck_start_period }}"
+  cmd: "{% if placement_api_enable_healthchecks | bool %}healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ placement_api_listen_port }}{% else %}NONE{% endif %}"
   timeout: "{{ placement_api_healthcheck_timeout }}"
 
 placement_api_default_volumes:

@@ -12,10 +12,20 @@
       - haproxy
       - keepalived
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - haproxy
+      - keepalived
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Group hosts by whether they are running keepalived
   group_by:
-    key: "keepalived_running_{{ container_facts['keepalived'] is defined }}"
+    key: "keepalived_running_{{ container_facts['keepalived'] is defined or container_facts_podman['keepalived'] is defined }}"
   changed_when: false
   when:
     - enable_keepalived | bool
@@ -23,7 +33,7 @@
 
 - name: Group hosts by whether they are running HAProxy
   group_by:
-    key: "haproxy_running_{{ container_facts['haproxy'] is defined }}"
+    key: "haproxy_running_{{ container_facts['haproxy'] is defined or container_facts_podman['haproxy'] is defined }}"
   changed_when: false
   when:
     - enable_haproxy | bool
@@ -116,6 +126,7 @@
   when:
     - enable_haproxy | bool
     - container_facts['haproxy'] is not defined
+    - container_facts_podman['haproxy'] is not defined
     - inventory_hostname in groups['haproxy']
 
 - name: Checking free port for HAProxy monitor (api interface)
@@ -128,6 +139,7 @@
   when:
     - enable_haproxy | bool
     - container_facts['haproxy'] is not defined
+    - container_facts_podman['haproxy'] is not defined
     - inventory_hostname in groups['haproxy']
 
 - name: Checking free port for HAProxy monitor (vip interface)
@@ -156,14 +168,17 @@
     - enable_haproxy | bool
     - enable_keepalived | bool
     - container_facts['keepalived'] is not defined
+    - container_facts_podman['keepalived'] is not defined
     - inventory_hostname in groups['haproxy']
 
 - name: Getting haproxy stat
-  shell: echo "show stat" | docker exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
+  shell: echo "show stat" | {{ kolla_container_engine }} exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
   register: haproxy_stat_shell
   changed_when: false
   failed_when: false
-  when: container_facts['haproxy'] is defined
+  when:
+    - container_facts['haproxy'] is defined or container_facts_podman['haproxy'] is defined
+
 
 - name: Setting haproxy stat fact
   set_fact:

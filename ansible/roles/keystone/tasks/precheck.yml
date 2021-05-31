@@ -12,6 +12,16 @@
       - keystone
       - keystone_ssh
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - keystone
+      - keystone_ssh
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Keystone Admin
   wait_for:
@@ -22,6 +32,7 @@
     state: stopped
   when:
     - container_facts['keystone'] is not defined
+    - container_facts_podman['keystone'] is not defined
     - inventory_hostname in groups['keystone']
 
 - name: Checking free port for Keystone Public
@@ -33,6 +44,7 @@
     state: stopped
   when:
     - container_facts['keystone'] is not defined
+    - container_facts_podman['keystone'] is not defined
     - inventory_hostname in groups['keystone']
 
 - name: Checking free port for Keystone SSH
@@ -46,6 +58,7 @@
     state: stopped
   when:
     - container_facts['keystone_ssh'] is not defined
+    - container_facts_podman['keystone_ssh'] is not defined
     - keystone_ssh.enabled | bool
     - inventory_hostname in groups['keystone']
 

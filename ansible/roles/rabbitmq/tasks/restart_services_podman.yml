@@ -1,0 +1,16 @@
+---
+- name: Restart rabbitmq container
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+
+- name: Waiting for rabbitmq to start
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "podman exec {{ service.container_name }} rabbitmqctl wait {{ rabbitmq_pid_file }}"

@@ -11,6 +11,15 @@
     name:
       - horizon
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - horizon
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Horizon
   vars:
@@ -23,4 +32,5 @@
     state: stopped
   when:
     - container_facts['horizon'] is not defined
+    - container_facts_podman['horizon'] is not defined
     - inventory_hostname in groups[horizon.group]

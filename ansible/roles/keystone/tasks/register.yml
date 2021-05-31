@@ -2,7 +2,7 @@
 - name: Creating admin project, user, role, service, and endpoint
   become: true
   command: >
-    docker exec keystone kolla_keystone_bootstrap
+    {{ kolla_container_engine }} exec keystone kolla_keystone_bootstrap
     {{ openstack_auth.username }} {{ openstack_auth.password }} {{ openstack_auth.project_name }}
     admin {{ keystone_admin_url }} {{ keystone_internal_url }} {{ keystone_public_url }} {{ item }}
   register: keystone_bootstrap
@@ -17,6 +17,15 @@
     service_ks_register_auth: "{{ openstack_keystone_auth }}"
     service_ks_register_services: "{{ keystone_ks_services }}"
   run_once: True
+  when: kolla_container_engine == 'docker'
+
+- import_role:
+    name: service-ks-register-podman
+  vars:
+    service_ks_register_auth: "{{ openstack_keystone_auth }}"
+    service_ks_register_services: "{{ keystone_ks_services }}"
+  run_once: True
+  when: kolla_container_engine == 'podman'
 
 - name: Creating default user role
   become: true
@@ -29,3 +38,18 @@
       cacert: "{{ openstack_cacert }}"
       region_name: "{{ openstack_region_name }}"
   run_once: True
+  when: kolla_container_engine == 'docker'
+
+
+- name: Creating default user role podman
+  become: true
+  command: >
+    {{ kolla_container_engine }} exec -t kolla_toolbox /opt/ansible/bin/ansible localhost
+    -m os_keystone_role
+    -a "name='{{ keystone_default_user_role }}'
+      auth='{{ openstack_keystone_auth }}'
+      endpoint_type='{{ openstack_interface }}'
+      cacert='{{ openstack_cacert }}'
+      region_name='{{ openstack_region_name }}'"
+  run_once: True
+  when: kolla_container_engine == 'podman'

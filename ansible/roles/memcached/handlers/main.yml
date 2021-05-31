@@ -12,3 +12,14 @@
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == "docker"
+
+- name: Stop master keepalived container
+  vars:
+    service: "{{ memcached_services.memcached }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"

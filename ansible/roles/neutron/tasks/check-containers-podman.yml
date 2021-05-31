@@ -1,0 +1,30 @@
+---
+- name: Check neutron containers
+  become: true
+  containers.podman.podman_container:
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    privileged: "{{ item.value.privileged | default(False) }}"
+    volumes: "{{ item.value.volumes }}"
+    env: "{{ item.value.environment | default(omit) }}"
+    healthcheck: "{{ item.value.healthcheck.cmd | default(omit) }}"
+    healthcheck_interval: "{{ item.value.healthcheck.interval | default(omit) }}s"
+    healthcheck_retries: "{{ item.value.healthcheck.retries | default(omit) }}"
+    healthcheck_start_period: "{{ item.value.healthcheck.start_period | default(omit) }}m"
+    healthcheck_timeout: "{{ item.value.healthcheck.timeout | default(omit) }}s"
+    network: "host"
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"
+
+
+- name: Create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ neutron_services }}"

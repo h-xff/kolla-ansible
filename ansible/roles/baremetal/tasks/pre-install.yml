@@ -147,5 +147,7 @@
             key: "{{ docker_yum_url }}/gpg"
           become: True
           when: docker_yum_gpgcheck | bool
-      when: ansible_facts.os_family == 'RedHat'
-  when: enable_docker_repo | bool
+      when: 
+      - ansible_facts.os_family == 'RedHat'
+      - enable_docker_repo | bool
+      - kolla_container_engine == 'docker'

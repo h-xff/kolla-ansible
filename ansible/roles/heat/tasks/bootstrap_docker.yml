@@ -1,5 +1,5 @@
 ---
-- name: Creating placement databases
+- name: Creating Heat database
   become: true
   kolla_toolbox:
     module_name: mysql_db
@@ -8,13 +8,13 @@
       login_port: "{{ database_port }}"
       login_user: "{{ database_user }}"
       login_password: "{{ database_password }}"
-      name: "{{ placement_database_name }}"
+      name: "{{ heat_database_name }}"
   run_once: True
-  delegate_to: "{{ groups['placement-api'][0] }}"
+  delegate_to: "{{ groups['heat-api'][0] }}"
   when:
     - not use_preconfigured_databases | bool
 
-- name: Creating placement databases user and setting permissions
+- name: Creating Heat database user and setting permissions
   become: true
   kolla_toolbox:
     module_name: mysql_user
@@ -23,14 +23,15 @@
       login_port: "{{ database_port }}"
       login_user: "{{ database_user }}"
       login_password: "{{ database_password }}"
-      name: "{{ placement_database_user }}"
-      password: "{{ placement_database_password }}"
+      name: "{{ heat_database_user }}"
+      password: "{{ heat_database_password }}"
       host: "%"
-      priv: "{{ placement_database_name }}.*:ALL"
+      priv: "{{ heat_database_name }}.*:ALL"
       append_privs: "yes"
   run_once: True
-  delegate_to: "{{ groups['placement-api'][0] }}"
+  delegate_to: "{{ groups['heat-api'][0] }}"
   when:
     - not use_preconfigured_databases | bool
 
-- import_tasks: bootstrap_service.yml
+
+- import_tasks: bootstrap_service_docker.yml

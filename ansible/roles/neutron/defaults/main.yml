@@ -9,6 +9,8 @@ neutron_services:
     group: "neutron-server"
     host_in_groups: "{{ inventory_hostname in groups['neutron-server'] }}"
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
     haproxy:
@@ -30,6 +32,7 @@ neutron_services:
     enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
     privileged: True
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
       {{
@@ -55,6 +58,7 @@ neutron_services:
     privileged: True
     enabled: "{{ neutron_plugin_agent == 'linuxbridge' }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
       {{
@@ -75,6 +79,8 @@ neutron_services:
     group: "neutron-dhcp-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-dhcp-agent'] }}"
     volumes: "{{ neutron_dhcp_agent_default_volumes + neutron_dhcp_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_dhcp_agent_dimensions }}"
     healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
   neutron-l3-agent:
@@ -83,6 +89,7 @@ neutron_services:
     privileged: True
     enabled: "{{ neutron_plugin_agent not in ['ovn', 'vmware_nsxv', 'vmware_nsxv3', 'vmware_dvs'] }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
       {{
@@ -99,6 +106,8 @@ neutron_services:
     enabled: "{{ enable_neutron_sriov | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3' ] }}"
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_sriov_agent_default_volumes + neutron_sriov_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_sriov_agent_dimensions }}"
     healthcheck: "{{ neutron_sriov_agent_healthcheck }}"
   neutron-mlnx-agent:
@@ -107,6 +116,8 @@ neutron_services:
     enabled: "{{ enable_neutron_mlnx | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3' ] }}"
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_mlnx_agent_default_volumes + neutron_mlnx_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_mlnx_agent_dimensions }}"
   neutron-eswitchd:
     container_name: "neutron_eswitchd"
@@ -127,6 +138,8 @@ neutron_services:
       or (inventory_hostname in groups['compute'] and neutron_plugin_agent == 'openvswitch' and enable_neutron_dvr | bool)
       }}
     volumes: "{{ neutron_metadata_agent_default_volumes + neutron_metadata_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_metadata_agent_healthcheck }}"
   neutron-ovn-metadata-agent:
@@ -136,6 +149,8 @@ neutron_services:
     enabled: "{{ neutron_plugin_agent == 'ovn' }}"
     host_in_groups: "{{ inventory_hostname in groups['neutron-ovn-metadata-agent'] }}"
     volumes: "{{ neutron_ovn_metadata_agent_default_volumes + neutron_ovn_metadata_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_ovn_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_ovn_metadata_agent_healthcheck }}"
   neutron-bgp-dragent:
@@ -146,6 +161,8 @@ neutron_services:
     group: "neutron-bgp-dragent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-bgp-dragent'] }}"
     volumes: "{{ neutron_bgp_dragent_default_volumes + neutron_bgp_dragent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_bgp_dragent_dimensions }}"
   neutron-infoblox-ipam-agent:
     container_name: "neutron_infoblox_ipam_agent"
@@ -155,6 +172,8 @@ neutron_services:
     group: "neutron-infoblox-ipam-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-infoblox-ipam-agent'] }}"
     volumes: "{{ neutron_infoblox_ipam_agent_default_volumes + neutron_infoblox_ipam_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_infoblox_ipam_agent_dimensions }}"
   neutron-metering-agent:
     container_name: "neutron_metering_agent"
@@ -164,6 +183,8 @@ neutron_services:
     group: "neutron-metering-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
     volumes: "{{ neutron_metering_agent_default_volumes + neutron_metering_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_metering_agent_dimensions }}"
   ironic-neutron-agent:
     container_name: "ironic_neutron_agent"
@@ -173,6 +194,8 @@ neutron_services:
     group: "ironic-neutron-agent"
     host_in_groups: "{{ inventory_hostname in groups['ironic-neutron-agent'] }}"
     volumes: "{{ ironic_neutron_agent_default_volumes + ironic_neutron_agent_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ ironic_neutron_agent_dimensions }}"
   neutron-tls-proxy:
     container_name: neutron_tls_proxy
@@ -181,6 +204,8 @@ neutron_services:
     enabled: "{{ neutron_enable_tls_backend }}"
     image: "{{ neutron_tls_proxy_image_full }}"
     volumes: "{{ neutron_tls_proxy_default_volumes + neutron_tls_proxy_extra_volumes }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     dimensions: "{{ neutron_tls_proxy_dimensions }}"
     healthcheck: "{{ neutron_tls_proxy_healthcheck }}"
     haproxy:
@@ -297,11 +322,20 @@ neutron_dhcp_agent_healthcheck_retries: "{{ default_container_healthcheck_retrie
 neutron_dhcp_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_dhcp_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port neutron-dhcp-agent {{ om_rpc_port }}"]
 neutron_dhcp_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_dhcp_agent_healthcheck:
+neutron_dhcp_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_dhcp_agent_healthcheck_docker }}{% else %}{{ neutron_dhcp_agent_healthcheck_podman }}{% endif %}"
+
+neutron_dhcp_agent_healthcheck_docker:
   interval: "{{ neutron_dhcp_agent_healthcheck_interval }}"
   retries: "{{ neutron_dhcp_agent_healthcheck_retries }}"
   start_period: "{{ neutron_dhcp_agent_healthcheck_start_period }}"
   test: "{% if neutron_dhcp_agent_enable_healthchecks | bool %}{{ neutron_dhcp_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_dhcp_agent_healthcheck_timeout }}"
+
+neutron_dhcp_agent_healthcheck_podman:
+  interval: "{{ neutron_dhcp_agent_healthcheck_interval }}"
+  retries: "{{ neutron_dhcp_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_dhcp_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_dhcp_agent_enable_healthchecks | bool %}healthcheck_port neutron-dhcp-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_dhcp_agent_healthcheck_timeout }}"
 
 neutron_l3_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -310,11 +344,20 @@ neutron_l3_agent_healthcheck_retries: "{{ default_container_healthcheck_retries 
 neutron_l3_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_l3_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port 'neutron-l3-agent ' {{ om_rpc_port }}"]
 neutron_l3_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_l3_agent_healthcheck:
+neutron_l3_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_l3_agent_healthcheck_docker }}{% else %}{{ neutron_l3_agent_healthcheck_podman }}{% endif %}"
+
+neutron_l3_agent_healthcheck_docker:
   interval: "{{ neutron_l3_agent_healthcheck_interval }}"
   retries: "{{ neutron_l3_agent_healthcheck_retries }}"
   start_period: "{{ neutron_l3_agent_healthcheck_start_period }}"
   test: "{% if neutron_l3_agent_enable_healthchecks | bool %}{{ neutron_l3_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_l3_agent_healthcheck_timeout }}"
+
+neutron_l3_agent_healthcheck_podman:
+  interval: "{{ neutron_l3_agent_healthcheck_interval }}"
+  retries: "{{ neutron_l3_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_l3_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_l3_agent_enable_healthchecks | bool %}healthcheck_port 'neutron-l3-agent ' {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_l3_agent_healthcheck_timeout }}"
 
 neutron_linuxbridge_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -323,11 +366,20 @@ neutron_linuxbridge_agent_healthcheck_retries: "{{ default_container_healthcheck
 neutron_linuxbridge_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_linuxbridge_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port neutron-linuxbridge-agent {{ om_rpc_port }}"]
 neutron_linuxbridge_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_linuxbridge_agent_healthcheck:
+neutron_linuxbridge_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_linuxbridge_agent_healthcheck_docker }}{% else %}{{ neutron_linuxbridge_agent_healthcheck_podman }}{% endif %}"
+
+neutron_linuxbridge_agent_healthcheck_docker:
   interval: "{{ neutron_linuxbridge_agent_healthcheck_interval }}"
   retries: "{{ neutron_linuxbridge_agent_healthcheck_retries }}"
   start_period: "{{ neutron_linuxbridge_agent_healthcheck_start_period }}"
   test: "{% if neutron_linuxbridge_agent_enable_healthchecks | bool %}{{ neutron_linuxbridge_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_linuxbridge_agent_healthcheck_timeout }}"
+
+neutron_linuxbridge_agent_healthcheck_podman:
+  interval: "{{ neutron_linuxbridge_agent_healthcheck_interval }}"
+  retries: "{{ neutron_linuxbridge_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_linuxbridge_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_linuxbridge_agent_enable_healthchecks | bool %}healthcheck_port neutron-linuxbridge-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_linuxbridge_agent_healthcheck_timeout }}"
 
 neutron_metadata_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -336,11 +388,20 @@ neutron_metadata_agent_healthcheck_retries: "{{ default_container_healthcheck_re
 neutron_metadata_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_metadata_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port neutron-metadata-agent {{ om_rpc_port }}"]
 neutron_metadata_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_metadata_agent_healthcheck:
+neutron_metadata_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_metadata_agent_healthcheck_docker }}{% else %}{{ neutron_metadata_agent_healthcheck_podman }}{% endif %}"
+
+neutron_metadata_agent_healthcheck_docker:
   interval: "{{ neutron_metadata_agent_healthcheck_interval }}"
   retries: "{{ neutron_metadata_agent_healthcheck_retries }}"
   start_period: "{{ neutron_metadata_agent_healthcheck_start_period }}"
   test: "{% if neutron_metadata_agent_enable_healthchecks | bool %}{{ neutron_metadata_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_metadata_agent_healthcheck_timeout }}"
+
+neutron_metadata_agent_healthcheck_podman:
+  interval: "{{ neutron_metadata_agent_healthcheck_interval }}"
+  retries: "{{ neutron_metadata_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_metadata_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_metadata_agent_enable_healthchecks | bool %}healthcheck_port neutron-metadata-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_metadata_agent_healthcheck_timeout }}"
 
 neutron_openvswitch_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -349,11 +410,22 @@ neutron_openvswitch_agent_healthcheck_retries: "{{ default_container_healthcheck
 neutron_openvswitch_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_openvswitch_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port neutron-openvswitch-agent {{ om_rpc_port }}"]
 neutron_openvswitch_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_openvswitch_agent_healthcheck:
+neutron_openvswitch_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_openvswitch_agent_healthcheck_docker }}{% else %}{{ neutron_openvswitch_agent_healthcheck_podman }}{% endif %}"
+
+neutron_openvswitch_agent_healthcheck_docker:
   interval: "{{ neutron_openvswitch_agent_healthcheck_interval }}"
   retries: "{{ neutron_openvswitch_agent_healthcheck_retries }}"
   start_period: "{{ neutron_openvswitch_agent_healthcheck_start_period }}"
   test: "{% if neutron_openvswitch_agent_enable_healthchecks | bool %}{{ neutron_openvswitch_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  cmd: "{% if neutron_openvswitch_agent_enable_healthchecks | bool %}healthcheck_port neutron-openvswitch-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_openvswitch_agent_healthcheck_timeout }}"
+
+neutron_openvswitch_agent_healthcheck_podman:
+  interval: "{{ neutron_openvswitch_agent_healthcheck_interval }}"
+  retries: "{{ neutron_openvswitch_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_openvswitch_agent_healthcheck_start_period }}"
+  test: "{% if neutron_openvswitch_agent_enable_healthchecks | bool %}{{ neutron_openvswitch_agent_healthcheck_test }}{% else %}NONE{% endif %}"
+  cmd: "{% if neutron_openvswitch_agent_enable_healthchecks | bool %}healthcheck_port neutron-openvswitch-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_openvswitch_agent_healthcheck_timeout }}"
 
 neutron_ovn_metadata_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -362,12 +434,22 @@ neutron_ovn_metadata_agent_healthcheck_retries: "{{ default_container_healthchec
 neutron_ovn_metadata_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_ovn_metadata_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port python {{ ovn_sb_db_port }}"]
 neutron_ovn_metadata_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_ovn_metadata_agent_healthcheck:
+neutron_ovn_metadata_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_ovn_metadata_agent_healthcheck_docker }}{% else %}{{ neutron_ovn_metadata_agent_healthcheck_podman }}{% endif %}"
+
+neutron_ovn_metadata_agent_healthcheck_docker:
   interval: "{{ neutron_ovn_metadata_agent_healthcheck_interval }}"
   retries: "{{ neutron_ovn_metadata_agent_healthcheck_retries }}"
   start_period: "{{ neutron_ovn_metadata_agent_healthcheck_start_period }}"
   test: "{% if neutron_ovn_metadata_agent_enable_healthchecks | bool %}{{ neutron_ovn_metadata_agent_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_ovn_metadata_agent_healthcheck_timeout }}"
+
+neutron_ovn_metadata_agent_healthcheck_podman:
+  interval: "{{ neutron_ovn_metadata_agent_healthcheck_interval }}"
+  retries: "{{ neutron_ovn_metadata_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_ovn_metadata_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_ovn_metadata_agent_enable_healthchecks | bool %}healthcheck_port python {{ ovn_sb_db_port }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_ovn_metadata_agent_healthcheck_timeout }}"
+
 
 neutron_server_enable_healthchecks: "{{ enable_container_healthchecks }}"
 neutron_server_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
@@ -375,11 +457,20 @@ neutron_server_healthcheck_retries: "{{ default_container_healthcheck_retries }}
 neutron_server_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_server_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{% if neutron_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address |  put_address_in_context('url') }}{% endif %}:{{ neutron_server_listen_port }}"]
 neutron_server_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_server_healthcheck:
+neutron_server_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_server_healthcheck_docker }}{% else %}{{ neutron_server_healthcheck_podman }}{% endif %}"
+
+neutron_server_healthcheck_docker:
   interval: "{{ neutron_server_healthcheck_interval }}"
   retries: "{{ neutron_server_healthcheck_retries }}"
   start_period: "{{ neutron_server_healthcheck_start_period }}"
   test: "{% if neutron_server_enable_healthchecks | bool %}{{ neutron_server_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_server_healthcheck_timeout }}"
+
+neutron_server_healthcheck_podman:
+  interval: "{{ neutron_server_healthcheck_interval }}"
+  retries: "{{ neutron_server_healthcheck_retries }}"
+  start_period: "{{ neutron_server_healthcheck_start_period }}"
+  cmd: "{% if neutron_server_enable_healthchecks | bool %}healthcheck_curl http://{% if neutron_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address |  put_address_in_context('url') }}{% endif %}:{{ neutron_server_listen_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_server_healthcheck_timeout }}"
 
 neutron_tls_proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -388,11 +479,20 @@ neutron_tls_proxy_healthcheck_retries: "{{ default_container_healthcheck_retries
 neutron_tls_proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_tls_proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address |  put_address_in_context('url') }}:{{ neutron_tls_proxy_stats_port }}"]
 neutron_tls_proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_tls_proxy_healthcheck:
+neutron_tls_proxy_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_tls_proxy_healthcheck_docker }}{% else %}{{ neutron_tls_proxy_healthcheck_podman }}{% endif %}"
+
+neutron_tls_proxy_healthcheck_docker:
   interval: "{{ neutron_tls_proxy_healthcheck_interval }}"
   retries: "{{ neutron_tls_proxy_healthcheck_retries }}"
   start_period: "{{ neutron_tls_proxy_healthcheck_start_period }}"
   test: "{% if neutron_tls_proxy_enable_healthchecks | bool %}{{ neutron_tls_proxy_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_tls_proxy_healthcheck_timeout }}"
+
+neutron_tls_proxy_healthcheck_podman:
+  interval: "{{ neutron_tls_proxy_healthcheck_interval }}"
+  retries: "{{ neutron_tls_proxy_healthcheck_retries }}"
+  start_period: "{{ neutron_tls_proxy_healthcheck_start_period }}"
+  cmd: "{% if neutron_tls_proxy_enable_healthchecks | bool %}healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address | put_address_in_context('url') }}:{{ neutron_tls_proxy_stats_port }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_tls_proxy_healthcheck_timeout }}"
 
 neutron_sriov_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -401,19 +501,29 @@ neutron_sriov_agent_healthcheck_retries: "{{ default_container_healthcheck_retri
 neutron_sriov_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 neutron_sriov_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port neutron-sriov-nic-agent {{ om_rpc_port }}"]
 neutron_sriov_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-neutron_sriov_agent_healthcheck:
+neutron_sriov_agent_healthcheck: "{% if kolla_container_engine=='docker' %}{{ neutron_sriov_agent_healthcheck_docker }}{% else %}{{ neutron_sriov_agent_healthcheck_podman }}{% endif %}"
+
+neutron_sriov_agent_healthcheck_docker:
   interval: "{{ neutron_sriov_agent_healthcheck_interval }}"
   retries: "{{ neutron_sriov_agent_healthcheck_retries }}"
   start_period: "{{ neutron_sriov_agent_healthcheck_start_period }}"
   test: "{% if neutron_sriov_agent_enable_healthchecks | bool %}{{ neutron_sriov_agent_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ neutron_sriov_agent_healthcheck_timeout }}"
 
+neutron_sriov_agent_healthcheck_podman:
+  interval: "{{ neutron_sriov_agent_healthcheck_interval }}"
+  retries: "{{ neutron_sriov_agent_healthcheck_retries }}"
+  start_period: "{{ neutron_sriov_agent_healthcheck_start_period }}"
+  cmd: "{% if neutron_sriov_agent_enable_healthchecks | bool %}healthcheck_port neutron-sriov-nic-agent {{ om_rpc_port }}{% else %}NONE{% endif %}"
+  timeout: "{{ neutron_sriov_agent_healthcheck_timeout }}"
+
+
 neutron_dhcp_agent_default_volumes:
   - "{{ node_config_directory }}/neutron-dhcp-agent/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "neutron_metadata_socket:/var/lib/neutron/kolla/"
-  - "/run/netns:/run/netns:shared"
+  - "{{'/run/netns:/run/netns:shared' if kolla_container_engine == 'docker' else ''}}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
 neutron_l3_agent_default_volumes:
@@ -422,7 +532,7 @@ neutron_l3_agent_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
   - "neutron_metadata_socket:/var/lib/neutron/kolla/"
-  - "/run/netns:/run/netns:shared"
+  - "{{'/run/netns:/run/netns:shared' if kolla_container_engine == 'docker' else ''}}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
 neutron_sriov_agent_default_volumes:
@@ -462,8 +572,8 @@ neutron_ovn_metadata_agent_default_volumes:
   - "{{ node_config_directory }}/neutron-ovn-metadata-agent/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "neutron_metadata_socket:/var/lib/neutron/kolla/"
-  - "/run/openvswitch:/run/openvswitch:shared"
-  - "/run/netns:/run/netns:shared"
+  - "{{'/run/openvswitch:/run/openvswitch:shared' if kolla_container_engine == 'docker' else ''}}"
+  - "{{'/run/netns:/run/netns:shared' if kolla_container_engine == 'docker' else ''}}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
 neutron_openvswitch_agent_default_volumes:
@@ -471,7 +581,7 @@ neutron_openvswitch_agent_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
-  - "/run/openvswitch:/run/openvswitch:shared"
+  - "{{'/run/openvswitch:/run/openvswitch:shared' if kolla_container_engine == 'docker' else ''}}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
 neutron_server_default_volumes:

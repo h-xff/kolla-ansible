@@ -12,6 +12,16 @@
       - rabbitmq
       - outward_rabbitmq
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - rabbitmq
+      - outward_rabbitmq
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for RabbitMQ
   wait_for:
@@ -22,6 +32,7 @@
     state: stopped
   when:
     - container_facts['rabbitmq'] is not defined
+    - container_facts_podman['rabbitmq'] is not defined
     - inventory_hostname in groups['rabbitmq']
 
 - name: Checking free port for RabbitMQ Management
@@ -33,6 +44,7 @@
     state: stopped
   when:
     - container_facts['rabbitmq'] is not defined
+    - container_facts_podman['rabbitmq'] is not defined
     - inventory_hostname in groups['rabbitmq']
 
 - name: Checking free port for RabbitMQ Cluster
@@ -44,6 +56,7 @@
     state: stopped
   when:
     - container_facts['rabbitmq'] is not defined
+    - container_facts_podman['rabbitmq'] is not defined
     - inventory_hostname in groups['rabbitmq']
 
 - name: Checking free port for RabbitMQ EPMD
@@ -55,6 +68,7 @@
     state: stopped
   when:
     - container_facts['rabbitmq'] is not defined
+    - container_facts_podman['rabbitmq'] is not defined
     - inventory_hostname in groups['rabbitmq']
 
 - name: Check if all rabbit hostnames are resolvable
@@ -110,6 +124,7 @@
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
     - container_facts['outward_rabbitmq'] is not defined
+    - container_facts_podman['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ Management
   wait_for:
@@ -121,6 +136,7 @@
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
     - container_facts['outward_rabbitmq'] is not defined
+    - container_facts_podman['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ Cluster
   wait_for:
@@ -132,6 +148,7 @@
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
     - container_facts['outward_rabbitmq'] is not defined
+    - container_facts_podman['outward_rabbitmq'] is not defined
 
 - name: Checking free port for outward RabbitMQ EPMD
   wait_for:
@@ -143,6 +160,7 @@
     - enable_outward_rabbitmq | bool
     - inventory_hostname in groups['outward-rabbitmq']
     - container_facts['outward_rabbitmq'] is not defined
+    - container_facts_podman['outward_rabbitmq'] is not defined
 
 - name: Check if all outward rabbit hostnames are resolvable
   vars:

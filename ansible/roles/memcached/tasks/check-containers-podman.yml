@@ -1,0 +1,25 @@
+---
+- name: Check memcached container
+  vars:
+    service: "{{ memcached_services.memcached }}"
+  become: true
+  containers.podman.podman_container:
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    env:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    network: "host"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: create service file for containers
+  vars:
+    service: "{{ memcached_services.memcached }}"
+    container_name: "{{ service.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
