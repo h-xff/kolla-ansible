@@ -1,0 +1,36 @@
+---
+- name: Restart nova-super-conductor container
+  vars:
+    service_name: "nova-super-conductor"
+    service: "{{ nova_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_action != "upgrade" or not nova_safety_upgrade | bool
+
+- name: Restart nova-scheduler container
+  vars:
+    service_name: "nova-scheduler"
+    service: "{{ nova_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_action != "upgrade" or not nova_safety_upgrade | bool
+
+- name: Restart nova-api container
+  vars:
+    service_name: "nova-api"
+    service: "{{ nova_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_action != "upgrade" or not nova_safety_upgrade | bool

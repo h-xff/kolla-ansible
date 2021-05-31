@@ -15,6 +15,19 @@
       - nova_spicehtml5proxy
       - nova_ssh
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - nova_libvirt
+      - nova_novncproxy
+      - nova_serialproxy
+      - nova_spicehtml5proxy
+      - nova_ssh
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking available compute nodes in inventory
   vars:
@@ -37,6 +50,7 @@
     state: stopped
   when:
     - container_facts['nova_novncproxy'] is not defined
+    - container_facts_podman['nova_novncproxy'] is not defined
     - nova_novncproxy.enabled | bool
     - inventory_hostname in groups[nova_novncproxy.group]
 
@@ -51,6 +65,7 @@
     state: stopped
   when:
     - container_facts['nova_serialproxy'] is not defined
+    - container_facts_podman['nova_serialproxy'] is not defined
     - nova_serialproxy.enabled | bool
     - inventory_hostname in groups[nova_serialproxy.group]
 
@@ -65,6 +80,7 @@
     state: stopped
   when:
     - container_facts['nova_spicehtml5proxy'] is not defined
+    - container_facts_podman['nova_spicehtml5proxy'] is not defined
     - nova_spicehtml5proxy.enabled | bool
     - inventory_hostname in groups[nova_spicehtml5proxy.group]
 
@@ -79,6 +95,7 @@
     state: stopped
   when:
     - container_facts['nova_ssh'] is not defined
+    - container_facts_podman['nova_ssh'] is not defined
     - nova_ssh.enabled | bool
     - inventory_hostname in groups[nova_ssh.group]
 
@@ -93,6 +110,7 @@
     state: stopped
   when:
     - container_facts['nova_libvirt'] is not defined
+    - container_facts_podman['nova_libvirt'] is not defined
     - nova_libvirt.enabled | bool
     - inventory_hostname in groups[nova_libvirt.group]
 
@@ -105,4 +123,5 @@
   when:
     - nova_compute_virt_type in ['kvm', 'qemu']
     - container_facts['nova_libvirt'] is not defined
+    - container_facts_podman['nova_libvirt'] is not defined
     - inventory_hostname in groups[nova_libvirt.group]

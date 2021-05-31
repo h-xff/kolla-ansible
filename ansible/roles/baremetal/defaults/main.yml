@@ -44,7 +44,7 @@ docker_no_proxy: ""
 host_python_version: "{{ ansible_facts.python.version.major }}.{{ ansible_facts.python.version.minor }}"
 
 debian_pkg_install:
- - "{{ docker_apt_package }}"
+ - "{{ docker_apt_package if kolla_container_engine == 'docker' else '' }}"
  - git
  - "python3-setuptools"
  - "python3-pip"
@@ -54,13 +54,14 @@ debian_pkg_install:
  - "{% if not docker_disable_default_iptables_rules | bool %}iptables{% endif %}"
 
 redhat_pkg_install:
- - "{{ docker_yum_package }}"
+ - "{{ docker_yum_package if kolla_container_engine == 'docker' else ''}}"
  - git
  - "python3-pip"
  - "{% if virtualenv is not none %}python3-virtualenv{% endif %}"
  - "{% if enable_host_ntp | bool %}ntp{% endif %}"
  - sudo
- - "{% if not docker_disable_default_iptables_rules | bool %}iptables{% endif %}"
+ - "{% if not docker_disable_default_iptables_rules | bool %}{{'iptables' if kolla_container_engine == 'docker' else ''}}{% endif %}"
+
 
 ubuntu_pkg_removals:
  - lxd

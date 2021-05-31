@@ -14,3 +14,18 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == 'docker'
+
+
+# Podman handler
+- name: Restart placement-api container
+  become: true
+  vars:
+    service_name: "placement-api"
+    service: "{{ placement_services[service_name] }}"
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_container_engine == 'podman'

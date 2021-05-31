@@ -15,3 +15,16 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == 'docker'
+
+- name: Restart horizon container
+  vars:
+    service_name: "horizon"
+    service: "{{ horizon_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_container_engine == 'podman'

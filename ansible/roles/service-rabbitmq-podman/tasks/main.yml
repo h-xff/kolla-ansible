@@ -1,0 +1,40 @@
+---
+- block:
+    - name: "{{ project_name }} | Ensure RabbitMQ vhosts exist"
+      command: podman exec --user=rabbitmq -t kolla_toolbox /opt/ansible/bin/ansible localhost
+        -m rabbitmq_vhost
+        -a "name='{{ item }}'"
+      loop: "{{ service_rabbitmq_users | map(attribute='vhost') | unique | reject('equalto', '/') | list }}"
+      register: service_rabbitmq_result
+      until: service_rabbitmq_result is success
+      retries: "{{ service_rabbitmq_retries }}"
+      delay: "{{ service_rabbitmq_delay }}"
+
+    - name: "'{{ project_name }}' | Ensure RabbitMQ users exist"
+      command: podman exec --user=rabbitmq -t kolla_toolbox /opt/ansible/bin/ansible localhost
+        -m rabbitmq_user
+        -a "name='{{ item.user }}'
+        password='{{ item.password }}'
+        update_password=always
+        vhost='{{ item.vhost }}'
+        tags={{ item.tags | default([]) | join(',') }}
+        write_priv='.*'
+        configure_priv='.*'
+        read_priv='.*'"
+      loop: "{{ service_rabbitmq_users }}"
+      loop_control:
+        label:
+          user: "{{ item.user }}"
+          vhost: "{{ item.vhost }}"
+      register: service_rabbitmq_result
+      until: service_rabbitmq_result is success
+      retries: "{{ service_rabbitmq_retries }}"
+      delay: "{{ service_rabbitmq_delay }}"
+      no_log: True
+
+  become: true
+  when: service_rabbitmq_when | bool
+  delegate_to: "{{ service_rabbitmq_delegate_host }}"
+  run_once: "{{ service_rabbitmq_run_once }}"
+  tags:
+    - service-rabbitmq

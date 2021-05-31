@@ -11,6 +11,15 @@
     name:
       - neutron_server
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - neutron_server
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Neutron Server
   wait_for:
@@ -21,6 +30,7 @@
     state: stopped
   when:
     - container_facts['neutron_server'] is not defined
+    - container_facts_podman['neutron_server'] is not defined
     - inventory_hostname in groups['neutron-server']
 
 - name: Checking number of network agents

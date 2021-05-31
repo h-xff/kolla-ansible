@@ -11,6 +11,15 @@
     name:
       - placement_api
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - placement_api
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Placement API
   vars:
@@ -23,5 +32,6 @@
     state: stopped
   when:
     - container_facts['placement_api'] is not defined
+    - container_facts_podman['placement_api'] is not defined
     - inventory_hostname in groups[placement_api.group]
     - placement_api.enabled | bool

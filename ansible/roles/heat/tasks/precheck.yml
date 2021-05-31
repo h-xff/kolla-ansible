@@ -12,6 +12,16 @@
       - heat_api
       - heat_api_cfn
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - heat_api
+      - heat_api_cfn
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Heat API
   wait_for:
@@ -22,6 +32,7 @@
     state: stopped
   when:
     - container_facts['heat_api'] is not defined
+    - container_facts_podman['heat_api'] is not defined
     - inventory_hostname in groups['heat-api']
 
 - name: Checking free port for Heat API CFN
@@ -33,4 +44,5 @@
     state: stopped
   when:
     - container_facts['heat_api_cfn'] is not defined
+    - container_facts_podman['heat_api_cfn'] is not defined
     - inventory_hostname in groups['heat-api-cfn']

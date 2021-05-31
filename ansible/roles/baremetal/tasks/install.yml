@@ -39,7 +39,7 @@
 # running containers prior to a potential upgrade of Docker.
 
 - name: Check which containers are running
-  command: docker ps -f 'status=running' -q
+  command: "{{ kolla_container_engine }} ps -f 'status=running' -q"
   become: true
   # If Docker is not installed this command may exit non-zero.
   failed_when: false
@@ -53,6 +53,7 @@
   stat:
     path: /etc/systemd/system/docker.service
   register: docker_unit_file
+  when: kolla_container_engine == 'docker'
 
 - name: Mask the docker systemd unit on Debian/Ubuntu
   file:
@@ -64,6 +65,7 @@
   become: true
   when:
     - ansible_facts.os_family == 'Debian'
+    - kolla_container_engine == 'docker'
     - not docker_unit_file.stat.exists
 
 - name: Install apt packages
@@ -103,11 +105,9 @@
         state: started
         enabled: yes
         masked: no
-      become: True
 
     - name: Wait for Docker to start
       command: docker info
-      become: true
       changed_when: false
       register: result
       until: result is success
@@ -115,14 +115,57 @@
       delay: 10
 
     - name: Ensure containers are running after Docker upgrade
-      command: "docker start {{ running_containers.stdout }}"
-      become: true
+      command: "{{ kolla_contianer_engine }} start {{ running_containers.stdout }}"
+  become: true
   when:
+    - kolla_container_engine == 'docker'
     - install_result is changed
     - running_containers.rc == 0
     - running_containers.stdout != ''
   vars:
-    install_result: "{{ rpm_install_result if ansible_facts.os_family == 'RedHat' else apt_install_result }}"
+    install_result: "{{ rpm_install_result if ansible_os_family == 'RedHat' else apt_install_result }}"
+
+- block:
+# Installing podman an running podman
+    - name: Allow podman repo
+      become: true
+      command: >
+        sh -c "echo 'deb http://download.opensuse.org/repositories/devel:/kubic:/libcontainers:/stable/xUbuntu_{{ hostvars[inventory_hostname].ansible_distribution_version }}/ /' > /etc/apt/sources.list.d/devel:kubic:libcontainers:stable.list" ;
+        wget -nv https://download.opensuse.org/repositories/devel:kubic:libcontainers:stable/xUbuntu_{{ hostvars[inventory_hostname].ansible_distribution_version }}/Release.key -O- | sudo apt-key add -
+      when:
+        - ansible_os_family == 'Debian'
+        - hostvars[inventory_hostname].ansible_distribution_version is version('20.10', '<')
+
+    - name: update apt
+      apt:
+        name: podman
+        update_cache: yes
+      when: ansible_os_family == 'Debian'
+
+    - name: Install podman
+      dnf:
+        name: podman
+        state: present
+      when: ansible_facts.os_family == 'RedHat'
+
+    - name: Wait for Podman to start
+      command: podman info
+      changed_when: false
+      register: result
+      until: result is success
+      retries: 6
+      delay: 10
+
+  become: true
+  when:
+    - kolla_container_engine == 'podman'
+    - running_containers.rc == 2
+
+- name: Ensure containers are running after Podman upgrade
+  command: "podman start {{ running_containers.stdout }}"
+  when: 
+    - running_containers.rc == 0  
+    - running_containers.stdout !=""
 
 - name: Install latest pip in the virtualenv
   pip:
@@ -134,6 +177,41 @@
   become: True
   when: virtualenv is not none
 
+- block:
+    # Installing podman-py from git-repo, and podman ansible modules
+    - name: Start podman.socket
+      service:
+        name: podman.socket
+        state: started
+
+    - name: Clone podman-py
+      git:
+        repo: https://github.com/containers/podman-py.git
+        dest: ~/podman-py
+        clone: yes
+        version: '3.1.2.4'
+
+    - name: install typing-extensions
+      command: 'pip3 install typing-extensions'
+
+    - name: Install podman-py requirements
+      command: 'pip3 install -r ~/podman-py/requirements.txt'
+
+    - name: Install podman-py
+      command: 'pip3 install ~/podman-py/'
+
+    - name: Delete podman-py git clone
+      file:
+        state: absent
+        path: ~/podman-py/
+
+    - name: Install podman_container module
+      command: 'ansible-galaxy collection install containers.podman'
+
+  become: True
+  when: kolla_container_engine == 'podman'
+
+
 - name: Install docker SDK for python
   pip:
     # NOTE(hrw) docker 2.4.2 is in kolla-ansible requirements
@@ -144,6 +222,7 @@
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
     virtualenv_python: "{{ virtualenv is none | ternary(omit, 'python' ~ host_python_version) }}"
   become: True
+  when: kolla_container_engine == 'docker'
 
 - name: Remove packages
   package:

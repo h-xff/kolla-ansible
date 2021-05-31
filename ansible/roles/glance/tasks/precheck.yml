@@ -10,6 +10,14 @@
   kolla_container_facts:
     name: "{{ glance_services.values()|map(attribute='container_name')|list }}"
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Glance API
   wait_for:
@@ -22,3 +30,4 @@
     - glance_services['glance-api'].host_in_groups | bool
     - glance_services['glance-api'].enabled | bool
     - container_facts['glance_api'] is not defined
+    - container_facts_podman['glance_api'] is not defined

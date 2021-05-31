@@ -1,4 +1,5 @@
 ---
+# Docker handlers
 - name: Restart glance-api container
   vars:
     service_name: "glance-api"
@@ -16,6 +17,7 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == 'docker'
 
 - name: Restart glance-tls-proxy container
   vars:
@@ -32,3 +34,30 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+    - kolla_container_engine == 'docker'
+
+# Podman handlers
+- name: Restart glance-api container
+  vars:
+    service_name: "glance-api"
+    service: "{{ glance_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_container_engine == 'podman'
+
+
+- name: Restart glance-tls-proxy container
+  vars:
+    service_name: "glance-tls-proxy"
+    service: "{{ glance_services[service_name] }}"
+  become: true
+  systemd:
+    state: restarted
+    name: "{{ service.container_name }}-container"
+  when:
+    - kolla_action != "config"
+    - kolla_container_engine == 'podman'

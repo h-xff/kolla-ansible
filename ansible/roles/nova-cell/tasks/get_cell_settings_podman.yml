@@ -1,0 +1,52 @@
+---
+
+# copy script to volume for this, this is because podman ansible module does not support bash -c "command" and will fail with end of file missing error
+# also cant copy script to config directory as it is done in nova because container will fail with no permission to run file
+- name: Create volume for copying script
+  become: true
+  containers.podman.podman_volume:
+    name: "nova-cell"
+
+
+- name: Copy custom file
+  become: true
+  ansible.builtin.copy:
+    content: "export KOLLA_CONFIG_STRATEGY=COPY_ALWAYS;sudo -E kolla_set_configs && nova-manage cell_v2 list_cells --verbose;"
+    dest: /var/lib/containers/storage/volumes/nova-cell/_data/script.sh
+    mode: '0777'
+
+- name: Get a list of existing cells
+  vars:
+    nova_conductor: "{{ nova_cell_services['nova-conductor'] }}"
+  become: true
+  containers.podman.podman_container:
+    command: bash -c /var/lib/script/script.sh
+    rm: yes
+    detach: False
+    image: "{{ nova_conductor.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "nova_list_cells"
+    env:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
+    network: "host"
+    privileged: yes
+    debug: yes
+  register: existing_cells_list
+  changed_when: false
+  # failed_when:
+  #   - existing_cells_list.rc != 0      # rc is not in returned json
+
+- name: Copy custom file
+  become: true
+  ansible.builtin.copy:
+    content: "{{ existing_cells_list }}"
+    dest: /var/lib/containers/storage/volumes/nova-cell/_data/out
+    mode: '0777'
+
+- name: Extract current cell settings from list
+  vars:
+    nova_conductor: "{{ nova_cell_services['nova-conductor'] }}"
+  set_fact:
+    nova_cell_settings: "{{ existing_cells_list | extract_cell(nova_cell_name) }}"

@@ -1,0 +1,34 @@
+---
+- name: Create MariaDB volume
+  become: true
+  containers.podman.podman_volume:
+    name: "mariadb"
+  register: mariadb_volume_podman
+  when: kolla_container_engine == 'podman'
+
+- set_fact:
+    mariadb_volume_podman_changed: "{{ mariadb_volume_podman }}"
+
+- name: Check mariadb containers
+  become: true
+  containers.podman.podman_container:
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    privileged: yes
+    env: "{{ item.value.environment }}"
+    network: "host"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ mariadb_services }}"
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ mariadb_services }}"

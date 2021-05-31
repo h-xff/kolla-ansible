@@ -8,6 +8,7 @@ horizon_services:
     enabled: true
     image: "{{ horizon_image_full }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       ENABLE_BLAZAR: "{{ 'yes' if enable_horizon_blazar | bool else 'no' }}"
       ENABLE_CLOUDKITTY: "{{ 'yes' if enable_horizon_cloudkitty | bool else 'no' }}"
       ENABLE_DESIGNATE: "{{ 'yes' if enable_horizon_designate | bool else 'no' }}"
@@ -100,11 +101,20 @@ horizon_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 horizon_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 horizon_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ horizon_listen_port }}"]
 horizon_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-horizon_healthcheck:
+horizon_healthcheck: "{% if kolla_container_engine=='docker' %}{{ horizon_healthcheck_docker }}{% else %}{{ horizon_healthcheck_podman }}{% endif %}"
+
+horizon_healthcheck_docker:
   interval: "{{ horizon_healthcheck_interval }}"
   retries: "{{ horizon_healthcheck_retries }}"
   start_period: "{{ horizon_healthcheck_start_period }}"
   test: "{% if horizon_enable_healthchecks | bool %}{{ horizon_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ horizon_healthcheck_timeout }}"
+
+horizon_healthcheck_podman:
+  interval: "{{ horizon_healthcheck_interval }}"
+  retries: "{{ horizon_healthcheck_retries }}"
+  start_period: "{{ horizon_healthcheck_start_period }}"
+  cmd: "{% if horizon_enable_healthchecks | bool %}healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ horizon_listen_port }}{% else %}NONE{% endif %}"
   timeout: "{{ horizon_healthcheck_timeout }}"
 
 horizon_default_volumes:

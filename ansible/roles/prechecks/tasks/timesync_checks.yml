@@ -7,6 +7,15 @@
     name:
       - chrony
   register: container_facts
+  when: kolla_container_engine =='docker'
+
+- name: Get container facts podman
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - chrony
+  register: container_facts_podman
+  when: kolla_container_engine =='podman'
 
 - name: Fail if chrony container is running
   fail:
@@ -23,7 +32,9 @@
       however note that this feature will be removed in the Xena release, so it
       is not recommended for use.
   when:
-    - "'chrony' in container_facts"
+    - "'chrony' in container_facts or 'chrony' in container_facts_podman"
+
+
 
 - block:
     - name: Check for a running host NTP daemon  # noqa command-instead-of-module

@@ -93,11 +93,20 @@ heat_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 heat_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ heat_api_listen_port }}"]
 heat_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-heat_api_healthcheck:
+heat_api_healthcheck: "{% if kolla_container_engine=='docker' %}{{ heat_api_healthcheck_docker }}{% else %}{{ heat_api_healthcheck_podman }}{% endif %}"
+
+heat_api_healthcheck_docker:
   interval: "{{ heat_api_healthcheck_interval }}"
   retries: "{{ heat_api_healthcheck_retries }}"
   start_period: "{{ heat_api_healthcheck_start_period }}"
   test: "{% if heat_api_enable_healthchecks | bool %}{{ heat_api_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ heat_api_healthcheck_timeout }}"
+
+heat_api_healthcheck_podman:
+  interval: "{{ heat_api_healthcheck_interval }}"
+  retries: "{{ heat_api_healthcheck_retries }}"
+  start_period: "{{ heat_api_healthcheck_start_period }}"
+  cmd: "{% if heat_api_enable_healthchecks | bool %}healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ heat_api_listen_port }}{% else %}NONE{% endif %}"
   timeout: "{{ heat_api_healthcheck_timeout }}"
 
 heat_api_cfn_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -106,11 +115,20 @@ heat_api_cfn_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_api_cfn_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 heat_api_cfn_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ heat_api_cfn_listen_port }}"]
 heat_api_cfn_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-heat_api_cfn_healthcheck:
+heat_api_cfn_healthcheck: "{% if kolla_container_engine=='docker' %}{{ heat_api_cfn_healthcheck_docker }}{% else %}{{ heat_api_cfn_healthcheck_podman }}{% endif %}"
+
+heat_api_cfn_healthcheck_docker:
   interval: "{{ heat_api_cfn_healthcheck_interval }}"
   retries: "{{ heat_api_cfn_healthcheck_retries }}"
   start_period: "{{ heat_api_cfn_healthcheck_start_period }}"
   test: "{% if heat_api_cfn_enable_healthchecks | bool %}{{ heat_api_cfn_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ heat_api_cfn_healthcheck_timeout }}"
+
+heat_api_cfn_healthcheck_podman:
+  interval: "{{ heat_api_cfn_healthcheck_interval }}"
+  retries: "{{ heat_api_cfn_healthcheck_retries }}"
+  start_period: "{{ heat_api_cfn_healthcheck_start_period }}"
+  cmd: "{% if heat_api_cfn_enable_healthchecks | bool %}healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address |  put_address_in_context('url') }}:{{ heat_api_cfn_listen_port }}{% else %}NONE{% endif %}"
   timeout: "{{ heat_api_cfn_healthcheck_timeout }}"
 
 heat_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
@@ -119,11 +137,20 @@ heat_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
 heat_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port heat-engine {{ om_rpc_port }}"]
 heat_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-heat_engine_healthcheck:
+heat_engine_healthcheck: "{% if kolla_container_engine=='docker' %}{{ heat_engine_healthcheck_docker }}{% else %}{{ heat_engine_healthcheck_podman }}{% endif %}"
+
+heat_engine_healthcheck_docker:
   interval: "{{ heat_engine_healthcheck_interval }}"
   retries: "{{ heat_engine_healthcheck_retries }}"
   start_period: "{{ heat_engine_healthcheck_start_period }}"
   test: "{% if heat_engine_enable_healthchecks | bool %}{{ heat_engine_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ heat_engine_healthcheck_timeout }}"
+
+heat_engine_healthcheck_podman:
+  interval: "{{ heat_engine_healthcheck_interval }}"
+  retries: "{{ heat_engine_healthcheck_retries }}"
+  start_period: "{{ heat_engine_healthcheck_start_period }}"
+  cmd: "{% if heat_engine_enable_healthchecks | bool %}healthcheck_port heat-engine {{ om_rpc_port }}{% else %}NONE{% endif %}"
   timeout: "{{ heat_engine_healthcheck_timeout }}"
 
 heat_api_default_volumes:

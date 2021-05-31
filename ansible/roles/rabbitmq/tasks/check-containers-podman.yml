@@ -1,0 +1,55 @@
+---
+- name: Creating rabbitmq volume
+  become: true
+  containers.podman.podman_volume:
+    name: "{{ project_name }}"
+  register: rabbitmq_volume_podman
+  when:
+    - kolla_container_engine == 'podman'
+
+- set_fact:
+    rabbitmq_volume_podman_changed: "{{ rabbitmq_volume_podman }}"
+
+- name: Check rabbitmq containers
+  become: true
+  containers.podman.podman_container:
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+    env: "{{ item.value.environment }}"
+    network: "host"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ rabbitmq_services }}"
+
+
+- name: create service file for containers
+  vars:
+    container_name: "{{ item.value.container_name }}"
+  include_role:
+    name: create_service_file
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ rabbitmq_services }}"
+
+# for some reason cookie is not replaced and has to be done manually
+- name: Remove erlang.cookie file
+  become: true
+  file:
+    path: /var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    state: absent
+
+- name: Copy erlang.cookie
+  become: true
+  copy:
+    content: "{{ rabbitmq_cluster_cookie }}"
+    dest: "/var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    mode: "0400"
+
+- name: Restart service
+  become: true
+  ansible.builtin.systemd:
+    name: rabbitmq-container
+    state: restarted

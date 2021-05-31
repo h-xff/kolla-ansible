@@ -6,10 +6,11 @@
     common_options: "{{ docker_common_options }}"
     name: "mariadb"
   register: mariadb_volume
+  when: kolla_container_engine == 'docker'
 
 - name: Divide hosts by their MariaDB volume availability
   group_by:
-    key: "{{ mariadb_shard_group }}_had_volume_{{ mariadb_volume is not changed }}"
+    key: "{{ mariadb_shard_group }}_had_volume_{{ mariadb_volume is not changed  and mariadb_volume_podman_changed is not changed | default(true) }}"
   changed_when: false
 
 - name: Establish whether the cluster has already existed
@@ -45,7 +46,7 @@
         - name: Check MariaDB service WSREP sync status
           become: true
           command: >-
-            docker exec {{ mariadb_service.container_name }}
+            "{{ kolla_container_engine }}" exec {{ mariadb_service.container_name }}
             mysql -uroot -p{{ database_password }}
             --silent --skip-column-names
             -e 'SHOW STATUS LIKE "wsrep_local_state_comment"'

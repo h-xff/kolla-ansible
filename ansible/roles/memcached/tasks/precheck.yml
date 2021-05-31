@@ -11,6 +11,15 @@
     name:
       - memcached
   register: container_facts
+  when: kolla_container_engine == 'docker'
+
+- name: Get container facts
+  become: true
+  kolla_container_facts_podman:
+    name:
+      - memcached
+  register: container_facts_podman
+  when: kolla_container_engine == 'podman'
 
 - name: Checking free port for Memcached
   wait_for:
@@ -21,4 +30,5 @@
     state: stopped
   when:
     - container_facts['memcached'] is not defined
+    - container_facts_podman['memcached'] is not defined
     - inventory_hostname in groups['memcached']
