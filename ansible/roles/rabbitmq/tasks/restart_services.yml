@@ -19,4 +19,36 @@
     service_name: "rabbitmq"
     service: "{{ rabbitmq_services[service_name] }}"
   become: true
-  command: "docker exec {{ service.container_name }} rabbitmqctl wait {{ rabbitmq_pid_file }}"
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl wait {{ rabbitmq_pid_file }}"
+
+  # for some reason cookie is not replaced and has to be done manually
+- name: Remove erlang.cookie file
+  become: true
+  file:
+    path: /var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    state: absent
+  when: kolla_container_engine == 'podman'
+
+- name: Copy erlang.cookie
+  become: true
+  copy:
+    content: "{{ rabbitmq_cluster_cookie }}"
+    dest: "/var/lib/containers/storage/volumes/rabbitmq/_data/.erlang.cookie"
+    mode: "0400"
+  when: kolla_container_engine == 'podman'
+
+- name: Restart rabbitmq container
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    environment: "{{ service.environment }}"
+    dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+  when: kolla_container_engine == 'podman'
