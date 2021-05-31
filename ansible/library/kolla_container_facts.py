@@ -13,16 +13,15 @@
 # limitations under the License.
 
 
-import docker
-
 from ansible.module_utils.basic import AnsibleModule
+
 
 DOCUMENTATION = '''
 ---
 module: kolla_container_facts
-short_description: Module for collecting Docker container facts
+short_description: Module for collecting container facts
 description:
-  - A module targeting at collecting Docker container facts. It is used for
+  - A module targeting at collecting container facts. It is used for
     detecting whether the container is running on host in Kolla.
 options:
   container_engine:
@@ -49,18 +48,49 @@ EXAMPLES = '''
   tasks:
     - name: Gather docker facts
       kolla_container_facts:
-
-    - name: Gather glance container facts
-      kolla_container_facts:
         container_engine: docker
+
+    - name: Gather glance podman container facts
+      kolla_container_facts:
+        container_engine: podman
         name:
           - glance_api
           - glance_registry
 '''
 
 
-def get_docker_client():
-    return docker.APIClient
+def use_docker(module, names, results):
+    import docker
+
+    client = docker.APIClient(version=module.params.get('api_version'))
+    containers = client.containers()
+    for container in containers:
+        for container_name in container['Names']:
+            # remove '/' prefix character
+            container_name = container_name[1:]
+            if names and container_name not in names:
+                continue
+            results['_containers'].append(container)
+            results[container_name] = container
+
+
+def use_podman(module, names, results):
+    import podman
+
+    client = podman.PodmanClient(base_url="unix:/run/podman/podman.sock")
+
+    try:
+        containers = client.containers.list(all=True, ignore_removed=True)
+    except podman.errors.APIError as e:
+        module.fail_json(failed=True, msg=f"Internal error: {e.explanation}")
+
+    for container in containers:
+        container.reload()
+        container_name = container.attrs['Name']
+        if container_name not in names:
+            continue
+        results['_containers'].append(container.attrs)
+        results[container_name] = container.attrs
 
 
 def main():
@@ -73,19 +103,15 @@ def main():
     module = AnsibleModule(argument_spec=argument_spec)
 
     results = dict(changed=False, _containers=[])
-    client = get_docker_client()(version=module.params.get('api_version'))
-    containers = client.containers()
     names = module.params.get('name')
     if names and not isinstance(names, list):
         names = [names]
-    for container in containers:
-        for container_name in container['Names']:
-            # remove '/' prefix character
-            container_name = container_name[1:]
-            if names and container_name not in names:
-                continue
-            results['_containers'].append(container)
-            results[container_name] = container
+
+    if module.params['container_engine'] == 'podman':
+        use_podman(module, names, results)
+    else:
+        use_docker(module, names, results)
+
     module.exit_json(**results)
 
 
