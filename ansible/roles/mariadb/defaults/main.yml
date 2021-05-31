@@ -10,7 +10,7 @@ mariadb_services:
     healthcheck: "{{ mariadb_healthcheck }}"
     environment:
       MYSQL_USERNAME: "{{ mariadb_monitor_user }}"
-      MYSQL_PASSWORD: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}"
+      MYSQL_PASSWORD: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% else %}'workaround_password'{% endif %}"
       MYSQL_HOST: "{{ api_interface_address }}"
       AVAILABLE_WHEN_DONOR: "1"
     haproxy:
@@ -48,7 +48,7 @@ mariadb_services:
     dimensions: "{{ mariadb_clustercheck_dimensions }}"
     environment:
       MYSQL_USERNAME: "{{ mariadb_monitor_user }}"
-      MYSQL_PASSWORD: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}"
+      MYSQL_PASSWORD: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% else %}'workaround_password'{% endif %}"
       MYSQL_HOST: "{{ api_interface_address }}"
       AVAILABLE_WHEN_DONOR: "1"
 
