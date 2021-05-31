@@ -9,6 +9,7 @@
   become: true
   kolla_container_facts:
     name: "{{ monasca_services.values()|map(attribute='container_name')|list }}"
+    container_engine: '{{ kolla_container_engine }}'
   register: container_facts
 
 - name: Checking free port for monasca-api
