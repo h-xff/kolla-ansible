@@ -11,6 +11,7 @@
     name:
       - haproxy
       - keepalived
+    container_engine: '{{ kolla_container_engine }}'
   register: container_facts
 
 - name: Group hosts by whether they are running keepalived
@@ -159,7 +160,7 @@
     - inventory_hostname in groups['loadbalancer']
 
 - name: Getting haproxy stat
-  shell: echo "show stat" | docker exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
+  shell: echo "show stat" | {{ kolla_container_engine }} exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
   register: haproxy_stat_shell
   changed_when: false
   failed_when: false
