@@ -1166,3 +1166,15 @@
     - { role: masakari,
         tags: masakari,
         when: enable_masakari | bool }
+
+- name: Apply role venus
+  gather_facts: false
+  hosts:
+    - venus-api
+    - venus-manager
+    - '&enable_venus_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: venus,
+        tags: venus,
+        when: enable_venus | bool }
