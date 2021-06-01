@@ -850,3 +850,15 @@
     - inventory_hostname in groups['haproxy']
     - haproxy_stat.find('vitrage_api') == -1
     - haproxy_vip_prechecks
+
+- name: Checking free port for Venus API HAProxy
+  wait_for:
+    host: "{{ kolla_internal_vip_address }}"
+    port: "{{ venus_api_port }}"
+    connect_timeout: 1
+    state: stopped
+  when:
+    - enable_venus | bool
+    - inventory_hostname in groups['venus']
+    - haproxy_stat.find('venus_api') == -1
+    - haproxy_vip_prechecks
