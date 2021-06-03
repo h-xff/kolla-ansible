@@ -80,7 +80,11 @@
     ceph_conf_fixed: |
       [global]
       fsid = {{ ceph_fsid }}
+<<<<<<< PATCH SET (eded08 CI: test interface names with dashes)
+      mon_host = {% for host in groups['all'] %} {{ hostvars[host]['ansible_' + api_interface_name|replace('-','_')].ipv4.address }} {% if not loop.last %},{% endif %} {% endfor %}
+=======
       mon_host = {% for host in groups['all'] %} {{ hostvars[host]['ansible_' + api_interface_name | replace('-','_')].ipv4.address }} {% if not loop.last %},{% endif %} {% endfor %}
+>>>>>>> BASE      (3947b2 Fix prechecks for interfaces with dashes)
   copy:
     content: "{{ ceph_conf_fixed }}"
     dest: "/etc/ceph/ceph.conf.fixed"
