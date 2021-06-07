@@ -86,10 +86,6 @@
   when: remove_containers.changed
 
 - name: Restart containers
-  become: true
-  kolla_docker:
-    name: "{{ item[0]['name'] }}"
-    action: "restart_container"
   when:
     - inventory_hostname in groups[item[0]['group']]
     - config_strategy == 'COPY_ALWAYS'
@@ -99,3 +95,5 @@
     - "{{ swift_containers }}"
     - "{{ container_envs.results }}"
     - "{{ check_results.results }}"
+  notify:
+    - "Restart {{ item[0]['name'] }} container"
