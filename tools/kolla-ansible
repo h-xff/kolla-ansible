@@ -76,7 +76,13 @@ function find_base_dir {
         elif [[ ${dir_name} == "/usr/local/bin" ]]; then
             BASEDIR=/usr/local/share/kolla-ansible
         elif [[ ${dir_name} == ~/.local/bin ]]; then
-            BASEDIR=~/.local/share/kolla-ansible
+            if test -d ~/.local/share/kolla-ansible; then
+                # pip install --user kolla-ansible
+                BASEDIR=~/.local/share/kolla-ansible
+            elif test -f ~/.local/lib/python*/site-packages/kolla-ansible.egg-link; then
+                # pip install --user --editable /path/to/clone/of/kolla-ansible
+                BASEDIR="$(head -n1 ~/.local/lib/python*/site-packages/kolla-ansible.egg-link)"
+            fi
         elif [[ -n ${VIRTUAL_ENV} ]] && [[ ${dir_name} == "$(readlink -e "${VIRTUAL_ENV}/bin")" ]]; then
             if test -f ${VIRTUAL_ENV}/lib/python*/site-packages/kolla-ansible.egg-link; then
                 # Editable install.
