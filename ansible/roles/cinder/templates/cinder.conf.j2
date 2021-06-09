@@ -129,7 +129,7 @@ lock_path = /var/lib/cinder/tmp
 [lvm-1]
 volume_group = {{ cinder_volume_group }}
 volume_driver = cinder.volume.drivers.lvm.LVMVolumeDriver
-volume_backend_name = lvm-1
+volume_backend_name = {{ lvm_backend }}
 target_helper = {{ cinder_target_helper }}
 target_protocol = iscsi
 {% endif %}
@@ -137,7 +137,7 @@ target_protocol = iscsi
 {% if 'rbd-1' in cinder_conf_enabled_backends %}
 [rbd-1]
 volume_driver = cinder.volume.drivers.rbd.RBDDriver
-volume_backend_name = rbd-1
+volume_backend_name = {{ ceph_backend }}
 rbd_pool = {{ ceph_cinder_pool_name }}
 rbd_ceph_conf = /etc/ceph/ceph.conf
 rbd_flatten_volume_from_snapshot = false
@@ -153,7 +153,7 @@ image_upload_use_cinder_backend = True
 {% if 'nfs-1' in cinder_conf_enabled_backends %}
 [nfs-1]
 volume_driver = cinder.volume.drivers.nfs.NfsDriver
-volume_backend_name = nfs-1
+volume_backend_name = {{ nfs_backend }}
 nfs_shares_config = /etc/cinder/nfs_shares
 nfs_snapshot_support = True
 nas_secure_file_permissions = False
@@ -175,7 +175,7 @@ hnas_svc0_hdp = {{ hnas_nfs_svc0_hdp }}
 
 {% if 'vmwarevc-vmdk' in cinder_conf_enabled_backends %}
 [vmwarevc-vmdk]
-volume_backend_name=vmwarevc-vmdk
+volume_backend_name = {{ vmwarevc_vmdk_backend }}
 volume_driver = cinder.volume.drivers.vmware.vmdk.VMwareVcVmdkDriver
 vmware_host_ip = {{ vmware_vcenter_host_ip }}
 vmware_host_username = {{ vmware_vcenter_host_username }}
@@ -200,6 +200,9 @@ zfssa_target_interfaces = {{ zfssa_iscsi_target_interfaces }}
 
 {% if 'QuobyteHD' in cinder_conf_enabled_backends %}
 [QuobyteHD]
+{% if quobyte_backend is not none %}
+volume_backend_name = {{ quobyte_backend }}
+{% endif %}
 volume_driver = cinder.volume.drivers.quobyte.QuobyteDriver
 quobyte_volume_url = quobyte://{{ quobyte_storage_host }}/{{ quobyte_storage_volume }}
 {% endif %}

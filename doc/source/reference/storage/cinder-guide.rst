@@ -200,3 +200,37 @@ in Kolla, the following parameter must be specified in ``globals.yml``:
 
 All configuration for custom NFS backend should be performed
 via ``cinder.conf`` in config overrides directory.
+
+Customizing volume backend naming
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following variables are available to customise the value of
+``volume_backend_name`` for the various backend drivers supported
+by kolla-ansible:
+
+.. code-block:: yaml
+
+   # Affects config section rbd-1
+   ceph_backend: rbd-1
+
+   # Affects config section lvm-1
+   lvm_backend: lvm-1
+
+   # Affects config section nfs-1
+   nfs_backend: nfs-1
+
+   # Affects config section vmwarevc-vmdk
+   vmwarevc_vmdk_backend: vmwarevc-vmdk
+
+   # Affects config section zfssa-iscsi
+   zfssa_iscsi_backend: zfssa_iscsi_backend
+
+   # Affects config section hnas-nfs
+   hnas_nfs_backend: hnas_nfs_backend
+
+   # Affects config section QuobyteHD
+   quobyte_backend:
+
+These can be overridden in ``globals.yml``. This can be useful to migrate from
+an installation that specified a different value for ``volume_backend_name``
+and still benefit from the rest of the kolla-ansible templated configuration.
