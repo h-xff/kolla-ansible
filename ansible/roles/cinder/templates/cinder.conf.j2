@@ -1,3 +1,4 @@
+{% set cinder_conf_enabled_backends = cinder_enabled_backends|map(attribute='name')|join(',') %}
 [DEFAULT]
 debug = {{ cinder_logging_debug }}
 
@@ -25,7 +26,7 @@ glance_ca_certificates_file = {{ openstack_cacert }}
 os_region_name = {{ openstack_region_name }}
 
 {% if cinder_enabled_backends %}
-enabled_backends = {{ cinder_enabled_backends|map(attribute='name')|join(',') }}
+enabled_backends = {{ cinder_conf_enabled_backends }}
 {% endif %}
 
 {% if service_name == "cinder-backup" and enable_cinder_backup | bool %}
@@ -124,7 +125,7 @@ memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_addres
 lock_path = /var/lib/cinder/tmp
 
 
-{% if enable_cinder_backend_lvm | bool %}
+{% if 'lvm-1' in cinder_conf_enabled_backends %}
 [lvm-1]
 volume_group = {{ cinder_volume_group }}
 volume_driver = cinder.volume.drivers.lvm.LVMVolumeDriver
@@ -133,7 +134,7 @@ target_helper = {{ cinder_target_helper }}
 target_protocol = iscsi
 {% endif %}
 
-{% if cinder_backend_ceph | bool %}
+{% if 'rbd-1' in cinder_conf_enabled_backends %}
 [rbd-1]
 volume_driver = cinder.volume.drivers.rbd.RBDDriver
 volume_backend_name = rbd-1
@@ -149,7 +150,7 @@ report_discard_supported = True
 image_upload_use_cinder_backend = True
 {% endif %}
 
-{% if enable_cinder_backend_nfs | bool %}
+{% if 'nfs-1' in cinder_conf_enabled_backends %}
 [nfs-1]
 volume_driver = cinder.volume.drivers.nfs.NfsDriver
 volume_backend_name = nfs-1
@@ -159,7 +160,7 @@ nas_secure_file_permissions = False
 nas_secure_file_operations = False
 {% endif %}
 
-{% if enable_cinder_backend_hnas_nfs | bool %}
+{% if 'hnas-nfs' in cinder_conf_enabled_backends %}
 [hnas-nfs]
 volume_driver = cinder.volume.drivers.hitachi.hnas_nfs.HNASNFSDriver
 nfs_shares_config = /home/cinder/nfs_shares
@@ -172,7 +173,7 @@ hnas_svc0_volume_type = {{ hnas_nfs_svc0_volume_type }}
 hnas_svc0_hdp = {{ hnas_nfs_svc0_hdp }}
 {% endif %}
 
-{% if cinder_backend_vmwarevc_vmdk | bool %}
+{% if 'vmwarevc-vmdk' in cinder_conf_enabled_backends %}
 [vmwarevc-vmdk]
 volume_backend_name=vmwarevc-vmdk
 volume_driver = cinder.volume.drivers.vmware.vmdk.VMwareVcVmdkDriver
@@ -183,7 +184,7 @@ vmware_cluster_name = {{ vmware_vcenter_cluster_name }}
 vmware_insecure = True
 {% endif %}
 
-{% if enable_cinder_backend_zfssa_iscsi | bool %}
+{% if 'zfssa-iscsi' in cinder_conf_enabled_backends %}
 [zfssa-iscsi]
 volume_backend_name = {{ zfssa_iscsi_backend }}
 volume_driver = cinder.volume.drivers.zfssa.zfssaiscsi.ZFSSAISCSIDriver
@@ -197,7 +198,7 @@ zfssa_target_portal = {{ zfssa_iscsi_target_portal }}
 zfssa_target_interfaces = {{ zfssa_iscsi_target_interfaces }}
 {% endif %}
 
-{% if enable_cinder_backend_quobyte | bool %}
+{% if 'QuobyteHD' in cinder_conf_enabled_backends %}
 [QuobyteHD]
 volume_driver = cinder.volume.drivers.quobyte.QuobyteDriver
 quobyte_volume_url = quobyte://{{ quobyte_storage_host }}/{{ quobyte_storage_volume }}
