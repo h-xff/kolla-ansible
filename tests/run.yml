@@ -135,6 +135,7 @@
         - nova
         - bifrost
         - swift
+        - fluentd/output
 
     - name: generate configuration files
       template:
@@ -166,7 +167,10 @@
         - src: "tests/templates/ironic-overrides.j2"
           dest: /etc/kolla/config/ironic.conf
           when: "{{ scenario == 'ironic' }}"
-
+        # fluentd-output.conf
+        - src: "tests/templates/fluentd-output.conf.j2"
+          dest: /etc/kolla/config/fluentd/output/fluentd-output.conf
+          when: "{{ scenario not in ['monasca', 'prometheus-efk'] }}"
       when: item.when | default(true)
 
     - block:
@@ -639,6 +643,15 @@
           shell:
             cmd: tests/check-logs.sh
             executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
+        - name: Wait for fluentd events to drain
+          command: sleep 120
+
+        - name: Run tests/test-fluentd.py
+          become: true
+          command:
+            cmd: python3 tests/test-fluentd.py
             chdir: "{{ kolla_ansible_src_dir }}"
 
 - hosts: primary

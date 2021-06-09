@@ -3,13 +3,32 @@
     capitalize_regex_backreference yes
   <rule>
     key     programname
-    pattern ^(cinder-api-access|cloudkitty-api-access|gnocchi-api-access|horizon-access|keystone-apache-admin-access|keystone-apache-public-access|monasca-api-access|octavia-api-access|placement-api-access)$
+    pattern ^(cinder-api-access|cloudkitty-api-access|freezer-api-access|gnocchi-api-access|heat-api-access|heat-api-cfn-access|horizon-access|ironic-api-access|ironic-ipxe-access|keystone-apache-admin-access|keystone-apache-public-access|monasca-api-access|nova-api-access|nova-metadata-access|octavia-api-access|placement-api-access)$
     tag apache_access
   </rule>
   <rule>
     key     programname
-    pattern ^(aodh_wsgi_access|barbican_api_uwsgi_access|zun_api_wsgi_access|vitrage_wsgi_access)$
+    pattern ^(cinder-api-error|cloudkitty-api-error|freezer-api|gnocchi-api-error|heat-api-error|heat-api-cfn-error|horizon|ironic-api-error|ironic-ipxe-error|keystone-apache-admin-error|keystone-apache-public-error|monasca-api-error|nova-api-error|nova-metadata-error|octavia-api-error|placement-api)$
+    tag apache_error
+  </rule>
+  # These are often used in the base apache server config. Should they have
+  # different tags?
+  <rule>
+    key     programname
+    pattern ^(apache-access|apache-error)$
+    tag apache_server
+  </rule>
+  # I don't think these are different to apache_access.
+  <rule>
+    key     programname
+    pattern ^(aodh_wsgi_access|barbican_api_uwsgi_access|masakari_wsgi_access|vitrage_wsgi_access|zun_api_wsgi_access)$
     tag wsgi_access
+  </rule>
+  # I don't think these are different to apache_error.
+  <rule>
+    key     programname
+    pattern ^(aodh_wsgi_error|masakari_wsgi_error|vitrage_wsgi_error|zun_api_wsgi_error)$
+    tag wsgi_error
   </rule>
   <rule>
     key     programname
@@ -113,7 +132,7 @@
   </rule>
   <rule>
     key     programname
-    pattern ^(freezer-api|freezer-api_access|freezer-manage)$
+    pattern ^(freezer-manage)$
     tag openstack_python
   </rule>
   <rule>
