@@ -1,10 +1,13 @@
 ---
 - name: Copy over ceph.conf for Glance
   template:
-    src: "{{ node_custom_config }}/glance/ceph.conf"
+    src: "{{ item }}"
     dest: "{{ node_config_directory }}/glance-api/ceph.conf"
     mode: "0660"
   become: true
+  with_first_found:
+    - "{{ node_custom_config }}/glance/ceph.conf"
+    - "{{ node_custom_config }}/ceph.conf"
   when: inventory_hostname in groups['glance-api']
   notify:
     - Restart glance-api container

@@ -4,10 +4,13 @@
     services_need_config:
       - "cinder-volume"
       - "cinder-backup"
-  merge_configs:
-    sources:
+    files:
       - "{{ node_custom_config }}/cinder/ceph.conf"
       - "{{ node_custom_config }}/cinder/{{ item.key }}/ceph.conf"
+      - "{{ node_custom_config }}/ceph.conf"
+    first_found: "{{ lookup('first_found', files) }}"
+  template:
+    src: "{{ first_found }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
     mode: "0660"
   become: true

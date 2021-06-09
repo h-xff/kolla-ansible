@@ -1,7 +1,12 @@
 ---
 - name: Copy over ceph.conf file
+  vars:
+    files:
+      - "{{ node_custom_config }}/gnocchi/ceph.conf"
+      - "{{ node_custom_config }}/ceph.conf"
+    first_found: "{{ lookup('first_found', files) }}"
   template:
-    src: "{{ node_custom_config }}/gnocchi/ceph.conf"
+    src: "{{ first_found }}"
     dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
     mode: "0660"
   become: true

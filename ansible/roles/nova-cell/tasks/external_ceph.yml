@@ -62,8 +62,13 @@
     - Restart {{ item }} container
 
 - name: Copy over ceph.conf
+  vars:
+    files:
+      - "{{ node_custom_config }}/nova/ceph.conf"
+      - "{{ node_custom_config }}/ceph.conf"
+    first_found: "{{ lookup('first_found', files) }}"
   template:
-    src: "{{ node_custom_config }}/nova/ceph.conf"
+    src: "{{ first_found }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
     mode: "0660"
   become: true
