@@ -1,7 +1,9 @@
 ---
 - name: Copying over ceph.conf for manila
-  template:
-    src: "{{ node_custom_config }}/manila/ceph.conf"
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/manila/ceph.conf"
+      - "{{ node_custom_config }}/ceph.conf"
     dest: "{{ node_config_directory }}/manila-share/ceph.conf"
     mode: "0660"
   become: true

@@ -95,13 +95,14 @@ Cinder for Ceph includes following steps:
    * ``ceph_cinder_backup_user`` (default: ``cinder-backup``)
    * ``ceph_cinder_backup_pool_name`` (default: ``backups``)
 
-#. Copy Ceph configuration file to ``/etc/kolla/config/cinder/ceph.conf``
+#. Copy Ceph configuration file to ``/etc/kolla/config/ceph.conf``
 
-   Separate configuration options can be configured for
-   cinder-volume and cinder-backup by adding ceph.conf files to
+   It is possible to use a Cinder specific Ceph configuration file by copying
+   ``ceph.conf`` to ``/etc/kolla/config/cinder/ceph.conf`` instead of
+   ``/etc/kolla/config/ceph.conf``. Separate configuration files can be
+   configured for cinder-volume and cinder-backup by adding ceph.conf files to
    ``/etc/kolla/config/cinder/cinder-volume`` and
-   ``/etc/kolla/config/cinder/cinder-backup`` respectively. They
-   will be merged with ``/etc/kolla/config/cinder/ceph.conf``.
+   ``/etc/kolla/config/cinder/cinder-backup`` respectively.
 
 #. Copy Ceph keyring files to:
 
@@ -147,7 +148,12 @@ Configuring Nova for Ceph includes following steps:
    * ``ceph_nova_user`` (default: ``nova``)
    * ``ceph_nova_pool_name`` (default: ``vms``)
 
-#. Copy Ceph configuration file to ``/etc/kolla/config/nova/ceph.conf``
+#. Copy Ceph configuration file to ``/etc/kolla/config/ceph.conf``
+
+   It is possible to use a Nova specific Ceph configuration file by copying
+   ``ceph.conf`` to ``/etc/kolla/config/nova/ceph.conf`` instead of
+   ``/etc/kolla/config/ceph.conf``.
+
 #. Copy Ceph keyring file(s) to:
 
    * ``/etc/kolla/config/nova/<ceph_nova_keyring>`` (if your Ceph deployment
@@ -178,7 +184,12 @@ Configuring Gnocchi for Ceph includes following steps:
    * ``ceph_gnocchi_user`` (default: ``gnocchi``)
    * ``ceph_gnocchi_pool_name`` (default: ``gnocchi``)
 
-#. Copy Ceph configuration file to ``/etc/kolla/config/gnocchi/ceph.conf``
+#. Copy Ceph configuration file to ``/etc/kolla/config/ceph.conf``
+
+   It is possible to use a Gnocchi specific Ceph configuration file by copying
+   ``ceph.conf`` to ``/etc/kolla/config/gnocchi/ceph.conf`` instead of
+   ``/etc/kolla/config/ceph.conf``.
+
 #. Copy Ceph keyring to ``/etc/kolla/config/gnocchi/<ceph_gnocchi_keyring>``
 
 Manila
@@ -203,7 +214,12 @@ for Ceph includes following steps:
       Required Ceph identity caps for manila user are documented in
       :manila-doc:`CephFS Native driver <admin/cephfs_driver.html#authorizing-the-driver-to-communicate-with-ceph>`.
 
-#. Copy Ceph configuration file to ``/etc/kolla/config/manila/ceph.conf``
+#. Copy Ceph configuration file to ``/etc/kolla/config/ceph.conf``
+
+   It is possible to use a Manila specific Ceph configuration file by copying
+   ``ceph.conf`` to ``/etc/kolla/config/manila/ceph.conf`` instead of
+   ``/etc/kolla/config/ceph.conf``.
+
 #. Copy Ceph keyring to ``/etc/kolla/config/manila/<ceph_manila_keyring>``
 #. Setup Manila in the usual way
 

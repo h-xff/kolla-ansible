@@ -1,7 +1,9 @@
 ---
 - name: Copy over ceph.conf file
-  template:
-    src: "{{ node_custom_config }}/gnocchi/ceph.conf"
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/gnocchi/ceph.conf"
+      - "{{ node_custom_config }}/ceph.conf"
     dest: "{{ node_config_directory }}/{{ item }}/ceph.conf"
     mode: "0660"
   become: true
