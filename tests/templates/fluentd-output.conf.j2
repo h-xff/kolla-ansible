@@ -1,0 +1,12 @@
+# Log all fluentd events to /var/log/kolla/fluentd/fluentd-tsv-logger.log
+<match *.**>
+  @type exec
+  command /fluentd-tsv-logger.py
+  <format>
+    @type tsv
+    keys Tag,Hostname,programname
+  </format>
+  <inject>
+    tag_key Tag
+  </inject>
+</match>
