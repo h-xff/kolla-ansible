@@ -13,6 +13,11 @@
      mkdir -p /var/log/kolla/nginx &&
      chown {{ nginx_user }}:{{ nginx_user }} /var/log/kolla/nginx'
 
+- name: Ensure latest systemd is installed
+  become: true
+  command: >
+     docker exec -u 0 bifrost_deploy bash -c 'yum update -y systemd'
+
 - name: Bootstrap bifrost (this may take several minutes)
   become: true
   command: >
