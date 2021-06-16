@@ -51,6 +51,14 @@
           - python3-wheel
       become: true
 
+    - name: Ensure testinfra is installed
+      pip:
+        name:
+          - pytest-html
+          - pytest-testinfra
+        virtualenv: "{{ testinfra_venv }}"
+        virtualenv_command: python3 -m venv
+
     - name: Ensure /tmp/logs/ dir
       file:
         path: "{{ logs_dir }}"
