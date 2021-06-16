@@ -475,25 +475,20 @@
   tasks:
     - name: Pre-upgrade sanity checks
       block:
-        - name: Run pre-upgrade check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
+        - name: Run pre-upgrade testinfra tests
+          command:
+            cmd: "{{ testinfra_venv }}/bin/py.test tests/test-deploy.py --html={{ logs_dir }}/test-deploy-pre-upgrade.html --self-contained-html"
             chdir: "{{ kolla_ansible_src_dir }}"
 
-        - name: Run pre-upgrade check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-
-        # Using script rather than shell here because check-logs.sh does not
-        # exist in Stein branch.
-        - name: Run check-logs.sh script
-          script:
-            cmd: check-logs.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Return artifact to Zuul
+          zuul_return:
+            data:
+              zuul:
+                artifacts:
+                  - name: "Pre-upgrade Test Report ({{ inventory_hostname }})"
+                    url: "{{ inventory_hostname }}/logs/test-deploy-pre-upgrade.html"
+                    metadata:
+                      type: unit_test_report
       when: is_upgrade
 
 - hosts: primary
@@ -622,24 +617,26 @@
   any_errors_fatal: true
   tasks:
     - name: Post-deploy/upgrade sanity checks
+      vars:
+        op: "{{ 'upgrade' if is_upgrade else 'deploy' }}"
       block:
-        - name: Run check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
+        - name: Wait for fluentd events to drain
+          command: sleep 120
+
+        - name: Run post-deploy/upgrade testinfra tests
+          command:
+            cmd: "{{ testinfra_venv }}/bin/py.test tests/test-deploy.py --html={{ logs_dir }}/test-{{ op }}.html --self-contained-html"
             chdir: "{{ kolla_ansible_src_dir }}"
 
-        - name: Run check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-
-        - name: Run check-logs.sh script
-          shell:
-            cmd: tests/check-logs.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Return artifact to Zuul
+          zuul_return:
+            data:
+              zuul:
+                artifacts:
+                  - name: "Post-{{ op }} Test Report ({{ inventory_hostname }})"
+                    url: "{{ inventory_hostname }}/logs/test-{{ op }}.html"
+                    metadata:
+                      type: unit_test_report
 
 - hosts: primary
   any_errors_fatal: true
@@ -660,23 +657,20 @@
   tasks:
     - name: Post-reconfigure sanity checks
       block:
-        - name: Run check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
+        - name: Run post-reconfigure testinfra tests
+          command:
+            cmd: "{{ testinfra_venv }}/bin/py.test tests/test-deploy.py --html={{ logs_dir }}/test-reconfigure.html --self-contained-html"
             chdir: "{{ kolla_ansible_src_dir }}"
 
-        - name: Run check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-
-        - name: Run check-logs.sh script
-          shell:
-            cmd: tests/check-logs.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Return artifact to Zuul
+          zuul_return:
+            data:
+              zuul:
+                artifacts:
+                  - name: "Post-reconfigure Test Report ({{ inventory_hostname }})"
+                    url: "{{ inventory_hostname }}/logs/test-reconfigure.html"
+                    metadata:
+                      type: unit_test_report
       when:
         - not is_upgrade
         - scenario != "bifrost"
