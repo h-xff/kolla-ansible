@@ -64,6 +64,23 @@ Limitations and Recommendations
    ``"yes"``, you need to have the ``log_bin_trust_function_creators`` set to
    ``1`` by your database administrator before performing the upgrade.
 
+<<<<<<< HEAD   (cf9718 [Security] Add log4j vulnerability mitigation in Elasticsear)
+=======
+.. note::
+
+   If you have separate keys for nova and cinder, please be sure to set
+   ``ceph_nova_keyring: ceph.client.nova.keyring`` and ``ceph_nova_user: nova``
+   in ``/etc/kolla/globals.yml``
+
+Ubuntu Focal 20.04
+------------------
+
+The Victoria release adds support for Ubuntu Focal 20.04 as a host operating
+system. Ubuntu users upgrading from Ussuri should first upgrade OpenStack
+containers to Victoria, which uses the Ubuntu Focal 20.04 base container image.
+Hosts should then be upgraded to Ubuntu Focal 20.04.
+
+>>>>>>> CHANGE (f022d4 Added upgrade note for separate nova and cinder keys.)
 Preparation
 -----------
 
