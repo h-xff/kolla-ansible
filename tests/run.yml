@@ -202,14 +202,14 @@
 
     - name: install kolla-ansible and dependencies
       vars:
-        # Test latest ansible version on Ubuntu, minimum supported on others.
-        ansible_version_constraint: "{{ '==2.9.*' if is_upgrade else '==2.10.*' }}"
-      command: >-
-        python3 -m pip install --user
-        -c {{ upper_constraints_file }}
-        {{ kolla_ansible_src_dir }}
-        ansible{{ ansible_version_constraint }}
-        ara<1.0.0
+        ansible_version_constraint: "{{ '==2.10.*' if is_upgrade else '==3.*' }}"
+      pip:
+        name:
+          - "{{ kolla_ansible_src_dir }}"
+          - "ansible{{ ansible_version_constraint }}"
+          - "ara<1.0.0"
+        executable: "pip3"
+        extra_args: "-c {{ upper_constraints_file }} --user"
 
     - name: get ARA callback plugin path
       command: "python3 -m ara.setup.callback_plugins"
