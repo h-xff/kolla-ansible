@@ -19,6 +19,7 @@ import docker
 import json
 import re
 
+from ansible.module_utils.ansible_release import __version__ as ansible_version
 from ansible.module_utils.basic import AnsibleModule
 
 DOCUMENTATION = '''
@@ -109,9 +110,17 @@ def gen_commandline(params):
         command.extend(['-m', params.get('module_name')])
     if params.get('module_args'):
         module_args = params.get('module_args')
-        if isinstance(module_args, dict):
-            module_args = ' '.join("{}='{}'".format(key, value)
-                                   for key, value in module_args.items())
+        # NOTE(mnasiadka): Ansible core 2.11 converts module_args to json
+        # string instead of dict (pre-2.11)
+        if StrictVersion(ansible_version) < StrictVersion('2.11.0'):
+            if isinstance(module_args, dict):
+                module_args = ' '.join("{}='{}'".format(key, value)
+                                       for key, value in module_args.items())
+        else:
+            if isinstance(module_args, str):
+                module_args = json.loads(module_args.replace("\'", "\""))
+                module_args = ' '.join("{}='{}'".format(key, value)
+                                       for key, value in module_args.items())
         command.extend(['-a', module_args])
     if params.get('module_extra_vars'):
         extra_vars = params.get('module_extra_vars')
