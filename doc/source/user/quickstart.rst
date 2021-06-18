@@ -375,6 +375,11 @@ There are a few options that are required to deploy Kolla-Ansible:
 
      kolla_base_distro: "centos"
 
+  You can also use CentOS 8 Stream.
+  .. code-block:: yaml
+
+     openstack_tag_suffix: "-centos8s"
+
   Next "type" of installation needs to be configured.
   Choices are:
 
