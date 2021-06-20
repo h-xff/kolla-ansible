@@ -9,6 +9,9 @@ export PYTHONUNBUFFERED=1
 function test_swift_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
+    # python-openstackclient 6.6.0 didn't work with swift due to https://review.opendev.org/c/openstack/python-openstackclient/+/920001
+    # TODO: remove the installation once new package released on pypi.org.
+    . ~/openstackclient-venv/bin/pip3 install -q simplejson
 
     echo "TESTING: Swift"
 
