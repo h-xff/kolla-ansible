@@ -66,7 +66,7 @@ function test_zun_logged {
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "in-use" ]]; do
         echo "Volume not attached yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 10 ]]; then
+        if [[ $attempt -eq 30 ]]; then
             echo "Volume failed to attach"
             openstack volume show zun_test_volume
             return 1
@@ -89,7 +89,7 @@ function test_zun_logged {
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "available" ]]; do
         echo "Volume not detached yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 10 ]]; then
+        if [[ $attempt -eq 30 ]]; then
             echo "Volume failed to detach"
             openstack volume show zun_test_volume
             return 1
