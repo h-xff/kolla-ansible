@@ -1,10 +1,14 @@
 ---
 - import_tasks: register.yml
 
+- include_tasks: clone.yml
+  when: swift_dev_mode | bool
+
+- import_tasks: config-disk.yml
+
 - import_tasks: config.yml
 
-- import_tasks: start.yml
-  vars:
-    run_start_swift_proxy_server: "yes"
+- import_tasks: check-containers.yml
 
-- import_tasks: check.yml
+- name: Flush handlers
+  meta: flush_handlers
