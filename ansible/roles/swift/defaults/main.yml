@@ -3,8 +3,11 @@ project_name: "swift"
 
 swift_services:
   swift-proxy-server:
-    group: swift-proxy-server
+    container_name: swift_proxy_server
+    host_in_groups: "{{ inventory_hostname in groups['swift-proxy-server'] }}"
     enabled: true
+    image: "{{ swift_proxy_server_image_full }}"
+    volumes: "{{ swift_proxy_server_default_volumes + swift_proxy_server_extra_volumes }}"
     haproxy:
       swift_api:
         enabled: "{{ enable_swift }}"
@@ -16,6 +19,131 @@ swift_services:
         mode: "http"
         external: true
         port: "{{ swift_proxy_server_listen_port }}"
+    dimensions: "{{ swift_proxy_server_dimensions }}"
+  swift-rsyncd:
+    container_name: swift_rsyncd
+    host_in_groups: >-
+      {{
+      inventory_hostname in groups['swift-account-server']
+      or inventory_hostname in groups['swift-container-server']
+      or inventory_hostname in groups['swift-object-server']
+      }}
+    enabled: true
+    image: "{{ swift_rsyncd_image_full }}"
+    volumes: "{{ swift_rsyncd_default_volumes + swift_rsyncd_extra_volumes }}"
+    dimensions: "{{ swift_rsyncd_dimensions }}"
+  swift-account-server:
+    container_name: swift_account_server
+    host_in_groups: “{{ inventory_hostname in groups['swift-account-server'] }}”
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes: “{{ swift_account_server_default_volumes + swift_rsyncd_extra_volumes }}”
+    dimensions: "{{ swift_account_server_dimensions }}"
+  swift-account-auditor:
+    container_name: swift_account_auditor
+    host_in_groups: “{{ inventory_hostname in groups['swift-account-server'] }}”
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes: "{{ swift_account_auditor_default_volumes + swift_account_auditor_extra_volumes }}"
+    dimensions: "{{ swift_account_auditor_dimensions }}"
+  swift-account-replication-server:
+    container_name: swift_account_replication_server
+    host_in_groups: “{{ inventory_hostname in groups['swift-account-server'] }}” 
+    enabled: "{{ swift_has_replication_network }}"
+    image: "{{ swift_account_image_full }}"
+    volumes: "{{ swift_account_replication_server_default_volumes + swift_account_replication_server_extra_volumes }}"
+    dimensions: "{{ swift_account_replication_server_dimensions }}"
+  swift-account-replicator:
+    container_name: swift_account_replicator
+    host_in_groups: “{{ inventory_hostname in groups['swift-account-server'] }}” 
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes: "{{ swift_account_replicator_default_volumes + swift_account_replicator_extra_volumes }}"
+    dimensions: "{{ swift_account_replicator_dimensions }}"
+  swift-account-reaper:
+    container_name: swift_account_reaper
+    host_in_groups: “{{ inventory_hostname in groups['swift-account-server'] }}” 
+    enabled: true
+    image: "{{ swift_account_image_full }}"
+    volumes: "{{ swift_account_reaper_default_volumes + swift_account_reaper_extra_volumes }}"
+    dimensions: "{{ swift_account_reaper_dimensions }}"
+  swift-container-server:
+    container_name: swift_container_server
+    host_in_groups: "{{ inventory_hostname in groups['swift-container-server'] }}"
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes: "{{ swift_container_server_default_volumes + swift_container_server_extra_volumes }}"
+    dimensions: "{{ swift_container_server_dimensions }}"
+  swift-container-auditor:
+    container_name: swift_container_auditor
+    host_in_groups: "{{ inventory_hostname in groups['swift-container-server'] }}"
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes: "{{ swift_container_auditor_default_volumes + swift_container_auditor_extra_volumes }}"
+    dimensions: "{{ swift_container_auditor_dimensions }}"
+  swift-container-replication-server:
+    container_name: swift_container_replication_server
+    host_in_groups: "{{ inventory_hostname in groups['swift-container-server'] }}"
+    enabled: "{{ swift_has_replication_network }}"
+    image: "{{ swift_container_image_full }}"
+    volumes: "{{ swift_container_replication_server_default_volumes + swift_container_replication_server_extra_volumes }}"
+    dimensions: "{{ swift_container_replication_server_dimensions }}"
+  swift-container-replicator:
+    container_name: swift_container_replicator
+    host_in_groups: "{{ inventory_hostname in groups['swift-container-server'] }}"
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes:  "{{ swift_container_replicator_default_volumes + swift_container_replicator_extra_volumes }}"
+    dimensions: "{{ swift_container_replicator_dimensions }}"
+  swift-container-updater:
+    container_name: swift_container_updater
+    host_in_groups: "{{ inventory_hostname in groups['swift-container-server'] }}"
+    enabled: true
+    image: "{{ swift_container_image_full }}"
+    volumes:  "{{ swift_container_updater_default_volumes + swift_container_updater_extra_volumes }}"
+    dimensions: "{{ swift_container_updater_dimensions }}"
+  swift-object-server:
+    container_name: swift_object_server
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes:  "{{ swift_object_server_default_volumes + swift_object_server_extra_volumes }}"
+    dimensions: "{{ swift_object_server_dimensions }}"
+  swift-object-auditor:
+    container_name: swift_object_auditor
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes: "{{ swift_object_auditor_default_volumes + swift_object_auditor_extra_volumes }}"
+    dimensions: "{{ swift_object_auditor_dimensions }}"
+  swift-object-replication-server:
+    container_name: swift_object_replication_server
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: "{{ swift_has_replication_network }}"
+    image: "{{ swift_object_image_full }}"
+    volumes: "{{ swift_object_replication_server_default_volumes + swift_object_replication_server_extra_volumes }}"
+    dimensions: "{{ swift_object_replication_server_dimensions }}"
+  swift-object-replicator:
+    container_name: swift_object_replicator
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes: "{{ swift_object_replicator_default_volumes + swift_object_replicator_extra_volumes }}"
+    dimensions: "{{ swift_object_replicator_dimensions }}"
+  swift-object-updater:
+    container_name: swift_object_updater
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: true
+    image: "{{ swift_object_image_full }}"
+    volumes: "{{ swift_object_updater_default_volumes + swift_object_updater_extra_volumes }}"
+    dimensions: "{{ swift_object_updater_dimensions }}"
+  swift-object-expirer:
+    container_name: swift_object_expirer
+    host_in_groups: "{{ inventory_hostname in groups['swift-object-server'] }}"
+    enabled: true
+    image: "{{ swift_object_expirer_image_full }}"
+    volumes: "{{ swift_object_expirer_default_volumes + swift_object_expirer_extra_volumes }}"
+    dimensions: "{{ swift_object_expirer_dimensions }}"
 
 ####################
 # Docker
@@ -48,6 +176,216 @@ swift_rsyncd_tag: "{{ swift_tag }}"
 swift_rsyncd_image_full: "{{ swift_rsyncd_image }}:{{ swift_rsyncd_tag }}"
 
 swift_log_level: "{{ 'DEBUG' if openstack_logging_debug | bool else 'INFO'}}"
+
+swift_rsyncd_default_volumes:
+  - "{{ node_config_directory }}/swift-rsyncd/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_account_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-account-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_account_auditor_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-account-auditor/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_account_replication_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-account-replication-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_account_replicator_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-account-replicator/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_account_reaper_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-account-reaper/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_container_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-container-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_container_auditor_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-container-auditor/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_container_replication_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-container-replication-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_container_replicator_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-container-replicator/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_container_updater_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-container-updater/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_auditor_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-auditor/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_replication_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-replication-server/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_replicator_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-replicator/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_updater_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-updater/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_object_expirer_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-object-expirer/:{{ container_config_directory }}/:ro"
+  - "{{ swift_devices_mount_point }}:{{ swift_devices_mount_point }}:shared"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "swift_recon_cache:/var/cache/swift"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_proxy_server_default_volumes:
+  - "{{ node_config_directory }}/swift/:/var/lib/kolla/swift/:ro"
+  - "{{ node_config_directory }}/swift-proxy-server/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/swift/swift:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/swift' if swift_dev_mode | bool else '' }}"
+
+swift_extra_volumes: "{{ default_extra_volumes }}"
+swift_rsyncd_extra_volumes: "{{ swift_extra_volumes }}"
+swift_account_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_account_auditor_extra_volumes: "{{ swift_extra_volumes }}"
+swift_account_replication_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_account_replicator_extra_volumes: "{{ swift_extra_volumes }}"
+swift_account_reaper_extra_volumes: "{{ swift_extra_volumes }}"
+swift_container_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_container_auditor_extra_volumes: "{{ swift_extra_volumes }}"
+swift_container_replication_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_container_replicator_extra_volumes: "{{ swift_extra_volumes }}"
+swift_container_updater_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_auditor_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_replication_server_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_replicator_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_updater_extra_volumes: "{{ swift_extra_volumes }}"
+swift_object_expirer_extra_volumes: "{{ swift_extra_volumes }}"
+swift_proxy_server_extra_volumes: "{{ swift_extra_volumes }}"
+
+swift_proxy_server_dimensions: "{{ default_container_dimensions }}"
+swift_rsyncd_dimensions: "{{ default_container_dimensions }}"
+swift_account_server_dimensions: "{{ default_container_dimensions }}"
+swift_account_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_account_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_account_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_account_reaper_dimensions: "{{ default_container_dimensions }}"
+swift_container_server_dimensions: "{{ default_container_dimensions }}"
+swift_container_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_container_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_container_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_container_updater_dimensions: "{{ default_container_dimensions }}"
+swift_object_server_dimensions: "{{ default_container_dimensions }}"
+swift_object_auditor_dimensions: "{{ default_container_dimensions }}"
+swift_object_replication_server_dimensions: "{{ default_container_dimensions }}"
+swift_object_replicator_dimensions: "{{ default_container_dimensions }}"
+swift_object_updater_dimensions: "{{ default_container_dimensions }}"
+swift_object_expirer_dimensions: "{{ default_container_dimensions }}"
+
 
 ####################
 # OpenStack
@@ -93,3 +431,11 @@ swift_ks_users:
     user: "{{ swift_keystone_user }}"
     password: "{{ swift_keystone_password }}"
     role: "admin"
+
+####################
+# Kolla
+####################
+swift_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+swift_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+swift_dev_mode: "{{ kolla_dev_mode }}"
+swift_source_version: "{{ kolla_source_version }}"
