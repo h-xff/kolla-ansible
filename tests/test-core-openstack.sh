@@ -46,7 +46,7 @@ function attach_and_detach_a_volume {
     while [[ $(openstack volume show $volume_name -f value -c status) != "in-use" ]]; do
         echo "Volume $volume_name not attached yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 10 ]]; then
+        if [[ $attempt -eq 30 ]]; then
             echo "Volume failed to attach"
             openstack volume show $volume_name
             return 1
@@ -59,7 +59,7 @@ function attach_and_detach_a_volume {
     while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not detached yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 10 ]]; then
+        if [[ $attempt -eq 30 ]]; then
             echo "Volume failed to detach"
             openstack volume show $volume_name
             return 1
