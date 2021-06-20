@@ -32,13 +32,12 @@
             "dest": "/etc/swift/object-auditor.conf",
             "owner": "swift",
             "perm": "0640"
-        },
+        }{% if swift_policy_file is defined %},
         {
-            "source": "{{ container_config_directory }}/policy.json",
-            "dest": "/etc/swift/policy.json",
+            "source": "{{ container_config_directory }}/{{ swift_policy_file }}",
+            "dest": "/etc/swift/{{ swift_policy_file }}",
             "owner": "swift",
-            "perm": "0600",
-            "optional": true
-        }
+            "perm": "0600"
+        }{% endif %}
     ]
 }
