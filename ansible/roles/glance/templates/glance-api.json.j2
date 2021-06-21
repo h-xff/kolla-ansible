@@ -30,6 +30,12 @@
             "dest": "/etc/glance/glance-swift.conf",
             "owner": "glance",
             "perm": "0600"
+        }{% endif %}{% if cinder_backend_ceph | bool %},
+        {
+            "source": "{{ container_config_directory }}/{{ ceph_cinder_keyring }}",
+            "dest": "/etc/ceph/{{ ceph_cinder_keyring }}",
+            "owner": "glance",
+            "perm": "0600"
         }{% endif %}{% if enable_glance_image_cache | bool %},
         {
             "source": "{{ container_config_directory }}/glance-cache.conf",
