@@ -108,6 +108,8 @@
 - name: Install pip
   easy_install:
     name: pip
+    # Fixing https://bugs.launchpad.net/kolla-ansible/+bug/1933763
+    state: latest
     virtualenv: "{{ virtualenv is none | ternary(omit, virtualenv) }}"
     virtualenv_site_packages: "{{ virtualenv is none | ternary(omit, virtualenv_site_packages) }}"
   become: True
