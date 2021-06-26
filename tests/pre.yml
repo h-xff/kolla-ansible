@@ -15,23 +15,7 @@
         fail_msg: >-
           The nodepool private IP address {{ nodepool.private_ipv4 }} is not assigned
 
-    - block:
-        # NOTE(mgoddard): The CentOS image used in CI has epel-release installed,
-        # but the configure-mirrors role used by Zuul disables epel. Since we
-        # install epel-release and expect epel to be enabled, enable it here.
-        - name: Ensure yum-utils is installed
-          package:
-            name: yum-utils
-            state: present
-
-        - name: Enable the EPEL repository
-          command: yum-config-manager --enable epel
-      become: true
-      when:
-        - ansible_os_family == "RedHat"
-        - ansible_distribution_major_version | int == 7
-
-    - name: Install Python2 modules
+    - name: Install Python2 modules (Debian family)
       become: true
       package:
         name:
@@ -39,17 +23,29 @@
           - python-setuptools
           - python-virtualenv
           - python-wheel
+          - virtualenv
       when:
-        - not (ansible_os_family == "RedHat" and ansible_distribution_major_version | int == 8)
+        - ansible_os_family == "Debian"
 
-    # NOTE(hrw): On RedHat systems it is part of python3-virtualenv
-    - name: Install virtualenv on Debian systems
+    # NOTE(yoctozepto): pip in CentOS 7 is not distro-distributed,
+    # we install it via easy_install just below
+    - name: Install Python2 modules (CentOS 7)
+      become: true
       package:
         name:
-          - virtualenv
-      become: true
+          - python-setuptools
+          - python-virtualenv
       when:
-        ansible_os_family == "Debian"
+        - ansible_os_family == "RedHat"
+        - ansible_distribution_major_version | int == 7
+
+    - name: Install Python2 pip (CentOS 7)
+      become: true
+      easy_install:
+        name: pip
+      when:
+        - ansible_os_family == "RedHat"
+        - ansible_distribution_major_version | int == 7
 
     - name: Install Python3 modules on CentOS 8 systems
       become: true
@@ -62,12 +58,6 @@
       when:
         - ansible_os_family == "RedHat"
         - ansible_distribution_major_version | int == 8
-
-    - name: Ensure latest pip is installed
-      become: true
-      pip:
-        name: pip<21
-        state: latest
 
     - name: Ensure /tmp/logs/ dir
       file:
