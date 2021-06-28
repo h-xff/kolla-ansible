@@ -52,7 +52,7 @@ TraceEnable off
 
 {# FIXME(yoctozepto): enabling of either tls will break the other if not enabled too #}
 {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
-Header edit Location ^http://(.*)$ https://$1
+Header edit Location ^http://(.*)$ https://$1{% if not kolla_enable_tls_internal | bool %} "expr=%{HTTP_HOST} != '{{ api_interface_address | put_address_in_context('url') }}'"{% endif %}
 {% endif %}
 
 <IfModule mod_deflate.c>
