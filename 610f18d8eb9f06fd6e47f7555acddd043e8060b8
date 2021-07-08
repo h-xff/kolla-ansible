@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "73ac42e7_8362c737",
+        "filename": "ansible/roles/certificates/tasks/generate.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-07-08T09:38:00Z",
+      "side": 1,
+      "message": "Right, but this step would be performed by the CA, who does have the CA key, and not our config file. This playbook performs both requester and CA steps.\n\nI did some reading and it does seem that we need a config file including the SANs for this step. Ideally it would be a different one, including only the necessary info, but this is for development so I suppose we can keep it simple.",
+      "parentUuid": "d7e8ab6f_666ad66b",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 50,
+        "endChar": 65
+      },
+      "revId": "610f18d8eb9f06fd6e47f7555acddd043e8060b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "205d02c7_996f3014",
         "filename": "ansible/roles/certificates/templates/openssl-kolla-internal.cnf.j2",
         "patchSetId": 1
@@ -143,6 +167,30 @@
     },
     {
       "key": {
+        "uuid": "14992def_3f731314",
+        "filename": "ansible/roles/certificates/templates/openssl-kolla-internal.cnf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-07-08T09:38:00Z",
+      "side": 1,
+      "message": "I agree that it should be possible to omit the CN. What I\u0027m saying is that we should either always include it, or always omit.",
+      "parentUuid": "3d5ba32a_30e2cd8f",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 11
+      },
+      "revId": "610f18d8eb9f06fd6e47f7555acddd043e8060b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "955dee14_6eadf66f",
         "filename": "ansible/roles/certificates/templates/openssl-kolla-internal.cnf.j2",
         "patchSetId": 1
@@ -178,6 +226,30 @@
       "side": 1,
       "message": "4.1.2.6 says \u0027MAY be carried in the subject field AND/OR the subjectAltName extension\u0027. AND/OR!!!\nthe case when we use FQDN its reasonable to place it in the subject, and altName as always keep the IP.",
       "parentUuid": "955dee14_6eadf66f",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 39
+      },
+      "revId": "610f18d8eb9f06fd6e47f7555acddd043e8060b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "9ffc7b3f_437995f0",
+        "filename": "ansible/roles/certificates/templates/openssl-kolla-internal.cnf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-07-08T09:38:00Z",
+      "side": 1,
+      "message": "RFC6125 says clients may ignore the subject, and use only the SAN. We should therefore include both FQDN and VIP in the SAN. I would suggest:\n\n{% if kolla_internal_fqdn !\u003d kolla_internal_vip_address %}\nDNS.1 \u003d {{ kolla_internal_fqdn }}\n{% endif %}\nIP.1 \u003d {{ kolla_internal_fqdn }}",
+      "parentUuid": "fd30557d_3931ce59",
       "range": {
         "startLine": 19,
         "startChar": 0,
