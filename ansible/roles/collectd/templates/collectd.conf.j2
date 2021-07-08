@@ -9,3 +9,18 @@ LoadPlugin network
 <Plugin "network">
     Server "{{ 'api' | kolla_address }}" "{{ collectd_udp_port }}"
 </Plugin>
+
+{% if enable_prometheus_collectd_exporter | bool and enable_collectd | bool %}
+LoadPlugin write_prometheus
+<Plugin write_prometheus>
+    Port "{{ prometheus_collectd_exporter_port }}"
+</Plugin>
+{% endif %}
+
+{% if enable_prometheus_collectd_exporter | bool and enable_collectd | bool %}
+LoadPlugin virt
+<Plugin virt>
+    Connection "qemu:///system"
+    HostnameFormat "name metadata uuid"
+</Plugin>
+{% endif %}
