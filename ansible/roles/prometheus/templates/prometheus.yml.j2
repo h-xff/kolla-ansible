@@ -106,6 +106,16 @@ scrape_configs:
 {% endfor %}
 {% endif %}
 
+{% if enable_prometheus_collectd_exporter | bool %}
+  - job_name: collectd_exporter
+    scrape_interval: {{ prometheus_collectd_exporter_interval }}
+    static_configs:
+      - targets:
+{% for host in groups["prometheus-collectd-exporter"] %}
+        - '{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['prometheus_collectd_exporter_port'] }}'
+{% endfor %}
+{% endif %}
+
 {% if enable_prometheus_blackbox_exporter | bool and prometheus_blackbox_exporter_endpoints | length > 0 | bool %}
   - job_name: blackbox_exporter
     metrics_path: /probe
