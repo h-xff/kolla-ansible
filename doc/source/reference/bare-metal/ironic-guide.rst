@@ -65,18 +65,21 @@ You may optionally pass extra kernel parameters to the inspection kernel using:
 
 in ``/etc/kolla/globals.yml``.
 
-Enable iPXE booting (optional)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+iPXE booting
+~~~~~~~~~~~~
 
-You can optionally enable booting via iPXE by setting ``enable_ironic_ipxe`` to
-true in ``/etc/kolla/globals.yml``:
+As of the Kolla Ansible Xena release, iPXE booting is enabled by default. It
+may be disabled by setting ``enable_ironic_ipxe`` to ``no`` in
+``/etc/kolla/globals.yml``:
 
 .. code-block:: yaml
 
-    enable_ironic_ipxe: "yes"
+   enable_ironic_ipxe: "no"
 
-This will enable deployment of a docker container, called ironic_ipxe, running
-the web server which iPXE uses to obtain it's boot images.
+When iPXE booting is enabled, this will enable deployment of a docker
+container, called ``ironic_ipxe``, running the web server which iPXE uses to
+obtain its boot images. The server may also be used by the ``direct`` deploy
+interface to serve disk images.
 
 The port used for the iPXE webserver is controlled via ``ironic_ipxe_port`` in
 ``/etc/kolla/globals.yml``:
@@ -85,10 +88,16 @@ The port used for the iPXE webserver is controlled via ``ironic_ipxe_port`` in
 
     ironic_ipxe_port: "8089"
 
+In order to enable the iPXE driver in ironic, set the ``[DEFAULT]
+enabled_boot_interfaces`` option in ``/etc/kolla/config/ironic.conf``:
+
+.. code-block:: yaml
+
+   [DEFAULT]
+   enabled_boot_interfaces = ipxe
+
 The following changes will occur if iPXE booting is enabled:
 
-- Ironic will be configured with the ``ipxe_enabled`` configuration option set
-  to true
 - The inspection ramdisk and kernel will be loaded via iPXE
 - The DHCP servers will be configured to chainload iPXE from an existing PXE
   environment. You may also boot directly to iPXE by some other means e.g by
