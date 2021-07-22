@@ -191,3 +191,12 @@
     - enable_outward_rabbitmq | bool
     - rabbitmq_enable_tls | bool
     - key | length == 0
+
+- name: Check if groups['outward-rabbitmq'] and groups['rabbitmq'] are duplicate nodes
+  fail:
+    msg: groups['outward-rabbitmq'] and groups['rabbitmq'] do not allow duplicate nodes
+  with_items: "{{ groups['outward-rabbitmq'] }}"
+  when:
+    - item in groups['rabbitmq']
+    - enable_outward_rabbitmq | bool
+  run_once: true
