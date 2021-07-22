@@ -180,35 +180,3 @@ Configuring Gnocchi for Ceph includes following steps:
 
 #. Copy Ceph configuration file to ``/etc/kolla/config/gnocchi/ceph.conf``
 #. Copy Ceph keyring to ``/etc/kolla/config/gnocchi/<ceph_gnocchi_keyring>``
-
-Manila
-------
-
-CephFS can be used as a storage backend for Manila shares. Configuring Manila
-for Ceph includes following steps:
-
-#. Enable Manila Ceph backend in ``globals.yml``:
-
-   .. code-block:: yaml
-
-      enable_manila_backend_cephfs_native: "yes"
-
-#. Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
-
-   * ``ceph_manila_keyring`` (default: ``ceph.client.manila.keyring``)
-   * ``ceph_manila_user`` (default: ``manila``)
-
-   .. note::
-
-      Required Ceph identity caps for manila user are documented in
-      :manila-doc:`CephFS Native driver <admin/cephfs_driver.html#authorizing-the-driver-to-communicate-with-ceph>`.
-
-#. Copy Ceph configuration file to ``/etc/kolla/config/manila/ceph.conf``
-#. Copy Ceph keyring to ``/etc/kolla/config/manila/<ceph_manila_keyring>``
-#. Setup Manila in the usual way
-
-For more details on the rest of the Manila setup, such as creating the share
-type ``default_share_type``, please see :doc:`Manila in Kolla <manila-guide>`.
-
-For more details on the CephFS Native driver, please see
-:manila-doc:`CephFS Native driver <admin/cephfs_driver.html>`.
