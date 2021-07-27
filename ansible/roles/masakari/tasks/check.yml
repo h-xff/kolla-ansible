@@ -1,1 +1,12 @@
 ---
+# Check if crmadmin -S $(hostname) working in masakari-hostmonitor
+- name: Check crmadmin working inside masakari-hostmonitor container
+  become: true
+  command: >
+    docker exec -tu root masakari_hostmonitor /bin/bash -c "crmadmin -S $(hostname)"
+  register: result
+  until: result is success
+  changed_when: False
+  retries: 3
+  delay: 10
+  when: inventory_hostname in groups['masakari-hostmonitor']
