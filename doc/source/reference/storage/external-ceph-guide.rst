@@ -205,6 +205,11 @@ for Ceph includes following steps:
 
 #. Copy Ceph configuration file to ``/etc/kolla/config/manila/ceph.conf``
 #. Copy Ceph keyring to ``/etc/kolla/config/manila/<ceph_manila_keyring>``
+
+#. If using multiple filesystems (Ceph Pacific+), set ``ceph_manila_fs_name`` in
+    ``/etc/kolla/globals.yml`` (default: undefined, meaning use the first found
+    filesystem)
+
 #. Setup Manila in the usual way
 
 For more details on the rest of the Manila setup, such as creating the share
