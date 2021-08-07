@@ -5,3 +5,7 @@
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
     image: "{{ kuryr_image_full }}"
+  retries: "{{ kolla_image_pull_retries }}"
+  delay: "{{ kolla_image_pull_delay }}"
+  register: result
+  until: result is success

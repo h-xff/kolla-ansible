@@ -5,6 +5,10 @@
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
     image: "{{ item.value.image }}"
+  retries: "{{ kolla_image_pull_retries }}"
+  delay: "{{ kolla_image_pull_delay }}"
+  register: result
+  until: result is success
   when:
     - item.value.enabled | bool
     - inventory_hostname in groups[item.value.group]

@@ -7,6 +7,10 @@
     action: "pull_image"
     common_options: "{{ docker_common_options }}"
     image: "{{ service.image }}"
+  retries: "{{ kolla_image_pull_retries }}"
+  delay: "{{ kolla_image_pull_delay }}"
+  register: result
+  until: result is success
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
