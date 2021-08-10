@@ -17,3 +17,10 @@
     - ansible_facts.distribution_release not in host_os_distributions[ansible_facts.distribution]
     - ansible_facts.distribution_version not in host_os_distributions[ansible_facts.distribution]
     - ansible_facts.distribution_major_version not in host_os_distributions[ansible_facts.distribution]
+
+- name: Checking if CentOS 8 is Stream
+  fail:
+    msg: Running on CentOS 8 Linux instead of CentOS 8 Stream is not supported.
+  when:
+    - ansible_facts.distribution == 'CentOS'
+    - ansible_lsb.id != 'CentOSStream'
