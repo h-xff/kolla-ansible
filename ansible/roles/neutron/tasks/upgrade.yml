@@ -1,6 +1,24 @@
 ---
+- import_tasks: config-host.yml
+
+- import_tasks: config.yml
+
+- import_tasks: check-containers.yml
+
+- include_tasks: config-neutron-fake.yml
+  when:
+    - inventory_hostname in groups['compute']
+    - enable_nova_fake | bool
+
 - include_tasks: rolling_upgrade.yml
-  when: neutron_enable_rolling_upgrade | bool
+  when:
+    - neutron_enable_rolling_upgrade | bool
+    - inventory_hostname in groups['control']
 
 - include_tasks: legacy_upgrade.yml
-  when: not neutron_enable_rolling_upgrade | bool
+  when:
+    - not neutron_enable_rolling_upgrade | bool
+    - inventory_hostname in groups['control']
+
+- name: Flush Handlers
+  meta: flush_handlers
