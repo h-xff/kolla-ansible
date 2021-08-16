@@ -139,3 +139,8 @@ facts via facter:
 .. code-block:: yaml
 
    kolla_ansible_setup_gather_subset: "all,!facter"
+
+Maximum failure percentage
+--------------------------
+
+TODO

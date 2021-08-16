@@ -37,6 +37,7 @@
     - nova-api
     - nova-api-bootstrap
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     # * Create nova API & cell0 DBs & users
     # * API DB schema migrations
@@ -73,6 +74,7 @@
   serial: '{{ kolla_serial|default("0") }}'
   # Fail all hosts if any of these once-per-cell tasks fails.
   any_errors_fatal: true
+  max_fail_percentage: "{{ nova_cell_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     # * Create nova cell DBs & users
     # * Create RabbitMQ vhost & user
@@ -109,6 +111,7 @@
     - nova-api-deploy
     - nova-api-upgrade
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   roles:
     - role: nova
       when: enable_nova | bool
@@ -130,6 +133,7 @@
     - nova-cell-deploy
     - nova-cell-upgrade
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_cell_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   roles:
     - role: nova-cell
       when: enable_nova | bool
@@ -147,6 +151,7 @@
     - nova-api
     - nova-refresh-scheduler-cell-cache
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     - import_role:
         name: nova
@@ -172,6 +177,7 @@
     - nova-api
     - nova-api-reload
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     - import_role:
         name: nova
@@ -196,6 +202,7 @@
     - nova-cell
     - nova-cell-reload
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_cell_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     - import_role:
         name: nova-cell
@@ -216,6 +223,7 @@
     - nova-api
     - nova-api-reload
   serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: "{{ nova_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     - import_role:
         name: nova
@@ -238,6 +246,8 @@
     - nova-online-data-migrations
     - nova-api-online-data-migrations
   serial: '{{ kolla_serial|default("0") }}'
+  # Fail all hosts if any of these once-per-cell tasks fails.
+  any_errors_fatal: true
   tasks:
     - import_role:
         name: nova
