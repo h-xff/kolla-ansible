@@ -6,6 +6,7 @@
   hosts: all
   serial: '{{ kolla_serial|default("0") }}'
   gather_facts: false
+  max_fail_percentage: "{{ gather_facts_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   tasks:
     - name: Gather facts
       setup:
@@ -30,6 +31,7 @@
   hosts: all_using_limit_True
   serial: '{{ kolla_serial|default("0") }}'
   gather_facts: false
+  max_fail_percentage: "{{ gather_facts_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   vars:
     batch_index: "{{ ansible_play_batch.index(inventory_hostname) }}"
     batch_size: "{{ ansible_play_batch | length }}"
@@ -47,4 +49,6 @@
       # We gathered facts for all hosts in the batch during the first play.
       when:
         - not hostvars[item].ansible_facts
+
+    # FIXME: All hosts must be reachable, even those outside the limit.
   tags: always

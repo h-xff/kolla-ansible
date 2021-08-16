@@ -9,6 +9,7 @@
     - monasca-thresh
     - monasca-notification
     - monasca-persister
+  max_fail_percentage: "{{ monasca_cleanup_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   roles:
     - { role: monasca,
         tags: monasca }
@@ -17,6 +18,7 @@
   hosts:
     - storm-worker
     - storm-nimbus
+  max_fail_percentage: "{{ monasca_cleanup_max_fail_percentage | default(kolla_max_fail_percentage) | default(100) }}"
   roles:
     - { role: storm,
         tags: storm }
