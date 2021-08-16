@@ -7,6 +7,10 @@
     - monasca-thresh
     - monasca-notification
     - monasca-persister
+  max_fail_percentage: >-
+    {{ monasca_cleanup_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
   roles:
     - { role: monasca,
         tags: monasca }
@@ -15,6 +19,10 @@
   hosts:
     - storm-worker
     - storm-nimbus
+  max_fail_percentage: >-
+    {{ monasca_cleanup_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
   roles:
     - { role: storm,
         tags: storm }
@@ -22,6 +30,10 @@
 - name: Cleanup unused Zookeeper services
   hosts:
     - zookeeper
+  max_fail_percentage: >-
+    {{ monasca_cleanup_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
   roles:
     - { role: zookeeper,
         tags: zookeeper }
@@ -29,6 +41,10 @@
 - name: Cleanup unused Kafka services
   hosts:
     - kafka
+  max_fail_percentage: >-
+    {{ monasca_cleanup_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
   roles:
     - { role: kafka,
         tags: kafka }
