@@ -141,6 +141,7 @@ Can be specified multiple times to pass multiple inventories.
     --ask-vault-pass                   Ask for vault password
     --vault-password-file <path>       Specify password file for vault decrypt
     --verbose, -v                      Increase verbosity of ansible-playbook
+    --diff, -d                         Show differencies in ansible-playbook changed tasks
 
 Environment variables:
     EXTRA_OPTS                         Additional arguments to pass to ansible-playbook
@@ -192,6 +193,7 @@ cat <<EOF
 --ask-vault-pass
 --vault-password-file
 --verbose -v
+--diff -d
 prechecks
 check
 mariadb_recovery
@@ -218,8 +220,8 @@ EOF
 
 check_environment_coherence
 
-SHORT_OPTS="hi:p:t:k:e:v"
-LONG_OPTS="help,inventory:,playbook:,skip-tags:,tags:,key:,extra:,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental"
+SHORT_OPTS="hi:p:t:k:e:v:d"
+LONG_OPTS="help,inventory:,playbook:,skip-tags:,tags:,key:,extra:,verbose,diff,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental"
 
 RAW_ARGS="$*"
 ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
@@ -267,6 +269,11 @@ while [ "$#" -gt 0 ]; do
 
     (--verbose|-v)
             VERBOSITY="$VERBOSITY --verbose"
+            shift 1
+            ;;
+
+    (--diff|-d)
+            EXTRA_OPTS="$EXTRA_OPTS --diff"
             shift 1
             ;;
 
