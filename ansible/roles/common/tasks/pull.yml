@@ -1,3 +1,12 @@
 ---
-- import_role:
+- vars:
+    # NOTE(yoctozepto): we need this in Ussuri for the common role because
+    # it is imported via meta and it could happen that it gets imported by
+    # nova-cell first (a very common case - separate computes) which sets
+    # this variable and makes pull action work for nova_cell twice instead
+    # due to how variable precedence and shadowing work in Ansible.
+    kolla_role_name: "common"
+  # NOTE(yoctozepto): and this has to be an include (and not import) to avoid
+  # leaking the variable above to other imports
+  include_role:
     role: service-images-pull
