@@ -107,19 +107,23 @@
     - bootstrap_host == inventory_hostname
 
 - name: Starting first MariaDB container
+  vars:
+    bootstrap_env:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+    env: "{{ bootstrap_env | combine(mariadb_service.environment) }}"
   become: true
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
-    environment:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+    environment: "{{ env }}"
     image: "{{ mariadb_service.image }}"
     labels:
       BOOTSTRAP:
     name: "{{ mariadb_service.container_name }}"
     restart_policy: no
     volumes: "{{ mariadb_service.volumes }}"
+    healthcheck: "{{ mariadb_service.healthcheck | default(omit) }}"
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
@@ -174,6 +178,7 @@
     volumes: "{{ item.value.volumes }}"
     dimensions: "{{ item.value.dimensions }}"
     environment: "{{ item.value.environment | default({}) }}"
+    healthcheck: "{{ item.value.healthcheck | default(omit) }}"
   with_dict: "{{ mariadb_services }}"
   when:
     - bootstrap_host is defined
@@ -204,6 +209,7 @@
     volumes: "{{ item.value.volumes }}"
     dimensions: "{{ item.value.dimensions }}"
     environment: "{{ item.value.environment | default({}) }}"
+    healthcheck: "{{ item.value.healthcheck | default(omit) }}"
   with_dict: "{{ mariadb_services }}"
   when:
     - bootstrap_host is defined

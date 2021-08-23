@@ -3,13 +3,15 @@
   vars:
     service_name: "mariadb"
     service: "{{ mariadb_services[service_name] }}"
+    bootstrap_env:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+    env: "{{ bootstrap_env | combine(mariadb_service.environment) }}"
   become: true
   kolla_docker:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
-    environment:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+    environment: "{{ env }}"
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
@@ -17,6 +19,7 @@
     restart_policy: no
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
   listen: Bootstrap MariaDB cluster
 
 # NOTE(yoctozepto): We have to loop this to avoid breaking on connection resets
