@@ -35,6 +35,32 @@ By default Elasticsearch is deployed on port ``9200``.
    ``elasticsearch`` to store the data of Elasticsearch. The path can be set via
    the variable ``elasticsearch_datadir_volume``.
 
+Replication
+-----------
+
+By default ES indices have replication factor equal to 1. It means that ES
+cluster will try to make one copy of every index's primary shard. Every copy
+(replica) must reside on a different cluster node than primary shard or other
+copies of the same shard. This of course is not be possible in a single-node
+deployments, where all of the newly created indices immediately go into
+a yellow health status which means warning. It's possible to modify replicas
+number in order to get rid of the yellow health state or to be extra safe with
+higher number of index copies in case of 3+ node clusters.
+
+To create an index template that changes replica count for future indices:
+
+.. code-block:: console
+
+   curl -s -X PUT -H "Content-Type: application/json" {{ es_cluster_ip }}:9200/_template/flog_template -d '{"index_patterns":["flog-*"],"settings":{"number_of_shards":1,"number_of_replicas":0}}'
+
+In order to modify all the already existing indices, run:
+
+.. code-block:: console
+
+   curl -s -X PUT -H "Content-Type: application/json" “{{ es_cluster_ip }}:9200/flog-*/_settings/” -d '{"index":{"number_of_replicas":0}}'
+
+with desired value for the ``number_of_replicas``.
+
 Curator
 -------
 
