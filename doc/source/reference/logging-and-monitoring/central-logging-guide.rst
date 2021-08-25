@@ -35,6 +35,14 @@ By default Elasticsearch is deployed on port ``9200``.
    ``elasticsearch`` to store the data of Elasticsearch. The path can be set via
    the variable ``elasticsearch_datadir_volume``.
 
+Replication
+-----------
+
+By default ES indices have replication factor equal to 1. Kolla Ansible
+overrides this to 0 in case of all-in-one deployments to avoid yellow indices
+health status. It is possible to increase this factor by setting a proper
+value in ``elasticsearch_log_replica_count`` variable.
+
 Curator
 -------
 
