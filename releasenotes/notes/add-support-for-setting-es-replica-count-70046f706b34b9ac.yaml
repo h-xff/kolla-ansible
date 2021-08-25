@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    Adds support for configuring Elasticsearch logs replication factor.
+    This is controlled by a new variable ``elasticsearch_log_replica_count``
+    which defaults to ``0`` in one-node ES deployments, ``1`` otherwise, which
+    is Elasticsearch default.
+upgrade:
+  - |
+    Kolla Ansible now configures Elasticsearch log indices replication factor
+    with the ``elasticsearch_log_replica_count`` variable. If the existing
+    indices has been modified to have custom replica count, it should be
+    reflected by setting this variable to that value prior to upgrade.
+fixes:
+  - |
+    Fixes yellow health status of Elasticsearch indices in all-in-one
+    deployments. See `LP#1939105
+    <https://bugs.launchpad.net/kolla-ansible/+bug/1939105>`__
