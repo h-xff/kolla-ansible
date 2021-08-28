@@ -139,7 +139,7 @@ openstack_cyborg_auth: "{{ openstack_auth }}"
 ####################
 cyborg_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or om_notify_use_outward_rabbitmq | bool }}"
 
 cyborg_enabled_notification_topics: "{{ cyborg_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
