@@ -9,3 +9,4 @@ This section describes configuration of message queue services.
 
    rabbitmq
    external-rabbitmq-guide
+   user-messages-guide

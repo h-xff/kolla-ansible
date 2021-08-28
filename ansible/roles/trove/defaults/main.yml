@@ -162,7 +162,7 @@ trove_source_version: "{{ kolla_source_version }}"
 ####################
 trove_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or om_notify_use_outward_rabbitmq | bool }}"
 
 trove_enabled_notification_topics: "{{ trove_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
