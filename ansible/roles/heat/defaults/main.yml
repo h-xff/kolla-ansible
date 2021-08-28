@@ -185,7 +185,7 @@ heat_source_version: "{{ kolla_source_version }}"
 ####################
 heat_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or om_notify_use_outward_rabbitmq | bool }}"
 
 heat_enabled_notification_topics: "{{ heat_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
