@@ -94,9 +94,10 @@ glance_ks_users:
 ####################
 # Notification
 ####################
+glance_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 glance_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or glance_enabled_notifications | bool }}"
 
 glance_enabled_notification_topics: "{{ glance_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

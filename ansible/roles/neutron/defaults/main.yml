@@ -636,9 +636,10 @@ neutron_service_plugins: "{{ service_plugins | selectattr('enabled', 'equalto', 
 ####################
 # Notification
 ####################
+neutron_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 neutron_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool or neutron_enabled_notifications | bool }}"
   - name: notifications_designate
     enabled: "{{ enable_designate | bool }}"
   - name: vitrage_notifications
