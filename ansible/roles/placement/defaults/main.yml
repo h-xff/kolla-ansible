@@ -82,9 +82,10 @@ openstack_placement_auth: "{{ openstack_auth }}"
 ####################
 # Notification
 ####################
+placement_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 placement_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool or placement_enabled_notifications | bool }}"
   - name: notifications_designate
     enabled: "{{ enable_designate | bool }}"
 
