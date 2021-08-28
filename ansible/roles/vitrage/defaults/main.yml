@@ -253,9 +253,10 @@ vitrage_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+vitrage_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 vitrage_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or vitrage_enabled_notifications | bool }}"
   - name: vitrage_notifications
     enabled: True
 

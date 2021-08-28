@@ -128,9 +128,10 @@ sahara_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+sahara_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 sahara_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or sahara_enabled_notifications | bool }}"
 
 sahara_enabled_notification_topics: "{{ sahara_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

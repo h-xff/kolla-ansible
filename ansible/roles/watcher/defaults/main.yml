@@ -158,9 +158,10 @@ watcher_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+watcher_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 watcher_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or watcher_enabled_notifications | bool }}"
 
 watcher_enabled_notification_topics: "{{ watcher_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

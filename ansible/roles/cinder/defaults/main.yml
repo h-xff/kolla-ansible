@@ -228,9 +228,10 @@ cinder_enabled_backends: "{{ cinder_backends|selectattr('enabled', 'equalto', tr
 ####################
 # Notification
 ####################
+cinder_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 cinder_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or cinder_enabled_notifications | bool }}"
   - name: vitrage_notifications
     enabled: "{{ enable_vitrage | bool }}"
 

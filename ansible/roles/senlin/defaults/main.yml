@@ -192,9 +192,10 @@ senlin_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+senlin_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 senlin_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or senlin_enabled_notifications | bool}}"
 
 senlin_enabled_notification_topics: "{{ senlin_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 

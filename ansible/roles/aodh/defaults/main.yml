@@ -68,9 +68,10 @@ aodh_database_address: "{{ database_address | put_address_in_context('url') }}:{
 ####################
 # Notification
 ####################
+aodh_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 aodh_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or aodh_enabled_notifications | bool }}"
   - name: vitrage_notifications
     enabled: "{{ enable_vitrage | bool }}"
 

@@ -132,9 +132,10 @@ blazar_source_version: "{{ kolla_source_version }}"
 ####################
 # Notifications
 ####################
+blazar_enabled_notifications: "{{ om_notifications_outward_rabbitmq_enable }}"
 blazar_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or blazar_enabled_notifications | bool }}"
 
 blazar_enabled_notification_topics: "{{ blazar_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
