@@ -130,7 +130,7 @@ sahara_source_version: "{{ kolla_source_version }}"
 ####################
 sahara_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or om_notify_use_outward_rabbitmq | bool }}"
 
 sahara_enabled_notification_topics: "{{ sahara_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
