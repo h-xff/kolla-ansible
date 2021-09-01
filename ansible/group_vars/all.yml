@@ -1,4 +1,4 @@
----
+ce---
 # The options in this file can be overridden in 'globals.yml'
 
 # The "temp" files that are created before merge need to stay persistent due
@@ -538,7 +538,7 @@ admin_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 openstack_release: "victoria"
 # Docker image tag used by default.
 openstack_tag: "{{ openstack_release ~ openstack_tag_suffix }}"
-openstack_tag_suffix: ""
+openstack_tag_suffix: "{{ '-centos8s' if 'Stream' in (kolla_centos_release['content'] | b64decode ) else '' }}"
 openstack_logging_debug: "False"
 
 openstack_region_name: "RegionOne"
