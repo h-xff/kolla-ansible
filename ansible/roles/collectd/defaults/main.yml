@@ -10,6 +10,14 @@ collectd_services:
     privileged: True
     volumes: "{{ collectd_default_volumes + collectd_extra_volumes }}"
     dimensions: "{{ collectd_dimensions }}"
+  collectd-virt:
+    container_name: collectd_virt
+    group: collectd
+    enabled: true
+    image: "{{ collectd_virt_image_full }}"
+    privileged: True
+    volumes: "{{ collectd_default_volumes + collectd_virt_volumes + collectd_extra_volumes }}"
+    dimensions: "{{ collectd_virt_dimensions }}"
 
 ####################
 # Docker
@@ -18,8 +26,11 @@ collectd_install_type: "{{ kolla_install_type }}"
 collectd_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ collectd_install_type }}-collectd"
 collectd_tag: "{{ openstack_tag }}"
 collectd_image_full: "{{ collectd_image }}:{{ collectd_tag }}"
+collectd_virt_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ collectd_install_type }}-collectd-virt"
+collectd_virt_image_full: "{{ collectd_image }}:{{ collectd_tag }}"
 
 collectd_dimensions: "{{ default_container_dimensions }}"
+collectd_virt_dimensions: "{{ default_container_dimensions }}"
 
 collectd_default_volumes:
   - "{{ node_config_directory }}/collectd/:{{ container_config_directory }}/:ro"
@@ -29,6 +40,8 @@ collectd_default_volumes:
   - "kolla_logs:/var/log/kolla/"
   - "/sys/:/sys/:ro"
   - "/dev/:/dev/:ro"
+collectd_virt_volumes:
+  - "/run/:/run/:ro"
 collectd_extra_volumes: "{{ default_extra_volumes }}"
 
 ####################
