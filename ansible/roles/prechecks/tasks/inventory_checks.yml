@@ -1,0 +1,7 @@
+---
+- name: Fail if group loadbalancer not exists or it is empty
+  fail:
+    msg: Inventory's group loadbalancer not exist or it is empty, please update inventory.
+  when:
+    - groups['loadbalancer'] is not defined or
+      groups['loadbalancer'] | length < 1
