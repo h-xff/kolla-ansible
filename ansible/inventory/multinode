@@ -53,7 +53,7 @@ storage
 monitoring
 
 [chrony-server:children]
-haproxy
+loadbalancer
 
 [chrony:children]
 control
@@ -102,6 +102,9 @@ compute
 [loadbalancer:children]
 network
 
+# NOTE(kevko): Following keepalived, haproxy
+# groups can be removed in a future. Now
+# they are included for compatibility.
 [keepalived:children]
 loadbalancer
 
@@ -715,7 +718,7 @@ storage
 mariadb
 
 [prometheus-haproxy-exporter:children]
-haproxy
+loadbalancer
 
 [prometheus-memcached-exporter:children]
 memcached
