@@ -27,6 +27,13 @@ check_failure() {
         exit 1;
     fi
 
+    # FIXME(mgoddard): monasca-thresh exits but remains in place. The above
+    # check seems to treat this as being unhealthy, even though the container
+    # is not configured with a health check.
+    if [[ "$unhealthy_containers" = "monasca_thresh" ]]; then
+        exit 0
+    fi
+
     if [[ -n "$unhealthy_containers" ]]; then
         exit 1;
     fi
