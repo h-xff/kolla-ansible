@@ -23,6 +23,12 @@ check_failure() {
     unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
         --filter health=unhealthy)
 
+    # FIXME(mgoddard): monasca-thresh is a one-shot container that exits but
+    # remains in place, leaving it with a status of exited.
+    if [[ "$failed_containers" = "monasca_thresh" ]]; then
+        exit 0
+    fi
+
     if [[ -n "$failed_containers" ]]; then
         exit 1;
     fi
