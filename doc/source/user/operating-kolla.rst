@@ -7,27 +7,27 @@ Operating Kolla
 Versioning
 ~~~~~~~~~~
 
-Kolla uses the ``x.y.z`` `semver <https://semver.org/>`_ nomenclature for
-naming versions. Kolla's initial Pike release was ``5.0.0`` and the initial
-Queens release is ``6.0.0``. The Kolla community commits to release z-stream
-updates every 45 days that resolve defects in the stable version in use and
-publish those images to the Docker Hub registry.
-
-To prevent confusion, the Kolla community recommends using an alpha identifier
-``x.y.z.a`` where ``a`` represents any customization done on the part of the
-operator. For example, if an operator intends to modify one of the Docker files
-or the repos from the originals and build custom images for the Pike version,
-the operator should start with version 5.0.0.0 and increase alpha for each
-release. Alpha tag usage is at discretion of the operator. The alpha identifier
-could be a number as recommended or a string of the operator's choosing.
-
-To customize the version number uncomment ``openstack_release`` in globals.yml
-and specify the version number desired. If ``openstack_release`` is not
-specified, Kolla will deploy or upgrade using the version number information
-contained in the kolla-ansible package.
+Kolla and Kolla Ansible use the ``x.y.z`` `semver <https://semver.org/>`_
+nomenclature for naming versions, with major version increasing with each
+news series.
+The users are advised to run the latest version of tools for the series the
+target, i.e., pinning on the major version, or even working directly with
+the relevant branch from Git repository.
+By default, Kolla Ansible will deploy or upgrade using the series name embedded
+in the internal config (``openstack_release``) and it is not recommended to
+tweak this unless using a local registry and a custom versioning policy.
 
 Upgrade procedure
 ~~~~~~~~~~~~~~~~~
+
+.. note::
+
+   This procedure is for upgrading from series to series, not for doing updates
+   inside a series.
+   Inside a series, it is usually sufficient to just update the
+   ``kolla-ansible`` package, rebuild (if needed) and repull the containers,
+   and run ``kolla-ansible deploy`` again.
+   Please follow release notes to check if there are any issues to be aware of.
 
 .. note::
 
@@ -38,25 +38,11 @@ Kolla's strategy for upgrades is to never make a mess and to follow consistent
 patterns during deployment such that upgrades from one environment to the next
 are simple to automate.
 
-Kolla implements a one command operation for upgrading an existing deployment
-consisting of a set of containers and configuration data to a new deployment.
+Kolla Ansible implements a single command operation for upgrading an existing
+deployment.
 
 Limitations and Recommendations
 -------------------------------
-
-.. note::
-
-   Varying degrees of success have been reported with upgrading the libvirt
-   container with a running virtual machine in it. The libvirt upgrade still
-   needs a bit more validation, but the Kolla community feels confident this
-   mechanism can be used with the correct Docker storage driver.
-
-.. note::
-
-   Because of system technical limitations, upgrade of a libvirt container when
-   using software emulation (``virt_type = qemu`` in nova.conf), does not work
-   at all. This is acceptable because KVM is the recommended virtualization
-   driver to use with Nova.
 
 .. note::
 
@@ -84,67 +70,54 @@ Wallaby.
 Preparation
 -----------
 
-While there may be some cases where it is possible to upgrade by skipping this
-step (i.e. by upgrading only the ``openstack_release`` version) - generally,
-when looking at a more comprehensive upgrade, the kolla-ansible package itself
-should be upgraded first. This will include reviewing some of the configuration
-and inventory files. On the operator/master node, a backup of the
-``/etc/kolla`` directory may be desirable.
+.. note::
 
-If upgrading from ``5.0.0`` to ``6.0.0``, upgrade the kolla-ansible package:
+   On the operator/deployment node, a backup of the ``/etc/kolla`` directory
+   (or the overridden one) may be desirable.
+
+.. note::
+
+   Please read the `release notes <https://docs.openstack.org/releasenotes/kolla-ansible/index.html>`__
+   for the series you are targetting, especially the `Upgrade notes` that we
+   publish for your convenience and awareness.
+
+First, upgrade the ``kolla-ansible`` package (substitute ``NEW_VERSION`` for
+the ``kolla-ansible`` package of the next series - you can check it on the
+`Kolla releases page <https://releases.openstack.org/teams/kolla.html>`__):
 
 .. code-block:: console
 
-   pip install --upgrade kolla-ansible==6.0.0
+   pip install --upgrade kolla-ansible==NEW_VERSION
 
-If this is a minor upgrade, and you do not wish to upgrade kolla-ansible
-itself, you may skip this step.
+.. note::
+
+   If you are running from Git repository, then just checkout the relevant
+   branch and run ``pip install --upgrade`` with the repository directory.
 
 The inventory file for the deployment should be updated, as the newer sample
 inventory files may have updated layout or other relevant changes.
-Use the newer ``6.0.0`` one as a starting template, and merge your existing
-inventory layout into a copy of the one from here::
+The ``diff`` tool (or similar) is your friend in this task.
+If using a virtual environment, the sample inventories are in
+``/path/to/venv/share/kolla-ansible/ansible/inventory/``, else they are
+most likely in
+``/usr/local/share/kolla-ansible/ansible/inventory/``.
 
-    /usr/share/kolla-ansible/ansible/inventory/
-
-In addition the ``6.0.0`` sample configuration files should be taken from::
-
-    # CentOS
-    /usr/share/kolla-ansible/etc_examples/kolla
-
-    # Ubuntu
-    /usr/local/share/kolla-ansible/etc_examples/kolla
-
-At this stage, files that are still at the ``5.0.0`` version - which need
-manual updating are:
+Other files which may need manual updating are:
 
 - ``/etc/kolla/globals.yml``
 - ``/etc/kolla/passwords.yml``
 
-For ``globals.yml`` relevant changes should be merged into a copy of the new
-template, and then replace the file in ``/etc/kolla`` with the updated version.
+For ``globals.yml``, it is best to follow the release notes (mentioned above).
 For ``passwords.yml``, see the ``kolla-mergepwd`` instructions in
 `Tips and Tricks`.
 
-For the kolla docker images, the ``openstack_release`` is updated to ``6.0.0``:
-
-.. code-block:: yaml
-
-   openstack_release: 6.0.0
-
-Once the kolla release, the inventory file, and the relevant configuration
-files have been updated in this way, the operator may first want to 'pull'
-down the images to stage the ``6.0.0`` versions. This can be done safely
-ahead of time, and does not impact the existing services. (optional)
-
-Run the command to pull the ``6.0.0`` images for staging:
+Run the command below to pull the new images on target hosts:
 
 .. code-block:: console
 
    kolla-ansible pull
 
-At a convenient time, the upgrade can now be run (it will complete more
-quickly if the images have been staged ahead of time).
+At a convenient time, the upgrade can now be run.
 
 Perform the Upgrade
 -------------------
@@ -155,8 +128,9 @@ To perform the upgrade:
 
    kolla-ansible upgrade
 
-After this command is complete the containers will have been recreated from the
-new images.
+After this command is complete, the containers will have been recreated from
+the new images and all database schema upgrades and similar actions performed
+for you.
 
 Tips and Tricks
 ~~~~~~~~~~~~~~~
