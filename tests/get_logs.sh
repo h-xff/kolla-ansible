@@ -3,7 +3,7 @@
 set +o errexit
 
 copy_logs() {
-    LOG_DIR=/tmp/logs
+    LOG_DIR=${LOG_DIR:-/tmp/logs}
 
     cp -rnL /var/lib/docker/volumes/kolla_logs/_data/* ${LOG_DIR}/kolla/
     cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
