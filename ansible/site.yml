@@ -66,6 +66,7 @@
         - enable_sahara_{{ enable_sahara | bool }}
         - enable_senlin_{{ enable_senlin | bool }}
         - enable_skydive_{{ enable_skydive | bool }}
+        - enable_skyline_{{ enable_skyline | bool }}
         - enable_solum_{{ enable_solum | bool }}
         - enable_storm_{{ enable_storm | bool }}
         - enable_swift_{{ enable_swift | bool }}
@@ -294,6 +295,11 @@
             tasks_from: loadbalancer
           tags: skydive
           when: enable_skydive | bool
+        - include_role:
+            name: skyline
+            tasks_from: loadbalancer
+          tags: skyline
+          when: enable_skyline | bool
         - include_role:
             name: solum
             tasks_from: loadbalancer
@@ -1038,3 +1044,13 @@
   roles:
     - { role: venus,
         tags: venus }
+
+- name: Apply role skyline
+  gather_facts: false
+  hosts:
+    - skyline
+    - '&enable_skyline_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: skyline,
+        tags: skyline }
