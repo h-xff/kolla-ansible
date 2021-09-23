@@ -1,0 +1,41 @@
+---
+# ensure the existence of '/etc/kolla/skyline'
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+
+# ensure the existence of '/var/lib/docker/volumes/kolla_logs/_data/skyline'
+- name: Ensuring log directories exist
+  file:
+    path: "{{ docker_runtime_directory or '/var/lib/docker' }}/volumes/kolla_logs/_data/{{ item.key }}"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+
+- import_tasks: bootstrap.yml
+  run_once: true
+
+- name: Check skyline containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_skyline_containers
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
