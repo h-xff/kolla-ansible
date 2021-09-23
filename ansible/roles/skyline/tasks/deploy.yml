@@ -1,0 +1,15 @@
+---
+# check mariadb-server and port
+- include: precheck.yml
+
+# pull skyline image from docker registry.
+- include: pull.yml
+
+# create keystone user named skyline.
+- include: register.yml
+
+# generate config files from templates.
+- include: config.yml
+
+- name: Flush handlers
+  meta: flush_handlers
