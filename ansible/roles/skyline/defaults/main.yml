@@ -1,0 +1,171 @@
+---
+project_name: "skyline"
+
+skyline_services:
+  skyline:
+    container_name: "skyline"
+    group: skyline
+    enabled: true
+    image: "{{ skyline_image_full }}"
+    volumes: "{{ skyline_volumes }}"
+    haproxy:
+      skyline:
+        enabled: "{{ enable_skyline|bool }}"
+        mode: "tcp"
+        port: "{{ skyline_port }}"
+        listen_port: "{{ skyline_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{{ internal_haproxy_members.split(';') }}"
+      skyline_external:
+        enabled: "{{ enable_skyline|bool }}"
+        mode: "tcp"
+        external: true
+        port: "{{ skyline_port }}"
+        listen_port: "{{ skyline_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{{ external_haproxy_members.split(';') }}"
+
+####################
+# Registry config
+####################
+openstack_skyline_auth: "{{ openstack_auth }}"
+skyline_keystone_user: skyline
+skyline_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ skyline_port }}"
+skyline_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ skyline_port }}"
+skyline_ks_services:
+  - name: "skyline"
+    type: "panel"
+    description: "OpenStack Dashboard Service"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ skyline_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ skyline_public_endpoint }}'}
+skyline_ks_users:
+  - project: service
+    user: "{{ skyline_keystone_user }}"
+    password: "{{ skyline_keystone_password }}"
+    role: admin
+
+####################
+# Database config
+####################
+skyline_database_name: skyline
+skyline_database_user: skyline
+skyline_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# HAProxy
+####################
+internal_haproxy_members: "{% for host in groups['skyline'] %}server {{ hostvars[host]['ansible_hostname'] }} {{ 'api' | kolla_address(host) }}:{{ skyline_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
+external_haproxy_members: "{% for host in groups['skyline'] %}server {{ host }} {{ host }}:{{ skyline_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
+
+####################
+# Docker image
+####################
+skyline_distro: "{{ kolla_base_distro }}"
+skyline_install_type: "{{ kolla_install_type }}"
+skyline_release: "{{ openstack_release }}"
+
+skyline_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ skyline_distro }}-{{ skyline_install_type }}-skyline"
+skyline_tag: "{{ skyline_release }}"
+skyline_image_full: "{{ skyline_image }}:{{ skyline_tag }}"
+
+####################
+# Skyline config
+####################
+skyline_logging_debug: "{{ openstack_logging_debug }}"
+log_dir: /var/log/kolla/
+skyline_show_raw_sql: false
+skyline_access_token_expire_seconds: 3600
+skyline_access_token_renew_seconds: 1800
+skyline_backend_cors_origins: []
+skyline_nginx_prefix: /api/openstack
+skyline_base_domains:
+  - heat_user_domain
+skyline_base_roles:
+  - keystone_system_admin
+  - keystone_system_reader
+  - keystone_project_admin
+  - keystone_project_member
+  - keystone_project_reader
+  - nova_system_admin
+  - nova_system_reader
+  - nova_project_admin
+  - nova_project_member
+  - nova_project_reader
+  - cinder_system_admin
+  - cinder_system_reader
+  - cinder_project_admin
+  - cinder_project_member
+  - cinder_project_reader
+  - glance_system_admin
+  - glance_system_reader
+  - glance_project_admin
+  - glance_project_member
+  - glance_project_reader
+  - neutron_system_admin
+  - neutron_system_reader
+  - neutron_project_admin
+  - neutron_project_member
+  - neutron_project_reader
+  - heat_system_admin
+  - heat_system_reader
+  - heat_project_admin
+  - heat_project_member
+  - heat_project_reader
+  - placement_system_admin
+  - placement_system_reader
+  - panko_system_admin
+  - panko_system_reader
+  - panko_project_admin
+  - panko_project_member
+  - panko_project_reader
+  - ironic_system_admin
+  - ironic_system_reader
+  - octavia_system_admin
+  - octavia_system_reader
+  - octavia_project_admin
+  - octavia_project_member
+  - octavia_project_reader
+skyline_extension_mapping:
+  fwaas_v2: neutron_firewall
+  vpnaas: neutron_vpn
+skyline_service_mapping:
+  compute: nova
+  identity: keystone
+  image: glance
+  network: neutron
+  orchestration: heat
+  placement: placement
+  volumev3: cinder
+skyline_system_admin_roles:
+  - admin
+  - system_admin
+skyline_system_reader_roles:
+  - system_reader
+skyline_keystone_url: "{{ keystone_internal_url }}/v3/"
+skyline_secret_key: aCtmgbcUqYUy_HNVg5BDXCaeJgJQzHJXwqbXr0Nmb2o
+skyline_session_name: session
+skyline_reclaim_instance_interval: 604800
+
+skyline_gunicorn_debug_level: debug
+skyline_gunicorn_timeout: 3600
+skyline_gunicorn_keepalive: 5
+
+###################
+# volumes
+###################
+skyline_volumes:
+  - "kolla_logs:{{ log_dir }}"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "{{ node_config_directory }}/skyline/:{{ container_config_directory }}/:ro"

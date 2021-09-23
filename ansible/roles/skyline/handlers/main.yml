@@ -1,0 +1,19 @@
+---
+- name: Restart skyline container
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    environment:
+      SSL_KEYFILE:
+      SSL_CERTFILE:
+      LISTEN_ADDRESS: "{{ api_interface_address | put_address_in_context('url') }}:{{ skyline_port }}"
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+  when:
+    - kolla_action != "config"
