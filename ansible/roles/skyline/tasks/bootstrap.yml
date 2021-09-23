@@ -1,0 +1,52 @@
+---
+- name: Creating skyline database
+  become: true
+  kolla_toolbox:
+    module_name: mysql_db
+    module_args:
+      login_host: "{{ database_address }}"
+      login_port: "{{ database_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ skyline_database_name }}"
+  register: database
+  run_once: True
+  delegate_to: "{{ groups['skyline'][0] }}"
+
+- name: Creating skyline database user and setting permissions
+  become: true
+  kolla_toolbox:
+    module_name: mysql_user
+    module_args:
+      login_host: "{{ database_address }}"
+      login_port: "{{ database_port }}"
+      login_user: "{{ database_user }}"
+      login_password: "{{ database_password }}"
+      name: "{{ skyline_database_user }}"
+      password: "{{ skyline_database_password }}"
+      host: "%"
+      priv: "{{ skyline_database_name }}.*:ALL"
+      append_privs: "yes"
+  run_once: True
+  delegate_to: "{{ groups['skyline'][0] }}"
+
+- name: Creating boostrap container
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    name: "bootstrap_{{ service.container_name }}"
+    common_options: "{{ docker_common_options }}"
+    image: "{{ service.image }}"
+    detach: False
+    restart_policy: no
+    volumes: "{{ service.volumes }}"
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    labels:
+      BOOTSTRAP:
+  run_once: True
+  delegate_to: "{{ groups['skyline'][0] }}"
