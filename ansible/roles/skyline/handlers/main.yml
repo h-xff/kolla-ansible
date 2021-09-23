@@ -1,0 +1,19 @@
+---
+- name: Restart skyline container
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  docker_container:
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    state: started
+    restart: yes
+    restart_policy: unless-stopped
+    network_mode: host
+    volumes: "{{ service.volumes }}"
+    labels:
+      kolla_version: ""
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - check_skyline_containers.changed | bool
