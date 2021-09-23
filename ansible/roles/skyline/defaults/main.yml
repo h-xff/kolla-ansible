@@ -1,0 +1,160 @@
+---
+skyline_services:
+  skyline:
+    container_name: skyline
+    group: skyline
+    enabled: true
+    image: "{{ skyline_image_full }}"
+    volumes: "{{ skyline_default_volumes + skyline_extra_volumes }}"
+    dimensions: "{{ skyline_dimensions }}"
+    environment:
+      SSL_CERTFILE: "{{ skyline_ssl_certfile }}"
+      SSL_KEYFILE: "{{ skyline_ssl_keyfile }}"
+      LISTEN_ADDRESS: "{{ api_interface_address | put_address_in_context('url') }}:{{ skyline_port }}"
+      LOG_DIR: "{{ log_dir }}"
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    haproxy:
+      skyline:
+        enabled: "{{ enable_skyline | bool }}"
+        mode: "tcp"
+        external: false
+        port: "{{ skyline_port }}"
+        listen_port: "{{ skyline_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{{ skyline_haproxy_members.split(';') }}"
+      skyline_external:
+        enabled: "{{ enable_skyline | bool }}"
+        mode: "tcp"
+        external: true
+        port: "{{ skyline_port }}"
+        listen_port: "{{ skyline_port }}"
+        frontend_tcp_extra:
+          - "option clitcpka"
+          - "timeout client 3600s"
+        backend_tcp_extra:
+          - "option srvtcpka"
+          - "timeout server 3600s"
+        custom_member_list: "{{ skyline_haproxy_members.split(';') }}"
+
+
+####################
+# Database
+####################
+skyline_database_name: "skyline"
+skyline_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}skyline{% endif %}"
+skyline_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# Database sharding
+####################
+skyline_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ skyline_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+skyline_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
+skyline_database_shard:
+  users:
+    - user: "{{ skyline_database_user }}"
+      password: "{{ skyline_database_password }}"
+  rules:
+    - schema: "{{ skyline_database_name }}"
+      shard_id: "{{ skyline_database_shard_id }}"
+
+####################
+# Docker
+####################
+skyline_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/skyline"
+skyline_tag: "{{ openstack_tag }}"
+skyline_image_full: "{{ skyline_image }}:{{ skyline_tag }}"
+
+skyline_dimensions: "{{ default_container_dimensions }}"
+
+skyline_extra_volumes: "{{ default_extra_volumes }}"
+skyline_default_volumes:
+  - "{{ node_config_directory }}/skyline/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+
+####################
+# OpenStack
+####################
+skyline_internal_endpoint: "{{ internal_protocol }}://{{ skyline_internal_fqdn | put_address_in_context('url') }}:{{ skyline_port }}"
+skyline_public_endpoint: "{{ public_protocol }}://{{ skyline_external_fqdn | put_address_in_context('url') }}:{{ skyline_port }}"
+
+skyline_logging_debug: "{{ openstack_logging_debug }}"
+
+openstack_skyline_auth: "{{ openstack_auth }}"
+
+####################
+# Skyline
+####################
+log_dir: /var/log/kolla/skyline
+skyline_show_raw_sql: false
+skyline_access_token_expire_seconds: 3600
+skyline_access_token_renew_seconds: 1800
+skyline_backend_cors_origins: []
+skyline_nginx_prefix: /api/openstack
+skyline_base_domains:
+  - heat_user_domain
+skyline_extension_mapping:
+  floating-ip-port-forwarding: neutron_port_forwarding
+  fwaas_v2: neutron_firewall
+  qos: neutron_qos
+  vpnaas: neutron_vpn
+skyline_service_mapping:
+  baremetal: ironic
+  compute: nova
+  container: zun
+  container-infra: magnum
+  database: trove
+  identity: keystone
+  image: glance
+  key-manager: barbican
+  load-balancer: octavia
+  network: neutron
+  object-store: swift
+  orchestration: heat
+  placement: placement
+  sharev2: manilav2
+  volumev3: cinder
+skyline_system_admin_roles:
+  - admin
+skyline_system_reader_roles:
+  - system_reader
+skyline_keystone_url: "{{ keystone_internal_url }}/v3/"
+skyline_secret_key: aCtmgbcUqYUy_HNVg5BDXCaeJgJQzHJXwqbXr0Nmb2o
+skyline_session_name: session
+skyline_reclaim_instance_interval: 604800
+
+skyline_gunicorn_debug_level: DEBUG
+skyline_gunicorn_timeout: 300
+skyline_gunicorn_keepalive: 5
+
+skyline_ssl_certfile: "{{ '/etc/skyline/certs/skyline-cert.pem' if skyline_enable_tls_backend | bool else '' }}"
+skyline_ssl_keyfile: "{{ '/etc/skyline/certs/skyline-key.pem' if skyline_enable_tls_backend | bool else '' }}"
+
+####################
+# Keystone
+####################
+skyline_keystone_user: skyline
+skyline_ks_services:
+  - name: "skyline"
+    type: "panel"
+    description: "OpenStack Dashboard Service"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ skyline_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ skyline_public_endpoint }}'}
+
+skyline_ks_users:
+  - project: "service"
+    user: "{{ skyline_keystone_user }}"
+    password: "{{ skyline_keystone_password }}"
+    role: "admin"
+
+####################
+# HAProxy
+####################
+skyline_haproxy_members: "{% for host in groups['skyline'] %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ skyline_port }} check inter 2000 rise 2 fall 5{% if not loop.first %} backup{% endif %};{% endfor %}"
