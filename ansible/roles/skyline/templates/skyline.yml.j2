@@ -1,0 +1,43 @@
+default:
+  access_token_expire_seconds: {{ skyline_access_token_expire_seconds }}
+  access_token_renew_seconds: {{ skyline_access_token_renew_seconds }}
+  backend_cors_origins: {{ skyline_backend_cors_origins }}
+  database_url: mysql://{{ skyline_database_user }}:{{ skyline_database_password }}@{{ skyline_database_address }}/{{ skyline_database_name }}
+  debug: {{ debug }}
+  gocron_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ gocron_server_port }}"
+  prometheus_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ prometheus_port }}"
+  prometheus_enable_basic_auth: {{ prometheus_enable_basic_auth | bool }}
+  prometheus_basic_auth_user: "{{ prometheus_basic_auth_user }}"
+  prometheus_basic_auth_password: "{{ prometheus_basic_auth_password }}"
+  log_dir: {{ log_dir }}
+  log_level: {{ skyline_log_level }}
+  secret_key: {{ skyline_secret_key }}
+  session_name: {{ skyline_session_name }}
+info:
+  product_name:
+{% set product_name = skyline_info_product_name | default({}) %}
+{% for key, value in product_name.items() %}
+    {{ key }}: {{ value }}
+{% endfor %}
+  title:
+{% set title = skyline_info_title | default({}) %}
+{% for key, value in title.items() %}
+    {{ key }}: {{ value }}
+{% endfor %}
+  version: {{ skyline_info_version | default("") }}
+openstack:
+  host: {{ keystone_internal_fqdn }}
+  interface_type: internal
+  keystone_url: {{ internal_protocol }}://{{ keystone_internal_fqdn }}:{{ keystone_public_port }}/v3
+  nginx_prefix: {{ skyline_nginx_prefix }}
+  service_mapping: {{ skyline_service_mapping | to_yaml }}
+  system_admin_roles: {{ skyline_system_admin_roles | to_yaml }}
+  system_project: service
+  system_project_domain: {{ default_project_domain_name }}
+  system_user_domain: {{ default_user_domain_name }}
+  system_user_name: {{ skyline_keystone_user }}
+  system_user_password: {{ skyline_keystone_password }}
+setting:
+  currency:
+    en: {{ skyline_setting_currency_en }}
+    zh: {{ skyline_setting_currency_zh }}

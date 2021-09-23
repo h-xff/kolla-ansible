@@ -1,0 +1,167 @@
+---
+# ensure the existence of '/etc/kolla/skyline'
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+
+- name: Ensuring nginx directory exist
+  vars:
+    service_name: skyline
+  file:
+    path: "{{ node_config_directory }}/skyline-nginx/{{ service_name }}"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[service_name]
+
+# ensure the existence of '/var/lib/docker/volumes/kolla_logs/_data/skyline'
+- name: Ensuring log directories exist
+  file:
+    path: "{{ docker_runtime_directory or '/var/lib/docker' }}/volumes/kolla_logs/_data/{{ item.key }}"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+
+# copy 'templates/skyline.yml.j2 to'
+# '/etc/kolla/skyline/skyline.yml'
+- name: Copying over skyline.yml for skyline
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  template:
+    src: skyline.yml.j2
+    dest: "{{ node_config_directory }}/{{ service_name }}/skyline.yml"
+  register: skyline_yml
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart {{ service_name }} container"
+
+# copy 'templates/nginx.conf.j2' to '/etc/kolla/skyline-nginx/nginx.conf'
+- name: Copying over nginx.conf.j2 for skyline
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  template:
+    src: nginx.conf.j2
+    dest: "{{ node_config_directory }}/skyline-nginx/nginx.conf"
+  register: skyline_nginx_conf
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart {{ service_name }} container"
+
+- name: Copying over skyline.pem
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  copy:
+    src: "{{ kolla_external_fqdn_cert }}"
+    dest: "{{ node_config_directory }}/skyline-nginx/{{ service_name }}/skyline.pem"
+  register: skyline_external_pem
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+    - kolla_enable_tls_external | bool
+  notify:
+    - "Restart {{ service_name }} container"
+
+# copy 'templates/proxy.conf.j2' to '/etc/kolla/skyline-nginx/skyline/proxy.conf.j2'
+- name: Copying over proxy.conf.j2 for skyline
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  copy:
+    src: ../templates/proxy.conf.j2
+    dest: "{{ node_config_directory }}/skyline-nginx/{{ service_name }}/proxy.conf.j2"
+  register: skyline_proxy_conf
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - "Restart {{ service_name }} container"
+
+# replace logos if directory of /etc/kolla/logos was created.
+- name: Dethermine whether logos needs to be customized
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  stat:
+    path: "{{ node_custom_config }}/skyline/logos"
+  delegate_to: localhost
+  register: skyline_logo_directory
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Ensuring logos directory exist
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  file:
+    path: "{{ node_config_directory }}/skyline-nginx/logos"
+    state: directory
+    recurse: yes
+  when:
+    - inventory_hostname in groups[service_name]
+    - skyline_logo_directory.stat.exists
+    - service.enabled | bool
+
+- name: Copying over logos for skyline
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  copy:
+    src: "{{ node_custom_config }}/skyline/logos/{{ item }}"
+    dest: "{{ node_config_directory }}/skyline-nginx/logos/{{ item }}"
+  with_items:
+    - "favicon.ico"
+    - "logo-small.svg"
+    - "logo-extend.svg"
+    - "logo.png"
+    - "loginRightLogo.png"
+  when:
+    - inventory_hostname in groups[service_name]
+    - skyline_logo_directory.stat.exists
+    - service.enabled | bool
+
+- name: Reset volumes of skyline container
+  vars:
+    service_name: skyline
+    service: "{{ skyline_services[service_name] }}"
+  set_fact:
+    skyline_volumes: "{{ skyline_volumes + logo_volumes }}"
+  changed_when: True
+  when:
+    - inventory_hostname in groups[service_name]
+    - skyline_logo_directory.stat.exists
+    - service.enabled | bool
+  notify:
+    - "Restart {{ service_name }} container"
+
+- name: Check skyline containers
+  become: true
+  kolla_docker:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes }}"
+  register: check_skyline_containers
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ skyline_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
