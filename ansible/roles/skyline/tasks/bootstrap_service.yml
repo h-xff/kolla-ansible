@@ -1,0 +1,20 @@
+---
+- name: Running Skyline bootstrap container
+  vars:
+    skyline: "{{ skyline_services['skyline'] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ skyline.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_skyline"
+    restart_policy: no
+    volumes: "{{ skyline.volumes | reject('equalto', '') | list }}"
+  run_once: True
+  delegate_to: "{{ groups['skyline'][0] }}"
