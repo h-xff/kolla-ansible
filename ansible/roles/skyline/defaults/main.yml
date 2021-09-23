@@ -1,0 +1,151 @@
+---
+project_name: "skyline"
+
+debug: false
+log_dir: /var/log/kolla/
+
+skyline_services:
+  skyline:
+    container_name: "skyline"
+    group: skyline
+    enabled: true
+    image: "{{ skyline_image_full }}"
+    volumes: "{{ skyline_volumes }}"
+    haproxy:
+      skyline_console:
+        enabled: "{{ enable_skyline }}"
+        mode: "http"
+        external: false
+        port: "{{ skyline_port }}"
+      skyline_console_external:
+        enabled: "{{ enable_skyline }}"
+        mode: "http"
+        external: true
+        port: "{{ skyline_port }}"
+      skyline_console_admin:
+        enabled: "{{ enable_skyline|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ skyline_port }}"
+      skyline_apiserver:
+        enabled: "{{ enable_skyline }}"
+        mode: "http"
+        external: false
+        port: "{{ skyline_gunicorn_port }}"
+      skyline_apiserver_external:
+        enabled: "{{ enable_skyline }}"
+        mode: "http"
+        external: true
+        port: "{{ skyline_gunicorn_port }}"
+      skyline_apiserver_admin:
+        enabled: "{{ enable_skyline|bool and not kolla_same_internal_admin_vip|bool }}"
+        mode: "http"
+        external: false
+        port: "{{ skyline_gunicorn_port }}"
+
+####################
+# Registry config
+####################
+openstack_skyline_auth: "{{ openstack_auth }}"
+skyline_keystone_user: skyline
+skyline_gunicorn_admin_endpoint: "{{ admin_protocol }}://{{ kolla_admin_fqdn | put_address_in_context('url') }}:{{ skyline_gunicorn_port }}"
+skyline_gunicorn_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ skyline_gunicorn_port }}"
+skyline_gunicorn_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ skyline_gunicorn_port }}"
+skyline_ks_services:
+  - name: "skyline"
+    type: "panel"
+    description: "Custom API"
+    endpoints:
+      - {'interface': 'admin', 'url': '{{ skyline_gunicorn_admin_endpoint }}'}
+      - {'interface': 'internal', 'url': '{{ skyline_gunicorn_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ skyline_gunicorn_public_endpoint }}'}
+skyline_ks_users:
+  - project: service
+    user: "{{ skyline_keystone_user }}"
+    password: "{{ skyline_keystone_password }}"
+    role: admin
+
+####################
+# Database config
+####################
+skyline_database_name: skyline
+skyline_database_user: skyline
+skyline_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# Docker image
+####################
+skyline_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ skyline_install_type }}-skyline"
+skyline_tag: "{{ openstack_release }}"
+skyline_image_full: "{{ skyline_image }}:{{ skyline_tag }}"
+
+####################
+# Skyline config
+####################
+skyline_log_level: WARNING
+skyline_access_token_expire_seconds: 3600
+skyline_access_token_renew_seconds: 1800
+skyline_backend_cors_origins: []
+skyline_nginx_prefix: /api/openstack
+skyline_service_mapping:
+  panel: skyline
+  alarming: alertmanager
+  compute: nova
+  event: panko
+  letter: courier
+  cronjob: gocron
+  identity: keystone
+  image: glance
+  metric: prometheus
+  metric_sidecar: prometheus_sidecar
+  network: neutron
+  orchestration: heat
+  placement: placement
+  volumev3: cinder
+  load-balancer: octavia
+  baremetal: ironic
+  s3_object_store: s3
+  charging: billing_system
+  process: workflow
+skyline_system_admin_roles:
+  - admin
+  - system_admin
+skyline_secret_key: aCtmgbcUqYUy_HNVg5BDXCaeJgJQzHJXwqbXr0Nmb2o
+skyline_session_name: session
+
+skyline_gunicorn_debug_level: debug
+skyline_gunicorn_timeout: 3600
+skyline_gunicorn_keepalive: 5
+skyline_gunicorn_workers: 2
+
+skyline_setting_currency_zh: "元"
+skyline_setting_currency_en: "CNY"
+####################
+# Nginx config
+####################
+nginx_worker_connections: 1024
+nginx_client_max_body_size: 0
+
+
+###################
+# volumes
+###################
+skyline_volumes:
+  - "kolla_logs:{{ log_dir }}"
+  - /etc/localtime:/etc/localtime:ro
+  - "{{ node_config_directory }}/skyline/:/etc/skyline/"
+  - "{{ node_config_directory }}/skyline-nginx/nginx.conf:/etc/nginx/nginx.conf"
+  - "{{ node_config_directory }}/skyline-nginx/skyline/:/etc/nginx/skyline/"
+
+logo_volumes:
+  - "{{ node_config_directory }}/skyline-nginx/logos/favicon.ico:/var/www/skyline-ui/favicon.ico"
+  - "{{ node_config_directory }}/skyline-nginx/logos/logo-small.svg:/var/www/skyline-ui/asset/image/logo-small.svg"
+  - "{{ node_config_directory }}/skyline-nginx/logos/logo-extend.svg:/var/www/skyline-ui/asset/image/logo-extend.svg"
+  - "{{ node_config_directory }}/skyline-nginx/logos/logo.png:/var/www/skyline-ui/asset/image/logo.png"
+  - "{{ node_config_directory }}/skyline-nginx/logos/loginRightLogo.png:/var/www/skyline-ui/asset/image/loginRightLogo.png"
+
+###################
+# endpoints
+###################
+skyline_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ skyline_gunicorn_port }}"
+skyline_local_endpoint: "http://{{ api_interface_address | put_address_in_context('url') }}:{{ skyline_gunicorn_port }}"
