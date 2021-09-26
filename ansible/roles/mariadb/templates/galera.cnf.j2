@@ -56,19 +56,5 @@ innodb_buffer_pool_size = '{{ dynamic_pool_size_mb }}M'
 innodb_buffer_pool_size = '8192M'
 {% endif %}
 
-# The default value for innodb_lock_schedule_algorithm is VATS, but this does
-# not work with galera. Set FCFS explicitly to avoid a warning.
-# https://mariadb.com/kb/en/library/innodb-system-variables/#innodb_lock_schedule_algorithm.
-innodb_lock_schedule_algorithm = FCFS
-
 [server]
 pid-file=/var/lib/mysql/mariadb.pid
-
-[sst]
-{% if sst_method == 'mariabackup' and api_address_family == 'ipv6' %}
-# NOTE(yoctozepto): for IPv6 we need to tweak sockopt for socat (mariabackup sst backend)
-# see: https://mariadb.com/kb/en/library/xtrabackup-v2-sst-method/#performing-ssts-with-ipv6-addresses
-# and: https://jira.mariadb.org/browse/MDEV-18797
-# this can be removed when MDEV-18797 is resolved
-sockopt=",pf=ip6"
-{% endif %}
