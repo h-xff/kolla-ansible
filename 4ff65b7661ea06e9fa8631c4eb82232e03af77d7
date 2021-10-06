@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "8e6f38e5_d5fb3cf9",
+        "filename": "ansible/roles/prometheus/templates/prometheus.yml.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-10-06T16:34:38Z",
+      "side": 1,
+      "message": "This isn\u0027t quite right - we are adding inventory_hostname, but what we add to /etc/hosts is ansible_facts.nodename and ansible_facts.hostname. They could be different.\n\nAlso we usually don\u0027t assume that people have /etc/hosts or DNS.\n\nIf we wanted to fix this and give people a path back to the old way, we could do this:\n\n prometheus_target_address: \"{{ ansible_facts.hostname }}\"\n\nThen here:\n\n {{ hostvars[host].prometheus_target_address | put_address_in_context(\u0027url\u0027) }}\n\nThis should allow people to override prometheus_target_address to api_interface_address to get the old behaviour.",
+      "range": {
+        "startLine": 20,
+        "startChar": 14,
+        "endLine": 20,
+        "endChar": 18
+      },
+      "revId": "4ff65b7661ea06e9fa8631c4eb82232e03af77d7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "e62f954c_0d9d997d",
+        "filename": "ansible/roles/prometheus/templates/prometheus.yml.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-10-06T16:34:38Z",
+      "side": 1,
+      "message": "This one could cause issues, since we wouldn\u0027t necessarily have the role default for these hosts.",
+      "range": {
+        "startLine": 70,
+        "startChar": 23,
+        "endLine": 70,
+        "endChar": 31
+      },
+      "revId": "4ff65b7661ea06e9fa8631c4eb82232e03af77d7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "08d8d76d_b4e8296e",
+        "filename": "ansible/roles/prometheus/templates/prometheus.yml.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-10-06T16:34:38Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 109,
+        "startChar": 23,
+        "endLine": 109,
+        "endChar": 30
+      },
+      "revId": "4ff65b7661ea06e9fa8631c4eb82232e03af77d7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
+      "unresolved": true
+    }
+  ]
+}
