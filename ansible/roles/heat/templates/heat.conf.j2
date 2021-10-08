@@ -13,7 +13,7 @@ stack_domain_admin_password = {{ heat_domain_admin_password }}
 stack_user_domain_name = heat_user_domain
 
 {% if service_name == 'heat-engine' %}
-num_engine_workers = {{ openstack_service_workers }}
+num_engine_workers = {{ heat_engine_workers }}
 {% endif %}
 
 transport_url = {{ rpc_transport_url }}
@@ -26,14 +26,14 @@ server_keystone_endpoint_type = public
 [heat_api]
 bind_host = {{ api_interface_address }}
 bind_port = {{ heat_api_listen_port }}
-workers = {{ openstack_service_workers }}
+workers = {{ heat_api_workers }}
 {% endif %}
 
 {% if service_name == 'heat-api-cfn' %}
 [heat_api_cfn]
 bind_host = {{ api_interface_address }}
 bind_port = {{ heat_api_cfn_listen_port }}
-workers = {{ openstack_service_workers }}
+workers = {{ heat_api_cfn_workers }}
 {% endif %}
 
 [database]
