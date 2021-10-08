@@ -184,15 +184,8 @@
         -c {{ upper_constraints_file }}
         {{ kolla_ansible_src_dir }}
         ansible{{ ansible_version_constraint }}
-        ara<1.0.0
         pyfakefs{% if playbook_python_version == '2' %}<4{% endif %}
         alembic{% if playbook_python_version == '2' %}<1.5{% endif %}
-
-    # TODO(mgoddard): Always use python3 when previous_release is ussuri.
-    - name: get ARA callback plugin path
-      command: "python{{ playbook_python_version }} -m ara.setup.callback_plugins"
-      changed_when: false
-      register: ara_callback_plugins
 
     - name: template ansible.cfg
       template:
