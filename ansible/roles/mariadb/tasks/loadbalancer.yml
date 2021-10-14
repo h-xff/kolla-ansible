@@ -1,7 +1,17 @@
 ---
+- name: Group MariaDB hosts based on default shard
+  add_host:
+    name: "{{ item }}"
+    groups: "{{ hostvars[item]['mariadb_shard_group'] }}"
+  loop: "{{ groups['mariadb'] }}"
+  changed_when: false
+  when: hostvars[item]['mariadb_shard_id'] == mariadb_default_database_shard_id
+  tags: always
+
 - name: "Configure haproxy for {{ project_name }}"
-  import_role:
+  include_role:
     name: haproxy-config
   vars:
     project_services: "{{ mariadb_services }}"
+  when: mariadb_loadbalancer == 'haproxy'
   tags: always
