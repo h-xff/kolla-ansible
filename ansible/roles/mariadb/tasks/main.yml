@@ -1,7 +1,11 @@
 ---
 - name: Group MariaDB hosts based on shards
-  group_by:
-    key: "{{ mariadb_shard_group }}"
-  changed_when: false
+  vars:
+    mariadb_shard_id: "{{ hostvars[item]['mariadb_shard_id'] | default(mariadb_default_database_shard_id) }}"
+  add_host:
+    name: "{{ item }}"
+    groups: "{{ mariadb_shard_group }}"
+  loop: "{{ groups['mariadb'] }}"
+  run_once: true
 
 - include_tasks: "{{ kolla_action }}.yml"
