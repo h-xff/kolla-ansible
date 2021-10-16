@@ -28,7 +28,7 @@ in future by using ProxySQL, allowing load balanced access to all shards.
 Deployment
 ----------
 
-Each shard is identified by an integer ID, defined by ``mariadb_shard_id``.
+Each shard is identified by an integer ID, defined by ``shard_id``.
 The default shard, defined by ``mariadb_default_database_shard_id`` (default 0),
 identifies the shard that will be accessible via HAProxy and available for backing up.
 
@@ -41,16 +41,16 @@ inventory file in the way described below:
       server1ofcluster0
       server2ofcluster0
       server3ofcluster0
-      server1ofcluster1 mariadb_shard_id=1
-      server2ofcluster1 mariadb_shard_id=1
-      server3ofcluster1 mariadb_shard_id=1
-      server1ofcluster2 mariadb_shard_id=2
-      server2ofcluster2 mariadb_shard_id=2
-      server3ofcluster2 mariadb_shard_id=2
+      server1ofcluster1 shard_id=1
+      server2ofcluster1 shard_id=1
+      server3ofcluster1 shard_id=1
+      server1ofcluster2 shard_id=2
+      server2ofcluster2 shard_id=2
+      server3ofcluster2 shard_id=2
 
 .. note::
 
-   If ``mariadb_shard_id`` is not defined for host in inventory file it will be set automatically
+   If ``shard_id`` is not defined for host in inventory file it will be set automatically
    to ``mariadb_default_database_shard_id`` (default 0) from ``group_vars/all.yml`` and can be
    overwritten in ``/etc/kolla/globals.yml``. Shard which is marked as default is special in case
    of backup or loadbalance, as it is described below.
