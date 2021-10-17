@@ -103,6 +103,24 @@
       "parentUuid": "7efde589_a8b86bc1",
       "revId": "4a92f9d4931781881e1e5ec8256a37b12561b64b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c5bd6f1_05ff5950",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 33826
+      },
+      "writtenOn": "2021-10-17T09:10:16Z",
+      "side": 1,
+      "message": "\u003e Yes, I wrote my suggestion already: use \u0027| default(\"mariadb_shard_group\")\u0027 right after the expression you already have. That should consume the role var in case it is otherwise not defined.\n\nWell, how should it work? In your commit message for the refactoring, you said just add mariadb_shard_id to the hostvars and done it will automatically create the shards groups. When using the role mariadb_shard_group variable it will calculate the value from one host for all and so it will pick up the mariadb_shard_id for the running host, not for each host.\nIf we want to use `default()` we should say in the commit message or release note that if you want to use shards you should define the mariadb_shard_group in hostvars not mariadb_shard_id!",
+      "parentUuid": "3ac3fb72_2303865a",
+      "revId": "4a92f9d4931781881e1e5ec8256a37b12561b64b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
