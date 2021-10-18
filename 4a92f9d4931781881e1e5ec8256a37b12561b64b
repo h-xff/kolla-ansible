@@ -191,6 +191,24 @@
       "message": "This approach would need to use run_once.",
       "revId": "4a92f9d4931781881e1e5ec8256a37b12561b64b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "766b6621_6f92552c",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-10-18T09:50:48Z",
+      "side": 1,
+      "message": "With variables movement to group_vars and task below everything will work OK also with limit, tested. \n\n- name: Group MariaDB hosts based on shards\n  vars:\n    mariadb_shard_id: \"{{ hostvars[item][\u0027mariadb_shard_id\u0027] | default(mariadb_default_database_shard_id) }}\"\n  add_host:\n    name: \"{{ item }}\"\n    groups: \"{{ mariadb_shard_group }}\"\n  with_items: \"{{ groups[\u0027mariadb\u0027] }}\"\n  run_once: yes\n\nNote: There has to be shard_id as it\u0027s used in https://review.opendev.org/c/openstack/kolla-ansible/+/770215/46 \u003c- not merged (but hope it will be)",
+      "parentUuid": "9821296f_4afb248d",
+      "revId": "4a92f9d4931781881e1e5ec8256a37b12561b64b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
