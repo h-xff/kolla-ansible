@@ -1,0 +1,11 @@
+---
+project_name: "custom_service"
+
+custom_service_services: {}
+
+custom_service_default_volumes:
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+
+custom_service_extra_volumes: "{{ default_extra_volumes }}"

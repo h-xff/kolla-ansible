@@ -162,6 +162,16 @@ function test_prometheus {
     echo "SUCCESS: Prometheus"
 }
 
+function test_custom_service_nginx {
+    NGINX_URL=${OS_AUTH_URL%:*}:8080
+    args=(
+        --include
+        --location
+        --fail
+    )
+    curl "${args[@]}" $NGINX_URL
+}
+
 function test_prometheus_efk_logged {
     . /etc/kolla/admin-openrc.sh
 
@@ -169,6 +179,7 @@ function test_prometheus_efk_logged {
     test_elasticsearch
     test_grafana
     test_prometheus
+    test_custom_service_nginx
 }
 
 function test_prometheus_efk {
