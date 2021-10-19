@@ -35,7 +35,7 @@ function setup_openstack_clients {
     if [[ $SCENARIO == ovn ]]; then
         packages+=(python-octaviaclient)
     fi
-    if [[ "debian" == $BASE_DISTRO ]]; then
+    if [[ $(source /etc/os-release && echo $ID) = "debian" ]]; then
         sudo apt -y install python3-venv
     fi
     python3 -m venv ~/openstackclient-venv
@@ -116,14 +116,6 @@ EOF
     pip install "${KOLLA_SRC_DIR}"
 
     sudo ~/kolla-venv/bin/kolla-build
-
-    # NOTE(yoctozepto): due to debian buster we push after images are built
-    # see https://github.com/docker/for-linux/issues/711
-    if [[ "debian" == $BASE_DISTRO ]]; then
-        for img in $(sudo docker image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
-            sudo docker push $img;
-        done
-    fi
 
     deactivate
 }
