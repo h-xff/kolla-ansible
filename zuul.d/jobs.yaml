@@ -4,7 +4,7 @@
     parent: kolla-ansible-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
       tls_enabled: true
 
@@ -32,7 +32,7 @@
     parent: kolla-ansible-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
       tls_enabled: true
 
@@ -41,7 +41,7 @@
     parent: kolla-ansible-kvm-base
     nodeset: kolla-ansible-centos8s-nested-virt
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -49,7 +49,7 @@
     parent: kolla-ansible-kvm-base
     nodeset: kolla-ansible-focal-nested-virt
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -57,7 +57,7 @@
     parent: kolla-ansible-ipv6-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -65,7 +65,7 @@
     parent: kolla-ansible-ipv6-base
     nodeset: kolla-ansible-focal-multi
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -74,7 +74,7 @@
     nodeset: kolla-ansible-centos8s
     voting: false
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: binary
 
 - job:
@@ -83,7 +83,7 @@
     nodeset: kolla-ansible-focal
     voting: false
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: binary
 
 - job:
@@ -92,7 +92,7 @@
     nodeset: kolla-ansible-centos8s-multi
     timeout: 9000
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -101,7 +101,7 @@
     nodeset: kolla-ansible-focal-multi
     timeout: 9000
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -109,7 +109,7 @@
     parent: kolla-ansible-mariadb-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -117,7 +117,7 @@
     parent: kolla-ansible-mariadb-base
     nodeset: kolla-ansible-focal-multi
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -126,7 +126,8 @@
     nodeset: kolla-ansible-centos8s
     timeout: 9000
     vars:
-      base_distro: centos
+      previous_base_distro: centos
+      base_distro: debian
       install_type: source
       is_upgrade: yes
       tls_enabled: true
@@ -138,6 +139,7 @@
     timeout: 9000
     voting: false
     vars:
+      previous_base_distro: debian
       base_distro: debian
       install_type: source
       is_upgrade: yes
@@ -154,7 +156,8 @@
     nodeset: kolla-ansible-focal
     timeout: 9000
     vars:
-      base_distro: ubuntu
+      previous_base_distro: ubuntu
+      base_distro: debian
       install_type: source
       is_upgrade: yes
       tls_enabled: true
@@ -165,7 +168,8 @@
     nodeset: kolla-ansible-centos8s-multi
     timeout: 9000
     vars:
-      base_distro: centos
+      previous_base_distro: centos
+      base_distro: debian
       install_type: source
       is_upgrade: yes
 
@@ -175,7 +179,8 @@
     nodeset: kolla-ansible-focal-multi
     timeout: 9000
     vars:
-      base_distro: ubuntu
+      previous_base_distro: ubuntu
+      base_distro: debian
       install_type: source
       is_upgrade: yes
 
@@ -184,21 +189,21 @@
     parent: kolla-ansible-bifrost-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
 
 - job:
     name: kolla-ansible-ubuntu-source-bifrost
     parent: kolla-ansible-bifrost-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
 
 - job:
     name: kolla-ansible-centos8s-source-zun
     parent: kolla-ansible-zun-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -206,7 +211,7 @@
     parent: kolla-ansible-zun-base
     nodeset: kolla-ansible-focal-multi
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -214,7 +219,7 @@
     parent: kolla-ansible-swift-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -222,7 +227,7 @@
     parent: kolla-ansible-swift-base
     nodeset: kolla-ansible-focal-multi
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -231,7 +236,8 @@
     nodeset: kolla-ansible-centos8s-multi
     timeout: 10800
     vars:
-      base_distro: centos
+      previous_base_distro: centos
+      base_distro: debian
       install_type: source
       is_upgrade: yes
 
@@ -241,7 +247,8 @@
     nodeset: kolla-ansible-focal-multi
     timeout: 10800
     vars:
-      base_distro: ubuntu
+      previous_base_distro: ubuntu
+      base_distro: debian
       install_type: source
       is_upgrade: yes
 
@@ -250,7 +257,7 @@
     parent: kolla-ansible-scenario-nfv-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -258,7 +265,7 @@
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -266,7 +273,7 @@
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: binary
 
 - job:
@@ -274,7 +281,7 @@
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 # Not running this job because the ironic-neutron-agent image is not available
@@ -284,7 +291,7 @@
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: binary
 
 - job:
@@ -292,7 +299,7 @@
     parent: kolla-ansible-magnum-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -300,7 +307,7 @@
     parent: kolla-ansible-magnum-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -308,7 +315,7 @@
     parent: kolla-ansible-octavia-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -316,7 +323,7 @@
     parent: kolla-ansible-octavia-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -324,7 +331,7 @@
     parent: kolla-ansible-masakari-base
     nodeset: kolla-ansible-focal-masakari
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -332,7 +339,7 @@
     parent: kolla-ansible-masakari-base
     nodeset: kolla-ansible-centos8s-masakari
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -340,7 +347,7 @@
     parent: kolla-ansible-monasca-base
     nodeset: kolla-ansible-centos8s-multi-monasca
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -348,7 +355,7 @@
     parent: kolla-ansible-cells-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -356,7 +363,7 @@
     parent: kolla-ansible-linuxbridge-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -364,7 +371,7 @@
     parent: kolla-ansible-linuxbridge-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -372,7 +379,7 @@
     parent: kolla-ansible-ovn-base
     nodeset: kolla-ansible-centos8s-multi
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -380,7 +387,7 @@
     parent: kolla-ansible-ovn-base
     nodeset: kolla-ansible-focal-multi
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -388,7 +395,7 @@
     parent: kolla-ansible-prometheus-efk-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian
       install_type: source
 
 - job:
@@ -396,7 +403,7 @@
     parent: kolla-ansible-prometheus-efk-base
     nodeset: kolla-ansible-focal
     vars:
-      base_distro: ubuntu
+      base_distro: debian
       install_type: source
 
 - job:
@@ -404,4 +411,4 @@
     parent: kolla-ansible-hashi-vault-base
     nodeset: kolla-ansible-centos8s
     vars:
-      base_distro: centos
+      base_distro: debian

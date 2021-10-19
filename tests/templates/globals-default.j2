@@ -5,7 +5,13 @@
 ansible_python_interpreter: /usr/bin/python3
 {% endif %}
 
-kolla_base_distro: "{{ base_distro }}"
+{% if is_previous_release %}
+{% set current_base_distro = previous_base_distro %}
+{% else %}
+{% set current_base_distro = base_distro %}
+{% endif %}
+
+kolla_base_distro: "{{ current_base_distro }}"
 kolla_install_type: "{{ install_type }}"
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
@@ -144,10 +150,10 @@ kolla_enable_tls_external: "yes"
 kolla_enable_tls_internal: "yes"
 kolla_copy_ca_into_containers: "yes"
 kolla_enable_tls_backend: "yes"
-{% if base_distro == "ubuntu" or base_distro == "debian" %}
+{% if current_base_distro == "ubuntu" or current_base_distro == "debian" %}
 openstack_cacert: "/etc/ssl/certs/ca-certificates.crt"
 {% endif %}
-{% if base_distro == "centos" %}
+{% if current_base_distro == "centos" %}
 openstack_cacert: "/etc/pki/tls/certs/ca-bundle.crt"
 {% endif %}
 kolla_admin_openrc_cacert: "{% raw %}{{ kolla_certificates_dir }}{% endraw %}/ca/root.crt"
