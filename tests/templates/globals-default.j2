@@ -176,6 +176,21 @@ enable_central_logging: "yes"
 enable_grafana: "yes"
 enable_prometheus: "yes"
 enable_prometheus_openstack_exporter: "no"
+enable_custom_services: "yes"
+custom_service_services:
+  nginx:
+    container_name: nginx
+    group: nginx
+    enabled: true
+    image: docker.io/nginx
+    privileged: true
+    volumes: "{% raw %}{{ custom_service_default_volumes }}{% endraw %}"
+    haproxy:
+      nginx:
+        enabled: true
+        mode: "http"
+        port: 80
+        listen_port: 80
 {% endif %}
 
 {% if scenario == "magnum" %}
