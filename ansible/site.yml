@@ -26,6 +26,7 @@
         - enable_cinder_{{ enable_cinder | bool }}
         - enable_cloudkitty_{{ enable_cloudkitty | bool }}
         - enable_collectd_{{ enable_collectd | bool }}
+        - enable_custom_services_{{ enable_custom_services | bool }}
         - enable_cyborg_{{ enable_cyborg | bool }}
         - enable_designate_{{ enable_designate | bool }}
         - enable_elasticsearch_{{ enable_elasticsearch | bool }}
@@ -342,6 +343,11 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
+        - include_role:
+            name: custom-services
+            tasks_from: loadbalancer
+          tags: custom-services
+          when: enable_custom_services | bool
       when:
         - enable_haproxy | bool
         - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
@@ -441,6 +447,17 @@
     - { role: prometheus,
         tags: prometheus,
         when: enable_prometheus | bool }
+
+- name: Apply role custom-services
+  gather_facts: false
+  hosts:
+    - custom-services
+    - '&enable_custom_services_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: custom-services,
+        tags: custom-services,
+        when: enable_custom_services | bool }
 
 - name: Apply role iscsi
   gather_facts: false

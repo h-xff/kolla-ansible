@@ -169,6 +169,14 @@ function test_prometheus_efk_logged {
     test_elasticsearch
     test_grafana
     test_prometheus
+
+    NGINX_URL=${OS_AUTH_URL%:*}:80
+    args=(
+        --include
+        --location
+        --fail
+    )
+    curl "${args[@]}" $NGINX_URL
 }
 
 function test_prometheus_efk {
