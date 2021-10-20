@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8bb30c60_29e283c8",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-10-20T12:23:12Z",
+      "side": 1,
+      "message": "Inventory (just for note - default kolla-ansible inventory using mariadb without :children, but below is equivalent of all server in group [mariadb])\n\nScenrario 1 - two shards/clusters (first ids not defined, other defined)\n\n[mariadb:children]\nmariadb-cluster-regionOne\nmariadb-cluster-regionTwo\n\n[mariadb-cluster-regionOne]\nserver1\nserver2                        (no shard_id defined - typical kolla-ansible intentory)\nserver3\n\n[mariadb-cluster-regionTwo]\nserver4 shard_id\u003d2\nserver5 shard_id\u003d2\nserver6 shard_id\u003d2\n\nScenario 2 - two shards explicitly defined shard id in all shards/clusters\n\n[mariadb:children]\nmariadb-cluster-regionOne\nmariadb-cluster-regionTwo\n\n[mariadb-cluster-regionOne]\nserver1 shard_id\u003d1\nserver2 shard_id\u003d1\nserver3 shard_id\u003d1\n\n[mariadb-cluster-regionTwo]\nserver4 shard_id\u003d2\nserver5 shard_id\u003d2\nserver6 shard_id\u003d2\n\nSo, role is functional only if there is shard_id defined, but there is an edge case (actually default behaviour for most users - to not define any shard_id host variable). Because of this it is referenced in defaults/main.yml with default, in first scenario if var is not defined ..it\u0027s using default id, if it is defined ..it is available in role.\n\nWhy not mariadb_shard_group but shard_id explanation in below comment.",
+      "parentUuid": "a9120dec_b30e4c7e",
+      "range": {
+        "startLine": 126,
+        "startChar": 22,
+        "endLine": 126,
+        "endChar": 30
+      },
+      "revId": "49e9a9fcee8fb29f4dcd82466bd49f074de16706",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f866d337_23c31f5a",
         "filename": "ansible/roles/mariadb/tasks/main.yml",
         "patchSetId": 9
@@ -54,6 +78,30 @@
       "writtenOn": "2021-10-20T08:54:18Z",
       "side": 1,
       "message": "My suggestion was to change the task variable, to use a different name than the shard variable. Also to reference directly the group variable. This approach would require the variables to be in group_vars, but that\u0027s not so bad.\n\n- name: Group MariaDB hosts based on shards\n  vars:\n    other_mariadb_shard_group: \"{{ hostvars[item][\u0027mariadb_shard_group\u0027] }}\"\n  add_host:\n    name: \"{{ item }}\"\n    groups: \"{{ other_mariadb_shard_group }}\"\n  loop: \"{{ groups[\u0027mariadb\u0027] }}\"\n  run_once: true\n  changed_when: false",
+      "range": {
+        "startLine": 4,
+        "startChar": 4,
+        "endLine": 4,
+        "endChar": 20
+      },
+      "revId": "49e9a9fcee8fb29f4dcd82466bd49f074de16706",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca7f2dfd_857e5acc",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-10-20T12:23:12Z",
+      "side": 1,
+      "message": "As I said in previous comments, there is need to use shard_id because proxysql patches generating hostgroups into proxysql configuration , proxysql has integer ids - it\u0027s simpler to just use var than crop that information from group (if it will be changed in hostvar from id to group - so if there is need to have \"id\" , group doesn\u0027t makes sense)",
+      "parentUuid": "f866d337_23c31f5a",
       "range": {
         "startLine": 4,
         "startChar": 4,
