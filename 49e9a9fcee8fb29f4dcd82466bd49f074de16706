@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9120dec_b30e4c7e",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-10-20T08:54:18Z",
+      "side": 1,
+      "message": "I don\u0027t understand",
+      "range": {
+        "startLine": 126,
+        "startChar": 22,
+        "endLine": 126,
+        "endChar": 30
+      },
+      "revId": "49e9a9fcee8fb29f4dcd82466bd49f074de16706",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f866d337_23c31f5a",
+        "filename": "ansible/roles/mariadb/tasks/main.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-10-20T08:54:18Z",
+      "side": 1,
+      "message": "My suggestion was to change the task variable, to use a different name than the shard variable. Also to reference directly the group variable. This approach would require the variables to be in group_vars, but that\u0027s not so bad.\n\n- name: Group MariaDB hosts based on shards\n  vars:\n    other_mariadb_shard_group: \"{{ hostvars[item][\u0027mariadb_shard_group\u0027] }}\"\n  add_host:\n    name: \"{{ item }}\"\n    groups: \"{{ other_mariadb_shard_group }}\"\n  loop: \"{{ groups[\u0027mariadb\u0027] }}\"\n  run_once: true\n  changed_when: false",
+      "range": {
+        "startLine": 4,
+        "startChar": 4,
+        "endLine": 4,
+        "endChar": 20
+      },
+      "revId": "49e9a9fcee8fb29f4dcd82466bd49f074de16706",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
