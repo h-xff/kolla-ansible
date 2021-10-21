@@ -110,3 +110,34 @@ openstack_projects = [
     'swift',
     'watcher',
 ]
+
+# Global variables
+# For replacement, use in docs as |VAR_NAME| (note there's no space around variable name)
+# When adding new variables, make sure you add them to GLOBAL_VARIABLE_MAP dictionary as well
+
+# Maximum kolla-ansible version to install excluding it, that is < MAX_KOLLA_ANSIBLE_VER_EXCLUSIVE
+MAX_KOLLA_ANSIBLE_VER_EXCLUSIVE = '9'
+
+KOLLA_GIT_BRANCH = 'master'
+
+KOLLA_ANSIBLE_GIT_BRANCH = 'master'
+
+GLOBAL_VARIABLE_MAP = {
+    "|MAX_KOLLA_ANSIBLE_VER_EXCLUSIVE|": MAX_KOLLA_ANSIBLE_VER_EXCLUSIVE,
+    "|KOLLA_GIT_BRANCH|": KOLLA_GIT_BRANCH,
+    "|KOLLA_ANSIBLE_GIT_BRANCH|": KOLLA_ANSIBLE_GIT_BRANCH,
+}
+
+
+def replace_global_vars(app, docname, source):
+    # unlike rst_epilog, replaces variables (strings) in code blocks as well
+    # thanks to https://github.com/sphinx-doc/sphinx/issues/4054#issuecomment-329097229
+    result = source[0]
+    for key in app.config.GLOBAL_VARIABLE_MAP:
+        result = result.replace(key, app.config.GLOBAL_VARIABLE_MAP[key])
+    source[0] = result
+
+
+def setup(app):
+   app.add_config_value('GLOBAL_VARIABLE_MAP', {}, True)
+   app.connect('source-read', replace_global_vars)
