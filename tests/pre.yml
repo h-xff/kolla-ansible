@@ -82,6 +82,14 @@
       hostname:
         name: "{{ inventory_hostname }}"
       become: true
+      when: ansible_facts.distribution != 'Rocky'
+
+    - name: set new hostname based on ansible inventory file (Rocky workaround)
+      hostname:
+        name: "{{ inventory_hostname }}"
+        use: systemd
+      become: true
+      when: ansible_facts.distribution == 'Rocky'
 
     - name: Wait for ntp time sync
       command: timedatectl status
