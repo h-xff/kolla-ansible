@@ -32,3 +32,9 @@
     volumes: "{{ placement_api.volumes }}"
   run_once: True
   delegate_to: "{{ groups[placement_api.group][0] }}"
+
+- import_role:
+    name: service-ks-register-role
+  vars:
+    service_ks_register_auth: "{{ openstack_placement_auth }}"
+    service_ks_register_user_roles: "{{ placement_ks_user_roles }}"

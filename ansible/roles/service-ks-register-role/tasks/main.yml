@@ -1,0 +1,25 @@
+---
+- name: "{{ project_name }} | Granting user roles"
+  kolla_toolbox:
+    module_name: "os_user_role"
+    module_args:
+      user: "{{ item.user }}"
+      role: "{{ item.role }}"
+      project: "{{ item.project }}"
+      domain: "{{ service_ks_register_domain }}"
+      region_name: "{{ service_ks_register_region_name }}"
+      auth: "{{ service_ks_register_auth }}"
+      interface: "{{ service_ks_register_interface }}"
+      cacert: "{{ service_ks_cacert }}"
+  with_items: "{{ service_ks_register_user_roles }}"
+  loop_control:
+    label:
+      user: "{{ item.user }}"
+      role: "{{ item.role }}"
+      project: "{{ item.project }}"
+  register: service_ks_register_result
+  until: service_ks_register_result is success
+  retries: "{{ service_ks_register_retries }}"
+  delay: "{{ service_ks_register_delay }}"
+  become: true
+  run_once: True
