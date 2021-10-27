@@ -51,8 +51,12 @@ max_retries = -1
 
 [keystone_authtoken]
 www_authenticate_uri = {{ keystone_internal_url }}
-project_domain_name = {{ default_project_domain_name }}
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 user_domain_name = {{ default_user_domain_name }}
 username = {{ trove_keystone_user }}
 password = {{ trove_keystone_password }}
