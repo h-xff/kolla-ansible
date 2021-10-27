@@ -34,9 +34,13 @@ max_retries = -1
 www_authenticate_uri = {{ keystone_internal_url }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
 project_domain_id = {{ default_project_domain_id }}
-user_domain_id = {{ default_user_domain_id }}
 project_name = service
+{% endif %}
+user_domain_id = {{ default_user_domain_id }}
 username = {{ manila_keystone_user }}
 password = {{ manila_keystone_password }}
 cafile = {{ openstack_cacert }}
