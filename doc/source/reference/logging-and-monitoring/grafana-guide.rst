@@ -46,3 +46,28 @@ Grafana provisioner config can be altered by placing ``provisioning.yaml`` to
 
 For other settings, follow configuration reference:
 `Dashboard provider configuration <https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards>`_.
+
+Enable Grafana unified alerting
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Grafana 8.0 introduces a new alerting sub-system which integrates external
+alerts like Prometheus alerts. Notification policies and Email notifications
+can be configured in the Grafana web interface.
+
+To enable Grafana unified alerting, modify the configuration file
+``/etc/kolla/globals.yml`` and change the following:
+
+.. code-block:: yaml
+
+   grafana_enable_unified_alerts: "yes"
+
+If you want to be notified via Email about alerts, modify the configuration
+file ``/etc/kolla/globals.yml`` and change the following:
+
+.. code-block:: yaml
+
+   grafana_enable_smtp: "yes"
+
+Email recipients and other contact points can be configured in the Grafana web
+interface. For more informations about unified alerts, see Grafana documenation:
+`Grafana 8 alerts <https://grafana.com/docs/grafana/latest/alerting/unified-alerting/>`_.
