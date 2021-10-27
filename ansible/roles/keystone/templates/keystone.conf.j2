@@ -10,8 +10,12 @@ use_stderr = True
 [oslo_middleware]
 enable_proxy_headers_parsing = True
 
-{% if keystone_policy_file is defined %}
 [oslo_policy]
+{% if enable_system_scoped_policy | bool %}
+enforce_scope = True
+enforce_new_defaults = True
+{% endif %}
+{% if keystone_policy_file is defined %}
 policy_file = {{ keystone_policy_file }}
 {% endif %}
 
