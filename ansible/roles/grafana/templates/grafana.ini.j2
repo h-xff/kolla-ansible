@@ -38,3 +38,30 @@ check_for_updates = false
 [security]
 admin_user = {{ grafana_admin_username }}
 admin_password = {{ grafana_admin_password }}
+
+{% if grafana_enable_unified_alerting | bool %}
+[unified_alerting]
+enabled = true
+execute_alerts = {{ grafana_alerting_execute_alerts | bool }}
+evaluation_timeout = {{ grafana_alerting_evaluation_timeout }}
+max_attempts = {{ grafana_alerting_max_attempts }}
+min_interval = {{ grafana_alerting_min_interval }}
+
+[alerting]
+enabled = false
+{% endif -%}
+
+{% if grafana_enable_smtp | bool %}
+[smtp]
+enable = true
+host = {{ grafana_smtp_host }}
+user = {{ grafana_smtp_user }}
+password = {{ grafana_smtp_password }}
+cert_file = {{ grafana_smtp_cert_file }}
+key_file = {{ grafana_smtp_key_file }}
+skip_verify = {{ grafana_smtp_skip_verify | bool }}
+from_address = {{ grafana_smtp_from_address }}
+from_name = {{ grafana_smtp_from_name }}
+ehlo_identity = {{ grafana_smtp_ehlo_identity }}
+startTLS_policy = {{ grafana_smtp_starttls_policy }}
+{% endif -%}
