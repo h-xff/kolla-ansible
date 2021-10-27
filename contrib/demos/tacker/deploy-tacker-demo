@@ -60,6 +60,7 @@ EOF
 }
 
 function deploy {
+    . /etc/kolla/admin-openrc-system-scope.sh
     echo "Registering sample VIM"
     openstack vim register --config-file ./kolla-sample-vim.yaml --description "kolla sample vim" --is-default kolla-sample-vim
     echo "Creating sample VNFD"
@@ -67,6 +68,7 @@ function deploy {
     echo "Creating sample VNF"
     VNFD_ID=$(openstack vnf descriptor list | awk '/kolla-sample-vnfd/ { print $2 }')
     openstack vnf create --vnfd-id ${VNFD_ID} kolla-sample-vnf
+    . /etc/kolla/admin-openrc.sh
 }
 
 gen_config
