@@ -19,8 +19,12 @@ max_pool_size = {{ database_max_pool_size }}
 auth_url = {{ keystone_admin_url }}
 auth_type = password
 user_domain_name = {{ default_project_domain_name }}
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
-project_domain_name = {{ default_project_domain_name }}
+{% endif %}
 username = {{ sahara_keystone_user }}
 password = {{ sahara_keystone_password }}
 cafile = {{ openstack_cacert }}

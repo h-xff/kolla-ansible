@@ -122,5 +122,27 @@
       retries: "{{ service_ks_register_retries }}"
       delay: "{{ service_ks_register_delay }}"
 
+    - name: "{{ project_name }} | Grant user role with system scope"
+      command: >
+        docker exec -t kolla_toolbox openstack
+        --os-auth-url={{ service_ks_register_auth.auth_url }}
+        --os-password={{ service_ks_register_auth.password }}
+        --os-username={{ service_ks_register_auth.username }}
+        --os-user-domain-name {{ service_ks_register_auth.user_domain_name }}
+        --os-system-scope {{ service_ks_register_auth.system_scope }}
+        --os-region-name {{ openstack_region_name }}
+        --os-interface {{ openstack_interface }}
+        {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+        role add --system all --user {{ item.user }} {{ item.role }}
+      register: keystone_grant_system_scope
+      with_items: "{{ service_ks_register_users + service_ks_register_user_roles }}"
+      retries: "{{ service_ks_register_retries }}"
+      loop_control:
+        label:
+          user: "{{ item.user }}"
+          role: "{{ item.role }}"
+      when:
+        - item.role == "admin"
+
   become: true
   run_once: True
