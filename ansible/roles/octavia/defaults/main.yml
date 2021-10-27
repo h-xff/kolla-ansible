@@ -235,6 +235,11 @@ octavia_ks_users:
     password: "{{ octavia_keystone_password }}"
     role: "admin"
 
+octavia_ks_user_roles:
+  - project: "{{ keystone_service_project }}"
+    user: "{{ octavia_keystone_user }}"
+    role: "{{ keystone_service_user_role }}"
+
 ####################
 # Kolla
 ####################
@@ -259,8 +264,7 @@ octavia_user_auth:
   auth_url: "{{ keystone_admin_url }}"
   username: "octavia"
   password: "{{ octavia_keystone_password }}"
-  project_name: "{{ octavia_service_auth_project }}"
-  domain_name: "{{ default_project_domain_name }}"
+  system_scope: "all"
 
 # Octavia amphora flavor.
 # See os_nova_flavor for details. Supported parameters:
