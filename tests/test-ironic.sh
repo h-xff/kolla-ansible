@@ -120,6 +120,7 @@ function test_ironic_logged {
     fi
 
     create_resources
+
     wait_for_placement_resources
 
     echo "TESTING: Server creation"
