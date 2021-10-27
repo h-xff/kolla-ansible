@@ -120,7 +120,10 @@ function test_ironic_logged {
     fi
 
     create_resources
+
+    . /etc/kolla/admin-openrc-system-scope.sh
     wait_for_placement_resources
+    . /etc/kolla/admin-openrc.sh
 
     echo "TESTING: Server creation"
     openstack server create --wait --image cirros --flavor baremetal --key-name mykey --network demo-net kolla_boot_test
