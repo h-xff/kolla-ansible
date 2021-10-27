@@ -4,3 +4,10 @@
 
 - include_tasks: legacy_upgrade.yml
   when: not swift_enable_rolling_upgrade | bool
+
+# TODO(bbezak): Remove this task in the Dalmatian cycle.
+- import_role:
+    name: service-ks-register
+  vars:
+    service_ks_register_auth: "{{ openstack_swift_auth }}"
+    service_ks_register_user_roles: "{{ swift_ks_user_roles }}"
