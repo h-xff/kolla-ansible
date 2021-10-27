@@ -46,3 +46,41 @@ Grafana provisioner config can be altered by placing ``provisioning.yaml`` to
 
 For other settings, follow configuration reference:
 `Dashboard provider configuration <https://grafana.com/docs/grafana/latest/administration/provisioning/#dashboards>`_.
+
+Enable Grafana unified alerting
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Grafana 8.0 introduces a new alerting sub-system which integrates external
+alerts like Prometheus alerts. Notification policies and Email notifications
+can be configured in the Grafana web interface.
+
+To enable Grafana unified alerting, modify the configuration file
+``/etc/kolla/globals.yml`` and change the following:
+
+.. code-block:: yaml
+
+   grafana_enable_unified_alerts: "yes"
+
+If you want to be notified via Email about alerts, SMTP need to be enabled.
+
+.. code-block:: yaml
+
+   grafana_enable_smtp: "yes"
+   grafana_smtp_host: "localhost:25"
+   grafana_smtp_user: ""
+   grafana_smtp_password: ""
+   grafana_smtp_cert_file: ""
+   grafana_smtp_key_file: ""
+   grafana_smtp_skip_verify: "no"
+   grafana_smtp_from_address: "admin@grafana.localhost"
+   grafana_smtp_from_name: "Grafana"
+   grafana_smtp_ehlo_identity: "{{ inventory_hostname }}"
+   grafana_smtp_starttls_policy: ""
+
+Details about SMTP options can be found in the
+`Configuration documentation <https://grafana.com/docs/grafana/latest/administration/configuration/#smtp>`_.
+
+Email recipients and other contact points can be configured in the Grafana web
+interface. For more informations about unified alerts, see Grafana
+documentation:
+`Grafana 8 alerts <https://grafana.com/docs/grafana/latest/alerting/unified-alerting/>`_.
