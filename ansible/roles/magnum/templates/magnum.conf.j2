@@ -67,8 +67,12 @@ ca_file = {{ openstack_cacert }}
 [keystone_auth]
 auth_url = {{ keystone_internal_url }}/v3
 user_domain_name = {{ default_user_domain_name }}
-project_domain_name = {{ default_project_domain_name }}
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 password = {{ magnum_keystone_password }}
 username = {{ magnum_keystone_user }}
 auth_type = password
@@ -80,9 +84,13 @@ auth_version = v3
 www_authenticate_uri = {{ keystone_internal_url }}/v3
 auth_url = {{ keystone_admin_url }}
 auth_type = password
-project_domain_name = {{ default_project_domain_name }}
 user_domain_name = {{ default_user_domain_name }}
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 username = {{ magnum_keystone_user }}
 password = {{ magnum_keystone_password }}
 cafile = {{ openstack_cacert }}

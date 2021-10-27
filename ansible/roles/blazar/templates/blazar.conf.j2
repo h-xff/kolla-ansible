@@ -23,9 +23,13 @@ plugins = virtual.instance.plugin,physical.host.plugin
 www_authenticate_uri = {{ keystone_internal_url }}/v3
 auth_url = {{ keystone_admin_url }}/v3
 auth_type = password
-project_domain_id = default
 user_domain_id = default
+{% if keystone_system_scoped_tokens | bool %}
+system_scope = all
+{% else %}
+project_domain_id = {{ default_project_domain_id }}
 project_name = service
+{% endif %}
 username = {{ blazar_keystone_user }}
 password = {{ blazar_keystone_password }}
 service_token_roles_required = True
