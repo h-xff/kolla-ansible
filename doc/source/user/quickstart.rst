@@ -256,6 +256,13 @@ Configure Ansible
 ~~~~~~~~~~~~~~~~~
 
 For best results, Ansible configuration should be tuned for your environment.
+
+If you installed Ansible in a virtual environment, create the directory first:
+
+.. code-block:: console
+
+   mkdir -p /etc/ansible
+
 For example, add the following options to the Ansible configuration file
 ``/etc/ansible/ansible.cfg``:
 
@@ -539,7 +546,7 @@ Using OpenStack
 
    .. code-block:: console
 
-      pip install python3-openstackclient
+      pip install python-openstackclient
 
 #. OpenStack requires an openrc file where credentials for admin user
    are set. To generate this file:
@@ -562,8 +569,15 @@ Using OpenStack
 #. Depending on how you installed Kolla Ansible, there is a script that will
    create example networks, images, and so on.
 
-   * For deployment or evaluation,
-     run ``init-runonce`` script:
+   * For deployment or evaluation, run ``init-runonce`` script.
+
+     If using a virtual environment:
+
+     .. code-block:: console
+
+        /path/to/venv/share/share/kolla-ansible/init-runonce
+
+     If not using a virtual environment:
 
      .. code-block:: console
 
