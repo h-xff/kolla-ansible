@@ -535,14 +535,8 @@ If error occurs during execution, refer to
 Using OpenStack
 ~~~~~~~~~~~~~~~
 
-#. Install the OpenStack CLI client:
-
-   .. code-block:: console
-
-      pip install python3-openstackclient
-
 #. OpenStack requires an openrc file where credentials for admin user
-   are set. To generate this file:
+   are set. To generate this file and to install OpenStack CLI client:
 
    * For deployment or evaluation, run:
 
