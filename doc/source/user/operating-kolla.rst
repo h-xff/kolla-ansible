@@ -91,11 +91,12 @@ should be upgraded first. This will include reviewing some of the configuration
 and inventory files. On the operator/master node, a backup of the
 ``/etc/kolla`` directory may be desirable.
 
-If upgrading from ``5.0.0`` to ``6.0.0``, upgrade the kolla-ansible package:
+If upgrading from ``5.0.0 (Pike)`` to ``6.0.0 (Queens)``, upgrade the
+kolla-ansible package:
 
 .. code-block:: console
 
-   pip install --upgrade kolla-ansible==6.0.0
+   pip install --upgrade git+https://opendev.org/openstack/kolla-ansible@stable/queens
 
 If this is a minor upgrade, and you do not wish to upgrade kolla-ansible
 itself, you may skip this step.
