@@ -159,13 +159,13 @@ see `Kolla Ansible release notes
 
    .. code-block:: console
 
-      pip install 'kolla-ansible == |KOLLA_ANSIBLE_MAJOR_VERSION|.*'
+      pip install git+https://opendev.org/openstack/kolla-ansible@|KOLLA_BRANCH_NAME|
 
    If not using a virtual environment:
 
    .. code-block:: console
 
-      sudo pip3 install 'kolla-ansible == |KOLLA_ANSIBLE_MAJOR_VERSION|.*'
+      sudo pip3 install git+https://opendev.org/openstack/kolla-ansible@|KOLLA_BRANCH_NAME|
 
 #. Create the ``/etc/kolla`` directory.
 
