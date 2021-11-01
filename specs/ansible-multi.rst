@@ -197,10 +197,7 @@ template for Keystone is:
 
     bind_host = {{ ansible_br_mgmt['ipv4']['address'] }}
 
-    admin_token = {{ keystone_admin_token }}
-
     public_endpoint = http://{{ keystone_service_ip }}:{{ keystone_service_public_port }}
-    admin_endpoint = http://{{ keystone_service_ip }}:{{ keystone_service_admin_port }}
 
     log_file = {{ keystone_log_file }}
     log_dir = {{ keystone_log_dir }}
