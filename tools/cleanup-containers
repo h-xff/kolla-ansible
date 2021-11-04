@@ -46,4 +46,12 @@ echo "Removing volumes..."
 echo "Removing link of kolla_log volume..."
 (sudo rm -f /var/log/kolla 2>&1) > /dev/null
 
+echo "Removing unit files..."
+units=( $(ls /etc/systemd/system/ | grep "kolla-.*-container\.service") )
+
+for unit in "${units[@]}"
+do
+    rm -f "/etc/systemd/system/${unit}"
+done
+
 echo "All cleaned up!"
