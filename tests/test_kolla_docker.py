@@ -16,6 +16,8 @@
 # FIXME(yoctozepto): tests do not imitate how ansible would handle module args
 
 import copy
+import dbus
+import dbusmock
 import imp
 import os
 import sys
@@ -265,10 +267,29 @@ class TestMainModule(base.BaseTestCase):
         self.assertTrue(self.dw._cgroupns_mode_supported)
 
 
-class TestContainer(base.BaseTestCase):
+class TestContainer(base.BaseTestCase, dbusmock.DBusTestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.start_system_bus()
+        cls.dbus_con = cls.get_dbus(system_bus=True)
 
     def setUp(self):
         super(TestContainer, self).setUp()
+        self.dbus_mock_server = self.spawn_server(
+            'org.freedesktop.systemd1',
+            '/org/freedesktop/systemd1',
+            'org.freedesktop.systemd1',
+            system_bus=True,
+        )
+        self.dbus_systemd_mock = dbus.Interface(
+            self.dbus_con.get_object(
+                'org.freedesktop.systemd1',
+                '/org/freedesktop/systemd1'
+            ),
+            dbusmock.MOCK_IFACE
+        )
+        self.dbus_systemd_mock.AddMethod('', 'Suspend', '', '', '')
+
         self.fake_data = copy.deepcopy(FAKE_DATA)
 
     def test_create_container_without_dimensions(self):
