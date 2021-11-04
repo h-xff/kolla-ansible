@@ -21,6 +21,7 @@
 import traceback
 
 from ansible.module_utils.basic import AnsibleModule
+
 from ansible.module_utils.kolla_docker_worker import DockerWorker
 
 DOCUMENTATION = '''
