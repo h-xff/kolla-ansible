@@ -6,6 +6,12 @@
   when: inventory_hostname in groups['baremetal']
   failed_when: result is failed or result.stdout is version(docker_py_version_min, '<')
 
+- name: Checking for python3-dbus package
+  assert:
+    that:
+      - "'python3-dbus' in ansible_facts.packages"
+  when: inventory_hostname in groups['baremetal']
+
 # NOTE(osmanlicilegi): ansible_version.full includes patch number that's useless
 # to check. as ansible_version does not provide major.minor in dict, we need to
 # set it as variable.
