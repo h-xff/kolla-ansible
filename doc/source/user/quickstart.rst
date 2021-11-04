@@ -539,7 +539,7 @@ Using OpenStack
 
    .. code-block:: console
 
-      pip install python3-openstackclient
+      pip install python-openstackclient -c https://releases.openstack.org/constraints/upper/|KOLLA_BRANCH_NAME|
 
 #. OpenStack requires an openrc file where credentials for admin user
    are set. To generate this file:
