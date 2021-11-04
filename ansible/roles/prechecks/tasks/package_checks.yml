@@ -6,6 +6,29 @@
   when: inventory_hostname in groups['baremetal']
   failed_when: result is failed or result.stdout is version(docker_py_version_min, '<')
 
+- name: Checking dbus-python package
+  command: "{{ ansible_facts.python.executable }} -c \"import dbus\""
+  register: dbus_present
+  changed_when: false
+  when: inventory_hostname in groups['baremetal']
+  ignore_errors: true
+
+- name: Installing dbus-python prerequisites
+  become: true
+  package:
+    name: "{{ item }}"
+  with_items: "{{ debian_dbus_deps if ansible_facts.os_family == 'Debian' else rh_dbus_deps }}"
+  when:
+    - dbus_present is failed
+    - inventory_hostname in groups['baremetal']
+
+- name: Installing dbus-python package
+  become: true
+  command: "sudo -H {{ ansible_facts.python.executable }} -m pip install dbus-python"
+  when:
+    - dbus_present is failed
+    - inventory_hostname in groups['baremetal']
+
 # NOTE(osmanlicilegi): ansible_version.full includes patch number that's useless
 # to check. as ansible_version does not provide major.minor in dict, we need to
 # set it as variable.
