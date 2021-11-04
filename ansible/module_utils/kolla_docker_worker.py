@@ -20,7 +20,9 @@ import docker
 import json
 import os
 import shlex
+from time import sleep
 
+from ansible.module_utils.kolla_systemd_worker import SystemdWorker
 from distutils.version import StrictVersion
 
 COMPARE_CONFIG_CMD = ['/usr/local/bin/kolla_set_configs', '--check']
@@ -51,6 +53,11 @@ class DockerWorker(object):
 
         self._cgroupns_mode_supported = (
             StrictVersion(self.dc._version) >= StrictVersion('1.41'))
+
+        self.systemd = SystemdWorker(self.params.get('name'),
+                                     'docker',
+                                     self.params.get('restart_policy',
+                                                     'always'))
 
     def generate_tls(self):
         tls = {'verify': self.params.get('tls_verify')}
@@ -112,7 +119,8 @@ class DockerWorker(object):
         container = self.check_container()
         if (not container or
                 self.check_container_differs() or
-                self.compare_config()):
+                self.compare_config() or
+                self.systemd.check_unit_change()):
             self.changed = True
         return self.changed
 
@@ -471,6 +479,7 @@ class DockerWorker(object):
         self.changed = old_image_id != new_image_id
 
     def remove_container(self):
+        self.changed |= self.systemd.remove_unit_file()
         if self.check_container():
             self.changed = True
             # NOTE(jeffrey4l): in some case, docker failed to remove container
@@ -577,18 +586,6 @@ class DockerWorker(object):
             dimensions = self.parse_dimensions(dimensions)
             options.update(dimensions)
 
-        restart_policy = self.params.get('restart_policy')
-
-        if restart_policy is not None:
-            restart_policy = {'Name': restart_policy}
-            # NOTE(Jeffrey4l): MaximumRetryCount is only needed for on-failure
-            # policy
-            if restart_policy['Name'] == 'on-failure':
-                retries = self.params.get('restart_retries')
-                if retries is not None:
-                    restart_policy['MaximumRetryCount'] = retries
-            options['restart_policy'] = restart_policy
-
         if binds:
             options['binds'] = binds
 
@@ -639,6 +636,8 @@ class DockerWorker(object):
         self.changed = True
         options = self.build_container_options()
         self.dc.create_container(**options)
+        if not self.params.get('restart_policy') == 'no':
+            self.changed |= self.systemd.create_unit_file()
 
     def recreate_or_restart_container(self):
         self.changed = True
@@ -680,7 +679,16 @@ class DockerWorker(object):
 
         if not container['Status'].startswith('Up '):
             self.changed = True
-            self.dc.start(container=self.params.get('name'))
+            if self.params.get('restart_policy') == 'no':
+                self.dc.start(container=self.params.get('name'))
+            else:
+                self.systemd.create_unit_file()
+                self.systemd.start_container()
+                if not self.wait_for_container():
+                    self.module.fail_json(
+                        changed=True,
+                        msg="Container timed out",
+                        **self.check_container())
 
         # We do not want to detach so we wait around for container to exit
         if not self.params.get('detach'):
@@ -808,7 +816,11 @@ class DockerWorker(object):
                     msg="No such container: {} to stop".format(name))
         elif not container['Status'].startswith('Exited '):
             self.changed = True
-            self.dc.stop(name, timeout=graceful_timeout)
+            if not self.params.get('restart_policy') == 'no':
+                self.systemd.create_unit_file()
+                self.systemd.stop_container()
+            else:
+                self.dc.stop(name, timeout=graceful_timeout)
 
     def stop_and_remove_container(self):
         container = self.check_container()
@@ -827,8 +839,14 @@ class DockerWorker(object):
                 msg="No such container: {}".format(name))
         else:
             self.changed = True
-            self.dc.stop(name, timeout=graceful_timeout)
-            self.dc.start(name)
+            self.systemd.create_unit_file()
+
+            self.systemd.restart_container()
+            if not self.wait_for_container():
+                self.module.fail_json(
+                    changed=True,
+                    msg="Timed out",
+                    **self.check_container())
 
     def create_volume(self):
         if not self.check_volume():
@@ -873,3 +891,28 @@ class DockerWorker(object):
     def ensure_image(self):
         if not self.check_image():
             self.pull_image()
+
+    # NOTE(hinermar): because systemd control takes time
+    # to complete this method was created to ensure
+    # the container is up and ready for the next task
+    def wait_for_container(self):
+        timeout = 30
+        delay = 5
+        elapsed = 0
+        restarted = False
+
+        while True:
+            container = self.check_container()
+            if not container:
+                return
+
+            if container['Status'].startswith('Up '):
+                return True
+            elif elapsed > timeout and not restarted:
+                self.systemd.restart_container()
+                elapsed = 0
+            elif elapsed > timeout and restarted:
+                return False
+            else:
+                sleep(delay)
+                elapsed += delay
