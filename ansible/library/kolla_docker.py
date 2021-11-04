@@ -180,6 +180,11 @@ options:
       - How many times to attempt a restart if 'on-failure' policy is set
     type: int
     default: 10
+  restart_sec:
+    description:
+      - How long systemd sleeps before restarting service
+    type: str
+    default: '100ms'
   tmpfs:
     description:
       - List of paths to mount as tmpfs.
@@ -307,6 +312,7 @@ def generate_module():
                             'always',
                             'unless-stopped']),
         restart_retries=dict(required=False, type='int', default=10),
+        restart_sec=dict(required=False, type='str', default='100ms'),
         state=dict(required=False, type='str', default='running',
                    choices=['running',
                             'exited',
