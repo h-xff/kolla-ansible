@@ -1,4 +1,12 @@
 ---
+- name: Checking if system uses systemd
+  become: true
+  command: "ps --no-headers -o comm 1"
+  register: init_daemon
+  changed_when: false
+  when: inventory_hostname in groups['baremetal']
+  failed_when: init_daemon.stdout != 'systemd'
+
 - name: Checking Docker version
   become: true
   command: "{{ kolla_container_engine }} --version"
