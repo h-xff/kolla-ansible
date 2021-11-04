@@ -16,8 +16,11 @@
 # FIXME(yoctozepto): tests do not imitate how ansible would handle module args
 
 import copy
+import dbus
+import dbusmock
 import imp
 import os
+import signal
 import sys
 from unittest import mock
 
@@ -25,14 +28,19 @@ from docker import errors as docker_error
 from docker.types import Ulimit
 from oslotest import base
 
+PIPE = -1       # subprocess.PIPE
+
 this_dir = os.path.dirname(sys.modules[__name__].__file__)
 ansible_dir = os.path.join(this_dir, '..', 'ansible')
 kolla_docker_file = os.path.join(ansible_dir,
                                  'library', 'kolla_docker.py')
 docker_worker_file = os.path.join(ansible_dir,
                                   'module_utils', 'kolla_docker_worker.py')
+systemd_worker_file = os.path.join(ansible_dir,
+                                   'module_utils', 'kolla_systemd_worker.py')
 kd = imp.load_source('kolla_docker', kolla_docker_file)
 dwm = imp.load_source('kolla_docker_worker', docker_worker_file)
+swm = imp.load_source('kolla_systemd_worker', systemd_worker_file)
 
 
 class ModuleArgsTest(base.BaseTestCase):
@@ -216,6 +224,9 @@ def get_DockerWorker(mod_param, docker_api_version='1.40'):
     with mock.patch("docker.APIClient") as MockedDockerClientClass:
         MockedDockerClientClass.return_value._version = docker_api_version
         dw = kd.DockerWorker(module)
+        dw.systemd = mock.MagicMock()
+        dw.wait_for_container = mock.Mock(
+            return_value=True)
         return dw
 
 
@@ -405,8 +416,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.start = mock.MagicMock()
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.start.assert_called_once_with(
-            container=self.fake_data['params'].get('name'))
+        self.dw.systemd.start_container.assert_called_once()
 
     def test_start_container_no_detach(self):
         self.fake_data['params'].update({'name': 'my_container',
@@ -427,7 +437,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.logs.assert_has_calls([
             mock.call(name, stdout=True, stderr=False),
             mock.call(name, stdout=False, stderr=True)])
-        self.dw.dc.stop.assert_called_once_with(name, timeout=10)
+        self.dw.systemd.stop_container.assert_called_once_with()
         self.dw.dc.remove_container.assert_called_once_with(
             container=name, force=True)
         expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
@@ -441,7 +451,7 @@ class TestContainer(base.BaseTestCase):
 
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.stop.assert_called_once_with('my_container', timeout=10)
+        self.dw.systemd.stop_container.assert_called_once()
         self.dw.module.fail_json.assert_not_called()
 
     def test_stop_container_already_stopped(self):
@@ -487,7 +497,7 @@ class TestContainer(base.BaseTestCase):
 
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_with(all=True)
-        self.dw.dc.stop.assert_called_once_with('my_container', timeout=10)
+        self.dw.systemd.stop_container.assert_called_once()
         self.dw.dc.remove_container.assert_called_once_with(
             container='my_container', force=True)
 
@@ -514,9 +524,7 @@ class TestContainer(base.BaseTestCase):
 
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.inspect_container.assert_called_once_with('my_container')
-        self.dw.dc.stop.assert_called_once_with('my_container', timeout=10)
-        self.dw.dc.start.assert_called_once_with('my_container')
+        self.dw.systemd.restart_container.assert_called_once_with()
 
     def test_restart_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake-container',
@@ -1584,3 +1592,203 @@ class TestAttrComp(base.BaseTestCase):
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.assertIsNone(self.dw.parse_healthcheck(
                           self.fake_data['params']['healthcheck']))
+
+
+class TestSystemd(dbusmock.DBusTestCase):
+    class timeout():
+        def __init__(self, time_sec):
+            self.limit = time_sec
+
+        def timeout_handler(self, signum, frame):
+            raise Exception(f"Test case timed out after {self.limit} seconds.")
+
+        def __enter__(self):
+            signal.signal(signal.SIGALRM, self.timeout_handler)
+            signal.alarm(self.limit)
+
+        def __exit__(self, *args):
+            signal.alarm(0)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start_system_bus()
+        cls.dbus_con = cls.get_dbus(system_bus=True)
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.dbus_mock_server = self.spawn_server(
+            'org.freedesktop.systemd1',
+            '/org/freedesktop/systemd1',
+            'org.freedesktop.systemd1.Manager',
+            system_bus=True,
+            stdout=PIPE
+        )
+        self.dbus_systemd_mock = dbus.Interface(
+            self.dbus_con.get_object(
+                'org.freedesktop.systemd1',
+                '/org/freedesktop/systemd1'
+            ),
+            dbusmock.MOCK_IFACE
+        )
+
+        self.dbus_systemd_mock.AddMethod('', 'StartUnit', '', '', '')
+        self.dbus_systemd_mock.AddMethod('', 'RestartUnit', '', '', '')
+        self.dbus_systemd_mock.AddMethod('', 'StopUnit', '', '', '')
+        self.dbus_systemd_mock.AddMethod('', 'Reload', '', '', '')
+        self.dbus_systemd_mock.AddMethod('', 'EnableUnitFiles', '', '', '')
+
+    def tearDown(self):
+        super().tearDown()
+        self.dbus_mock_server.stdout.close()
+        self.dbus_mock_server.terminate()
+        self.dbus_mock_server.wait()
+
+    def test_manager(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+
+        self.assertIsNotNone(self.sw)
+        self.assertIsNotNone(self.sw.manager)
+
+    def test_start_container(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.start_container()
+
+        with self.timeout(10):
+            line = self.dbus_mock_server.stdout.readline()
+            self.assertRegex(
+                line,
+                b'^[0-9.]+ StartUnit$'
+            )
+
+    def test_restart_container(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.restart_container()
+
+        with self.timeout(10):
+            line = self.dbus_mock_server.stdout.readline()
+            self.assertRegex(
+                line,
+                b'^[0-9.]+ RestartUnit$'
+            )
+
+    def test_stop_container(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.stop_container()
+
+        with self.timeout(10):
+            line = self.dbus_mock_server.stdout.readline()
+            self.assertRegex(
+                line,
+                b'^[0-9.]+ StopUnit$'
+            )
+
+    def test_reload(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.reload()
+
+        with self.timeout(10):
+            line = self.dbus_mock_server.stdout.readline()
+            self.assertRegex(
+                line,
+                b'^[0-9.]+ Reload$'
+            )
+
+    def test_check_unit_change(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.generate_unit_file = mock.Mock()
+        self.sw.check_unit_file = mock.Mock(return_value=True)
+        open_mock = mock.mock_open(read_data='test data')
+        return_val = None
+
+        with mock.patch('builtins.open', open_mock, create=True):
+            return_val = self.sw.check_unit_change('test data')
+
+        self.assertFalse(return_val)
+        self.sw.generate_unit_file.assert_not_called()
+        open_mock.assert_called_with(
+            '/etc/systemd/system/kolla-my_container-container.service',
+            'r'
+        )
+        open_mock.return_value.read.assert_called_once()
+
+    def test_check_unit_change_diff(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.generate_unit_file = mock.Mock()
+        self.sw.check_unit_file = mock.Mock(return_value=True)
+        open_mock = mock.mock_open(read_data='new data')
+        return_val = None
+
+        with mock.patch('builtins.open', open_mock, create=True):
+            return_val = self.sw.check_unit_change('old data')
+
+        self.assertTrue(return_val)
+        self.sw.generate_unit_file.assert_not_called()
+        open_mock.assert_called_with(
+            '/etc/systemd/system/kolla-my_container-container.service',
+            'r'
+        )
+        open_mock.return_value.read.assert_called_once()
+
+    @mock.patch(
+        'kolla_systemd_worker.TEMPLATE',
+        """${name}, ${restart_policy}"""
+    )
+    def test_generate_unit_file(self):
+        ref_string = "my_container, always"
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+
+        ret_string = self.sw.generate_unit_file()
+
+        self.assertEqual(ref_string, ret_string)
+
+    def test_create_unit_file(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.generate_unit_file = mock.Mock(return_value='test data')
+        self.sw.check_unit_change = mock.Mock(return_value=True)
+        self.sw.reload = mock.Mock()
+        open_mock = mock.mock_open()
+        return_val = None
+
+        with mock.patch('builtins.open', open_mock, create=True):
+            return_val = self.sw.create_unit_file()
+
+        self.assertTrue(return_val)
+        open_mock.assert_called_with(
+            '/etc/systemd/system/kolla-my_container-container.service',
+            'w'
+        )
+        open_mock.return_value.write.assert_called_once_with('test data')
+        self.sw.reload.assert_called_once()
+        with self.timeout(10):
+            line = self.dbus_mock_server.stdout.readline()
+            self.assertRegex(
+                line,
+                b'^[0-9.]+ EnableUnitFiles$'
+            )
+
+    def test_create_unit_file_no_change(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.generate_unit_file = mock.Mock()
+        self.sw.check_unit_change = mock.Mock(return_value=False)
+        self.sw.reload = mock.Mock()
+        open_mock = mock.mock_open()
+
+        return_val = self.sw.create_unit_file()
+
+        self.assertFalse(return_val)
+        open_mock.assert_not_called()
+        self.sw.reload.assert_not_called()
+
+    def test_remove_unit_file(self):
+        self.sw = swm.SystemdWorker('my_container', 'docker', 'always')
+        self.sw.check_unit_file = mock.Mock(return_value=True)
+        os.remove = mock.Mock()
+        self.sw.reload = mock.Mock()
+
+        return_val = self.sw.remove_unit_file()
+
+        self.assertTrue(return_val)
+        os.remove.assert_called_once_with(
+            '/etc/systemd/system/kolla-my_container-container.service'
+        )
+        self.sw.reload.assert_called_once()
