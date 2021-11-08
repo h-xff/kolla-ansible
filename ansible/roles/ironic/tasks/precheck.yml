@@ -65,11 +65,22 @@
     - "ironic-agent.kernel"
     - "ironic-agent.initramfs"
 
-- name: Ensure dnsmasq_dhcp_range configured for Ironic Dnsmasq
+- name: Ensure ironic_dnsmasq_dhcp_subnets or ironic_dnsmasq_dhcp_range configured
   fail:
     msg: >
-      ironic_dnsmasq_dhcp_range must be set when enable ironic
+      ironic_dnsmasq_dhcp_subnets or ironic_dnsmasq_dhcp_range must be set when enable ironic
   connection: local
   run_once: True
   when:
     - ironic_dnsmasq_dhcp_range is none
+    - ironic_dnsmasq_dhcp_subnets is none
+
+- name: Ensure ironic_dnsmasq_dhcp_range not configured together with ironic_dnsmasq_dhcp_subnets
+  fail:
+    msg: >
+      ironic_dnsmasq_dhcp_range should not be used when ironic_dnsmasq_dhcp_subnets already configured
+  connection: local
+  run_once: True
+  when:
+    - ironic_dnsmasq_dhcp_range is not none
+    - ironic_dnsmasq_dhcp_subnets is not none

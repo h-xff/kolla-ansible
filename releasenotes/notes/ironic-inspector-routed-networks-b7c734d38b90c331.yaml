@@ -1,0 +1,44 @@
+---
+features:
+  - |
+    Assigning additional subnets allows dnsmasq to serve DHCP requests that
+    came in via DHCP relay/helper. The new parameter
+    'ironic_dnsmasq_dhcp_subnets' enable the configuration of the corresponding
+    'dhcp-range' and 'dhcp-option' blocks for multiple subnets in dnsmasq.
+
+    Example::
+
+      ironic_dnsmasq_dhcp_subnet:
+        - tag: "subnet1"
+          ip_range: "192.168.5.100,192.168.5.110"
+          netmask: "255.255.255.0"
+          gateway: "192.168.5.1"
+        - tag: "subnet2"
+          ip_range: "192.168.6.100,192.168.6.110"
+          netmask: "255.255.255.0"
+          gateway: "192.168.6.1"
+
+    For now 'dhcp-range' settings are configured with new default 10 minutes
+    lease time value which is small enough to use small polls of IPs for
+    inspection.
+
+deprecations:
+  - |
+    Both "ironic_dnsmasq_dhcp_range" and "ironic_dnsmasq_default_gateway"
+    parameters are deprecated in favor of "ironic_dnsmasq_dhcp_subnet" and will
+    be removed later. For now, the old configuration method still can be used
+    for backward compatibility, but the new is preferred.
+
+upgrade:
+  - |
+    Replace usage of "ironic_dnsmasq_dhcp_range" with
+    "ironic_dnsmasq_dhcp_subnet". For example, if you have::
+
+      ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254,255.255.255.0"
+
+    replace with::
+
+      ironic_dnsmasq_dhcp_subnets:
+        - tag: "subnet1"
+          ip_range: "10.42.0.2,10.42.0.254"
+          netmask: "255.255.255.0"

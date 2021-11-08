@@ -5,7 +5,26 @@ port=0
 interface={{ ironic_dnsmasq_interface }}
 bind-interfaces
 
+{% if ironic_dnsmasq_dhcp_range is not none %}
 dhcp-range={{ ironic_dnsmasq_dhcp_range }}
+{% else %}
+{% for item in ironic_dnsmasq_dhcp_subnets %}
+{% if item.tag is defined and item.netmask is defined %}
+dhcp-range=set:{{ item.tag }},{{ item.ip_range }},{{ item.netmask }},10m
+{% elif item.tag is defined %}
+dhcp-range=set:{{ item.tag }},{{ item.ip_range }},10m
+{% else %}
+dhcp-range={{ item.ip_range }},10m
+{% endif %}
+{% if item.gateway is defined %}
+{% if item.tag is defined %}
+dhcp-option=tag:{{ item.tag }},option:router,{{ item.gateway }}
+{% else %}
+dhcp-option=option:router,{{ item.gateway }}
+{% endif %}{# tag #}
+{% endif %}{# gateway #}
+{% endfor %}
+{% endif %}
 dhcp-sequential-ip
 
 {% if api_address_family == 'ipv6' %}
@@ -13,7 +32,7 @@ dhcp-sequential-ip
 {# different options must be used here #}
 {% else %}{# ipv4 #}
 {% if ironic_dnsmasq_default_gateway is not none %}
-dhcp-option=3,{{ ironic_dnsmasq_default_gateway }}
+dhcp-option=router,{{ ironic_dnsmasq_default_gateway }}
 {% endif %}
 dhcp-option=option:tftp-server,{{ api_interface_address }}
 dhcp-option=option:server-ip-address,{{ api_interface_address }}
