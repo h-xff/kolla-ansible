@@ -1,0 +1,25 @@
+---
+features:
+  - |
+    Adds support for multiple DHCP subnets in the Ironic Inspector DHCP server.
+
+upgrade:
+  - |
+    Modifies the default lease time of the Ironic Inspector DHCP server to 10
+    minutes. This is small enough to use small pools of IPs for inspection.
+    This default can be changed globally via "ironic_dnsmasq_dhcp_lease_time"
+    variable or per subnet via "lease_time" parameter.
+  - |
+    Replace usage of "ironic_dnsmasq_dhcp_range" together with
+    "ironic_dnsmasq_default_gateway" to "ironic_dnsmasq_dhcp_subnets".
+    For example, if you have::
+
+      ironic_dnsmasq_dhcp_range: "10.42.0.2,10.42.0.254,255.255.255.0"
+      ironic_dnsmasq_default_gateway: "10.42.0.1"
+
+    replace with::
+
+      ironic_dnsmasq_dhcp_subnets:
+        - ip_range: "10.42.0.2,10.42.0.254"
+          netmask: "255.255.255.0"
+          gateway: "10.42.0.1"

@@ -18,22 +18,49 @@ Enable Ironic in ``/etc/kolla/globals.yml``:
    enable_ironic: "yes"
 
 In the same file, define a network interface as the default NIC for dnsmasq and
-a range of IP addresses that will be available for use by Ironic inspector.
-The optional netmask of the network should be provided in case when DHCP-relay
-is used. Finally, define a network to be used for the Ironic cleaning network:
+define a network to be used for the Ironic cleaning network:
 
 .. code-block:: yaml
 
    ironic_dnsmasq_interface: "eth1"
-   ironic_dnsmasq_dhcp_range: "192.168.5.100,192.168.5.110,255.255.255.0"
    ironic_cleaning_network: "public1"
 
-In the same file, optionally a default gateway to be used for the Ironic
-Inspector inspection network:
+Finally, define at least one DHCP/BOOTP subnet with IP range for Ironic
+inspector:
 
 .. code-block:: yaml
 
-   ironic_dnsmasq_default_gateway: 192.168.5.1
+   ironic_dnsmasq_dhcp_subnets:
+     - ip_range: "192.168.5.100,192.168.5.110"
+
+Another example of the single subnet with a gateway:
+
+.. code-block:: yaml
+
+   ironic_dnsmasq_dhcp_subnets:
+     - ip_range: "192.168.5.100,192.168.5.110"
+       gateway: "192.168.5.1"
+
+Defining additional subnets allows dnsmasq used by Ironic inspector to serve
+DHCP requests that came in via DHCP relay/helper. In such case each tagged
+subnet should provide the netmask and gateway. The tag is a short name of the
+human-readable subnet name associated with a physical network:
+
+.. code-block:: yaml
+
+  ironic_dnsmasq_dhcp_subnets:
+    - tag: "subnet1"
+      ip_range: "192.168.5.100,192.168.5.110"
+      netmask: "255.255.255.0"
+      gateway: "192.168.5.1"
+    - tag: "subnet2"
+      ip_range: "192.168.6.100,192.168.6.110"
+      netmask: "255.255.255.0"
+      gateway: "192.168.6.1"
+
+The default lease time for each subnet can be configured globbaly via
+``ironic_dnsmasq_dhcp_lease_time`` variable or per subnet via ``lease_time``
+parameter.
 
 In the same file, specify the PXE bootloader file for Ironic Inspector. The
 file is relative to the ``/tftpboot`` directory. The default is ``pxelinux.0``,
