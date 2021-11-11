@@ -202,12 +202,16 @@ Install Kolla-ansible for deployment or evaluation
 Install Kolla for development
 -----------------------------
 
-#. Clone ``kolla`` and ``kolla-ansible`` repositories from git.
+#. Clone ``kolla-ansible`` repository from git.
 
    .. code-block:: console
 
+<<<<<<< HEAD   (f4c5b2 Merge "docs: Fix python-openstackclient package name and ini)
       git clone https://github.com/openstack/kolla
       git clone https://github.com/openstack/kolla-ansible
+=======
+      git clone --branch |KOLLA_BRANCH_NAME| https://opendev.org/openstack/kolla-ansible
+>>>>>>> CHANGE (c966bc docs: stop installing kolla in quickstart)
 
 #. Install requirements of ``kolla`` and ``kolla-ansible``:
 
@@ -215,14 +219,12 @@ Install Kolla for development
 
    .. code-block:: console
 
-      pip install ./kolla
       pip install ./kolla-ansible
 
    If not using a virtual environment:
 
    .. code-block:: console
 
-      sudo pip3 install ./kolla
       sudo pip3 install ./kolla-ansible
 
 #. Create the ``/etc/kolla`` directory.
