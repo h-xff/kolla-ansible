@@ -59,7 +59,7 @@ ironic_services:
   ironic-pxe:
     container_name: ironic_pxe
     group: ironic-pxe
-    enabled: true
+    enabled: "{{ not enable_ironic_ipxe | bool }}"
     image: "{{ ironic_pxe_image_full }}"
     volumes: "{{ ironic_pxe_default_volumes + ironic_pxe_extra_volumes }}"
     dimensions: "{{ ironic_pxe_dimensions }}"
@@ -68,7 +68,7 @@ ironic_services:
     group: ironic-ipxe
     # NOTE(mgoddard): This container is always enabled, since may be used by
     # the direct deploy driver.
-    enabled: true
+    enabled: "{{ enable_ironic_ipxe | bool }}"
     image: "{{ ironic_pxe_image_full }}"
     volumes: "{{ ironic_ipxe_default_volumes + ironic_ipxe_extra_volumes }}"
     dimensions: "{{ ironic_ipxe_dimensions }}"
