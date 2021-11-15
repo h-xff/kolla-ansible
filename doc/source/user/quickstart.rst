@@ -25,6 +25,9 @@ The host machine must satisfy the following minimum requirements:
 See the :kolla-ansible-doc:`support matrix <user/support-matrix>` for details
 of supported host Operating Systems.
 
+Kolla Ansible supports the Python 3.x versions provided by the supported
+Operating Systems.
+
 Install dependencies
 ~~~~~~~~~~~~~~~~~~~~
 
