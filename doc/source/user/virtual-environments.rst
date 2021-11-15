@@ -10,6 +10,19 @@ and other virtual environments. Kolla-ansible largely avoids this problem by
 deploying services in Docker containers, however some python dependencies must
 be installed both on the Ansible control host and the target hosts.
 
+Kolla Ansible supports the default Python 3 versions provided by the
+:kolla-ansible-doc:`supported Operating Systems <user/support-matrix>`. 
+
+===============   ==============
+Distribution      Python version
+===============   ==============
+CentOS Stream 8   3.6
+Debian Bullseye   3.9
+Ubuntu Focal      3.8
+Rocky Linux 8     3.6
+
+For more information see `tested runtimes <|TESTED_RUNTIMES_GOVERNANCE_URL|>`_.
+
 Ansible Control Host
 ====================
 
