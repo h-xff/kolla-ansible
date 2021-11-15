@@ -86,27 +86,54 @@ editing ``/etc/kolla/globals.yml`` and adding the following line.
 
 .. code-block:: yaml
 
-   # The directory to merge custom config files the kolla's config files
+   # The directory to merge custom config files the Kolla's config files
    node_custom_config: "/etc/kolla/config"
 
 Kolla allows the operator to override configuration of services. Kolla will
-generally look for a file in ``/etc/kolla/config/<< config file >>``,
-``/etc/kolla/config/<< service name >>/<< config file >>`` or
-``/etc/kolla/config/<< service name >>/<< hostname >>/<< config file >>``,
-but these locations sometimes vary and you should check the config task in
-the appropriate Ansible role for a full list of supported locations. For
-example, in the case of ``nova.conf`` the following locations are supported,
-assuming that you have services using ``nova.conf`` running on hosts
-called ``controller-0001``, ``controller-0002`` and ``controller-0003``:
+generally look for a file based on the OpenStack project (e.g. ``nova``)
+and service (e.g. ``nova-scheduler``) in the following locations:
+
+* ``/etc/kolla/config/<< config file >>``
+* ``/etc/kolla/config/<< OpenStack project name >>/<< config file >>``
+* ``/etc/kolla/config/<< OpenStack project name >>
+  /<< hostname >>/<< config file >>``
+
+But these locations sometimes vary and you should check the config task in
+the appropriate Ansible role for a full list of supported locations.
+
+If you want to override an OpenStack project (e.g. ``nova``) configuration
+file, the following location is available:
 
 * ``/etc/kolla/config/nova.conf``
+
+If you want to override the OpenStack project configuration file
+(e.g ``nova.conf``), the following locations are supported,
+assuming that you have Nova services running on hosts
+called ``controller-0001``, ``controller-0002`` and ``controller-0003``:
+
 * ``/etc/kolla/config/nova/controller-0001/nova.conf``
 * ``/etc/kolla/config/nova/controller-0002/nova.conf``
 * ``/etc/kolla/config/nova/controller-0003/nova.conf``
+
+If you want to override a specific service (e.g. ``nova-scheduler``)
+configuration file, then the override file should
+be added in a new directory, named based on the
+OpenStack project(in this case ``nova``):
+
 * ``/etc/kolla/config/nova/nova-scheduler.conf``
 
+If you want to override the service's configuration file
+(e.g ``nova-scheduler.conf``), the following locations
+are supported, assuming that you have Nova services running on hosts
+called ``controller-0001``, ``controller-0002`` and ``controller-0003``:
+
+* ``/etc/kolla/config/nova/controller-0001/nova-scheduler.conf``
+* ``/etc/kolla/config/nova/controller-0002/nova-scheduler.conf``
+* ``/etc/kolla/config/nova/controller-0003/nova-scheduler.conf``
+
 Using this mechanism, overrides can be configured per-project,
-per-project-service or per-project-service-on-specified-host.
+per project on specific host, per-project-service or
+per-project-service-on-specified-host.
 
 Overriding an option is as simple as setting the option under the relevant
 section. For example, to set ``override scheduler_max_attempts`` in nova
