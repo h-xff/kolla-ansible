@@ -37,6 +37,10 @@ To enable it just for heat, set:
 
    heat_dev_mode: true
 
+Additionally, the ``git_http_proxy`` and ``git_https_proxy`` variables can be
+used to configure git command to connect to the internet using http/https
+proxies.
+
 Usage
 -----
 
