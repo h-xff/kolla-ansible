@@ -37,6 +37,12 @@ To enable it just for heat, set:
 
    heat_dev_mode: true
 
+.. note::
+
+    If you are located on a place with limited network, maybe you need to
+    config proxy for git. Please see :ref:`bootstrap-servers-config` for
+    details.
+
 Usage
 -----
 

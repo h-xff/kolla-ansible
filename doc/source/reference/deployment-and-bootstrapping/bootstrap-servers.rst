@@ -153,6 +153,8 @@ packages will be configured. Kolla Ansible uses the
 Various other configuration options are available beginning
 ``docker_(apt|yum)_``. Typically these do not need to be changed.
 
+.. _bootstrap-servers-config:
+
 Configuration
 -------------
 
@@ -184,6 +186,9 @@ maximum size of each rotated log file per container.
 The ``docker_http_proxy``, ``docker_https_proxy`` and ``docker_no_proxy``
 variables can be used to configure Docker Engine to connect to the internet
 using http/https proxies.
+
+The ``git_http_proxy`` and ``git_https_proxy`` variables can be used to
+configure git command to connect to the internet using http/https proxies.
 
 Additional options for the Docker engine can be passed in
 ``docker_custom_config`` variable. It will be stored in ``daemon.json`` config
