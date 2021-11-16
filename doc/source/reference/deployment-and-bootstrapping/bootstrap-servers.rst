@@ -153,6 +153,8 @@ packages will be configured. Kolla Ansible uses the
 Various other configuration options are available beginning
 ``docker_(apt|yum)_``. Typically these do not need to be changed.
 
+.. _bootstrap-servers-config:
+
 Configuration
 -------------
 

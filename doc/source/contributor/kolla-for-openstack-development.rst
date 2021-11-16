@@ -37,6 +37,16 @@ To enable it just for heat, set:
 
    heat_dev_mode: true
 
+.. note::
+
+    If you are located on a place with limited network, maybe you need to
+    config proxy for git. Please see :ref:`bootstrap-servers-config` for
+    details.
+
+Additional, The ``git_http_proxy`` and ``git_https_proxy`` variables can be
+used to configure git command to connect to the internet using http/https
+proxies.
+
 Usage
 -----
 
