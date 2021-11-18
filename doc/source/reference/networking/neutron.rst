@@ -141,6 +141,19 @@ This might be desired for example when Ironic bare metal nodes are
 used as a compute service. Currently OVN is not able to answer DHCP
 queries on port type external, this is where Neutron agent helps.
 
+Since OVN can not use the host's networking in order to forward DNS
+queries from instances, there is a special setting indicating which
+nameservers should be announced to instances via DHCP:
+
+.. path /etc/kolla/globals.yml
+.. code-block:: yaml
+
+   neutron_ovn_dns_servers: "203.0.113.8, 198.51.100.53"
+
+You should likely override these defaults with the addresses of some
+local resolvers. Note that currently only IPv4 nameserver addresses
+are supported.
+
 Mellanox Infiniband (ml2/mlnx)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
