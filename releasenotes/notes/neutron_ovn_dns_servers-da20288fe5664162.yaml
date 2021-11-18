@@ -1,0 +1,23 @@
+---
+features:
+  - |
+    A new config option ``neutron_ovn_dns_servers`` was added that specifies
+    which nameservers should be used by instances when using OVN as network
+    backend.
+fixes:
+  - |
+    When using OVN as network backend, name resolution on instances could be
+    broken unless a subnet explicitly specified working resolver addresses.
+    This was fixed by adding a config option ``neutron_ovn_dns_servers``
+    that specifies which nameservers should be used by instances. See
+    `bug 1951568 <https://bugs.launchpad.net/kolla-ansible/+bug/1951568>`__
+    for details.
+upgrade:
+  - |
+    A config option ``neutron_ovn_dns_servers`` was added that by default
+    specifies which nameservers should be used by instances. In order to keep
+    the previous behavior of announcing the resolver address configured on
+    the Neutron API server, set ``neutron_ovn_dns_servers`` to be empty.
+    See
+    `bug 1951568 <https://bugs.launchpad.net/kolla-ansible/+bug/1951568>`__
+    for details.
