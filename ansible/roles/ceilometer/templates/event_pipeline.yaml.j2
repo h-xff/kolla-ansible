@@ -8,6 +8,6 @@ sources:
 sinks:
     - name: event_sink
       publishers:
-{% if enable_gnocchi | bool %}
-          - gnocchi://
-{% endif %}
+{% for publisher in ceilometer_publishers %}
+          - {{ publisher }}
+{% endfor %}
