@@ -180,6 +180,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "73ce1f3d_fac1b8ba",
+        "filename": "ansible/roles/service-ks-register/tasks/main.yml",
+        "patchSetId": 17
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-11-25T11:58:21Z",
+      "side": 1,
+      "message": "I expect if you were to propose a code change via gerrit, the openstacksdk team would be able to help you through the unit tests. I could try to help, although I\u0027m not familiar with the codebase.",
+      "parentUuid": "dc751a23_a34f664c",
+      "range": {
+        "startLine": 104,
+        "startChar": 22,
+        "endLine": 104,
+        "endChar": 34
+      },
+      "revId": "9168dca86155822daf5317453bd81c7eade8423e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "03c068cf_5b81b8fa",
         "filename": "ansible/roles/service-ks-register/tasks/main.yml",
         "patchSetId": 17
@@ -697,6 +721,30 @@
       "side": 1,
       "message": "After upgrade, keystone rejects request: \"User 846d9a7d1d914ceb86cc48222dd64e43 has no access to the system _validate_system_scope\". \n\nhttps://89dc1c8ca27da6d09b96-3d6fde1a31d3bf2308736cdcb868f765.ssl.cf2.rackcdn.com/815577/19/check/kolla-ansible-ubuntu-source-upgrade/20ed6e8/primary/logs/ansible/test-core-openstack-upgrade\n\nGET call to compute for https://192.0.2.10:8774/v2.1/os-services used request id req-ff375fb2-a74f-4981-96a4-eab7b8cc29ad\nThe server is currently unavailable. Please try again at a later time.\u003cbr /\u003e\u003cbr /\u003e\nThe Keystone service is temporarily unavailable.\n\n (HTTP 503) (Request-ID: req-ff375fb2-a74f-4981-96a4-eab7b8cc29ad)\nTraceback (most recent call last):\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/cliff/app.py\", line 401, in run_subcommand\n    result \u003d cmd.run(parsed_args)\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/osc_lib/command/command.py\", line 39, in run\n    return super(Command, self).run(parsed_args)\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/cliff/display.py\", line 115, in run\n    column_names, data \u003d self.take_action(parsed_args)\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/openstackclient/compute/v2/service.py\", line 116, in take_action\n    data \u003d compute_client.services.list(parsed_args.host,\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/novaclient/v2/services.py\", line 53, in list\n    return self._list(url, \"services\")\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/novaclient/base.py\", line 253, in _list\n    resp, body \u003d self.api.client.get(url)\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/keystoneauth1/adapter.py\", line 395, in get\n    return self.request(url, \u0027GET\u0027, **kwargs)\n  File \"/home/zuul/openstackclient-venv/lib/python3.8/site-packages/novaclient/client.py\", line 78, in request\n    raise exceptions.from_response(resp, body, url, method)\nnovaclient.exceptions.ClientException: The server is currently unavailable. Please try again at a later time.\u003cbr /\u003e\u003cbr /\u003e\nThe Keystone service is temporarily unavailable.\n\nTimestamp for this log is:\n\ntest-core-openstack-upgrade\tThu Nov 18 19:35:03 2021\n\nfrom keystone log:\n\n2021-11-18 19:35:03.076 953 DEBUG keystone.models.token_model [req-a0bb958c-eb43-4ebe-b6bc-b2cb60e28a69 - - - - -] User 846d9a7d1d914ceb86cc48222dd64e43 has no access to the system _validate_system_scope /var/lib/kolla/venv/lib/python3.8/site-packages/keystone/models/token_model.py:517\n2021-11-18 19:35:03.079 953 WARNING keystone.server.flask.application [req-a0bb958c-eb43-4ebe-b6bc-b2cb60e28a69 - - - - -] Authorization failed. The request you have made requires authentication. from 192.0.2.10: keystone.exception.Unauthorized: The request you have made requires authentication.\n\nFrom /var/log/kolla/nova/nova-api-wsgi.log:\n2021-11-18 19:35:03.096 690 CRITICAL keystonemiddleware.auth_token [req-897b5920-164a-417f-a1f9-3f13e13cdfbf - - - - -] Unable to validate token: Identity server rejected authorization necessary to fetch token data: keystonemiddleware.auth_token._exceptions.ServiceError: Identity server rejected authorization necessary to fetch token data",
       "parentUuid": "6b589421_6bf3e618",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 50
+      },
+      "revId": "9168dca86155822daf5317453bd81c7eade8423e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6aa9d034_37930ad5",
+        "filename": "releasenotes/notes/add-system-scoped-tokens-keystone-b9d49bcc4434f545.yaml",
+        "patchSetId": 17
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-11-25T11:58:21Z",
+      "side": 1,
+      "message": "I see. The problem is that the users are not being assigned the necessary system-scoped roles during the upgrade, so the system-scoped API requests fail.\n\nAt some point we need to add these roles to users on existing systems. We might make that part of the upgrade process, or some operation that must be run before or after the upgrade.\n\nIf we go down the route of doing an upgrade without adding the roles, then the flag needs to default to false.",
+      "parentUuid": "629bed08_c793a6ff",
       "range": {
         "startLine": 11,
         "startChar": 0,
