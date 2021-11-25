@@ -13,6 +13,19 @@
       value: "{{ openvswitch_system_id }}"
       state: present
 
+- name: Configure HW offload
+  become: true
+  kolla_toolbox:
+    user: root
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: other_config
+      key: hw-offload
+      value: true
+      state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}"
+
 - name: Ensuring OVS bridge is properly setup
   become: true
   command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
