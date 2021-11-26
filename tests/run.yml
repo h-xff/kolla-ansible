@@ -14,6 +14,7 @@
       set_fact:
         kolla_inventory_path: "/etc/kolla/inventory"
         logs_dir: "/tmp/logs"
+        ansible_collection_kolla_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/ansible-collection-kolla"
         kolla_ansible_src_dir: "{{ ansible_env.PWD }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         kolla_ansible_local_src_dir: "{{ zuul.executor.work_root }}/src/{{ zuul.project.canonical_hostname }}/openstack/kolla-ansible"
         infra_dockerhub_mirror: "http://{{ zuul_site_mirror_fqdn }}:8082/"
@@ -85,6 +86,14 @@
     - block:
         # NOTE(mgoddard): This only affects the remote copy of the repo, not the
         # one on the executor.
+        - name: checkout the previous ansible-collection-kolla branch
+          shell:
+            cmd: |
+              git checkout stable/{{ previous_release | lower }}
+              echo "ansible-collection-kolla checked out to:"
+              git log --pretty=oneline  -1
+            chdir: "{{ ansible_collection_kolla_src_dir }}"
+
         - name: checkout the previous kolla-ansible branch
           shell:
             cmd: |
@@ -213,6 +222,28 @@
         {{ kolla_ansible_src_dir }}
         ansible{{ ansible_version_constraint }}
         ara<1.0.0
+
+    - name: slurp requirements.yml
+      slurp:
+        src: "{{ kolla_ansible_src_dir }}/requirements.yml"
+      register: requirements_yml
+
+    - name: write requirements.yml
+      copy:
+        content: "{{ new_requirements | to_nice_yaml }}"
+        dest: /tmp/requirements.yml
+      vars:
+        old_requirements: "{{ requirements_yml.content | b64decode | from_yaml }}"
+        new_requirement:
+          name: "file://{{ ansible_collection_kolla_src_dir }}"
+          type: git
+          version: "{{ 'stable/' ~ previous_release if is_upgrade else zuul.branch }}"
+        new_requirements:
+          collections: "{{ (old_requirements.collections | rejectattr('name', 'equalto', 'openstack.kolla') | list) + [new_requirement] }}"
+
+    - name: install Ansible collections
+      command: >-
+        ansible-galaxy collection install -r /tmp/requirements.yml
 
     - name: get ARA callback plugin path
       command: "python3 -m ara.setup.callback_plugins"
@@ -506,6 +537,14 @@
     - block:
         # NOTE(mgoddard): This only affects the remote copy of the repo, not the
         # one on the executor.
+        - name: checkout the current ansible-collection-kolla branch
+          shell:
+            cmd: |
+              git checkout {{ zuul.branch }}
+              echo "ansible-collection-kolla checked out to:"
+              git log --pretty=oneline  -1
+            chdir: "{{ ansible_collection_kolla_src_dir }}"
+
         - name: checkout the current kolla-ansible branch
           shell:
             cmd: |
@@ -545,6 +584,28 @@
             python3 -m pip install --user
             -c {{ upper_constraints_file }}
             {{ kolla_ansible_src_dir }}
+
+        - name: slurp requirements.yml
+          slurp:
+            src: "{{ kolla_ansible_src_dir }}/requirements.yml"
+          register: requirements_yml
+
+        - name: write requirements.yml
+          copy:
+            content: "{{ new_requirements | to_nice_yaml }}"
+            dest: /tmp/requirements.yml
+          vars:
+            old_requirements: "{{ requirements_yml.content | b64decode | from_yaml }}"
+            new_requirement:
+              name: "file://{{ ansible_collection_kolla_src_dir }}"
+              type: git
+              version: "{{ zuul.branch }}"
+            new_requirements:
+              collections: "{{ (old_requirements.collections | rejectattr('name', 'equalto', 'openstack.kolla') | list) + [new_requirement] }}"
+
+        - name: install Ansible collections
+          command: >-
+            ansible-galaxy collection install -r /tmp/requirements.yml
 
         # Update passwords.yml to include any new passwords added in this
         # release.
