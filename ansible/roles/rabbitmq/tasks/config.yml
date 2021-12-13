@@ -47,14 +47,16 @@
   become: true
   vars:
     service: "{{ rabbitmq_services['rabbitmq'] }}"
-  template:
-    src: "{{ item }}"
+  merge_configs:
+    sources:
+      - "{{ item }}"
+      - "{{ role_path }}/templates/rabbitmq_prometheus.conf.j2"
     dest: "{{ node_config_directory }}/{{ project_name }}/rabbitmq.conf"
     mode: "0660"
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq.conf"
     - "{{ node_custom_config }}/rabbitmq/rabbitmq.conf"
-    - "rabbitmq.conf.j2"
+    - "{{ role_path }}/templates/rabbitmq.conf.j2"
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
