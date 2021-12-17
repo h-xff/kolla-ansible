@@ -67,6 +67,24 @@
       "message": "I still have a problem understanding why would you want this, and why cron_logrotate_rotation_interval\nand cron_logrotate_rotation_count is not enough.",
       "revId": "e598588c32c986499000cce06b8a9b62a8ac47f5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4f51aea_d2a31338",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2021-12-17T11:47:10Z",
+      "side": 1,
+      "message": "Ok, let\u0027s assume that you have very big load to servers, servers are logging tons of logs to your disk and your disk is limited.\n\nFor this purpose you have logrotate which is configurable via kolla-ansible, you can set cron_logrotate_rotation_interval and cron_logrotate_rotation_count. What does it mean ? It means when logrotate process will start, it will check logrotate\u0027s configuration, let\u0027s assume you want to logrotate logs every hour and want to store N count of logs.\n\nSo, you setup cron_logrotate_rotation_interval: 1 and cron_logrotate_rotation_count.\n\nProblem is that logrotate process is executed via cron, and that cron is running *daily* on each distro.\n\nSo even if you want to run logrotate hourly (because you want to avoid situation when you will be out of space), you really need to logrotate often than one day - one day would be not enough as you can run out of space.\n\nIn current situation if you have for example logrotate weekly, and cron is running logrotate daily, everything is OK, because every day logrotate will be happy, because it is not already a week and on 7th day will logrotate files.\n\nIf you want to logrotate hourly .. it\u0027s not enough to run logrotate daily.\n\nIs it clear ?",
+      "parentUuid": "1f4b55a5_72892e43",
+      "revId": "e598588c32c986499000cce06b8a9b62a8ac47f5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
