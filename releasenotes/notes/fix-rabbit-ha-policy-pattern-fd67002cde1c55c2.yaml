@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Rabbitmq ha policy pattern used to include transient queues such as fanout
+    and reply queues to be mirroed to all hosts. Given there is usually only
+    one consumer, this is overkill. Reducing the amount of this busy work
+    will help performance. It also appears to help wen recoving from a network
+    partitions, as we hit these kinds of rabbimq message discard errors:
+    https://github.com/rabbitmq/rabbitmq-server/issues/2045
