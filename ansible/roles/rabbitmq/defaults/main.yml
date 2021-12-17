@@ -102,3 +102,6 @@ rabbitmq_ha_promote_on_shutdown: "always"
 # Note: this assumes an odd number of rabbitmq nodes.
 rabbitmq_server_count: "{{ groups['rabbitmq'] | length  }}"
 rabbitmq_ha_replica_count: "{{ (rabbitmq_server_count // 2 + 1) | int }}"
+# Set max message ttl to 10 mins (more than 1 min rpc timeout)
+# so we don't have queues with no consumers growing unbounded
+rabbitmq_message_ttl: 600
