@@ -95,3 +95,10 @@ rabbitmq_cluster_partition_handling: "pause_minority"
 # More details see:
 # https://www.rabbitmq.com/ha.html#promoting-unsynchronised-mirrors
 rabbitmq_ha_promote_on_shutdown: "always"
+# The number of rabbitmq replicas should follow this advice:
+# https://www.rabbitmq.com/ha.html#replication-factor
+# This means if you have three rabbit nodes, we request two
+# replicas of all queues and exhanges.
+# Note: this assumes an odd number of rabbitmq nodes.
+rabbitmq_server_count: "{{ groups['rabbitmq'] | length  }}"
+rabbitmq_ha_replica_count: "{{ (rabbitmq_server_count // 2 + 1) | int }}"
