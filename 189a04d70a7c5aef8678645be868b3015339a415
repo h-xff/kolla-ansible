@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "13351a74_bb988bce",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 23
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Let\u0027s link to the etherpad again.\n\nhttps://etherpad.opendev.org/p/enabling-system-scope-in-kolla-ansible\n\nIt should also be updated to include the plan for yoga (and beyond, if we can think/plan that far ahead).",
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "afdba2db_068c6d50",
         "filename": "/COMMIT_MSG",
         "patchSetId": 23
@@ -20,6 +37,23 @@
         "endLine": 15,
         "endChar": 51
       },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "751c71ec_36742b4f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 23
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Looking at the yoga timeline, trying to work out what we need to do in kolla.\n\nhttps://opendev.org/openstack/governance/src/branch/master/goals/selected/consistent-and-secure-rbac.rst#yoga-timeline-7th-mar-2022\n\n* keystone will create the service role AFAICT, we should not need to do it.\n  * TODO: Need to check that there is a DB migration that adds it for upgrades.\n* Keystone sets keystone.conf [oslo_policy] enforce_scope \u003d True, and removes deprecated policies\n  * We need to ensure that we are ready for this. All use of keystone from that point will need to be using the correct scope.\n  * We can test it by setting the two oslo_policy flags to true in keystone.conf. As JG says, we don\u0027t need to get there in one go.\n  * The majority of this patch is about token validation (keystone_authtoken). I\u0027d suggest we restrict it to that and split other things out.\n  * Using the new service role seems like a good approach. I\u0027m a little unclear on whether it should be system-scoped or project-scoped though. The current patch is using the service project. The policy docs allow any scope for identity:validate_token. We will need to provide some support for upgrades to add any new role assignments.\n  * The current patch adds the new role assignments, but we\u0027ll also need to determine how and when to remove the admin role from service users.",
       "revId": "189a04d70a7c5aef8678645be868b3015339a415",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -91,6 +125,81 @@
         "endLine": 880,
         "endChar": 36
       },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbdeb1c8_36169b52",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 880,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "I read through that doc again, it seems to have grown since I last read it. It is at least a bit more clear now though.",
+      "parentUuid": "a1fa28bb_49f58d69",
+      "range": {
+        "startLine": 880,
+        "startChar": 29,
+        "endLine": 880,
+        "endChar": 36
+      },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a2aac41_d9d61f64",
+        "filename": "ansible/roles/aodh/templates/aodh.conf.j2",
+        "patchSetId": 23
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "What\u0027s this for?",
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "324490f3_acc578db",
+        "filename": "ansible/roles/keystone/files/policy.yaml",
+        "patchSetId": 23
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Why do we need this?",
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2e470fe2_e0ac93ba",
+        "filename": "ansible/roles/keystone/tasks/register.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Keystone should create this eventually.",
       "revId": "189a04d70a7c5aef8678645be868b3015339a415",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -232,6 +341,76 @@
         "startChar": 16,
         "endLine": 7,
         "endChar": 38
+      },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf7b8cbf_269b9c34",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "hmm, still not sure I follow what broke here. The nova flavor API is system-scoped, but should still allow project-scope until the new defaults/scope is enforced in nova.conf.\n\nAnyway, suggest we split this and any changes to enforce_scope/new_defaults into separate patches.",
+      "parentUuid": "5e0b66eb_2c65089b",
+      "range": {
+        "startLine": 7,
+        "startChar": 16,
+        "endLine": 7,
+        "endChar": 38
+      },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf0fd55e_c1bfa588",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Again, getting a project should work if you are auth\u0027d in that project.",
+      "range": {
+        "startLine": 45,
+        "startChar": 16,
+        "endLine": 45,
+        "endChar": 38
+      },
+      "revId": "189a04d70a7c5aef8678645be868b3015339a415",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de17e2f4_9fff0859",
+        "filename": "tests/templates/globals-default.j2",
+        "patchSetId": 23
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2021-12-22T15:35:18Z",
+      "side": 1,
+      "message": "Not required",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 41,
+        "endChar": 0
       },
       "revId": "189a04d70a7c5aef8678645be868b3015339a415",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
