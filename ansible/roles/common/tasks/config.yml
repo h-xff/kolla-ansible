@@ -251,7 +251,7 @@
 - name: Ensure RabbitMQ Erlang cookie exists
   become: true
   copy:
-    content: "{{ rabbitmq_cluster_cookie }}"
+    content: "{{ cells_rabbitmq_cluster_cookie if enable_cells_rabbitmq | bool else rabbitmq_cluster_cookie }}"
     dest: "{{ node_config_directory }}/kolla-toolbox/rabbitmq-erlang.cookie"
     mode: "0660"
   when:

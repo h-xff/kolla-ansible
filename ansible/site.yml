@@ -22,6 +22,7 @@
         - enable_barbican_{{ enable_barbican | bool }}
         - enable_blazar_{{ enable_blazar | bool }}
         - enable_ceilometer_{{ enable_ceilometer | bool }}
+        - enable_cells_rabbitmq_{{ enable_cells_rabbitmq | bool }}
         - enable_ceph_rgw_{{ enable_ceph_rgw | bool }}
         - enable_cinder_{{ enable_cinder | bool }}
         - enable_cloudkitty_{{ enable_cloudkitty | bool }}
@@ -290,7 +291,7 @@
           vars:
             role_rabbitmq_cluster_cookie:
             role_rabbitmq_groups:
-          when: enable_rabbitmq | bool or enable_outward_rabbitmq | bool
+          when: enable_rabbitmq | bool or enable_outward_rabbitmq | bool or enable_cells_rabbitmq | bool
         - include_role:
             name: sahara
             tasks_from: loadbalancer
@@ -502,6 +503,25 @@
         role_rabbitmq_port: '{{ outward_rabbitmq_port }}',
         role_rabbitmq_user: '{{ outward_rabbitmq_user }}',
         when: enable_outward_rabbitmq | bool }
+
+- name: Apply role cells-rabbitmq
+  gather_facts: false
+  hosts:
+    - "{{ nova_cell_rpc_group_name }}"
+    - '&enable_cells_rabbitmq_True'
+  roles:
+    - { role: rabbitmq,
+        tags: rabbitmq,
+        project_name: "{{ nova_cell_name }}_rabbitmq",
+        role_rabbitmq_cluster_cookie: '{{ cells_rabbitmq_cluster_cookie }}',
+        role_rabbitmq_cluster_port: '{{ cells_rabbitmq_cluster_port }}',
+        role_rabbitmq_epmd_port: '{{ cells_rabbitmq_epmd_port }}',
+        role_rabbitmq_groups: "{{ nova_cell_rpc_group_name }}",
+        role_rabbitmq_management_port: '{{ cells_rabbitmq_management_port }}',
+        role_rabbitmq_password: '{{ cells_rabbitmq_password }}',
+        role_rabbitmq_port: '{{ cells_rabbitmq_port }}',
+        role_rabbitmq_user: '{{ nova_cell_rpc_user }}',
+        when: enable_cells_rabbitmq | bool }
 
 - name: Apply role qdrouterd
   gather_facts: false

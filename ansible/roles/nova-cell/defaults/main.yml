@@ -168,9 +168,9 @@ nova_api_database_address: "{{ database_address | put_address_in_context('url') 
 
 # Internal rabbit users should set these
 nova_cell_rpc_user: "{{ om_rpc_user }}"
-nova_cell_rpc_password: "{{ om_rpc_password }}"
-nova_cell_rpc_port: "{{ om_rpc_port }}"
-nova_cell_rpc_group_name: "{{ om_rpc_group }}"
+nova_cell_rpc_password: "{{ cells_rabbitmq_password if enable_cells_rabbitmq | bool else om_rpc_password }}"
+nova_cell_rpc_port: "{{ cells_rabbitmq_port if enable_cells_rabbitmq | bool else  om_rpc_port }}"
+nova_cell_rpc_group_name: "{{ nova_cell_conductor_group if enable_cells_rabbitmq | bool else om_rpc_group }}"
 nova_cell_rpc_transport: "{{ om_rpc_transport }}"
 nova_cell_rpc_vhost: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else om_rpc_vhost }}"
 nova_cell_rpc_tags:
@@ -314,7 +314,7 @@ nova_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
+nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {% if enable_cells_rabbitmq | bool %}{{ cells_rabbitmq_port }}{% else %}{{ om_rpc_port }}{% endif %}"]
 nova_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_conductor_healthcheck:
   interval: "{{ nova_conductor_healthcheck_interval }}"
@@ -327,7 +327,7 @@ nova_compute_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_compute_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_compute_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
+nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {% if enable_cells_rabbitmq | bool %}{{ cells_rabbitmq_port }}{% else %}{{ om_rpc_port }}{% endif %}"]
 nova_compute_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_compute_healthcheck:
   interval: "{{ nova_compute_healthcheck_interval }}"
