@@ -503,6 +503,24 @@
         role_rabbitmq_user: '{{ outward_rabbitmq_user }}',
         when: enable_outward_rabbitmq | bool }
 
+- name: Apply role cells-rabbitmq
+  gather_facts: false
+  hosts:
+    - "{{ nova_cell_rpc_group_name }}"
+  roles:
+    - { role: rabbitmq,
+        tags: rabbitmq,
+        project_name: "{{ nova_cell_name }}_rabbitmq",
+        role_rabbitmq_cluster_cookie: '{{ cells_rabbitmq_cluster_cookie }}',
+        role_rabbitmq_cluster_port: '{{ cells_rabbitmq_cluster_port }}',
+        role_rabbitmq_epmd_port: '{{ cells_rabbitmq_epmd_port }}',
+        role_rabbitmq_groups: "{{ nova_cell_rpc_group_name }}",
+        role_rabbitmq_management_port: '{{ cells_rabbitmq_management_port }}',
+        role_rabbitmq_password: '{{ cells_rabbitmq_password }}',
+        role_rabbitmq_port: '{{ cells_rabbitmq_port }}',
+        role_rabbitmq_user: '{{ nova_cell_rpc_user }}',
+        when: enable_cells_rabbitmq | bool }
+
 - name: Apply role qdrouterd
   gather_facts: false
   hosts:
