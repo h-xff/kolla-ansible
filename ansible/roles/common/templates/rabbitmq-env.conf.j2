@@ -1,2 +1,7 @@
+#jinja2: trim_blocks: False
+{% if enable_cells_rabbitmq | bool %}{% for rabbitmq_cluster in rabbitmq_clusters %}{% if inventory_hostname in groups[rabbitmq_cluster.group] %}
+RABBITMQ_DIST_PORT={{ rabbitmq_cluster.rabbitmq_cluster_port | default(rabbitmq_cluster_port) }}
+export ERL_EPMD_PORT={{ rabbitmq_cluster.rabbitmq_epmd_port | default(rabbitmq_epmd_port) }}
+{% endif %}{% endfor %}{% endif %}
 RABBITMQ_CTL_ERL_ARGS="{% if api_address_family == 'ipv6' %}-proto_dist inet6_tcp {% endif %}"
 export ERL_INETRC=/etc/rabbitmq/erl_inetrc
