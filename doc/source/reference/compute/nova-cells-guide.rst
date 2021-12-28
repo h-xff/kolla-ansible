@@ -152,7 +152,7 @@ databases, in addition to a message queue. Each cell requires its own database
 and message queue instance. These could be separate database and message queue
 clusters, or shared database and message queue clusters partitioned via
 database names and virtual hosts. Currently Kolla Ansible supports deployment
-of shared database cluster and message queue clusters.
+of shared database cluster.
 
 Configuration
 =============
@@ -332,6 +332,44 @@ By default the message queue cluster deployed by Kolla Ansible is used. For an
 unnamed cell, the ``/`` virtual host used by all OpenStack services is used for
 backwards compatibility.  For a named cell, a virtual host named ``nova_<cell
 name>`` is used.
+
+Dedicated message queue cluster example
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the following example we have two cells, ``cell1`` and ``cell2``. ``cell1``
+has a dedicated message queue cluster, and ``cell2`` reuses the
+global message queue cluster.
+
+Globals.yml:
+
+.. code-block:: yaml
+
+   enable_cells_rabbitmq: yes
+   rabbitmq_clusters:
+     - group: "cell1_rabbitmq"
+       rabbitmq_instance_name: "cell1_rabbitmq"
+       rabbitmq_port: "5675"
+       rabbitmq_cluster_port: "25675"
+       rabbitmq_management_port: "15675"
+       rabbitmq_epmd_port: "4375"
+       rabbitmq_user: "openstack"
+
+Inventory:
+
+.. code-block:: INI
+
+   [cell1_rabbitmq]
+   cell-control01
+
+   [cells-rabbitmq-clusters:children]
+   cell1_rabbitmq
+
+   [cell1:vars]
+   nova_cell_rpc_group_name=cell1_rabbitmq
+   nova_cell_rpc_port=5675
+
+Please note that multiple cells can reuse the same rabbitmq cluster,
+do not create multiple rabbitmq instances in the same host group
 
 Conductor & API database
 ------------------------
