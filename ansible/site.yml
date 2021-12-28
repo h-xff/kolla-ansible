@@ -22,6 +22,7 @@
         - enable_barbican_{{ enable_barbican | bool }}
         - enable_blazar_{{ enable_blazar | bool }}
         - enable_ceilometer_{{ enable_ceilometer | bool }}
+        - enable_cells_rabbitmq_{{ enable_cells_rabbitmq | bool }}
         - enable_ceph_rgw_{{ enable_ceph_rgw | bool }}
         - enable_cinder_{{ enable_cinder | bool }}
         - enable_cloudkitty_{{ enable_cloudkitty | bool }}
@@ -510,6 +511,32 @@
         role_rabbitmq_prometheus_port: '{{ outward_rabbitmq_prometheus_port }}',
         role_rabbitmq_user: '{{ outward_rabbitmq_user }}',
         when: enable_outward_rabbitmq | bool }
+
+- name: Apply rabbitmq role to Cell RabbitMQ servers
+  gather_facts: false
+  hosts:
+    - cells-rabbitmq-clusters
+    - '&enable_cells_rabbitmq_True'
+  tags:
+    - rabbitmq_cell
+  tasks:
+    - name: Apply role rabbitmq for cells
+      include_role:
+        name: rabbitmq
+      vars:
+        project_name: "{{ rabbitmq_cluster.rabbitmq_instance_name | default(omit) }}"
+        role_rabbitmq_cluster_cookie: '{{ rabbitmq_cluster.rabbitmq_cluster_cookie | default(rabbitmq_cluster_cookie) }}'
+        role_rabbitmq_cluster_port: '{{ rabbitmq_cluster.rabbitmq_cluster_port | default(rabbitmq_cluster_port) }}'
+        role_rabbitmq_epmd_port: '{{ rabbitmq_cluster.rabbitmq_epmd_port | default(rabbitmq_epmd_port) }}'
+        role_rabbitmq_groups: "{{ rabbitmq_cluster.group }}"
+        role_rabbitmq_management_port: '{{ rabbitmq_cluster.rabbitmq_management_port | default(rabbitmq_management_port) }}'
+        role_rabbitmq_password: '{{ rabbitmq_cluster.rabbitmq_password | default(rabbitmq_password) }}'
+        role_rabbitmq_port: '{{ rabbitmq_cluster.rabbitmq_port | default(rabbitmq_port) }}'
+        role_rabbitmq_prometheus_port: '{{ rabbitmq_cluster.rabbitmq_prometheus_port | default(rabbitmq_prometheus_port) }}'
+        role_rabbitmq_user: '{{ rabbitmq_cluster.rabbitmq_user | default(rabbitmq_user)}}'
+      with_items: "{{ rabbitmq_clusters }}"
+      loop_control:
+        loop_var: rabbitmq_cluster
 
 - name: Apply role etcd
   gather_facts: false
