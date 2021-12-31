@@ -39,7 +39,10 @@ dhcp-option=tag:efi,tag:!ipxe,option:bootfile-name,ipxe.efi
 {% endif %}
 dhcp-option=option:bootfile-name,{{ ironic_dnsmasq_boot_file }}
 {% endif %}{# ipv6/ipv4 #}
-
+log-async
+log-facility=/var/log/kolla/ironic/dnsmasq.log
+{% if ironic_logging_debug | bool %}
+log-dhcp
 {% if ironic_inspector_pxe_filter == 'dnsmasq' %}
 dhcp-hostsdir=/etc/dnsmasq/dhcp-hostsdir
 {% endif %}
