@@ -105,7 +105,7 @@ place:
 
    docker run --rm -it --volumes-from mariadb --name dbrestore \
       --volume mariadb_backup:/backup \
-      kolla/centos-binary-mariadb:train \
+      quay.io/openstack.kolla/centos-source-mariadb-server:master \
       /bin/bash
    (dbrestore) $ rm -rf /var/lib/mysql/*
    (dbrestore) $ rm -rf /var/lib/mysql/\.[^\.]*
