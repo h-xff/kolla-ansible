@@ -17,7 +17,7 @@ masakari_services:
         enabled: "{{ enable_masakari }}"
         mode: "http"
         external: true
-        port: "{{ masakari_api_port }}"
+        port: "{{ masakari_api_public_port }}"
   masakari-engine:
     container_name: masakari_engine
     group: masakari-engine
@@ -111,8 +111,8 @@ masakari_hostmonitor_default_volumes:
 ####################
 # OpenStack
 ####################
-masakari_internal_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
-masakari_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
+masakari_internal_endpoint: "{{ internal_protocol }}://{{ masakari_internal_fqdn | put_address_in_context('url') }}:{{ masakari_api_port }}"
+masakari_public_endpoint: "{{ public_protocol }}://{{ masakari_external_fqdn | put_address_in_context('url') }}:{{ masakari_api_public_port }}"
 
 masakari_logging_debug: "{{ openstack_logging_debug }}"
 
