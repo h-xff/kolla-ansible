@@ -3,6 +3,9 @@ clouds:
    region_name: {{ openstack_region_name }}
    identity_api_version: 3
    identity_interface: internal
+{% if openstack_release == 'master' or openstack_release >= 'wallaby' %}
+   volume_api_version: 3
+{% endif %}
    auth:
      username: {{ keystone_admin_user }}
      password: {{ keystone_admin_password }}
