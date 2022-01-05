@@ -405,6 +405,15 @@
             TLS_ENABLED: "{{ tls_enabled }}"
           when: dashboard_enabled
 
+        - name: Run test-ssl.sh script
+          script:
+            cmd: test-ssl.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when:
+            - ansible_architecture == 'x86_64'
+            - tls_enabled
+
         - name: Run init-core-openstack.sh script
           script:
             cmd: init-core-openstack.sh
