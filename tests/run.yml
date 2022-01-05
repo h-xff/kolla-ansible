@@ -40,6 +40,12 @@
         name: xfsprogs
       when: scenario == 'swift'
 
+    - name: Install bsdmainutils for SSL testing
+      become: true
+      package:
+        name: bsdmainutils
+      when: ansible_os_family == 'Debian'
+
     - name: Prepare disks for a storage service
       script: "setup_disks.sh {{ disk_type }}"
       when: scenario in ['cephadm', 'zun', 'swift']
@@ -404,6 +410,13 @@
           environment:
             TLS_ENABLED: "{{ tls_enabled }}"
           when: dashboard_enabled
+
+        - name: Run test-ssl.sh script
+          script:
+            cmd: test-ssl.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: tls_enabled
 
         - name: Run init-core-openstack.sh script
           script:
