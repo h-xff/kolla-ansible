@@ -248,4 +248,24 @@ function test_openstack {
     return $result
 }
 
+function test_haproxy_ssl {
+    local haproxy_ip
+    git clone --depth 1 https://github.com/drwetter/testssl.sh.git /tmp/testssl_sh
+    haproxy_ip=$(echo $OS_AUTH_URL | egrep -o '([0-9]{1,3}[.]){3}[0-9]{1,3}') 
+    bash /tmp/testssl_sh/testssl.sh $haproxy_ip
+}
+
+function test_haproxy_logged {
+    test_haproxy_ssl
+}
+
+function test_haproxy_ssl {
+    echo "Testing HAProxy SSL"
+    log_file=/tmp/logs/ansible/test-haproxy-ssl
+    test_haproxy_logged > $log_file 2>&1
+    result=$?
+    echo "HAProxy testing result: $result"
+}
+
 test_openstack
+test_haproxy_ssl
