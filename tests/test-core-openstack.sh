@@ -258,6 +258,11 @@ function test_instance_boot {
 
         echo "SUCCESS: Instance (Nova and Neutron) upgrade stability (PHASE: $PHASE)"
     fi
+    echo "Testing HAProxy SSL"
+    git clone --depth 1 https://github.com/drwetter/testssl.sh.git /tmp/testssl_sh
+    haproxy_ip=$(echo $OS_AUTH_URL | egrep -o '([0-9]{1,3}[.]){3}[0-9]{1,3}')
+    sudo apt -y install bsdmainutils
+    bash /tmp/testssl_sh/testssl.sh $haproxy_ip
 }
 
 function test_openstack_logged {
