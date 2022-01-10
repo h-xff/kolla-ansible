@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4a075abe_31db1339",
+        "filename": "ansible/roles/rabbitmq/templates/definitions.json.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2022-01-10T17:17:49Z",
+      "side": 1,
+      "message": "Looking at a Victoria deployment with a 3 node control plane, I don\u0027t see any durable exchanges or queues at all, except for the internal `amq.*` exchanges:\n\n```\n(rabbitmq)[rabbitmq@stack1 /]$ rabbitmqctl list_exchanges durable, name, type   | grep true\ntrue\tamq.topic\ttopic\ntrue\tamq.rabbitmq.trace\ttopic\ntrue\tamq.headers\theaders\ntrue\tamq.direct\tdirect\ntrue\t\tdirect\ntrue\tamq.fanout\tfanout\ntrue\tamq.match\theaders\n```\n\n```\n(rabbitmq)[rabbitmq@intern-control3 /]$ rabbitmqctl list_queues type,durable, name | grep true | wc -l\n0\n```\n\nSo, I am confused about whether we should change these internal `amq.*` exchanges.\n\nThe discussion from OSA implies there was a reason:\n\n```\n16:04:44 \u003cgsantomaggio\u003e I am looking how Open Stack does use RabbitMQ,\n16:04:44 \u003cgsantomaggio\u003e I found this HA policy:\n16:04:44 \u003cgsantomaggio\u003e https://git.openstack.org/cgit/openstack/openstack-ansible-rabbitmq_server/tree/defaults/main.yml#n154\n16:04:44 \u003cgsantomaggio\u003e If I am not wrong, open stack does not use the autodelete queues anymore.\n16:04:44 \u003cgsantomaggio\u003e It works using queues with TTL, right?\n16:04:45 \u003cgsantomaggio\u003e So, this policy should be changed from \u0027^(?!amq\\.).*\u0027  to \u0027^(?!reply_\\.).*\u0027\n16:04:45 \u003cgsantomaggio\u003e What do you think?\n```\n\nBut when I look, I see plenty of queues with autodelete, but not the `amq.*` ones:\n\n```\n(rabbitmq)[rabbitmq@intern-control3 /]$ rabbitmqctl list_exchanges auto_delete, name, type | grep false\nfalse   amq.direct      direct\nfalse   amq.topic       topic\nfalse   amq.rabbitmq.trace      topic\nfalse   amq.match       headers\nfalse   amq.headers     headers\nfalse           direct\nfalse   neutron topic\nfalse   nova    topic\nfalse   heat    topic\nfalse   amq.fanout      fanout\nfalse   openstack       topic\n```\n\n```\n(rabbitmq)[rabbitmq@intern-control3 /]$ rabbitmqctl list_exchanges auto_delete, name, type | grep true\ntrue    engine_worker_fanout    fanout\ntrue    q-agent-notifier-dvr-update_fanout      fanout\ntrue    q-agent-notifier-network-update_fanout  fanout\ntrue    q-agent-notifier-security_group-update_fanout   fanout\ntrue    q-agent-notifier-network-delete_fanout  fanout\ntrue    neutron-vo-Port-1.5_fanout      fanout\ntrue    neutron-vo-SubPort-1.0_fanout   fanout\ntrue    q-agent-notifier-port-delete_fanout     fanout\ntrue    q-reports-plugin_fanout fanout\ntrue    q-agent-notifier-l2population-update_fanout     fanout\ntrue    q-agent-notifier-tunnel-update_fanout   fanout\ntrue    cinder-volume.intern-control1.dl@rbd-1_fanout   fanout\ntrue    neutron-vo-SecurityGroupRule-1.0_fanout fanout\ntrue    cinder-scheduler_fanout fanout\ntrue    dhcp_agent_fanout       fanout\ntrue    neutron-vo-Subnet-1.1_fanout    fanout\ntrue    q-agent-notifier-port-update_fanout     fanout\ntrue    compute_fanout  fanout\ntrue    heat-engine-listener_fanout     fanout\ntrue    scheduler_fanout        fanout\ntrue    q-l3-plugin_fanout      fanout\ntrue    cinder-volume.intern-control3.dl@rbd-1_fanout   fanout\ntrue    q-server-resource-versions_fanout       fanout\ntrue    q-agent-notifier-tunnel-delete_fanout   fanout\ntrue    cinder-backup_fanout    fanout\ntrue    engine_fanout   fanout\ntrue    cinder-volume.intern-control2.dl@rbd-1_fanout   fanout\ntrue    l3_agent_fanout fanout\ntrue    neutron-vo-Trunk-1.1_fanout     fanout\ntrue    neutron-vo-SecurityGroup-1.2_fanout     fanout\ntrue    cinder-volume_fanout    fanout\ntrue    neutron-vo-Network-1.1_fanout   fanout\ntrue    conductor_fanout        fanout\ntrue    q-plugin_fanout fanout\n```\n\n`amq.*` queues not being listed as auto-delete, doesn\u0027t match with the OSA release note:\n\n```\n---\nupgrade:\n  - |\n    The default queue policy has changed to ``^(?!(amq\\.)|(.*_fanout_)|(reply_)).*``\n    instead of ``^(?!amq\\.).*`` for efficiency.\n    The new HA policy excludes reply queues (these queues have a single consumer and TTL policy),\n    fanout queues (they have the TTL policy) and\n    amq queues (they are auto-delete queues, with a single consumer).\n```\n\nAside: I assume the TTL policy in the above release note comes in via rpc_timeout or something in the service configuration as I don\u0027t see any TTL polices, or operator policies in the Rabbit CLI.\n\nThe other thing to consider (perhaps not here), is that where we have HA queues, they will eventually need to become quorum queues [1]:\n\n```\nRemoval of Classic Queue mirroring\n\nWhy are we making this decision?\nQuorum Queues provide greater data safety as compared to classic mirrored queues.\n\n```\n\n[1] https://blog.rabbitmq.com/posts/2021/08/4.0-deprecation-announcements/\n\nTLDR is that more investigation is required.",
+      "parentUuid": "958c5ef7_1ed1ac90",
+      "range": {
+        "startLine": 20,
+        "startChar": 57,
+        "endLine": 20,
+        "endChar": 58
+      },
+      "revId": "4114565d9d6bba9dade019c71f5493accbdc97a6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1af10d8f_becbdf30",
         "filename": "releasenotes/notes/fix-rabbit-ha-policy-pattern-fd67002cde1c55c2.yaml",
         "patchSetId": 2
