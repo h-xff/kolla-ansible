@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fe79a291_64030479",
+        "filename": "ansible/roles/rabbitmq/templates/definitions.json.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2022-01-10T17:30:20Z",
+      "side": 1,
+      "message": "One other thing to note, is that this patch moves in the direction of making transient queues non-mirrored, which is a good thing [1]:\n\n```\nSemantically using transient entities (as in AMQP 0-9-1) and asking the system to replicate them makes no sense. The above example only confirms this: if you pin a transient queue to two nodes and they are both down, what should happen? Should this queue exist or not when the nodes come back up and promotion of out-of-sync mirrors is allowed? It is transient and all of its designated nodes were offline at some point; but it is also mirrored and promotion is allowed. I don\u0027t have an answer, as this combination of settings is too unlikely to be set intentionally.\n```\n[1] https://github.com/rabbitmq/rabbitmq-server/issues/2045\n\nPerhaps a good place to start, is to consider which queues should be mirrored (and durable), if any, and then expand the regex in this patch to cover all transient queues.",
+      "parentUuid": "4a075abe_31db1339",
+      "range": {
+        "startLine": 20,
+        "startChar": 57,
+        "endLine": 20,
+        "endChar": 58
+      },
+      "revId": "4114565d9d6bba9dade019c71f5493accbdc97a6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1af10d8f_becbdf30",
         "filename": "releasenotes/notes/fix-rabbit-ha-policy-pattern-fd67002cde1c55c2.yaml",
         "patchSetId": 2
