@@ -35,6 +35,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e042379_78950fcf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14394
+      },
+      "writtenOn": "2022-01-12T21:54:57Z",
+      "side": 1,
+      "message": "This change may disable the `ha-all` policy, as only one can apply to a queue or exchange. Consider altering the existing policies instead of creating another.\n\n\"Each exchange or queue will have at most one policy matching\" - https://www.rabbitmq.com/parameters.html#how-policies-work\n\n",
+      "revId": "250a0ca6320538a687a570f2ee7ef90ca1127cd7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "30072656_52afe17a",
@@ -48,6 +65,23 @@
       "writtenOn": "2022-01-10T11:26:12Z",
       "side": 1,
       "message": "Currently, this will translate to a 600ms TTL:\n\n```\nThe value of the TTL argument or policy must be a non-negative integer (0 \u003c\u003d n), describing the TTL period in milliseconds. Thus a value of 1000 means that a message added to the queue will live in the queue for 1 second or until it is delivered to a consumer.\n```\nhttps://www.rabbitmq.com/ttl.html\n\n\nShould we also append units to the variable name? `rabbitmq_message_ttl_ms`?",
+      "revId": "250a0ca6320538a687a570f2ee7ef90ca1127cd7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67400454_835d1ede",
+        "filename": "ansible/roles/rabbitmq/templates/definitions.json.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 14394
+      },
+      "writtenOn": "2022-01-12T21:54:57Z",
+      "side": 1,
+      "message": "RabbitMQ policies are not combined[1], only one applies for any queue - so this new policy `ttl` may remove the HA params from `ha-all`, or not be effective.\n\nOperator policies[2] may be an option, but just adding to existing policies is likely the best, here.\n\n[1] https://www.rabbitmq.com/parameters.html#combining-policy-definitions\n[2] https://www.rabbitmq.com/parameters.html#operator-policies",
       "revId": "250a0ca6320538a687a570f2ee7ef90ca1127cd7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
