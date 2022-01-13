@@ -1,4 +1,16 @@
 ---
+- name: Clean up cinder-volume-ceph.conf
+  file:
+    path: "{{ node_custom_config }}/cinder-volume-ceph.conf"
+    state: absent
+  delegate_to: localhost
+
+- name: Clean up cinder-backup-ceph.conf
+  file:
+    path: "{{ node_custom_config }}/cinder-backup-ceph.conf"
+    state: absent
+  delegate_to: localhost
+
 - name: Restart cinder-api container
   vars:
     service_name: "cinder-api"
