@@ -32,7 +32,7 @@
     - external_ceph_cephx_enabled | bool
 
 - name: Copy over ceph nova keyring file
-  copy:
+  template:
     src: "{{ nova_cephx_keyring_file.stat.path }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
     mode: "0660"
@@ -47,7 +47,7 @@
     - Restart {{ item }} container
 
 - name: Copy over ceph cinder keyring file
-  copy:
+  template:
     src: "{{ cinder_cephx_keyring_file.stat.path }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
     mode: "0660"
