@@ -40,6 +40,14 @@
           - "veth-{{ neutron_external_bridge_name }}-ext"
         bridge_name: "{{ neutron_external_bridge_name }}"
   tasks:
+    # TODO(priteau): Remove this task once ping is fixed in centos-8-stream
+    - name: Allow any user to ping
+      become: true
+      sysctl:
+        name: net.ipv4.ping_group_range
+        value: '0 2147483647'
+        state: present
+
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
     - name: Install gawk and Python modules
