@@ -12,6 +12,9 @@
       key: system-id
       value: "{{ openvswitch_system_id }}"
       state: present
+  when:
+    - openvswitch_services['openvswitch-vswitchd'].host_in_groups | bool
+
 
 - name: Ensuring OVS bridge is properly setup
   become: true
