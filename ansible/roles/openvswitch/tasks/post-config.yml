@@ -17,8 +17,13 @@
     - { col: "external_ids", name: "system-id", value: "{{ openvswitch_system_id }}" }
     - { col: "external_ids", name: "hostname", value: "{{ openvswitch_hostname }}" }
     - { col: "other_config", name: "hw-offload", value: true, state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}" }
+<<<<<<< PATCH SET (89a182 Fix post-config of OVS for manila-share servers)
+  when:
+    - openvswitch_services['openvswitch-vswitchd'].host_in_groups | bool
+=======
   notify:
     - "Restart openvswitch-vswitchd container"
+>>>>>>> BASE      (c1f28f Merge "Restart OVS container after hw-offload change" into s)
 
 - name: Ensuring OVS bridge is properly setup
   become: true
