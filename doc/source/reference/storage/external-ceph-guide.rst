@@ -138,6 +138,17 @@ Nova must also be configured to allow access to Cinder volumes:
 
    * ``/etc/kolla/config/nova/<ceph_cinder_keyring>``
 
+If ``zun`` is enabled, it must also be configured to allow access to
+Cinder volumes:
+
+#. Copy Ceph configuration file to
+   * ``/etc/kolla/config/zun/zun-compute/ceph.conf``
+
+#. Copy Ceph keyring file(s) to:
+
+   * ``/etc/kolla/config/zun/zun-compute/<ceph_cinder_keyring>``
+
+
 Nova
 ----
 
