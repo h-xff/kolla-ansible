@@ -12,6 +12,12 @@
     - item.value.enabled | bool
   with_dict: "{{ zun_services }}"
 
+- include_tasks: external_ceph.yml
+  when:
+    - cinder_backend_ceph | bool
+    - inventory_hostname in groups['zun-compute']
+    - zun_services['zun-compute'].enabled | bool
+
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"

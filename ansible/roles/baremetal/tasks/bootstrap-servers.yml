@@ -9,3 +9,9 @@
   when:
     - containerd_configure_for_zun|bool
     - "'zun-cni-daemon' in group_names"
+
+- include_tasks: configure-ceph-for-zun.yml
+  when:
+    - enable_zun | bool
+    - cinder_backend_ceph | bool
+    - "'zun-compute' in group_names"
