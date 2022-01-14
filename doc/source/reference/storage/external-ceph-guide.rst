@@ -138,6 +138,23 @@ Nova must also be configured to allow access to Cinder volumes:
 
    * ``/etc/kolla/config/nova/<ceph_cinder_keyring>``
 
+If ``zun`` is enabled, and you wish to use cinder volumes with zun,
+it must also be configured to allow access to Cinder volumes:
+
+#. Enable Cinder Ceph backend for Zun in ``globals.yml``:
+
+   .. code-block:: yaml
+
+      zun_configure_for_cinder_ceph: "yes"
+
+#. Copy Ceph configuration file to:
+   * ``/etc/kolla/config/zun/zun-compute/ceph.conf``
+
+#. Copy Ceph keyring file(s) to:
+
+   * ``/etc/kolla/config/zun/zun-compute/<ceph_cinder_keyring>``
+
+
 Nova
 ----
 
@@ -303,3 +320,13 @@ HTTPS (443) port will be used. For example:
 
 The HAProxy frontend port is defined via ``ceph_rgw_port``, and defaults to
 6780.
+
+Cephadm and Ceph Client Version
+===============================
+When configuring ceph on control plane, kolla-ansible may install some
+Ceph client packages. You can set the version of the Ceph packages
+installed by,
+
+#. Configuring Ceph version details in ``/etc/kolla/globals.yml``:
+
+   * ``ceph_version`` (default: ``octopus``)
