@@ -1,8 +1,11 @@
 ---
-- import_tasks: lookup_cluster.yml
+- include_tasks: lookup_cluster.yml
+  when: mariadb_shard_role == 'node'
 
 - include_tasks: bootstrap_cluster.yml
   when:
+    - mariadb_shard_role == 'node'
+    - mariadb_cluster_exists is defined
     - not mariadb_cluster_exists
     - inventory_hostname == groups[mariadb_shard_group][0]
 

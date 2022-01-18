@@ -1,9 +1,22 @@
 ---
-- name: Group MariaDB hosts based on shards
+- name: Group MariaDB nodes based on shards
   add_host:
     name: "{{ item }}"
     groups: "{{ hostvars[item]['mariadb_shard_group'] }}"
   loop: "{{ groups['mariadb'] }}"
   changed_when: false
+  when: hostvars[item]['mariadb_shard_role'] == "node"
+
+- name: Group MariaDB arbitrators based on shards
+  add_host:
+    name: "{{ item.0 }}"
+    groups: "mariadb_arbitrator_{{ item.1.split('_')[-1] | string }}"
+  with_nested:
+    - "{{ groups['mariadb'] }}"
+    - "{{ groups | select('match', '^mariadb_shard_[0-9]*') | list }}"
+  changed_when: false
+  when:
+    - hostvars[item.0]['mariadb_shard_role'] == "arbitrator"
+    - item.1.split('_')[-1] | string in hostvars[item.0]['mariadb_shard_ids'] | string
 
 - include_tasks: "{{ kolla_action }}.yml"
