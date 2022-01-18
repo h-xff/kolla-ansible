@@ -1,0 +1,19 @@
+{% set garbd_executable = '/usr/bin/garbd' if kolla_base_distro in ['ubuntu', 'debian'] else '/usr/sbin/garbd' %}
+{
+    "command": "{{ garbd_executable }} --cfg /etc/garbd.cfg",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/shards/",
+            "dest": "/etc/garbd/shards",
+            "owner": "root",
+            "perm": "0700"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/mariadb",
+            "owner": "mysql:mysql",
+            "recurse": true
+        }
+    ]
+}
