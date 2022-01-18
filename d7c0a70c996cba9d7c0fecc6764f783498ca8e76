@@ -41,6 +41,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52a39378_124d0789",
+        "filename": "ansible/roles/horizon/tasks/config.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 34076
+      },
+      "writtenOn": "2022-01-18T10:52:50Z",
+      "side": 1,
+      "message": "Ack",
+      "parentUuid": "a0b1a0be_d5b574f5",
+      "range": {
+        "startLine": 142,
+        "startChar": 10,
+        "endLine": 142,
+        "endChar": 14
+      },
+      "revId": "d7c0a70c996cba9d7c0fecc6764f783498ca8e76",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4ffc3502_8ec17774",
@@ -54,6 +78,24 @@
       "writtenOn": "2022-01-14T16:53:47Z",
       "side": 1,
       "message": "Why? This will end up with the host owner \u0026 group",
+      "revId": "d7c0a70c996cba9d7c0fecc6764f783498ca8e76",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b988ccb_5b8ff15e",
+        "filename": "ansible/roles/horizon/templates/horizon.json.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 34076
+      },
+      "writtenOn": "2022-01-18T10:52:50Z",
+      "side": 1,
+      "message": "Both those changes are related to the issue I had copying the files into the container - they were copied with directories missing x, which resulted in horizon not starting up due to not being able to traverse themes directory.\n\nWhen the configuration files are being copied over to controllers with  `horizon/tasks/config.yml` they are created as root:root with permissions set in the task.\n\nLater on these files are copied into the container by `https://github.com/openstack/kolla/blob/master/docker/base/set_configs.py` as defined in `horizon/templates/horizon.json.j2` which is templated into config.json.\nAnd the problem is that set_config.py while copies files correctly, it uses same permissions when copying directories - as defined in `config.json` it created all theme subdirectories without +x which caused them to be not traversable and app failed to start logging permission errors.\n\nBy switching to 644 in `Copying over custom themes` tasks we\u0027re creating files as root:root(644) on controllers, which later on results into them being root:root(644) on container - because of `preserve_properties\u003dtrue`.\n\nAnd since set_config.py does not mess with the permissions at all - it leaves +x on directories (which was present on controller located files).\n\nIt surely isn\u0027t ideal, maybe I can deal with it better?",
+      "parentUuid": "4ffc3502_8ec17774",
       "revId": "d7c0a70c996cba9d7c0fecc6764f783498ca8e76",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
