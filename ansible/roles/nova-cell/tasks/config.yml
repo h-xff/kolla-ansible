@@ -92,8 +92,12 @@
     - Restart nova-libvirt container
 
 - name: Copying over libvirt TLS keys
+  vars:
+    service: "{{ nova_cell_services['nova-compute'] }}"
   include_tasks: config-libvirt-tls.yml
   when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
     - libvirt_tls | bool
     - libvirt_tls_manage_certs | bool
 
