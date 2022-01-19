@@ -69,6 +69,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3933b1f6_072926c4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 31425
+      },
+      "writtenOn": "2022-01-19T16:05:38Z",
+      "side": 1,
+      "message": "I thought that I had correctly applied different policies to different sets of queues. Here\u0027s my entire policy section. I believe that this should exclude HA from the following:\n\n1. Queues starting with \"notifications\" or \"versioned_notifications\"\n2. Queues starting with \"amq.\"\n3. Queues with \"_fanout_\" anywhere in the name\n4. Queues starting with \"reply_\"\n\nAlso it should apply TTL/expiration only to queues starting with \"notifications\" or \"versioned_notifications\"\n\nThe third line is the original \"murano_agent\" HA; I\u0027m not sure what that does so I left it alone.\n\nAm I missing something?\n\n  \"policies\":[\n    {\"vhost\": \"/\", \"name\": \"notifications-expire\", \"pattern\": \"^(notifications|versioned_notifications).*\", \"apply-to\": \"queues\", \"definition\": {\"message-ttl\":{{ rabbitmq_message_ttl }},\"expires\":{{ rabbitmq_queue_expire }}}, \"priority\":0},\n    {\"vhost\": \"/\", \"name\": \"ha-all\", \"pattern\": \"^(?!(amq\\.)|(.*_fanout_)|(reply_)).*\", \"apply-to\": \"all\", \"definition\": {\"ha-mode\":\"all\",\"ha-sync-mode\":\"automatic\", \"ha-promote-on-shutdown\": \"always\" , \"ha-promote-on-failure\": \"always\"}, \"priority\":0}{% if project_name \u003d\u003d \u0027outward_rabbitmq\u0027 %},\n    {\"vhost\": \"{{ murano_agent_rabbitmq_vhost }}\", \"name\": \"ha-all\", \"pattern\": \".*\", \"apply-to\": \"all\", \"definition\": {\"ha-mode\":\"all\"}, \"priority\":0}\n    {% endif %}\n  ]\n}",
+      "revId": "250a0ca6320538a687a570f2ee7ef90ca1127cd7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "30072656_52afe17a",
