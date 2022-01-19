@@ -7,11 +7,13 @@ set -o pipefail
 
 function test_monasca_metrics {
     # Check that the monitoring endpoints are registered
+    . /etc/kolla/admin-openrc-system-scope.sh
     openstack endpoint list -f value --service monitoring --interface internal -c URL
     openstack endpoint list -f value --service monitoring --interface public -c URL
 
     # Run some CLI commands
     MONASCA_PROJECT_ID=$(openstack project list --user monasca-agent -f value -c ID)
+    . /etc/kolla/admin-openrc.sh
     monasca metric-list --tenant-id "$MONASCA_PROJECT_ID"
     monasca alarm-list
     monasca notification-list
@@ -29,9 +31,11 @@ function test_monasca_metrics {
 }
 
 function test_monasca_logs {
+    . /etc/kolla/admin-openrc-system-scope.sh
     # Check that the logging endpoints are registered
     openstack endpoint list -f value --service logging --interface internal -c URL
     openstack endpoint list -f value --service logging --interface public -c URL
+    . /etc/kolla/admin-openrc.sh
 
     # Test the logging pipeline by waiting for some logs to arrive from
     # Fluentd into the Monasca Elasticsearch index
