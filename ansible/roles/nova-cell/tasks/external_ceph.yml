@@ -1,13 +1,19 @@
 ---
 - name: Ensuring config directory exists
+  vars:
+    service: "{{ nova_cell_services['nova-libvirt'] }}"
   file:
     path: "{{ node_config_directory }}/{{ item }}"
     state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
   with_items:
     - "nova-libvirt/secrets"
-  when: inventory_hostname in groups[nova_cell_compute_group]
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
 
 - name: Check nova keyring file
   stat:
@@ -35,6 +41,8 @@
   copy:
     src: "{{ nova_cephx_keyring_file.stat.path }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0660"
   become: true
   with_items:
@@ -50,6 +58,8 @@
   copy:
     src: "{{ cinder_cephx_keyring_file.stat.path }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0660"
   become: true
   with_items:  # NOTE: nova-libvirt does not need it
@@ -62,28 +72,38 @@
     - Restart {{ item }} container
 
 - name: Copy over ceph.conf
+  vars:
+    service: "{{ nova_cell_services[item] }}"
   template:
     src: "{{ node_custom_config }}/nova/ceph.conf"
     dest: "{{ node_config_directory }}/{{ item }}/"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0660"
   become: true
   with_items:
     - nova-compute
     - nova-libvirt
   when:
-    - inventory_hostname in groups[nova_cell_compute_group]
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
     - nova_backend == "rbd"
   notify:
     - Restart {{ item }} container
 
 - name: Pushing nova secret xml for libvirt
+  vars:
+    service: "{{ nova_cell_services['nova-libvirt'] }}"
   template:
     src: "secret.xml.j2"
     dest: "{{ node_config_directory }}/nova-libvirt/secrets/{{ item.uuid }}.xml"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0600"
   become: true
   when:
-    - inventory_hostname in groups[nova_cell_compute_group]
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
     - item.enabled | bool
   with_items:
     - uuid: "{{ rbd_secret_uuid }}"
@@ -116,13 +136,18 @@
     - external_ceph_cephx_enabled | bool
 
 - name: Pushing secrets key for libvirt
+  vars:
+    service: "{{ nova_cell_services['nova-libvirt'] }}"
   copy:
     content: "{{ item.result }}"
     dest: "{{ node_config_directory }}/nova-libvirt/secrets/{{ item.uuid }}.base64"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
     mode: "0600"
   become: true
   when:
-    - inventory_hostname in groups[nova_cell_compute_group]
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
     - item.enabled | bool
     - external_ceph_cephx_enabled | bool
   with_items:
@@ -137,15 +162,3 @@
   notify:
     - Restart nova-libvirt container
   no_log: True
-
-- name: Ensuring config directory has correct owner and permission
-  become: true
-  file:
-    path: "{{ node_config_directory }}/{{ item }}"
-    recurse: yes
-    owner: "{{ config_owner_user }}"
-    group: "{{ config_owner_group }}"
-  with_items:
-    - "nova-compute"
-    - "nova-libvirt/secrets"
-  when: inventory_hostname in groups[nova_cell_compute_group]
