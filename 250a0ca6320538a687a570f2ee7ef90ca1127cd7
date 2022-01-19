@@ -52,6 +52,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a63ed3f4_eedebd76",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 31425
+      },
+      "writtenOn": "2022-01-19T14:55:01Z",
+      "side": 1,
+      "message": "2 more issues:\n\n1. Quotes around the variable will cause an error\n2. Times are in ms not seconds\n\nThis is what I ended up with, to set TTL to 10 minutes and queue expiration to 20, for all \"notifications\" queues:\n\n{\"vhost\": \"/\", \"name\": \"notifications-expire\", \"pattern\": \"^(notifications|versioned_notifications).*\", \"apply-to\": \"queues\", \"definition\": {\"message-ttl\":{{ rabbitmq_message_ttl }},\"expires\":{{ rabbitmq_queue_expire }}}, \"priority\":0},\n\nAnd in ansible/roles/rabbitmq/defaults/main.yml:\n\nrabbitmq_message_ttl: 60000\nrabbitmq_queue_expire: 120000",
+      "revId": "250a0ca6320538a687a570f2ee7ef90ca1127cd7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "30072656_52afe17a",
