@@ -89,6 +89,10 @@ fluentd_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
+  # FIXME(mgoddard): [error]: #0 unexpected error error_class=Errno::EACCES error="Permission denied @ rb_file_s_stat - /var/log/libvirt/libvirtd.log"
+  # The file is owned by root with 0600 permissions.
+  # We could use syslog instead?
+  - "{% if not enable_nova_libvirt_container | bool %}/var/log/libvirt:/var/log/libvirt:ro{% endif %}"
   - "fluentd_data:/var/lib/fluentd/data/"
 kolla_toolbox_extra_volumes: "{{ default_extra_volumes }}"
 cron_extra_volumes: "{{ default_extra_volumes }}"

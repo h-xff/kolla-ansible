@@ -9,7 +9,7 @@ Overview
 
 Libvirt is the most commonly used virtualisation driver in OpenStack. It uses
 libvirt, backed by QEMU and when available, KVM. Libvirt is executed in the
-``nova_libvirt`` container.
+``nova_libvirt`` container, or as a daemon running on the host.
 
 Hardware Virtualisation
 =======================
@@ -22,6 +22,11 @@ virtualisation can be offloaded to hardware.  If it is not possible to enable
 hardware virtualisation (e.g. Virtualisation Technology (VT) BIOS configuration
 on Intel systems), ``qemu`` may be used to provide less performant
 software-emulated virtualisation.
+
+Host vs containerised libvirt
+=============================
+
+TODO
 
 Libvirt TLS
 ===========
