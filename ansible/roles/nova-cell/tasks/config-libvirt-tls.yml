@@ -5,23 +5,30 @@
     service: "{{ nova_cell_services['nova-libvirt'] }}"
     service_name: nova-libvirt
     paths:
-      - "{{ node_custom_config }}/nova/nova-libvirt/{{ inventory_hostname }}/{{ item }}"
-      - "{{ node_custom_config }}/nova/nova-libvirt/{{ item }}"
+      - "{{ node_custom_config }}/nova/nova-libvirt/{{ inventory_hostname }}/{{ item.filename }}"
+      - "{{ node_custom_config }}/nova/nova-libvirt/{{ item.filename }}"
+    libvirt_pki_dir: >-
+      {{ (node_config_directory ~ '/' ~ service_name)
+         if enable_nova_libvirt_container | bool
+         else
+         ('/etc/pki/libvirt' ~ '/' ~ item.dir) }}
   copy:
     src: "{{ lookup('first_found', paths) }}"
-    dest: "{{ node_config_directory }}/{{ service_name }}/{{ item }}"
+    dest: "{{ libvirt_pki_dir }}/{{ item.filename }}"
     mode: "0600"
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
   with_items:
-    - cacert.pem
-    - servercert.pem
-    - serverkey.pem
-    - clientcert.pem
-    - clientkey.pem
+    - filename: cacert.pem
+      dir: CA
+    - filename: servercert.pem
+      dir: ""
+    - filename: serverkey.pem
+      dir: private
+    - filename: clientcert.pem
+      dir: ""
+    - filename: clientkey.pem
+      dir: private
   notify:
-    - Restart {{ service_name }} container
+    - "Restart {{ 'nova-libvirt container' if enable_nova_libvirt_container | bool else 'libvirtd' }}"
 
 - name: Copying over libvirt TLS keys (nova-compute)
   become: true
@@ -35,9 +42,6 @@
     src: "{{ lookup('first_found', paths) }}"
     dest: "{{ node_config_directory }}/{{ service_name }}/{{ item }}"
     mode: "0600"
-  when:
-    - inventory_hostname in groups[service.group]
-    - service.enabled | bool
   with_items:
     - cacert.pem
     - clientcert.pem
