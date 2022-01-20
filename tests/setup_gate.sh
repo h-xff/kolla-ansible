@@ -10,7 +10,7 @@ export PYTHONUNBUFFERED=1
 
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
-    local packages=(python-openstackclient python-heatclient)
+    local packages=(python-openstackclient python-heatclient python-zunclient)
     if [[ $SCENARIO == zun ]]; then
         packages+=(python-zunclient)
     fi
