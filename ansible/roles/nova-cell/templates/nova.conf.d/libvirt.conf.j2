@@ -27,3 +27,9 @@ cpu_mode = {{ nova_libvirt_cpu_mode }}
 {% if enable_multipathd | bool %}
 volume_use_multipath = True
 {% endif %}
+{% if enable_shared_var_lib_nova_mnt | bool and enable_cinder_backend_nfs | bool %}
+nfs_mount_point_base = /var/lib/nova-mnt
+{% endif %}
+{% if enable_shared_var_lib_nova_mnt | bool and enable_cinder_backend_quobyte | bool %}
+quobyte_mount_point_base = /var/lib/nova-mnt
+{% endif %}
