@@ -342,6 +342,7 @@
           - { name: "cinder/cinder-backup", keyring: "ceph.client.cinder-backup.keyring" }
           - { name: "glance", keyring: "ceph.client.glance.keyring" }
           - { name: "nova", keyring: "ceph.client.cinder.keyring" }
+          - { name: "zun/zun-compute", keyring: "ceph.client.cinder.keyring" }
       when: scenario == "cephadm"
 
     # Deploy control plane. For upgrade jobs this is the previous release.
@@ -393,7 +394,7 @@
             cmd: test-zun.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == 'zun'
+          when: scenario in ['zun', 'cephadm']
           environment:
             BASE_DISTRO: "{{ base_distro }}"
 
