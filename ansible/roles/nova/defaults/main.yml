@@ -215,11 +215,13 @@ nova_ks_users:
 ####################
 # Notification
 ####################
+nova_notifications_designate: "{{ enable_designate_notifications | bool }}"
+
 nova_notification_topics:
   - name: notifications
     enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
   - name: notifications_designate
-    enabled: "{{ enable_designate | bool }}"
+    enabled: "{{ enable_designate | bool and nova_notifications_designate | bool }}"
   - name: vitrage_notifications
     enabled: "{{ enable_vitrage | bool }}"
 
