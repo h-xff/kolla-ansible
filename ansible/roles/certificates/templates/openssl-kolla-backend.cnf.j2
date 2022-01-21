@@ -14,5 +14,6 @@ subjectAltName = @alt_names
 
 [alt_names]
 {% for host in groups['tls-backend']%}
+DNS.1 = {{ hostvars[host].ansible_facts.nodename }}
 IP.{{ loop.index }} = {{ 'api' | kolla_address(host) }}
 {% endfor %}

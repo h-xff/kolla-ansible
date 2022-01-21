@@ -75,3 +75,29 @@
       dest: "{{ kolla_certificates_dir }}/rabbitmq-key.pem"
   when:
     - rabbitmq_enable_tls | bool
+
+- name: Ensure nova-libvirt custom config directory exists
+  file:
+    path: "{{ node_custom_config }}/nova/nova-libvirt"
+    state: directory
+  when:
+    - libvirt_tls | default(false) | bool
+
+- name: Copy backend TLS certificate and key for Libvirt
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    remote_src: true
+  with_items:
+    - src: "{{ kolla_certificates_dir }}/ca/root.crt"
+      dest: "{{ node_custom_config }}/nova/nova-libvirt/cacert.pem"
+    - src: "{{ kolla_tls_backend_cert }}"
+      dest: "{{ node_custom_config }}/nova/nova-libvirt/servercert.pem"
+    - src: "{{ kolla_tls_backend_key }}"
+      dest: "{{ node_custom_config }}/nova/nova-libvirt/serverkey.pem"
+    - src: "{{ kolla_tls_backend_cert }}"
+      dest: "{{ node_custom_config }}/nova/nova-libvirt/clientcert.pem"
+    - src: "{{ kolla_tls_backend_key }}"
+      dest: "{{ node_custom_config }}/nova/nova-libvirt/clientkey.pem"
+  when:
+    - libvirt_tls | default(false) | bool
