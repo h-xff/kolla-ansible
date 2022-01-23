@@ -33,6 +33,24 @@
       "message": "The whole bootstrap.yml is only being called from deploy.yml when we are on an ovn-controller, so I don\u0027t think thst this when condition is needed at all.\n\nI also don\u0027t understand why the added level of indirection would change anything in how the loop is being evaluated.",
       "revId": "e651df7e02150b1554afdd9ae41da5faec504713",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91e57b3c_9abd7609",
+        "filename": "ansible/roles/ovn/tasks/bootstrap.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 33826
+      },
+      "writtenOn": "2022-01-23T10:19:12Z",
+      "side": 1,
+      "message": "In nodes that don\u0027t have tunnel interface like control nodes, it wants to configure ovn in ovsdb that it\u0027s not present in control nodes. Now ansible tries to parse the loop items first after that check the when condition so at first it will parse the `tunnel_interface_address` and because the control node doesn\u0027t have the tunnel interface it will fail. I think the solution to include the task on only nodes that have ovn-controller could be the solution. If you have any better solution please let me know.",
+      "parentUuid": "812f1341_3914e4e8",
+      "revId": "e651df7e02150b1554afdd9ae41da5faec504713",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
