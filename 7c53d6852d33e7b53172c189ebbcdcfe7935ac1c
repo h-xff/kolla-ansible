@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a3075f89_ffdc69e1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2022-01-24T17:37:29Z",
+      "side": 1,
+      "message": "A few observations from testing:\n\n- Applying this patch removes the old ha-all policy from the definitions file, but it remains as a policy in RabbitMQ. The new, non-mirrored policy appears to override it, but since both policies have the same priority this is only by chance. At the very least the new policy should have the priority increased.\n- With the new policy applied (zero replicas), randomly restarting a Rabbit instance can easily trigger an error loop of messages like this which doesn\u0027t go away:\n    2022-01-24 16:49:30.460 [error] emulator Discarding message {\u0027$gen_call\u0027,\n    {\u003c0.6577.0\u003e,#Ref\u003c0.457173882.3495690241.118155\u003e},stat} from \u003c0.6577.0\u003e to \u003c0.1311.0\u003e in an old\n    incarnation (2) of this node (3)\n- The error loop can usually be stopped by restarting the nodes on which it isn\u0027t occurring.\n- If RabbitMQ is deployed with no policies (by removing all state and re-deploying it), I have not been able to trigger the above error loop. I have tried switching between the two scenarios and it seems reproducible (so far). It isn\u0027t clear why. The amq* exchanges do not appear to be affected by switching between the exactly 1 policy and no-policy in the management GUI. Possibly they are at some other level.\n- The most straight forward path to removing the HA policy is to re-deploy RabbitMQ after removing the volumes and containers. This is disruptive, but the alternative is likely to trigger the error loop, which is also disruptive.\n\nAnother related bug report / discussion on the error loop:\nhttps://github.com/rabbitmq/rabbitmq-server/discussions/2950#discussioncomment-581738",
+      "revId": "7c53d6852d33e7b53172c189ebbcdcfe7935ac1c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
