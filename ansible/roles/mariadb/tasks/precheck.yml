@@ -1,4 +1,24 @@
 ---
+- name: Get info about arbitrators
+  set_fact:
+    arbitrator_ids: "{{ arbitrator_ids | default([]) + hostvars[item]['mariadb_arbitrator_shard_ids'] }}"
+  with_items: "{{ groups['mariadb'] }}"
+  when:
+   - enable_mariadb_arbitrator | bool
+   - hostvars[item]['mariadb_shard_role'] == mariadb_database_shard_arbitrator_role
+  delegate_to: localhost
+  run_once: true
+
+- name: Fail when there is more than one arbitrator per shard
+  fail:
+    msg: More than one arbitrator for database shard does not makes sense.
+  delegate_to: localhost
+  run_once: true
+  when:
+    - enable_mariadb_arbitrator | bool
+    - arbitrator_ids is defined
+    - arbitrator_ids | length != arbitrator_ids | unique | length
+
 - import_role:
     name: service-precheck
   vars:
