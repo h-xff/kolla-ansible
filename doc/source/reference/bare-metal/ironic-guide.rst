@@ -45,6 +45,16 @@ value, for example aarch64 on Debian requires
 
    ironic_dnsmasq_boot_file: pxelinux.0
 
+The configuation option: ``ironic_dnsmasq_efi_boot_file`` can be used to modify
+the filename of the network boot program used to chainload iPXE when in EFI mode:
+
+.. code-block:: yaml
+
+   ironic_dnsmasq_efi_boot_file: ipxe-snponly-x86_64.efi
+
+This only takes effect when you have set ``enable_ironic_ipxe`` to a truthy
+value.
+
 Ironic inspector also requires a deploy kernel and ramdisk to be placed in
 ``/etc/kolla/config/ironic/``. The following example uses coreos which is
 commonly used in Ironic deployments, though any compatible kernel/ramdisk may
