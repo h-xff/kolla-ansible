@@ -1,4 +1,24 @@
 ---
+- name: Get info about arbitrators
+  set_fact:
+    arbitrator_ids: "{{ arbitrator_ids | default([]) + hostvars[item]['mariadb_arbitrator_shard_ids'] }}"
+  with_items: "{{ groups['mariadb'] }}"
+  when:
+    - enable_mariadb_arbitrator | bool
+    - hostvars[item]['mariadb_shard_role'] == mariadb_database_shard_arbitrator_role
+  delegate_to: localhost
+  run_once: true
+
+- name: Fail when there is more than one arbitrator per shard
+  fail:
+    msg: More than one arbitrator for database shard does not makes sense.
+  delegate_to: localhost
+  run_once: true
+  when:
+    - enable_mariadb_arbitrator | bool
+    - arbitrator_ids is defined
+    - arbitrator_ids | length != arbitrator_ids | unique | length
+
 - import_role:
     name: service-precheck
   vars:
@@ -11,6 +31,40 @@
     name:
       - mariadb
   register: container_facts
+  when: mariadb_services['mariadb'].host_in_groups | bool
+
+- name: Get arbitrator container facts
+  vars:
+    current_host: "{{ inventory_hostname }}"
+    current_host_seqno: "{{ hostvars[inventory_hostname]['seqno'] }}"
+    compared_host_seqno: "{{ hostvars[item]['seqno'] }}"
+  shell:
+    cmd: |
+      docker ps --all --format '{{ '{{' }}.Names{{ '}}' }}' | grep 'mariadb_arbitrator_'
+  register: mariadb_running_arbitrators
+  args:
+    executable: /bin/bash
+  become: true
+  when:
+    - enable_mariadb_arbitrator | bool
+    - mariadb_services['mariadb-arbitrator'].host_in_groups | bool
+  changed_when: false
+  failed_when: false
+
+- name: Checking free port for MariaDB arbitrator
+  vars:
+    container_name: "mariadb_arbitrator_{{ item | string }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ mariadb_wsrep_port | int + item | int }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  with_items: "{{ mariadb_arbitrator_shard_ids }}"
+  when:
+    - enable_mariadb_arbitrator | bool
+    - mariadb_services['mariadb-arbitrator'].host_in_groups | bool
+    - container_name not in mariadb_running_arbitrators.stdout_lines
 
 - name: Checking free port for MariaDB
   wait_for:
@@ -21,6 +75,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - mariadb_services['mariadb'].host_in_groups | bool
 
 - name: Checking free port for MariaDB WSREP
   wait_for:
@@ -31,6 +86,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - mariadb_services['mariadb'].host_in_groups | bool
 
 - name: Checking free port for MariaDB IST
   wait_for:
@@ -41,6 +97,7 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - mariadb_services['mariadb'].host_in_groups | bool
 
 - name: Checking free port for MariaDB SST
   wait_for:
@@ -51,3 +108,4 @@
     state: stopped
   when:
     - container_facts['mariadb'] is not defined
+    - mariadb_services['mariadb'].host_in_groups | bool
