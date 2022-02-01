@@ -1,8 +1,9 @@
 {% for host in groups['all'] %}
 ---
 service_type: host
-hostname: {{ host }}
-labels:
+hostname: {{ hostvars[host]['ansible_hostname'] }}
+labels: {{ hostvars[host]['ansible_vxlan0']['ipv4']['address'] }}
+- _admin
 - mon
 - mgr
 - osd
