@@ -230,11 +230,13 @@ octavia_network_interface: "{{ 'o-hm0' if octavia_network_type == 'tenant' else 
 bifrost_network_interface: "{{ network_interface }}"
 dns_interface: "{{ network_interface }}"
 dpdk_tunnel_interface: "{{ neutron_external_interface }}"
+ironic_interface: "{{ api_interface }}"
 
 # Configure the address family (AF) per network.
 # Valid options are [ ipv4, ipv6 ]
 network_address_family: "ipv4"
 api_address_family: "{{ network_address_family }}"
+ironic_address_family: "{{ api_address_family }}"
 storage_address_family: "{{ network_address_family }}"
 swift_storage_address_family: "{{ storage_address_family }}"
 swift_replication_address_family: "{{ swift_storage_address_family }}"
@@ -245,6 +247,7 @@ bifrost_network_address_family: "{{ network_address_family }}"
 dns_address_family: "{{ network_address_family }}"
 dpdk_tunnel_address_family: "{{ network_address_family }}"
 
+ironic_interface_address: "{{ 'ironic' | kolla_address }}"
 migration_interface_address: "{{ 'migration' | kolla_address }}"
 tunnel_interface_address: "{{ 'tunnel' | kolla_address }}"
 octavia_network_interface_address: "{{ 'octavia_network' | kolla_address }}"
