@@ -21,3 +21,37 @@
   with_dict: "{{ project_services }}"
   notify:
     - Restart haproxy container
+
+- name: "Add configuration for {{ project_name }} when using single public frontend - http"
+  vars:
+    service: "{{ item.value }}"
+  blockinfile:
+    path: "{{ node_config_directory }}/haproxy/services.d/external-frontend.cfg"
+    insertafter: EOF
+    marker: "# {mark} {{ item.key }}"
+    mode: "0660"
+    block: |
+      {%- set haproxy = service.haproxy|default({}) %}
+      {%- for haproxy_name, haproxy_service in haproxy.items() %}
+      {% set external = haproxy_service.external|default(false)|bool %}
+      {% set enabled = haproxy_service.enabled|default(false)|bool %}
+      {% set with_frontend = haproxy_service.with_frontend|default(true)|bool %}
+      {% set mode = haproxy_service.mode|default('http') %}
+      {% set frontend_http_extra = haproxy_service.frontend_http_extra|default([]) + haproxy_frontend_http_extra %}
+      {%- if external and with_frontend and enabled and mode == 'http' %}
+      acl domain-{{ haproxy_name }} hdr(host) -i {{ haproxy_service.external_fqdn }}
+      use_backend {{ haproxy_name }}_back if domain-{{ haproxy_name }}
+      {% for http_option in frontend_http_extra %}
+      {{ http_option }} if domain-{{ haproxy_name }}
+      {% endfor %}
+      {% endif -%}
+      {%- endfor -%}
+  become: true
+  with_dict: "{{ project_services }}"
+  when:
+    - haproxy_single_external_frontend | bool
+    - service.enabled | bool
+    - service.haproxy is defined
+    - enable_haproxy | bool
+  notify:
+    - Restart haproxy container
