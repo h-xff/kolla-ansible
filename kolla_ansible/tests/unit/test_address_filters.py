@@ -20,6 +20,7 @@ import jinja2
 
 from kolla_ansible.exception import FilterError
 from kolla_ansible.kolla_address import kolla_address
+from kolla_ansible.kolla_url import kolla_url
 from kolla_ansible.put_address_in_context import put_address_in_context
 
 from kolla_ansible.tests.unit.helpers import _to_bool
@@ -314,3 +315,38 @@ class TestKollaAddressFilter(unittest.TestCase):
             },
         })
         self.assertEqual(addr, kolla_address(context, 'api'))
+
+class TestKollaUrlFilter(unittest.TestCase):
+
+    def setUp(self):
+        # Bandit complains about Jinja2 autoescaping without nosec.
+        self.env = jinja2.Environment()  # nosec
+        self.env.filters['bool'] = _to_bool
+
+    def test_https_443(self):
+        protocol = 'https'
+        fqdn = 'kolla.external'
+        port = 443
+        path = '/v2'
+        self.assertEqual("https://kolla.external/v2", kolla_url(fqdn, protocol, port, path))
+
+    def test_http_80(self):
+        protocol = 'http'
+        fqdn = 'kolla.external'
+        port = 80
+        path = '/v2'
+        self.assertEqual("http://kolla.external/v2", kolla_url(fqdn, protocol, port, path))
+
+    def test_https_8443(self):
+        protocol = 'https'
+        fqdn = 'kolla.external'
+        port = 8443
+        path = '/v2'
+        self.assertEqual("https://kolla.external:8443/v2", kolla_url(fqdn, protocol, port, path))
+
+    def test_http_8080(self):
+        protocol = 'http'
+        fqdn = 'kolla.external'
+        port = 8080
+        path = '/v2'
+        self.assertEqual("http://kolla.external:8080/v2", kolla_url(fqdn, protocol, port, path))
