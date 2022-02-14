@@ -59,6 +59,8 @@
         - name: Extract MariaDB service WSREP sync status
           set_fact:
             mariadb_sync_status: "{{ check_mariadb_sync_status.stdout.split('\t')[1] }}"
+          tags:
+            - skip_ansible_lint
       when:
         - groups.mariadb_port_alive_True is defined
         - inventory_hostname in groups.mariadb_port_alive_True
