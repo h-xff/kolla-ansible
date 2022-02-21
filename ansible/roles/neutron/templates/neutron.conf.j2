@@ -103,6 +103,7 @@ lock_path = /var/lib/neutron/tmp
 
 [agent]
 root_helper = sudo neutron-rootwrap /etc/neutron/rootwrap.conf
+debug_iptables_rules =  True
 
 [database]
 connection = mysql+pymysql://{{ neutron_database_user }}:{{ neutron_database_password }}@{{ neutron_database_address }}/{{ neutron_database_name }}
@@ -195,7 +196,7 @@ cafile = {{ openstack_cacert }}
 region_name = {{ openstack_region_name }}
 
 [privsep]
-helper_command=sudo neutron-rootwrap /etc/neutron/rootwrap.conf privsep-helper
+helper_command=sudo neutron-rootwrap /etc/neutron/rootwrap.conf privsep-helper -d --log-dir /var/log/kolla/neutron --log-file /var/log/kolla/neutron/helper.log --watch-log-file
 
 {% if enable_neutron_infoblox_ipam_agent | bool %}
 [infoblox]
