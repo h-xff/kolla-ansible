@@ -42,10 +42,11 @@
   tasks:
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
-    - name: Install gawk and Python modules
+    - name: Install gawk, hostname and Python modules
       package:
         name:
           - gawk
+          - hostname
           - python3-pip
           - python3-setuptools
           - python3-wheel
@@ -82,6 +83,18 @@
       hostname:
         name: "{{ inventory_hostname }}"
       become: true
+      when: ansible_facts.distribution != "openEuler"
+
+    # NOTE(wxy): hostname module doesn't work on openEuler
+    - name: set new hostname based on ansible inventory file
+      shell: |
+        cat << EOF >  /etc/hostname
+        {{ inventory_hostname }}
+        EOF
+
+        hostname {{ inventory_hostname }}
+      become: true
+      when: ansible_facts.distribution == "openEuler"
 
     - name: Wait for ntp time sync
       command: timedatectl status
