@@ -82,6 +82,28 @@
       hostname:
         name: "{{ inventory_hostname }}"
       become: true
+      when: ansible_facts.distribution != "openEuler"
+
+    - name: Fix up for openEuler
+      shell:
+        cmd: |
+          # 1. hostname module doesn't work on openEuler
+          dnf install -y hostname
+
+          cat << EOF >>  /etc/hosts
+          127.0.0.1 {{ inventory_hostname }}
+          EOF
+
+          hostname {{ inventory_hostname }}
+
+          # 2. docker and python3-docker is missing on openEuler
+          dnf install -y docker python3-docker
+
+          # 3. Let NTP work on openEuler
+          timedatectl show-timesync
+          ping -c 4 time1.google.com
+      become: true
+      when: ansible_facts.distribution == "openEuler"
 
     - name: Wait for ntp time sync
       command: timedatectl status
