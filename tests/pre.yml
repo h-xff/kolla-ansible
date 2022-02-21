@@ -82,6 +82,32 @@
       hostname:
         name: "{{ inventory_hostname }}"
       become: true
+      when: ansible_facts.distribution != "openEuler"
+
+    # NOTE(wxy): There are some issues on openEuler, fix them by hand.
+    # 1. hostname module doesn't work on openEuler
+    # 2. docker, python3-docker and selinux-policy is missing on openEuler
+    # 3. NTP sync doesn't work by default
+
+    - name: Fix up for openEuler
+      shell:
+        cmd: |
+          set -x
+          dnf install -y hostname
+
+          cat << EOF >>  /etc/hosts
+          127.0.0.1 {{ inventory_hostname }}
+          {{ nodepool.private_ipv4 }} {{ inventory_hostname }}
+          {{ api_network_prefix }}{{ groups['all'].index(inventory_hostname) + 1 }} {{ inventory_hostname }}
+          EOF
+
+          hostnamectl set-hostname {{ inventory_hostname }}
+
+          dnf install -y docker python3-docker selinux-policy
+
+          timedatectl show-timesync
+      become: true
+      when: ansible_facts.distribution == "openEuler"
 
     - name: Wait for ntp time sync
       command: timedatectl status
