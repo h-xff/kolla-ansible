@@ -101,6 +101,50 @@
         name: "{{ inventory_hostname }}"
         use: systemd
       become: true
+      when: ansible_facts.distribution != 'openEuler'
+
+    # NOTE(wxy): There are some issues on openEuler, fix them by hand.
+    # 1. ipables-legacy is used by default.
+    # 2. some package are not installed by default.
+    # 3. Ansible hostname module doesn't work on openEuler.
+    # 4. NTP sync doesn't work by default.
+    - block:
+        # The centos stream 8 in container uses iptables-nft while the host
+        # openEuler uses iptables-legacy by default. We should update openEuler
+        # to keep iptables the same.
+        # Ubuntu 20.04 container OS uses iptables-legacy by default. It works
+        # well on openEuler.
+        - name: Set iptables from legacy to nft for centos stream container
+          shell:
+            cmd: |
+              dnf install -y iptables-nft
+              iptables-save  > iptables.txt
+              iptables-nft-restore < iptables.txt
+              update-alternatives --set iptables /usr/sbin/iptables-nft
+          become: true
+          when: base_distro == 'centos'
+
+        - name: Install the missing package for openEuler
+          package:
+            name:
+              - hostname
+              - docker
+              - python3-docker
+              - selinux-policy
+          become: true
+
+        - name: Fix up for hostname and ntp service
+          shell:
+            cmd: |
+              cat << EOF >>  /etc/hosts
+              127.0.0.1 localhost
+              {{ nodepool.private_ipv4 }} {{ ansible_facts.hostname }}
+              EOF
+              hostnamectl set-hostname {{ inventory_hostname }}
+
+              timedatectl show-timesync
+          become: true
+      when: ansible_facts.distribution == 'openEuler'
 
     - name: Wait for ntp time sync
       command: timedatectl status
@@ -109,3 +153,5 @@
       until: "'synchronized: yes' in timedatectl_status.stdout"
       retries: 90
       delay: 10
+
+
