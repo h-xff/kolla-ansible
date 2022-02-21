@@ -226,6 +226,8 @@ function test_instance_boot {
     attach_fip kolla_boot_test ${fip_addr}
     echo "SUCCESS: Floating ip allocation"
 
+    sleep 36000
+
     echo "TESTING: PING&SSH to floating ip"
     test_ssh kolla_boot_test ${fip_addr}
     echo "SUCCESS: PING&SSH to floating ip"
