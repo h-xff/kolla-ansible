@@ -1,5 +1,5 @@
 ---
-{% if ansible_os_family == 'Debian' %}
+{% if ansible_os_family == 'Debian' or ansible_facts.distribution == "openEuler" %}
 # Force the use of python3 on Debian and Ubuntu remote hosts. These distros
 # typically have an unversioned Python interpreter which links to python2.7.
 ansible_python_interpreter: /usr/bin/python3
@@ -195,3 +195,7 @@ octavia_amp_flavor:
 octavia_network_type: "tenant"
 {% endif %}
 
+{% if ansible_facts.distribution == "openEuler" %}
+enable_docker_repo: "False"
+change_selinux: "False"
+{% endif %}
