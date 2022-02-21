@@ -26,6 +26,7 @@ Kolla Ansible supports the following host Operating Systems (OS):
 * RHEL 8 (deprecated)
 * Rocky Linux 8
 * Ubuntu Focal (20.04)
+* openEuler 20.03 LTS SP2
 
 Supported container images
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
