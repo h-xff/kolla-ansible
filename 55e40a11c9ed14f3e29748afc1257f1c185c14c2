@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "13f4d82f_6d2f3808",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 135
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-02-23T10:17:14Z",
+      "side": 1,
+      "message": "I think we need a rethink.\n\n* I don\u0027t think we can expose the HAProxy admin socket unauthenticated via TCP\n\n* openstack-ansible suggests they use separate certs for each load balancer. That would avoid the sync, and greatly simplify the design. We could also use a unix admin socket. See https://docs.openstack.org/openstack-ansible/latest/user/security/ssl-certificates.html#certbot-certificates and https://opendev.org/openstack/openstack-ansible-haproxy_server\n\n* we need to store the certs on disk, as well as dynamically updating HAProxy. This would be a lot easier if we only had to update the local HAproxy\n\n* the bootstrapping process seems clumsy, and it concerns me that a reconfigure doesn\u0027t work. A colleague suggested using certbot standalone mode to bootstrap when we don\u0027t have certificates.That could be fiddly, but either way, I\u0027d like to see a clean, documented way to bootstrap this (that ensures we don\u0027t overwrite the LE certs with our own self-signed ones). It might involve getting HAProxy running first to bootstrap LE, then running another deploy with everything else.\n\n* the internal API support doesn\u0027t seem that useful to me, and if we\u0027re going to iterate the design then it might be easier to remove it\n\nOverall, I\u0027d like to see a written plan for the approach, that a few people can agree on - we should have enough context at this point to agree on a design.",
+      "revId": "55e40a11c9ed14f3e29748afc1257f1c185c14c2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67e2adf1_ebdf70db",
+        "filename": "ansible/roles/letsencrypt/templates/update-external-haproxy-cert.sh.j2",
+        "patchSetId": 135
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-02-23T10:17:14Z",
+      "side": 1,
+      "message": "From https://www.haproxy.com/blog/dynamic-ssl-certificate-storage-in-haproxy/:\n\nAlthough updating a certificate in memory means you don’t need to reload HAProxy, it’s a good idea to store the file on the HAProxy server so that when you do perform a restart or reload, HAProxy will pick up the new file at startup, rather than reverting back to a stale version that’s still on disk. There are a number of ways to do this, such as by using Rsync, SCP, or SFTP to transfer the files to the remote HAProxy server. For example, you could use this one-line SCP command to do it:\n\nscp new_certificate.pem username@172.25.0.10:/etc/haproxy/certs/site.pem",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 137
+      },
+      "revId": "55e40a11c9ed14f3e29748afc1257f1c185c14c2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a816e17a_ea42eb24",
+        "filename": "tests/start-pebble.sh",
+        "patchSetId": 135
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-02-23T10:17:14Z",
+      "side": 1,
+      "message": "So we have the CA cert here. Can\u0027t we add it to the trust store?",
+      "range": {
+        "startLine": 26,
+        "startChar": 8,
+        "endLine": 26,
+        "endChar": 30
+      },
+      "revId": "55e40a11c9ed14f3e29748afc1257f1c185c14c2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
