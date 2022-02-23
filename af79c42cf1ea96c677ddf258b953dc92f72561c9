@@ -68,6 +68,24 @@
       "parentUuid": "5d29ce25_a0d0319f",
       "revId": "af79c42cf1ea96c677ddf258b953dc92f72561c9",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "21ef16e8_a8370fb7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 21
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-02-23T09:20:53Z",
+      "side": 1,
+      "message": "From the tenks VMs. They should end up in /var/log/kolla/tenks.\n\nAlthough checking ironic conductor logs (usually the best place to start), I find it didn\u0027t get that far:\n\n2022-02-22 13:08:30.710 9 ERROR ironic.drivers.modules.image_cache [req-3be8b906-46ff-452e-ae5f-15eb57adfcb9 2c676403b64f4b5ca3d5aa68b3d5964a 5950854c2ac54adb9b07857d0327e2e5 - default default] Could not link image ec835445-e7a9-4be2-b60c-baa290f933ed from /tftpboot/master_images/ec835445-e7a9-4be2-b60c-baa290f933ed.converted to /httpboot/f85cca57-20f9-414c-a5ec-8d94ac8f180b/deploy_kernel, error: [Errno 18] Invalid cross-device link: \u0027/tftpboot/master_images/ec835445-e7a9-4be2-b60c-baa290f933ed.converted\u0027 -\u003e \u0027/httpboot/f85cca57-20f9-414c-a5ec-8d94ac8f180b/deploy_kernel\u0027: OSError: [Errno 18] Invalid cross-device link: \u0027/tftpboot/master_images/ec835445-e7a9-4be2-b60c-baa290f933ed.converted\u0027 -\u003e \u0027/httpboot/f85cca57-20f9-414c-a5ec-8d94ac8f180b/deploy_kernel\u0027\n\nThis must mean that standard PXE boot is broken with the direct deploy driver. Let\u0027s see if we can get it working with iPXE and come back to that. (note this in ironic.conf.j2)\n\n{% if enable_ironic_ipxe | bool %}\n{# NOTE(mgoddard): iPXE uses the TFTP image cache (tftp_master_path, default\n   /tftpboot/master_images), in which images get hard linked to the http_root\n   directory (/httpboot). These must be on the same device, but /httpboot and\n   /tftpboot live in separate Docker volumes. Override the default paths for\n   iPXE to place them both in /httpboot. This prevents mixing PXE and iPXE. #}\ntftp_root \u003d /httpboot\ntftp_master_path \u003d /httpboot/master_images\ntftp_server \u003d {{ api_interface_address }}\n{% endif %}",
+      "parentUuid": "8833a0df_8d673546",
+      "revId": "af79c42cf1ea96c677ddf258b953dc92f72561c9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
