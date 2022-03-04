@@ -15,3 +15,14 @@
   with_items:
     - ironic_pxe
     - ironic_ipxe
+
+# NOTE(yoctozepto): Remove this task in Zed.
+- name: Remove old Ironic containers
+  become: true
+  kolla_docker:
+    action: "stop_container_and_remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items:
+    - ironic_pxe
+    - ironic_ipxe
