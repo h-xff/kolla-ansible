@@ -66,14 +66,14 @@ You may optionally pass extra kernel parameters to the inspection kernel using:
 
 in ``/etc/kolla/globals.yml``.
 
-Configure iPXE HTTP server port (optional)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The port used for the iPXE webserver is controlled via ``ironic_ipxe_port`` in
-``/etc/kolla/globals.yml``:
+Configure conductor's HTTP server port (optional)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The port used for conductor's HTTP server is controlled via
+``ironic_http_port`` in ``/etc/kolla/globals.yml``:
 
 .. code-block:: yaml
 
-    ironic_ipxe_port: "8089"
+    ironic_http_port: "8089"
 
 Revert to plain PXE (not recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -97,7 +97,7 @@ alternatives) around:
    [DEFAULT]
    enabled_boot_interfaces = pxe
 
-When iPXE booting is enabled, the ``ironic_ipxe`` container is used to serve
+When iPXE booting is enabled, the ``ironic_http`` container is used to serve
 the iPXE boot images as described below. Regardless of that setting, the
 same container is used to support the ``direct`` deploy interface.
 
