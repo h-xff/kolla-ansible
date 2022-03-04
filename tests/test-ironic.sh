@@ -19,8 +19,6 @@ function test_ironic_logged {
     openstack baremetal driver list
     openstack baremetal node list
     openstack baremetal port list
-    # Ironic Inspector API
-    openstack baremetal introspection rule list
 
     openstack baremetal node show tk0
     openstack baremetal node power off tk0
