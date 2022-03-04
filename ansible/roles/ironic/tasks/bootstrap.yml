@@ -53,9 +53,9 @@
 
 - import_tasks: bootstrap_service.yml
 
-- name: Running Ironic-PXE bootstrap container
+- name: Running ironic-tftp bootstrap container
   vars:
-    ironic_pxe: "{{ ironic_services['ironic-pxe'] }}"
+    ironic_tftp: "{{ ironic_services['ironic-tftp'] }}"
   become: true
   kolla_docker:
     action: "start_container"
@@ -64,10 +64,10 @@
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ ironic_pxe.image }}"
+    image: "{{ ironic_tftp.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_ironic_pxe"
+    name: "bootstrap_ironic_tftp"
     restart_policy: no
-    volumes: "{{ ironic_pxe.volumes }}"
-  when: inventory_hostname in groups[ironic_pxe.group]
+    volumes: "{{ ironic_tftp.volumes }}"
+  when: inventory_hostname in groups[ironic_tftp.group]
