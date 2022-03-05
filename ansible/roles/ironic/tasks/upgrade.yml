@@ -4,3 +4,14 @@
 
 - include_tasks: legacy_upgrade.yml
   when: not ironic_enable_rolling_upgrade | bool
+
+# TODO(yoctozepto): Remove this task in Zed.
+- name: Remove old Ironic volumes
+  become: true
+  kolla_docker:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  with_items:
+    - ironic_pxe
+    - ironic_ipxe
