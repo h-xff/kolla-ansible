@@ -36,9 +36,9 @@ Inspector inspection network:
    ironic_dnsmasq_default_gateway: 192.168.5.1
 
 In the same file, specify the PXE bootloader file for Ironic Inspector. The
-file is relative to the ``/tftpboot`` directory. The default is ``pxelinux.0``,
-and should be correct for x86 systems. Other platforms may require a different
-value, for example aarch64 on Debian requires
+file is relative to the ``/var/lib/ironic/tftpboot`` directory. The default is
+``pxelinux.0``, and should be correct for x86 systems. Other platforms may
+require a differentvalue, for example aarch64 on Debian requires
 ``debian-installer/arm64/bootnetaa64.efi``.
 
 .. code-block:: yaml
@@ -79,27 +79,22 @@ Revert to plain PXE (not recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Starting with Yoga, Ironic has changed the default PXE from plain PXE to iPXE.
 Kolla Ansible follows this upstream decision but allows users to revert to
-plain PXE. Please note Kolla Ansible does not support plain PXE and iPXE at the
-same time - the user must choose one.
+the previous default of plain PXE.
 
-If you have to revert to plain iPXE, set:
+If you have to revert to plain PXE as default, set the following in
+``/etc/kolla/globals.yml``:
 
 .. code-block:: yaml
 
    enable_ironic_ipxe: "no"
 
-And also remove ``ipxe`` from the ``enabled_boot_interfaces`` in
-``/etc/kolla/config/ironic.conf``, leaving only ``pxe`` (and possibly other
-alternatives) around:
+And also set ``pxe`` as ``default_boot_interface`` in
+``/etc/kolla/config/ironic.conf``:
 
 .. code-block:: yaml
 
    [DEFAULT]
-   enabled_boot_interfaces = pxe
-
-When iPXE booting is enabled, the ``ironic_ipxe`` container is used to serve
-the iPXE boot images as described below. Regardless of that setting, the
-same container is used to support the ``direct`` deploy interface.
+   default_boot_interface = pxe
 
 Attach ironic to external keystone (optional)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
