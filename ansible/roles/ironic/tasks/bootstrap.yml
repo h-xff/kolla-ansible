@@ -69,5 +69,6 @@
       BOOTSTRAP:
     name: "bootstrap_ironic_pxe"
     restart_policy: no
-    volumes: "{{ ironic_pxe.volumes }}"
+    # NOTE(yoctozepto): For bootstrap we need the Ironic volume writable.
+    volumes: "{{ (ironic_pxe.volumes | select('ne', 'ironic:/var/lib/ironic:ro')) + ['ironic:/var/lib/ironic'] }}"
   when: inventory_hostname in groups[ironic_pxe.group]
