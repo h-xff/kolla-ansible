@@ -95,9 +95,37 @@
         ceph_osd_storetype: bluestore
 
 - job:
+    name: kolla-ansible-centos8s-source-ceph
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8s-multi
+    timeout: 9000
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: ceph
+    host-vars:
+      primary:
+        ceph_osd_storetype: filestore
+      secondary1:
+        ceph_osd_storetype: bluestore
+      secondary2:
+        ceph_osd_storetype: bluestore
+
+- job:
     name: kolla-ansible-centos-source-mariadb
     parent: kolla-ansible-base
     nodeset: kolla-ansible-centos-multi
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: mariadb
+
+- job:
+    name: kolla-ansible-centos8s-source-mariadb
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8s-multi
     voting: false
     vars:
       base_distro: centos
@@ -176,9 +204,24 @@
       base_distro: centos
 
 - job:
+    name: kolla-ansible-centos8s-source-bifrost
+    parent: kolla-ansible-bifrost-base
+    nodeset: kolla-ansible-centos8s
+    vars:
+      base_distro: centos
+
+- job:
     name: kolla-ansible-centos-source-zun
     parent: kolla-ansible-zun-base
     nodeset: kolla-ansible-centos-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-centos8s-source-zun
+    parent: kolla-ansible-zun-base
+    nodeset: kolla-ansible-centos8s-multi
     vars:
       base_distro: centos
       install_type: source
@@ -195,6 +238,14 @@
     name: kolla-ansible-centos-source-swift
     parent: kolla-ansible-swift-base
     nodeset: kolla-ansible-centos-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-centos8s-source-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-centos8s-multi
     vars:
       base_distro: centos
       install_type: source
@@ -219,9 +270,28 @@
       scenario: scenario_nfv
 
 - job:
+    name: kolla-ansible-centos8s-source-scenario-nfv
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8s-multi
+    description: CI scenario to test NFV orchestration
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: scenario_nfv
+
+- job:
     name: kolla-ansible-centos-source-ironic
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-centos
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-centos8s-source-ironic
+    parent: kolla-ansible-ironic-base
+    nodeset: kolla-ansible-centos8s
     vars:
       base_distro: centos
       install_type: source
@@ -273,6 +343,16 @@
       scenario: masakari
 
 - job:
+    name: kolla-ansible-centos8s-source-masakari
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8s
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: masakari
+
+- job:
     name: kolla-ansible-centos-source-cells
     parent: kolla-ansible-base
     nodeset: kolla-ansible-centos-multi
@@ -283,9 +363,27 @@
       scenario: cells
 
 - job:
+    name: kolla-ansible-centos8s-source-cells
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos8s-multi
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      scenario: cells
+
+- job:
     name: kolla-ansible-centos-source-prometheus-efk
     parent: kolla-ansible-prometheus-efk-base
     nodeset: kolla-ansible-centos
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-centos8s-source-prometheus-efk
+    parent: kolla-ansible-prometheus-efk-base
+    nodeset: kolla-ansible-centos8s
     vars:
       base_distro: centos
       install_type: source
