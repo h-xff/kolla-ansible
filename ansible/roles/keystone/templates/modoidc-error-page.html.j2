@@ -1,0 +1,26 @@
+<html>
+        <head>
+                <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+                <script>
+                        jQuery(document).ready(function(){
+                                var redirect_function = function(){
+                                        var full_error_message = jQuery('p:nth-child(6)').html();
+                                        var full_url = full_error_message.split(": ")[1];
+                                        var full_horizon_url_sso = full_url.split("=")[1];
+                                        var horizon_url = full_horizon_url_sso.replace("/auth/websso/", "");
+                                        jQuery(location).attr("href", horizon_url);
+                                };
+                                setTimeout(redirect_function, {{ modoidc_error_page_retry_login_delay_milliseconds }});
+                        });
+                </script>
+        </head>
+        <body>
+                </br>
+                <p>It seems that an error happened during the login process. You might have taken too long to execute the login.</p>
+                <p>You will be redirected again. Wait a few seconds please.</p>
+
+                </br>
+                <p>Error: %s</p>
+                <p>%s</p>
+        </body>
+</html>
