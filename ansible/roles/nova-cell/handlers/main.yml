@@ -118,12 +118,14 @@
 # The SASL user needs to exist in order for nova-compute to start successfully.
 - name: Create libvirt SASL user
   become: true
-  shell: >
-    set -o pipefail && \
-    echo {{ libvirt_sasl_password }} | \
-    docker exec -i nova_libvirt saslpasswd2 -c -p -a libvirt {{ libvirt_sasl_authname }}
+  shell:
+    cmd: >
+      set -o pipefail &&
+      echo {{ libvirt_sasl_password }} |
+      docker exec -i nova_libvirt
+      saslpasswd2 -c -p -a libvirt {{ libvirt_sasl_authname }}
+    executable: /bin/bash
   changed_when: true
-  no_log: true
 
 - name: Restart nova-compute container
   vars:
