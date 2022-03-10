@@ -1,4 +1,5 @@
 #!/bin/bash
+#TEST
 
 set -o xtrace
 set -o errexit
