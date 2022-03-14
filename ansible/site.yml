@@ -119,170 +119,235 @@
             name: aodh
             tasks_from: loadbalancer
           tags: aodh
-          when: enable_aodh | bool
+          when:
+            - enable_aodh | bool
+            - inventory_hostname in groups['aodh']
         - include_role:
             name: barbican
             tasks_from: loadbalancer
           tags: barbican
-          when: enable_barbican | bool
+          when:
+            - enable_barbican | bool
+            - inventory_hostname in groups['barbican']
         - include_role:
             name: blazar
             tasks_from: loadbalancer
           tags: blazar
-          when: enable_blazar | bool
+          when:
+            - enable_blazar | bool
+            - inventory_hostname in groups['blazar']
         - include_role:
             name: ceph-rgw
             tasks_from: loadbalancer
           tags: ceph-rgw
-          when: enable_ceph_rgw | bool
+          when:
+            - enable_ceph_rgw | bool
+            - inventory_hostname in groups['ceph-rgw']
         - include_role:
             name: cinder
             tasks_from: loadbalancer
           tags: cinder
-          when: enable_cinder | bool
+          when:
+            - enable_cinder | bool
+            - inventory_hostname in groups['cinder']
         - include_role:
             name: cloudkitty
             tasks_from: loadbalancer
           tags: cloudkitty
-          when: enable_cloudkitty | bool
+          when:
+            - enable_cloudkitty | bool
+            - inventory_hostname in groups['cloudkitty']
         - include_role:
             name: cyborg
             tasks_from: loadbalancer
           tags: cyborg
-          when: enable_cyborg | bool
+          when:
+            - enable_cyborg | bool
+            - inventory_hostname in groups['cyborg']
         - include_role:
             name: designate
             tasks_from: loadbalancer
           tags: designate
-          when: enable_designate | bool
+          when:
+            - enable_designate | bool
+            - inventory_hostname in groups['designate']
         - include_role:
             name: elasticsearch
             tasks_from: loadbalancer
           tags: elasticsearch
-          when: enable_elasticsearch | bool
+          when:
+            - enable_elasticsearch | bool
+            - inventory_hostname in groups['elasticsearch']
         - include_role:
             name: freezer
             tasks_from: loadbalancer
           tags: freezer
-          when: enable_freezer | bool
+          when:
+            - enable_freezer | bool
+            - inventory_hostname in groups['freezer']
         - include_role:
             name: glance
             tasks_from: loadbalancer
           tags: glance
-          when: enable_glance | bool
+          when:
+            - enable_glance | bool
+            - inventory_hostname in groups['glance']
         - include_role:
             name: gnocchi
             tasks_from: loadbalancer
           tags: gnocchi
-          when: enable_gnocchi | bool
+          when:
+            - enable_gnocchi | bool
+            - inventory_hostname in groups['gnocchi']
         - include_role:
             name: grafana
             tasks_from: loadbalancer
           tags: grafana
-          when: enable_grafana | bool
+          when:
+            - enable_grafana | bool
+            - inventory_hostname in groups['grafana']
         - include_role:
             name: heat
             tasks_from: loadbalancer
           tags: heat
-          when: enable_heat | bool
+          when:
+            - enable_heat | bool
+            - inventory_hostname in groups['heat']
         - include_role:
             name: horizon
             tasks_from: loadbalancer
           tags: horizon
-          when: enable_horizon | bool
+          when:
+            - enable_horizon | bool
+            - inventory_hostname in groups['horizon']
         - include_role:
             name: influxdb
             tasks_from: loadbalancer
           tags: influxdb
-          when: enable_influxdb | bool
+          when:
+            - enable_influxdb | bool
+            - inventory_hostname in groups['influxdb']
         - include_role:
             name: ironic
             tasks_from: loadbalancer
           tags: ironic
-          when: enable_ironic | bool
+          when:
+            - enable_ironic | bool
+            - inventory_hostname in groups['ironic']
         - include_role:
             name: keystone
             tasks_from: loadbalancer
           tags: keystone
-          when: enable_keystone | bool
+          when:
+            - enable_keystone | bool
+            - inventory_hostname in groups['keystone']
         - include_role:
             name: kibana
             tasks_from: loadbalancer
           tags: kibana
-          when: enable_kibana | bool
+          when:
+            - enable_kibana | bool
+            - inventory_hostname in groups['kibana']
         - include_role:
             name: magnum
             tasks_from: loadbalancer
           tags: magnum
-          when: enable_magnum | bool
+          when:
+            - enable_magnum | bool
+            - inventory_hostname in groups['magnum']
         - include_role:
             name: manila
             tasks_from: loadbalancer
           tags: manila
-          when: enable_manila | bool
+          when:
+            - enable_manila | bool
+            - inventory_hostname in groups['manila']
         - include_role:
             name: mariadb
             tasks_from: loadbalancer
           tags: mariadb
-          when: enable_mariadb | bool or enable_external_mariadb_load_balancer | bool
+          when:
+            - enable_mariadb | bool or enable_external_mariadb_load_balancer | bool
+            - inventory_hostname in groups['mariadb']
         - include_role:
             name: masakari
             tasks_from: loadbalancer
           tags: masakari
-          when: enable_masakari | bool
+          when:
+            - enable_masakari | bool
+            - inventory_hostname in groups['masakari-api']
         - include_role:
             name: memcached
             tasks_from: loadbalancer
           tags: memcached
-          when: enable_memcached | bool
+          when:
+            - enable_memcached | bool
+            - inventory_hostname in groups['memcached']
         - include_role:
             name: mistral
             tasks_from: loadbalancer
           tags: mistral
-          when: enable_mistral | bool
+          when:
+            - enable_mistral | bool
+            - inventory_hostname in groups['mistral']
         - include_role:
             name: monasca
             tasks_from: loadbalancer
           tags: monasca
-          when: enable_monasca | bool
+          when:
+            - enable_monasca | bool
+            - inventory_hostname in groups['monasca']
         - include_role:
             name: murano
             tasks_from: loadbalancer
           tags: murano
-          when: enable_murano | bool
+          when:
+            - enable_murano | bool
+            - inventory_hostname in groups['murano']
         - include_role:
             name: neutron
             tasks_from: loadbalancer
           tags: neutron
-          when: enable_neutron | bool
+          when:
+            - enable_neutron | bool
+            - inventory_hostname in groups['neutron']
         - include_role:
             name: placement
             tasks_from: loadbalancer
           tags: placement
+          when: inventory_hostname in groups['placement']
         - include_role:
             name: nova
             tasks_from: loadbalancer
           tags:
             - nova
             - nova-api
-          when: enable_nova | bool
+          when:
+            - enable_nova | bool
+            - inventory_hostname in groups['nova-api']
         - include_role:
             name: nova-cell
             tasks_from: loadbalancer
           tags:
             - nova
             - nova-cell
-          when: enable_nova | bool
+          when:
+            - enable_nova | bool
+            - inventory_hostname in groups['nova-api']
         - include_role:
             name: octavia
             tasks_from: loadbalancer
           tags: octavia
-          when: enable_octavia | bool
+          when:
+            - enable_octavia | bool
+            - inventory_hostname in groups['octavia']
         - include_role:
             name: prometheus
             tasks_from: loadbalancer
           tags: prometheus
-          when: enable_prometheus | bool
+          when:
+            - enable_prometheus | bool
+            - inventory_hostname in groups['prometheus']
         - include_role:
             name: rabbitmq
             tasks_from: loadbalancer
@@ -290,57 +355,79 @@
           vars:
             role_rabbitmq_cluster_cookie:
             role_rabbitmq_groups:
-          when: enable_rabbitmq | bool or enable_outward_rabbitmq | bool
+          when:
+            - enable_rabbitmq | bool or enable_outward_rabbitmq | bool
+            - inventory_hostname in groups['rabbitmq']
         - include_role:
             name: sahara
             tasks_from: loadbalancer
           tags: sahara
-          when: enable_sahara | bool
+          when:
+            - enable_sahara | bool
+            - inventory_hostname in groups['sahara']
         - include_role:
             name: senlin
             tasks_from: loadbalancer
           tags: senlin
-          when: enable_senlin | bool
+          when:
+            - enable_senlin | bool
+            - inventory_hostname in groups['senlin']
         - include_role:
             name: skydive
             tasks_from: loadbalancer
           tags: skydive
-          when: enable_skydive | bool
+          when:
+            - enable_skydive | bool
+            - inventory_hostname in groups['skydive']
         - include_role:
             name: solum
             tasks_from: loadbalancer
           tags: solum
-          when: enable_solum | bool
+          when:
+            - enable_solum | bool
+            - inventory_hostname in groups['solum']
         - include_role:
             name: swift
             tasks_from: loadbalancer
           tags: swift
-          when: enable_swift | bool
+          when:
+            - enable_swift | bool
+            - inventory_hostname in groups['swift']
         - include_role:
             name: tacker
             tasks_from: loadbalancer
           tags: tacker
-          when: enable_tacker | bool
+          when:
+            - enable_tacker | bool
+            - inventory_hostname in groups['tacker']
         - include_role:
             name: trove
             tasks_from: loadbalancer
           tags: trove
-          when: enable_trove | bool
+          when:
+            - enable_trove | bool
+            - inventory_hostname in groups['trove']
         - include_role:
             name: vitrage
             tasks_from: loadbalancer
           tags: vitrage
-          when: enable_vitrage | bool
+          when:
+            - enable_vitrage | bool
+            - inventory_hostname in groups['vitrage']
         - include_role:
             name: watcher
             tasks_from: loadbalancer
           tags: watcher
-          when: enable_watcher | bool
+          when:
+            - enable_watcher | bool
+            - inventory_hostname in groups['watcher']
         - include_role:
             name: zun
             tasks_from: loadbalancer
           tags: zun
-          when: enable_zun | bool
+          when:
+            - enable_zun | bool
+            - inventory_hostname in groups['zun']
       when:
         - enable_haproxy | bool
         - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
