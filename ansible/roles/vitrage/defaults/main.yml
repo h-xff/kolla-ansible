@@ -51,6 +51,14 @@ vitrage_services:
     volumes: "{{ vitrage_persistor_default_volumes + vitrage_persistor_extra_volumes }}"
     dimensions: "{{ vitrage_persistor_dimensions }}"
     healthcheck: "{{ vitrage_persistor_healthcheck }}"
+  vitrage-snmp-parsing:
+    container_name: vitrage_snmp_parsing
+    group: vitrage-snmp-parsing
+    enabled: true
+    image: "{{ vitrage_snmp_parsing_image_full }}"
+    volumes: "{{ vitrage_snmp_parsing_default_volumes + vitrage_snmp_parsing_extra_volumes }}"
+    dimensions: "{{ vitrage_snmp_parsing_dimensions }}"
+    healthcheck: "{{ vitrage_snmp_parsing_healthcheck }}"
 
 ####################
 ## Database
@@ -86,11 +94,16 @@ vitrage_persistor_image: "{{ docker_registry ~ '/' if docker_registry else '' }}
 vitrage_persistor_tag: "{{ vitrage_tag }}"
 vitrage_persistor_image_full: "{{ vitrage_persistor_image }}:{{ vitrage_persistor_tag }}"
 
+vitrage_snmp_parsing_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ vitrage_install_type }}-vitrage-snmp-parsing"
+vitrage_snmp_parsing_tag: "{{ vitrage_tag }}"
+vitrage_snmp_parsing_image_full: "{{ vitrage_snmp_parsing_image }}:{{ vitrage_snmp_parsing_tag }}"
+
 vitrage_api_dimensions: "{{ default_container_dimensions }}"
 vitrage_notifier_dimensions: "{{ default_container_dimensions }}"
 vitrage_graph_dimensions: "{{ default_container_dimensions }}"
 vitrage_ml_dimensions: "{{ default_container_dimensions }}"
 vitrage_persistor_dimensions: "{{ default_container_dimensions }}"
+vitrage_snmp_parsing_dimensions: "{{ default_container_dimensions }}"
 
 vitrage_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 vitrage_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
@@ -157,6 +170,19 @@ vitrage_persistor_healthcheck:
   test: "{% if vitrage_persistor_enable_healthchecks | bool %}{{ vitrage_persistor_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ vitrage_persistor_healthcheck_timeout }}"
 
+vitrage_snmp_parsing_enable_healthchecks: "{{ enable_container_healthchecks }}"
+vitrage_snmp_parsing_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+vitrage_snmp_parsing_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+vitrage_snmp_parsing_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+vitrage_snmp_parsing_healthcheck_test: ["CMD-SHELL", "healthcheck_port vitrage-snmp-parsing {{ om_rpc_port }}"]
+vitrage_snmp_parsing_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+vitrage_snmp_parsing_healthcheck:
+  interval: "{{ vitrage_snmp_parsing_healthcheck_interval }}"
+  retries: "{{ vitrage_snmp_parsing_healthcheck_retries }}"
+  start_period: "{{ vitrage_snmp_parsing_healthcheck_start_period }}"
+  test: "{% if vitrage_snmp_parsing_enable_healthchecks | bool %}{{ vitrage_snmp_parsing_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ vitrage_snmp_parsing_healthcheck_timeout }}"
+
 vitrage_api_default_volumes:
   - "{{ node_config_directory }}/vitrage-api/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -187,6 +213,12 @@ vitrage_persistor_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/vitrage/vitrage:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/vitrage' if vitrage_dev_mode | bool else '' }}"
   - "kolla_logs:/var/log/kolla/"
+vitrage_snmp_parsing_default_volumes:
+  - "{{ node_config_directory }}/vitrage-snmp-parsing/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_os_family == 'Debian' else '' }}"
+  - "{{ kolla_dev_repos_directory ~ '/vitrage/vitrage:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/vitrage' if vitrage_dev_mode | bool else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 
 vitrage_extra_volumes: "{{ default_extra_volumes }}"
 vitrage_api_extra_volumes: "{{ vitrage_extra_volumes }}"
@@ -194,6 +226,7 @@ vitrage_notifier_extra_volumes: "{{ vitrage_extra_volumes }}"
 vitrage_graph_extra_volumes: "{{ vitrage_extra_volumes }}"
 vitrage_ml_extra_volumes: "{{ vitrage_extra_volumes }}"
 vitrage_persistor_extra_volumes: "{{ vitrage_extra_volumes }}"
+vitrage_snmp_parsing_extra_volumes: "{{ vitrage_extra_volumes }}"
 
 ####################
 # OpenStack

@@ -95,6 +95,20 @@
   notify:
     - Restart vitrage-graph container
 
+- name: Copying over snmp_parsing_conf.yaml file for service
+  vars:
+    service: "{{ vitrage_services['vitrage-snmp-parsing'] }}"
+  template:
+    src: "{{ node_custom_config }}/vitrage/snmp_parsing_conf.yaml"
+    dest: "{{ node_config_directory }}/vitrage-snmp-parsing/snmp_parsing_conf.yaml"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart vitrage-snmp-parsing container
+
 - name: Copying over existing policy file
   template:
     src: "{{ vitrage_policy_file_path }}"
