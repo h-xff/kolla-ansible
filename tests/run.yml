@@ -681,6 +681,23 @@
             cmd: tests/test-swift.sh
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'swift'
+
+        - block:
+            - name: Run deploy-tenks.sh script
+              command:
+                cmd: tests/deploy-tenks.sh
+                chdir: "{{ kolla_ansible_src_dir }}"
+              environment:
+                TENKS_VENV_PATH: "{{ ansible_env.HOME }}/tenks-venv"
+                TENKS_SRC_PATH: "{{ ansible_env.HOME }}/src/opendev.org/openstack/tenks"
+
+            - name: Run test-ironic.sh script
+              command:
+                cmd: tests/test-ironic.sh
+                chdir: "{{ kolla_ansible_src_dir }}"
+              environment:
+                TLS_ENABLED: "{{ tls_enabled }}"
+          when: scenario == "ironic"
       when: is_upgrade
 
     # Bifrost testing.
