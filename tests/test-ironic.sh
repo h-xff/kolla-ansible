@@ -54,7 +54,11 @@ function test_ironic_logged {
 
 function test_ironic {
     echo "Testing Ironic"
-    test_ironic_logged > /tmp/logs/ansible/test-ironic 2>&1
+    log_file=/tmp/logs/ansible/test-ironic
+    if [[ -f $log_file ]]; then
+        log_file=${log_file}-upgrade
+    fi
+    test_ironic_logged > $log_file 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Ironic failed. See ansible/test-ironic for details"

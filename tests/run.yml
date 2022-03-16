@@ -681,6 +681,14 @@
             cmd: tests/test-swift.sh
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'swift'
+
+        - name: Run test-ironic.sh script
+          command:
+            cmd: tests/test-ironic.sh
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            TLS_ENABLED: "{{ tls_enabled }}"
+          when: scenario == "ironic"
       when: is_upgrade
 
     # Bifrost testing.
