@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "458cc619_9fba7275",
+        "filename": "ansible/roles/cinder/tasks/external_ceph.yml",
+        "patchSetId": 11
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 34462
+      },
+      "writtenOn": "2022-03-18T09:09:08Z",
+      "side": 1,
+      "message": "Hi Michal,\n\nI also don\u0027t like it so we are off to a good start 😊 Let me try and explain the situation we find ourselves in.\n\nInstead of solely using the ansible `copy` or `template` module to move ceph.conf over to hosts like other roles (like glance) in cinder we use the custom `merge_configs` module.\n\nFor some important context: We use the `merge_configs` module as it allows operators to have `config/cinder/ceph.conf` as a global default for all cinder services, but there\u0027s a use case for maybe cinder-backup or something to use a different ceph cluster and therefore a different ceph.conf, so we also allow `config/cinder/cinder-backup/ceph.conf` so you can override it per cinder-service if you wish.\n\nNow the core problem is, `merge_configs` module acts like `copy` and *not* `template`. The solutions I saw were:\n\n1. No longer allow a global ceph.conf for all of cinder and make operators have only ceph.conf\u0027s for specific cinder-services. The obvious issue with this is that it\u0027s a major breaking change, IMHO probably a good change but a disruptive one. One really for a big wide kolla maintainers meeting.\n\n2. Implement optional `template` like functionality into the custom `merge_configs` module. I shyed away from this as it felt a bit daunting and I don\u0027t know how complicated it would be.\n\n3. Use the `merge_configs` module still but then not have it do the actual copy to the dest host and leave that to the `template` module which\u0027ll eval the jinja for us.\n\nI ended up going with 3. To address the git repo stuff (which is exactly why I\u0027m doing this change, I don\u0027t want dynamic ceph stuff inside of a git repo) I created a handler that then deletes the local file see `Clean up {{ item.key }}-ceph.conf` so by the end of a complete run you are left with a clean working directory. I only chose `{{ node_custom_config }}` as I didn\u0027t know where else to put such a tmp file.",
+      "parentUuid": "9950365e_0f5b58dd",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 3,
+        "endChar": 62
+      },
+      "revId": "6452cde1ebe8ea5491975c49f79bb5aacb03cffa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "968d540f_6aee0fb0",
         "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
         "patchSetId": 11
@@ -37,6 +61,30 @@
       "writtenOn": "2022-03-17T20:07:44Z",
       "side": 1,
       "message": "since we have that key locally, what is the gain of slurping it from one host (run_once) and extracting that in the more-or-less same manner?",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 85,
+        "endChar": 40
+      },
+      "revId": "6452cde1ebe8ea5491975c49f79bb5aacb03cffa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de3967d9_c7f45b67",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 11
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 34462
+      },
+      "writtenOn": "2022-03-18T09:09:08Z",
+      "side": 1,
+      "message": "We are not guaranteed have that key locally.\n\nThe driving reason for this proposed change is for exactly that. This change enables us to replace the key with a ansible lookup expression.\n\nSo instead of:\n\nkey \u003d abcd\n\nWe might hace:\n\nkey \u003d \"{{ lookup(\u0027hashi_vault\u0027, \u0027secret\u003dsecret/client.nova:value url\u003dhttp://vault.example.com:8200\u0027)}}\"\n\nUnless you know of another way to resolve that locally instead of what I do of waiting for another module (`template`) to do the work then read it please let me know.",
+      "parentUuid": "968d540f_6aee0fb0",
       "range": {
         "startLine": 76,
         "startChar": 0,
