@@ -1,0 +1,411 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02a06e4f_dfd6d9f8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "As a general comment, we can simplify solutions to some of the inline comments by requiring that tags are present (it should be of no concern to the users) and they are unique.",
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a10ac34_766944eb",
+        "filename": "ansible/roles/ironic/defaults/main.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "_default_lease_time (as it can be overridden per subnet)",
+      "range": {
+        "startLine": 256,
+        "startChar": 0,
+        "endLine": 256,
+        "endChar": 30
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38d8caa8_354ea37e",
+        "filename": "ansible/roles/ironic/tasks/precheck.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "we should check more properties of this variable, e.g., (1) if multiple subnets are used and at least one has gateway set, then tags must be used; (2) tags, if set, must be unique.",
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "205b9cc4_805a7577",
+        "filename": "ansible/roles/ironic/templates/ironic-dnsmasq.conf.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "we should probably prefix the user-provided tag with some prefix like subnet_ to avoid conflicts with what we introduce (e.g., setting \"efi\" as tag will trigger abnormal behaviour atm)",
+      "range": {
+        "startLine": 10,
+        "startChar": 18,
+        "endLine": 10,
+        "endChar": 26
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8903e97_0e5e9bfe",
+        "filename": "ansible/roles/ironic/templates/ironic-dnsmasq.conf.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "let\u0027s use a jinja2 variable in the loop to set this once",
+      "range": {
+        "startLine": 10,
+        "startChar": 69,
+        "endLine": 10,
+        "endChar": 129
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a12325dd_0d2dfe5d",
+        "filename": "ansible/roles/ironic/templates/ironic-dnsmasq.conf.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "what if I have a netmask but not tag? it will be silently ignored",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 94
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6f7e575_fb1abb30",
+        "filename": "ansible/roles/ironic/templates/ironic-dnsmasq.conf.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "The above code can be improved, eliminating the bug above and need for complex \"if\" structures by using jinja2 vars - I suggest you set prefix for tag (if present else empty) and then infix for possible netmask.",
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "776fc265_c77117df",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "It makes more sense to move all dnsmasq vars away.",
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91a6314e_a43e8acc",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "let\u0027s not mention this super legacy protocol",
+      "range": {
+        "startLine": 28,
+        "startChar": 33,
+        "endLine": 28,
+        "endChar": 39
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "826c05eb_defca7b8",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "a",
+      "range": {
+        "startLine": 36,
+        "startChar": 19,
+        "endLine": 36,
+        "endChar": 23
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2b94a4f3_4d7d65e6",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "DHCP relay is the proper term, let\u0027s not add alternatives to stop spreading their usage.",
+      "range": {
+        "startLine": 45,
+        "startChar": 31,
+        "endLine": 45,
+        "endChar": 48
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4169208e_3985fc93",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": ",",
+      "range": {
+        "startLine": 45,
+        "startChar": 62,
+        "endLine": 45,
+        "endChar": 63
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6ec8859c_a993be71",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "Mention tags are required when at least one gateway is set and there are multiple subnets.",
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50ee7378_c9c71afb",
+        "filename": "doc/source/reference/bare-metal/ironic-guide.rst",
+        "patchSetId": 7
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "globally",
+      "range": {
+        "startLine": 61,
+        "startChar": 57,
+        "endLine": 61,
+        "endChar": 66
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "973948a1_5a2c0db2",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 601,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": ", for example:",
+      "range": {
+        "startLine": 601,
+        "startChar": 63,
+        "endLine": 601,
+        "endChar": 75
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00fedf64_5242b7b9",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 601,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "drop \"the\"",
+      "range": {
+        "startLine": 601,
+        "startChar": 10,
+        "endLine": 601,
+        "endChar": 14
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f790aee_85c16b45",
+        "filename": "etc/kolla/globals.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 606,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "could use explaining what the tag means",
+      "range": {
+        "startLine": 606,
+        "startChar": 12,
+        "endLine": 606,
+        "endChar": 15
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02b90299_e59c2143",
+        "filename": "releasenotes/notes/ironic-inspector-routed-networks-b7c734d38b90c331.yaml",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "IP addresses",
+      "range": {
+        "startLine": 9,
+        "startChar": 56,
+        "endLine": 9,
+        "endChar": 60
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc4e0b06_e0e6093e",
+        "filename": "releasenotes/notes/ironic-inspector-routed-networks-b7c734d38b90c331.yaml",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-03-19T09:15:39Z",
+      "side": 1,
+      "message": "please use `` instead of \" (ditto all over the reno)",
+      "range": {
+        "startLine": 10,
+        "startChar": 45,
+        "endLine": 10,
+        "endChar": 46
+      },
+      "revId": "dabed869334b576ef30e7bf5e2e17734fe84e774",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
