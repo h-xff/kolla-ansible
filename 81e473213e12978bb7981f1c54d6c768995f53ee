@@ -53,6 +53,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0ddc675a_6a4ec9a3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2022-03-24T10:39:23Z",
+      "side": 1,
+      "message": "for poor souls who stumble upon this comment in the future, which is a reasonable question/assumption, to paraphrase the bug report:\n\ncrontab won\u0027t load LANG from the passed in ENV (via docker). LANG must be specified explicitly in your crontab, in order to be available for commands run via crontab.\n\nIt might be worth investigating if this is only an issue with the curator or also affects other software started via crontab inside kolla-ansible containers.\n\nIt might be also worth to add explicit integrationtests which check that a given cronjob really was successfully executed.\n\nas also said in the bugreport: crontab and containers are not a good match for each other in general, because crons assume a more or less standard unix system, e.g. the default mechanism to report errors in cron is via mail, but no mta or local mail delievery is configured in a standard docker container image, so you have to script some stuff to adapt oldschool crons to the modern container world.\n\nas can be seen in this example, there is not even a check or an error thrown, if the command run by crontab doesn\u0027t work.\n\na more suitable option than crontabs in general might be systemd-timers, as they are afaik more designed to also be run inside containers, but this would need a time consuming rearchitecture of kolla containers which might not be currently feasible.",
+      "parentUuid": "a8fcdb79_1fcb84f4",
+      "revId": "81e473213e12978bb7981f1c54d6c768995f53ee",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f7d2e157_77fe0e9c",
