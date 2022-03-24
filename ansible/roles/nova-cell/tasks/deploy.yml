@@ -16,6 +16,20 @@
 - name: Flush handlers
   meta: flush_handlers
 
+- name: Debug sasl user
+  become: true
+  shell:
+    cmd: >
+      docker exec -i nova_libvirt hostname -f &&
+      docker exec -i nova_libvirt
+      sasldblistusers2 -f /etc/libvirt/passwd.db
+    executable: /bin/bash
+  register: sasl_debug
+
+- name: Show debug output
+  debug:
+    var: sasl_debug
+
 - include_tasks: discover_computes.yml
   vars:
     # List of virtualised compute hypervisors in this Ansible play batch.
