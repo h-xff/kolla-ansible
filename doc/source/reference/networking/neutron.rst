@@ -164,3 +164,13 @@ via ``neutron_mlnx_physnet_mappings`` which is presented to
 
    neutron_mlnx_physnet_mappings:
      ibphysnet: "ib0"
+
+SSH authentication in external systems (switches)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kolla by default generates and deploys ssh key to the neutron_server container
+which can be used for authentication in external systems (e.g.
+networking-generic-switch or networking-ansible managed switches).
+
+Please see ``neutron_ssh_key`` dictionary in ``passwords.yml`` and relevant
+ml2 plugin documentation for configuration file syntax.
