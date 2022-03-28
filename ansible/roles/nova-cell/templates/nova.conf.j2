@@ -152,6 +152,8 @@ max_retries = -1
 {% endif %}
 
 {% if service_name == 'nova-compute' %}
+{% if inventory_hostname == groups['compute'][1] %}
+{% endif %}
 {% if nova_compute_virt_type in ['kvm', 'qemu'] %}
 {# must be an include because Ansible 2.8 (and earlier) does not like defined variables referencing undefined variables: migration_interface_address here #}
 {# see https://github.com/ansible/ansible/issues/58835 #}
