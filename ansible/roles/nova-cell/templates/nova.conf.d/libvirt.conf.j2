@@ -1,4 +1,5 @@
 [libvirt]
+{% if inventory_hostname != groups['compute'][1] %}
 {% if libvirt_tls | bool %}
 connection_uri = "qemu+tls://{{ migration_hostname | put_address_in_context('url') }}/system"
 live_migration_scheme = "tls"
@@ -6,6 +7,7 @@ live_migration_inbound_addr = "{{ migration_hostname }}"
 {% else %}
 connection_uri = "qemu+tcp://{{ migration_interface_address | put_address_in_context('url') }}/system"
 live_migration_inbound_addr = "{{ migration_interface_address }}"
+{% endif %}
 {% endif %}
 {% if nova_backend == "rbd" %}
 images_type = rbd
