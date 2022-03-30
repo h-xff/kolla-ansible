@@ -1,9 +1,13 @@
 ---
 - name: Check designate containers
   become: true
+  vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
   kolla_docker:
     action: "compare_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ item.value.container_name }}"
     image: "{{ item.value.image }}"
     volumes: "{{ item.value.volumes|reject('equalto', '')|list }}"
