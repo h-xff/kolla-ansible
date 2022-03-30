@@ -1,12 +1,15 @@
 ---
 - name: Restart designate-backend-bind9 container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-backend-bind9"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -17,12 +20,15 @@
 
 - name: Restart designate-api container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-api"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -33,12 +39,15 @@
 
 - name: Restart designate-central container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-central"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -49,12 +58,15 @@
 
 - name: Restart designate-producer container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-producer"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -65,12 +77,15 @@
 
 - name: Restart designate-mdns container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-mdns"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -81,12 +96,15 @@
 
 - name: Restart designate-worker container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-worker"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
@@ -97,12 +115,15 @@
 
 - name: Restart designate-sink container
   vars:
+    cacert:
+      REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     service_name: "designate-sink"
     service: "{{ designate_services[service_name] }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
     common_options: "{{ docker_common_options }}"
+    environment: "{% if openstack_cacert != '' %}{{ cacert }}{% else %}{{ undefined_var | default({}) }}{% endif %}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes|reject('equalto', '')|list }}"
