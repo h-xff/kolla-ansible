@@ -14,11 +14,11 @@
   register: container_facts
 
 - block:
+    # NOTE(mgoddard): Don't set pipefail here, since a lack of matches is a pass.
     - name: Check if there are any running VMs
       become: true
       shell:
         cmd: >
-          set -o pipefail &&
           pgrep -l qemu | awk '!/qemu-ga/  && !/qemu-img/ {print $1}'
       register: running_vms
 
