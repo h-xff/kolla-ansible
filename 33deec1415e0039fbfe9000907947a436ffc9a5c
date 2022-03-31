@@ -18,6 +18,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "194ec1e8_349a5f6b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25600
+      },
+      "writtenOn": "2022-03-31T12:06:28Z",
+      "side": 1,
+      "message": "I\u0027ve noticed a lot of places the this style for doing ternary operations,\n\n {{ \u0027primary_text_value\u0027 if (some_condition \u003d\u003d false) else \u0027alternate_text_value\u0027 }}\n\nand while foreign to me they seem to work just fine. But I got a bit curious when I came across this particular one. And it doesn\u0027t seem to work as intended, here\u0027s a quick test-case;\n\n ---\n - name: test\n   hosts: localhost\n   vars:\n     kolla_container_engine: docker\n     #docker_runtime_directory: /test\n   tasks:\n     - debug:\n         msg: \"Path: {{ docker_runtime_directory or \u0027/var/lib/docker\u0027 if \n kolla_container_engine\u003d\u003d\u0027docker\u0027 else \u0027/var/lib/containers/storage\u0027 }}\"\n\nShould this style perhaps be changed to\n\n {{ (kolla_container_engine \u003d\u003d \u0027docker\u0027) | ternary(docker_runtime_directory | default(\u0027/var/lib/docker\u0027), \u0027/var/lib/containers/storage\u0027) }}\n\nI\u0027m new to kolla-ansible, so just checking in. Really excited to see podman support! :)",
+      "revId": "33deec1415e0039fbfe9000907947a436ffc9a5c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f1137c69_f75a2617",
@@ -59,6 +76,29 @@
         "startChar": 0,
         "endLine": 13,
         "endChar": 52
+      },
+      "revId": "33deec1415e0039fbfe9000907947a436ffc9a5c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eeab4e60_19b75eb2",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 25600
+      },
+      "writtenOn": "2022-03-31T12:06:28Z",
+      "side": 1,
+      "message": "I get an error in this if `docker_runtime_directory` is not defined.\n\n\n {{ (kolla_container_engine \u003d\u003d \u0027docker\u0027) | ternary(docker_runtime_directory | default(\u0027/var/lib/docker\u0027), \u0027/var/lib/containers/storage\u0027) }}",
+      "range": {
+        "startLine": 45,
+        "startChar": 19,
+        "endLine": 45,
+        "endChar": 142
       },
       "revId": "33deec1415e0039fbfe9000907947a436ffc9a5c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
