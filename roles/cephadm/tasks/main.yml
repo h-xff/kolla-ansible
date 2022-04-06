@@ -1,11 +1,14 @@
 ---
 - include_tasks: pkg_{{ ansible_os_family | lower }}.yml
 
-- name: Install cephadm
+- name: Install cephadm packages
   package:
-    name: cephadm
+    name: "{{ item }}"
     state: present
   become: True
+  loop:
+    - cephadm
+    - ceph-common
 
 - name: Ensure /etc/ceph exists
   file:
@@ -67,39 +70,29 @@
 
 - name: Check Ceph Orchestrator state
   command:
-    cmd: >
-         cephadm shell --
-         ceph orch status --detail
+    cmd: ceph orch status --detail
   become: True
 
 - name: Apply cluster spec
   command:
-    cmd: >
-         cephadm shell --
-         ceph orch apply -i /var/run/ceph/cluster.yml
+    cmd: ceph orch apply -i /var/run/ceph/{{ ceph_fsid }}/cluster.yml
   become: True
 
 - name: Add osds
   command:
-    cmd: >
-         cephadm shell --
-         ceph orch daemon add osd {{ item }}
+    cmd: ceph orch daemon add osd {{ item }}
   become: True
   loop: "{{ cephadm_ceph_osd_devices }}"
 
 - name: Create and initialise pools for OpenStack services
   command:
-    cmd: >
-         cephadm shell --
-         ceph osd pool create {{ item }}
+    cmd: ceph osd pool create {{ item }}
   with_items: "{{ cephadm_ceph_pools }}"
   become: true
 
 - name: Create users for OpenStack services
   command:
-    cmd: >
-         cephadm shell --
-         ceph auth get-or-create {{ item }}
+    cmd: ceph auth get-or-create {{ item }}
   become: true
   with_items: "{{ cephadm_ceph_users }}"
 
@@ -117,5 +110,5 @@
 
 - name: Check ceph health
   command:
-    cmd: cephadm shell -- ceph health detail
+    cmd: ceph health detail
   become: True
