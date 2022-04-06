@@ -83,9 +83,10 @@
   command:
     cmd: >
          cephadm shell --
-         ceph orch daemon add osd {{ item }}
+         {% for osd in cephadm_ceph_osd_devices %}
+         ceph orch daemon add osd {{ osd }} {% if not loop.last %}&&{% endif %}
+         {% endfor %}
   become: True
-  loop: "{{ cephadm_ceph_osd_devices }}"
 
 - name: Create and initialise pools for OpenStack services
   command:
