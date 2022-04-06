@@ -85,6 +85,8 @@ database_user: "root"
 database_port: "3306"
 database_connection_recycle_time: 10
 database_max_pool_size: 1
+database_enable_tls: "{{ mariadb_enable_tls | bool }}"
+database_cacert: "{{ mariadb_cacert }}"
 
 
 ####################
@@ -1092,6 +1094,10 @@ use_preconfigured_databases: "no"
 # whether to use a common, preconfigured user
 # for all component databases
 use_common_mariadb_user: "no"
+
+# Whether to enable TLS for MariaDB.
+mariadb_enable_tls: false
+mariadb_cacert: "/etc/ssl/certs/{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
 
 ############
 # Prometheus

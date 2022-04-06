@@ -7,7 +7,12 @@
   command: >
     docker exec {{ mariadb_service.container_name }}
     mysql -h {{ database_address }} -P {{ database_port }}
-    -u {{ mariadb_shard_database_user }} -p{{ database_password }} -e 'show databases;'
+    -u {{ mariadb_shard_database_user }} -p{{ database_password }}
+    {% if mariadb_enable_tls | bool %}
+    --ssl-verify-server-cert
+    {% if mariadb_cacert %}--ssl-ca={{ mariadb_cacert }}{% endif %}
+    {% endif %}
+    -e 'show databases;'
   register: result
   until: result is success
   changed_when: False
