@@ -83,9 +83,8 @@
   command:
     cmd: >
          cephadm shell --
-         ceph orch daemon add osd {{ item }}
+         ceph orch daemon add osd {{ cephadm_ceph_osd_devices | join(' ') }}
   become: True
-  loop: "{{ cephadm_ceph_osd_devices }}"
 
 - name: Create and initialise pools for OpenStack services
   command:
