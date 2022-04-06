@@ -86,6 +86,8 @@
          ceph orch daemon add osd {{ item }}
   become: True
   loop: "{{ cephadm_ceph_osd_devices }}"
+  loop_control:
+    pause: 5
 
 - name: Create and initialise pools for OpenStack services
   command:
