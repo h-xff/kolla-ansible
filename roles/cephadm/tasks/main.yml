@@ -86,13 +86,17 @@
          ceph orch daemon add osd {{ item }}
   become: True
   loop: "{{ cephadm_ceph_osd_devices }}"
+  loop_control:
+    pause: 5
 
 - name: Create and initialise pools for OpenStack services
   command:
     cmd: >
          cephadm shell --
          ceph osd pool create {{ item }}
-  with_items: "{{ cephadm_ceph_pools }}"
+  loop: "{{ cephadm_ceph_pools }}"
+  loop_control:
+    pause: 5
   become: true
 
 - name: Create users for OpenStack services
@@ -101,7 +105,9 @@
          cephadm shell --
          ceph auth get-or-create {{ item }}
   become: true
-  with_items: "{{ cephadm_ceph_users }}"
+  loop: "{{ cephadm_ceph_users }}"
+  loop_control:
+    pause: 5
 
 # TODO(mnasiadka): Fix merge_configs to support tabs
 - name: Generate ceph.conf without tabs
