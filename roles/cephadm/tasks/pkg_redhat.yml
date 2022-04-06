@@ -6,6 +6,13 @@
     recurse: yes
   become: True
 
+- name: Enable EPEL
+  yum_repository:
+    name: epel
+    enabled: true
+    state: present
+  become: True
+
 - name: Enable Ceph base yum repository
   yum_repository:
     name: "{{ item.shortname }}"
