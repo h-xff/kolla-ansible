@@ -21,6 +21,7 @@ mariadb_services:
           - "timeout server 3600s"
           - "{% if enable_mariadb_clustercheck | bool %}option httpchk{% endif %}"
         custom_member_list: "{{ internal_haproxy_members.split(';') }}"
+        tls_frontend: "{{ mariadb_enable_tls | bool }}"
       mariadb_external_lb:
         enabled: "{{ enable_external_mariadb_load_balancer|bool }}"
         mode: "tcp"
@@ -33,6 +34,7 @@ mariadb_services:
           - "option srvtcpka"
           - "timeout server 3600s"
         custom_member_list: "{{ external_haproxy_members.split(';') }}"
+        tls_frontend: "{{ mariadb_enable_tls | bool }}"
   mariadb-clustercheck:
     container_name: mariadb_clustercheck
     group: "{{ mariadb_shard_group }}"
