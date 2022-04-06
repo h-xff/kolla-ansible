@@ -55,7 +55,7 @@
     - inventory_hostname in groups[mariadb_shard_group + '_port_alive_True']
     - groups[mariadb_shard_group + '_port_alive_True'].index(inventory_hostname) % 4 == item
     - kolla_action != "config"
-  listen: restart mariadb
+  listen: Restart mariadb container
   loop:
     - 0
     - 1
@@ -70,7 +70,7 @@
     - inventory_hostname in groups[mariadb_shard_group + '_port_alive_False']
     - groups[mariadb_shard_group + '_port_alive_False'].index(inventory_hostname) % 4 == item
     - kolla_action != "config"
-  listen: restart mariadb
+  listen: Restart mariadb container
   loop:
     - 0
     - 1
@@ -94,7 +94,5 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     environment: "{{ service.environment }}"
-  listen:
-    - restart mariadb-clustercheck
   when:
     - kolla_action != "config"

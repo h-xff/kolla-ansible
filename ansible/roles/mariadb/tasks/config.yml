@@ -50,7 +50,7 @@
     - item.value.enabled | bool
   with_dict: "{{ mariadb_services }}"
   notify:
-    - "restart {{ item.key }}"
+    - "Restart {{ item.key }} container"
 
 - name: Copying over config.json files for mariabackup
   vars:
@@ -80,7 +80,7 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify:
-    - restart mariadb
+    - Restart mariadb container
 
 - name: Copying over xinetd clustercheck.conf
   vars:
@@ -95,4 +95,7 @@
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify:
-    - restart mariadb-clustercheck
+    - Restart mariadb-clustercheck container
+
+- include_tasks: copy-certs.yml
+  when: mariadb_enable_tls | bool
