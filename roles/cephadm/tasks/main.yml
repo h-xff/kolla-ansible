@@ -79,29 +79,18 @@
          ceph orch apply -i /var/run/ceph/cluster.yml
   become: True
 
-- name: Add osds
-  command:
-    cmd: >
-         cephadm shell --
-         ceph orch daemon add osd {{ item }}
+- name: Template out command spec
+  template:
+    src: templates/commands.sh.j2
+    dest: "/var/run/ceph/{{ ceph_fsid }}/commands.sh"
   become: True
-  loop: "{{ cephadm_ceph_osd_devices }}"
 
-- name: Create and initialise pools for OpenStack services
+- name: Run commands
   command:
     cmd: >
          cephadm shell --
-         ceph osd pool create {{ item }}
-  with_items: "{{ cephadm_ceph_pools }}"
-  become: true
-
-- name: Create users for OpenStack services
-  command:
-    cmd: >
-         cephadm shell --
-         ceph auth get-or-create {{ item }}
-  become: true
-  with_items: "{{ cephadm_ceph_users }}"
+         bash /var/run/ceph/commands.sh
+  become: True
 
 # TODO(mnasiadka): Fix merge_configs to support tabs
 - name: Generate ceph.conf without tabs
