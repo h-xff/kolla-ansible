@@ -469,3 +469,16 @@ class NovaLibvirtCleanup(KollaAnsibleMixin, Command):
         playbooks = _choose_playbooks(parsed_args, "nova-libvirt-cleanup")
 
         self.run_playbooks(parsed_args, playbooks)
+
+
+class MigrateContainerEngine(KollaAnsibleMixin, Command):
+    """Migrate the container engine of the deployed OpenStack"""
+
+    def take_action(self, parsed_args):
+        self.app.LOG.info(
+            "Migrate the container engine of the deployed Openstack"
+        )
+
+        playbooks = _choose_playbooks(parsed_args, "migrate-container-engine")
+
+        self.run_playbooks(parsed_args, playbooks)
