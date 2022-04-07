@@ -1,0 +1,22 @@
+---
+target_engine: "{{ kolla_container_engine }}"
+current_engine: "{{ 'docker' if kolla_container_engine == 'podman' else 'podman' }}"
+
+docker:
+  volumes_dir: "/var/lib/docker/volumes/"
+  volumes_mode: 0701
+  packages:
+    - docker-ce
+  paths:
+    - /var/lib/docker
+    - /etc/docker
+    - /var/run/docker.sock
+    - "{{ '/etc/apparmor.d/docker' if ansible_facts.distribution == 'Ubuntu' else '' }}"
+
+podman:
+  volumes_dir: "/var/lib/containers/storage/volumes"
+  volumes_mode: 0700
+  packages:
+    - podman
+  paths:
+    - /var/run/podman/podman.sock
