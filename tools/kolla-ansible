@@ -556,6 +556,12 @@ EOF
 (nova-libvirt-cleanup)
         ACTION="Cleanup disabled nova_libvirt containers"
         PLAYBOOK="${BASEDIR}/ansible/nova-libvirt-cleanup.yml"
+(migrate)
+        ACTION="Migrate deployed openstack from docker to podman"
+        PLAYBOOK="${BASEDIR}/ansible/migrate.yml"
+        echo "BASEDIR: $BASEDIR" > args.yml
+        echo "RAW_ARGS: '${RAW_ARGS::-8}'" >> args.yml
+        EXTRA_OPTS="$EXTRA_OPTS -e @args.yml"
         ;;
 (bash-completion)
         bash_completion
