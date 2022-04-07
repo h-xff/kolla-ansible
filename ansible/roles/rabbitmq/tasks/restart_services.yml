@@ -31,6 +31,10 @@
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
+- name: Reset rabbitmq state after migration
+  import_tasks: reset-state
+  when: migration_flag is defined
+
 - name: Waiting for rabbitmq to start
   vars:
     service_name: "rabbitmq"
