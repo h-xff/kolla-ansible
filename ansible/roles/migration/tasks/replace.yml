@@ -1,0 +1,23 @@
+---
+# TODO(m.hiner): implement uninstall roles in openstack.kolla collection
+- name: Uninstall {{ current_name }}
+  become: true
+  package:
+    name: "{{ item }}"
+    state: absent
+    autoremove: true
+  loop: "{{ lookup('vars', 'current_engine') }}.packages"
+
+- name: Uninstall {{ current_name }} SDK
+  become: true
+  pip:
+    name: "{{ current_engine }}"
+    state: absent
+
+- name: Install {{ target_name }}
+  import_role:
+    name: openstack.kolla.{{ target_name }}
+
+- name: Install {{ target_name }} SDK
+  import_role:
+    name: openstack.kolla.{{ target_name }}_sdk

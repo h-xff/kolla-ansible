@@ -1,0 +1,14 @@
+---
+- name: Cleanup remaining {{ current_name }} files
+  become: true
+  file:
+    path: "{{ item }}"
+    state: absent
+  with_items: "{{ current_engine.paths }}"
+
+- name: Remove docker group
+  become: true
+  group:
+    name: docker
+    state: absent
+  when: current_engine == 'docker'

@@ -1,0 +1,20 @@
+---
+- name: Create directory for {{ taget_name }} volumes
+  become: true
+  file:
+    path: "{{ taget_engine.volumes_dir }}"
+    state: directory
+    mode: "{{ taget_engine.volumes_mode }}"
+
+- name: Find {{ current_name }} volumes
+  become: true
+  find:
+    paths: "{{ current_engine.volumes_dir }}"
+    file_type: directory
+  register: container_volumes
+
+- name: Move volumes from {{ current_name }} to {{ taget_name }}
+  become: true
+  command: "mv -u {{ item.path }} {{ taget_engine.volumes_dir }}"
+  loop: "{{ container_volumes.files }}"
+  when: container_volumes.matched > 0
