@@ -1,0 +1,14 @@
+---
+- import_tasks: check-migration.yml
+
+- import_tasks: migrate-volumes.yml
+
+- import_tasks: replace-engine.yml
+
+- name: Create MariaDB volume
+  become: true
+  kolla_container:
+    action: "create_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "mariadb"
+  register: mariadb_volume
