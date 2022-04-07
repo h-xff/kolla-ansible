@@ -1,0 +1,43 @@
+---
+- name: Fail when attempting to migrate to current container engine
+  fail:
+    msg: Cannot migrate to the same container engine that is currently used.
+  when: target_engine in ansible_facts.packages
+
+- name: Get list of all containers
+  become: true
+  kolla_container:
+    action: "get_container_names"
+    container_engine: "{{ current_engine }}"
+  register: containers
+
+- name: Stop and remove all containers
+  become: true
+  kolla_container:
+    action: "stop_and_remove_container"
+    name: "{{ item }}"
+    container_engine: "{{ current_engine }}"
+  loop: "{{ containers.container_names }}"
+
+# TODO(m.hiner): implement uninstall roles in openstack.kolla collection
+- name: Uninstall current container engine packages
+  become: true
+  package:
+    name: "{{ item }}"
+    state: absent
+    autoremove: true
+  loop: "{{ engine_data[current_engine].packages }}"
+
+- name: Uninstall current container engine SDK
+  become: true
+  pip:
+    name: "{{ engine_data[current_engine].name }}"
+    state: absent
+
+- name: Install target container engine
+  import_role:
+    name: openstack.kolla.{{ engine_data[target_engine].name }}
+
+- name: Install target container engine SDK
+  import_role:
+    name: openstack.kolla.{{ engine_data[target_engine].name }}_sdk
