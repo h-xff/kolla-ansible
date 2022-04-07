@@ -1,0 +1,20 @@
+---
+- name: Create directory for target container engine volumes
+  become: true
+  file:
+    path: "{{ engine_data[target_engine].volumes_dir }}"
+    state: directory
+    mode: "{{ engine_data[target_engine].volumes_mode }}"
+
+- name: Find current container engine volumes
+  become: true
+  find:
+    paths: "{{ engine_data[current_engine].volumes_dir }}"
+    file_type: directory
+  register: container_volumes
+
+- name: Move volumes from current to target container engine directory
+  become: true
+  command: "mv -u {{ item.path }} {{ engine_data[target_engine].volumes_dir }}"
+  loop: "{{ container_volumes.files }}"
+  when: container_volumes.matched > 0
