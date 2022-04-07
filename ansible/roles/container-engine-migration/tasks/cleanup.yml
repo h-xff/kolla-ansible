@@ -1,0 +1,14 @@
+---
+# NOTE(mhiner): command is used instead of file module
+# because it does not produce large output
+- name: Cleanup remaining files   # noqa: deprecated-command-syntax
+  become: true
+  command: "rm -rf {{ item }}"
+  loop: "{{ engine_data[current_engine].paths }}"
+
+- name: Remove docker group
+  become: true
+  group:
+    name: docker
+    state: absent
+  when: current_engine == 'docker'
