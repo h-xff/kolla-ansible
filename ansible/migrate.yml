@@ -1,0 +1,96 @@
+---
+- name: Prepare migration from docker to podman
+  hosts: baremetal
+  tasks:
+    # TODO(m.hiner): implement uninstall roles in openstack.kolla collection
+    - name: Uninstall docker
+      become: true
+      package:
+        name: "{{item}}"
+        state: absent
+      loop:
+        - docker-ce
+        - docker-ce-cli
+        - containerd.io
+
+    - name: Uninstall Docker SDK
+      become: true
+      pip:
+        name: docker
+        state: absent
+
+    # - name: Install Podman
+    #   import_role:
+    #     name: openstack.kolla.podman
+
+    # - name: Install Podman SDK
+    #   import_role:
+    #     name: openstack.kolla.podman_sdk
+
+    - name: Create directory for Podman volumes
+      become: true
+      file:
+        path: /var/lib/containers/storage/volumes
+        state: directory
+        mode: 0700
+
+    - name: Find Docker volumes
+      become: true
+      find:
+        paths: /var/lib/docker/volumes/
+        file_type: directory
+      register: docker_volumes
+
+    - name: Move volumes from Docker to Podman
+      become: true
+      command: "mv -u {{ item.path }} /var/lib/containers/storage/volumes/"
+      loop: "{{ docker_volumes.files }}"
+
+    - name: Change configuration file
+      lineinfile:
+        path: "{{ CONFIG_DIR }}/globals.yml"
+        search_string: "kolla_container_engine: docker"
+        line: "kolla_container_engine: podman"
+
+- name: Run deployment on Podman
+  vars:
+    kolla_action: deploy
+    kolla_container_engine: podman
+    docker_common_options:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: podman
+  import_playbook: site.yml
+
+- name: Post deploy cleanup
+  hosts: baremetal
+  tasks:
+    - name: Cleanup remaining docker files
+      become: true
+      file:
+        path: "{{ item }}"
+        state: absent
+      with_items:
+        - /var/lib/docker
+        - /etc/docker
+        - /var/run/docker.sock
+        - "{{ '/etc/apparmor.d/docker' if ansible_facts.distribution == 'Ubuntu' else '' }}"
+
+    - name: Remove docker group
+      become: true
+      group:
+        name: docker
+        state: absent
+
+- name: Verify deployment on Podman
+  vars:
+    kolla_action: post-deploy
+  import_playbook: site.yml
