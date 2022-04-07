@@ -1,0 +1,15 @@
+---
+- name: Cleanup remaining files
+  become: true
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ engine_data[current_engine].paths }}"
+  no_log: true  # NOTE(m.hiner): prevent large task output
+
+- name: Remove docker group
+  become: true
+  group:
+    name: docker
+    state: absent
+  when: current_engine == 'docker'
