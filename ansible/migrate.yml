@@ -1,0 +1,27 @@
+---
+- import_playbook: gather-facts.yml
+
+# TODO(m.hiner): implement checks to prevent same engine migrations
+- name: Prepare Openstack migration
+  hosts: baremetal
+  gather_facts: false
+  roles:
+    - { role: migration, migrate_action: "replace", tags: "pre"}
+    - { role: migration, migrate_action: "migrate-volumes", tags: "migrate" }
+
+- name: Migrate Openstack
+  vars:
+    kolla_action: deploy
+  import_playbook: site.yml
+  tags: redeploy
+
+- name: Clean up after migration
+  hosts: baremetal
+  gather_facts: false
+  roles:
+    - { role: migration, migrate_action: "cleanup" }
+  tags: "post"
+
+- name: Verify migration
+  import_playbook: post-deploy.yml
+  tags: post
