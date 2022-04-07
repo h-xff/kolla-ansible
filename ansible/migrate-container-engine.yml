@@ -1,0 +1,29 @@
+---
+- import_playbook: gather-facts.yml
+  vars:
+    kolla_action: migrate-container-engine
+
+- name: Prepare the Openstack migration
+  hosts: baremetal
+  gather_facts: false
+  roles:
+    - { role: container-engine-migration, migrate_action: "migrate-volumes", tags: "migrate" }
+    - { role: container-engine-migration, migrate_action: "replace", tags: "replace"}
+
+- name: Migrate the Openstack
+  vars:
+    kolla_action: deploy
+    migration_flag:
+  import_playbook: site.yml
+  tags: redeploy
+
+- name: Clean up after the migration
+  hosts: baremetal
+  gather_facts: false
+  roles:
+    - { role: container-engine-migration, migrate_action: "cleanup" }
+  tags: post
+
+- name: Verify the migration
+  import_playbook: post-deploy.yml
+  tags: post
