@@ -16,6 +16,24 @@
       "message": "this used to be \"CI: cephadm: add disks in one go\"\n\nwhat are you trying to improve here? is there an inherent problem with cephadm shell? is it going away? I am also worried about installing ceph-common on the host machine in CI only to hide some issue that appears without this package installed",
       "revId": "0c840dc569f8a8f33787b7767d07af2d9708d7fd",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08d2adf0_d6204bba",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2022-04-07T07:04:50Z",
+      "side": 1,
+      "message": "Basically the issue is that \"cephadm shell\" runs a docker container for running the command, the issues we see with cephadm deployment is on ,,looped\u0027\u0027 commands where we add e.g. 3 OSDs. The issue is that we run the second command before cephadm shell is able to clean up after itself.\nOption 1: add delay\nOption 2: do it in one run - but I was struggling with some errors - which probably show up due to the docker run/podman run nature of cephadm shell\nOption 3: install client and do it 5 times faster\n\nWhich one do you prefer? ;-)",
+      "parentUuid": "ed799200_db7a2fc0",
+      "revId": "0c840dc569f8a8f33787b7767d07af2d9708d7fd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
