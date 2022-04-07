@@ -29,6 +29,7 @@
   when:
     - inventory_hostname != groups[role_rabbitmq_groups] | first
     - rabbitmq_differs['result']
+    - migration_flag is not defined
 
 - name: Stopping rabbitmq on the first node
   become: true
@@ -39,6 +40,7 @@
   when:
     - inventory_hostname == groups[role_rabbitmq_groups] | first
     - rabbitmq_differs['result']
+    - migration_flag is not defined
 
 - name: Flush handlers
   meta: flush_handlers
