@@ -637,10 +637,6 @@
     - { role: placement,
         tags: placement }
 
-# Nova deployment is more complicated than other services, so is covered in its
-# own playbook.
-- import_playbook: nova.yml
-
 - name: Apply role openvswitch
   gather_facts: false
   hosts:
@@ -700,6 +696,14 @@
   roles:
     - { role: ovn-db,
         tags: [ovn, ovn-db] }
+
+# NOTE(mhiner): testing if placing nova deployment after ovs prevents it getting unhealthy
+# during migration. If it works, this should be changed in a separate patch.
+# Seem to be working: https://zuul.opendev.org/t/openstack/build/a3ed24a3ce2b43c497538e61cd8def2d
+
+# Nova deployment is more complicated than other services, so is covered in its
+# own playbook.
+- import_playbook: nova.yml
 
 - name: Apply role neutron
   gather_facts: false
