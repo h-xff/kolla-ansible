@@ -21,10 +21,12 @@
 
     - name: Gather package facts
       package_facts:
+      vars:
+        permitted_actions: ["precheck", "migrate-container-engine"]
       when:
         - "'packages' not in ansible_facts"
         - kolla_action is defined
-        - kolla_action == "precheck"
+        - kolla_action in permitted_actions
 
     - name: Group hosts to determine when using --limit
       group_by:
