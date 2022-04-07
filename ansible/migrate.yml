@@ -1,0 +1,43 @@
+---
+- name: Migrate deployed openstack from docker to podman
+  hosts: localhost
+  tasks: 
+    - name: Uninstall docker
+      package:
+        name: "{{item}}"
+        state: absent
+      loop: 
+        - docker-ce
+        - docker-ce-cli
+        - containerd.io
+
+    - name: Install podman
+      package:
+        name: podman
+        state: present
+    
+    - name: Change configuration file
+      lineinfile:
+        path: "{{CONFIG_DIR}}/globals.yml"
+        search_string: "kolla_container_engine: docker"
+        line: "kolla_container_engine: podman"
+  
+    - name: Create directory for podman volumes
+      become: yes
+      command:
+        cmd: "mkdir -p /var/lib/containers/storage/volumes"
+
+    - name: Copy volumes from docker to podman
+      become: yes
+      command:
+        cmd: "/bin/cp -rf /var/lib/docker/volumes /var/lib/containers/storage/"
+
+    - name: Run deploy on podman
+      command:
+        cmd: "{{ BASEDIR }}/tools/kolla-ansible {{ RAW_ARGS }} deploy"
+      retries: 1
+    
+    - name: Cleanup remaining docker files
+      file:
+        path: "/var/lib/docker"
+        state: absent
