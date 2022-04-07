@@ -1,0 +1,25 @@
+---
+- block:
+    # NOTE(mhiner): command is used instead of file module
+    # because it does not produce large output
+    # Also, cleanup is best effort because sometimes there are still
+    # qemu-kvm processes running that prevent the removal
+    - name: Cleanup remaining files   # noqa: no-free-form
+      become: true
+      command: "rm -rf {{ item }}"
+      loop: "{{ engine_data[current_engine].paths }}"
+  rescue:
+    - name: Check if any files are open in /var/lib/docker
+      become: true
+      command: lsof /var/lib/docker
+
+    - name: Unable to remove all files
+      debug:
+        var: ansible_failed_result
+
+- name: Remove docker group
+  become: true
+  group:
+    name: docker
+    state: absent
+  when: current_engine == 'docker'
