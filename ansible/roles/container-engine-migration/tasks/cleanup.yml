@@ -1,0 +1,20 @@
+---
+- name: Unmount docker file system
+  mount:
+    path: /var/lib/docker/aufs
+    state: unmounted
+  when: current_engine == 'docker'
+
+# NOTE(mhiner): command is used instead of file module
+# because it does not produce large output
+- name: Cleanup remaining files   # noqa: no-free-form
+  become: true
+  command: "rm -rf {{ item }}"
+  loop: "{{ engine_data[current_engine].paths }}"
+
+- name: Remove docker group
+  become: true
+  group:
+    name: docker
+    state: absent
+  when: current_engine == 'docker'
