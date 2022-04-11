@@ -30,11 +30,11 @@ Optionally tacker supports the following services and features.
 Compatibility
 ~~~~~~~~~~~~~
 
-Tacker is supported by the following distros and install_types.
+Tacker is supported by the following distros.
 
-* CentOS and RHEL: Source and binary images.
-
-* Debian and Ubuntu: Only source images.
+* CentOS and RHEL
+* Debian
+* Ubuntu
 
 Preparation and Deployment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
