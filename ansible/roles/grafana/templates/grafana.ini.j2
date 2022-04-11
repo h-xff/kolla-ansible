@@ -30,3 +30,18 @@ check_for_updates = false
 [security]
 admin_user = {{ grafana_admin_username }}
 admin_password = {{ grafana_admin_password }}
+
+{% if grafana_enable_smtp %}
+[smtp]
+enabled = true
+host = {{ grafana_smtp_host }}
+user = {{ grafana_smtp_user }}
+password = {{ grafana_smtp_password }}
+cert_file = {{ grafana_smtp_tls_certificate_path }}
+key_file = {{ grafana_smtp_tls_keyfile_path }}
+skip_verify = {{ grafana_smtp_tls_verify }}
+from_address = {{ grafana_smtp_sender_addr }}
+from_name = {{ grafana_smtp_sender_name }}
+ehlo_identity = {{ grafana_smtp_ehlo_identity }}
+startTLS_policy = {{ grafana_smtp_startTLS_policy }}
+{% endif %}
