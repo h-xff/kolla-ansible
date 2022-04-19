@@ -1,5 +1,21 @@
+<match /(?!pre_detect_except\.|post_rewrite\.).*/>
+  @type rewrite_tag_filter
+  <rule>
+    key Hostname
+    pattern /(.+)/
+    tag pre_detect_except.post_rewrite.${tag}
+  </rule>
+</match>
+
+<match pre_detect_except.**>
+  @type detect_exceptions
+  remove_tag_prefix pre_detect_except
+  message Payload
+  multiline_flush_interval 1
+</match>
+
 {% for item in syslog_facilities | selectattr('enabled') %}
-<match syslog.{{ item.facility }}.**>
+<match post_rewrite.syslog.{{ item.facility }}.**>
   @type copy
   <store>
     @type file

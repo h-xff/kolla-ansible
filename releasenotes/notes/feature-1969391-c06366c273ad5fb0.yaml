@@ -1,0 +1,21 @@
+---
+features:
+  - |
+    [`bug 1969391 <https://bugs.launchpad.net/kolla-ansible/+bug/1969391>`_]
+    Adds matching block with the detect_exceptions plugin in order to group
+    stacktrace logs in a single message.
+
+    In order to avoid recursive matching and deadlock errors, the rewrite_tag
+    plugin is used. Firstly it adds the 'pre_detect_except.post_rewrite.' tag
+    to all outgoing messages. The first tag is used to match all messages in
+    order to check if a stacktrace is present. The tag is then removed after
+    the check. If this was not the case, and the tag remained the same, the
+    same messages would match, again and again, resulting in an error.
+
+    In a similar manner, the rewrite_tag plugin matches all messages with tags
+    that do not begin with either 'pre_detect_except.' or 'post_rewrite.'.
+    Without the first restriction, all messages would match recursively as
+    the plugin would add this tag to a message and immediately match again. The
+    second restriction makes sure that messages are not matched again by the
+    rewrite_tag plugin once the detect_exceptions plugin removes the first
+    half of the added tag.
