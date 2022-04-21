@@ -16,6 +16,24 @@
       "message": "why do you split it into stop and start?",
       "revId": "aabf295b9506619f805f0d2db6d5e8cc30bd512b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7928c323_140b887e",
+        "filename": "ansible/roles/loadbalancer/handlers/main.yml",
+        "patchSetId": 80
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-04-21T16:02:08Z",
+      "side": 0,
+      "message": "This has two reasons: \n\n1. While user is switching from haproxy to proxysql there is 3306 port running on haproxy while proxysql is starting on same port , so there is need to stop/start \n\n2. There can be very tiny time period while keepalived check doesn\u0027t notice that one service is restarted - especially proxysql is very fast ... So it is more safe regularly stop service and start \n\nThis approach can guarantee that keepalived will switch IP to another host and restart was not very fast.\nHope I remember correctly.",
+      "parentUuid": "ebf97f51_51686747",
+      "revId": "aabf295b9506619f805f0d2db6d5e8cc30bd512b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
