@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8c0184c6_32148436",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-04-21T19:47:35Z",
+      "side": 1,
+      "message": "1 \n--------\n\n\nHmm, I am not sure If i remember correctly, but maybe the reason why I splitted this restart was switching balancer for mariadb (enable_proxysql: yes/no)\n\n1. haproxy -\u003e proxysql \\\n                           different order\n2. Proxysql -\u003e haproxy  /\n\nThant means, handlers are always called in some order for example in case:\n\n- restart haproxy\n- restart proxysql\n\n1. This if fine, because services.d/mariadb is removed so haproxy is restarted and then proxysql is started with listening on 3306.\n\n2. Proxysql is listening 3306 but ansible is calling handlers in order defined above, so services.d/mariadb is defined ..haproxy is restarted, but this will fail  because proxysql is not restarted and it is just going to be restarted in second handler call, but this of course - will fail.\n\nWhen it is \n\n- Stop haproxy\n- Stop proxysql\n- Start haproxy\n- Start proxysql\n\nEverything is ok, because in both cases both containers is stoppped and then started, so no conflicting port.\n\nYeah, it is slower, but it is not big deal, because this action is done on all nodes expect current master node, and then when it is running on node which is current master VIP is switched in moment when one container is down , because of keepalived check, this solution we are using from stein on production ..and never had any issue.",
+      "parentUuid": "969e4cd8_587ff6c0",
+      "revId": "4666acd8f26d2101b209951d665ca22e3a6cef54",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3b86ed98_93fc239b",
         "filename": "ansible/roles/loadbalancer/handlers/main.yml",
         "patchSetId": 2
@@ -126,6 +144,24 @@
       "side": 1,
       "message": "mhm; this is point 2 from the main comment thread here",
       "parentUuid": "d0bcfd29_932eeb8a",
+      "revId": "4666acd8f26d2101b209951d665ca22e3a6cef54",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef5164da_f599c266",
+        "filename": "ansible/roles/loadbalancer/handlers/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-04-21T19:47:35Z",
+      "side": 1,
+      "message": "yes it is, point 1 i tried to explain above.",
+      "parentUuid": "7bb91ee2_be8f3929",
       "revId": "4666acd8f26d2101b209951d665ca22e3a6cef54",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
