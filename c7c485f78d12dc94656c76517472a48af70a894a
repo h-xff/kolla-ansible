@@ -34,6 +34,24 @@
       "parentUuid": "1f50c241_7b290601",
       "revId": "c7c485f78d12dc94656c76517472a48af70a894a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "42b9372f_c3f9c0bf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 34501
+      },
+      "writtenOn": "2022-04-21T15:12:47Z",
+      "side": 1,
+      "message": "I have some notes about that issue, maybe they could help:\n\nState 05/04:\n\nMigration playbook uses kolla-ansible bash script\n\nMigration goes in a way copy volumes -\u003e deploy\n\nAfter migration - VMs are up, but openstack shows their state as shutdown.\n\nIn nova_virtlib command \"virsh list\" shows empty list.\n\nVM can be restored via unplugging VIF and running openstack server start \u003c…\u003e after, but it seems to erase memory of vm (tested by creating files in /home folder and /var folder and checking them after restoration)\n\n \n\nAfter migration - if openstack server start is called on migrated VM - nova-compute logs has error:\n\n\"libvirt.libvirtError: Unable to create tap device tapdb30a2f4-5b: Device or resource busy\"\n\nand state of VM in openstack list doesn\u0027t change. (which is understandable, because VM is actually up and accessible via ssh, so it is still holding resource and cannot be started).\n\n \n\nResetting state of VM (with nova reset-state) doesn\u0027t help, any action after that causes VM to go into ERROR state with error\n\n\"nova.exception.InstanceNotFound: Instance 2f282f93-2388-42ed-ad9f-ebcfb4241d8b could not be found.\"\n\n \nMy assumption is that nova-libvirt after migration for some reason can\u0027t detect working instances even if it has same volume, that it had before migration.\n\n \n\nAlso, one valuable note: same migration but from docker to docker (uninstalling it then installing and deploying on old volumes) - finish successfully without any problems after.",
+      "parentUuid": "796deefa_10170515",
+      "revId": "c7c485f78d12dc94656c76517472a48af70a894a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
