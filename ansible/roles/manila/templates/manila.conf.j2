@@ -3,6 +3,7 @@ debug = {{ manila_logging_debug }}
 
 log_dir = /var/log/kolla/manila
 use_forwarded_for = true
+state_path = {{ manila_state_path }}
 
 my_ip = {{ api_interface_address }}
 
@@ -67,4 +68,8 @@ enable_proxy_headers_parsing = True
 {% if manila_policy_file is defined %}
 [oslo_policy]
 policy_file = {{ manila_policy_file }}
+{% endif %}
+
+[coordination]
+backend_url = file://$state_path
 {% endif %}
