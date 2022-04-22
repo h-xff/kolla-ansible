@@ -368,6 +368,8 @@ kuryr_port: "23750"
 
 magnum_api_port: "9511"
 
+manila_internal_fqdn: "{{ kolla_internal_fqdn }}"
+manila_external_fqdn: "{{ kolla_external_fqdn }}"
 manila_api_port: "8786"
 
 mariadb_port: "{{ database_port }}"
@@ -1177,6 +1179,19 @@ grafana_public_endpoint: "{{ public_protocol }}://{{ kolla_external_fqdn | put_a
 #############
 ironic_internal_endpoint: "{{ internal_protocol }}://{{ ironic_internal_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
 ironic_public_endpoint: "{{ public_protocol }}://{{ ironic_external_fqdn | put_address_in_context('url') }}:{{ ironic_api_port }}"
+
+#############
+# Manila
+#############
+manila_internal_base_endpoint: "{{ internal_protocol }}://{{ manila_internal_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
+manila_public_base_endpoint: "{{ public_protocol }}://{{ manila_external_fqdn | put_address_in_context('url') }}:{{ manila_api_port }}"
+manila_internal_endpoint: "{{ manila_internal_base_endpoint }}/v1/%(tenant_id)s"
+manila_public_endpoint: "{{ manila_public_base_endpoint }}/v1/%(tenant_id)s"
+manila_v2_internal_endpoint: "{{ manila_internal_base_endpoint }}/v2"
+manila_v2_public_endpoint: "{{ manila_public_base_endpoint }}/v2"
+
+# Valid options are [ '', redis, etcd ]
+manila_coordination_backend: "{{ 'redis' if enable_redis|bool else 'etcd' if enable_etcd|bool else '' }}"
 
 ########
 # Swift
