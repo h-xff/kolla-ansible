@@ -310,6 +310,71 @@ Example usage:
    $ sudo docker exec swift_object_server swift-recon --all`
 
 
-
 For more information, see :swift-doc:`the Swift documentation
 <admin/objectstorage-monitoring.html>`.
+
+RadosGW
+~~~~~~~
+
+Enabling a trivial Swift on Ceph Storage via RadosGW can be done in a few steps with the help of the `cephadm guides <https://docs.ceph.com/en/latest/cephadm/services/rgw/>`.
+
+.. code-block:: console
+
+   sudo ceph orch apply rgw foo --port=7480
+   sudo ceph orch apply mgr << HOSTNAME >>
+
+
+After a few moments your rgw clients should be created. You can find them by searching for client.rgw and finding clients such as: client.rgw.<hostname>.abcdef
+
+.. code-block:: console
+
+   sudo ceph auth ls | grep client.rgw
+
+
+At this point you will need to apply your `ceph configurations <https://docs.ceph.com/en/latest/radosgw/keystone/#integrating-with-openstack-keystone>` to each of your clients found above and `client.rgw.default`.  These configurations will allow you to use keystone as a backend and instantiate basic settings.  Once complete, restart rgw hosts to apply the settings.
+
+.. code-block:: console
+
+   $ sudo ceph config set <client> rgw_keystone_api_version 3
+   $ sudo ceph config set <client> rgw_keystone_url https://<$internal_url>:35357
+   $ sudo ceph config set <client> rgw_keystone_accepted_admin_roles "admin, ResellerAdmin"
+   $ sudo ceph config set <client> rgw_keystone_accepted_roles "_member_, member, admin, ResellerAdmin"
+   $ sudo ceph config set <client> rgw_keystone_implicit_tenants true
+   $ sudo ceph config set <client> rgw_keystone_admin_user ceph_rgw 
+   $ sudo ceph config set <client> rgw_keystone_admin_password <ceph_rgw_pass from the passwords.yml>
+   $ sudo ceph config set <client> rgw_keystone_admin_project service
+   $ sudo ceph config set <client> rgw_keystone_admin_domain default
+   $ sudo ceph config set <client> rgw_keystone_verify_ssl false  # Useful for self-signed certificates
+   $ sudo ceph config set <client> rgw_content_length_compat true
+   $ sudo ceph config set <client> rgw_enable_apis "s3, swift, swift_auth, admin"
+   $ sudo ceph config set <client> rgw_s3_auth_use_keystone true
+   $ sudo ceph config set <client> rgw_enforce_swift_acls true
+   $ sudo ceph config set <client> rgw_swift_account_in_url true
+   $ sudo ceph config set <client> rgw_swift_versioning_enabled true
+   $ sudo ceph config set <client> rgw_verify_ssl false
+   $ sudo ceph orch restart rgw.foo
+
+
+Enable the following swift options in ``/etc/kolla/globals.yml`` and enter all of your rgw hosts as well:
+
+.. code-block:: yaml
+
+   enable_ceph_rgw: true
+   enable_swift: "no" # Feature for swift on disk, not through ceph.
+   enable_swift_s3api: "yes"
+   enable_ceph_rgw_keystone: true
+   ceph_rgw_swift_compatibility: true
+   ceph_rgw_swift_account_in_url: true
+   enable_ceph_rgw_loadbalancer: true
+   ceph_rgw_hosts:
+     - host: < HOST 0 HOSTNAME >
+       ip: < HOST 0 HOSTNAME IP >
+       port: 7480
+     - host: < HOST 1 HOSTNAME >
+       ip: < HOST 1 HOSTNAME IP >
+       port: 7480
+
+
+Once deploy is complete, verify that your endpoints are created successfully and have the correct endpoint address.
+
+https://< FQDN or IP >:6780/swift/v1/AUTH_%(project_id)s
