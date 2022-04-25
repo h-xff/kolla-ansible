@@ -340,7 +340,7 @@ At this point you will need to apply your `ceph configurations <https://docs.cep
    $ sudo ceph config set <client> rgw_keystone_accepted_admin_roles "admin, ResellerAdmin"
    $ sudo ceph config set <client> rgw_keystone_accepted_roles "_member_, member, admin, ResellerAdmin"
    $ sudo ceph config set <client> rgw_keystone_implicit_tenants true
-   $ sudo ceph config set <client> rgw_keystone_admin_user ceph_rgw 
+   $ sudo ceph config set <client> rgw_keystone_admin_user ceph_rgw
    $ sudo ceph config set <client> rgw_keystone_admin_password <ceph_rgw_pass from the passwords.yml>
    $ sudo ceph config set <client> rgw_keystone_admin_project service
    $ sudo ceph config set <client> rgw_keystone_admin_domain default
