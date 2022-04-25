@@ -316,7 +316,9 @@ For more information, see :swift-doc:`the Swift documentation
 RadosGW
 ~~~~~~~
 
-Enabling a trivial Swift on Ceph Storage via RadosGW can be done in a few steps with the help of the `cephadm guides <https://docs.ceph.com/en/latest/cephadm/services/rgw/>`.
+Enabling a trivial Swift on Ceph Storage via RadosGW can be done in a few steps
+with the help of the `cephadm guides
+<https://docs.ceph.com/en/latest/cephadm/services/rgw/>`.
 
 .. code-block:: console
 
@@ -324,14 +326,20 @@ Enabling a trivial Swift on Ceph Storage via RadosGW can be done in a few steps 
    sudo ceph orch apply mgr << HOSTNAME >>
 
 
-After a few moments your rgw clients should be created. You can find them by searching for client.rgw and finding clients such as: client.rgw.<hostname>.abcdef
+After a few moments your rgw clients should be created. You can find them by
+searching for client.rgw and finding clients such as: 
+client.rgw.<hostname>.abcdef
 
 .. code-block:: console
 
    sudo ceph auth ls | grep client.rgw
 
 
-At this point you will need to apply your `ceph configurations <https://docs.ceph.com/en/latest/radosgw/keystone/#integrating-with-openstack-keystone>` to each of your clients found above and `client.rgw.default`.  These configurations will allow you to use keystone as a backend and instantiate basic settings.  Once complete, restart rgw hosts to apply the settings.
+At this point you will need to apply your `ceph configurations
+<https://docs.ceph.com/en/latest/radosgw/keystone/#integrating-with-openstack-keystone>`
+to each of your clients found above and `client.rgw.default`.  These
+configurations will allow you to use keystone as a backend and instantiate
+basic settings.  Once complete, restart rgw hosts to apply the settings.
 
 .. code-block:: console
 
@@ -355,7 +363,8 @@ At this point you will need to apply your `ceph configurations <https://docs.cep
    $ sudo ceph orch restart rgw.foo
 
 
-Enable the following swift options in ``/etc/kolla/globals.yml`` and enter all of your rgw hosts as well:
+Enable the following swift options in ``/etc/kolla/globals.yml`` and enter all
+of your rgw hosts as well:
 
 .. code-block:: yaml
 
@@ -375,6 +384,7 @@ Enable the following swift options in ``/etc/kolla/globals.yml`` and enter all o
        port: 7480
 
 
-Once deploy is complete, verify that your endpoints are created successfully and have the correct endpoint address.
+Once deploy is complete, verify that your endpoints are created successfully
+and have the correct endpoint address.
 
 https://< FQDN or IP >:6780/swift/v1/AUTH_%(project_id)s
