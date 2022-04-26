@@ -292,6 +292,55 @@ This prevents cross-project and public object access. This can be resolved by
 setting ``ceph_rgw_swift_account_in_url`` to ``true``. This should match the
 ``rgw_swift_account_in_url`` configuration option in Ceph RadosGW.
 
+Ceph may encounter issues if SSL certificates are used.  If self-signed
+certificates are used, verify that they are added to the local certificate
+authority. In Ubuntu, for example, this would be copying the certificates in
+``/etc/kolla/certificates/private/`` to ``/usr/local/share/ca-certificates/``
+and issue the ``update-ca-certificates`` command. Or if debugging, you can
+temporarily disable SSL verification by setting `rgw_verify_ssl` to false.
+
+The ceph configurations should be set for all of the ceph rgw clients found
+matching ``rgw.clients`` found when listing out all users in your cluster
+``ceph auth ls`` along with ``client.rgw.default``.
+
+Enable keystone integration in ``globals.yml``:
+
+.. code-block:: yaml
+
+   enable_ceph_rgw_keystone: true
+   # ceph_rgw_keystone_user: ceph_rgw
+   # ceph_rgw_port: 6780
+   # ceph_rgw_external_fqdn: << kolla_external_fqdn >>
+   # ceph_rgw_internal_fqdn: << kolla_internal_fqdn >>
+   ceph_rgw_swift_compatibility: true
+   ceph_rgw_swift_account_in_url: true
+   # enable_swift: "no"  # Feature for swift on disk, not through ceph.
+   enable_swift_s3api: true
+
+Enable keystone integration in each of your `rgw ceph clients:
+<https://docs.ceph.com/en/latest/radosgw/keystone/#integrating-with-openstack-keystone>`__
+
+.. code-block:: console
+
+   $ sudo ceph config set <client> rgw_keystone_api_version 3
+   $ sudo ceph config set <client> rgw_keystone_url https://<$internal_url>:35357
+   $ sudo ceph config set <client> rgw_keystone_accepted_admin_roles "admin, ResellerAdmin"
+   $ sudo ceph config set <client> rgw_keystone_accepted_roles "_member_, member, admin, ResellerAdmin"
+   $ sudo ceph config set <client> rgw_keystone_implicit_tenants true
+   $ sudo ceph config set <client> rgw_keystone_admin_user ceph_rgw
+   $ sudo ceph config set <client> rgw_keystone_admin_password <ceph_rgw_pass from the passwords.yml>
+   $ sudo ceph config set <client> rgw_keystone_admin_project service
+   $ sudo ceph config set <client> rgw_keystone_admin_domain default
+   $ sudo ceph config set <client> rgw_keystone_verify_ssl false  # Useful for self-signed certificates
+   $ sudo ceph config set <client> rgw_content_length_compat true
+   $ sudo ceph config set <client> rgw_enable_apis "s3, swift, swift_auth, admin"
+   $ sudo ceph config set <client> rgw_s3_auth_use_keystone true
+   $ sudo ceph config set <client> rgw_enforce_swift_acls true
+   $ sudo ceph config set <client> rgw_swift_account_in_url true
+   $ sudo ceph config set <client> rgw_swift_versioning_enabled true
+   $ sudo ceph config set <client> rgw_verify_ssl true
+
+
 Load balancing
 ==============
 
@@ -312,6 +361,7 @@ HTTPS (443) port will be used. For example:
 
 .. code-block:: yaml
 
+   enable_ceph_rgw_loadbalancer: true
    ceph_rgw_hosts:
      - host: rgw-host-1
      - host: rgw-host-2
@@ -319,7 +369,11 @@ HTTPS (443) port will be used. For example:
        port: 8080
 
 The HAProxy frontend port is defined via ``ceph_rgw_port``, and defaults to
-6780.
+6780.  The port listed above should match the port used in your ceph rgw
+deployment, for example, if using a trivial deployment
+``sudo ceph orch apply rgw foo --port=7480``, the port above should be `7480`
+instead of port `8080`.
+
 
 Cephadm and Ceph Client Version
 ===============================
