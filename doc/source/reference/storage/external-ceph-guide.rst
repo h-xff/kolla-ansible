@@ -292,6 +292,13 @@ This prevents cross-project and public object access. This can be resolved by
 setting ``ceph_rgw_swift_account_in_url`` to ``true``. This should match the
 ``rgw_swift_account_in_url`` configuration option in Ceph RadosGW.
 
+Ceph may encounter issues if SSL certificates are used.  If self-signed
+certificates are used, verify that they are added to the local certificate
+authority. In Ubuntu, for example, this would be copying the certificates in
+``/etc/kolla/certificates/private/`` to ``/usr/local/share/ca-certificates/``
+and issue the ``update-ca-certificates`` command. Or if debugging, you can
+temporarily disable SSL verification by setting `rgw_verify_ssl` to false.
+
 The ceph configurations should be set for all of the ceph rgw clients found
 matching ``rgw.clients`` found when listing out all users in your cluster
 ``ceph auth ls`` along with ``client.rgw.default``.
@@ -331,7 +338,7 @@ Enable keystone integration in each of your `rgw ceph clients:
    $ sudo ceph config set <client> rgw_enforce_swift_acls true
    $ sudo ceph config set <client> rgw_swift_account_in_url true
    $ sudo ceph config set <client> rgw_swift_versioning_enabled true
-   $ sudo ceph config set <client> rgw_verify_ssl false
+   $ sudo ceph config set <client> rgw_verify_ssl true
 
 
 Load balancing
