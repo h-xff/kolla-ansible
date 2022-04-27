@@ -9,6 +9,40 @@
       state: present
       fail_mode: secure
 
+- name: Configure OVN NB/SB connection settings
+  become: true
+  command: "docker exec ovn_{{ item.name }}_db ovn-{{ item.name }}ctl --inactivity-probe={{ ovn_db_inactivity_probe }} set-connection ptcp:{{ item.port }}:0.0.0.0"
+  ignore_errors: true
+  loop:
+    - { name: 'nb', port: '{{ ovn_nb_db_port }}' }
+    - { name: 'sb', port: '{{ ovn_sb_db_port }}' }
+
+- name: Wait for ovn-nb-db
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ ovn_nb_db_port }}"
+    connect_timeout: 1
+    timeout: 60
+  register: check_ovn_nb_db_port
+  until: check_ovn_nb_db_port is success
+  retries: 10
+  delay: 6
+  when:
+    - kolla_action != "config"
+
+- name: Wait for ovn-sb-db
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ ovn_sb_db_port }}"
+    connect_timeout: 1
+    timeout: 60
+  register: check_ovn_sb_db_port
+  until: check_ovn_sb_db_port is success
+  retries: 10
+  delay: 6
+  when:
+    - kolla_action != "config"
+
 - name: Configure OVN in OVSDB
   vars:
     ovn_mappings: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index0 + 1 }}:{{ bridge }}{% if not loop.last %},{% endif %}{% endfor %}"
