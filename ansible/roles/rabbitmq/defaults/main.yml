@@ -52,7 +52,12 @@ haproxy_outward_rabbitmq_server_timeout: "1h"
 rabbitmq_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rabbitmq"
 rabbitmq_tag: "{{ openstack_tag }}"
 rabbitmq_image_full: "{{ rabbitmq_image }}:{{ rabbitmq_tag }}"
-rabbitmq_dimensions: "{{ default_container_dimensions }}"
+
+rabbitmq_dimensions:
+  ulimits:
+    nofile:
+      soft: 1048576
+      hard: 1048576
 
 rabbitmq_enable_healthchecks: "{{ enable_container_healthchecks }}"
 rabbitmq_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
