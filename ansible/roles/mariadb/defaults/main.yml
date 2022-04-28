@@ -75,7 +75,13 @@ mariadb_clustercheck_image: "{{ docker_registry ~ '/' if docker_registry else ''
 mariadb_clustercheck_tag: "{{ mariadb_tag }}"
 mariadb_clustercheck_image_full: "{{ mariadb_clustercheck_image }}:{{ mariadb_clustercheck_tag }}"
 
-mariadb_dimensions: "{{ default_container_dimensions }}"
+#NOTE(mnasiadka): Workaround for increased fd limit on EL9
+mariadb_dimensions: "{{ mariadb_dimensions_el9 if ansible_facts.os_family == 'RedHat' else default_container_dimensions }}"
+mariadb_dimensions_el9:
+  ulimits:
+    nofile:
+      soft: 1048576
+      hard: 1048576
 mariadb_clustercheck_dimensions: "{{ default_container_dimensions }}"
 
 mariadb_default_volumes:
