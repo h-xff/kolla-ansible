@@ -111,6 +111,11 @@ function prepare_images {
 gate = ${GATE_IMAGES}
 EOF
 
+    if [[ $BASE_DISTRO == "centos" ]] && [[ $BASE_DISTRO_MAJOR_VERSION -eq 9 ]]; then
+        sudo tee -a /etc/kolla/kolla-build.conf <<EOF
+base_tag = 9stream
+EOF
+    fi
     mkdir -p /tmp/logs/build
 
     sudo docker run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
