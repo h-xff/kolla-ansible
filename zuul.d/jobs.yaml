@@ -3,6 +3,17 @@
     name: kolla-ansible-centos8s-source
     parent: kolla-ansible-base
     nodeset: kolla-ansible-centos8s
+    voting: false
+    vars:
+      base_distro: centos
+      install_type: source
+      tls_enabled: true
+
+- job:
+    name: kolla-ansible-centos9s-source
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-centos9s
+    voting: false
     vars:
       base_distro: centos
       install_type: source
@@ -37,6 +48,15 @@
       tls_enabled: true
 
 - job:
+    name: kolla-ansible-rocky9-source
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: centos
+      install_type: source
+      tls_enabled: true
+
+- job:
     name: kolla-ansible-ubuntu-source
     parent: kolla-ansible-base
     nodeset: kolla-ansible-focal
@@ -54,6 +74,14 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-kvm
+    parent: kolla-ansible-kvm-base
+    nodeset: kolla-ansible-rocky9-nested-virt
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-ubuntu-source-kvm
     parent: kolla-ansible-kvm-base
     nodeset: kolla-ansible-focal-nested-virt
@@ -65,6 +93,14 @@
     name: kolla-ansible-centos8s-source-multinode-ipv6
     parent: kolla-ansible-ipv6-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-multinode-ipv6
+    parent: kolla-ansible-ipv6-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -105,6 +141,16 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-cephadm
+    parent: kolla-ansible-cephadm-base
+    nodeset: kolla-ansible-rocky9-multi
+    timeout: 9000
+    vars:
+      base_distro: centos
+      install_type: source
+      cephadm_use_package_from_distribution: true
+
+- job:
     name: kolla-ansible-ubuntu-source-cephadm
     parent: kolla-ansible-cephadm-base
     nodeset: kolla-ansible-focal-multi
@@ -117,6 +163,14 @@
     name: kolla-ansible-centos8s-source-mariadb
     parent: kolla-ansible-mariadb-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-mariadb
+    parent: kolla-ansible-mariadb-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -195,6 +249,13 @@
       base_distro: centos
 
 - job:
+    name: kolla-ansible-rocky9-source-bifrost
+    parent: kolla-ansible-bifrost-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: centos
+
+- job:
     name: kolla-ansible-ubuntu-source-bifrost
     parent: kolla-ansible-bifrost-base
     nodeset: kolla-ansible-focal
@@ -205,6 +266,14 @@
     name: kolla-ansible-centos8s-source-zun
     parent: kolla-ansible-zun-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-zun
+    parent: kolla-ansible-zun-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -229,6 +298,14 @@
     name: kolla-ansible-centos8s-source-swift
     parent: kolla-ansible-swift-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -270,9 +347,25 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-scenario-nfv
+    parent: kolla-ansible-scenario-nfv-base
+    nodeset: kolla-ansible-rocky9-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-centos8s-source-ironic
     parent: kolla-ansible-ironic-base
     nodeset: kolla-ansible-centos8s
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-ironic
+    parent: kolla-ansible-ironic-base
+    nodeset: kolla-ansible-rocky9
     vars:
       base_distro: centos
       install_type: source
@@ -320,6 +413,14 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-magnum
+    parent: kolla-ansible-magnum-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-ubuntu-source-magnum
     parent: kolla-ansible-magnum-base
     nodeset: kolla-ansible-focal
@@ -331,6 +432,14 @@
     name: kolla-ansible-centos8s-source-octavia
     parent: kolla-ansible-octavia-base
     nodeset: kolla-ansible-centos8s
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-octavia
+    parent: kolla-ansible-octavia-base
+    nodeset: kolla-ansible-rocky9
     vars:
       base_distro: centos
       install_type: source
@@ -360,6 +469,14 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-masakari
+    parent: kolla-ansible-masakari-base
+    nodeset: kolla-ansible-rocky9-masakari
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-centos8s-source-monasca
     parent: kolla-ansible-monasca-base
     nodeset: kolla-ansible-centos8s-multi-monasca
@@ -368,9 +485,25 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-monasca
+    parent: kolla-ansible-monasca-base
+    nodeset: kolla-ansible-rocky9-multi-monasca
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-centos8s-source-cells
     parent: kolla-ansible-cells-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-cells
+    parent: kolla-ansible-cells-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -392,9 +525,25 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-linuxbridge
+    parent: kolla-ansible-linuxbridge-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-centos8s-source-ovn
     parent: kolla-ansible-ovn-base
     nodeset: kolla-ansible-centos8s-multi
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
+    name: kolla-ansible-rocky9-source-ovn
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: centos
       install_type: source
@@ -424,6 +573,14 @@
       install_type: source
 
 - job:
+    name: kolla-ansible-rocky9-source-venus
+    parent: kolla-ansible-venus-base
+    nodeset: kolla-ansible-rocky9
+    vars:
+      base_distro: centos
+      install_type: source
+
+- job:
     name: kolla-ansible-centos8s-source-venus
     parent: kolla-ansible-venus-base
     nodeset: kolla-ansible-centos8s
@@ -443,5 +600,12 @@
     name: kolla-ansible-centos8s-hashi-vault
     parent: kolla-ansible-hashi-vault-base
     nodeset: kolla-ansible-centos8s
+    vars:
+      base_distro: centos
+
+- job:
+    name: kolla-ansible-rocky9-hashi-vault
+    parent: kolla-ansible-hashi-vault-base
+    nodeset: kolla-ansible-rocky9
     vars:
       base_distro: centos
