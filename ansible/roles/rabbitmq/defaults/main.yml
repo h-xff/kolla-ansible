@@ -11,6 +11,7 @@ rabbitmq_services:
       RABBITMQ_CLUSTER_COOKIE: "{{ role_rabbitmq_cluster_cookie }}"
       RABBITMQ_LOG_DIR: "/var/log/kolla/{{ project_name }}"
     environment:
+      ERL_MAX_PORTS: "{{ rabbitmq_erl_max_ports }}"
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       RABBITMQ_CLUSTER_COOKIE: "{{ role_rabbitmq_cluster_cookie }}"
       RABBITMQ_LOG_DIR: "/var/log/kolla/{{ project_name }}"
@@ -84,6 +85,7 @@ rabbitmq_server_additional_erl_args: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio 
 rabbitmq_tls_options: {}
 # To avoid split-brain
 rabbitmq_cluster_partition_handling: "pause_minority"
+rabbitmq_erl_max_ports: 100000
 
 ####################
 # Plugins
