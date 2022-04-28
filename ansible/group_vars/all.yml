@@ -161,7 +161,14 @@ docker_common_options:
 # Dimensions options
 ####################
 # Dimension options for Docker Containers
-default_container_dimensions: {}
+# NOTE(mnasiadka): Lower 1073741816 nofile limit on EL9 (RHEL9/CentOS Stream 9/Rocky Linux 9)
+#                  fixes at least rabbitmq and mariadb
+default_container_dimensions: "{{ default_container_dimensions_el9 if ansible_facts.os_family == 'RedHat' else '{}' }}"
+default_container_dimensions_el9:
+  ulimits:
+    nofile:
+      soft: 1048576
+      hard: 1048576
 
 #####################
 # Healthcheck options
@@ -1168,13 +1175,15 @@ kafka_broker_count: "{{ groups['kafka'] | length }}"
 # Internal Image options
 #########################
 distro_python_version_map: {
-  "centos": "3.6",
+  "centos": "{{ '3.9' if kolla_base_distro_version == '9' else '3.8' }}",
+  "centos9": "3.9",
   "debian": "3.9",
   "rhel": "3.6",
   "ubuntu": "3.8"
 }
 
 distro_python_version: "{{ distro_python_version_map[kolla_base_distro] }}"
+kolla_base_distro_version: "{{ ansible_facts.distribution_major_version }}"
 
 ##########
 # Telegraf
