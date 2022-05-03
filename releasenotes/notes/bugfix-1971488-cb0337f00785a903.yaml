@@ -1,0 +1,12 @@
+---
+fixes:
+  - |
+    Fixes bug where deployment fails due to OpenVSwitch if controler nodes are
+    not network nodes too.
+
+    This hapens as the tasks in `post-config.yml` will attempt to run commands
+    against OpenVSwitch services which may not be present in the nodes.
+
+    To solve this, we added conditions to these tasks `when` clauses to make
+    sure these OpenVSwitch services are present on the nodes this tasks target.
+    `LP#1971488 <https://bugs.launchpad.net/kolla-ansible/+bug/1971488>`__
