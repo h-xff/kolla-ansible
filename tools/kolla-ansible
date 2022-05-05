@@ -189,6 +189,7 @@ Commands:
     deploy-containers    Only deploy and start containers (no config updates or bootstrapping)
     gather-facts         Gather Ansible facts
     post-deploy          Do post deploy on deploy node
+    install-clients      Install openstack clients
     pull                 Pull all images for containers (only pulls, no running container changes)
     reconfigure          Reconfigure OpenStack service
     stop                 Stop Kolla containers
@@ -236,6 +237,7 @@ deploy-containers
 deploy-servers
 gather-facts
 post-deploy
+install_clients
 pull
 reconfigure
 stop
@@ -494,6 +496,10 @@ EOF
 (post-deploy)
         ACTION="Post-Deploying Playbooks"
         PLAYBOOK="${BASEDIR}/ansible/post-deploy.yml"
+        ;;
+(install-clients)
+        ACTION="Install openstack clients"
+        PLAYBOOK="${BASEDIR}/ansible/clients.yml"
         ;;
 (pull)
         ACTION="Pulling Docker images"
