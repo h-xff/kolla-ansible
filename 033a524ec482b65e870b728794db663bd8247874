@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "23bc7d06_6370c479",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2022-05-05T17:19:08Z",
+      "side": 1,
+      "message": "Anyways, the problem arises from the following:\n\nThe openvswitch role is defined as follows:\n\n[openvswitch:children]\nnetwork\ncompute\nmanila-share\n\nBut on the defaults/main.yml file of the role we can see:\nopenvswitch_services:\n  openvswitch-db-server:\n    container_name: \"openvswitch_db\"\n    image: \"{{ openvswitch_db_image_full }}\"\n    enabled: \"{{ enable_openvswitch }}\"\n    group: openvswitch\n    host_in_groups: \u003e-\n      {{  \n      inventory_hostname in groups[\u0027compute\u0027]\n      or (enable_manila_backend_generic | bool and inventory_hostname in groups[\u0027manila-share\u0027])\n      or inventory_hostname in groups[\u0027neutron-dhcp-agent\u0027]\n      or inventory_hostname in groups[\u0027neutron-l3-agent\u0027]\n      or inventory_hostname in groups[\u0027neutron-metadata-agent\u0027]\n      }}\n\nSo OVS runs in compute nodes and nodes that run neutron agents, but the openvswitch role is applied to all network nodes, here lies the inconsistency.",
+      "parentUuid": "24e616df_0edf600a",
+      "revId": "033a524ec482b65e870b728794db663bd8247874",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "13ed8e06_1ecc104b",
         "filename": "ansible/roles/openvswitch/tasks/post-config.yml",
         "patchSetId": 2
