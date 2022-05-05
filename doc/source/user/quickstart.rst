@@ -533,9 +533,18 @@ Using OpenStack
 
 #. Install the OpenStack CLI client:
 
-   .. code-block:: console
+   * For deployment or evaluation, run:
 
-      pip install python-openstackclient -c https://releases.openstack.org/constraints/upper/|KOLLA_OPENSTACK_RELEASE|
+     .. code-block:: console
+
+        kolla-ansible install-clients
+
+   * For development, run:
+
+     .. code-block:: console
+
+        cd kolla-ansible/tools
+        ./kolla-ansible install-clients
 
 #. OpenStack requires an openrc file where credentials for admin user
    are set. To generate this file:

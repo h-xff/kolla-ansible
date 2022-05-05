@@ -1,0 +1,41 @@
+---
+- name: Installing Openstack Clients
+  hosts: clients
+  tasks:
+    - name: Install Openstack and other clients
+      become: true
+      vars:
+        clients:
+          - "python-openstackclient"
+          - "{{ 'python-aodhclient' if enable_aodh | bool else '' }}"
+          - "{{ 'python-barbicanclient' if enable_barbican | bool else '' }}"
+          - "{{ 'python-blazarclient' if enable_blazar | bool else '' }}"
+          - "{{ 'python-cloudkittyclient' if enable_cloudkitty | bool else '' }}"
+          - "{{ 'python-cyborgclient' if enable_cyborg | bool else '' }}"
+          - "{{ 'python-designateclient' if enable_designate | bool else '' }}"
+          - "{{ 'python-freezerclient' if enable_freezer | bool else '' }}"
+          - "{{ 'python-freezerclient' if enable_freezer | bool else '' }}"
+          - "{{ 'python-heatclient' if enable_heat | bool else '' }}"
+          - "{{ 'python-ironicclient' if enable_ironic | bool else '' }}"
+          - "{{ 'python-magnumclient' if enable_magnum | bool else '' }}"
+          - "{{ 'python-manilaclient' if enable_manila | bool else '' }}"
+          - "{{ 'python-masakariclient' if enable_masakari | bool else '' }}"
+          - "{{ 'python-mistralclient' if enable_mistral | bool else '' }}"
+          - "{{ 'python-muranoclient' if enable_murano | bool else '' }}"
+          - "{{ 'python-octaviaclient' if enable_octavia | bool else '' }}"
+          - "{{ 'python-saharaclient' if enable_sahara | bool else '' }}"
+          - "{{ 'python-senlinclient' if enable_senlin | bool else '' }}"
+          - "{{ 'python-solumclient' if enable_solum | bool else '' }}"
+          - "{{ 'python-swiftclient' if enable_swift | bool else '' }}"
+          - "{{ 'python-tackerclient' if enable_tacker | bool else '' }}"
+          - "{{ 'python-troveclient' if enable_trove | bool else '' }}"
+          - "{{ 'python-vitrageclient' if enable_vitrage | bool else '' }}"
+          - "{{ 'python-watcherclient' if enable_watcher | bool else '' }}"
+          - "{{ 'python-zunclient' if enable_zun | bool else '' }}"
+        constraints_file: "https://releases.openstack.org/constraints/upper/{{ openstack_release }}"
+      pip:
+        name: "{{ item }}"
+        extra_args: -c {{ constraints_file }}
+        virtualenv: "{{ virtualenv | default(omit)}}"
+        state: present
+      loop: "{{ clients|reject('equalto', '')|list }}"
