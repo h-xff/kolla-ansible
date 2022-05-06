@@ -263,6 +263,25 @@ neutron_plugin_agent: "openvswitch"
 # Valid options are [ internal, infoblox ]
 neutron_ipam_driver: "internal"
 
+host_needs_switching: >
+  {{
+    (inventory_hostname in groups['compute'] and not enable_nova_fake | bool)
+    or (inventory_hostname in groups['manila-share'] and enable_manila_backend_generic | bool)
+    or inventory_hostname in groups['neutron-dhcp-agent']
+    or inventory_hostname in groups['neutron-l3-agent']
+    or inventory_hostname in groups['neutron-metadata-agent']
+    or inventory_hostname in groups['ovn-controller-network']
+  }}
+host_needs_external_network: >
+  {{
+    (inventory_hostname in groups['compute'] and not enable_nova_fake | bool and computes_need_external_bridge | bool)
+    or (inventory_hostname in groups['manila-share'] and enable_manila_backend_generic | bool)
+    or inventory_hostname in groups['neutron-dhcp-agent']
+    or inventory_hostname in groups['neutron-l3-agent']
+    or inventory_hostname in groups['neutron-metadata-agent']
+    or inventory_hostname in groups['ovn-controller-network']
+  }}
+
 # The default ports used by each service.
 # The list should be in alphabetical order
 aodh_internal_fqdn: "{{ kolla_internal_fqdn }}"
