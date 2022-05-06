@@ -9,7 +9,6 @@
     mode: "0770"
   when:
     - item.value.enabled | bool
-    - item.value.host_in_groups | bool
   with_dict: "{{ openvswitch_services }}"
 
 - name: Copying over config.json files for services
@@ -20,7 +19,6 @@
     mode: "0660"
   when:
     - item.value.enabled | bool
-    - item.value.host_in_groups | bool
   with_dict: "{{ openvswitch_services }}"
   notify:
     - "Restart {{ item.key }} container"
@@ -34,7 +32,6 @@
     dest: "{{ node_config_directory }}/openvswitch-vswitchd/start-ovs"
     mode: "0770"
   when:
-    - service.host_in_groups | bool
     - service.enabled | bool
   notify:
     - "Restart openvswitch-vswitchd container"
@@ -48,7 +45,6 @@
     dest: "{{ node_config_directory }}/openvswitch-db-server/start-ovsdb-server"
     mode: "0770"
   when:
-    - service.host_in_groups | bool
     - service.enabled | bool
   notify:
     - "Restart openvswitch-db-server container"
