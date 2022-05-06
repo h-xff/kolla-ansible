@@ -4,15 +4,7 @@ openvswitch_services:
     container_name: "openvswitch_db"
     image: "{{ openvswitch_db_image_full }}"
     enabled: "{{ enable_openvswitch }}"
-    group: openvswitch
-    host_in_groups: >-
-      {{
-      inventory_hostname in groups['compute']
-      or (enable_manila_backend_generic | bool and inventory_hostname in groups['manila-share'])
-      or inventory_hostname in groups['neutron-dhcp-agent']
-      or inventory_hostname in groups['neutron-l3-agent']
-      or inventory_hostname in groups['neutron-metadata-agent']
-      }}
+    host_in_groups: yes
     volumes: "{{ openvswitch_db_default_volumes + openvswitch_db_extra_volumes }}"
     dimensions: "{{ openvswitch_db_dimensions }}"
     healthcheck: "{{ openvswitch_db_healthcheck }}"
@@ -20,15 +12,7 @@ openvswitch_services:
     container_name: "openvswitch_vswitchd"
     image: "{{ openvswitch_vswitchd_image_full }}"
     enabled: "{{ enable_openvswitch }}"
-    group: openvswitch
-    host_in_groups: >-
-      {{
-      inventory_hostname in groups['compute']
-      or (enable_manila_backend_generic | bool and inventory_hostname in groups['manila-share'])
-      or inventory_hostname in groups['neutron-dhcp-agent']
-      or inventory_hostname in groups['neutron-l3-agent']
-      or inventory_hostname in groups['neutron-metadata-agent']
-      }}
+    host_in_groups: yes
     privileged: True
     volumes: "{{ openvswitch_vswitchd_default_volumes + openvswitch_vswitchd_extra_volumes }}"
     dimensions: "{{ openvswitch_vswitchd_dimensions }}"
