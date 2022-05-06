@@ -57,7 +57,7 @@
         - enable_neutron_{{ enable_neutron | bool }}
         - enable_nova_{{ enable_nova | bool }}
         - enable_octavia_{{ enable_octavia | bool }}
-        - enable_openvswitch_{{ enable_openvswitch | bool }}_enable_ovs_dpdk_{{ enable_ovs_dpdk | bool }}
+        - enable_openvswitch_{{ enable_openvswitch | bool and host_needs_switching | bool }}_enable_ovs_dpdk_{{ enable_ovs_dpdk | bool }}
         - enable_outward_rabbitmq_{{ enable_outward_rabbitmq | bool }}
         - enable_ovn_{{ enable_ovn | bool }}
         - enable_placement_{{ enable_placement | bool }}
@@ -637,9 +637,7 @@
 
 - name: Apply role openvswitch
   gather_facts: false
-  hosts:
-    - openvswitch
-    - '&enable_openvswitch_True_enable_ovs_dpdk_False'
+  hosts: enable_openvswitch_True_enable_ovs_dpdk_False
   serial: '{{ kolla_serial|default("0") }}'
   roles:
     - { role: openvswitch,
@@ -648,9 +646,7 @@
 
 - name: Apply role ovs-dpdk
   gather_facts: false
-  hosts:
-    - openvswitch
-    - '&enable_openvswitch_True_enable_ovs_dpdk_True'
+  hosts: enable_openvswitch_True_enable_ovs_dpdk_True
   serial: '{{ kolla_serial|default("0") }}'
   roles:
     - { role: ovs-dpdk,
