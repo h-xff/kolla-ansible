@@ -28,11 +28,13 @@ The default configuration of Kolla Ansible is to run libvirt over TCP,
 authenticated with SASL. This should not be considered as providing a secure,
 encrypted channel, since the username/password SASL mechanisms available for
 TCP are no longer considered cryptographically secure. However, it does at
-least provide some authentication for the libvirt API. For a more secure
-encrypted channel, use :ref`libvirt TLS <libvirt-tls>`.
+least provide some authentication for the libvirt API. The only case when SASL
+should be disabled is when Masakari is used because instance-monitors don't
+support SASL when connects to Libvirt right now. For a more secure encrypted
+channel, use :ref`libvirt TLS <libvirt-tls>`.
 
 SASL is enabled according to the ``libvirt_enable_sasl`` flag, which defaults
-to ``true``.
+to ``true``. When Masakari is enabled it defaults to ``false``.
 
 The username is configured via ``libvirt_sasl_authname``, and defaults to
 ``kolla``. The password is configured via ``libvirt_sasl_password``, and is

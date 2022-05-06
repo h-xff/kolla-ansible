@@ -537,7 +537,10 @@ migration_hostname: "{{ ansible_facts.nodename }}"
 qemu_user_gid: 42427
 
 # Whether to enable libvirt SASL authentication.
-libvirt_enable_sasl: true
+# NOTE(mmalchuk) disable libvirt SASL authentication when Masakari used because
+# instance-monitors don't support SASL authentication right now. Revert to true
+# when instance-monitors add support.
+libvirt_enable_sasl: "{{ not enable_masakari | bool }}"
 # Username for libvirt SASL.
 libvirt_sasl_authname: "nova"
 # List of enabled libvirt SASL authentication mechanisms.
