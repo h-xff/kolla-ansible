@@ -23,6 +23,7 @@ function check_dashboard {
         return 1
     fi
     if ! grep Login $output_path >/dev/null; then
+        cat $output_path
         return 1
     fi
 }
