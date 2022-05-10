@@ -11,6 +11,9 @@ redis_services:
   redis-sentinel:
     container_name: redis_sentinel
     group: redis
+    environment:
+      REDIS_CONF: "/etc/redis/redis.conf"
+      REDIS_GEN_CONF: "/etc/redis/redis-regenerated-by-config-rewrite.conf"
     enabled: true
     image: "{{ redis_sentinel_image_full }}"
     volumes: "{{ redis_sentinel_default_volumes + redis_sentinel_extra_volumes }}"
