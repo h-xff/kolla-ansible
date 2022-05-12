@@ -16,6 +16,10 @@ api_interface = internal
 {% if service_name == 'masakari-instancemonitor' %}
 [libvirt]
 connection_uri = "qemu+tcp://{{ migration_interface_address | put_address_in_context('url') }}/system"
+{% if libvirt_enable_sasl | bool %}
+sasl_user = {{ libvirt_sasl_authname }}
+sasl_pass = {{ libvirt_sasl_password }}
+{% endif %}
 {% endif %}
 
 {% if service_name == 'masakari-hostmonitor' %}
