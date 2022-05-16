@@ -113,7 +113,7 @@ scrape_configs:
 {% endfor %}
 {% endif %}
 
-{% if enable_prometheus_blackbox_exporter | bool and prometheus_blackbox_exporter_endpoints | length > 0 | bool %}
+{% if (enable_prometheus_blackbox_exporter | bool) or (prometheus_blackbox_exporter_endpoints | length > 0 | bool) %}
   - job_name: blackbox_exporter
     metrics_path: /probe
     honor_labels: true
@@ -121,6 +121,30 @@ scrape_configs:
       - targets:
 {% for target in prometheus_blackbox_exporter_endpoints %}
         - '{{ target }}'
+{% endfor %}
+{% for service in blackbox_enabled_services %}
+{% if prometheus_blackbox_monitor_internal_apis | bool %}
+{% if lookup('vars', service.name + '_api_port', default='')| length > 0 | bool %}
+        - "{{ service.name }}_internal:os_endpoint:{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% elif service.name == 'neutron' %}
+        - "{{ service.name }}_internal:os_endpoint:{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% elif service.name == 'keystone' %}
+        - "{{ service.name }}_internal:os_endpoint:{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% elif service.name == 'rabbitmq' %}
+{% for host in groups['controllers'] %}
+        - "{{ service.name }}_{{ host | replace('-', '_') }}:{% if rabbitmq_enable_tls | bool %}tls_connnect{% else %}tcp_connect{% endif %}:{{ 'api' | kolla_address(host) }}:{{ service.port }}"
+{% endfor %}
+{% endif %}
+{% endif %}
+{% if prometheus_blackbox_monitor_external_apis | bool %}
+{% if lookup('vars', service.name + '_api_port', default='')| length > 0 | bool %}
+        - "{{ service.name }}_public:os_endpoint:{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% elif service.name == 'neutron' %}
+        - "{{ service.name }}_public:os_endpoint:{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% elif service.name == 'keystone' %}
+        - "{{ service.name }}_public:os_endpoint:{{ public_protocol }}://{{ kolla_external_fqdn | put_address_in_context('url') }}:{{ service.port }}"
+{% endif %}
+{% endif %}
 {% endfor %}
     relabel_configs:
       - source_labels: [__address__]
