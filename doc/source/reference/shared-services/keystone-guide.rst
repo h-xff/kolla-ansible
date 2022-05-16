@@ -4,12 +4,6 @@
 Keystone - Identity service
 ===========================
 
-Tokens
-------
-
-The Keystone token provider is configured via ``keystone_token_provider``. The
-default value for this is ``fernet``.
-
 Fernet Tokens
 ~~~~~~~~~~~~~
 
