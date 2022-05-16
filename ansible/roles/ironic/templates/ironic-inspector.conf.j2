@@ -59,7 +59,7 @@ policy_file = {{ ironic_policy_file }}
 {% endif %}
 
 [database]
-connection = mysql+pymysql://{{ ironic_inspector_database_user }}:{{ ironic_inspector_database_password }}@{{ ironic_inspector_database_address }}/{{ ironic_inspector_database_name }}
+connection = mysql+pymysql://{{ ironic_inspector_database_user }}:{{ ironic_inspector_database_password | urlencode | replace('/', '%2f') }}@{{ ironic_inspector_database_address }}/{{ ironic_inspector_database_name }}
 connection_recycle_time = {{ database_connection_recycle_time }}
 max_pool_size = {{ database_max_pool_size }}
 

@@ -206,7 +206,7 @@ template for Keystone is:
     log_dir = {{ keystone_log_dir }}
 
     [database]
-    connection = mysql+pymysql://{{ keystone_db_user }}:{{ database_keystone_password }}@{{ keystone_database_address }}/keystone
+    connection = mysql+pymysql://{{ keystone_db_user }}:{{ database_keystone_password | urlencode | replace('/', '%2f') }}@{{ keystone_database_address }}/keystone
 
     [revoke]
     driver = keystone.contrib.revoke.backends.sql.Revoke

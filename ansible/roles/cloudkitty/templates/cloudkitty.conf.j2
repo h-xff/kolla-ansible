@@ -11,7 +11,7 @@ log_file = /var/log/kolla/cloudkitty/cloudkitty-api.log
 transport_url = {{ rpc_transport_url }}
 
 [database]
-connection = mysql+pymysql://{{ cloudkitty_database_user }}:{{ cloudkitty_database_password }}@{{ cloudkitty_database_address }}/{{ cloudkitty_database_name }}
+connection = mysql+pymysql://{{ cloudkitty_database_user }}:{{ cloudkitty_database_password | urlencode | replace('/', '%2f') }}@{{ cloudkitty_database_address }}/{{ cloudkitty_database_name }}
 connection_recycle_time = {{ database_connection_recycle_time }}
 max_pool_size = {{ database_max_pool_size }}
 max_retries = -1
@@ -88,7 +88,7 @@ host_ip = {{ api_interface_address }}
 port = {{ cloudkitty_api_port }}
 
 [orchestrator]
-coordination_url = mysql://{{ cloudkitty_database_user }}:{{ cloudkitty_database_password }}@{{ cloudkitty_database_address }}/{{ cloudkitty_database_name }}
+coordination_url = mysql://{{ cloudkitty_database_user }}:{{ cloudkitty_database_password | urlencode | replace('/', '%2f') }}@{{ cloudkitty_database_address }}/{{ cloudkitty_database_name }}
 max_workers = {{ openstack_service_workers }}
 
 [storage]

@@ -49,7 +49,7 @@
   interfaces = []
 {% if inventory_hostname in groups['loadbalancer'] and enable_haproxy | bool %}
 [[inputs.haproxy]]
-  servers = ["{{ haproxy_proto }}://{{ haproxy_user }}:{{ haproxy_password }}@{{ api_interface_address | put_address_in_context('url') }}:{{ haproxy_stats_port }}"]
+  servers = ["{{ haproxy_proto }}://{{ haproxy_user }}:{{ haproxy_password | urlencode | replace('/', '%2f') }}@{{ api_interface_address | put_address_in_context('url') }}:{{ haproxy_stats_port }}"]
 {% endif %}
 {% if inventory_hostname in groups['memcached'] and enable_memcached | bool %}
 [[inputs.memcached]]
@@ -75,7 +75,7 @@
 {% endif %}
 {% if inventory_hostname in groups['redis'] and enable_redis | bool %}
 [[inputs.redis]]
-  servers = ["tcp://:{{ redis_master_password }}@{{ api_interface_address | put_address_in_context('url') }}:{{ redis_port }}"]
+  servers = ["tcp://:{{ redis_master_password | urlencode | replace('/', '%2f') }}@{{ api_interface_address | put_address_in_context('url') }}:{{ redis_port }}"]
 {% endif %}
 {% if inventory_hostname in groups['zookeeper'] and enable_zookeeper | bool %}
 [[inputs.zookeeper]]
@@ -87,7 +87,7 @@
 {% endif %}
 {% if inventory_hostname in groups['mariadb'] and (enable_mariadb or enable_external_mariadb_load_balancer) | bool %}
 [[inputs.mysql]]
-  servers = ["{{ database_user }}:{{ database_password }}@{{ mariadb_proto }}({{ api_interface_address | put_address_in_context('url') }}:{{ database_port }})/"]
+  servers = ["{{ database_user }}:{{ database_password | urlencode | replace('/', '%2f') }}@{{ mariadb_proto }}({{ api_interface_address | put_address_in_context('url') }}:{{ database_port }})/"]
   perf_events_statements_digest_text_limit  = 120
   perf_events_statements_limit              = 250
   perf_events_statements_time_limit         = 86400

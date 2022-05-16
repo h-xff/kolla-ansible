@@ -54,7 +54,7 @@ enabled_tasks = None
 endpoint_type = internalURL
 
 [storage:sqlalchemy]
-connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password }}@{{ designate_database_address }}/{{ designate_database_name }}
+connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password | urlencode | replace('/', '%2f') }}@{{ designate_database_address }}/{{ designate_database_name }}
 max_retries = 10
 idle_timeout = 3600
 
