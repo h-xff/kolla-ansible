@@ -6,6 +6,13 @@
             "dest": "/etc/prometheus/alertmanager.yml",
             "owner": "prometheus",
             "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/notification-templates/",
+            "dest": "/etc/prometheus/template",
+            "owner": "prometheus",
+            "perm": "0750",
+            "optional": true
         }
     ],
     "permissions": [
@@ -16,6 +23,11 @@
         },
         {
             "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:kolla",
+            "recurse": true
+        },
+        {
+            "path": "/etc/prometheus",
             "owner": "prometheus:kolla",
             "recurse": true
         }
