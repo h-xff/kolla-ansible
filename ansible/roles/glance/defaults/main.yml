@@ -21,7 +21,6 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_members.split(';') }}"
       glance_api_external:
         enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool }}"
         mode: "http"
@@ -31,7 +30,6 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_members.split(';') }}"
   glance-tls-proxy:
     container_name: glance_tls_proxy
     group: glance-api
@@ -51,7 +49,6 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
         tls_backend: "yes"
       glance_tls_proxy_external:
         enabled: "{{ enable_glance | bool and glance_enable_tls_backend | bool }}"
@@ -62,14 +59,7 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
         tls_backend: "yes"
-
-####################
-# HAProxy
-####################
-haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
-haproxy_tls_members: "{% for host in glance_api_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
 
 ####################
 # Keystone
