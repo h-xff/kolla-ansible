@@ -76,6 +76,7 @@ function check_prometheus {
     # Query prometheus graph, and check that the returned page looks like a
     # prometheus page.
     PROMETHEUS_URL=${OS_AUTH_URL%:*}:9091/graph
+    PROMETHEUS_TARGET_URL=${OS_AUTH_URL%:*}:9091/api/v1/targets
     output_path=$1
     args=(
         --include
@@ -91,6 +92,9 @@ function check_prometheus {
     if ! grep '<title>Prometheus' $output_path >/dev/null; then
         return 1
     fi
+    sleep 20 
+    curl "${args[@]}" $PROMETHEUS_TARGET_URL
+
 }
 
 function test_kibana {
