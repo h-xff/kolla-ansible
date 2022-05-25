@@ -22,3 +22,8 @@ dhcp_override_mac = {{ vmware_dvs_dhcp_override_mac }}
 ovsdb_connection = tcp:127.0.0.1:{{ ovsdb_port }}
 ovsdb_timeout = {{ ovsdb_timeout }}
 {% endif %}
+
+[agent]
+{% if neutron_dhcp_agent_availability_zone_name != "nova" %}
+availability_zone = {{ neutron_dhcp_agent_availability_zone_name }}
+{% endif %}
