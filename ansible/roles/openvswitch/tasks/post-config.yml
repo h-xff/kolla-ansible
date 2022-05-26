@@ -16,14 +16,23 @@
     - { col: "external_ids", name: "system-id", value: "{{ openvswitch_system_id }}" }
     - { col: "other_config", name: "hw-offload", value: true, state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}" }
 
-- name: Ensuring OVS bridge is properly setup
+- name: Ensuring OVS bridge is configured
   become: true
-  command: docker exec openvswitch_db /usr/local/bin/kolla_ensure_openvswitch_configured {{ item.0 }} {{ item.1 }}
-  register: status
-  changed_when: status.stdout.find('changed') != -1
-  when:
-    - inventory_hostname in groups["network"]
-      or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
-  with_together:
-    - "{{ neutron_bridge_name.split(',') }}"
-    - "{{ neutron_external_interface.split(',') }}"
+  kolla_toolbox:
+    user: root
+    module_name: openvswitch_bridge
+    module_args:
+      bridge: "{{ item }}"
+      state: present
+  loop: "{{ neutron_bridge_name.split(',') }}"
+
+- name: Ensuring OVS port is configured in bridge
+  become: true
+  kolla_toolbox:
+    user: root
+    module_name: openvswitch_port
+      bridge: "{{ item.0 }}"
+      port: "{{ item.1 }}"
+      state: present
+  loop: "{{ neutron_bridge_name.split(',') | zip(neutron_external_interface.split(',')) | list }}"
+
