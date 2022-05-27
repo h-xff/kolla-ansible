@@ -34,6 +34,24 @@
       "parentUuid": "c489ade3_bfb4fd26",
       "revId": "99410ae6e434cf1172b3f621cec24e67493239b7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e4ebc557_7a146e7b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4146
+      },
+      "writtenOn": "2022-05-27T15:34:24Z",
+      "side": 1,
+      "message": "It applies to the pre playbook and it applies to the whole job if ansible determines that the failure was due to network connectivity issues. In this case the job appears to be taking about an hour to fill up its disk then fail due to \"network conenctivity issues\" because ansible can\u0027t write its remote scripts to tmp dirs:\n\n  TASK [remove-build-sshkey : Remove the build SSH key from all nodes]\n  primary | MODULE FAILURE:\n  primary | Traceback (most recent call last):\n  primary |   File \"\u003cstdin\u003e\", line 102, in \u003cmodule\u003e\n  primary |   File \"\u003cstdin\u003e\", line 87, in _ansiballz_main\n  primary |   File \"/usr/lib64/python3.6/tempfile.py\", line 360, in mkdtemp\n  primary |     prefix, suffix, dir, output_type \u003d _sanitize_params(prefix, suffix, dir)\n  primary |   File \"/usr/lib64/python3.6/tempfile.py\", line 130, in _sanitize_params\n  primary |     dir \u003d gettempdir()\n  primary |   File \"/usr/lib64/python3.6/tempfile.py\", line 298, in gettempdir\n  primary |     tempdir \u003d _get_default_tempdir()\n  primary |   File \"/usr/lib64/python3.6/tempfile.py\", line 233, in _get_default_tempdir\n  primary |     dirlist)\n  primary | FileNotFoundError: [Errno 2] No usable temporary directory found in [\u0027/tmp\u0027, \u0027/var/tmp\u0027, \u0027/usr/tmp\u0027, \u0027/home/zuul\u0027]\n  primary | ERROR: Ignoring Errors\n\nMy concern is that you\u0027re setting it globally for all of your jobs and it is problemtic on jobs like this. Instead of setting it globally you should set it in a targetted fashion while addressing problems rather than simply accepting 5 retries is ok. For example in this case I imagine that filling the disk is fairly determinstic and you\u0027re hitting the luck of the draw on which cloud (and consequently node flavor) you end up with. The solution here is not to retry 5 times blindly it is to fix the job.",
+      "parentUuid": "730793b5_ac0900c4",
+      "revId": "99410ae6e434cf1172b3f621cec24e67493239b7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
