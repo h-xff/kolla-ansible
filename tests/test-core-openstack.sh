@@ -321,4 +321,4 @@ function test_openstack {
     return $result
 }
 
-test_openstack
+test_openstack <&-
