@@ -7,6 +7,11 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+shopt -s expand_aliases
+
+alias openstack='sudo docker exec --env-file /tmp/kolla-env kolla_toolbox openstack'
+
+
 function test_smoke {
     openstack --debug compute service list
     openstack --debug network agent list
@@ -300,7 +305,7 @@ function test_instance_boot {
 
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
+    env | grep -E '^OS_' > /tmp/kolla-env
     test_smoke
     test_instance_boot
 }
