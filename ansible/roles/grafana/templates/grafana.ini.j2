@@ -5,9 +5,14 @@ plugins = /var/lib/grafana/plugins
 provisioning = /etc/grafana/provisioning
 
 [server]
-protocol = http
+protocol = {{ 'https' if grafana_enable_tls_backend | bool else 'http' }}
+domain = {{ kolla_external_vip_address }}
 http_addr = {{ api_interface_address | put_address_in_context('url') }}
 http_port = {{ grafana_server_port }}
+{% if grafana_enable_tls_backend | bool %}
+cert_file = /etc/grafana/grafana-cert.pem
+cert_key = /etc/grafana/grafana-key.pem
+{% endif %}
 
 router_logging = true
 

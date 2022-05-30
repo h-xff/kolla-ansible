@@ -5,6 +5,7 @@ grafana_services:
     group: grafana
     enabled: true
     image: "{{ grafana_image_full }}"
+    environment: "{{ grafana_container_proxy }}"
     volumes: "{{ grafana_default_volumes + grafana_extra_volumes }}"
     dimensions: "{{ grafana_dimensions }}"
     haproxy:
@@ -82,6 +83,7 @@ grafana_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_
 grafana_tag: "{{ openstack_tag }}"
 grafana_image_full: "{{ grafana_image }}:{{ grafana_tag }}"
 grafana_admin_username: "admin"
+grafana_container_proxy: "{{ container_proxy }}"
 
 grafana_dimensions: "{{ default_container_dimensions }}"
 grafana_default_volumes:
@@ -101,3 +103,8 @@ grafana_remove_old_volume: false
 # Prometheus
 ############
 grafana_prometheus_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_port }}"
+
+###################
+# Copy certificates
+###################
+grafana_copy_certs: "{{ kolla_copy_ca_into_containers | bool or grafana_enable_tls | bool }}"

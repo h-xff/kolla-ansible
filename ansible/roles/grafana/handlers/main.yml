@@ -10,6 +10,7 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
+    environment: "{{ service.environment }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
@@ -25,10 +26,12 @@
     container_engine: "{{ kolla_container_engine }}"
     module_name: uri
     module_args:
-      url: "http://{{ api_interface_address | put_address_in_context('url') }}:{{ grafana_server_port }}/login"
-      status_code: 200
+      url: "{{ 'https' if grafana_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ grafana_server_port }}/login"
+      status_code: 200, 307
+      follow_redirects: false
+      validate_certs: "{{ grafana_verify_tls_backend }}"
   register: result
-  until: result.get('status') == 200
+  until: result.get('status') in [200, 307]
   retries: "{{ grafana_start_first_node_retries }}"
   delay: "{{ grafana_start_first_node_delay }}"
   when:
