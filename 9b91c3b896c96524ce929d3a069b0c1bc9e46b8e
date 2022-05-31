@@ -16,6 +16,29 @@
       "message": "Thanks :)",
       "revId": "9b91c3b896c96524ce929d3a069b0c1bc9e46b8e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0159d5fc_0775290b",
+        "filename": "ansible/roles/loadbalancer/handlers/main.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 136,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-05-31T08:50:37Z",
+      "side": 1,
+      "message": "Hmm, it looks like you are fixing buggy code which is currently in master and which has been overlooked so far. Am I right ? \n\nWhen I analalyzed code in detail.\n\n\nCurrent situation: \n\nIn case notify \"Restart keepalived\" :\n\n1.  Check IP addresses on the API interface\n2.  Group HA nodes by status\n3.  Stop backup keepalived container\n4.  Restart backup haproxy container\n5.  Wait for backup haproxy to start\n6.  Start backup keepalived container\n7.  Wait for virtual IP to appear\n8.  Stop master haproxy container\n9.  Stop master keepalived container\n10. Start master haproxy container\n11. Wait for master haproxy to start\n12. Start master keepalived container\n13. Wait for virtual IP to appear\n\n\nIn case notify \"Restart haproxy\" :\n\n1.  Check IP addresses on the API interface\n2.  Group HA nodes by status\n3.  Restart backup haproxy container\n4.  Wait for backup haproxy to start\n5.  Start master haproxy container\n6.  Wait for master haproxy to start\n\nYour proposal change patch 3:\n\n\nIn case notify \"Restart keepalived\" :\n\n1.  Check IP addresses on the API interface\n2.  Group HA nodes by status\n3.  Stop backup keepalived container\n4.  Stop backup haproxy container      \\  Original \"Restart backup haproxy container\"\n5.  Start backup haproxy container     /\n6.  Wait for backup haproxy to start\n7.  Start backup keepalived container\n8.  Wait for virtual IP to appear\n9.  Stop master haproxy container\n10. Stop master keepalived container\n11. Start master haproxy container\n12. Wait for master haproxy to start\n13. Start master keepalived container\n14. Wait for virtual IP to appear\n\nIn case notify \"Restart haproxy\" :\n\n1.  Check IP addresses on the API interface\n2.  Group HA nodes by status\n3.  Stop backup haproxy container       \\ Original \"Restart backup haproxy container\"\n4.  Start backup haproxy container      / \n5.  Wait for backup haproxy to start\n6.  Stop master haproxy container      - This is one task more - which looks like it\u0027s correct and master code is broken\n7.  Start master haproxy container\n8.  Wait for master haproxy to start",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 136,
+        "endChar": 31
+      },
+      "revId": "9b91c3b896c96524ce929d3a069b0c1bc9e46b8e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
