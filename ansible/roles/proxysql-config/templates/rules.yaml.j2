@@ -1,0 +1,8 @@
+mysql_query_rules:
+{% for rule in project_database_shard['rules'] %}
+{% set WRITER_GROUP = rule['shard_id'] | int * 10 %}
+  - schemaname: "{{ rule['schema'] }}"
+    destination_hostgroup: {{ WRITER_GROUP }}
+    apply: 1
+    active: 1
+{% endfor %}
