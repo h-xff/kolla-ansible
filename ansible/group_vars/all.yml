@@ -888,9 +888,10 @@ openstack_auth:
 #######################
 # Glance options
 #######################
-glance_backend_file: "{{ not (glance_backend_ceph | bool or glance_backend_swift | bool or glance_backend_vmware | bool) }}"
+glance_backend_file: "{{ not (glance_backend_ceph | bool or glance_backend_s3 | bool or glance_backend_swift | bool or glance_backend_vmware | bool) }}"
 glance_backend_ceph: "no"
 glance_backend_vmware: "no"
+glance_backend_s3: "no"
 enable_glance_image_cache: "no"
 glance_backend_swift: "{{ enable_swift | bool }}"
 glance_file_datadir_volume: "glance"
@@ -1163,6 +1164,14 @@ kolla_base_distro_version_default_map: {
 distro_python_version: "{{ distro_python_version_map[kolla_base_distro] }}"
 
 kolla_base_distro_version: "{{ kolla_base_distro_version_default_map[kolla_base_distro] }}"
+
+#############
+# S3 options
+#############
+s3_url: "http://127.0.0.1:9000"
+s3_access_key: "minio"
+s3_secret_key: "secret"
+s3_glance_bucket: "glance"
 
 ##########
 # Telegraf

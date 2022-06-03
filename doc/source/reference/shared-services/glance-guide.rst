@@ -63,6 +63,26 @@ To enable the vmware backend manually:
 
    glance_backend_vmware: "yes"
 
+S3 backend
+~~~~~~~~~~~~
+
+Configuring Glance for S3 includes the following steps:
+
+#. Enable Glance S3 backend in ``globals.yml``:
+
+.. code-block:: yaml
+
+   glance_backend_s3: "yes"
+
+#. Configure S3 connection details in ``/etc/kolla/globals.yml``:
+
+   * ``s3_url`` (default: ``http://127.0.0.1:9000``)
+   * ``s3_access_key`` (default: ``minio``)
+   * ``s3_glance_bucket`` (default: ``glance``)
+
+#. The password is configured via ``s3_secret_key``, and is
+generated with other passwords using and stored in ``passwords.yml``.
+
 Swift backend
 ~~~~~~~~~~~~~
 
