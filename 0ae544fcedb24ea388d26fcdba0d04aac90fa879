@@ -22,6 +22,30 @@
       },
       "revId": "0ae544fcedb24ea388d26fcdba0d04aac90fa879",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "518a278e_9d0584d0",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 625,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-06-07T08:42:05Z",
+      "side": 1,
+      "message": "To be honest, I am not expert on masakari but I suppose that yes, when checking below :  \n\nmichalarbet@pixla:~/ultimum/git/upstream/kolla-ansible$ cat ansible/roles/masakari/templates/masakari-instancemonitor.json.j2 \n{\n    \"command\": \"masakari-instancemonitor --config-file /etc/masakari-monitors/masakari-monitors.conf\",\n\n\nmichalarbet@pixla:~/ultimum/git/upstream/kolla-ansible$ cat ansible/roles/masakari/templates/masakari-monitors.conf.j2  | grep hacluster\n{% if inventory_hostname in groups[\u0027hacluster\u0027] %}\ncorosync_multicast_ports \u003d {{ hacluster_corosync_port }}\n{% elif inventory_hostname in groups[\u0027hacluster-remote\u0027] %}\n\n\n\nFrom above it looks like instancemonitor is using --config-file /etc/masakari-monitors/masakari-monitors.conf and this config-file has hacluster_corosync_port configured inside.\n\nSo, please, correct me if I am wrong, but from code it looks like.",
+      "parentUuid": "6cba7b4a_47ef6453",
+      "range": {
+        "startLine": 625,
+        "startChar": 22,
+        "endLine": 625,
+        "endChar": 53
+      },
+      "revId": "0ae544fcedb24ea388d26fcdba0d04aac90fa879",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
