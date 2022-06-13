@@ -33,6 +33,57 @@
       "message": "What about this ? \n\nThere is also user question regarding this in openstack-discuss mailing list [1].\n\n[1] http://lists.openstack.org/pipermail/openstack-discuss/2022-June/028827.html\n",
       "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dafec55d_6e579f79",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 93
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2022-06-13T10:29:43Z",
+      "side": 1,
+      "message": "LGTM, didn\u0027t see anything that jumped on my out the two following remarks, but I would argue they\u0027re not blocking.\n\nSomeone else from core should have a second review as this patch is pretty large.",
+      "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de120e17_65d07cfb",
+        "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.json.j2",
+        "patchSetId": 93
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2022-06-13T10:29:43Z",
+      "side": 1,
+      "message": "I think we should avoid having to rely on a script rather than a plain command as it help a lot of operators to be able to quickly edit the command file and just restart the container to test/debug things quickly when your prod environment hit a wall. (MySQL new_wsrep_cluster operation is a good exemple).",
+      "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8b6a41b3_0147dc81",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 93
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2022-06-13T10:29:43Z",
+      "side": 1,
+      "message": "Shouldn\u0027t we also have a default password when we\u0027re not using proxysql but haproxy?\n\nHaving an empty password for HAPROXY monitor user isn\u0027t really secure.\n\nNot blocking for this review as it was already like that on previous k-a release.",
+      "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
