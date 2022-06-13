@@ -71,6 +71,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "99071ef3_484a5621",
+        "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.json.j2",
+        "patchSetId": 93
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-06-13T10:41:50Z",
+      "side": 1,
+      "message": "understand, script has below code inside : \n\n#!/bin/bash\n\nPROXYSQL_LOG_FILE\u003d\"/var/log/kolla/proxysql/proxysql.log\"\n\nproxysql \\\n    --exit-on-error \\\n    --idle-threads \\\n    --no-version-check \\\n    -f -D /var/lib/proxysql -c /etc/proxysql.cnf \u003e\u003e ${PROXYSQL_LOG_FILE} 2\u003e\u00261\n\n\nI didn\u0027t want to include this long command inside config.json. And I also followed haproxy - as haproxy has it implemented in same way.\n\n\nroot@controller0:/home/ubuntu# cat /etc/kolla/haproxy/config.json \n{\n    \"command\": \"/etc/haproxy/haproxy_run.sh\",\n    \"config_files\": [\n\n\n\n\n(haproxy)[root@controller0 /]# cat /etc/haproxy/haproxy_run.sh\n#!/bin/bash -x\n\n# We need to run haproxy with one `-f` for each service, because including an\n# entire config directory was not a feature until version 1.7 of HAProxy.\n# So, append \"-f $cfg\" to the haproxy command for each service file.\n# This will run haproxy_cmd *exactly once*.\nfind /etc/haproxy/services.d/ -mindepth 1 -print0 | \\\n    xargs -0 -Icfg echo -f cfg | \\\n    xargs /usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/haproxy/haproxy.cfg",
+      "parentUuid": "de120e17_65d07cfb",
+      "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8b6a41b3_0147dc81",
         "filename": "ansible/roles/mariadb/defaults/main.yml",
         "patchSetId": 93
@@ -82,6 +100,24 @@
       "writtenOn": "2022-06-13T10:29:43Z",
       "side": 1,
       "message": "Shouldn\u0027t we also have a default password when we\u0027re not using proxysql but haproxy?\n\nHaving an empty password for HAPROXY monitor user isn\u0027t really secure.\n\nNot blocking for this review as it was already like that on previous k-a release.",
+      "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b66d69f_c26322c2",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 93
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-06-13T10:41:50Z",
+      "side": 1,
+      "message": "This is historical implementation because of old way of mariadb check via  \n\"option  mysql-check user haproxy post-41\" , for haproxy is now clustercheck used and this patch is fixing this when proxysql is used.",
+      "parentUuid": "8b6a41b3_0147dc81",
       "revId": "842637a29b06f06acfd7d15055bc17b150c36e6b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
