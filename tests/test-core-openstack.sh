@@ -81,6 +81,14 @@ function attach_and_detach_a_volume {
     local volume_name=$1
     local instance_name=$2
 
+    attach_a_volume $volume_name $instance_name
+    detach_a_volume $volume_name $instance_name
+}
+
+function attach_a_volume {
+    local volume_name=$1
+    local instance_name=$2
+
     local attempt
 
     openstack server add volume $instance_name $volume_name --device /dev/vdb
@@ -95,6 +103,13 @@ function attach_and_detach_a_volume {
         fi
         sleep 10
     done
+}
+
+function detach_a_volume {
+    local volume_name=$1
+    local instance_name=$2
+
+    local attempt
 
     openstack server remove volume $instance_name $volume_name
     attempt=1
@@ -225,6 +240,11 @@ function test_instance_boot {
         delete_a_volume test_volume_from_image
         openstack image delete raw-image
 
+        create_a_volume test_volume_for_upgrade
+        openstack volume show test_volume_for_upgrade
+        attach_a_volume test_volume_for_upgrade kolla_boot_test
+        openstack server show kolla_boot_test
+
         echo "SUCCESS: Cinder volume creation and attachment"
 
         if [[ $HAS_UPGRADE == 'yes' ]]; then
@@ -237,6 +257,7 @@ function test_instance_boot {
                 openstack volume show durable_volume
                 attach_and_detach_a_volume durable_volume kolla_boot_test
                 delete_a_volume durable_volume
+                detach_a_volume test_volume_for_upgrade kolla_boot_test
             fi
 
             echo "SUCCESS: Cinder volume upgrade stability (PHASE: $PHASE)"
