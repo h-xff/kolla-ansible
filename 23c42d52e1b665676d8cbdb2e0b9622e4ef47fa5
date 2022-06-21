@@ -16,6 +16,24 @@
       "message": "Nova changed their API for a good reason. I agree that we should allow operators to keep their old broken data, but we should not do so by default.",
       "revId": "23c42d52e1b665676d8cbdb2e0b9622e4ef47fa5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9551d60f_21b14542",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 15197
+      },
+      "writtenOn": "2022-06-21T08:32:35Z",
+      "side": 1,
+      "message": "In theory I would agree with you, I normally prefer to use defaults. However in practice we have two main issues:\n\n- operators may depend on metrics that were removed, but not realise they become unavailable until after they upgrade. This gives them a chance to adapt. I was thinking we could revert to the default microversion in a future release. The Nova docs say the metrics are \"frequently misleading or outright wrong\", but I have found them useful.\n\n- the flavor_id label of openstack_nova_server_status is incorrect with microversions 2.47 or above. Before: flavor_id\u003d\"1\", after: flavor_id\u003d\"\u003cnil\u003e\" (issue #220 linked in commit message). This will require adding support in openstack-exporter to display flavor information in a new way. Until this is implemented, using microversion 2.1 provides useful data.\n\nUsing the latest microversion mostly removes information. The only actual change is the move from numeric IDs to UUIDs for openstack_nova_agent_state:\n\n-openstack_nova_agent_state{adminState\u003d\"enabled\",disabledReason\u003d\"\",hostname\u003d\"pierre-aio.novalocal\",id\u003d\"1\",service\u003d\"nova-scheduler\",zone\u003d\"internal\"} 1\n+openstack_nova_agent_state{adminState\u003d\"enabled\",disabledReason\u003d\"\",hostname\u003d\"pierre-aio.novalocal\",id\u003d\"063b0a69-e30f-4450-8dfa-6bbf0bc2d0e9\",service\u003d\"nova-scheduler\",zone\u003d\"internal\"} 1\n\nOverall I see more downsides to using the latest microversion, especially without a transition period. What do you think?",
+      "parentUuid": "bf9b7e19_04cb9543",
+      "revId": "23c42d52e1b665676d8cbdb2e0b9622e4ef47fa5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
