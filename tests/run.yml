@@ -525,6 +525,25 @@
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "venus"
 
+        - name: generate extra configuration files
+          template:
+            src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
+            dest: "{{ item.dest }}"
+          become: "{{ item.become | default(false) }}"
+          vars:
+            is_previous_release: "{{ is_upgrade }}"
+          with_items:
+            # cinder.conf
+            - src: "tests/templates/cinder.conf.j2"
+              dest: /etc/kolla/config/cinder.conf
+          when: item.when | default(true)
+
+        - name: Run reconfigure.sh script
+          script:
+            cmd: reconfigure.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+
       when: scenario != "bifrost"
 
 # NOTE(yoctozepto): each host checks itself
