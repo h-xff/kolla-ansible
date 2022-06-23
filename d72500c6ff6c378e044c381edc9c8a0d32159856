@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "85fe8ba0_6f63ea22",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-06-23T15:07:09Z",
+      "side": 1,
+      "message": "Related\n\nIt\u0027s not really fixing it. It\u0027s too late to fix it there. We just need to report back to ops how to fix it.",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 6
+      },
+      "revId": "d72500c6ff6c378e044c381edc9c8a0d32159856",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "dd0aa2b1_b6ca7e48",
@@ -48,6 +71,23 @@
       "writtenOn": "2022-06-20T19:02:47Z",
       "side": 1,
       "message": "Let\u0027s also finish testing the interaction with https://review.opendev.org/c/openstack/kolla-ansible/+/767951 first before approving.",
+      "revId": "d72500c6ff6c378e044c381edc9c8a0d32159856",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f44a99d5_190726c2",
+        "filename": "ansible/roles/cinder/templates/cinder.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-06-23T15:07:09Z",
+      "side": 1,
+      "message": "2 things to handle:\n\n1) It should only be set for ceph-volume.\n2) It should be set per cluster. Let\u0027s not assume that all cinder-volumes belong to the same cluster and instead let users decide per host. Do not get me wrong: I think that most of the time it will be the same cluster (with Ceph only at least). However, let\u0027s not wreak havoc if it is not the case. Also, notice this turns on clustering for *all backends*. I.e., enabling Ceph suddenly makes other backends try active-active HA only to fail (see https://review.opendev.org/c/openstack/kolla-ansible/+/847352). Also, other backends than Ceph might benefit from this setting (netapp, pure). I suggest we only document the way to get active-active HA and not force it on users at all. WDYT?",
       "revId": "d72500c6ff6c378e044c381edc9c8a0d32159856",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
