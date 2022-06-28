@@ -234,8 +234,6 @@ cinder_api_workers: "{{ openstack_service_workers }}"
 # Cinder
 ####################
 cinder_backends:
-  - name: "{{ cinder_backend_ceph_name }}"
-    enabled: "{{ cinder_backend_ceph | bool }}"
   - name: "{{ cinder_backend_lvm_name }}"
     enabled: "{{ enable_cinder_backend_lvm | bool }}"
   - name: "{{ cinder_backend_nfs_name }}"
@@ -255,6 +253,11 @@ cinder_backends:
   - name: "{{ cinder_backend_pure_roce_name }}"
     enabled: "{{ enable_cinder_backend_pure_roce | bool }}"
 
+cinder_ceph_backends:
+  - name: "{{ cinder_backend_ceph_name }}"
+    conf: "ceph.conf"
+    enabled: "{{ cinder_backend_ceph | bool }}"
+
 cinder_backend_ceph_name: "rbd-1"
 cinder_backend_lvm_name: "lvm-1"
 cinder_backend_nfs_name: "nfs-1"
@@ -268,7 +271,15 @@ cinder_backend_pure_roce_name: "Pure-FlashArray-roce"
 
 skip_cinder_backend_check: False
 
-cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', true) | list }}"
+cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', true) | list + cinder_ceph_backends | selectattr('enabled', 'equalto', true) | list }}"
+
+cinder_ceph_services:
+  cinder-volume:
+    group: "{{ cinder_services['cinder-volume'].group }}"
+    enabled: "{{ cinder_services['cinder-volume'].enabled | bool }}"
+  cinder-backup:
+    group: "{{ cinder_services['cinder-backup'].group }}"
+    enabled: "{{ cinder_services['cinder-backup'].enabled | bool }}"
 
 ####################
 # Notification
