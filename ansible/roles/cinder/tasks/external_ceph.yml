@@ -1,23 +1,20 @@
 ---
 - name: Copying over ceph.conf for Cinder
-  vars:
-    services_need_config:
-      - "cinder-volume"
-      - "cinder-backup"
   merge_configs:
     sources:
-      - "{{ node_custom_config }}/cinder/ceph.conf"
-      - "{{ node_custom_config }}/cinder/{{ item.key }}/ceph.conf"
-    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+      - "{{ node_custom_config }}/cinder/{{ item.1 }}"
+      - "{{ node_custom_config }}/cinder/{{ item.0.key }}/{{ item.1 }}"
+    dest: "{{ node_config_directory }}/{{ item.0.key }}/{{ item.1 }}"
     mode: "0660"
   become: true
   when:
-    - item.value.enabled | bool
-    - inventory_hostname in groups[item.value.group]
-    - item.key in services_need_config
-  with_dict: "{{ cinder_services }}"
+    - item.0.value.enabled | bool
+    - inventory_hostname in groups[item.0.value.group]
+  with_nested:
+    - "{{ cinder_ceph_services | dict2items }}"
+    - "{{ cinder_ceph_conf_files }}"
   notify:
-    - Restart {{ item.key }} container
+    - Restart {{ item.0.key }} container
 
 - name: Copy over Ceph keyring files for cinder-volume
   template:

@@ -270,6 +270,17 @@ skip_cinder_backend_check: False
 
 cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', true) | list }}"
 
+cinder_ceph_conf_files:
+  - "ceph.conf"
+
+cinder_ceph_services:
+  cinder-volume:
+    group: "{{ cinder_services['cinder-volume'].group }}"
+    enabled: "{{ cinder_services['cinder-volume'].enabled | bool }}"
+  cinder-backup:
+    group: "{{ cinder_services['cinder-backup'].group }}"
+    enabled: "{{ cinder_services['cinder-backup'].enabled | bool }}"
+
 ####################
 # Notification
 ####################
