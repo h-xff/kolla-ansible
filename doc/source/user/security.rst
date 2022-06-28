@@ -6,7 +6,7 @@ Kolla Security
 
 Non Root containers
 ~~~~~~~~~~~~~~~~~~~
-
+        
 The OpenStack services, with a few exceptions, run as non root inside
 of Kolla's containers. Kolla uses the Docker provided ``USER`` flag to
 set the appropriate user for each service.
@@ -76,3 +76,30 @@ via SSH) is default configuration owner and group in target nodes.
 From Rocky release, Kolla support connection using any user which has
 passwordless sudo capability. For setting custom owner user and group, user
 can set ``config_owner_user`` and ``config_owner_group`` in ``globals.yml``.
+
+FirewallD
+~~~~~~~~~
+
+Prior to Zed Support kolla would disable any system Firewall leaving 
+configuration up to the end users. Firewalld is now supported and will configure
+ports for each enabled openstack service. Before enabling automatic configuration
+of firewalld, you should ensure that firewalld has proper access rules for ssh
+this can be achieved by running 
+``sudo firewall-cmd --permanent --zone=public  --add-service=ssh``
+to ensure that lock out does not occur. Additionally any other ports that need 
+to be opened on the system should be added before hand. 
+This can be achieved by running 
+``firewall-cmd --zone=public --add-port=8080/tcp --permanent``
+Dpendant on your infrastructure security policy you may wish to add a policy of
+drop on the public zone this can be achieved by running the following command. 
+``firewall-cmd --permanent --set-target=DROP --zone=public`` You should also 
+ensure that the public zone is the default zone by running 
+``sudo firewall-cmd --get-active-zones`` if the output of the command is blank
+set the active zone by running 
+``sudo firewall-cmd --permanent --zone=public --change-interface=eth0``
+if additional interfaces are required to be added the zone this can be done by 
+running 
+``sudo firewall-cmd --permanent --zone=public --add-interface=<additional interface``
+To apply changes to the system firewall run ``sudo firewalld-cmd --reload``
+For additional information and configuration please see;
+https://firewalld.org/documentation/man-pages/firewall-cmd.html

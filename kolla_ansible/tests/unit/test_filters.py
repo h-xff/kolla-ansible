@@ -15,6 +15,7 @@
 import unittest
 from unittest import mock
 
+import logging
 import jinja2
 
 from kolla_ansible import exception
@@ -24,7 +25,7 @@ from kolla_ansible.tests.unit.helpers import _to_bool
 
 
 class TestFilters(unittest.TestCase):
-
+    maxDiff = None
     def setUp(self):
         # Bandit complains about Jinja2 autoescaping without nosec.
         self.env = jinja2.Environment()  # nosec
@@ -109,6 +110,129 @@ class TestFilters(unittest.TestCase):
         self.assertRaises(exception.FilterError,
                           filters.service_mapped_to_host, self.context,
                           service)
+
+    def test_extract_haproxy_services_empty_dict(self):
+        example_service = {}
+        actual = filters.extract_haproxy_services(example_service, '')
+        # No change
+        self.assertDictEqual(example_service, actual)
+
+    def test_extract_haproxy_services_no_haproxy_dict(self):
+        example_service = {
+            "keystone-ssh": {
+                "container_name": "keystone_ssh",
+                "dimensions": {},
+                "enabled": True,
+                "group": "keystone",
+                "healthcheck": {
+                    "interval": "30",
+                    "retries": "3",
+                    "start_period": "5",
+                    "test": [
+                        "CMD-SHELL",
+                        "healthcheck_listen sshd 8023"
+                    ],
+                    "timeout": "30"
+                },
+                "image": "quay.io/openstack.kolla/centos-source-keystone-ssh:yoga",
+                "volumes": [
+                    "/etc/kolla/keystone-ssh/:/var/lib/kolla/config_files/:ro",
+                    "/etc/localtime:/etc/localtime:ro",
+                    "",
+                    "kolla_logs:/var/log/kolla/",
+                    "keystone_fernet_tokens:/etc/keystone/fernet-keys"
+                ]
+            }
+        }
+        actual = filters.extract_haproxy_services(example_service, '')
+        self.assertDictEqual({}, actual)
+
+    def test_extract_haproxy_services_haproxy_dict(self):
+        example_service = {
+            "keystone": {
+                "container_name": "keystone",
+                "dimensions": {},
+                "enabled": True,
+                "group": "keystone",
+                "haproxy": {
+                    "keystone_admin": {
+                        "enabled": True,
+                        "external": False,
+                        "listen_port": "35357",
+                        "mode": "http",
+                        "port": "35357",
+                        "tls_backend": True
+                    },
+                    "keystone_external": {
+                        "backend_http_extra": [],
+                        "enabled": True,
+                        "external": True,
+                        "listen_port": "5000",
+                        "mode": "http",
+                        "port": "5000",
+                        "tls_backend": True
+                    },
+                    "keystone_internal": {
+                        "backend_http_extra": [],
+                        "enabled": True,
+                        "external": False,
+                        "listen_port": "5000",
+                        "mode": "http",
+                        "port": "5000",
+                        "tls_backend": True
+                    }
+                },
+                "healthcheck": {
+                    "interval": "30",
+                    "retries": "3",
+                    "start_period": "5",
+                    "test": [
+                        "CMD-SHELL",
+                        "healthcheck_curl https://1.2.3.4:5000"
+                    ],
+                    "timeout": "30"
+                },
+                "image": "quay.io/openstack.kolla/centos-source-keystone:yoga",
+                "volumes": [
+                    "/etc/kolla/keystone/:/var/lib/kolla/config_files/:ro",
+                    "/etc/localtime:/etc/localtime:ro",
+                    "",
+                    "",
+                    "kolla_logs:/var/log/kolla/",
+                    "keystone_fernet_tokens:/etc/keystone/fernet-keys"
+                ]
+            }
+        }
+        expected = {
+            'keystone_admin': {
+                'enabled': True,
+                'external': False,
+                'listen_port': '35357',
+                'mode': 'http',
+                'port': '35357',
+                'tls_backend': True
+            },
+            'keystone_external': {
+                'backend_http_extra': [],
+                'enabled': True,
+                'external': True,
+                'listen_port': '5000',
+                'mode': 'http',
+                'port': '5000',
+                'tls_backend': True
+            },
+            'keystone_internal': {
+                'backend_http_extra': [],
+                'enabled': True,
+                'external': False,
+                'listen_port': '5000',
+                'mode': 'http',
+                'port': '5000',
+                'tls_backend': True
+            }
+        }
+        actual = filters.extract_haproxy_services(self.context, example_service)
+        self.assertDictEqual(expected, actual)
 
     @mock.patch.object(filters, 'service_enabled')
     @mock.patch.object(filters, 'service_mapped_to_host')
