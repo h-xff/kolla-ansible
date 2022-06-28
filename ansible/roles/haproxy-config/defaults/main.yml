@@ -14,3 +14,5 @@ haproxy_health_check: "check inter 2000 rise 2 fall 5"
 haproxy_health_check_ssl: "check check-ssl inter 2000 rise 2 fall 5"
 
 haproxy_enable_federation_openid: "{{ keystone_identity_providers | selectattr('protocol','equalto','openid') | list | count > 0 }}"
+
+enable_external_api_firewalld: "{{ not disable_firewall | bool and ansible_facts.os_family == "RedHat" }}"
