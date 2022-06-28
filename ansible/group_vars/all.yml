@@ -528,6 +528,13 @@ internal_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }
 # TODO(yoctozepto): Remove after Zed. Kept for compatibility only.
 admin_protocol: "{{ internal_protocol }}"
 
+##################
+# Firewall options
+##################
+disable_firewall: "true"
+enable_external_api_firewalld: "{{ not disable_firewall | bool and ansible_facts.os_family == 'RedHat' }}"
+external_api_firewalld_zone: "public"
+
 ####################
 # OpenStack options
 ####################
