@@ -7,16 +7,18 @@
             "owner": "cinder",
             "perm": "0600"
         },
+{% for file in cinder_ceph_conf_files %}
         {
-            "source": "{{ container_config_directory }}/{{ ceph_cinder_keyring }}",
-            "dest": "/etc/ceph/{{ ceph_cinder_keyring }}",
+            "source": "{{ container_config_directory }}/{{ file }}",
+            "dest": "/etc/ceph/{{ file }}",
             "owner": "cinder",
             "perm": "0600",
             "optional": {{ (not cinder_backend_ceph | bool) | string | lower }}
         },
+{% endfor %}
         {
-            "source": "{{ container_config_directory }}/ceph.conf",
-            "dest": "/etc/ceph/ceph.conf",
+            "source": "{{ container_config_directory }}/{{ ceph_cinder_keyring }}",
+            "dest": "/etc/ceph/{{ ceph_cinder_keyring }}",
             "owner": "cinder",
             "perm": "0600",
             "optional": {{ (not cinder_backend_ceph | bool) | string | lower }}
