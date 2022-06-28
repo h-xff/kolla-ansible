@@ -14,13 +14,15 @@
             "perm": "0600",
             "optional": {{ (not cinder_backend_ceph | bool) | string | lower }}
         },
+{% for backend in cinder_ceph_backends %}
         {
-            "source": "{{ container_config_directory }}/ceph.conf",
-            "dest": "/etc/ceph/ceph.conf",
+            "source": "{{ container_config_directory }}/{{ backend.conf }}",
+            "dest": "/etc/ceph/{{ backend.conf }}",
             "owner": "cinder",
             "perm": "0600",
             "optional": {{ (not cinder_backend_ceph | bool) | string | lower }}
         },
+{% endfor %}
         {
             "source": "{{ container_config_directory }}/nfs_shares",
             "dest": "/etc/cinder/nfs_shares",
