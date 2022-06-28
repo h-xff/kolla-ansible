@@ -109,7 +109,43 @@ Cinder for Ceph includes following steps:
    * ``ceph_cinder_backup_user`` (default: ``cinder-backup``)
    * ``ceph_cinder_backup_pool_name`` (default: ``backups``)
 
-#. Copy Ceph configuration file to ``/etc/kolla/config/cinder/ceph.conf``
+#. If you are configuring a single Ceph backend, copy the Ceph
+configuration file to ``/etc/kolla/config/cinder/ceph.conf``.
+
+   To configure multiple Ceph backends with Cinder, copy
+   their Ceph configuration files into
+   ``/etc/kolla/config/cinder/ceph/`` using different names
+   and declare them in ``globals.yml``:
+
+   .. code-block:: yaml
+
+      ceph_conf_files:
+        - "ceph-first-backend.conf"
+        - "ceph-second-backend.conf"
+
+   .. warning::
+
+         The ``ceph_conf_files`` variable contains the paths
+         of Ceph configuration files relative to the
+         ``/etc/kolla/config/cinder/ceph.conf`` directory.
+
+         If you are configuring a new Ceph backend along with
+         a preexisting single Ceph backend, you will need to
+         either move the legacy conf.ceph file into
+         ``/etc/kolla/config/cinder/ceph/``, or declare it's
+         path accordingly in ``globals.yml``.
+
+         For example: having an old Ceph configuration file
+         ``/etc/kolla/config/cinder/ceph.conf`` and a new
+         one ``/etc/kolla/config/cinder/ceph/new-ceph.conf``,
+         will require the following configuration:
+
+         .. code-block:: yaml
+
+            ceph_conf_files:
+              - "../ceph.conf"
+              - "new-ceph.conf"
+
 
    Separate configuration options can be configured for
    cinder-volume and cinder-backup by adding ceph.conf files to
