@@ -13,13 +13,15 @@
             "owner": "cinder",
             "perm": "0600"
         }{% endif %}{% if cinder_backend_ceph | bool %},
+{% for file in ceph_conf_files %}
         {
-            "source": "{{ container_config_directory }}/ceph.conf",
-            "dest": "/etc/ceph/ceph.conf",
+            "source": "{{ container_config_directory }}/ceph/{{ file }}",
+            "dest": "/etc/ceph/{{ file }}",
             "owner": "cinder",
             "perm": "0600",
             "optional": {{ (not cinder_backend_ceph | bool) | string | lower }}
         },
+{% endfor %}
         {
             "source": "{{ container_config_directory }}/{{ ceph_cinder_keyring }}",
             "dest": "/etc/ceph/{{ ceph_cinder_keyring }}",

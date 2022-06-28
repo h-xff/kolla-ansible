@@ -1,4 +1,22 @@
 ---
+- name: Create directories for Ceph files
+  become: true
+  vars:
+    services_need_config:
+      - "cinder-volume"
+      - "cinder-backup"
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}/ceph"
+    state: directory
+    mode: "0660"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+    - item.key in services_need_config
+  with_dict: "{{ cinder_services }}"
+
 - name: Copying over ceph.conf for Cinder
   vars:
     services_need_config:
@@ -6,18 +24,20 @@
       - "cinder-backup"
   merge_configs:
     sources:
-      - "{{ node_custom_config }}/cinder/ceph.conf"
-      - "{{ node_custom_config }}/cinder/{{ item.key }}/ceph.conf"
-    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+      - "{{ node_custom_config }}/cinder/ceph/{{ item.1 }}"
+      - "{{ node_custom_config }}/cinder/{{ item.0.key }}/ceph.conf"
+    dest: "{{ node_config_directory }}/{{ item.0.key }}/ceph/{{ item.1 }}"
     mode: "0660"
   become: true
   when:
-    - item.value.enabled | bool
-    - inventory_hostname in groups[item.value.group]
-    - item.key in services_need_config
-  with_dict: "{{ cinder_services }}"
+    - item.0.value.enabled | bool
+    - inventory_hostname in groups[item.0.value.group]
+    - item.0.key in services_need_config
+  with_nested:
+    - "{{ cinder_services | dict2items }}"
+    - "{{ ceph_conf_files }}"
   notify:
-    - Restart {{ item.key }} container
+    - Restart {{ item.0.key }} container
 
 - name: Copy over Ceph keyring files for cinder-volume
   template:
