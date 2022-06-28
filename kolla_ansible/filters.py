@@ -35,6 +35,27 @@ def service_enabled(context, service):
 
 
 @jinja2.pass_context
+def extract_services(context, service):
+    """Return a list of services
+
+      :param context: Jinja2 Context object.
+      :param service: Service definition, dict.
+      :returns: A Dict.
+    """
+    global services
+    global haproxy
+    services = {}
+    haproxy = {}
+    for key in service:
+        services = service.get(key)
+        for key in services:
+            if key == 'haproxy':
+                haproxy.update(services.get(key))
+
+    return haproxy
+
+
+@jinja2.pass_context
 def service_mapped_to_host(context, service):
     """Return whether a service is mapped to this host.
 
@@ -89,6 +110,7 @@ def select_services_enabled_and_mapped_to_host(context, services):
 
 def get_filters():
     return {
+        "extract_services": extract_services,
         "service_enabled": service_enabled,
         "service_mapped_to_host": service_mapped_to_host,
         "service_enabled_and_mapped_to_host": (
