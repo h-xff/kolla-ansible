@@ -6,7 +6,7 @@ Kolla Security
 
 Non Root containers
 ~~~~~~~~~~~~~~~~~~~
-
+        
 The OpenStack services, with a few exceptions, run as non root inside
 of Kolla's containers. Kolla uses the Docker provided ``USER`` flag to
 set the appropriate user for each service.
@@ -76,3 +76,54 @@ via SSH) is default configuration owner and group in target nodes.
 From Rocky release, Kolla support connection using any user which has
 passwordless sudo capability. For setting custom owner user and group, user
 can set ``config_owner_user`` and ``config_owner_group`` in ``globals.yml``.
+
+FirewallD
+~~~~~~~~~
+Prior to Zed, kolla would disable any system firewall leaving
+configuration up to the end users. Firewalld is now supported and will
+configure external api ports for each enabled openstack service.
+
+The following variables should be configured in the kolla ``globals.yml``
+
+* external_api_firewalld_zone
+    * The default zone to configure ports on for external API Access
+    * String - defaults to the public zone
+* enable_external_api_firewalld
+    * Setting to true will enable external API ports configuration
+    * Bool - set to true or false
+* disable_firewall
+    * Setting to false will stop kolla from disabling the systems firewall
+    * Bool - set to true or false
+
+
+Prerequsites
+============
+Before enabling automatic configuration of firewalld, you should ensure
+that firewalld has been setup correctly.
+
+You can check the current active zones by running the command below.
+If the output of the command is blank then no zones are configured as active.
+``sudo firewall-cmd --get-active-zones`` 
+
+You should ensure that the system is reachable via SSH to avoid lockout,
+to add ssh to a perticular zone run the following command.
+``sudo firewall-cmd --permanent --zone=<zone>  --add-service=ssh``
+
+You should also set the required interface on a particular zone by running the
+below command. This will mark the zone as active on the specified interface.
+``sudo firewall-cmd --permanent --zone=<zone> --change-interface=<interface>`` 
+if more than one interface is required on a specific zone this can be achieved
+by running 
+``sudo firewall-cmd --permanent --zone=public --add-interface=<additional interface>``
+
+Any other ports that need to be opened on the system should be done
+before hand. The following command will add additional ports to a zone
+``firewall-cmd --zone=public --add-port=8080/tcp --permanent``
+
+Dpendant on your infrastructure security policy you may wish to add a policy of
+drop on the public zone this can be achieved by running the following command.
+``firewall-cmd --permanent --set-target=DROP --zone=public`` 
+
+To apply changes to the system firewall run ``sudo firewalld-cmd --reload``
+For additional information and configuration please see;
+https://firewalld.org/documentation/man-pages/firewall-cmd.html
