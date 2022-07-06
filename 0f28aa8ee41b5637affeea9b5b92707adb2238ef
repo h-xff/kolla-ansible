@@ -16,6 +16,24 @@
       "message": "https://e9e815a8b1af5a1c7616-100ff86b174195291db1bc21f098c4ef.ssl.cf5.rackcdn.com/838916/23/check/kolla-ansible-ubuntu-source-cells/d10fa9c/primary/logs/kolla/proxysql/proxysql.txt\nlogs look scary, but it seems to work nonetheless; any guidance?",
       "revId": "0f28aa8ee41b5637affeea9b5b92707adb2238ef",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e6c181a3_1e9715db",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 23
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-07-06T15:48:16Z",
+      "side": 1,
+      "message": "Nothing scary :).\n\nFrom log you can see :\n\n1. Proxysql Starting and filling internal DB from config \n   - Creating servers\n   - Creating mysql_galera_hostgroups\n   - Error on Galera check (in time when proxysql is starting, mariadb role haven\u0027t \n     run yet, so it\u0027s in failed state - no issue)\n     \n2. Lot of tables - every time mariadb server changed state (mariadb role running, starting, restarting ..etc), in log is new dump with state\n\n3. Closing unhealthy client connection - This is warning from proxysql that client is closing connection (details : https://github.com/sysown/proxysql/issues/2293), this can be silenced by an option mysql-log_unhealthy_connections\n\nNothing strange.",
+      "parentUuid": "73bcff35_0bbc6ef7",
+      "revId": "0f28aa8ee41b5637affeea9b5b92707adb2238ef",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
