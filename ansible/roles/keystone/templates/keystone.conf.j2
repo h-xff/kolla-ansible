@@ -50,6 +50,9 @@ backend = oslo_cache.memcache_pool
 enabled = True
 memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
+memcache_dead_retry = 3600
+memcache_socket_timeout = 0.25
+
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
 {% if keystone_enabled_notification_topics %}
