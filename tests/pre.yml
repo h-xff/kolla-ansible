@@ -135,3 +135,35 @@
       until: "'synchronized: yes' in timedatectl_status.stdout"
       retries: 90
       delay: 10
+
+    - name: Install firewalld
+      become: true
+      package:
+        name: firewalld
+        state: present
+
+    - name: Start firewalld
+      become: true
+      service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Set firewalld default zone
+      command: firewall-offline-cmd --set-default-zone trusted
+      become: true
+
+    - name: Set firewalld zones for network interfaces
+      firewalld:
+        interface: "{{ api_interface_name }}"
+        offline: true
+        permanent: true
+        state: enabled
+        zone: "public"
+      become: true
+
+    - name: Restart firewalld
+      become: true
+      service:
+        name: firewalld
+        state: restarted
