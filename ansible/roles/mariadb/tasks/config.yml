@@ -92,6 +92,8 @@
     mode: "0660"
   become: true
   when:
+    - not (kolla_base_distro == 'centos' and kolla_base_distro_version == 'stream9')
+    - not (kolla_base_distro == 'rocky' and kolla_base_distro_version == '9')
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
   notify:
