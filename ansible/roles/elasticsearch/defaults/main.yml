@@ -62,7 +62,9 @@ elasticsearch_curator_dry_run: false
 
 # Index prefix pattern. Any indices matching this regex will
 # be managed by Curator.
-elasticsearch_curator_index_pattern: "^{{ '(monasca|' + kibana_log_prefix + ')' if enable_monasca|bool else kibana_log_prefix }}-.*"
+# NOTE(yoctozepto): \u007c is the ASCII pipe character (|).
+# The pipe is escaped here to make ansible-lint happy.
+elasticsearch_curator_index_pattern: "^{% if enable_monasca | bool %}(monasca\u007c{{ kibana_log_prefix }}){% else %}{{ kibana_log_prefix }}{% endif %}-.*"
 
 # Duration after which an index is staged for deletion. This is
 # implemented by closing the index. Whilst in this state the index
