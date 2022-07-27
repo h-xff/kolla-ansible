@@ -11,7 +11,7 @@ export PYTHONUNBUFFERED=1
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     local packages=(python-openstackclient python-heatclient)
-    if [[ $SCENARIO == zun ]]; then
+    if [[ $SCENARIO == altcomp ]]; then
         packages+=(python-zunclient)
     fi
     if [[ $SCENARIO == ironic ]]; then
@@ -59,7 +59,7 @@ function prepare_images {
         GATE_IMAGES+=",^proxysql"
     fi
 
-    if [[ $SCENARIO == "zun" ]]; then
+    if [[ $SCENARIO == "altcomp" ]]; then
         GATE_IMAGES+=",^zun,^kuryr,^etcd,^cinder,^iscsid"
         if [[ $BASE_DISTRO != "centos" && $BASE_DISTRO != "rocky" ]]; then
             GATE_IMAGES+=",^tgtd"
