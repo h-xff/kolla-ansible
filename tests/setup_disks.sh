@@ -7,7 +7,7 @@ set -o errexit
 
 mkdir -p /opt/data/kolla
 
-if [ $1 = 'zun' ]; then
+if [ $1 = 'altcomp' ]; then
     # create cinder-volumes volume group for cinder lvm backend
     free_device=$(losetup -f)
     fallocate -l 5G /var/lib/cinder_data.img
