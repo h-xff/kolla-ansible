@@ -11,7 +11,7 @@ function test_smoke {
     openstack --debug compute service list
     openstack --debug network agent list
     openstack --debug orchestration service list
-    if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
+    if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "altcomp" ]]; then
         openstack --debug volume service list
     fi
 }
@@ -222,7 +222,7 @@ function test_instance_boot {
     create_instance kolla_boot_test
     echo "SUCCESS: Server creation"
 
-    if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
+    if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "altcomp" ]]; then
         echo "TESTING: Cinder volume creation and attachment"
 
         create_a_volume test_volume
