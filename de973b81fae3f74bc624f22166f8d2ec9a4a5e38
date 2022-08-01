@@ -58,6 +58,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ab21b16_209fc57b",
+        "filename": "ansible/roles/loadbalancer/tasks/precheck.yml",
+        "patchSetId": 117
+      },
+      "lineNbr": 519,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "Hmm, yeah it will - but from my perspective of view it is OK.\n\nFrom my understanding it just means that check should be executed because proxysql not running and port needs to be check   *BUT* ansible will not reach this line because line before haproxy_stat.find(\u0027mariadb\u0027) \u003d\u003d -1 will find mariadb configured in haproxy_stat which means haproxy already running and mariadb proxied through it.\n\nSo conditional befoe this line will solve everything.",
+      "parentUuid": "0d0ea052_6d8208b1",
+      "range": {
+        "startLine": 519,
+        "startChar": 31,
+        "endLine": 519,
+        "endChar": 53
+      },
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "108895c9_a6cc16f0",
@@ -71,6 +95,30 @@
       "writtenOn": "2022-08-01T09:48:10Z",
       "side": 1,
       "message": "I think this will make the files executable. If you use 0600 kolla will add the executable bit to the dirs.",
+      "range": {
+        "startLine": 20,
+        "startChar": 21,
+        "endLine": 20,
+        "endChar": 25
+      },
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dcd672b0_5ea22331",
+        "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.json.j2",
+        "patchSetId": 117
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "Will add note for follow-up patches.",
+      "parentUuid": "108895c9_a6cc16f0",
       "range": {
         "startLine": 20,
         "startChar": 21,
@@ -106,6 +154,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e02f1d1e_6e61b984",
+        "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.json.j2",
+        "patchSetId": 117
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "ditto",
+      "parentUuid": "93432f78_23fa0f15",
+      "range": {
+        "startLine": 26,
+        "startChar": 21,
+        "endLine": 26,
+        "endChar": 25
+      },
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7fe8dce4_fb3c4fe4",
         "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.yaml.j2",
         "patchSetId": 117
@@ -117,6 +189,30 @@
       "writtenOn": "2022-08-01T09:48:10Z",
       "side": 1,
       "message": "These aren\u0027t used, are they?",
+      "range": {
+        "startLine": 48,
+        "startChar": 0,
+        "endLine": 50,
+        "endChar": 42
+      },
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5f71503_5dc1f009",
+        "filename": "ansible/roles/loadbalancer/templates/proxysql/proxysql.yaml.j2",
+        "patchSetId": 117
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "Yeah, sure they are.",
+      "parentUuid": "7fe8dce4_fb3c4fe4",
       "range": {
         "startLine": 48,
         "startChar": 0,
@@ -150,6 +246,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c101f923_6d170019",
+        "filename": "ansible/roles/mariadb/tasks/loadbalancer.yml",
+        "patchSetId": 117
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "yes, especially because I implemented monitor user - so it is possible to set password for monitor user.\n\nSo when user is going to switch to ProxySQL, user is changing... And this user has to be created properly and before proxysql will run -  so proxysql internal monitor will know that backends are running.\n\nThis would never be needed unless I implemented a password for the user, but i think it is better to have user with passwod than user without password.",
+      "parentUuid": "b6174442_408f1699",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 44
+      },
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "89a684c8_44292546",
@@ -163,6 +283,24 @@
       "writtenOn": "2022-08-01T09:48:10Z",
       "side": 1,
       "message": "Is this only necessary when using proxysql? If so, please make it conditional.",
+      "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e3de33b_66bc8b30",
+        "filename": "ansible/roles/mariadb/tasks/loadbalancer.yml",
+        "patchSetId": 117
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-08-01T16:19:48Z",
+      "side": 1,
+      "message": "Always, because of monitor user.",
+      "parentUuid": "89a684c8_44292546",
       "revId": "de973b81fae3f74bc624f22166f8d2ec9a4a5e38",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
