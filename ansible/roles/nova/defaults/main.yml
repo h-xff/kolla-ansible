@@ -188,6 +188,8 @@ nova_services_require_policy_json:
 
 nova_enable_external_metadata: "no"
 
+nova_enable_nova_legacy_service: no
+
 ####################
 # Keystone
 ####################
@@ -198,6 +200,7 @@ nova_ks_services:
     endpoints:
       - {'interface': 'internal', 'url': '{{ nova_legacy_internal_endpoint }}'}
       - {'interface': 'public', 'url': '{{ nova_legacy_public_endpoint }}'}
+    enabled: "{{ nova_enable_nova_legacy_service | bool }}"
   - name: "nova"
     type: "compute"
     description: "OpenStack Compute Service"
