@@ -77,3 +77,16 @@ driver = {{ ironic_inspector_pxe_filter }}
 [iptables]
 dnsmasq_interface = {{ ironic_dnsmasq_interface }}
 {% endif %}
+<<<<<<< HEAD   (fb0271 Put etcd behind HTTP loadbalancer)
+=======
+
+[coordination]
+{% if ironic_coordination_backend == 'redis' %}
+backend_url = {{ redis_connection_string }}
+{% elif ironic_coordination_backend == 'etcd' %}
+# NOTE(yoctozepto): we must use etcd3gw (aka etcd3+http) due to issues with alternative (etcd3) and eventlet (as used by cinder)
+# see https://bugs.launchpad.net/kolla-ansible/+bug/1854932
+# and https://review.opendev.org/466098 for details
+backend_url = etcd3+{{ internal_protocol }}://{{  kolla_internal_vip_address }}:{{ etcd_client_port }}
+{% endif %}
+>>>>>>> CHANGE (e2c7da Use loadbalancer to connect to etcd)
