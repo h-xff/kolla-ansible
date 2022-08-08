@@ -123,6 +123,11 @@
 
         # The command `timedatectl status` always times out if the command
         # `timedatectl show-timesync` is not run first.
+        - name: Install systemd-timesyncd
+          package:
+            name: systemd-timesyncd
+            state: present
+          become: True
         - name: Let ntp service work
           shell: timedatectl show-timesync
           become: true
