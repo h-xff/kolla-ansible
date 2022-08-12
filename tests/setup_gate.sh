@@ -60,7 +60,7 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "altcomp" ]]; then
-        GATE_IMAGES+=",^cinder,^iscsid"
+        GATE_IMAGES+=",^blazar,^cinder,^iscsid"
         if [[ $BASE_DISTRO != "centos" ]]; then
             GATE_IMAGES+=",^tgtd"
         fi
