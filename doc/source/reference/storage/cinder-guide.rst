@@ -13,6 +13,7 @@ backends:
 * ceph
 * hnas_nfs
 * iscsi
+* fc
 * lvm
 * nfs
 
@@ -187,6 +188,20 @@ the following parameter must be specified in ``globals.yml``:
    enable_cinder_backend_iscsi: "yes"
 
 Also ``enable_cinder_backend_lvm`` should be set to ``no`` in this case.
+
+Cinder backend with external FC storage
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In order to use external storage system connected via Fiber Channel
+(like the ones from EMC or NetApp) the following parameter must be
+specified in ``globals.yml``:
+
+.. code-block:: yaml
+
+   enable_cinder_backend_fc: "yes"
+
+If no other storage backends are enabled in ``globals.yml``  don't forget
+to skip Cinder prechecks by enabling ``skip_cinder_backend_check: True``
 
 Skip Cinder prechecks for Custom backends
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
