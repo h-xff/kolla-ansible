@@ -127,8 +127,15 @@ else:
     KOLLA_BRANCH_NAME = 'stable/{}'.format(KOLLA_OPENSTACK_RELEASE)
 
 GLOBAL_VARIABLE_MAP = {
+<<<<<<< HEAD   (35865e Merge "[CI] Let Tenks manage its own venv" into stable/xena)
     "|KOLLA_OPENSTACK_RELEASE|": KOLLA_OPENSTACK_RELEASE,
     "|KOLLA_BRANCH_NAME|": KOLLA_BRANCH_NAME,
+=======
+    '|KOLLA_OPENSTACK_RELEASE|': KOLLA_OPENSTACK_RELEASE,
+    '|KOLLA_BRANCH_NAME|': KOLLA_BRANCH_NAME,
+    '|KOLLA_BRANCH_NAME_DASHED|': KOLLA_BRANCH_NAME.replace('/', '-'),
+    '|TESTED_RUNTIMES_GOVERNANCE_URL|': TESTED_RUNTIMES_GOVERNANCE_URL,
+>>>>>>> CHANGE (b3d31a [docs] Align IPA images urls)
 }
 
 def replace_global_vars(app, docname, source):
