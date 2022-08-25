@@ -20,9 +20,10 @@ A very simple registry may be deployed on the current host as follows:
 .. code-block:: console
 
    docker run -d \
+    --network host \
     --name registry \
     --restart=always \
-    -p 4000:5000 \
+    -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 \
     -v registry:/var/lib/registry \
     registry:2
 
