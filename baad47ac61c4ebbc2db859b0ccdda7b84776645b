@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "19c610c6_00d0e49a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 132
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-08-26T08:55:42Z",
+      "side": 1,
+      "message": "\u003e Patch Set 23:\n\u003e \n\u003e \u003e Patch Set 23:\n\u003e \u003e \n\u003e \u003e \u003e Patch Set 23: Code-Review-1\n\u003e \u003e \u003e \n\u003e \u003e \u003e see https://review.opendev.org/c/openstack/kolla-ansible/+/773052/3 - nova-cell needs a fix\n\u003e \u003e \n\u003e \u003e I know, I didn\u0027t add configuration for cells to loadbalancer.yml because I wanted to discuss before it will be merged, because : \n\u003e \u003e \n\u003e \u003e 1. Cells can use separate group for DB installation now -\u003e nova_cell_database_group ( should this be preserved ? or no ? )\n\u003e \n\u003e Let\u0027s keep this. It allows for a CERN-style single node DB without load balancer per cell model. That is quite attractive if you want to make cells not depend on a central load balancer.\n\nHave we kept it?\n\n\u003e \n\u003e \u003e \n\u003e \u003e 2. Currently user don\u0027t need to define nova_cell_name, so if it is not defined, DB for cell is \"nova\", which is problem for proxysql because there is schemaname routing in proxysql already for nova DB (So, how to deal with it ? ).\n\u003e \n\u003e That case is for the default single cell setup. The \u0027nova\u0027 schema should only exist at the cell level. The central services use nova_cell0 and nova_api schema.\n\u003e \n\u003e \u003e \n\u003e \u003e \n\u003e \u003e In proxysql image (script for parsing configuratin) I am ignoring users and shards which are defined more then once.\n\n",
+      "revId": "baad47ac61c4ebbc2db859b0ccdda7b84776645b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "210efbba_deddae37",
