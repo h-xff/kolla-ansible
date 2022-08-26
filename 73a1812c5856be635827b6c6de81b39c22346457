@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3d37109e_8d0cbbf2",
+        "filename": "ansible/post-deploy.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-08-26T08:39:19Z",
+      "side": 1,
+      "message": "I know this is following the existing pattern, but this would be better in a post-deploy role, rather than using a template in the common role.",
+      "revId": "73a1812c5856be635827b6c6de81b39c22346457",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e7fed2e_9c184d90",
+        "filename": "ansible/post-deploy.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2022-08-26T08:39:19Z",
+      "side": 1,
+      "message": "I have a few issues with this.\n\n1. Files in /etc/ owned by a non-root user is a bit odd.\n\n2. This is a global location - at least ~/.config/openstack/clouds.yaml would be better on a multi-user system.\n\n3. Even ~/.config/openstack/clouds.yaml isn\u0027t ideal if I\u0027m managing multiple clouds (e.g. a staging and production system).\n\n4. It will overwrite an existing non-kolla clouds.yaml file (which can be a bit fiddly to set up, perhaps including a few clouds).\n\nAlternatively, we could write to e.g. {{ node_config }}/clouds.yaml. Let the user copy this into place, or set OS_CLIENT_CONFIG_FILE (poorly documented, but mentioned here: https://docs.openstack.org/openstacksdk/latest/user/guides/connect_from_config.html#user-defined-location)",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 18
+      },
+      "revId": "73a1812c5856be635827b6c6de81b39c22346457",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
