@@ -65,6 +65,7 @@ prometheus_services:
         port: "{{ prometheus_alertmanager_port }}"
         auth_user: "{{ prometheus_alertmanager_user }}"
         auth_pass: "{{ prometheus_alertmanager_password }}"
+        custom_member_list: "{{ prometheus_alertmanager_haproxy_members.split(';') }}"
       prometheus_alertmanager_external:
         enabled: "{{ enable_prometheus_alertmanager_external | bool }}"
         mode: "http"
@@ -72,6 +73,7 @@ prometheus_services:
         port: "{{ prometheus_alertmanager_port }}"
         auth_user: "{{ prometheus_alertmanager_user }}"
         auth_pass: "{{ prometheus_alertmanager_password }}"
+        custom_member_list: "{{ prometheus_alertmanager_haproxy_members.split(';') }}"
   prometheus-openstack-exporter:
     container_name: "prometheus_openstack_exporter"
     group: "prometheus-openstack-exporter"
@@ -132,7 +134,9 @@ prometheus_mysql_exporter_database_user: "{% if use_preconfigured_databases | bo
 # HAProxy
 ####################
 prometheus_active_passive: true
+prometheus_alertmanager_active_passive: true
 prometheus_haproxy_members: "{% for host in groups['prometheus'] %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ prometheus_port }} check inter 2000 rise 2 fall 5{% if not loop.first %}{% if prometheus_active_passive | bool %} backup{% endif %}{% endif %};{% endfor %}"
+prometheus_alertmanager_haproxy_members: "{% for host in groups['prometheus-alertmanager'] %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ prometheus_alertmanager_port}} check inter 2000 rise 2 fall 5{% if not loop.first %}{% if prometheus_alertmanager_active_passive | bool %} backup{% endif %}{% endif %};{% endfor %}"
 
 ####################
 # Blackbox
