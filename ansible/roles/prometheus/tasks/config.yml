@@ -271,3 +271,20 @@
     - "{{ role_path }}/templates/prometheus-msteams.tmpl"
   notify:
     - Restart prometheus-msteams container
+
+- name: Copying over prometheus ovn exporter config file
+  vars:
+    service: "{{ prometheus_services['prometheus-ovn-exporter'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/prometheus-ovn-exporter/config.json"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/config.json.j2"
+    - "{{ node_custom_config }}/prometheus/prometheus-ovn-exporter/config.json.j2"
+    - "{{ role_path }}/templates/prometheus-ovn-exporter.json.j2"
+  notify:
+    - Restart prometheus-ovn-exporter container
