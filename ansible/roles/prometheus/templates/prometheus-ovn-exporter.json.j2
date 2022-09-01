@@ -1,0 +1,11 @@
+{
+    "command": "/opt/ovn-exporter -web.listen-address {{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_ovn_exporter_port }} {% for host in groups["ovn-database"] %} {{ prometheus_ovn_exporter_enabled_items }} {% endfor %} {{ prometheus_ovn_exporter_enabled_ovs }} {% if prometheus_ovn_exporter_cmdline_extras %} {{ prometheus_ovn_exporter_cmdline_extras }}{% endif %}'",
+    "config_files": [],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:kolla",
+            "recurse": true
+        }
+    ]
+}
