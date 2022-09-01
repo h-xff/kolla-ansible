@@ -106,6 +106,24 @@
       "parentUuid": "2eb0bb74_569f2986",
       "revId": "514131121a314abd7f917aed96a45011da5135a8",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8db1bee_7e3eede9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-09-01T17:54:35Z",
+      "side": 1,
+      "message": "Ok, this is not needed as upstream kolla dropped binary images support and they are not present in repository anymore.\n\nSo it there is only source images available for wallaby installation, it is ok as it is now.\n\nroot@controller0:/home/ubuntu# docker ps | grep yoctozepto | awk \u0027{print $NF}\u0027\nneutron_server_yoctozepto_centos_source_wallaby\nneutron_server_yoctozepto_ubuntu_source_wallaby\nneutron_server_yoctozepto_debian_source_wallaby\nroot@controller0:/home/ubuntu# for i in $(docker ps | grep yoctozepto | awk \u0027{print $NF}\u0027);do docker inspect $i | grep Image | grep quay;done\n            \"Image\": \"quay.io/openstack.kolla/centos-source-neutron-server:wallaby\",\n            \"Image\": \"quay.io/openstack.kolla/ubuntu-source-neutron-server:wallaby\",\n            \"Image\": \"quay.io/openstack.kolla/debian-source-neutron-server:wallaby\",\nroot@controller0:/home/ubuntu# for i in $(docker ps | grep yoctozepto | awk \u0027{print $NF}\u0027);do echo \"\";echo \"Container $i:\"; echo \"\";docker exec -itu root $i bash -c \u0027echo \"/etc\"; echo \"\";ls -la /etc/ | grep api-paste; echo \"/usr/share/neutron/\";echo \"\"; ls -la /usr/share/neutron/ | grep api-paste\u0027 ;echo \"\"; done\n\nContainer neutron_server_yoctozepto_centos_source_wallaby:\n\n/etc\n\n/usr/share/neutron/\n\n-rw-r--r-- 1 neutron neutron 1908 Sep  1 03:03 api-paste.ini\n\n\nContainer neutron_server_yoctozepto_ubuntu_source_wallaby:\n\n/etc\n\n/usr/share/neutron/\n\n-rw-r--r-- 1 neutron neutron 1908 Sep  1 02:59 api-paste.ini\n\n\nContainer neutron_server_yoctozepto_debian_source_wallaby:\n\n/etc\n\n/usr/share/neutron/\n\n-rw-r--r-- 1 neutron neutron 1908 Sep  1 02:59 api-paste.ini",
+      "parentUuid": "c4500533_9fca58e3",
+      "revId": "514131121a314abd7f917aed96a45011da5135a8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
