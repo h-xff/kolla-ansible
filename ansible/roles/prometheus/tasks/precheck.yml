@@ -22,6 +22,7 @@
       - prometheus_blackbox_exporter
       - prometheus_libvirt_exporter
       - prometheus_msteams
+      - prometheus_ovn_exporter
   check_mode: false
   register: container_facts
 
@@ -181,3 +182,17 @@
     - enable_prometheus_msteams | bool
   with_items:
     - "{{ prometheus_msteams_port }}"
+
+- name: Checking free ports for Prometheus ovn-exporter
+  wait_for:
+    host: "{{ 'api' | kolla_address }}"
+    port: "{{ item }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['prometheus_ovn_exporter'] is not defined
+    - inventory_hostname in groups['prometheus-ovn-exporter']
+    - enable_prometheus_ovn_exporter | bool
+  with_items:
+    - "{{ prometheus_ovn_exporter_port }}"
