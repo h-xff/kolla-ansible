@@ -122,6 +122,13 @@ prometheus_services:
     image: "{{ prometheus_libvirt_exporter_image_full }}"
     volumes: "{{ prometheus_libvirt_exporter_default_volumes + prometheus_libvirt_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_libvirt_exporter_dimensions }}"
+  prometheus-ovn-exporter:
+    container_name: "prometheus_ovn_exporter"
+    group: "prometheus-ovn-exporter"
+    enabled: "{{ enable_prometheus_ovn_exporter | bool }}"
+    image: "{{ prometheus_ovn_exporter_image_full }}"
+    volumes: "{{ prometheus_ovn_exporter_default_volumes + prometheus_ovn_exporter_extra_volumes }}"
+    dimensions: "{{ prometheus_ovn_exporter_dimensions }}"
 
 ####################
 # Prometheus Server
@@ -227,6 +234,10 @@ prometheus_libvirt_exporter_image: "{{ docker_registry ~ '/' if docker_registry 
 prometheus_libvirt_exporter_tag: "{{ prometheus_tag }}"
 prometheus_libvirt_exporter_image_full: "{{ prometheus_libvirt_exporter_image }}:{{ prometheus_libvirt_exporter_tag }}"
 
+prometheus_ovn_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/prometheus-ovn-exporter"
+prometheus_ovn_exporter_tag: "{{ prometheus_tag }}"
+prometheus_ovn_exporter_image_full: "{{ prometheus_ovn_exporter_image }}:{{ prometheus_ovn_exporter_tag }}"
+
 prometheus_server_dimensions: "{{ default_container_dimensions }}"
 prometheus_mysqld_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_node_exporter_dimensions: "{{ default_container_dimensions }}"
@@ -237,6 +248,7 @@ prometheus_openstack_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_elasticsearch_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_blackbox_exporter_dimensions: "{{ default_container_dimensions }}"
 prometheus_libvirt_exporter_dimensions: "{{ default_container_dimensions }}"
+prometheus_ovn_exporter_dimensions: "{{ default_container_dimensions }}"
 
 prometheus_server_default_volumes:
   - "{{ node_config_directory }}/prometheus-server/:{{ container_config_directory }}/:ro"
@@ -296,6 +308,12 @@ prometheus_libvirt_exporter_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/run/libvirt:/run/libvirt:ro"
+prometheus_ovn_exporter_default_volumes:
+  - "{{ node_config_directory }}/prometheus-ovn-exporter/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "/run/openvswitch:/run/openvswitch:shared"
+  - "kolla_logs:/var/log/kolla/"
 
 prometheus_extra_volumes: "{{ default_extra_volumes }}"
 prometheus_server_extra_volumes: "{{ prometheus_extra_volumes }}"
@@ -308,12 +326,27 @@ prometheus_openstack_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_elasticsearch_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_blackbox_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 prometheus_libvirt_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
+prometheus_ovn_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
 
 prometheus_openstack_exporter_disabled_volume: "{{ '--disable-service.volume' if not enable_cinder | bool else '' }}"
 prometheus_openstack_exporter_disabled_dns: "{{ '--disable-service.dns' if not enable_designate | bool else '' }}"
 prometheus_openstack_exporter_disabled_object: "{{ '--disable-service.object-store' if not enable_swift | bool else '' }}"
 prometheus_openstack_exporter_disabled_lb: "{{ '--disable-service.load-balancer --disable-metric=neutron-loadbalancers --disable-metric=neutron-loadbalancers_not_active' if not enable_octavia | bool else '' }}"
 prometheus_openstack_exporter_disabled_items: "{{ [prometheus_openstack_exporter_disabled_volume, prometheus_openstack_exporter_disabled_dns, prometheus_openstack_exporter_disabled_object, prometheus_openstack_exporter_disabled_lb | trim] | join(' ') | trim }}"
+
+prometheus_ovn_exporter_enabled_nb: "{{ '-database.northbound.socket.remote' }} {{ ovn_nb_connection }}"
+prometheus_ovn_exporter_enabled_sb: "{{ '-database.southbound.socket.remote' }} {{ ovn_sb_connection }}"
+prometheus_ovn_exporter_enabled_ovs: >-
+  -database.vswitch.socket.remote tcp:127.0.0.1:6640 -database.vswitch.file.data.path /dev/null
+  -database.vswitch.file.log.path /dev/null -database.vswitch.file.pid.path /dev/null
+  -database.vswitch.file.systemid.path /dev/null
+
+prometheus_ovn_exporter_enabled_items: "{{ [prometheus_ovn_exporter_enabled_nb, prometheus_ovn_exporter_enabled_sb] }}"
+
+prometheus_ovn_exporter_command: >-
+  /opt/ovn-exporter -web.listen-address {{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_ovn_exporter_port }}
+  {% for host in groups["ovn-database"] %} {{ prometheus_ovn_exporter_enabled_items | join(',') }} {% endfor %}
+  {{ prometheus_ovn_exporter_enabled_ovs }} {% if prometheus_ovn_exporter_cmdline_extras %} {{ prometheus_ovn_exporter_cmdline_extras }}{% endif %}
 
 prometheus_server_command: >-
   /opt/prometheus/prometheus --web.config.file=/etc/prometheus/web.yml --config.file /etc/prometheus/prometheus.yml
@@ -328,5 +361,6 @@ prometheus_memcached_exporter_cmdline_extras: ""
 prometheus_mysqld_exporter_cmdline_extras: ""
 prometheus_node_exporter_cmdline_extras: ""
 prometheus_openstack_exporter_cmdline_extras: ""
+prometheus_ovn_exporter_cmdline_extras: ""
 
 prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_alertmanager_port }}"
