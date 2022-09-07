@@ -18,7 +18,7 @@
 
 - include_tasks: external_ceph.yml
   when:
-    - (nova_backend == "rbd" or cinder_backend_ceph | bool)
+    - (nova_backend == "rbd" or cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool)
     - inventory_hostname in groups[nova_cell_compute_group]
 
 - name: Check if policies shall be overwritten
