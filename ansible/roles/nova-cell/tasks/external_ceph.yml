@@ -7,7 +7,7 @@
   register: nova_cephx_keyring_file
   failed_when: not nova_cephx_keyring_file.stat.exists
   when:
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
     - external_ceph_cephx_enabled | bool
 
 - name: Check cinder keyring file
@@ -18,7 +18,7 @@
   register: cinder_cephx_keyring_file
   failed_when: not cinder_cephx_keyring_file.stat.exists
   when:
-    - cinder_backend_ceph | bool
+    - cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool
     - external_ceph_cephx_enabled | bool
 
 - name: Extract nova key from file
@@ -28,7 +28,7 @@
   changed_when: false
   run_once: True
   when:
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
     - external_ceph_cephx_enabled | bool
 
 - name: Extract cinder key from file
@@ -38,7 +38,7 @@
   changed_when: false
   run_once: True
   when:
-    - cinder_backend_ceph | bool
+    - cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool
     - external_ceph_cephx_enabled | bool
 
 - name: Copy over ceph nova keyring file
@@ -53,7 +53,7 @@
     - nova-compute
   when:
     - inventory_hostname in groups[nova_cell_compute_group]
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
     - external_ceph_cephx_enabled | bool
   notify:
     - Restart {{ item }} container
@@ -70,7 +70,7 @@
     - nova-compute
   when:
     - inventory_hostname in groups[nova_cell_compute_group]
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
     - external_ceph_cephx_enabled | bool
   notify:
     - Restart {{ item }} container
@@ -91,7 +91,7 @@
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
   notify:
     - Restart {{ item }} container
 
@@ -116,7 +116,7 @@
   when:
     - not enable_nova_libvirt_container | bool
     - inventory_hostname in groups[nova_cell_compute_group]
-    - nova_backend == "rbd"
+    - nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool
 
 - block:
     - name: Ensuring libvirt secrets directory exists
@@ -148,10 +148,10 @@
       with_items:
         - uuid: "{{ rbd_secret_uuid }}"
           name: "client.nova secret"
-          enabled: "{{ nova_backend == 'rbd' }}"
+          enabled: "{{ nova_backend == 'rbd' or external_ceph_always_copy_nova_keyring | bool }}"
         - uuid: "{{ cinder_rbd_secret_uuid }}"
           name: "client.cinder secret"
-          enabled: "{{ cinder_backend_ceph }}"
+          enabled: "{{ cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool }}"
       notify: "{{ libvirt_restart_handlers }}"
 
     - name: Pushing secrets key for libvirt
@@ -173,10 +173,10 @@
         # which will be undefined if the applicable condition is False
         - uuid: "{{ rbd_secret_uuid }}"
           result: "{{ nova_cephx_raw_key | default }}"
-          enabled: "{{ nova_backend == 'rbd' }}"
+          enabled: "{{ nova_backend == 'rbd' or external_ceph_always_copy_nova_keyring | bool }}"
         - uuid: "{{ cinder_rbd_secret_uuid }}"
           result: "{{ cinder_cephx_raw_key | default }}"
-          enabled: "{{ cinder_backend_ceph }}"
+          enabled: "{{ cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool }}"
       notify: "{{ libvirt_restart_handlers }}"
       no_log: True
   vars:

@@ -12,7 +12,7 @@
             "dest": "/etc/nova/{{ nova_policy_file }}",
             "owner": "nova",
             "perm": "0600"
-        }{% endif %}{% if nova_backend == "rbd" %},
+        }{% endif %}{% if nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool  %},
         {
             "source": "{{ container_config_directory }}/{{ ceph_nova_keyring }}",
             "dest": "/etc/ceph/{{ ceph_nova_keyring }}",

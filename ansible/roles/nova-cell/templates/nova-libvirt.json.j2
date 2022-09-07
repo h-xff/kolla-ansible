@@ -42,14 +42,14 @@
             "dest": "/etc/pki/CA/cacert.pem",
             "owner": "root",
             "perm": "0600"
-        }{% endif %}{% if nova_backend == "rbd" or cinder_backend_ceph | bool %},
+        }{% endif %}{% if nova_backend == "rbd" or cinder_backend_ceph | bool or external_ceph_always_copy_cinder_keyring | bool or external_ceph_always_copy_nova_keyring | bool %},
         {
             "source": "{{ container_config_directory }}/secrets",
             "dest": "/etc/libvirt/secrets",
             "owner": "root",
             "perm": "0600",
             "merge": true
-        }{% endif %}{% if nova_backend == "rbd" %},
+        }{% endif %}{% if nova_backend == "rbd" or external_ceph_always_copy_nova_keyring | bool %},
         {
             "source": "{{ container_config_directory }}/ceph.conf",
             "dest": "/etc/ceph/ceph.conf",

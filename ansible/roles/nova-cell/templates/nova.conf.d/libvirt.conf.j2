@@ -17,7 +17,7 @@ disk_cachemodes="network=writeback"
 hw_disk_discard = {{ nova_hw_disk_discard }}
 {% endif %}
 {% endif %}
-{% if nova_backend == "rbd" and external_ceph_cephx_enabled | bool %}
+{% if (nova_backend == "rbd" or external_ceph_always_copy_nova_keyring) and external_ceph_cephx_enabled | bool %}
 rbd_secret_uuid = {{ rbd_secret_uuid }}
 {% endif %}
 virt_type = {{ nova_compute_virt_type }}
