@@ -21,7 +21,10 @@ hw_disk_discard = {{ nova_hw_disk_discard }}
 rbd_secret_uuid = {{ rbd_secret_uuid }}
 {% endif %}
 virt_type = {{ nova_compute_virt_type }}
-{% if nova_libvirt_cpu_mode %}
+{% if nova_libvirt_cpu_model %}
+cpu_mode = custom
+cpu_model = {{ nova_libvirt_cpu_model }}
+{% elif nova_libvirt_cpu_mode %}
 cpu_mode = {{ nova_libvirt_cpu_mode }}
 {% endif %}
 {% if enable_multipathd | bool %}
