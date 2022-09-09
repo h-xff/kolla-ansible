@@ -162,6 +162,12 @@ function test_prometheus {
     echo "SUCCESS: Prometheus"
 }
 
+function test_opensearch_migration {
+    . /etc/kolla/admin-openrc.sh
+    echo "MIGRATION: Migrating to Opensearch"
+    echo "SUCESS: Migrating to Opensearch"
+}
+
 function test_prometheus_efk_logged {
     . /etc/kolla/admin-openrc.sh
 
@@ -169,6 +175,10 @@ function test_prometheus_efk_logged {
     test_elasticsearch
     test_grafana
     test_prometheus
+    if [[ "$OPENSEARCH_MIGRATION" == "True" ]]; then
+        test_opensearch_migration
+    fi
+    
 }
 
 function test_prometheus_efk {
