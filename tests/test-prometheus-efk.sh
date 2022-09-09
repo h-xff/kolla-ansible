@@ -162,6 +162,16 @@ function test_prometheus {
     echo "SUCCESS: Prometheus"
 }
 
+function test_opensearch_migration {
+    echo "MIGRATION: Migrating to Opensearch"
+    pwd
+    echo "enable_opensearch: true" >> /etc/kolla/globals.yml
+    RAW_INVENTORY=/etc/kolla/inventory
+    kolla-ansible -i ${RAW_INVENTORY} opensearch-migration &> /tmp/logs/ansible/opensearch-migration
+    pwd
+    echo "SUCESS: Migrating to Opensearch"
+}
+
 function test_prometheus_efk_logged {
     . /etc/kolla/admin-openrc.sh
 
@@ -169,6 +179,9 @@ function test_prometheus_efk_logged {
     test_elasticsearch
     test_grafana
     test_prometheus
+    if [[ "$OPENSEARCH_MIGRATION" == "True" ]]; then
+        test_opensearch_migration
+    fi
 }
 
 function test_prometheus_efk {
