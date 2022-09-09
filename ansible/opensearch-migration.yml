@@ -1,0 +1,32 @@
+---
+- import_playbook: gather-facts.yml
+
+- name: Migrate Elasticsearch to OpenSearch
+  gather_facts: false
+  hosts: elasticsearch
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - include_role:
+        name: elasticsearch
+        tasks_from: opensearch-migration.yml
+
+- name: Deploy OpenSearch and OpenSearch Dashboards
+  gather_facts: false
+  hosts:
+    - opensearch
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - include_role:
+        name: opensearch
+
+- name: Run haproxy role
+  gather_facts: false
+  hosts:
+    - loadbalancer
+  tasks:
+    - include_role:
+        name: opensearch
+        tasks_from: loadbalancer
+      when: enable_opensearch | bool
+    - include_role:
+        name: loadbalancer
