@@ -517,6 +517,15 @@
             TLS_ENABLED: "{{ tls_enabled }}"
           when: scenario == "prometheus-efk"
 
+        - name: Run test-prometheus-opensearch.sh script
+          script:
+            cmd: test-prometheus-opensearch.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            TLS_ENABLED: "{{ tls_enabled }}"
+          when: scenario == "prometheus-opensearch"
+
         - name: Run test-venus.sh script
           script:
             cmd: test-venus.sh
