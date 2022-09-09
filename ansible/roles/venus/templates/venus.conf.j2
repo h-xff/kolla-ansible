@@ -33,3 +33,8 @@ memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_addres
 [elasticsearch]
 url = {{ elasticsearch_internal_endpoint }}
 {% endif %}
+
+{% if enable_opensearch | bool %}
+[elasticsearch]
+url = {{ opensearch_internal_endpoint }}
+{% endif %}
