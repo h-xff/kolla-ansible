@@ -1,0 +1,128 @@
+---
+opensearch_services:
+  opensearch:
+    container_name: opensearch
+    group: opensearch
+    enabled: true
+    image: "{{ opensearch_image_full }}"
+    environment:
+      OPENSEARCH_JAVA_OPTS: "{{ opensearch_java_opts }}"
+    volumes: "{{ opensearch_default_volumes + opensearch_extra_volumes }}"
+    dimensions: "{{ opensearch_dimensions }}"
+    healthcheck: "{{ opensearch_healthcheck }}"
+    haproxy:
+      opensearch:
+        enabled: "{{ enable_opensearch }}"
+        mode: "http"
+        external: false
+        port: "{{ opensearch_port }}"
+        frontend_http_extra:
+          - "option dontlog-normal"
+  opensearch-curator:
+    container_name: opensearch_curator
+    group: opensearch-curator
+    enabled: "{{ enable_opensearch_curator }}"
+    image: "{{ opensearch_curator_image_full }}"
+    volumes: "{{ opensearch_curator_default_volumes + opensearch_curator_extra_volumes }}"
+    dimensions: "{{ opensearch_curator_dimensions }}"
+
+
+####################
+# Opensearch
+####################
+
+# Register Opensearch internal endpoint in the Keystone service catalogue
+opensearch_enable_keystone_registration: False
+
+opensearch_cluster_name: "kolla_logging"
+opensearch_heap_size: "1g"
+opensearch_java_opts: "{% if opensearch_heap_size %}-Xms{{ opensearch_heap_size }} -Xmx{{ opensearch_heap_size }}{%endif%} -Dlog4j2.formatMsgNoLookups=true"
+
+#######################
+# Opensearch Curator
+#######################
+
+# Helper variable used to define the default hour Curator runs to avoid
+# simultaneous runs in multinode deployments.
+opensearch_curator_instance_id: "{{ groups['opensearch-curator'].index(inventory_hostname) }}"
+
+# How frequently Curator runs.
+# For multinode deployments of Curator you should ensure each node has
+# a different schedule so that Curator does not run simultaneously on
+# multiple nodes. Use hostvars or parameterize like in the default
+# below.
+# The default depends on Curator's id as defined above which dictates
+# the daily hour the schedule runs (0, 1, etc.).
+opensearch_curator_cron_schedule: "0 {{ opensearch_curator_instance_id }} * * *"
+
+# When set to True, Curator will not modify Opensearch data, but
+# will print what it *would* do to the Curator log file. This is a
+# useful way of checking that Curator actions are working as expected.
+opensearch_curator_dry_run: false
+
+# Index prefix pattern. Any indices matching this regex will
+# be managed by Curator.
+opensearch_curator_index_pattern: "^{{ kibana_log_prefix }}-.*"
+
+# Duration after which an index is staged for deletion. This is
+# implemented by closing the index. Whilst in this state the index
+# contributes negligible load on the cluster and may be manually
+# re-opened if required.
+opensearch_curator_soft_retention_period_days: 30
+
+# Duration after which an index is permanently erased from the cluster.
+opensearch_curator_hard_retention_period_days: 60
+
+####################
+# Keystone
+####################
+opensearch_openstack_auth: "{{ openstack_auth }}"
+
+opensearch_ks_services:
+  - name: "opensearch"
+    type: "log-storage"
+    description: "Opensearch"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ opensearch_internal_endpoint }}'}
+
+####################
+# Docker
+####################
+opensearch_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/opensearch"
+opensearch_tag: "{{ openstack_tag }}"
+opensearch_image_full: "{{ opensearch_image }}:{{ opensearch_tag }}"
+
+opensearch_curator_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/opensearch-curator"
+opensearch_curator_tag: "{{ openstack_tag }}"
+opensearch_curator_image_full: "{{ opensearch_curator_image }}:{{ opensearch_curator_tag }}"
+
+opensearch_dimensions: "{{ default_container_dimensions }}"
+opensearch_curator_dimensions: "{{ default_container_dimensions }}"
+
+opensearch_enable_healthchecks: "{{ enable_container_healthchecks }}"
+opensearch_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+opensearch_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+opensearch_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+opensearch_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address |  put_address_in_context('url') }}:{{ opensearch_port }}"]
+opensearch_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+opensearch_healthcheck:
+  interval: "{{ opensearch_healthcheck_interval }}"
+  retries: "{{ opensearch_healthcheck_retries }}"
+  start_period: "{{ opensearch_healthcheck_start_period }}"
+  test: "{% if opensearch_enable_healthchecks | bool %}{{ opensearch_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ opensearch_healthcheck_timeout }}"
+
+opensearch_default_volumes:
+  - "{{ node_config_directory }}/opensearch/:{{ container_config_directory }}/"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "{{ opensearch_datadir_volume }}:/var/lib/opensearch/data"
+  - "kolla_logs:/var/log/kolla/"
+opensearch_curator_default_volumes:
+  - "{{ node_config_directory }}/opensearch-curator/:{{ container_config_directory }}/"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla"
+
+opensearch_extra_volumes: "{{ default_extra_volumes }}"
+opensearch_curator_extra_volumes: "{{ default_extra_volumes }}"
