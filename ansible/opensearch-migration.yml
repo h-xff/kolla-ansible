@@ -1,0 +1,42 @@
+---
+- import_playbook: gather-facts.yml
+
+- name: Assert that OpenSearch is enabled
+  assert:
+    that: enable_opensearch | bool
+  fail_msg: "OpenSearch must be enabled"
+
+- name: Assert that Elasticsearch is disabled
+  assert:
+    that: not (enable_elasticsearch | bool)
+  fail_msg: "Elasticsearch must be disabled"
+
+- name: Migrate Elasticsearch to OpenSearch
+  gather_facts: false
+  hosts: elasticsearch
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: elasticsearch
+        tasks_from: opensearch-migration.yml
+
+- name: Deploy OpenSearch and OpenSearch Dashboards
+  gather_facts: false
+  hosts:
+    - opensearch
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: opensearch
+
+- name: Run haproxy role
+  gather_facts: false
+  hosts:
+    - loadbalancer
+  tasks:
+    - include_role:
+        name: opensearch
+        tasks_from: loadbalancer
+      when: enable_opensearch | bool
+    - import_role:
+        name: loadbalancer
