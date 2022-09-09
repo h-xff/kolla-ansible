@@ -98,7 +98,11 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "prometheus-efk" ]]; then
-        GATE_IMAGES="^cron,^elasticsearch,^fluentd,^grafana,^haproxy,^keepalived,^kibana,^kolla-toolbox,^mariadb,^memcached,^prometheus,^rabbitmq"
+        GATE_IMAGES+=",^elasticsearch,^prometheus"
+    fi
+
+    if [[ $SCENARIO == "prometheus-opensearch" ]]; then
+        GATE_IMAGES+=",^opensearch,^prometheus"
     fi
 
     if [[ $SCENARIO == "monasca" ]]; then

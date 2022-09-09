@@ -192,6 +192,13 @@ elasticsearch_datadir_volume: "elasticsearch"
 
 elasticsearch_internal_endpoint: "{{ internal_protocol }}://{{ elasticsearch_address | put_address_in_context('url') }}:{{ elasticsearch_port }}"
 
+#######################
+## Opensearch Options
+########################
+opensearch_datadir_volume: "opensearch"
+
+opensearch_internal_endpoint: "{{ internal_protocol }}://{{ elasticsearch_address | put_address_in_context('url') }}:{{ opensearch_port }}"
+
 ###################
 # Messaging options
 ###################
@@ -304,6 +311,7 @@ designate_mdns_port: "{{ '53' if designate_backend == 'infoblox' else '5354' }}"
 designate_rndc_port: "953"
 
 elasticsearch_port: "9200"
+opensearch_port: "9201"
 
 etcd_client_port: "2379"
 etcd_peer_port: "2380"
@@ -798,13 +806,17 @@ skip_stop_containers: []
 ####################
 
 elasticsearch_address: "{{ kolla_internal_fqdn }}"
-enable_elasticsearch: "{{ 'yes' if enable_central_logging | bool or enable_osprofiler | bool or enable_skydive | bool or enable_monasca | bool or (enable_cloudkitty | bool and cloudkitty_storage_backend == 'elasticsearch') else 'no' }}"
+enable_elasticsearch: "no"
 
 # If using Curator an actions file will need to be defined. Please see
 # the documentation.
 enable_elasticsearch_curator: "no"
 
-enable_kibana: "{{ 'yes' if enable_central_logging | bool or enable_monasca | bool else 'no' }}"
+opensearch_address: "{{ kolla_internal_fqdn }}"
+enable_opensearch: "{{ 'yes' if enable_central_logging | bool or enable_osprofiler | bool or enable_skydive | bool or enable_monasca | bool or (enable_cloudkitty | bool and cloudkitty_storage_backend == 'elasticsearch') else 'no' }}"
+enable_opensearch_curator: "no"
+
+enable_kibana: "{{ 'yes' if enable_elasticsearch | bool or enable_monasca | bool else 'no' }}"
 enable_kibana_external: "{{ enable_kibana | bool }}"
 
 ####################
