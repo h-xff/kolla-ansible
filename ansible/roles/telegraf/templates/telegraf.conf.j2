@@ -61,6 +61,12 @@
   local = true
   cluster_health = true
 {% endif %}
+{% if inventory_hostname in groups['opensearch'] and enable_opensearch | bool %}
+[[inputs.elasticsearch]]
+  servers = ["{{ opensearch_proto }}://{{ api_interface_address | put_address_in_context('url') }}:{{ opensearch_port }}"]
+  local = true
+  cluster_health = true
+{% endif %}
 {% if inventory_hostname in groups['rabbitmq'] and enable_rabbitmq | bool %}
 [[inputs.rabbitmq]]
   url = "{{ rabbitmq_proto }}://{{ api_interface_address | put_address_in_context('url') }}:{{ rabbitmq_management_port }}"
