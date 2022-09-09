@@ -2,23 +2,25 @@
 - import_role:
     name: service-precheck
   vars:
-    service_precheck_services: "{{ elasticsearch_services }}"
+    service_precheck_services: "{{ opensearch_services }}"
     service_name: "{{ project_name }}"
 
 - name: Get container facts
   become: true
   kolla_container_facts:
     name:
+      - opensearch
       - elasticsearch
   register: container_facts
 
-- name: Checking free port for Elasticsearch
+- name: Checking free port for Opensearch
   wait_for:
     host: "{{ api_interface_address }}"
-    port: "{{ elasticsearch_port }}"
+    port: "{{ opensearch_port }}"
     connect_timeout: 1
     timeout: 1
     state: stopped
   when:
     - container_facts['elasticsearch'] is not defined
-    - inventory_hostname in groups['elasticsearch']
+    - container_facts['opensearch'] is not defined
+    - inventory_hostname in groups['opensearch']
