@@ -18,71 +18,38 @@ the following:
 
    enable_central_logging: "yes"
 
-Elasticsearch
-~~~~~~~~~~~~~
+OpenSearch
+~~~~~~~~~~
 
-Kolla deploys Elasticsearch as part of the E*K stack to store, organize
-and make logs easily accessible.
+Kolla deploys OpenSearch to store, organize and make logs easily accessible.
 
-By default Elasticsearch is deployed on port ``9200``.
+By default OpenSearch is deployed on port ``9200``.
 
 .. note::
 
-   Elasticsearch stores a lot of logs, so if you are running centralized logging,
+   OpenSearch stores a lot of logs, so if you are running centralized logging,
    remember to give ``/var/lib/docker`` adequate space.
 
    Alternatively it is possible to use a local directory instead of the volume
-   ``elasticsearch`` to store the data of Elasticsearch. The path can be set via
-   the variable ``elasticsearch_datadir_volume``.
+   ``opensearch`` to store the data of OpenSearch. The path can be set via
+   the variable ``opensearch_datadir_volume``.
 
-Curator
--------
+OpenSearch Dashboards
+~~~~~~~~~~~~~~~~~~~~~
 
-To stop your disks filling up, retention policies can be set. These are
-enforced by Elasticsearch Curator which can be enabled by setting the
-following in ``/etc/kolla/globals.yml``:
-
-.. code-block:: yaml
-
-   enable_elasticsearch_curator: "yes"
-
-Elasticsearch Curator is configured via an actions file. The format of the
-actions file is described in the `Elasticsearch Curator documentation <https://www.elastic.co/guide/en/elasticsearch/client/curator/current/actionfile.html>`_.
-A default actions file is provided which closes indices and then deletes them
-some time later. The periods for these operations, as well as the prefix for
-determining which indicies should be managed are defined in the Elasticsearch
-role defaults and can be overridden in ``/etc/kolla/globals.yml`` if required.
-
-If the default actions file is not malleable enough, a custom actions file can
-be placed in the Kolla custom config directory, for example:
-``/etc/kolla/config/elasticsearch/elasticsearch-curator-actions.yml``.
-
-When testing the actions file you may wish to perform a dry run to be certain
-of what Curator will actually do. A dry run can be enabled by setting the
-following in ``/etc/kolla/globals.yml``:
-
-.. code-block:: yaml
-
-   elasticsearch_curator_dry_run: "yes"
-
-The actions which *would* be taken if a dry run were to be disabled are then
-logged in the Elasticsearch Kolla logs folder under
-``/var/log/kolla/elasticsearch/elasticsearch-curator.log``.
-
-Kibana
-~~~~~~
-
-Kolla deploys Kibana as part of the E*K stack in order to allow operators to
+Kolla deploys OpenSearch dashboards to allow operators to
 search and visualise logs in a centralised manner.
 
-After successful deployment, Kibana can be accessed using a browser on
-``<kolla_external_vip_address>:5601``.
+After a successful deployment, OpenSearch Dashboards can be accessed using a
+browser on ``<kolla_external_vip_address>:5601``.
 
-The default username is ``kibana``, the password can be located under
-``<kibana_password>`` in ``/etc/kolla/passwords.yml``.
+The default username is ``opensearch``, the password can be located under
+``<opensearch_dashboards__password>`` in ``/etc/kolla/passwords.yml``.
 
 First Login
 -----------
+
+TODO: See if this is still relevant
 
 When Kibana is opened for the first time, it requires creating a default index
 pattern. To view, analyse and search logs, at least one index pattern has to
