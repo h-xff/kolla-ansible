@@ -88,6 +88,14 @@ below:
       - name: "mappingId1"
         file: "/full/qualified/path/to/mapping/json/file/to/mappingId1"
 
+In some cases (for ex. Azure AD integration) it's necessary to add JWKS
+(JSON Web Token Key Set) uri. It's required for auth-openidc endpoint - which is
+used by Openstack command line client:
+
+.. code-block:: yaml
+
+    keystone_federation_oidc_jwks_uri: "https://login.microsoftonline.com/<ID>/discovery/v2.0/keys"
+
 Identity providers configurations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
