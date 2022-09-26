@@ -79,6 +79,8 @@ if check_fluentd_log_file_for_level $fluentd_log_file error >/dev/null; then
     echo >> $fluentd_error_summary_file
 fi
 
+# DNM testing
+exit 42
 
 if [[ $any_critical -eq 1 ]]; then
     echo "Found critical log messages - failing job."
