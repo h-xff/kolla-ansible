@@ -52,6 +52,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce2ee2ed_07ce609f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-09-26T18:22:31Z",
+      "side": 1,
+      "message": "Did you check bugreport in commit message for bind9 ? Citation from bugreport : \n\nhttps://kb.isc.org/docs/aa-00716 is also helpful:\n\"\"\"\nBIND 9.9.0 introduced multiple UDP listeners to improve performance, which means that in a multi-threaded BIND installation, there are effectively more sockets being monitored for client-side queries. If you are also listening on multiple interfaces (real or virtual), this might mean that # interfaces x # UDP listeners exceeds 64. The outcome of this is that on a busy server (particularly a busy recursive server that is also opening connections to make iterative queries of authoritative servers), the default number of FD events is already too small.\n\"\"\"\n\nThere are two options:\na) rebuild with a higher limit\nb) reduce the number of UDP listeners\n\n(b) is achieved with the -U command line option:\n\n       -U #listeners\n           Use #listeners worker threads to listen for incoming UDP packets on each address. If not specified, named will calculate a default value based on the number of detected CPUs: 1 for 1 CPU, and\n           the number of detected CPUs minus one for machines with more than 1 CPU. This cannot be increased to a value higher than the number of CPUs. If -n has been set to a higher value than the number\n           of detected CPUs, then -U may be increased as high as that value, but no higher. On Windows, the number of UDP listeners is hardwired to 1 and this option has no effect.\n\n88 processors is probably not very common, and according to the above kb link, having more than 32 listeners might not increase performance at all. Could MAAS perhaps limit the number of listeners on such machines via this parameter? Notice it\u0027s this value per address.",
+      "parentUuid": "43f61cdf_02ffca97",
+      "revId": "0bb58a9e03f1cb29ea294f00ae361bc63ce33aec",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0d130d8f_65c70708",
@@ -65,6 +83,24 @@
       "writtenOn": "2022-09-26T18:07:30Z",
       "side": 1,
       "message": "why not call it listeners?",
+      "revId": "0bb58a9e03f1cb29ea294f00ae361bc63ce33aec",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "10051bd1_bf7e1142",
+        "filename": "ansible/roles/designate/defaults/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-09-26T18:22:31Z",
+      "side": 1,
+      "message": "I wanted to follow the naming convention. Workers and listeners are same :/.",
+      "parentUuid": "0d130d8f_65c70708",
       "revId": "0bb58a9e03f1cb29ea294f00ae361bc63ce33aec",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
