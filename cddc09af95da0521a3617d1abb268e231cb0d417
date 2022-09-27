@@ -16,6 +16,23 @@
       "message": "it generally works except for the need for show_multiple_locations now (the error message is clear so it is easy to configure it as needed)\n",
       "revId": "cddc09af95da0521a3617d1abb268e231cb0d417",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5e7630b_718254d6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 30491
+      },
+      "writtenOn": "2022-09-27T12:59:07Z",
+      "side": 1,
+      "message": "i.e. it fails to create test_image_from_volume because of \n/var/log/kolla/cinder/cinder-volume.log\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/cinder/image/glance.py\", line 383, in add_location\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     return client.call(context, \u0027add_location\u0027,\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/cinder/image/glance.py\", line 255, in call\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     return getattr(controller, method)(*args, **kwargs)\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/glanceclient/v2/images.py\", line 503, in add_location\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     response \u003d self._send_image_update_request(image_id, add_patch)\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/glanceclient/common/utils.py\", line 670, in inner\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     return RequestIdProxy(wrapped(*args, **kwargs))\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/glanceclient/v2/images.py\", line 483, in _send_image_update_request\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     resp, body \u003d self.http_client.patch(url, headers\u003dhdrs,\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/keystoneauth1/adapter.py\", line 407, in patch\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     return self.request(url, \u0027PATCH\u0027, **kwargs)\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/glanceclient/common/http.py\", line 380, in request\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     return self._handle_response(resp)\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server   File \"/var/lib/kolla/venv/lib/python3.10/site-packages/glanceclient/common/http.py\", line 120, in _handle_response\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server     raise exc.from_response(resp, resp.content)\n2022-09-27 09:44:16.963 29 ERROR oslo_messaging.rpc.server glanceclient.exc.HTTPForbidden: HTTP 403 Forbidden: It\u0026#x27;s not allowed to add locations if locations are invisible.\n\n\n(volume_from_image works, it is streamed down)",
+      "revId": "cddc09af95da0521a3617d1abb268e231cb0d417",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
