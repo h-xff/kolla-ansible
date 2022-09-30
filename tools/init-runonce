@@ -100,11 +100,11 @@ SUBNET_CREATE_EXTRA=""
 
 if [[ $IP_VERSION -eq 6 ]]; then
     # NOTE(yoctozepto): Neutron defaults to "unset" (external) addressing for IPv6.
-    # The following is to use stateless DHCPv6 (SLAAC for addressing + DHCPv6 for e.g. DNS)
+    # The following is to use stateful DHCPv6 (RA for routing + DHCPv6 for addressing)
     # served by Neutron Router and DHCP services.
     # Setting this for IPv4 errors out instead of being ignored.
-    SUBNET_CREATE_EXTRA="${SUBNET_CREATE_EXTRA} --ipv6-ra-mode dhcpv6-stateless"
-    SUBNET_CREATE_EXTRA="${SUBNET_CREATE_EXTRA} --ipv6-address-mode dhcpv6-stateless"
+    SUBNET_CREATE_EXTRA="${SUBNET_CREATE_EXTRA} --ipv6-ra-mode dhcpv6-stateful"
+    SUBNET_CREATE_EXTRA="${SUBNET_CREATE_EXTRA} --ipv6-address-mode dhcpv6-stateful"
 fi
 
 $KOLLA_OPENSTACK_COMMAND network create demo-net
