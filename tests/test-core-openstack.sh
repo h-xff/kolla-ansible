@@ -21,7 +21,7 @@ function create_a_volume {
 
     local attempt
 
-    openstack volume create --size 2 $volume_name
+    openstack volume create --size 1 $volume_name
     attempt=1
     while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not available yet"
@@ -41,17 +41,17 @@ function create_a_volume_from_image {
 
     local attempt
 
-    openstack volume create --image $image_name --size 2 $volume_name
+    openstack volume create --image $image_name --size 1 $volume_name
     attempt=1
     while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not available yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 10 ]]; then
+        if [[ $attempt -eq 11 ]]; then
             echo "Volume $volume_name failed to become available"
             openstack volume show $volume_name
             return 1
         fi
-        sleep 10
+        sleep 30
     done
 }
 
@@ -64,6 +64,26 @@ function create_an_image_from_volume {
     # NOTE(yoctozepto): Adding explicit microversion of Victoria as a sane default to work
     # around the bug: https://storyboard.openstack.org/#!/story/2009287
     openstack --os-volume-api-version 3.62 image create --volume $volume_name $image_name
+    attempt=1
+    while [[ $(openstack image show $image_name -f value -c status) != "active" ]]; do
+        echo "Image $image_name not active yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 11 ]]; then
+            echo "Image $image_name failed to become active"
+            openstack image show $image_name
+            return 1
+        fi
+        sleep 30
+    done
+}
+
+function create_an_image_from_instance {
+    local image_name=$1
+    local instance_name=$2
+
+    local attempt
+
+    openstack server image create $instance_name --name $image_name
     attempt=1
     while [[ $(openstack image show $image_name -f value -c status) != "active" ]]; do
         echo "Image $image_name not active yet"
@@ -272,6 +292,9 @@ function test_instance_boot {
     detach_fip kolla_boot_test ${fip_addr}
     delete_fip ${fip_addr}
     echo "SUCCESS: Floating ip deallocation"
+
+    create_an_image_from_instance image_from_instance kolla_boot_test
+    openstack image delete image_from_instance
 
     echo "TESTING: Server deletion"
     delete_instance kolla_boot_test
