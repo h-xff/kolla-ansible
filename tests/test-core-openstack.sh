@@ -21,7 +21,7 @@ function create_a_volume {
 
     local attempt
 
-    openstack volume create --size 2 $volume_name
+    openstack volume create --size 1 $volume_name
     attempt=1
     while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not available yet"
@@ -35,6 +35,29 @@ function create_a_volume {
     done
 }
 
+<<<<<<< HEAD   (d94d13 Keystone OIDC JWKS fix)
+=======
+function create_a_volume_from_image {
+    local volume_name=$1
+    local image_name=$2
+
+    local attempt
+
+    openstack volume create --image $image_name --size 1 $volume_name
+    attempt=1
+    while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
+        echo "Volume $volume_name not available yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 11 ]]; then
+            echo "Volume $volume_name failed to become available"
+            openstack volume show $volume_name
+            return 1
+        fi
+        sleep 30
+    done
+}
+
+>>>>>>> CHANGE (26c881 [CI] Improve Cinder testing robustness)
 function attach_and_detach_a_volume {
     local volume_name=$1
     local instance_name=$2
