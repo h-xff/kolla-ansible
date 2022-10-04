@@ -60,3 +60,21 @@
     - service.enabled | bool
   notify:
     - Restart storm-nimbus container
+
+- name: Copying over storm ui config
+  vars:
+    service: "{{ storm_services['storm-ui'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/storm-ui/storm.yml"
+    mode: "0660"
+  become: true
+  with_first_found:
+    - "{{ node_custom_config }}/storm/{{ inventory_hostname }}/storm.yml"
+    - "{{ node_custom_config }}/storm.yml"
+    - "storm.yml.j2"
+  when:
+    - inventory_hostname in groups[service['group']]
+    - service.enabled | bool
+  notify:
+    - Restart storm-ui container
