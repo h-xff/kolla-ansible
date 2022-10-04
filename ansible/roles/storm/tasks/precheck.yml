@@ -11,6 +11,7 @@
     name:
       - storm_worker
       - storm_nimbus
+      - storm_ui
   register: container_facts
 
 - name: Checking storm nimbus thrift port is available
@@ -46,3 +47,14 @@
   when:
     - container_facts['storm_worker'] is not defined
     - inventory_hostname in groups['storm-worker']
+
+- name: Checking storm ui port is available
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ storm_nimbus_ui_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['storm_ui'] is not defined
+    - inventory_hostname in groups['storm-ui']

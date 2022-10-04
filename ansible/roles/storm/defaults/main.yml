@@ -20,6 +20,16 @@ storm_services:
       STORM_LOG4J_PROP: "{{ storm_log_settings }}"
     volumes: "{{ storm_nimbus_default_volumes + storm_nimbus_extra_volumes }}"
     dimensions: "{{ storm_nimbus_dimensions }}"
+  storm-ui:
+    container_name: storm_ui
+    group: storm-ui
+    enabled: "{{ enable_storm | bool }}"
+    image: "{{ storm_image_full }}"
+    environment:
+      STORM_LOG_DIR: /var/log/kolla/storm
+      STORM_LOG4J_PROP: "{{ storm_log_settings }}"
+    volumes: "{{ storm_ui_default_volumes + storm_nimbus_extra_volumes }}"
+    dimensions: "{{ storm_ui_dimensions }}"
 
 ####################
 # Storm
@@ -37,6 +47,7 @@ storm_image_full: "{{ storm_image }}:{{ storm_tag }}"
 
 storm_worker_dimensions: "{{ default_container_dimensions }}"
 storm_nimbus_dimensions: "{{ default_container_dimensions }}"
+storm_ui_dimensions: "{{ default_container_dimensions }}"
 
 storm_worker_default_volumes:
   - "{{ node_config_directory }}/storm-worker/:{{ container_config_directory }}/"
@@ -50,7 +61,14 @@ storm_nimbus_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "storm:/var/lib/storm/data"
   - "kolla_logs:/var/log/kolla/"
+storm_ui_default_volumes:
+  - "{{ node_config_directory }}/storm-ui/:{{ container_config_directory }}/"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "storm:/var/lib/storm/data"
+  - "kolla_logs:/var/log/kolla/"
 
 storm_extra_volumes: "{{ default_extra_volumes }}"
 storm_worker_extra_volumes: "{{ storm_extra_volumes }}"
 storm_nimbus_extra_volumes: "{{ storm_extra_volumes }}"
+storm_ui_extra_volumes: "{{ storm_extra_volumes }}"
