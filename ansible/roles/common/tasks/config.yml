@@ -25,7 +25,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers | bool or kolla_enable_tls_backend | bool
 
 - name: Copying over /run subdirectories conf
   become: true
@@ -92,6 +92,8 @@
     log_direct_to_opensearch: >-
       {{ enable_opensearch | bool or
            ( opensearch_address != kolla_internal_fqdn ) }}
+    log_direct_to_loki: >-
+      {{ enable_loki | bool }}
     # Inputs
     fluentd_input_files: "{{ default_input_files_enabled | customise_fluentd(customised_input_files) }}"
     default_input_files_enabled: "{{ default_input_files | selectattr('enabled') | map(attribute='name') | list }}"
@@ -136,6 +138,8 @@
         enabled: true
       - name: "conf/output/01-es.conf.j2"
         enabled: "{{ log_direct_to_elasticsearch }}"
+      - name: "conf/output/02-loki.conf.j2"
+        enabled: "{{ log_direct_to_loki | bool }}"
       - name: "conf/output/03-opensearch.conf.j2"
         enabled: "{{ log_direct_to_opensearch }}"
     customised_output_files: "{{ find_custom_fluentd_outputs.files | map(attribute='path') | list }}"
@@ -183,6 +187,7 @@
       - { name: "ironic-inspector", enabled: "{{ enable_ironic | bool }}" }
       - { name: "keystone", enabled: "{{ enable_keystone | bool }}" }
       - { name: "kuryr", enabled: "{{ enable_kuryr | bool }}" }
+      - { name: "loki", enabled: "{{ enable_loki | bool }}" }
       - { name: "magnum", enabled: "{{ enable_magnum | bool }}" }
       - { name: "manila", enabled: "{{ enable_manila | bool }}" }
       - { name: "mariadb", enabled: "{{ enable_mariadb | bool }}" }

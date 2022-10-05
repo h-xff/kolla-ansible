@@ -1,0 +1,48 @@
+---
+loki_services:
+  loki:
+    container_name: loki
+    group: loki
+    enabled: true
+    image: "{{ loki_image_full }}"
+    volumes: "{{ loki_default_volumes + loki_extra_volumes }}"
+    dimensions: "{{ loki_dimensions }}"
+    haproxy:
+      loki:
+        enabled: "{{ enable_loki }}"
+        mode: "http"
+        port: "{{ loki_http_port }}"
+        tls_backend: "{{ loki_enable_tls_backend }}"
+        custom_member_list: "{{ haproxy_tls_members.split(';') if loki_enable_tls_backend | bool else loki_haproxy_members.split(';') }}"
+
+
+####################
+# HAProxy
+####################
+loki_hosts: "{{ [groups['loki'] | first] if loki_backend == 'filesystem' else groups['loki'] }}"
+loki_haproxy_members: "{% for host in loki_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ loki_http_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_tls_members: "{% for host in loki_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ loki_http_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
+
+
+# Loki
+##########
+loki_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-loki"
+loki_tag: "{{ openstack_tag }}"
+loki_image_full: "{{ loki_image }}:{{ loki_tag }}"
+loki_dimensions: "{{ default_container_dimensions }}"
+loki_default_volumes:
+  - "{{ node_config_directory }}/loki/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "loki:/var/lib/loki/"
+  - "kolla_logs:/var/log/kolla/"
+  - "loki_wal:/var/lib/loki/wal/"
+loki_extra_volumes: "{{ default_extra_volumes }}"
+
+openstack_loki_auth: "{{ openstack_auth }}"
+
+loki_ks_users:
+  - project: "{{ loki_keystone_user_project }}"
+    user: "{{ loki_keystone_user }}"
+    password: "{{ loki_keystone_password }}"
+    role: "{{ keystone_default_user_role }}"

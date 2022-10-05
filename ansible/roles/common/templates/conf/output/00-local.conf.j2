@@ -76,6 +76,27 @@
          flush_interval 15s
        </buffer>
     </store>
+{% elif log_direct_to_loki | bool %}
+  <store>
+       @type loki
+       url {{ loki_endpoint }}
+       remove_keys Timestamp
+{% if loki_enable_tls_backend | bool %}
+       ca_cert /etc/td-agent/ca-certificates/root.crt
+{% endif %}
+       <label>
+         programname
+         Hostname
+         Logger
+         log_level
+         Pid
+         python_module
+       </label>
+       <buffer>
+         flush_interval 15s
+       </buffer>
+  </store>
 {% endif %}
 </match>
 {% endfor %}
+
