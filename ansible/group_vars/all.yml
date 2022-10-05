@@ -841,6 +841,9 @@ enable_ironic_prometheus_exporter: "{{ enable_ironic | bool and enable_prometheu
 enable_iscsid: "{{ enable_cinder | bool and enable_cinder_backend_iscsi | bool }}"
 enable_kuryr: "no"
 enable_letsencrypt: "no"
+enable_loki: "no"
+enable_loki_alertmanager_integration: "{{ enable_loki | bool and enable_prometheus_alertmanager | bool }}"
+enable_loki_prometheus_exporter: "{{ enable_loki | bool and enable_prometheus | bool }}"
 enable_magnum: "no"
 enable_manila: "no"
 enable_manila_backend_generic: "no"
@@ -1377,7 +1380,29 @@ swift_internal_base_endpoint: "{{ swift_internal_fqdn | kolla_url(internal_proto
 swift_internal_endpoint: "{{ swift_internal_base_endpoint }}/v1/AUTH_%(tenant_id)s"
 swift_public_endpoint: "{{ swift_external_fqdn | kolla_url(public_protocol, swift_proxy_server_port, '/v1/AUTH_%(tenant_id)s') }}"
 
+
 ##########
+# Loki
+##########
+
+loki_backend: "filesystem"
+loki_http_address: "{{ api_interface_address }}"
+loki_network_interface: "{{ network_interface }}"
+loki_http_port: "3100"
+loki_grpc_address: "{{ api_interface_address }}"
+loki_grpc_port: "9095"
+loki_endpoint: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ loki_http_port }}"
+loki_alertmanager_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ prometheus_alertmanager_port }}"
+loki_memberlist_port: "7946"
+loki_swift_container_name: "loki"
+loki_keystone_user: "loki"
+loki_keystone_user_project: "service"
+loki_swift_auth_url: "{{ keystone_public_url }}/v3"
+loki_swift_project_domain_name: "{{ default_project_domain_name }}"
+loki_swift_user_domain_name: "{{ default_user_domain_name }}"
+loki_swift_region_name: "{{ openstack_region_name }}"
+loki_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
 # Octavia
 ##########
 # Whether to run Kolla-Ansible's automatic configuration for Octavia.

@@ -13,3 +13,4 @@ logging and monitoring services available in kolla.
    influxdb-guide
    osprofiler-guide
    prometheus-guide
+   loki-guide

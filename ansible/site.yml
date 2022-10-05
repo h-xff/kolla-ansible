@@ -33,6 +33,7 @@
         - enable_glance_{{ enable_glance | bool }}
         - enable_gnocchi_{{ enable_gnocchi | bool }}
         - enable_grafana_{{ enable_grafana | bool }}
+        - enable_loki_{{ enable_loki | bool }}
         - enable_hacluster_{{ enable_hacluster | bool }}
         - enable_heat_{{ enable_heat | bool }}
         - enable_horizon_{{ enable_horizon | bool }}
@@ -61,6 +62,7 @@
         - enable_ovn_{{ enable_ovn | bool }}
         - enable_placement_{{ enable_placement | bool }}
         - enable_prometheus_{{ enable_prometheus | bool }}
+        - enable_loki_{{ enable_loki | bool }}
         - enable_rabbitmq_{{ enable_rabbitmq | bool }}
         - enable_redis_{{ enable_redis | bool }}
         - enable_sahara_{{ enable_sahara | bool }}
@@ -280,6 +282,11 @@
           tags: prometheus
           when: enable_prometheus | bool
         - include_role:
+            name: loki
+            tasks_from: loadbalancer
+          tags: loki
+          when: enable_loki | bool
+        - include_role:
             name: rabbitmq
             tasks_from: loadbalancer
           tags: rabbitmq
@@ -337,6 +344,10 @@
             tasks_from: loadbalancer
           tags: watcher
           when: enable_watcher | bool
+        - include_role:
+            name: loki
+          tags: loki
+          when: enable_loki | bool
         - include_role:
             name: zun
             tasks_from: loadbalancer
@@ -852,6 +863,16 @@
     - { role: grafana,
         tags: grafana }
 
+- name: Apply role loki
+  gather_facts: false
+  hosts:
+    - loki
+    - '&enable_loki_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: loki,
+        tags: loki }
+
 - name: Apply role cloudkitty
   gather_facts: false
   hosts:
@@ -982,3 +1003,14 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role loki
+  gather_facts: false
+  hosts:
+    - loki
+    - '&enable_loki_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: loki,
+        tags: loki,
+        when: enable_loki | bool }

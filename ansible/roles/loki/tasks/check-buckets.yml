@@ -1,0 +1,27 @@
+---
+- import_role:
+    name: service-ks-register
+  vars:
+    service_ks_register_auth: "{{ openstack_loki_auth }}"
+    service_ks_register_users: "{{ loki_ks_users }}"
+  no_log: true
+
+- name: Creating Swift Bucket
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.object_container 
+    module_args:
+      container: "{{ loki_swift_container_name }}"
+      state: present
+      ca_cert: "{{ openstack_cacert }}"
+      auth: 
+        auth_url: "{{ keystone_internal_url }}"
+        username: "{{ loki_keystone_user }}"
+        password: "{{ loki_keystone_password }}"
+        user_domain_name: "{{ default_user_domain_name }}"
+        project_domain_name: "{{ default_user_domain_name }}"
+        project_name: "{{ loki_keystone_user_project }}"
+      region_name: "{{ openstack_region_name }}"
+      interface: "{{ openstack_interface }}"
+  run_once: True  
