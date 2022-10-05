@@ -1,0 +1,112 @@
+auth_enabled: false
+analytics:
+  reporting_enabled: false
+server:
+  http_listen_address: {{ loki_http_address }}
+  http_listen_port: {{ loki_http_port }}
+  grpc_listen_address: {{ loki_grpc_address }}
+  grpc_listen_port: {{ loki_grpc_port }}
+{% if loki_enable_tls_backend | bool %}
+  http_tls_config:
+    cert_file: /var/lib/loki/certs/loki-cert.pem
+    key_file: /var/lib/loki/certs/loki-key.pem
+  grpc_tls_config:
+    cert_file: /var/lib/loki/certs/loki-cert.pem
+    key_file: /var/lib/loki/certs/loki-key.pem
+query_scheduler:
+  grpc_client_config:
+    tls_enabled: true
+frontend:
+  grpc_client_config:
+    tls_enabled: true
+frontend_worker:
+  grpc_client_config:
+    tls_enabled: true
+ingester_client:
+  grpc_client_config:
+    tls_enabled: true
+{% endif %}
+common:
+  instance_addr: {{ api_interface_address }}
+  ring:
+    kvstore:
+{% if (groups['loki'] | length) > 1 and loki_backend != 'filesystem' %}
+      store: memberlist
+memberlist:
+  bind_port: {{ loki_memberlist_port }}
+  join_members:
+{% for host in groups['loki']  %}
+    - {{ 'api' | kolla_address(host) }}:{{ loki_memberlist_port }}
+{% endfor %}
+{% else %}
+      store: inmemory
+{% endif %}
+ingester:
+  lifecycler:
+    ring:
+      replication_factor: {{ (groups['loki'] | length) // 2 + 1 if loki_backend != 'filesystem' else 1 }}
+  wal:
+    dir: /var/lib/loki/wal
+schema_config:
+  configs:
+    - from: 2020-05-15
+      store: "boltdb-shipper"
+      object_store: "{{ loki_backend | replace('s3', 'aws') }}"
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+      chunks:
+        prefix: chunks_
+        period: 24h
+storage_config:
+  boltdb_shipper:
+    active_index_directory: /var/lib/loki/index
+    cache_location: /var/lib/loki/index_cache
+    shared_store: "{{ loki_backend }}"
+{% if loki_backend == 's3' %} 
+  aws:
+    bucketnames: {{ loki_s3_bucket }}
+    endpoint: {{ loki_s3_hostname }}
+    access_key_id: {{ loki_s3_access_key }}
+    secret_access_key: {{ loki_s3_secret_key }}
+    region: {{ loki_s3_region }}
+    s3forcepathstyle: true
+{% elif loki_backend == 'swift' %}
+#NOTE: The Swift Module is still only able to use the Public Endpoint
+  swift:
+    auth_url: {{ loki_swift_auth_url }}
+    username: {{ loki_keystone_user }}
+    password: {{ loki_keystone_password }}
+    container_name: {{ loki_swift_container_name }}
+    internal: true
+    region_name: {{ loki_swift_region_name }}
+    project_name: {{ loki_keystone_user_project }}
+    user_domain_name: {{ loki_swift_user_domain_name }}
+    project_domain_name: {{ loki_swift_project_domain_name }}
+{% elif loki_backend == 'filesystem' %}
+  filesystem:
+    directory: /var/lib/loki/chunks/
+{% endif %}
+compactor:
+  working_directory: /var/lib/loki/compactor
+  shared_store: {{ loki_backend }}
+  retention_enabled: true
+{% if enable_loki_alertmanager_integration | bool %}
+ruler:
+{% if loki_enable_tls_backend | bool %}
+  ruler_client:
+    tls_enabled: true
+{% endif %}
+  storage:
+    type: local
+    local:
+      directory: /var/lib/loki/rules
+  rule_path: /var/lib/loki/temp
+  alertmanager_url: {{ loki_alertmanager_url }}
+  alertmanager_client:
+    basic_auth_username: "{{ prometheus_alertmanager_user }}"
+    basic_auth_password: "{{ prometheus_alertmanager_password }}"
+  enable_api: true
+  enable_alertmanager_v2: true
+{% endif %}

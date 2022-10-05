@@ -2,6 +2,7 @@
 {% set fluentd_dir = '/etc/td-agent' %}
 {% set fluentd_conf = 'td-agent.conf' %}
 {% set fluentd_cmd = '/usr/sbin/td-agent' %}
+{% set fluentd_ca = 'ca-certificates/root.crt' %}
 
 {
     "command": "{{ fluentd_cmd }} -o /var/log/kolla/fluentd/fluentd.log",
@@ -12,10 +13,22 @@
             "owner": "{{ fluentd_user }}",
             "perm": "0600"
         }
+        {% if loki_enable_tls_backend | bool %},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "{{ fluentd_dir }}/{{ fluentd_ca }}",
+            "owner": "{{ fluentd_user }}",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {
             "path": "/var/log/kolla/fluentd",
+            "owner": "{{ fluentd_user }}:{{ fluentd_user }}",
+            "recurse": true
+        },
+        {
+            "path": "/var/lib/kolla/config_files/ca-certificates",
             "owner": "{{ fluentd_user }}:{{ fluentd_user }}",
             "recurse": true
         },

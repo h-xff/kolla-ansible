@@ -1,0 +1,10 @@
+---
+- import_tasks: config.yml
+
+- import_tasks: check-containers.yml
+
+- import_tasks: check-buckets.yml
+  when: loki_backend == 'swift'
+
+- name: Flush handlers
+  meta: flush_handlers

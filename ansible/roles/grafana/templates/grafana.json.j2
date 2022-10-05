@@ -15,6 +15,14 @@
             "perm": "0600"
         },
 {% endfor %}{% endif %}{% endif %}
+{% if loki_enable_tls_backend | bool %}
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/var/lib/grafana/ca-certs/root.crt",
+            "owner": "grafana",
+            "perm": "0600"
+        },
+{% endif %}
         {
             "source": "{{ container_config_directory }}/grafana_home_dashboard.json",
             "dest": "/usr/share/grafana/public/dashboards/home.json",
