@@ -14,7 +14,7 @@
 
 - include_tasks: copy-certs.yml
   when:
-    - kolla_copy_ca_into_containers | bool
+    - kolla_copy_ca_into_containers or nova_novncproxy_enable_tls_backend | bool
 
 - include_tasks: external_ceph.yml
   when:
@@ -39,6 +39,20 @@
     nova_policy_file_path: "{{ nova_policy.results.0.stat.path }}"
   when:
     - nova_policy.results
+
+- name: Creating TLS backend PEM File
+  vars:
+    nova_novncproxy_tls_proxy: "{{ nova_cell_services['nova-novncproxy-tls-proxy'] }}"
+  assemble:
+    src: "{{ node_config_directory }}/nova-novncproxy-tls-proxy/"
+    dest: "{{ node_config_directory }}/nova-novncproxy-tls-proxy/nova-cert-and-key.pem"
+    mode: "0660"
+    regexp: "^nova-(cert|key)\\.pem$"
+    remote_src: true
+  become: true
+  when:
+    - nova_novncproxy_tls_proxy.enabled | bool
+    - nova_novncproxy_tls_proxy.host_in_groups | bool
 
 - name: Copying over config.json files for services
   become: true
@@ -200,3 +214,25 @@
   with_dict: "{{ nova_cell_services }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- include_tasks: copy-certs.yml
+  when:
+    - kolla_copy_ca_into_containers | bool or nova_novncproxy_enable_tls_backend | bool
+
+- name: Copying over nova-novncproxy-haproxy-tls.cfg
+  vars:
+    nova_novncproxy_tls_proxy: "{{ nova_cell_services['nova-novncproxy-tls-proxy'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/nova-novncproxy-tls-proxy/nova-novncproxy-tls-proxy.cfg"
+    mode: "0660"
+  become: true
+  with_first_found:
+    - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/nova-novncproxy-tls-proxy.cfg"
+    - "{{ node_custom_config }}/nova/nova-novncproxy-tls-proxy.cfg"
+    - "nova-novncproxy-tls-proxy.cfg.j2"
+  when:
+    - nova_novncproxy_tls_proxy.enabled | bool
+    - nova_novncproxy_tls_proxy.host_in_groups | bool
+  notify:
+    - Restart nova-novncproxy-tls-proxy container
