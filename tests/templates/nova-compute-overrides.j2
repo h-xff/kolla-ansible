@@ -3,4 +3,9 @@
 cpu_mode=custom
 # cpu_model=max fails to boot multiple images with QEMU 7.0 and -M virt (works with "-M virt-6.2")
 cpu_model=cortex-a72
+{% elif ansible_architecture == 'x86_64' %}
+{% if virt_type == 'kvm' %}
+cpu_mode=custom
+cpu_model=Nehalem
+{% endif %}
 {% endif %}
