@@ -7,6 +7,7 @@ listeners.ssl.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 listeners.tcp.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 {% endif %}
 cluster_partition_handling = {{ rabbitmq_cluster_partition_handling }}
+max_message_size = {{ rabbitmq_max_message_size }}
 
 management.listener.ip = {{ api_interface_address }}
 management.listener.port = {{ role_rabbitmq_management_port }}
@@ -29,4 +30,8 @@ ssl_options.{{ key }} = {{ value }}
 {% if 'rabbitmq_prometheus' in rabbitmq_enabled_plugins | map(attribute='name') %}
 prometheus.tcp.ip = {{ api_interface_address }}
 prometheus.tcp.port = {{ role_rabbitmq_prometheus_port }}
+{% endif %}
+
+{% if rabbitmq_max_message_size | length > 0 %}
+max_message_size = {{ rabbitmq_max_message_size }}
 {% endif %}
