@@ -1,0 +1,62 @@
+#!/bin/bash
+
+set -o xtrace
+set -o pipefail
+
+# Enable unbuffered output
+export PYTHONUNBUFFERED=1
+
+function check_skyline {
+    local region_name=`cat /etc/kolla/admin-openrc.sh | grep OS_REGION_NAME | awk -F "=" '{print $2}'`
+    local user_domain_name=`cat /etc/kolla/admin-openrc.sh | grep OS_USER_DOMAIN_NAME | awk -F "=" '{print $2}'`
+    local username=`cat /etc/kolla/admin-openrc.sh | grep OS_USERNAME | awk -F "=" '{print $2}'`
+    local password=`cat /etc/kolla/admin-openrc.sh | grep OS_PASSWORD | awk -F "=" '{print $2}'`
+    local skyline_endpoint=`openstack endpoint list --interface public --service skyline -f value -c URL`
+    local skyline_login_url="${skyline_endpoint}/api/v1/login"
+    local skyline_body="{\"region\": \"${region_name}\", \"domain\": \"${user_domain_name}\", \"username\": \"${username}\", \"password\": \"${password}\"}"
+
+    output_path=$1
+    if ! curl -k --include --fail -X POST $skyline_login_url -H "Accept: application/json" -H "Content-Type: application/json" -d "${skyline_body}"  > $output_path; then
+        return 1
+    fi
+    if ! grep -E '"keystone_token":' $output_path >/dev/null; then
+        return 1
+    fi
+}
+
+function test_skyline {
+    echo "TESTING: Skyline"
+    output_path=$(mktemp)
+    attempt=1
+    while ! check_skyline $output_path; do
+        echo "Skyline not accessible yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 12 ]]; then
+            echo "FAILED: Skyline did not become accessible. Response:"
+            cat $output_path
+            return 1
+        fi
+        sleep 10
+    done
+    echo "SUCCESS: Skyline"
+}
+
+function test_skyline_logged {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    test_skyline
+}
+
+function test_skyline_scenario {
+    echo "Testing Skyline"
+    test_skyline_logged > /tmp/logs/ansible/test-skyline 2>&1
+    result=$?
+    if [[ $result != 0 ]]; then
+        echo "Testing Skyline failed. See ansible/test-skyline for details"
+    else
+        echo "Successfully tested Skyline. See ansible/test-skyline for details"
+    fi
+    return $result
+}
+
+test_skyline_scenario
