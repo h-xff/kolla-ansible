@@ -5,7 +5,7 @@ User Guides
 .. toctree::
    :maxdepth: 2
 
-   quickstart
+   quickstart-deployment
    support-matrix
    virtual-environments
    multinode
