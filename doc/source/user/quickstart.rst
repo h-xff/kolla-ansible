@@ -1,11 +1,12 @@
 .. quickstart:
 
-===========
-Quick Start
-===========
+=====================================
+Quick Start for deployment/evaluation
+=====================================
 
 This guide provides step by step instructions to deploy OpenStack using Kolla
-Ansible on bare metal servers or virtual machines.
+Ansible on bare metal servers or virtual machines. For clarification we splittet
+the quickstart guide once for deployment/evaluation and once for development.
 
 Recommended reading
 ~~~~~~~~~~~~~~~~~~~
@@ -21,6 +22,8 @@ The host machine must satisfy the following minimum requirements:
 - 2 network interfaces
 - 8GB main memory
 - 40GB disk space
+- If you want to use cinder you need to configure a LVM or NFS.
+  `cinder-guide <https://docs.openstack.org/kolla-ansible/latest/reference/storage/cinder-guide.html>_`.
 
 See the :kolla-ansible-doc:`support matrix <user/support-matrix>` for details
 of supported host Operating Systems. Kolla Ansible supports the default Python
@@ -98,6 +101,15 @@ If not installing Kolla Ansible in a virtual environment, skip this section.
 
       pip install 'ansible>=4,<6'
 
+#. Create a ansible.cfg file with default settings (all commented out) if not allready done before.
+
+  .. code-block:: console
+
+     ansible-config init --disabled -t all > ansible.cfg
+
+   This will create the ansible.cfg file in the current directory. If you want to use another path
+   like /etc/ansible or something else, use the directly path.
+
 Install dependencies not using a virtual environment
 ----------------------------------------------------
 
@@ -152,11 +164,9 @@ If installing Kolla Ansible in a virtual environment, skip this section.
       is recommended to uninstall the system package first. One might be better
       off with the virtual environment method to avoid this pitfall.
 
+
 Install Kolla-ansible
 ~~~~~~~~~~~~~~~~~~~~~
-
-Install Kolla-ansible for deployment or evaluation
---------------------------------------------------
 
 #. Install kolla-ansible and its dependencies using ``pip``.
 
@@ -202,64 +212,12 @@ Install Kolla-ansible for deployment or evaluation
 
       cp /path/to/venv/share/kolla-ansible/ansible/inventory/* .
 
-   For ``all-in-one`` scenario in virtual environment add the following
-   to the very beginning of the inventory:
-
-   .. code-block:: console
-
-      localhost ansible_python_interpreter=python
-
    If not using a virtual environment, run:
 
    .. code-block:: console
 
       cp /usr/local/share/kolla-ansible/ansible/inventory/* .
 
-Install Kolla for development
------------------------------
-
-#. Clone ``kolla-ansible`` repository from git.
-
-   .. code-block:: console
-
-      git clone --branch |KOLLA_BRANCH_NAME| https://opendev.org/openstack/kolla-ansible
-
-#. Install requirements of ``kolla`` and ``kolla-ansible``:
-
-   If using a virtual environment:
-
-   .. code-block:: console
-
-      pip install ./kolla-ansible
-
-   If not using a virtual environment:
-
-   .. code-block:: console
-
-      sudo pip3 install ./kolla-ansible
-
-#. Create the ``/etc/kolla`` directory.
-
-   .. code-block:: console
-
-      sudo mkdir -p /etc/kolla
-      sudo chown $USER:$USER /etc/kolla
-
-#. Copy the configuration files to ``/etc/kolla`` directory.
-   ``kolla-ansible`` holds the configuration files ( ``globals.yml`` and
-   ``passwords.yml``) in ``etc/kolla``.
-
-   .. code-block:: console
-
-      cp -r kolla-ansible/etc/kolla/* /etc/kolla
-
-#. Copy the inventory files to the current directory. ``kolla-ansible`` holds
-   inventory files ( ``all-in-one`` and ``multinode``) in the
-   ``ansible/inventory`` directory.
-
-   .. code-block:: console
-
-      cp kolla-ansible/ansible/inventory/* .
 
 Install Ansible Galaxy requirements
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -270,14 +228,14 @@ Install Ansible Galaxy dependencies (Yoga release onwards):
 
    kolla-ansible install-deps
 
+
 Configure Ansible
 ~~~~~~~~~~~~~~~~~
 
 For best results, Ansible configuration should be tuned for your environment.
 For example, add the following options to the Ansible configuration file
-``/etc/ansible/ansible.cfg``:
+``/etc/ansible/ansible.cfg`` or ``/path/to/venv/ansible.cfg``:
 
-.. path /etc/ansible/ansible.cfg
 .. code-block:: ini
 
    [defaults]
@@ -287,6 +245,7 @@ For example, add the following options to the Ansible configuration file
 
 Further information on tuning Ansible is available `here
 <https://www.ansible.com/blog/ansible-performance-tuning>`__.
+
 
 Prepare initial configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -300,55 +259,15 @@ define node roles and access credentials.
 
 Kolla Ansible comes with ``all-in-one`` and ``multinode`` example inventory
 files. The difference between them is that the former is ready for deploying
-single node OpenStack on localhost. If you need to use separate host or more
-than one node, edit ``multinode`` inventory:
+single node OpenStack on localhost. In this Guide we will show the ``all-in-one``
+Installation.
 
-#. Edit the first section of ``multinode`` with connection details of your
-   environment, for example:
-
-   .. code-block:: ini
-
-      [control]
-      10.0.0.[10:12] ansible_user=ubuntu ansible_password=foobar ansible_become=true
-      # Ansible supports syntax like [10:12] - that means 10, 11 and 12.
-      # Become clause means "use sudo".
-
-      [network:children]
-      control
-      # when you specify group_name:children, it will use contents of group specified.
-
-      [compute]
-      10.0.0.[13:14] ansible_user=ubuntu ansible_password=foobar ansible_become=true
-
-      [monitoring]
-      10.0.0.10
-      # This group is for monitoring node.
-      # Fill it with one of the controllers' IP address or some others.
-
-      [storage:children]
-      compute
-
-      [deployment]
-      localhost       ansible_connection=local become=true
-      # use localhost and sudo
-
-   To learn more about inventory files, check
-   `Ansible documentation <http://docs.ansible.com/ansible/latest/intro_inventory.html>`_.
-
-#. Check whether the configuration of inventory is correct or not, run:
+For ``all-in-one`` scenario in virtual environment add the following
+to the very beginning of the inventory:
 
    .. code-block:: console
 
-      ansible -i multinode all -m ping
-
-   .. note::
-
-      Distributions might not come with Python pre-installed. That will cause
-      errors in the ``ping`` module. To quickly install Python with Ansible you
-      can run: for Debian or Ubuntu:
-      ``ansible -i multinode all -m raw -a "apt -y install python3"``,
-      and for CentOS, Rocky or openEuler:
-      ``ansible -i multinode all -m raw -a "dnf -y install python3"``.
+      localhost ansible_python_interpreter=python3
 
 Kolla passwords
 ---------------
@@ -357,23 +276,15 @@ Passwords used in our deployment are stored in ``/etc/kolla/passwords.yml``
 file. All passwords are blank in this file and have to be filled either
 manually or by running random password generator:
 
-For deployment or evaluation, run:
-
 .. code-block:: console
 
    kolla-genpwd
 
-For development, run:
-
-.. code-block:: console
-
-   cd kolla-ansible/tools
-   ./generate_passwords.py
-
 Kolla globals.yml
 -----------------
 
-``globals.yml`` is the main configuration file for Kolla Ansible.
+``globals.yml`` is the main configuration file for Kolla Ansible and per default stored in
+/etc/kolla/globals.yml.
 There are a few options that are required to deploy Kolla Ansible:
 
 * Image options
@@ -426,7 +337,8 @@ There are a few options that are required to deploy Kolla Ansible:
   Next we need to provide floating IP for management traffic. This IP will be
   managed by keepalived to provide high availability, and should be set to be
   *not used* address in management network that is connected to our
-  ``network_interface``.
+  ``network_interface``. If you use an existing OpenStack installation for your
+  deployment, make sure the IP is allowed in the configuration of your VM.
 
   .. code-block:: console
 
@@ -441,6 +353,15 @@ There are a few options that are required to deploy Kolla Ansible:
   .. code-block:: console
 
      enable_cinder: "yes"
+
+  If you wanna use cinder in your testdeployment you must configure a cinder backend:
+
+  .. code-block:: console
+
+     enable_cinder_backend_lvm: "yes"
+
+  For more information about this, please listen the `cinder-guide
+  <https://docs.openstack.org/kolla-ansible/latest/reference/storage/cinder-guide.html>`_.
 
   Kolla now supports many OpenStack services, there is
   `a list of available services
@@ -479,50 +400,33 @@ need to setup basic host-level dependencies, like docker.
 Kolla Ansible provides a playbook that will install all required services in
 the correct versions.
 
-The following assumes the use of the ``multinode`` inventory. If using a
-different inventory, such as ``all-in-one``, replace the ``-i`` argument
+The following assumes the use of the ``all-in-one`` inventory. If using a
+different inventory, such as ``multinode``, replace the ``-i`` argument
 accordingly.
 
-* For deployment or evaluation, run:
+#. Bootstrap servers with kolla deploy dependencies:
 
-  #. Bootstrap servers with kolla deploy dependencies:
+  .. code-block:: console
 
-     .. code-block:: console
+     kolla-ansible -i ./all-in-one bootstrap-servers
 
-        kolla-ansible -i ./multinode bootstrap-servers
+#. Do pre-deployment checks for hosts:
 
-  #. Do pre-deployment checks for hosts:
+  .. code-block:: console
 
-     .. code-block:: console
+     kolla-ansible -i ./all-in-one prechecks
 
-        kolla-ansible -i ./multinode prechecks
+  Depending on your enviroment it could be that you have to install docker if you running in an error
 
-  #. Finally proceed to actual OpenStack deployment:
+  .. code-block:: console
 
-     .. code-block:: console
+     pip install docker
 
-        kolla-ansible -i ./multinode deploy
+#. Finally proceed to actual OpenStack deployment:
 
-* For development, run:
+  .. code-block:: console
 
-  #. Bootstrap servers with kolla deploy dependencies:
-
-     .. code-block:: console
-
-        cd kolla-ansible/tools
-        ./kolla-ansible -i ../../multinode bootstrap-servers
-
-  #. Do pre-deployment checks for hosts:
-
-     .. code-block:: console
-
-        ./kolla-ansible -i ../../multinode prechecks
-
-  #. Finally proceed to actual OpenStack deployment:
-
-     .. code-block:: console
-
-        ./kolla-ansible -i ../../multinode deploy
+     kolla-ansible -i ./all-in-one deploy
 
 When this playbook finishes, OpenStack should be up, running and functional!
 If error occurs during execution, refer to
@@ -540,18 +444,9 @@ Using OpenStack
 #. OpenStack requires a ``clouds.yaml`` file where credentials for the
    admin user are set. To generate this file:
 
-   * For deployment or evaluation, run:
-
      .. code-block:: console
 
         kolla-ansible post-deploy
-
-   * For development, run:
-
-     .. code-block:: console
-
-        cd kolla-ansible/tools
-        ./kolla-ansible post-deploy
 
    * The file will be generated in /etc/kolla/clouds.yaml, you can use it by
      copying it to /etc/openstack or ~/.config/openstack or setting
@@ -567,22 +462,14 @@ Using OpenStack
       cloud. Depending on your customisations, it may not work, or it may
       conflict with the resources you want to create. You have been warned.
 
-   * For deployment or evaluation, run:
+  If using a virtual environment:
 
-     If using a virtual environment:
+  .. code-block:: console
 
-     .. code-block:: console
+     /path/to/venv/share/kolla-ansible/init-runonce
 
-        /path/to/venv/share/kolla-ansible/init-runonce
+  If not using a virtual environment:
 
-     If not using a virtual environment:
+  .. code-block:: console
 
-     .. code-block:: console
-
-        /usr/local/share/kolla-ansible/init-runonce
-
-   * For development, run:
-
-     .. code-block:: console
-
-        kolla-ansible/tools/init-runonce
+     /usr/local/share/kolla-ansible/init-runonce
