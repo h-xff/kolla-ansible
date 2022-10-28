@@ -65,6 +65,30 @@ IP addresses on the Linux bridge. This setup is supported by
 :kayobe-doc:`Kayobe </>`. It is out of scope here, as it is non-trivial to set
 up in a persistent manner.
 
+L3 agent high availability
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+L3 agents can be created in a high availability (HA) state with:
+
+.. code-block:: yaml
+
+   enable_neutron_agent_ha: "yes"
+
+This allows networking to fail over across controllers if the active agent is
+stopped. If this option is enabled, it can be advantageous to also set:
+
+.. code-block:: yaml
+
+   neutron_l3_agent_failover_delay:
+
+Agents sometimes need to be restarted. This delay is invoked between the
+restart operation of each agent. When set properly, it will stop network
+outages caused by all agents restarting at the same time. The exact length of
+time it takes to restart is depenent on hardware and the number of routers
+present. A good rule of thumb is to set the value to ``40 + 3n`` where ``n`` is
+the number of routers. A better approach however would be to first time how
+long an outage lasts, then set the value accordingly.
+
 Provider networks
 ~~~~~~~~~~~~~~~~~
 
