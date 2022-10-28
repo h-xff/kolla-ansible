@@ -87,10 +87,77 @@
   when:
     - kolla_action != "config"
 
-- name: Restart neutron-l3-agent container
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    name:
+      - neutron_l3_agent
+  register: container_facts
+  listen: Restart neutron-l3-agent container
+
+- name: Start stopped neutron-l3-agent container
   vars:
     service_name: "neutron-l3-agent"
     service: "{{ neutron_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    environment: "{{ service.environment }}"
+    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions: "{{ service.dimensions }}"
+    privileged: "{{ service.privileged | default(False) }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+  when:
+    - kolla_action != "config"
+    - container_facts['neutron_l3_agent'] is not defined
+  listen: Restart neutron-l3-agent container
+
+- name: Initialise facts
+  set_fact:
+    stopped_containers: False
+    running_containers: False
+    restart_list: []
+  run_once: true
+  listen: Restart neutron-l3-agent container
+
+- name: Check neutron-l3-agent container state
+  set_fact:
+    stopped_containers: "{{ hostvars[item].container_facts['neutron_l3_agent'] is not defined or stopped_containers }}"
+    running_containers: "{{ hostvars[item].container_facts['neutron_l3_agent'] is defined or running_containers }}"
+  vars:
+    service_name: "neutron-l3-agent"
+    service: "{{ neutron_services[service_name] }}"
+  with_items: "{{ groups[service.group] }}"
+  run_once: true
+  listen: Restart neutron-l3-agent container
+
+- name: Wait if container starting
+  wait_for:
+    timeout: "{{ neutron_l3_agent_failover_delay | default('0') }}"
+  delegate_to: localhost
+  when:
+    - stopped_containers and running_containers
+  listen: Restart neutron-l3-agent container
+
+- name: Get list of containers to restart
+  vars:
+    service_name: "neutron-l3-agent"
+    service: "{{ neutron_services[service_name] }}"
+  set_fact:
+    restart_list: "{{ restart_list + [item] }}"
+  when: hostvars[item].container_facts['neutron_l3_agent'] is defined
+  run_once: true
+  loop: "{{ groups[service.group] }}"
+  listen: Restart neutron-l3-agent container
+
+- name: Restart running neutron-l3-agent container
+  vars:
+    service_name: "neutron-l3-agent"
+    service: "{{ neutron_services[service_name] }}"
+    l3_agent_delay: "{{ neutron_l3_agent_failover_delay }}"
   become: true
   kolla_docker:
     action: "recreate_or_restart_container"
@@ -104,6 +171,11 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+    - inventory_hostname == item
+  loop: "{{ restart_list }}"
+  loop_control:
+    pause: "{{ l3_agent_delay | default('0') }}"
+  listen: Restart neutron-l3-agent container
 
 - name: Restart neutron-sriov-agent container
   vars:
