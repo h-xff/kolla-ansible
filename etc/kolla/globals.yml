@@ -857,6 +857,57 @@ workaround_ansible_issue_8743: yes
 #octavia_amp_secgroup_list:
 #octavia_amp_flavor_id:
 
+##########################################
+# Trove - openstack database Options
+##########################################
+# Whether to run Kolla Ansible's automatic configuration for Trove.
+# NOTE: if you upgrade from zed, you must set `trove_auto_configure` to `no`
+# and keep your other Trove config like before.
+#trove_auto_configure: yes
+
+# See os_network and os_subnet for details. Supported parameters:
+# - external (optional)
+# - mtu (optional)
+# - name
+# - provider_network_type (optional)
+# - provider_physical_network (optional)
+# - provider_segmentation_id (optional)
+# - shared (optional)
+# - subnet
+# The subnet parameter has the following supported parameters:
+# - allocation_pool_start (optional)
+# - allocation_pool_end (optional)
+# - cidr
+# - enable_dhcp (optional)
+# - gateway_ip (optional)
+# - name
+# - no_gateway_ip (optional)
+# - ip_version (optional)
+# - ipv6_address_mode (optional)
+# - ipv6_ra_mode (optional)
+#trove_mgmt_network:
+#  name: trove-mgmt-net
+#  shared: false
+#  subnet:
+#    name: trove-mgmt-subnet
+#    cidr: "{{ trove_mgmt_network_cidr }}"
+#    no_gateway_ip: yes
+#    enable_dhcp: yes
+
+# Trove management network subnet CIDR.
+#trove_mgmt_network_cidr: 10.1.2.0/24
+
+# Trove datastore registry(used by trove-guestagent)
+#trove_docker_registry:
+# The same as docker_registry_insecure variable,
+# we may need set it to true if the registry doesn't support https
+#trove_docker_registry_insecure: no
+#trove_docker_registry_username:
+#trove_docker_registry_password:
+#trove_docker_namespaces: "datastores"
+# Namespace of datastores:
+#trove_datastore_namespace: "datastores"
+
 ####################
 # Corosync options
 ####################
