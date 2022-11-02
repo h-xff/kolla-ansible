@@ -559,6 +559,27 @@ libvirt_sasl_authname: "nova"
 libvirt_sasl_mech_list:
   - "{{ 'SCRAM-SHA-256' if libvirt_tls | bool else 'DIGEST-MD5' }}"
 
+# Additional list items to add to nova_libvirt_secrets_default when
+# evaluating nova_libvirt_secrets
+nova_libvirt_secrets_extra: []
+
+# Default value to use for nova_libvirt_secrets
+nova_libvirt_secrets_default:
+  # NOTE(yoctozepto): 'default' filter required due to eager evaluation of item content
+  # which will be undefined if the applicable condition is False
+  - uuid: "{{ rbd_secret_uuid }}"
+    result: "{{ nova_cephx_raw_key | default }}"
+    enabled: "{{ nova_cephx_raw_key is defined }}"
+    name: "client.nova secret"
+  - uuid: "{{ cinder_rbd_secret_uuid }}"
+    result: "{{ cinder_cephx_raw_key | default }}"
+    enabled: "{{ cinder_cephx_raw_key is defined }}"
+    name: "client.cinder secret"
+
+# List of libvirt secrets to define. Format is a list of dicts with the following
+# keys: uuid, name, enabled.
+nova_libvirt_secrets: "{{ nova_libvirt_secrets_default + nova_libvirt_secrets_extra }}"
+
 ####################
 # Kolla
 ####################
