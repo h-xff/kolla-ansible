@@ -143,9 +143,14 @@ def main():
 
     # SSH key pair
     ssh_keys = ['kolla_ssh_key', 'nova_ssh_key',
+<<<<<<< PATCH SET (e1dc4b Implement automatic deploy of trove)
+                'keystone_ssh_key', 'bifrost_ssh_key', 'octavia_amp_ssh_key',
+                'neutron_ssh_key', 'trove_ssh_key']
+=======
                 'keystone_ssh_key', 'bifrost_ssh_key',
                 'octavia_amp_ssh_key', 'neutron_ssh_key',
                 'haproxy_ssh_key']
+>>>>>>> BASE      (08e2b7 Merge "[doc] Fix the incorrect URL of 'Quick Start for devel)
 
     # If these keys are None, leave them as None
     blank_keys = ['docker_registry_password']
