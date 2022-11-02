@@ -1,0 +1,9 @@
+---
+# only run this task on the first trove api node. because
+# we just need to create one port, and this port
+# is the next hop for host routes.
+- include_tasks: trove-mgmt-interface.yml
+  when:
+    - trove_auto_configure | bool
+    - trove_network_type == "tenant"
+    - inventory_hostname == groups["trove-api"][0]
