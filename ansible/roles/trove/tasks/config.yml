@@ -100,3 +100,15 @@
   with_dict: "{{ trove_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over Trove SSH key
+  copy:
+    content: "{{ trove_ssh_key.private_key }}"
+    dest: "{{ node_config_directory }}/trove-taskmanager/{{ trove_guest_ssh_key_name }}"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0400"
+  become: True
+  when:
+    - inventory_hostname in groups['trove-taskmanager']
+    - trove_auto_configure | bool

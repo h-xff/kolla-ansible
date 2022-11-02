@@ -1,0 +1,126 @@
+---
+- name: Create ports for trove manager nodes
+  become: true
+  kolla_toolbox:
+    module_name: os_port
+    module_args:
+      auth: "{{ trove_user_auth }}"
+      cacert: "{{ openstack_cacert }}"
+      endpoint_type: "{{ openstack_interface }}"
+      region_name: "{{ openstack_region_name }}"
+      state: present
+      network: "{{ trove_mgmt_network['name'] }}"
+      security_groups: "{{ trove_mgmt_security_groups['name'] }}"
+      device_owner: 'trove'
+      name: "trove-mgmt-port"
+  register: port_info
+
+# ansible os_port module does not support 'host' parameter, but we need set the port's host
+# value to {{ ansible_facts.nodename }}, once os_port support this parameter, remove the task below
+# https://docs.ansible.com/ansible/latest/modules/os_port_module.html#parameters
+- name: Update trove manager port host_id
+  become: True
+  vars:
+    port_id: "{{ port_info.id }}"
+  command: >
+    docker exec kolla_toolbox openstack
+    --os-interface {{ openstack_interface }}
+    --os-auth-url {{ trove_user_auth.auth_url }}
+    --os-identity-api-version 3
+    --os-project-domain-name {{ trove_user_auth.domain_name }}
+    --os-project-name {{ trove_user_auth.project_name }}
+    --os-region-name {{ openstack_region_name }}
+    --os-username {{ trove_user_auth.username }}
+    --os-password {{ trove_user_auth.password }}
+    {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }} {% endif %}
+    port set --host {{ ansible_facts.nodename }} {{ port_id }}
+  when:
+    - port_info.changed
+
+- name: Add Trove port to openvswitch br-int
+  vars:
+    port_mac: "{{ port_info.port.mac_address }}"
+    port_id: "{{ port_info.id }}"
+  become: True
+  command: >
+    docker exec openvswitch_vswitchd ovs-vsctl --may-exist \
+    add-port br-int {{ trove_mgmt_port_name }} \
+    -- set Interface {{ trove_mgmt_port_name }}  type=internal \
+    -- set Interface {{ trove_mgmt_port_name }}  external-ids:iface-status=active \
+    -- set Interface {{ trove_mgmt_port_name }}  external-ids:attached-mac={{ port_mac }} \
+    -- set Interface {{ trove_mgmt_port_name }}  external-ids:iface-id={{ port_id }} \
+    -- set Interface {{ trove_mgmt_port_name }}  external-ids:skip_cleanup=true
+
+- name: Create trove-mgmt-port dhclient conf
+  become: true
+  copy:
+    content: |
+      request subnet-mask,broadcast-address,interface-mtu;
+      do-forward-updates false;
+    dest: /etc/dhcp/trove-dhclient.conf
+    mode: 0664
+
+- name: Create trove-interface service
+  become: True
+  template:
+    src: trove-interface.service.j2
+    dest: /etc/systemd/system/trove-interface.service
+  register: trove_interface
+
+- name: Restart trove-interface.service if required
+  become: True
+  systemd:
+    name: trove-interface
+    daemon_reload: yes
+    state: restarted
+  when: trove_interface.changed
+
+- name: Enable and start trove-interface.service
+  become: True
+  service:
+    name: trove-interface
+    enabled: yes
+    state: started
+
+- name: Wait for interface trove-mgmt-port ip appears
+  vars:
+    port_ip: "{{ port_info.port.fixed_ips[0].ip_address }}"
+  command: ip address show dev {{ trove_mgmt_port_name }}
+  changed_when: false
+  register: ip_info
+  until: ip_info.stdout.find(port_ip) != -1
+  retries: 5
+  delay: 2
+
+# NOTE(wuchunyang): Though we removed this setting from kolla for
+# some security reasons, but this task should only run in dev or test
+# evironment.
+- name: Enable ip forward by setting sysctl
+  become: true
+  sysctl:
+    name: "net.ipv4.ip_forward"
+    state: "present"
+    value: 1
+    sysctl_set: 1
+    sysctl_file: "{{ kolla_sysctl_conf_path }}"
+
+- name: Add host routes for trove mgmt subnet
+  become: True
+  vars:
+    gateway: "{{ port_info.port.fixed_ips[0].ip_address }}"
+    route_exists: "{{ trove_mgmt_subnet['subnet']['host_routes'] | selectattr('destination', 'equalto', api_interface_cidr) | list | length }}"
+  command: >
+    docker exec kolla_toolbox openstack
+    --os-interface {{ openstack_interface }}
+    --os-auth-url {{ trove_user_auth.auth_url }}
+    --os-identity-api-version 3
+    --os-project-domain-name {{ trove_user_auth.domain_name }}
+    --os-project-name {{ trove_user_auth.project_name }}
+    --os-region-name {{ openstack_region_name }}
+    --os-username {{ trove_user_auth.username }}
+    --os-password {{ trove_user_auth.password }}
+    {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }} {% endif %}
+    subnet set --host-route \
+    destination={{ api_interface_cidr }},gateway={{ gateway }}
+    {{ trove_mgmt_network['subnet']['name'] }}
+  when: route_exists == 0
