@@ -19,7 +19,8 @@
 import traceback
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible.module_utils.kolla_docker_worker import DockerWorker
+
+from ansible.module_utils.kolla_container_worker import ContainerWorker
 
 DOCUMENTATION = '''
 ---
@@ -293,7 +294,9 @@ def generate_module():
                                                            'shareable']),
         cap_add=dict(required=False, type='list', default=list()),
         security_opt=dict(required=False, type='list', default=list()),
-        pid_mode=dict(required=False, type='str', choices=['host', '']),
+        pid_mode=dict(required=False, type='str', choices=['',
+                                                           'host',
+                                                           'private']),
         cgroupns_mode=dict(required=False, type='str',
                            choices=['private', 'host']),
         privileged=dict(required=False, type='bool', default=False),
