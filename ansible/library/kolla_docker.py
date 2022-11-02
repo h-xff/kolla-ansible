@@ -21,7 +21,8 @@
 import traceback
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible.module_utils.kolla_docker_worker import DockerWorker
+
+from ansible.module_utils.kolla_container_worker import ContainerWorker
 
 DOCUMENTATION = '''
 ---
@@ -300,7 +301,9 @@ def generate_module():
                                                            'shareable']),
         cap_add=dict(required=False, type='list', default=list()),
         security_opt=dict(required=False, type='list', default=list()),
-        pid_mode=dict(required=False, type='str', choices=['host', '']),
+        pid_mode=dict(required=False, type='str', choices=['',
+                                                           'host',
+                                                           'private']),
         cgroupns_mode=dict(required=False, type='str',
                            choices=['private', 'host']),
         privileged=dict(required=False, type='bool', default=False),
@@ -378,17 +381,22 @@ def generate_module():
 def main():
     module = generate_module()
 
-    dw = None
+    cw: ContainerWorker = None
+    result = None
     try:
-        dw = DockerWorker(module)
+        from ansible.module_utils.kolla_docker_worker import DockerWorker
+        cw = DockerWorker(module)
+
         # TODO(inc0): We keep it bool to have ansible deal with consistent
         # types. If we ever add method that will have to return some
         # meaningful data, we need to refactor all methods to return dicts.
-        result = bool(getattr(dw, module.params.get('action'))())
-        module.exit_json(changed=dw.changed, result=result, **dw.result)
+        result = bool(getattr(cw, module.params.get('action'))())
+
+        module.exit_json(changed=cw.changed, result=result, **cw.result)
+
     except Exception:
         module.fail_json(changed=True, msg=repr(traceback.format_exc()),
-                         **getattr(dw, 'result', {}))
+                         **getattr(cw, 'result', {}))
 
 
 if __name__ == '__main__':
