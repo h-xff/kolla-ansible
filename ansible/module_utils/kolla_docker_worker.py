@@ -53,8 +53,6 @@ class DockerWorker(object):
         self._cgroupns_mode_supported = (
             StrictVersion(self.dc._version) >= StrictVersion('1.41'))
 
-        self.systemd = SystemdWorker(self.params)
-
     def generate_tls(self):
         tls = {'verify': self.params.get('tls_verify')}
         tls_cert = self.params.get('tls_cert'),
@@ -333,53 +331,7 @@ class DockerWorker(object):
                     return True
             elif current_dimensions[key2]:
                 # The default values of all currently supported resources are
-                # '' or 0 - both falsey.
-                return True
-
-    def compare_ulimits(self, new_ulimits, current_ulimits):
-        # The new_ulimits is dict, we need make it to a list of Ulimit
-        # instance.
-        new_ulimits = self.build_ulimits(new_ulimits)
-
-        def key(ulimit):
-            return ulimit['Name']
-
-        if current_ulimits is None:
-            current_ulimits = []
-        return sorted(new_ulimits, key=key) != sorted(current_ulimits, key=key)
-
-    def compare_command(self, container_info):
-        new_command = self.params.get('command')
-        if new_command is not None:
-            new_command_split = shlex.split(new_command)
-            new_path = new_command_split[0]
-            new_args = new_command_split[1:]
-            if (new_path != container_info['Path'] or
-                    new_args != container_info['Args']):
-                return True
-
-    def compare_healthcheck(self, container_info):
-        new_healthcheck = self.parse_healthcheck(
-            self.params.get('healthcheck'))
-        current_healthcheck = container_info['Config'].get('Healthcheck')
-
-        healthcheck_map = {
-            'test': 'Test',
-            'retries': 'Retries',
-            'interval': 'Interval',
-            'start_period': 'StartPeriod',
-            'timeout': 'Timeout'}
-
-        if new_healthcheck:
-            new_healthcheck = new_healthcheck['healthcheck']
-            if current_healthcheck:
-                new_healthcheck = dict((healthcheck_map.get(k, k), v)
-                                       for (k, v) in new_healthcheck.items())
-                return new_healthcheck != current_healthcheck
-            else:
-                return True
-        else:
-            if current_healthcheck:
+                # '' or 0 - both falsy.
                 return True
 
     def compare_config(self):
@@ -637,7 +589,7 @@ class DockerWorker(object):
         self.changed = True
         options = self.build_container_options()
         self.dc.create_container(**options)
-        if self.params.get('restart_policy') != 'no':
+        if not self.params.get('restart_policy') == 'no':
             self.changed |= self.systemd.create_unit_file()
 
     def recreate_or_restart_container(self):
