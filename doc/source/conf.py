@@ -111,6 +111,7 @@ openstack_projects = [
     'oslo.messaging',
     'oslotest',
     'ovn-octavia-provider',
+    'trove',
     'watcher',
 ]
 

@@ -9,3 +9,4 @@ This section describes configuration of database services.
 
    external-mariadb-guide
    mariadb-guide
+   trove
