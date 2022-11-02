@@ -187,6 +187,27 @@ trove_notification_topics:
 
 trove_enabled_notification_topics: "{{ trove_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
+#####################
+# Integration Options
+#####################
+
+trove_guest_ssh_key_name: "trove_ssh_key"
+
+trove_user_auth:
+  auth_url: "{{ keystone_internal_url }}"
+  username: "trove"
+  password: "{{ trove_keystone_password }}"
+  project_name: "service"
+  domain_name: "{{ default_project_domain_name }}"
+
+trove_mgmt_security_groups:
+  name: "trove-mgmt-sec-grp"
+  rules:
+    - protocol: icmp
+    - protocol: tcp
+      src_port: 22
+      dst_port: 22
+
 ####################
 # Keystone
 ####################
