@@ -364,7 +364,6 @@ def generate_module():
     # if ipc_mode = ""/None/False, remove it
     if not new_args.get('ipc_mode', False):
         new_args.pop('ipc_mode', None)
-
     module.params = new_args
     return module
 
@@ -374,7 +373,13 @@ def main():
 
     dw = None
     try:
-        dw = DockerWorker(module)
+        if module.params.get('container_engine') == 'podman':
+            from ansible.module_utils.kolla_podman_worker import PodmanWorker
+            cw = PodmanWorker(module)
+        else:
+            from ansible.module_utils.kolla_docker_worker import DockerWorker
+            cw = DockerWorker(module)
+
         # TODO(inc0): We keep it bool to have ansible deal with consistent
         # types. If we ever add method that will have to return some
         # meaningful data, we need to refactor all methods to return dicts.
