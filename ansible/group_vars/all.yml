@@ -1259,6 +1259,28 @@ octavia_network_type: "provider"
 octavia_internal_endpoint: "{{ internal_protocol }}://{{ octavia_internal_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
 octavia_public_endpoint: "{{ public_protocol }}://{{ octavia_external_fqdn | put_address_in_context('url') }}:{{ octavia_api_port }}"
 
+##########
+# Trove
+##########
+# Whether to run Kolla Ansible's automatic configuration for Trove.
+# NOTE: if you upgrade from zed, you must set `trove_auto_configure` to `no`
+# and keep your other Trove config like before.
+trove_auto_configure: yes
+
+# Trove network type options are [ tenant, provider ]
+# * tenant indicates that we will create a tenant network and a network
+#   interface on the first trove api node for communication with rabbimq.
+# * provider indicates that we will create a flat or vlan provider network.
+#   In this case, administrator should ensure the network could be able to
+#   communicate with rabbitmq, as well as docker registry(if possible)
+trove_network_type: "provider"
+#trove_docker_registry:
+trove_docker_registry_insecure: no
+trove_docker_namespaces: "datastores"
+#trove_docker_registry_username:
+#trove_docker_registry_password:
+
+
 ###################################
 # Identity federation configuration
 ###################################
