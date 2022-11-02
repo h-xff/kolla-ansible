@@ -1,0 +1,16 @@
+[Unit]
+Description=Trove Interface Creator
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+RemainAfterExit=true
+ExecStartPre=/sbin/ip link set dev {{ trove_mgmt_port_name }} address {{ port_info.port.mac_address }}
+ExecStart=/sbin/dhclient -v {{ trove_mgmt_port_name }} -cf /etc/dhcp/trove-dhclient.conf
+ExecStop=/sbin/dhclient -r {{ trove_mgmt_port_name }}
+
+[Install]
+WantedBy=multi-user.target
