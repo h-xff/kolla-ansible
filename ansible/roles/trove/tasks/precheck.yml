@@ -23,3 +23,14 @@
   when:
     - container_facts['trove_api'] is not defined
     - inventory_hostname in groups['trove-api']
+
+- name: Fail when Neutron plugin agent is not supported
+  fail:
+    msg: >
+      Neutron plugin agent {{ neutron_plugin_agent }} is not supported when
+      trove_network_type is tenant, only openvswitch is supported currently
+  run_once: True
+  when:
+    - trove_auto_configure | bool
+    - trove_network_type == "tenant"
+    - neutron_plugin_agent != 'openvswitch'

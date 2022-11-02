@@ -4,3 +4,28 @@ control_exchange = trove
 root_grant = ALL
 root_grant_option = True
 debug = {{ trove_logging_debug }}
+
+[guest_agent]
+{% if trove_docker_registry is defined %}
+{% if trove_docker_registry_username is defined %}
+{% if trove_docker_registry_password is defined %}
+container_registry: {{ trove_docker_registry }}
+container_registry_username: {{ trove_docker_registry_username }}
+trove_docker_registry_password: {{ container_registry_password }}
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if trove_docker_registry is defined %}
+[mysql]
+docker_image = {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/mysql
+backup_docker_image =  {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/db-backup-mysql:1.1.0
+
+[postgresql]
+docker_image = {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/postgres
+backup_docker_image = {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/db-backup-postgresql:1.1.2
+
+[mariadb]
+docker_image = {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/mariadb
+backup_docker_image = {{ trove_docker_registry }}/{{ trove_docker_namespaces }}/db-backup-mariadb:1.1.0
+{%endif %}

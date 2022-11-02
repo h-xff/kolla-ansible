@@ -32,6 +32,18 @@ taskmanager_manager = trove.taskmanager.manager.Manager
 conductor_manager = trove.conductor.manager.Manager
 network_driver = trove.network.neutron.NeutronDriver
 
+{% if trove_auto_configure | bool %}
+nova_keypair={{ trove_guest_ssh_key_name }}
+management_security_groups={{ sec_grp_info.secgroup.id }}
+management_networks = {{ network_info.id }}
+{% endif %}
+{% if trove_docker_registry is defined %}
+{% if trove_docker_registry_insecure | bool %}
+docker_insecure_registries: {{ trove_docker_registry }}
+{% endif %}
+{% endif %}
+
+
 control_exchange = trove
 
 [service_credentials]
