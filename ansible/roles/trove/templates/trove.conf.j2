@@ -34,7 +34,21 @@ trove_endpoint_type = internalURL
 taskmanager_manager = trove.taskmanager.manager.Manager
 conductor_manager = trove.conductor.manager.Manager
 network_driver = trove.network.neutron.NeutronDriver
-
+{% if trove_nova_keypair is defined %}
+nova_keypair={{ trove_nova_keypair }}
+{% else %}
+nova_keypair={{ trove_guest_ssh_key_name }}
+{% endif %}
+{% if trove_management_security_groups is defined %}
+management_security_groups={{ trove_management_security_groups }}
+{% else %}
+management_security_groups={{ sec_grp_info.security_group.id }}
+{% endif %}
+{%if trove_management_networks is defined%}
+management_networks={{ trove_management_networks }}
+{% elif trove_mgmt_network is defined %}
+management_networks = {{ network_info.id }}
+{% endif %}
 control_exchange = trove
 
 [service_credentials]
