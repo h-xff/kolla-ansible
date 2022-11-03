@@ -14,6 +14,12 @@ if [ $1 = 'zun' ]; then
     losetup $free_device /var/lib/cinder_data.img
     pvcreate $free_device
     vgcreate cinder-volumes $free_device
+if [ $1 = 'trove' ]; then
+    free_device=$(losetup -f)
+    fallocate -l 5G /var/lib/cinder_data.img
+    losetup $free_device /var/lib/cinder_data.img
+    pvcreate $free_device
+    vgcreate cinder-volumes $free_device
 elif [ $1 = 'swift' ]; then
     # swift partition
     free_device=$(losetup -f)
