@@ -18,7 +18,10 @@ function setup_openstack_clients {
         packages+=(python-ironicclient python-ironic-inspector-client)
     fi
     if [[ $SCENARIO == magnum ]]; then
-        packages+=(python-designateclient python-magnumclient python-troveclient)
+        packages+=(python-designateclient python-magnumclient)
+    fi
+    if [[ $SCENARIO == trove ]]; then
+        packages+=(python-troveclient)
     fi
     if [[ $SCENARIO == octavia ]]; then
         packages+=(python-octaviaclient)
@@ -73,7 +76,13 @@ function prepare_images {
         GATE_IMAGES+=",^dnsmasq,^ironic,^iscsid"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
-        GATE_IMAGES+=",^designate,^magnum,^trove"
+        GATE_IMAGES+=",^designate,^magnum"
+    fi
+    if [[ $SCENARIO == "trove" ]]; then
+        GATE_IMAGES+=",^trove,^cinder"
+        if [[ $BASE_DISTRO != "centos" ]]; then
+            GATE_IMAGES+=",^tgtd"
+        fi
     fi
     if [[ $SCENARIO == "octavia" ]]; then
         GATE_IMAGES+=",^octavia"
