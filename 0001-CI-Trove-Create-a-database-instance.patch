@@ -1,0 +1,521 @@
+From 7df6da74abf3299436571cf210d21a27a748c4fa Mon Sep 17 00:00:00 2001
+From: "wu.chunyang" <wuchunyang@yovole.com>
+Date: Thu, 3 Nov 2022 21:32:18 +0800
+Subject: [PATCH] CI: Trove: Create a database instance
+
+1. Remove trove test from magnum to a separated scenario.
+2. Improve the trove tests
+
+Implements: blueprint implement-automatic-deploy-of-trove
+
+Depends-On: https://review.opendev.org/#/c/863321
+Change-Id: I37f225a2577c4a13bd87503b4a363ca1171f1513
+---
+ tests/pre.yml                      |   2 +-
+ tests/run.yml                      |  14 +++-
+ tests/setup_disks.sh               |   2 +-
+ tests/setup_gate.sh                |  13 ++-
+ tests/templates/globals-default.j2 |  19 ++++-
+ tests/test-magnum.sh               |  15 +---
+ tests/test-trove.sh                | 111 +++++++++++++++++++++++++
+ zuul.d/base.yaml                   |  14 +++-
+ zuul.d/jobs.yaml                   |  14 ++++
+ zuul.d/project.yaml                | 128 +++++++++++++++--------------
+ 10 files changed, 250 insertions(+), 82 deletions(-)
+ create mode 100644 tests/test-trove.sh
+
+diff --git a/tests/pre.yml b/tests/pre.yml
+index 7df42d846..88bd653f5 100644
+--- a/tests/pre.yml
++++ b/tests/pre.yml
+@@ -54,7 +54,7 @@
+       become: true
+       package:
+         name: lvm2
+-      when: scenario in ['cephadm', 'zun', 'swift']
++      when: scenario in ['cephadm', 'zun', 'swift', 'trove']
+ 
+     - name: Ensure /tmp/logs/ dir
+       file:
+diff --git a/tests/run.yml b/tests/run.yml
+index 467565743..2d53dfca2 100644
+--- a/tests/run.yml
++++ b/tests/run.yml
+@@ -42,7 +42,7 @@
+ 
+     - name: Prepare disks for a storage service
+       script: "setup_disks.sh {{ disk_type }}"
+-      when: scenario in ['cephadm', 'zun', 'swift']
++      when: scenario in ['cephadm', 'zun', 'swift', 'trove']
+       become: true
+       vars:
+         disk_type: "{{ 'ceph-lvm' if scenario in ['cephadm'] else scenario }}"
+@@ -450,7 +450,7 @@
+             EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
+             EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
+             SCENARIO: "{{ scenario }}"
+-          when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
++          when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia', 'trove']
+ 
+         - name: Run test-core-openstack.sh script
+           script:
+@@ -567,6 +567,16 @@
+           when:
+             - scenario == "prometheus-opensearch"
+ 
++        - name: Run test-trove.sh script
++          script:
++            cmd: test-trove.sh
++            executable: /bin/bash
++            chdir: "{{ kolla_ansible_src_dir }}"
++          when: scenario == "trove"
++          environment:
++            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
++            CONTAINER_ENGINE: "{{ container_engine }}"
++
+         - name: Run test-venus.sh script
+           script:
+             cmd: test-venus.sh
+diff --git a/tests/setup_disks.sh b/tests/setup_disks.sh
+index 3238b8ee1..639db1b84 100644
+--- a/tests/setup_disks.sh
++++ b/tests/setup_disks.sh
+@@ -7,7 +7,7 @@ set -o errexit
+ 
+ mkdir -p /opt/data/kolla
+ 
+-if [ $1 = 'zun' ]; then
++if [ $1 = 'zun' -o $1 = 'trove' ]; then
+     # create cinder-volumes volume group for cinder lvm backend
+     free_device=$(losetup -f)
+     fallocate -l 5G /var/lib/cinder_data.img
+diff --git a/tests/setup_gate.sh b/tests/setup_gate.sh
+index e921992cf..fad0468d8 100755
+--- a/tests/setup_gate.sh
++++ b/tests/setup_gate.sh
+@@ -18,7 +18,10 @@ function setup_openstack_clients {
+         packages+=(python-ironicclient python-ironic-inspector-client)
+     fi
+     if [[ $SCENARIO == magnum ]]; then
+-        packages+=(python-designateclient python-magnumclient python-troveclient)
++        packages+=(python-designateclient python-magnumclient)
++    fi
++    if [[ $SCENARIO == trove ]]; then
++        packages+=(python-troveclient)
+     fi
+     if [[ $SCENARIO == octavia ]]; then
+         packages+=(python-octaviaclient)
+@@ -73,7 +76,13 @@ function prepare_images {
+         GATE_IMAGES+=",^dnsmasq,^ironic,^iscsid"
+     fi
+     if [[ $SCENARIO == "magnum" ]]; then
+-        GATE_IMAGES+=",^designate,^magnum,^trove"
++        GATE_IMAGES+=",^designate,^magnum"
++    fi
++    if [[ $SCENARIO == "trove" ]]; then
++        GATE_IMAGES+=",^trove,^cinder"
++        if [[ $BASE_DISTRO != "centos" ]]; then
++            GATE_IMAGES+=",^tgtd"
++        fi
+     fi
+     if [[ $SCENARIO == "octavia" ]]; then
+         GATE_IMAGES+=",^redis,^octavia"
+diff --git a/tests/templates/globals-default.j2 b/tests/templates/globals-default.j2
+index 0d7c5af88..38a2cc267 100644
+--- a/tests/templates/globals-default.j2
++++ b/tests/templates/globals-default.j2
+@@ -185,7 +185,6 @@ enable_prometheus_openstack_exporter: "no"
+ {% if scenario == "magnum" %}
+ enable_designate: "yes"
+ enable_magnum: "yes"
+-enable_trove: "yes"
+ {% endif %}
+ 
+ {% if scenario == "octavia" %}
+@@ -208,6 +207,24 @@ enable_keystone: "yes"
+ enable_venus: "yes"
+ {% endif %}
+ 
++{% if scenario == "trove" %}
++enable_trove: "yes"
++enable_cinder: "yes"
++# lvm backup driver for cinder-backup does not exist
++enable_cinder_backup: "no"
++enable_cinder_backend_lvm: "yes"
++# NOTE(wuchunyang): to make the external network be able to access control plane.
++docker_disable_ip_forward: false
++trove_mgmt_network:
++ name: trove-mgmt-net
++ shared: false
++ subnet:
++   name: trove-mgmt-subnet
++   cidr: "10.1.2.0/24"
++   gateway_ip: 10.1.2.1
++   enable_dhcp: yes
++{% endif %}
++
+ {% if groups['all'] | length == 1 %}
+ keepalived_track_script_enabled: "no"
+ {% endif %}
+diff --git a/tests/test-magnum.sh b/tests/test-magnum.sh
+index 16844ba9e..4a7747373 100755
+--- a/tests/test-magnum.sh
++++ b/tests/test-magnum.sh
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ 
+-# Test deployment of magnum, trove and designate.
++# Test deployment of magnum and designate.
+ 
+ set -o xtrace
+ set -o errexit
+@@ -14,12 +14,6 @@ function test_magnum_clusters {
+     openstack coe cluster template list
+ }
+ 
+-function test_trove {
+-    # smoke test
+-    openstack database instance list
+-    openstack database cluster list
+-}
+-
+ function test_designate {
+     # Smoke test.
+     openstack zone list --all
+@@ -67,17 +61,16 @@ function test_magnum_logged {
+     . ~/openstackclient-venv/bin/activate
+     test_magnum_clusters
+     test_designate
+-    test_trove
+ }
+ 
+ function test_magnum {
+-    echo "Testing Magnum, Trove and Designate"
++    echo "Testing Magnum and Designate"
+     test_magnum_logged > /tmp/logs/ansible/test-magnum 2>&1
+     result=$?
+     if [[ $result != 0 ]]; then
+-        echo "Testing Magnum, Trove and Designate failed. See ansible/test-magnum for details"
++        echo "Testing Magnum and Designate failed. See ansible/test-magnum for details"
+     else
+-        echo "Successfully tested Magnum, Trove and Designate . See ansible/test-magnum for details"
++        echo "Successfully tested Magnum and Designate . See ansible/test-magnum for details"
+     fi
+     return $result
+ }
+diff --git a/tests/test-trove.sh b/tests/test-trove.sh
+new file mode 100644
+index 000000000..bf3172492
+--- /dev/null
++++ b/tests/test-trove.sh
+@@ -0,0 +1,111 @@
++#!/bin/bash
++
++# Test deployment of Trove.
++
++set -o xtrace
++set -o errexit
++
++# Enable unbuffered output for Ansible in Jenkins.
++export PYTHONUNBUFFERED=1
++
++
++function register_trove_guest_image {
++    trove_guest_agent_url=https://tarballs.opendev.org/openstack/trove/images/trove-master-guest-ubuntu-jammy.qcow2
++    curl -o trove_guest_agent.qcow2 $trove_guest_agent_url
++    openstack image create trove-guest-agent --file trove_guest_agent.qcow2  --tag trove --disk-format qcow2 --property hw_rng_model=virtio
++}
++
++function download_mysql_image {
++    sudo ${container_engine} run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:16400 --restart=always -v /opt/trove_registry/:/var/lib/registry --name registry registry:2
++    sudo ${container_engine} pull mysql:5.7
++    sudo ${container_engine} tag mysql:5.7 127.0.0.1:16400/databases/mysql:5.7
++    sudo ${container_engine} push 127.0.0.1:16400/databases/mysql:5.7
++}
++
++function create_trove_database {
++    openstack datastore version create 5.7 mysql mysql "" --image-tags trove --active --default --version-number 5.7
++}
++
++function reconfigure_trove {
++    # Associate the Trove management network to demo-router
++    openstack router add subnet demo-router trove-mgmt-subnet
++    mkdir -p /etc/kolla/config/trove
++    cat << EOF > /etc/kolla/config/trove.conf
++[DEFAULT]
++docker_insecure_registries = "192.0.2.1:16400"
++EOF
++    cat << EOF > /etc/kolla/config/trove/trove-guestagent.conf
++[mysql]
++docker_image =  192.0.2.1:16400/databases/mysql
++EOF
++    RAW_INVENTORY=/etc/kolla/inventory
++    deactivate
++    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
++    kolla-ansible -i ${RAW_INVENTORY} --tags trove -vvv reconfigure &> /tmp/logs/ansible/reconfigure-trove
++    deactivate
++    source ~/openstackclient-venv/bin/activate
++}
++
++function test_trove {
++    register_trove_guest_image
++
++    download_mysql_image
++
++    reconfigure_trove
++
++    # Create datastore version
++    openstack datastore version create 5.7 mysql mysql "" --image-tags trove --active --default --version-number 5.7
++
++    # No sutiable flavor in default flavors, Create a flavor with 1C1G
++    openstack flavor create --id 11 --ram 1024 --disk 10 --vcpus 1 trove-flavor
++
++    # Smoke test.
++    openstack database instance list
++
++    # Create mysql instance
++    demo_net_id=$(openstack network show demo-net -f value -c id)
++    openstack database instance create mysql-1 --size 1 --nic net-id=$demo_net_id --flavor 11 --databases test --users userA:password --datastore mysql --datastore-version 5.7  --allowed-cidr 0.0.0.0/0
++
++    while [[ $(openstack database instance show mysql-1 -f value -c operating_status) != "HEALTHY" ]]; do
++        echo "Mysql instance is not running yet"
++        attempt=$((attempt+1))
++        if [[ $attempt -eq 20 || $(openstack database instance show mysql-1 -f value -c operating_status) == "ERROR" ]]; then
++            echo "database instance failed to start"
++            openstack database instance show mysql-1
++            server_id=$(openstack database instance show mysql-1 -f value -c server_id)
++            openstack server show $server_id
++            openstack console log show $server_id
++            subnetid=$(opensstack subnet show trove-mgmt-subnet -f value -c id)
++            instance_ip=$(openstack port list --server $server_id -f json -c "Fixed IP Addresses" | jq -r --arg subnetid "$subnetid"  '.[] | select(."Fixed IP Addresses"[0].subnet_id == $subnetid) |."Fixed IP Addresses"[0].ip_address')
++            ssh -i /etc/kolla/trove-taskmanager/trove_ssh_key ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no ubuntu@$instance_ip ip a
++            ssh -i /etc/kolla/trove-taskmanager/trove_ssh_key ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no ubuntu@$instance_ip ip r
++            ssh -i /etc/kolla/trove-taskmanager/trove_ssh_key ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no ubuntu@$instance_ip cat /var/log/trove/trove-guestagent.log
++
++            return 1
++        fi
++        sleep 180
++    done
++
++    openstack database instance delete mysql-1
++}
++
++function test_trove_logged {
++    . /etc/kolla/admin-openrc.sh
++    . ~/openstackclient-venv/bin/activate
++    test_trove
++}
++
++function test_trove_setup {
++    echo "Testing Trove"
++    test_trove_logged > /tmp/logs/ansible/test-trove 2>&1
++    result=$?
++    if [[ $result != 0 ]]; then
++        echo "Testing Trove failed. See ansible/test-trove for details"
++    else
++        echo "Successfully tested Trove. See ansible/test-trove for details"
++    fi
++    return $result
++}
++
++container_engine=${CONTAINER_ENGINE:-docker}
++test_trove_setup
+diff --git a/zuul.d/base.yaml b/zuul.d/base.yaml
+index 4c5b590ac..e212334cf 100644
+--- a/zuul.d/base.yaml
++++ b/zuul.d/base.yaml
+@@ -185,12 +185,24 @@
+     voting: false
+     files:
+       - ^requirements-core.yml
+-      - ^ansible/roles/(designate|magnum|trove)/
++      - ^ansible/roles/(designate|magnum)/
+       - ^tests/test-dashboard.sh
+       - ^tests/test-magnum.sh
+     vars:
+       scenario: magnum
+ 
++- job:
++    name: kolla-ansible-trove-base
++    parent: kolla-ansible-base
++    voting: false
++    files:
++      - ^requirements-core.yml
++      - ^ansible/roles/trove/
++      - ^tests/test-dashboard.sh
++      - ^tests/test-trove.sh
++    vars:
++      scenario: trove
++
+ - job:
+     name: kolla-ansible-octavia-base
+     parent: kolla-ansible-base
+diff --git a/zuul.d/jobs.yaml b/zuul.d/jobs.yaml
+index ea5061f58..b32a8d779 100644
+--- a/zuul.d/jobs.yaml
++++ b/zuul.d/jobs.yaml
+@@ -342,6 +342,20 @@
+     vars:
+       base_distro: ubuntu
+ 
++- job:
++    name: kolla-ansible-rocky9-trove
++    parent: kolla-ansible-trove-base
++    nodeset: kolla-ansible-rocky9
++    vars:
++      base_distro: rocky
++
++- job:
++    name: kolla-ansible-ubuntu-trove
++    parent: kolla-ansible-trove-base
++    nodeset: kolla-ansible-jammy
++    vars:
++      base_distro: ubuntu
++
+ - job:
+     name: kolla-ansible-rocky9-octavia
+     parent: kolla-ansible-octavia-base
+diff --git a/zuul.d/project.yaml b/zuul.d/project.yaml
+index 6ff073b41..0128f90c7 100644
+--- a/zuul.d/project.yaml
++++ b/zuul.d/project.yaml
+@@ -1,71 +1,73 @@
+ ---
+ - project:
+     queue: kolla
+-    templates:
+-      - check-requirements
+-      - openstack-cover-jobs
+-      - openstack-python3-jobs
+-      - ansible-role-jobs
+-      - publish-openstack-docs-pti
+-      - release-notes-jobs-python3
+-      - periodic-stable-jobs
++    # templates:
++    #   - check-requirements
++    #   - openstack-cover-jobs
++    #   - openstack-python3-jobs
++    #   - ansible-role-jobs
++    #   - publish-openstack-docs-pti
++    #   - release-notes-jobs-python3
++    #   - periodic-stable-jobs
+     check:
+       jobs:
+-        - kolla-ansible-centos9s
+-        - kolla-ansible-debian
+-        - kolla-ansible-debian-podman
+-        - kolla-ansible-openeuler
+-        - kolla-ansible-rocky9
+-        - kolla-ansible-rocky9-podman
+-        - kolla-ansible-ubuntu
+-        - kolla-ansible-ubuntu-podman
+-        - kolla-ansible-rocky9-kvm
+-        - kolla-ansible-ubuntu-kvm
+-        - kolla-ansible-rocky9-multinode-ipv6
+-        - kolla-ansible-ubuntu-multinode-ipv6
+-        - kolla-ansible-rocky9-bifrost
+-        - kolla-ansible-ubuntu-bifrost
+-        - kolla-ansible-rocky9-swift
+-        - kolla-ansible-ubuntu-swift
+-        - kolla-ansible-rocky9-scenario-nfv
+-        - kolla-ansible-rocky9-magnum
+-        - kolla-ansible-ubuntu-magnum
+-        - kolla-ansible-rocky9-octavia
+-        - kolla-ansible-ubuntu-octavia
+-        - kolla-ansible-rocky9-masakari
+-        - kolla-ansible-ubuntu-masakari
+-        - kolla-ansible-rocky9-ironic
+-        - kolla-ansible-debian-ironic
+-        - kolla-ansible-ubuntu-ironic
+-        - kolla-ansible-rocky9-upgrade
+-        - kolla-ansible-debian-upgrade
+-        - kolla-ansible-ubuntu-upgrade
+-        - kolla-ansible-ubuntu-cells
+-        - kolla-ansible-rocky9-cells
+-        - kolla-ansible-rocky9-mariadb
+-        - kolla-ansible-ubuntu-mariadb
+-        - kolla-ansible-debian-ovn
+-        - kolla-ansible-rocky9-ovn
+-        - kolla-ansible-ubuntu-ovn
+-        - kolla-ansible-debian-upgrade-ovn
+-        - kolla-ansible-rocky9-upgrade-ovn
+-        - kolla-ansible-ubuntu-upgrade-ovn
+-        - kolla-ansible-debian
+-        - kolla-ansible-rocky9-prometheus-opensearch
+-        - kolla-ansible-ubuntu-prometheus-opensearch
+-        - kolla-ansible-rocky9-prometheus-opensearch-upgrade
+-        - kolla-ansible-ubuntu-prometheus-opensearch-upgrade
+-        - kolla-ansible-rocky9-venus
+-        - kolla-ansible-ubuntu-venus
+-        - kolla-ansible-rocky9-cephadm
+-        - kolla-ansible-ubuntu-cephadm
+-        - kolla-ansible-rocky9-upgrade-cephadm
+-        - kolla-ansible-ubuntu-upgrade-cephadm
+-        - kolla-ansible-rocky9-hashi-vault
+-        - kolla-ansible-ubuntu-lets-encrypt
+-        - kolla-ansible-rocky9-lets-encrypt
+-        - kolla-ansible-ubuntu-skyline
+-        - kolla-ansible-rocky9-skyline
++        # - kolla-ansible-centos9s
++        # - kolla-ansible-debian
++        # - kolla-ansible-debian-podman
++        # - kolla-ansible-openeuler
++        # - kolla-ansible-rocky9
++        # - kolla-ansible-rocky9-podman
++        # - kolla-ansible-ubuntu
++        # - kolla-ansible-ubuntu-podman
++        # - kolla-ansible-rocky9-kvm
++        # - kolla-ansible-ubuntu-kvm
++        # - kolla-ansible-rocky9-multinode-ipv6
++        # - kolla-ansible-ubuntu-multinode-ipv6
++        # - kolla-ansible-rocky9-bifrost
++        # - kolla-ansible-ubuntu-bifrost
++        # - kolla-ansible-rocky9-swift
++        # - kolla-ansible-ubuntu-swift
++        # - kolla-ansible-rocky9-scenario-nfv
++        # - kolla-ansible-rocky9-magnum
++        # - kolla-ansible-ubuntu-magnum
++        # - kolla-ansible-rocky9-octavia
++        # - kolla-ansible-ubuntu-octavia
++        # - kolla-ansible-rocky9-masakari
++        # - kolla-ansible-ubuntu-masakari
++        # - kolla-ansible-rocky9-ironic
++        # - kolla-ansible-debian-ironic
++        # - kolla-ansible-ubuntu-ironic
++        # - kolla-ansible-rocky9-upgrade
++        # - kolla-ansible-debian-upgrade
++        # - kolla-ansible-ubuntu-upgrade
++        # - kolla-ansible-ubuntu-cells
++        # - kolla-ansible-rocky9-cells
++        # - kolla-ansible-rocky9-mariadb
++        # - kolla-ansible-ubuntu-mariadb
++        # - kolla-ansible-debian-ovn
++        # - kolla-ansible-rocky9-ovn
++        # - kolla-ansible-ubuntu-ovn
++        # - kolla-ansible-debian-upgrade-ovn
++        # - kolla-ansible-rocky9-upgrade-ovn
++        # - kolla-ansible-ubuntu-upgrade-ovn
++        # - kolla-ansible-debian
++        # - kolla-ansible-rocky9-prometheus-opensearch
++        # - kolla-ansible-ubuntu-prometheus-opensearch
++        # - kolla-ansible-rocky9-prometheus-opensearch-upgrade
++        # - kolla-ansible-ubuntu-prometheus-opensearch-upgrade
++        # - kolla-ansible-rocky9-venus
++        # - kolla-ansible-ubuntu-venus
++        # - kolla-ansible-rocky9-cephadm
++        # - kolla-ansible-ubuntu-cephadm
++        # - kolla-ansible-rocky9-upgrade-cephadm
++        # - kolla-ansible-ubuntu-upgrade-cephadm
++        # - kolla-ansible-rocky9-hashi-vault
++        # - kolla-ansible-ubuntu-lets-encrypt
++        # - kolla-ansible-rocky9-lets-encrypt
++        # - kolla-ansible-ubuntu-skyline
++        # - kolla-ansible-rocky9-skyline
++        #- kolla-ansible-rocky9-trove
++        - kolla-ansible-ubuntu-trove
+     check-arm64:
+       jobs:
+         - kolla-ansible-debian-aarch64
+-- 
+2.25.1
+
