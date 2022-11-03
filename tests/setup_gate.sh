@@ -40,7 +40,13 @@ function prepare_images {
         GATE_IMAGES+=",^dnsmasq,^ironic,^iscsid"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
-        GATE_IMAGES+=",^designate,^magnum,^trove"
+        GATE_IMAGES+=",^designate,^magnum"
+    fi
+    if [[ $SCENARIO == "trove" ]]; then
+        GATE_IMAGES+=",^trove,^cinder"
+        if [[ $BASE_DISTRO != "centos" ]]; then
+            GATE_IMAGES+=",^tgtd"
+        fi
     fi
     if [[ $SCENARIO == "octavia" ]]; then
         GATE_IMAGES+=",^redis,^octavia"
