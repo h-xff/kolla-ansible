@@ -203,7 +203,6 @@ enable_designate: "yes"
 designate_ns_record:
   - "ns.example.org"
 enable_magnum: "yes"
-enable_trove: "yes"
 neutron_dns_domain: "example.org."
 {% endif %}
 
@@ -227,6 +226,29 @@ enable_redis: "yes"
 enable_opensearch: "yes"
 enable_keystone: "yes"
 enable_venus: "yes"
+{% endif %}
+
+{% if scenario == "trove" %}
+enable_trove: "yes"
+enable_cinder: "yes"
+# lvm backup driver for cinder-backup does not exist
+enable_cinder_backup: "no"
+enable_cinder_backend_lvm: "yes"
+# NOTE(wuchunyang): to make the external network be able to access control plane.
+docker_disable_ip_forward: false
+trove_mgmt_network:
+ name: trove-mgmt-net
+ provider_network_type: flat
+ provider_physical_network: physnet1
+ external: True
+ shared: True
+ subnet:
+   name: trove-mgmt-subnet
+   cidr: "198.51.100.0/24"
+   gateway_ip: 198.51.100.1
+   allocation_pool_start: 198.51.100.150
+   allocation_pool_end: 198.51.100.199
+   enable_dhcp: yes
 {% endif %}
 
 {% if groups['all'] | length == 1 %}

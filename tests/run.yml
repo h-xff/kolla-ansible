@@ -42,7 +42,7 @@
 
     - name: Prepare disks for a storage service
       script: "setup_disks.sh {{ disk_type }}"
-      when: scenario in ['cephadm', 'zun', 'swift']
+      when: scenario in ['cephadm', 'zun', 'swift', 'trove']
       become: true
       vars:
         disk_type: "{{ 'ceph-lvm' if scenario in ['cephadm'] else scenario }}"
@@ -562,6 +562,16 @@
             TLS_ENABLED: "{{ tls_enabled }}"
           when:
             - scenario == "prometheus-opensearch"
+
+        - name: Run test-trove.sh script
+          script:
+            cmd: test-trove.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "trove"
+          environment:
+            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+            CONTAINER_ENGINE: "{{ container_engine }}"
 
         - name: Run test-venus.sh script
           script:
