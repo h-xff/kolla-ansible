@@ -174,7 +174,6 @@ enable_prometheus_openstack_exporter: "no"
 {% if scenario == "magnum" %}
 enable_designate: "yes"
 enable_magnum: "yes"
-enable_trove: "yes"
 {% endif %}
 
 {% if scenario == "octavia" %}
@@ -194,4 +193,16 @@ octavia_network_type: "tenant"
 enable_opensearch: "yes"
 enable_keystone: "yes"
 enable_venus: "yes"
+{% endif %}
+
+{% if scenario == "trove" %}
+enable_trove: "yes"
+trove_network_type: "tenant"
+trove_docker_registry_insecure: yes
+trove_docker_registry: "192.0.2.1:16400"
+trove_docker_namespaces: "databases"
+enable_cinder: "yes"
+# lvm backup driver for cinder-backup does not exist
+enable_cinder_backup: "no"
+enable_cinder_backend_lvm: "yes"
 {% endif %}
