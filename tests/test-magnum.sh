@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Test deployment of magnum, trove and designate.
+# Test deployment of magnum and designate.
 
 set -o xtrace
 set -o errexit
@@ -12,12 +12,6 @@ export PYTHONUNBUFFERED=1
 function test_magnum_clusters {
     openstack coe cluster list
     openstack coe cluster template list
-}
-
-function test_trove {
-    # smoke test
-    openstack database instance list
-    openstack database cluster list
 }
 
 function check_if_resolvable {
@@ -148,17 +142,16 @@ function test_magnum_logged {
     . ~/openstackclient-venv/bin/activate
     test_magnum_clusters
     test_designate
-    test_trove
 }
 
 function test_magnum {
-    echo "Testing Magnum, Trove and Designate"
+    echo "Testing Magnum and Designate"
     test_magnum_logged > /tmp/logs/ansible/test-magnum 2>&1
     result=$?
     if [[ $result != 0 ]]; then
-        echo "Testing Magnum, Trove and Designate failed. See ansible/test-magnum for details"
+        echo "Testing Magnum and Designate failed. See ansible/test-magnum for details"
     else
-        echo "Successfully tested Magnum, Trove and Designate . See ansible/test-magnum for details"
+        echo "Successfully tested Magnum and Designate . See ansible/test-magnum for details"
     fi
     return $result
 }
