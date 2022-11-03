@@ -185,7 +185,6 @@ enable_prometheus_openstack_exporter: "no"
 {% if scenario == "magnum" %}
 enable_designate: "yes"
 enable_magnum: "yes"
-enable_trove: "yes"
 {% endif %}
 
 {% if scenario == "octavia" %}
@@ -206,6 +205,24 @@ enable_redis: "yes"
 enable_opensearch: "yes"
 enable_keystone: "yes"
 enable_venus: "yes"
+{% endif %}
+
+{% if scenario == "trove" %}
+enable_trove: "yes"
+enable_cinder: "yes"
+# lvm backup driver for cinder-backup does not exist
+enable_cinder_backup: "no"
+enable_cinder_backend_lvm: "yes"
+# NOTE(wuchunyang): to make the external network be able to access control plane.
+docker_disable_ip_forward: false
+trove_mgmt_network:
+ name: trove-mgmt-net
+ shared: false
+ subnet:
+   name: trove-mgmt-subnet
+   cidr: "10.1.2.0/24"
+   gateway_ip: 10.1.2.1
+   enable_dhcp: yes
 {% endif %}
 
 {% if groups['all'] | length == 1 %}
