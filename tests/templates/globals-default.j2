@@ -171,7 +171,6 @@ enable_prometheus_openstack_exporter: "no"
 {% if scenario == "magnum" %}
 enable_designate: "yes"
 enable_magnum: "yes"
-enable_trove: "yes"
 {% endif %}
 
 {% if scenario == "monasca" %}
@@ -197,4 +196,12 @@ octavia_network_type: "tenant"
 enable_elasticsearch: "yes"
 enable_keystone: "yes"
 enable_venus: "yes"
+{% endif %}
+
+{% if scenario == "trove" %}
+enable_trove: "yes"
+trove_network_type: "tenant"
+trove_docker_registry_insecure: yes
+trove_docker_registry: "{{ ansible_facts['ansible_' + api_interface_name]['ipv4']['address'] }}:4000"
+trove_docker_namespaces: "databases"
 {% endif %}
