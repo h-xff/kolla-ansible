@@ -3,8 +3,13 @@
 
 - import_tasks: check-containers.yml
 
-- import_tasks: bootstrap.yml
-  when: inventory_hostname in groups['ovn-controller']
-
 - name: Flush handlers
   meta: flush_handlers
+
+- import_tasks: bootstrap-db.yml
+  when:
+    - inventory_hostname in groups['ovn-nb-db']
+    - inventory_hostname in groups['ovn-sb-db']
+
+- import_tasks: bootstrap.yml
+  when: inventory_hostname in groups['ovn-controller']
