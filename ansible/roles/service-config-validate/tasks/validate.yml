@@ -1,0 +1,69 @@
+---
+- name: "{{ project_name }} : {{ service.container_name }} | Get info on container"
+  become: True
+  docker_container_info:
+    name: "{{ service.container_name }}"
+  register: container_info
+
+- name: "{{ project_name }} : {{ service.container_name }} | Find available configurations"
+  become: True
+  community.docker.docker_container_exec:
+    container: "{{ service.container_name }}"
+    command: bash -c "[[ -f {{ inner_item['generator'] }} && -f {{ inner_item['config'] }} ]]"
+    chdir: /root
+  when:
+    - container_info.exists
+    - config_validation is defined
+  register: configs
+  failed_when: configs.rc not in [0, 1]
+  with_items: "{{ config_validation }}"
+  loop_control:
+    label: "{{ inner_item['config'] | basename }}"
+    loop_var: inner_item
+
+- name: "{{ project_name }} : {{ service.container_name }} | Validate configurations"
+  become: True
+  community.docker.docker_container_exec:
+    container: "{{ service.container_name }}"
+    command: bash -c "oslo-config-validator --config-file {{ inner_item[1]['generator'] }} --input-file {{ inner_item[1]['config'] }}"
+    chdir: /root
+  when:
+    - container_info.exists
+    - config_validation is defined
+    - inner_item[0].rc == 0  # config and generator files are in container.
+  register: result
+  failed_when: result.rc not in [0, 1]  # rc 1 is expected when errors are found in the config file.
+  loop: "{{ configs.results | zip(config_validation) | list }}"
+  loop_control:
+    label: "{{ inner_item[1]['config'] | basename }}"
+    loop_var: inner_item
+
+- name: "{{ project_name }} : {{ service.container_name }} | Ensure log directory exists"
+  become: True
+  file:
+    path: "{{ output_dir }}"
+    state: directory
+  when:
+    - container_info.exists
+    - inner_item.rc is defined
+    - inner_item.rc == 1
+  loop: "{{ result.results }}"
+  loop_control:
+    label: "{{ service_name }}"
+    loop_var: inner_item
+  delegate_to: localhost
+
+- name: "{{ project_name }} : {{ service.container_name }} | Log configuration errors"
+  become: True
+  copy:
+    content: "{{ inner_item[0].stderr }}"
+    dest: "{{ output_dir }}/{{ inner_item[1]['config'] | basename }}.err"
+  when:
+    - container_info.exists
+    - inner_item[0].rc is defined
+    - inner_item[0].rc == 1
+  loop: "{{ result.results | zip(config_validation) | list }}"
+  loop_control:
+    label: "{{ inner_item[1]['config'] | basename }}"
+    loop_var: inner_item
+  delegate_to: localhost
