@@ -9,6 +9,13 @@ neutron_services:
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron_vpnaas.conf"
+      - generator: "/neutron/etc/oslo-config-generator/ml2_conf.ini"
+        config: "/etc/neutron/plugins/ml2/ml2_conf.ini"
     haproxy:
       neutron_server:
         enabled: "{{ enable_neutron | bool and not neutron_enable_tls_backend | bool }}"
@@ -46,6 +53,11 @@ neutron_services:
     volumes: "{{ neutron_openvswitch_agent_default_volumes + neutron_openvswitch_agent_extra_volumes }}"
     dimensions: "{{ neutron_openvswitch_agent_dimensions }}"
     healthcheck: "{{ neutron_openvswitch_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/openvswitch_agent.ini"
+        config: "/etc/neutron/plugins/ml2/openvswitch_agent.ini"
   neutron-linuxbridge-agent:
     container_name: "neutron_linuxbridge_agent"
     image: "{{ neutron_linuxbridge_agent_image_full }}"
@@ -64,6 +76,11 @@ neutron_services:
     volumes: "{{ neutron_linuxbridge_agent_default_volumes + neutron_linuxbridge_agent_extra_volumes }}"
     dimensions: "{{ neutron_linuxbridge_agent_dimensions }}"
     healthcheck: "{{ neutron_linuxbridge_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/linuxbridge_agent.ini"
+        config: "/etc/neutron/plugins/ml2/linuxbridge_agent.ini"
   neutron-dhcp-agent:
     container_name: "neutron_dhcp_agent"
     image: "{{ neutron_dhcp_agent_image_full }}"
@@ -74,6 +91,11 @@ neutron_services:
     volumes: "{{ neutron_dhcp_agent_default_volumes + neutron_dhcp_agent_extra_volumes }}"
     dimensions: "{{ neutron_dhcp_agent_dimensions }}"
     healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/dhcp_agent.ini"
+        config: "/etc/neutron/dhcp_agent.ini"
   neutron-l3-agent:
     container_name: "neutron_l3_agent"
     image: "{{ neutron_l3_agent_image_full }}"
@@ -89,6 +111,13 @@ neutron_services:
     volumes: "{{ neutron_l3_agent_default_volumes + neutron_l3_agent_extra_volumes }}"
     dimensions: "{{ neutron_l3_agent_dimensions }}"
     healthcheck: "{{ neutron_l3_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron_vpnaas.conf"
+      - generator: "/neutron/etc/oslo-config-generator/l3_agent.ini"
+        config: "/etc/neutron/l3_agent.ini"
   neutron-sriov-agent:
     container_name: "neutron_sriov_agent"
     image: "{{ neutron_sriov_agent_image_full }}"
@@ -98,6 +127,11 @@ neutron_services:
     volumes: "{{ neutron_sriov_agent_default_volumes + neutron_sriov_agent_extra_volumes }}"
     dimensions: "{{ neutron_sriov_agent_dimensions }}"
     healthcheck: "{{ neutron_sriov_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/sriov_agent.ini"
+        config: "/etc/neutron/plugins/ml2/sriov_agent.ini"
   neutron-mlnx-agent:
     container_name: "neutron_mlnx_agent"
     image: "{{ neutron_mlnx_agent_image_full }}"
@@ -105,6 +139,9 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_mlnx_agent_default_volumes + neutron_mlnx_agent_extra_volumes }}"
     dimensions: "{{ neutron_mlnx_agent_dimensions }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
   neutron-eswitchd:
     container_name: "neutron_eswitchd"
     image: "{{ neutron_eswitchd_image_full }}"
@@ -113,6 +150,9 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_eswitchd_default_volumes + neutron_eswitchd_extra_volumes }}"
     dimensions: "{{ neutron_eswitchd_dimensions }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
   neutron-metadata-agent:
     container_name: "neutron_metadata_agent"
     image: "{{ neutron_metadata_agent_image_full }}"
@@ -126,6 +166,11 @@ neutron_services:
     volumes: "{{ neutron_metadata_agent_default_volumes + neutron_metadata_agent_extra_volumes }}"
     dimensions: "{{ neutron_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_metadata_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/metadata_agent.ini"
+        config: "/etc/neutron/metadata_agent.ini"
   neutron-ovn-metadata-agent:
     container_name: "neutron_ovn_metadata_agent"
     image: "{{ neutron_ovn_metadata_agent_image_full }}"
@@ -135,6 +180,11 @@ neutron_services:
     volumes: "{{ neutron_ovn_metadata_agent_default_volumes + neutron_ovn_metadata_agent_extra_volumes }}"
     dimensions: "{{ neutron_ovn_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_ovn_metadata_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/neutron_ovn_metadata_agent.ini"
+        config: "/etc/neutron/neutron_ovn_metadata_agent.ini"
   neutron-bgp-dragent:
     container_name: "neutron_bgp_dragent"
     image: "{{ neutron_bgp_dragent_image_full }}"
@@ -145,6 +195,9 @@ neutron_services:
     volumes: "{{ neutron_bgp_dragent_default_volumes + neutron_bgp_dragent_extra_volumes }}"
     dimensions: "{{ neutron_bgp_dragent_dimensions }}"
     healthcheck: "{{ neutron_bgp_dragent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
   neutron-infoblox-ipam-agent:
     container_name: "neutron_infoblox_ipam_agent"
     image: "{{ neutron_infoblox_ipam_agent_image_full }}"
@@ -154,6 +207,11 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-infoblox-ipam-agent'] }}"
     volumes: "{{ neutron_infoblox_ipam_agent_default_volumes + neutron_infoblox_ipam_agent_extra_volumes }}"
     dimensions: "{{ neutron_infoblox_ipam_agent_dimensions }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/ml2_conf.ini"
+        config: "/etc/neutron/plugins/ml2/ml2_conf.ini"
   neutron-metering-agent:
     container_name: "neutron_metering_agent"
     image: "{{ neutron_metering_agent_image_full }}"
@@ -163,6 +221,11 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
     volumes: "{{ neutron_metering_agent_default_volumes + neutron_metering_agent_extra_volumes }}"
     dimensions: "{{ neutron_metering_agent_dimensions }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
+      - generator: "/neutron/etc/oslo-config-generator/metering_agent.ini"
+        config: "/etc/neutron/metering_agent.ini"
   ironic-neutron-agent:
     container_name: "ironic_neutron_agent"
     image: "{{ ironic_neutron_agent_image_full }}"
@@ -173,6 +236,9 @@ neutron_services:
     volumes: "{{ ironic_neutron_agent_default_volumes + ironic_neutron_agent_extra_volumes }}"
     dimensions: "{{ ironic_neutron_agent_dimensions }}"
     healthcheck: "{{ ironic_neutron_agent_healthcheck }}"
+    config_validation:
+      - generator: "/neutron/etc/oslo-config-generator/neutron.conf"
+        config: "/etc/neutron/neutron.conf"
   neutron-tls-proxy:
     container_name: neutron_tls_proxy
     group: neutron-server
