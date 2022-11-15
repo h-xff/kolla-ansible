@@ -1,0 +1,32 @@
+---
+- name: Wait for ovn-nb-db
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ ovn_nb_db_port }}"
+    connect_timeout: 1
+    timeout: 60
+  register: check_ovn_nb_db_port
+  until: check_ovn_nb_db_port is success
+  retries: 10
+  delay: 6
+
+- name: Wait for ovn-sb-db
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ ovn_sb_db_port }}"
+    connect_timeout: 1
+    timeout: 60
+  register: check_ovn_sb_db_port
+  until: check_ovn_sb_db_port is success
+  retries: 10
+  delay: 6
+
+- name: Configure OVN NB connection settings
+  become: true
+  command: "docker exec ovn_nb_db ovn-nbctl --db={{ ovn_nb_connection }} --inactivity-probe={{ ovn_nb_db_inactivity_probe }} set-connection ptcp:{{ ovn_nb_db_port }}:0.0.0.0"
+  delegate_to: "{{ groups['ovn-nb-db'][0] }}"
+
+- name: Configure OVN SB connection settings
+  become: true
+  command: "docker exec ovn_sb_db ovn-sbctl --db={{ ovn_sb_connection }} --inactivity-probe={{ ovn_sb_db_inactivity_probe }} set-connection ptcp:{{ ovn_sb_db_port }}:0.0.0.0"
+  delegate_to: "{{ groups['ovn-sb-db'][0] }}"
