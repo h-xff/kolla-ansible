@@ -1,0 +1,11 @@
+---
+fixes:
+  - |
+    Fixes ``neutron-l3-agent`` restart causes data plane interruptions.
+    The neutron agents use subprocesses like dnsmasq and keepalived as part
+    of their implementation. Running these "subprocesses" in separate
+    containers prevent dataplane breakages/unnecessary failover on agent
+    container restart.
+    This new behaviour can be disabled by setting ``neutron_agents_wrappers``
+    to ``no``.
+    `LP#1891469 <https://launchpad.net/bugs/1891469>`__
