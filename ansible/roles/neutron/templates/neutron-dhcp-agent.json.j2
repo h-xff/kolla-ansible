@@ -24,6 +24,18 @@
             "dest": "/etc/neutron/{{ neutron_policy_file }}",
             "owner": "neutron",
             "perm": "0600"
+        }{% endif %}{% if neutron_agents_wrappers | bool %},
+        {
+            "source": "{{ container_config_directory }}/dnsmasq",
+            "dest": "/usr/local/bin/dnsmasq",
+            "owner": "root",
+            "perm": "0755"
+        },
+        {
+            "source": "{{ container_config_directory }}/haproxy",
+            "dest": "/usr/local/bin/haproxy",
+            "owner": "root",
+            "perm": "0755"
         }{% endif %}{% if neutron_copy_certs | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
