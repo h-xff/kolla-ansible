@@ -79,6 +79,7 @@ neutron_services:
     volumes: "{{ neutron_dhcp_agent_default_volumes + neutron_dhcp_agent_extra_volumes }}"
     dimensions: "{{ neutron_dhcp_agent_dimensions }}"
     healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
+    pid_mode: "host"
   neutron-l3-agent:
     container_name: "neutron_l3_agent"
     image: "{{ neutron_l3_agent_image_full }}"
@@ -94,6 +95,7 @@ neutron_services:
     volumes: "{{ neutron_l3_agent_default_volumes + neutron_l3_agent_extra_volumes }}"
     dimensions: "{{ neutron_l3_agent_dimensions }}"
     healthcheck: "{{ neutron_l3_agent_healthcheck }}"
+    pid_mode: "host"
   neutron-sriov-agent:
     container_name: "neutron_sriov_agent"
     image: "{{ neutron_sriov_agent_image_full }}"
@@ -513,8 +515,16 @@ neutron_dhcp_agent_default_volumes:
   - "neutron_metadata_socket:/var/lib/neutron/kolla/"
   - "/run/netns:/run/netns:shared"
   - "kolla_logs:/var/log/kolla/"
+<<<<<<< PATCH SET (781a62 Run ML2/OVS agents processes in separate containers)
+  - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
+  - "{{ '/bin/docker:/bin/docker:ro' if neutron_agents_wrappers | bool and kolla_container_engine == 'docker' }}"
+  - "{{ '/var/run/docker.sock:/var/run/docker.sock:ro' if neutron_agents_wrappers | bool and kolla_container_engine == 'docker' }}"
+  - "{{ '/run/podman/podman.sock:/run/podman/podman.sock' if neutron_agents_wrappers | bool and kolla_container_engine == 'podman' }}"
+  - "{{ '/var/lib/containers:/var/lib/containers' if neutron_agents_wrappers | bool and kolla_container_engine == 'podman' }}"
+=======
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/neutron:/dev-mode/neutron' if neutron_dev_mode | bool else '' }}"
+>>>>>>> BASE      (3dae9a Fix variable name in globals.yml for enabling the memcached_)
 neutron_l3_agent_default_volumes:
   - "{{ node_config_directory }}/neutron-l3-agent/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -523,8 +533,16 @@ neutron_l3_agent_default_volumes:
   - "neutron_metadata_socket:/var/lib/neutron/kolla/"
   - "/run/netns:/run/netns:shared"
   - "kolla_logs:/var/log/kolla/"
+<<<<<<< PATCH SET (781a62 Run ML2/OVS agents processes in separate containers)
+  - "{{ kolla_dev_repos_directory ~ '/neutron/neutron:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/neutron' if neutron_dev_mode | bool else '' }}"
+  - "{{ '/bin/docker:/bin/docker:ro' if neutron_agents_wrappers | bool and kolla_container_engine == 'docker' }}"
+  - "{{ '/var/run/docker.sock:/var/run/docker.sock:ro' if neutron_agents_wrappers | bool and kolla_container_engine == 'docker' }}"
+  - "{{ '/run/podman/podman.sock:/run/podman/podman.sock' if neutron_agents_wrappers | bool and kolla_container_engine == 'podman' }}"
+  - "{{ '/var/lib/containers:/var/lib/containers' if neutron_agents_wrappers | bool and kolla_container_engine == 'podman' }}"
+=======
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/neutron:/dev-mode/neutron' if neutron_dev_mode | bool else '' }}"
+>>>>>>> BASE      (3dae9a Fix variable name in globals.yml for enabling the memcached_)
 neutron_sriov_agent_default_volumes:
   - "{{ node_config_directory }}/neutron-sriov-agent/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -961,7 +979,11 @@ neutron_dns_integration: "{{ enable_designate | bool }}"
 # When overridden by the user, this value must end with a dot.
 neutron_dns_domain: "openstacklocal"
 
+<<<<<<< PATCH SET (781a62 Run ML2/OVS agents processes in separate containers)
+neutron_agents_wrappers: True
+=======
 ###################
 # Copy certificates
 ###################
 neutron_copy_certs: "{{ kolla_copy_ca_into_containers | bool or neutron_enable_tls_backend | bool }}"
+>>>>>>> BASE      (3dae9a Fix variable name in globals.yml for enabling the memcached_)

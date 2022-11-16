@@ -76,6 +76,12 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+<<<<<<< PATCH SET (781a62 Run ML2/OVS agents processes in separate containers)
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
+  when:
+    - kolla_action != "config"
+=======
+>>>>>>> BASE      (3dae9a Fix variable name in globals.yml for enabling the memcached_)
 
 - name: Get container facts
   become: true
@@ -107,6 +113,7 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
   when:
     - groups['neutron_l3_agent_running_False'] is defined
     - inventory_hostname in groups['neutron_l3_agent_running_False']
