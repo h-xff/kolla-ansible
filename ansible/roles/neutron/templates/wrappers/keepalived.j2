@@ -1,0 +1,35 @@
+#!/bin/bash
+
+ARGS="$@"
+
+# Extract the network namespace UUID from the command line args provided by
+# neutron. Typically of the form (with dnsmasq as an example):
+#
+# dnsmasq --no-hosts --no-resolv --except-interface=lo \
+#   --pid-file=/var/lib/neutron/dhcp/317716b8-919a-4a6f-8db1-78128ec3b100/pid  \
+#   --dhcp-hostsfile=/var/lib/neutron/dhcp/317716b8-919a-4a6f-8db1-78128ec3b100/host ...
+NETNS=$(ip netns identify)
+NAME={{ container_name }}_keepalived_${NETNS}
+CLI="docker"
+NSENTER="nsenter --net=/run/netns/${NETNS} --preserve-credentials"
+CMD='/usr/sbin/keepalived -n -l -D'
+LIST=$($CLI ps -a --filter name={{ container_name }}_keepalived_ --format {% raw %}'{{.ID}}:{{.Names}}:{{.Status}}' | awk '{print $1}'){% endraw %}
+
+# If the NAME is already taken by a container, give it an unique name
+printf "%s\n" "${LIST}" | grep -q "${NAME}$" && NAME="${NAME}_$(date +%Y-%m-%d-%H%M%S-%N)"
+echo "Starting a new child container ${NAME}"
+$CLI run --detach \
+    -v /etc/kolla/{{ service_name }}:/etc/neutron:ro \
+    -v /lib/modules:/lib/modules:ro \
+    -v /sbin/modprobe:/sbin/modprobe:ro \
+    -v /run/netns:/run/netns:shared \
+    -v neutron_metadata_socket:/var/lib/neutron/kolla/ \
+    -v kolla_logs:/var/log/kolla \
+    --net host \
+    --pid host \
+    --cgroupns host \
+    --privileged \
+    -u root \
+    --name $NAME \
+    {{ image }} \
+    $NSENTER $CMD $ARGS
