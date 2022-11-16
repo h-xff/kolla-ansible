@@ -76,6 +76,9 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
+  when:
+    - kolla_action != "config"
 
 - name: Get container facts
   become: true
@@ -107,6 +110,7 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
   when:
     - groups['neutron_l3_agent_running_False'] is defined
     - inventory_hostname in groups['neutron_l3_agent_running_False']
