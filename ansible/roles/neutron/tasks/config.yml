@@ -142,6 +142,51 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over neutron-l3-agent wrappers
+  become: true
+  vars:
+    service_name: "neutron-l3-agent"
+    neutron_l3_agent: "{{ neutron_services[service_name] }}"
+    container_name: "{{ neutron_l3_agent.container_name }}"
+    image: "{{ neutron_l3_agent.image }}"
+  template:
+    src: "wrappers/{{ item }}.j2"
+    dest: "{{ node_config_directory }}/neutron-l3-agent/{{ item }}"
+    mode: "0660"
+  when:
+    - neutron_l3_agent.enabled | bool
+    - neutron_l3_agent.host_in_groups | bool
+    - neutron_agents_wrappers | bool
+  loop:
+    - "dibbler_client"
+    - "haproxy"
+    - "keepalived"
+    - "neutron-keepalived-state-change"
+    - "radvd"
+  notify:
+    - "Restart neutron-l3-agent container"
+
+- name: Copying over neutron-dhcp-agent wrappers
+  become: true
+  vars:
+    service_name: "neutron-dhcp-agent"
+    neutron_dhcp_agent: "{{ neutron_services[service_name] }}"
+    container_name: "{{ neutron_dhcp_agent.container_name }}"
+    image: "{{ neutron_dhcp_agent.image }}"
+  template:
+    src: "wrappers/{{ item }}.j2"
+    dest: "{{ node_config_directory }}/neutron-dhcp-agent/{{ item }}"
+    mode: "0660"
+  when:
+    - neutron_dhcp_agent.enabled | bool
+    - neutron_dhcp_agent.host_in_groups | bool
+    - neutron_agents_wrappers | bool
+  loop:
+    - "dnsmasq"
+    - "haproxy"
+  notify:
+    - "Restart neutron-dhcp-agent container"
+
 - name: Copying over ssh key
   become: true
   vars:
