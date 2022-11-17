@@ -80,10 +80,14 @@
   vars:
     keystone: "{{ keystone_services['keystone'] }}"
   template:
-    src: "keystone-startup.sh.j2"
+    src: "{{ item }}"
     dest: "{{ node_config_directory }}/keystone/keystone-startup.sh"
     mode: "0660"
   become: true
+  with_first_found:
+    - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/keystone-startup.sh.j2"
+    - "{{ node_custom_config }}/keystone/keystone-startup.sh.j2"
+    - "keystone-startup.sh.j2"
   when:
     - inventory_hostname in groups[keystone.group]
     - keystone.enabled | bool
