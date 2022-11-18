@@ -56,6 +56,9 @@ endpoint_type = internalURL
 
 [storage:sqlalchemy]
 connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password }}@{{ designate_database_address }}/{{ designate_database_name }}
+{% if enable_read_mariadb_load_balancer|bool %}
+slave_connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database_password }}@{{ designate_database_read_address }}/{{ designate_database_name }}
+{% endif %}
 max_retries = 10
 idle_timeout = 3600
 
