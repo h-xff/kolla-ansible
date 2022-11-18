@@ -58,6 +58,7 @@ cinder_services:
 cinder_database_name: "cinder"
 cinder_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}cinder{% endif %}"
 cinder_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+cinder_database_read_address: "{{ database_address | put_address_in_context('url') }}:{{ database_read_port }}"
 
 ####################
 # Database sharding
@@ -257,6 +258,7 @@ cinder_backend_vmware_vstorage_object_name: "vmware-vstorage-object"
 cinder_backend_quobyte_name: "QuobyteHD"
 cinder_backend_pure_iscsi_name: "Pure-FlashArray-iscsi"
 cinder_backend_pure_fc_name: "Pure-FlashArray-fc"
+cinder_backend_pure_roce_name: "Pure-FlashArray-roce"
 
 skip_cinder_backend_check: False
 
