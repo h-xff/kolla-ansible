@@ -132,6 +132,7 @@
         path: "/etc/docker"
         state: directory
       become: true
+      when: container_engine == 'docker'
 
     - name: Ensure configuration directories exist
       file:
@@ -311,7 +312,7 @@
     # job).
     - name: Run setup_gate.sh script
       script:
-        cmd: setup_gate.sh
+        cmd: setup_gate.sh "{{ container_engine }}"
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       environment:
@@ -324,7 +325,7 @@
 
     - name: Run init-swift.sh script
       script:
-        cmd: init-swift.sh
+        cmd: init-swift.sh "{{ container_engine }}"
         executable: /bin/bash
         chdir: "{{ kolla_ansible_src_dir }}"
       environment:
@@ -426,7 +427,7 @@
 
         - name: Run test-zun.sh script
           script:
-            cmd: test-zun.sh
+            cmd: test-zun.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == 'zun'
@@ -450,7 +451,7 @@
         - block:
             - name: Run deploy-tenks.sh script
               script:
-                cmd: deploy-tenks.sh
+                cmd: deploy-tenks.sh "{{ container_engine }}"
                 executable: /bin/bash
                 chdir: "{{ kolla_ansible_src_dir }}"
               environment:
@@ -494,21 +495,21 @@
 
         - name: Run test-masakari.sh script
           script:
-            cmd: test-masakari.sh
+            cmd: test-masakari.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "masakari"
 
         - name: Run test-ovn.sh script
           script:
-            cmd: test-ovn.sh
+            cmd: test-ovn.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "ovn"
 
         - name: Run test-mariadb.sh script
           script:
-            cmd: test-mariadb.sh
+            cmd: test-mariadb.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
           when: scenario == "mariadb"
@@ -541,7 +542,7 @@
       block:
         - name: Run pre-upgrade check-failure.sh script
           shell:
-            cmd: tests/check-failure.sh
+            cmd: tests/check-failure.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
@@ -721,7 +722,7 @@
 
         - name: Run test-bifrost.sh script
           shell:
-            cmd: tests/test-bifrost.sh
+            cmd: tests/test-bifrost.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
@@ -742,7 +743,7 @@
       block:
         - name: Run check-failure.sh script
           shell:
-            cmd: tests/check-failure.sh
+            cmd: tests/check-failure.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
@@ -780,7 +781,7 @@
       block:
         - name: Run check-failure.sh script
           shell:
-            cmd: tests/check-failure.sh
+            cmd: tests/check-failure.sh "{{ container_engine }}"
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
 
