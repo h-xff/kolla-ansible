@@ -63,7 +63,9 @@
       environment:
         LOG_DIR: "{{ logs_dir }}/pre"
         KOLLA_INTERNAL_VIP_ADDRESS: "{{ kolla_internal_vip_address }}"
-      script: get_logs.sh
+      script: get_logs.sh 
+      environment:
+        CONTAINER_ENGINE: "{{ container_engine }}"
       register: get_logs_result
       become: true
       failed_when: false
@@ -78,7 +80,7 @@
         state: "directory"
         mode: 0777
       with_items:
-        - "docker_logs"
+        - "container_logs"
         - "kolla_configs"
         - "system_logs"
         - "kolla"
