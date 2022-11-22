@@ -90,6 +90,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "dfc1c586_bb5a1623",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 22072
+      },
+      "writtenOn": "2022-11-22T18:51:11Z",
+      "side": 1,
+      "message": "This is our old log from RabbitMQ, we occasionally lost some heartbeat which caused connection drop and sometime it was so severe that it cause also timeout on Nova API:\n2022-06-14 09:52:24.839 [error] \u003c0.10088.251\u003e closing AMQP connection \u003c0.10088.251\u003e (10.0.0.14:35620 -\u003e 10.0.0.16:5672 - nova-conductor:738:51619cda-d7e1-4f43-ac53-e8f6ded320fc):\nmissed heartbeats from client, timeout: 60s\n2022-06-14 09:52:24.839 [error] \u003c0.7110.251\u003e closing AMQP connection \u003c0.7110.251\u003e (10.0.0.14:35622 -\u003e 10.0.0.16:5672 - nova-conductor:738:c804cc2d-83ec-4ff8-a261-a0cb9364dcd2):\nmissed heartbeats from client, timeout: 60s\n2022-06-14 09:53:17.889 [error] \u003c0.6755.251\u003e closing AMQP connection \u003c0.6755.251\u003e (10.0.0.13:38028 -\u003e 10.0.0.16:5672 - nova-conductor:729:787b0946-2260-455b-8890-4840983919ae):\nmissed heartbeats from client, timeout: 60s\n\n\nAfter we change configuration to\n[oslo_messaging_rabbit]\nheartbeat_timeout_threshold\u003d120\nheartbeat_rate\u003d8\n\nThe problem just disappear, since is is a big cluster and configuration just works, we don\u0027t experiment with different configuration.\nNote that this configuration was done on client side, but to make it work you also need to change defaults in RabbitMQ itself since timeout parameter is negotiated (https://www.rabbitmq.com/heartbeats.html#heartbeats-timeout).",
+      "parentUuid": "866c202f_667e2e31",
+      "revId": "bdae397732fc414dde08923d4c0f5055bd0aa3b2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "76e84422_cc479536",
