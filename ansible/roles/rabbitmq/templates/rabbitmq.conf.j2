@@ -6,11 +6,15 @@ listeners.ssl.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 {% else %}
 listeners.tcp.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 {% endif %}
-cluster_partition_handling = {{ rabbitmq_cluster_partition_handling }}
 
 management.listener.ip = {{ api_interface_address }}
 management.listener.port = {{ role_rabbitmq_management_port }}
 management.load_definitions = /etc/rabbitmq/definitions.json
+{% if rabbitmq_extra_config is mapping %}
+{% for key, value in rabbitmq_extra_config.items() %}
+{{ key }} = {{ value }}
+{% endfor %}
+{% endif %}
 
 cluster_formation.peer_discovery_backend = rabbit_peer_discovery_classic_config
 {% for host in groups[role_rabbitmq_groups] %}
