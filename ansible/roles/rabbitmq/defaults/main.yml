@@ -84,6 +84,12 @@ rabbitmq_server_additional_erl_args: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio 
 rabbitmq_tls_options: {}
 # To avoid split-brain
 rabbitmq_cluster_partition_handling: "pause_minority"
+rabbitmq_extra_config:
+  cluster_partition_handling: "{{ rabbitmq_cluster_partition_handling }}"
+  management.listener.ip: "{{ api_interface_address }}"
+  management.listener.port: "{{ role_rabbitmq_management_port }}"
+  management.load_definitions: "/etc/rabbitmq/definitions.json"
+  cluster_formation.peer_discovery_backend: "rabbit_peer_discovery_classic_config"
 
 ####################
 # Plugins
