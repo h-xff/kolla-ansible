@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c205d3e9_f23a1f15",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-11-24T00:06:39Z",
+      "side": 1,
+      "message": "Yeah, we can, let\u0027s fix this on the end.",
+      "parentUuid": "f37f3b94_6886edfa",
+      "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1ed4f18d_64149b13",
         "filename": "ansible/roles/rabbitmq/defaults/main.yml",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2022-11-23T15:41:35Z",
       "side": 1,
       "message": "This doesn\u0027t work I think, role_rabbitmq_management_port is set to different values in ansible/site.yaml where the role is applied twice.",
+      "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3857ffb5_fdaf8d1c",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-11-24T00:06:39Z",
+      "side": 1,
+      "message": "It works, I\u0027ve already tested, i\u0027ve just moved from template to defaults, role var is \n\nrole_rabbitmq_management_port: \u0027{{ rabbitmq_management_port }}\n\nAnd rabbitmq_management_port is defined in group_vars/all.yml which is accessible everywhere, if you change this in globals, everything is working as before, see diff below : \n\n(kolla-ansible)[root]# cat /etc/kolla/globals.yml  | tail -n 1 \nrabbitmq_management_port: \"THIS_IS_JUST_TEST\"\n(kolla-ansible)[root]# kolla-ansible -i /etc/kolla/inventory genconfig -t rabbitmq --check --diff \nGenerate configuration files for enabled OpenStack services : ansible-playbook -e @/etc/kolla/globals.yml  -e @/etc/kolla/passwords.yml -e CONFIG_DIR\u003d/etc/kolla  --tags rabbitmq --check --diff -e kolla_action\u003dconfig /opt/kolla-ansible/ansible/site.yml  --inventory /etc/kolla/inventory\n[WARNING]: While constructing a mapping from /opt/kolla-configuration/kolla/globals.yml, line 3, column 1, found a duplicate dict key (enable_elasticsearch). Using last defined value only.\n[WARNING]: Invalid characters were found in group names but not replaced, use -vvvv to see details\n\n\nTASK [haproxy-config : Copying over rabbitmq haproxy config] ******************************************************************************************************************************************************\n--- before: /etc/kolla/haproxy/services.d/rabbitmq.cfg\n+++ after: /root/.ansible/tmp/ansible-local-81698q2tdvmwn/tmpm_9r6lhs/haproxy_single_service_split.cfg.j2\n@@ -4,12 +4,12 @@\n     option httplog\n     option forwardfor\n     http-request set-header X-Forwarded-Proto https if { ssl_fc }\n-    bind 192.168.205.254:15672\n+    bind 192.168.205.254:THIS_IS_JUST_TEST\n     default_backend rabbitmq_management_back\n \n backend rabbitmq_management_back\n     mode http\n-    server controller0 192.168.205.10:15672 check inter 2000 rise 2 fall 5  \n-    server controller1 192.168.205.11:15672 check inter 2000 rise 2 fall 5  \n-    server controller2 192.168.205.12:15672 check inter 2000 rise 2 fall 5  \n+    server controller0 192.168.205.10:THIS_IS_JUST_TEST check inter 2000 rise 2 fall 5  \n+    server controller1 192.168.205.11:THIS_IS_JUST_TEST check inter 2000 rise 2 fall 5  \n+    server controller2 192.168.205.12:THIS_IS_JUST_TEST check inter 2000 rise 2 fall 5  \n\n .\n .\n .\n .\n\nTASK [rabbitmq : Copying over rabbitmq.conf] **********************************************************************************************************************************************************************\n--- before: /etc/kolla/rabbitmq/rabbitmq.conf\n+++ after: /root/.ansible/tmp/ansible-local-81698q2tdvmwn/tmpqbwva4vp/rabbitmq.conf.j2\n@@ -2,12 +2,11 @@\n # despite specifying port via colon, the url format (e.g. [fd::]) is not accepted\n listeners.tcp.1 \u003d 192.168.205.10:5672\n cluster_partition_handling \u003d autoheal\n+management.listener.ip \u003d 192.168.205.10\n+management.listener.port \u003d THIS_IS_JUST_TEST\n+management.load_definitions \u003d /etc/rabbitmq/definitions.json\n+cluster_formation.peer_discovery_backend \u003d rabbit_peer_discovery_classic_config\n \n-management.listener.ip \u003d 192.168.205.10\n-management.listener.port \u003d 15672\n-management.load_definitions \u003d /etc/rabbitmq/definitions.json\n-\n-cluster_formation.peer_discovery_backend \u003d rabbit_peer_discovery_classic_config\n cluster_formation.classic_config.nodes.0 \u003d rabbit@controller0\n cluster_formation.classic_config.nodes.1 \u003d rabbit@controller1\n cluster_formation.classic_config.nodes.2 \u003d rabbit@controller2\n.\n.\n.\n.\n\nSo, why it should not work ?\nAlso, check rendered config here https://zuul.opendev.org/t/openstack/build/a9b43fffbeeb44e0bc1b6fb47e2a0ec8/log/primary/logs/kolla_configs/rabbitmq/rabbitmq.conf",
+      "parentUuid": "1ed4f18d_64149b13",
       "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -52,6 +88,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "54157eff_f5398d37",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-11-24T00:06:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bc1da39b_6b660f46",
+      "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ca353b60_0f2a800f",
@@ -65,6 +119,24 @@
       "writtenOn": "2022-11-23T15:41:35Z",
       "side": 1,
       "message": "Well that\u0027s a bit terse and also kind of wrong, since some configuration options already existed earlier. I think this deserves some kind of prose describing the new option and how it works, almost like some small documentation for this patch.",
+      "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be4c4f89_2fe04462",
+        "filename": "releasenotes/notes/rabbitmq-configuration-6b100a390734dc29.yaml",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2022-11-24T00:06:39Z",
+      "side": 1,
+      "message": "Ok, let\u0027s fix this on the end please.",
+      "parentUuid": "ca353b60_0f2a800f",
       "revId": "83509db9477fc9e3980ea7bed1f05e7335d99b4b",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
