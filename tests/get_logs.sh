@@ -28,6 +28,7 @@ copy_logs() {
     cp /etc/sudoers ${LOG_DIR}/system_logs/sudoers.txt
 
     df -h > ${LOG_DIR}/system_logs/df.txt
+    ls -lR /var/log/kolla > ${LOG_DIR}/system_logs/ls_log_kolla.txt
     free  > ${LOG_DIR}/system_logs/free.txt
     lsblk > ${LOG_DIR}/system_logs/lsblk.txt
     mount > ${LOG_DIR}/system_logs/mount.txt
