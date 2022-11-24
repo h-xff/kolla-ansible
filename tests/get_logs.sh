@@ -12,6 +12,7 @@ copy_logs() {
     mkdir ${LOG_DIR}/system_configs/
     cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,docker,systemd} ${LOG_DIR}/system_configs/
     # Remove /var/log/kolla link to not double the data uploaded
+    ls -lR /var/log/kolla > ${LOG_DIR}/system_logs/ls_log_kolla.txt
     unlink /var/log/kolla
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
 
