@@ -70,6 +70,7 @@ syslog_swift_facility: "local0"
 syslog_haproxy_facility: "local1"
 syslog_glance_tls_proxy_facility: "local2"
 syslog_neutron_tls_proxy_facility: "local4"
+syslog_neutron_agents_haproxy_facility: "local5"
 
 syslog_facilities:
   - name: "swift"
@@ -94,6 +95,12 @@ syslog_facilities:
     facility: "{{ syslog_neutron_tls_proxy_facility }}"
     logdir: "neutron-tls-proxy"
     logfile: "neutron-tls-proxy"
+  - name: "neutron_agents_haproxy"
+    enabled: "{{ neutron_plugin_agent == 'openvswitch }}"
+    facility: "{{ syslog_neutron_agents_haproxy_facility }}"
+    logdir: "neutron"
+    logfile: "haproxy"
+    output_tag: true
 
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
