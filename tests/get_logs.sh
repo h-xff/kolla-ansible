@@ -27,6 +27,7 @@ copy_logs() {
         cp -rL /etc/docker/ ${LOG_DIR}/system_configs/
     fi
     # Remove /var/log/kolla link to not double the data uploaded
+    ls -lR /var/log/kolla > ${LOG_DIR}/system_logs/ls_log_kolla.txt
     unlink /var/log/kolla
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
 
