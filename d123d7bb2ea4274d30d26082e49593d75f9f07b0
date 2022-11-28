@@ -141,6 +141,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "06b19044_d71e4599",
+        "filename": "ansible/roles/cinder/tasks/external_ceph.yml",
+        "patchSetId": 14
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2022-11-28T15:08:46Z",
+      "side": 1,
+      "message": "Added a new variable `ceph_conf_files` where the names of conf files must be declared for them to be copied. \n\nI think using the `cinder/ceph/` directory is helpful to maintain order, so this variable must hold a list of the name of the ceph conf files present in said directory. So if the variable is declared like this:\n\nceph_conf_files: [\"ceph-ec.conf\", \"ceph-ec-secondpool.conf\", \"ceph-ec-thirdpool.conf\"]\n\nThe directory should look this way:\n\n{{ node_custom_config }}\n└──cinder\n    └── ceph\n        ├── ceph-ec.conf\n        ├── ceph-ec-secondpool.conf\n        └── ceph-ec-thirdpool.conf\n\nLeft a default value to handle legacy ceph.conf files.",
+      "parentUuid": "8be4d6ba_a4426814",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 27
+      },
+      "revId": "d123d7bb2ea4274d30d26082e49593d75f9f07b0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "627fe68e_73b429de",
@@ -261,6 +285,24 @@
       "side": 1,
       "message": "In a scenario, where user starts with 5 ceph configs, and then downscales to 4, ceph5.conf will still be copied (because we don\u0027t remove templated out files that are not necessary anymore).",
       "parentUuid": "da0e9343_a65a1844",
+      "revId": "d123d7bb2ea4274d30d26082e49593d75f9f07b0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cd13408d_b6338350",
+        "filename": "ansible/roles/cinder/templates/cinder-backup.json.j2",
+        "patchSetId": 14
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2022-11-28T15:08:46Z",
+      "side": 1,
+      "message": "Using the ceph_conf_files, only the desired conf files will be copied.",
+      "parentUuid": "d83abbb7_71cfccae",
       "revId": "d123d7bb2ea4274d30d26082e49593d75f9f07b0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
