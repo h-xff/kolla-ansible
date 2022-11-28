@@ -57,4 +57,9 @@ function check_config {
     return $failed
 }
 
+function check_config_validate {
+    sudo cp -a /var/log/kolla/config-validate /tmp/logs/kolla/
+}
+
 check_config
+check_config_validate
