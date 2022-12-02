@@ -101,6 +101,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0b527839_61a63fac",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 18
+      },
+      "lineNbr": 933,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2022-12-02T13:51:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "53b40043_cfee9f36",
+      "range": {
+        "startLine": 933,
+        "startChar": 0,
+        "endLine": 933,
+        "endChar": 33
+      },
+      "revId": "c8d016758403e53f7f77397788698ef364acd851",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "612bb456_77fa3fcb",
@@ -162,6 +186,30 @@
       "side": 1,
       "message": "Yes, but existing users have ceph.conf in {{ node_custom_config }}/cinder/ceph.conf not cinder/ceph/ceph.conf - we don\u0027t want to break them, can we use the old path (without ceph subdirectory)?",
       "parentUuid": "e229ff22_ad1d7ad2",
+      "range": {
+        "startLine": 27,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 59
+      },
+      "revId": "c8d016758403e53f7f77397788698ef364acd851",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f2c0f38_c026e5ee",
+        "filename": "ansible/roles/cinder/tasks/external_ceph.yml",
+        "patchSetId": 18
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2022-12-02T13:51:31Z",
+      "side": 1,
+      "message": "I think I\u0027m not explaining myself correctly. For existing deployments the conf file copied WILL be {{ node_custom_config }}/cinder/ceph.conf, this will not break existing deployments as seen by the zuul jobs:\nhttps://zuul.opendev.org/t/openstack/build/7e033ef23a7f45b58056a73b3834fa68/log/primary/logs/ansible/test-core-openstack#638\nhttps://zuul.opendev.org/t/openstack/build/703e2b59887543e294be5266c1f1469b/log/primary/logs/ansible/test-core-openstack\nhttps://zuul.opendev.org/t/openstack/build/172e9e54d0a142e1b77232224f209875/log/primary/logs/ansible/test-core-openstack\n\nWhile the task is searching inside {{ node_custom_config }}/cinder/ceph/, the default value of ceph_conf_files considers this and contains the path of the ceph.conf file relative to this directory.",
+      "parentUuid": "4f315ede_c4f000e2",
       "range": {
         "startLine": 27,
         "startChar": 0,
