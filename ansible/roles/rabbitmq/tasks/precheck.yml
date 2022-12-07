@@ -85,6 +85,7 @@
   fail:
     msg: No TLS certificate provided for RabbitMQ.
   when:
+    - not kolla_externally_managed_cert | bool
     - rabbitmq_enable_tls | bool
     - cert | length == 0
 
@@ -98,6 +99,7 @@
   fail:
     msg: No TLS key provided for RabbitMQ.
   when:
+    - not kolla_externally_managed_cert | bool
     - rabbitmq_enable_tls | bool
     - key | length == 0
 
@@ -175,6 +177,7 @@
   fail:
     msg: No TLS certificate provided for outward RabbitMQ.
   when:
+    - not kolla_externally_managed_cert | bool
     - enable_outward_rabbitmq | bool
     - rabbitmq_enable_tls | bool
     - cert | length == 0
@@ -189,6 +192,7 @@
   fail:
     msg: No TLS key provided for outward RabbitMQ.
   when:
+    - not kolla_externally_managed_cert | bool
     - enable_outward_rabbitmq | bool
     - rabbitmq_enable_tls | bool
     - key | length == 0
