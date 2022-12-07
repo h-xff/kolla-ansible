@@ -182,6 +182,38 @@ can also be exported at once by choosing *export everything* option.
 In the same tab (Settings - Objects) one can also import saved items by
 choosing *import* option.
 
+Applying log retention policies
+-------------------------------
+
+To stop your disks filling up, the Index State Management plugin for
+OpenSearch Dashboards can be used to define log retention policies. A default
+retention policy is applied to all indicies which match the
+``opensearch_log_index_prefix``. This policy first closes old indicies,
+and then eventually deletes them. It can be customised via the following
+variables:
+
+- ``opensearch_dashboards_apply_log_retention_policy``
+- ``opensearch_soft_retention_period_days``
+- ``opensearch_hard_retention_period_days``
+
+By default the soft and hard retention periods are 30 and 60 days
+respectively. If you are upgrading from ElasticSearch, and have previously
+configured ``elasticsearch_curator_soft_retention_period_days`` or
+``elasticsearch_curator_hard_retention_period_days``, those variables will
+be used instead of the defaults. You should migrate your configuration to
+use the new variable names before the B release.
+
+Advanced users may wish to customise the retention policy, which
+is possible by overriding ``opensearch_dashboards_retention_policy`` with
+a valid policy. See the `Index Management plugin documentation <https://opensearch.org/docs/latest/im-plugin/>`__
+for further details.
+
+Note that by design, it is not possible to an update an existing retention
+policy via Kolla Ansible. This is to prevent policy changes that may have
+been made via the OpenSearch Dashboards API from being wiped out. You can
+work around this by first removing the policy via the OpenSearch Dashboards
+UI, before re-applying the updated policy with Kolla Ansible.
+
 Custom log rules
 ~~~~~~~~~~~~~~~~
 
