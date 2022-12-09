@@ -11,7 +11,11 @@ default_pool_id = {{ designate_pool_id }}
 workers = {{ designate_central_workers }}
 
 [service:api]
+{% if designate_enable_tls_backend | bool %}
+listen = {{ '127.0.0.1' | put_address_in_context('url') }}:{{ designate_api_listen_port }}
+{% else %}
 listen = {{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}
+{% endif %}
 api_base_uri = {{ designate_internal_endpoint }}
 workers = {{ designate_api_workers }}
 enable_api_admin = True
