@@ -79,6 +79,7 @@ syslog_swift_facility: "local0"
 syslog_haproxy_facility: "local1"
 syslog_glance_tls_proxy_facility: "local2"
 syslog_neutron_tls_proxy_facility: "local4"
+syslog_designate_tls_proxy_facility: "local6"
 
 syslog_facilities:
   - name: "swift"
@@ -103,6 +104,11 @@ syslog_facilities:
     facility: "{{ syslog_neutron_tls_proxy_facility }}"
     logdir: "neutron-tls-proxy"
     logfile: "neutron-tls-proxy"
+  - name: "designate_tls_proxy"
+    enabled: "{{ designate_enable_tls_backend | bool and inventory_hostname in groups['designate-api'] }}"
+    facility: "{{ syslog_designate_tls_proxy_facility }}"
+    logdir: "designate_tls_proxy"
+    logfile: "designate_tls_proxy"
 
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
