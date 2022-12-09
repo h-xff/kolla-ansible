@@ -35,6 +35,20 @@
   when:
     - kolla_copy_ca_into_containers | bool
 
+- name: Creating TLS backend PEM File
+  vars:
+    designate_tls_proxy: "{{ designate_services['designate-tls-proxy'] }}"
+  assemble:
+    src: "{{ node_config_directory }}/designate-tls-proxy/"
+    dest: "{{ node_config_directory }}/designate-tls-proxy/designate-cert-and-key.pem"
+    mode: "0660"
+    regexp: "^designate-(cert|key)\\.pem$"
+    remote_src: true
+  become: true
+  when:
+    - designate_tls_proxy.enabled | bool
+    - designate_tls_proxy.host_in_groups | bool
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -151,3 +165,21 @@
   with_dict: "{{ designate_services }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Copying over designate-tls-proxy.cfg
+  vars:
+    designate_tls_proxy: "{{ designate_services['designate-tls-proxy'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/designate-tls-proxy/designate-tls-proxy.cfg"
+    mode: "0660"
+  become: true
+  with_first_found:
+    - "{{ node_custom_config }}/designate/{{ inventory_hostname }}/designate-tls-proxy.cfg"
+    - "{{ node_custom_config }}/designate/designate-tls-proxy.cfg"
+    - "designate-tls-proxy.cfg.j2"
+  when:
+    - designate_tls_proxy.enabled | bool
+    - designate_tls_proxy.host_in_groups | bool
+  notify:
+    - Restart designate-tls-proxy container

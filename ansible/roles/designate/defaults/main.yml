@@ -10,13 +10,13 @@ designate_services:
     healthcheck: "{{ designate_api_healthcheck }}"
     haproxy:
       designate_api:
-        enabled: "{{ enable_designate }}"
+        enabled: "{{ enable_designate and not designate_enable_tls_backend | bool }}"
         mode: "http"
         external: false
         port: "{{ designate_api_port }}"
         listen_port: "{{ designate_api_listen_port }}"
       designate_api_external:
-        enabled: "{{ enable_designate }}"
+        enabled: "{{ enable_designate and not designate_enable_tls_backend | bool }}"
         mode: "http"
         external: true
         port: "{{ designate_api_port }}"
@@ -69,7 +69,30 @@ designate_services:
     volumes: "{{ designate_sink_default_volumes + designate_sink_extra_volumes }}"
     dimensions: "{{ designate_sink_dimensions }}"
     healthcheck: "{{ designate_sink_healthcheck }}"
-
+  designate-tls-proxy:
+    container_name: designate_tls_proxy
+    group: designate-api
+    host_in_groups: "{{ inventory_hostname in groups['designate-api'] }}"
+    enabled: "{{ enable_designate | bool and designate_enable_tls_backend | bool }}"
+    image: "{{ designate_tls_proxy_image_full }}"
+    volumes: "{{ designate_tls_proxy_default_volumes + designate_tls_proxy_extra_volumes }}"
+    dimensions: "{{ designate_tls_proxy_dimensions }}"
+    healthcheck: "{{ designate_tls_proxy_healthcheck }}"
+    haproxy:
+      designate_tls_proxy:
+        enabled: "{{ enable_designate | bool and designate_enable_tls_backend | bool }}"
+        mode: "http"
+        external: false
+        port: "{{ designate_api_port }}"
+        listen_port: "{{ designate_api_listen_port }}"
+        tls_backend: "yes"
+      designate_tls_proxy_external:
+        enabled: "{{ enable_designate | bool and designate_enable_tls_backend | bool }}"
+        mode: "http"
+        external: true
+        port: "{{ designate_api_port }}"
+        listen_port: "{{ designate_api_listen_port }}"
+        tls_backend: "yes"
 
 ####################
 # Database
@@ -109,6 +132,10 @@ designate_api_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ d
 designate_api_tag: "{{ designate_tag }}"
 designate_api_image_full: "{{ designate_api_image }}:{{ designate_api_tag }}"
 
+designate_tls_proxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/haproxy"
+designate_tls_proxy_tag: "{{ designate_tag }}"
+designate_tls_proxy_image_full: "{{ designate_tls_proxy_image }}:{{ designate_tls_proxy_tag }}"
+
 designate_backend_bind9_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/designate-backend-bind9"
 designate_backend_bind9_tag: "{{ designate_tag }}"
 designate_backend_bind9_image_full: "{{ designate_backend_bind9_image }}:{{ designate_backend_bind9_tag }}"
@@ -132,12 +159,13 @@ designate_mdns_dimensions: "{{ default_container_dimensions }}"
 designate_producer_dimensions: "{{ default_container_dimensions }}"
 designate_worker_dimensions: "{{ default_container_dimensions }}"
 designate_sink_dimensions: "{{ default_container_dimensions }}"
+designate_tls_proxy_dimensions: "{{ default_container_dimensions }}"
 
 designate_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}"]
+designate_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{% if designate_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address |  put_address_in_context('url') }}{% endif %}:{{ designate_api_listen_port }}"]
 designate_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_api_healthcheck:
   interval: "{{ designate_api_healthcheck_interval }}"
@@ -224,6 +252,19 @@ designate_sink_healthcheck:
   test: "{% if designate_sink_enable_healthchecks | bool %}{{ designate_sink_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ designate_sink_healthcheck_timeout }}"
 
+designate_tls_proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
+designate_tls_proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+designate_tls_proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+designate_tls_proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+designate_tls_proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address | put_address_in_context('url') }}:{{ designate_tls_proxy_stats_port }}"]
+designate_tls_proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+designate_tls_proxy_healthcheck:
+  interval: "{{ designate_tls_proxy_healthcheck_interval }}"
+  retries: "{{ designate_tls_proxy_healthcheck_retries }}"
+  start_period: "{{ designate_tls_proxy_healthcheck_start_period }}"
+  test: "{% if designate_tls_proxy_enable_healthchecks | bool %}{{ designate_tls_proxy_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ designate_tls_proxy_healthcheck_timeout }}"
+
 designate_api_default_volumes:
   - "{{ node_config_directory }}/designate-api/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -266,6 +307,11 @@ designate_sink_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/designate/designate:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/designate' if designate_dev_mode | bool else '' }}"
+designate_tls_proxy_default_volumes:
+  - "{{ node_config_directory }}/designate-tls-proxy/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 
 designate_extra_volumes: "{{ default_extra_volumes }}"
 designate_api_extra_volumes: "{{ designate_extra_volumes }}"
@@ -275,6 +321,7 @@ designate_mdns_extra_volumes: "{{ designate_extra_volumes }}"
 designate_producer_extra_volumes: "{{ designate_extra_volumes }}"
 designate_worker_extra_volumes: "{{ designate_extra_volumes }}"
 designate_sink_extra_volumes: "{{ designate_extra_volumes }}"
+designate_tls_proxy_extra_volumes: "{{ designate_extra_volumes }}"
 
 ####################
 # OpenStack
@@ -345,3 +392,23 @@ designate_ks_users:
     user: "{{ designate_keystone_user }}"
     password: "{{ designate_keystone_password }}"
     role: "admin"
+
+####################
+# Backend TLS proxy
+####################
+syslog_server: "{{ api_interface_address }}"
+syslog_designate_tls_proxy_facility: "local4"
+
+designate_tls_proxy_max_connections: 40000
+designate_tls_proxy_processes: 1
+designate_tls_proxy_process_cpu_map: "no"
+designate_tls_proxy_defaults_max_connections: 10000
+designate_tls_proxy_http_request_timeout: "10s"
+designate_tls_proxy_http_keep_alive_timeout: "10s"
+designate_tls_proxy_queue_timeout: "1m"
+designate_tls_proxy_connect_timeout: "10s"
+designate_tls_proxy_client_timeout: "1m"
+designate_tls_proxy_server_timeout: "1m"
+designate_tls_proxy_check_timeout: "10s"
+# Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
+designate_tls_proxy_defaults_balance: "roundrobin"
