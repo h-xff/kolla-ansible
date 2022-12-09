@@ -1,0 +1,17 @@
+{
+    "command": "/usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/designate/designate-tls-proxy.cfg",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/designate-tls-proxy.cfg",
+            "dest": "/etc/designate/designate-tls-proxy.cfg",
+            "owner": "designate",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/designate-cert-and-key.pem",
+            "dest": "/etc/designate/certs/designate-cert-and-key.pem",
+            "owner": "designate",
+            "perm": "0600"
+        }
+    ]
+}
