@@ -35,10 +35,15 @@ ca_file = /etc/ceilometer/vmware_ca
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
 
-{% if om_enable_rabbitmq_tls | bool %}
+{% if om_enable_rabbitmq_tls or om_enable_rabbitmq_high_availability | bool %}
 [oslo_messaging_rabbit]
+{% if om_enable_rabbitmq_tls | bool %}
 ssl = true
 ssl_ca_file = {{ om_rabbitmq_cacert }}
+{% endif %}
+{% if om_enable_rabbitmq_high_availability | bool %}
+amqp_durable_queues = true
+{% endif %}
 {% endif %}
 
 {% if ceilometer_policy_file is defined %}
