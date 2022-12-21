@@ -122,8 +122,13 @@ rpc_thread_pool_size = 2
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
 
-{% if om_enable_rabbitmq_tls | bool %}
 [oslo_messaging_rabbit]
+{% if service_name == 'octavia-api' %}
+heartbeat_in_pthread = true
+{% else %}
+heartbeat_in_pthread = false
+{% endif %}
+{% if om_enable_rabbitmq_tls | bool %}
 ssl = true
 ssl_ca_file = {{ om_rabbitmq_cacert }}
 {% endif %}
