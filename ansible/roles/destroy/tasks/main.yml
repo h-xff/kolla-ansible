@@ -1,8 +1,15 @@
 ---
-- include_tasks: validate_docker_execute.yml
+- name: Destroying the resources of the cloud platform.
+  block:
+    - include_tasks: validate_docker_execute.yml
 
-- include_tasks: cleanup_containers.yml
+    - include_tasks: cleanup_containers.yml
 
-- include_tasks: cleanup_images.yml
+    - include_tasks: cleanup_images.yml
 
-- include_tasks: cleanup_host.yml
+    - include_tasks: cleanup_host.yml
+  when: inventory_hostname in groups['control'] or
+    inventory_hostname in groups['network'] or
+    inventory_hostname in groups['compute'] or
+    inventory_hostname in groups['monitoring'] or
+    inventory_hostname in groups['storage']
