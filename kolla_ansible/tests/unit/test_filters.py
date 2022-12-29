@@ -566,3 +566,98 @@ class TestFilters(unittest.TestCase):
             'baz': services['baz'],
         }
         self.assertEqual(expected, result)
+
+    def test_return_inventory_group_comp(self):
+
+        host = "comp-node1"
+
+        groups = {
+            'controllers': ['con-node1', 'con-node2', 'con-node3'],
+            'network': ['con-node1', 'con-node2', 'con-node3'],
+            'compute': ['comp-node1', 'comp-node2', 'comp-node3', 'comp-node4',
+                'comp-node5', 'comp-node6', 'comp-node7', 'comp-node8',
+                'comp-node9', 'comp-node10'],
+            'monitoring': ['dbs-node1', 'dbs-node2', 'dbs-node3'],
+            'storage': ['con-node1', 'con-node2', 'con-node3', 'dbs-node1',
+                'dbs-node2', 'dbs-node3']
+        }
+
+        expected = "compute"
+        result = filters.return_inventory_group(host, groups)
+        self.assertEqual(result, expected)
+
+    def test_return_inventory_group_con(self):
+
+        host = "con-node1"
+
+        groups = {
+            'controllers': ['con-node1', 'con-node2', 'con-node3'],
+            'network': ['con-node1', 'con-node2', 'con-node3'],
+            'compute': ['comp-node1', 'comp-node2', 'comp-node3', 'comp-node4',
+                'comp-node5', 'comp-node6', 'comp-node7', 'comp-node8',
+                'comp-node9', 'comp-node10'],
+            'monitoring': ['dbs-node1', 'dbs-node2', 'dbs-node3'],
+            'storage': ['con-node1', 'con-node2', 'con-node3', 'dbs-node1',
+                'dbs-node2', 'dbs-node3']
+        }
+
+        expected = "controllers"
+        result = filters.return_inventory_group(host, groups)
+        self.assertEqual(result, expected)
+
+    def test_return_inventory_group_storage(self):
+
+        host = "dbs-node1"
+
+        groups = {
+            'controllers': ['con-node1', 'con-node2', 'con-node3'],
+            'network': ['con-node1', 'con-node2', 'con-node3'],
+            'compute': ['comp-node1', 'comp-node2', 'comp-node3', 'comp-node4',
+                'comp-node5', 'comp-node6', 'comp-node7', 'comp-node8',
+                'comp-node9', 'comp-node10'],
+            'monitoring': ['dbs-node1', 'dbs-node2', 'dbs-node3'],
+            'storage': ['con-node1', 'con-node2', 'con-node3', 'dbs-node1',
+                'dbs-node2', 'dbs-node3']
+        }
+
+        expected = "storage"
+        result = filters.return_inventory_group(host, groups)
+        self.assertEqual(result, expected)
+
+    def test_return_inventory_group_other(self):
+
+        host = "other-node1"
+
+        groups = {
+            'controllers': ['con-node1', 'con-node2', 'con-node3'],
+            'network': ['con-node1', 'con-node2', 'con-node3'],
+            'compute': ['comp-node1', 'comp-node2', 'comp-node3', 'comp-node4',
+                'comp-node5', 'comp-node6', 'comp-node7', 'comp-node8',
+                'comp-node9', 'comp-node10'],
+            'monitoring': ['dbs-node1', 'dbs-node2', 'dbs-node3'],
+            'storage': ['con-node1', 'con-node2', 'con-node3', 'dbs-node1',
+                'dbs-node2', 'dbs-node3']
+        }
+
+        expected = "other"
+        result = filters.return_inventory_group(host, groups)
+        self.assertEqual(result, expected)
+
+    def test_return_inventory_group_mon(self):
+
+        host = "mon-node1"
+
+        groups = {
+            'controllers': ['con-node1', 'con-node2', 'con-node3'],
+            'network': ['con-node1', 'con-node2', 'con-node3'],
+            'compute': ['comp-node1', 'comp-node2', 'comp-node3', 'comp-node4',
+                'comp-node5', 'comp-node6', 'comp-node7', 'comp-node8',
+                'comp-node9', 'comp-node10'],
+            'monitoring': ['dbs-node1', 'dbs-node2', 'dbs-node3', 'mon-node1'],
+            'storage': ['con-node1', 'con-node2', 'con-node3', 'dbs-node1',
+                'dbs-node2', 'dbs-node3']
+        }
+
+        expected = "monitoring"
+        result = filters.return_inventory_group(host, groups)
+        self.assertEqual(result, expected)
