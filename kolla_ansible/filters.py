@@ -109,6 +109,22 @@ def select_services_enabled_and_mapped_to_host(context, services):
             if service_enabled_and_mapped_to_host(context, service)}
 
 
+def return_inventory_group(host, groups):
+    if host in groups['controllers']:
+        group = 'controllers'
+    elif host in groups['compute']:
+        group = 'compute'
+    elif host in groups['storage']:
+        group = 'storage'
+    elif host in groups['network']:
+        group = 'network'
+    elif host in groups['monitoring']:
+        group = 'monitoring'
+    else:
+        group = 'other'
+    return group
+
+
 def get_filters():
     return {
         "extract_haproxy_services": extract_haproxy_services,
@@ -118,4 +134,5 @@ def get_filters():
             service_enabled_and_mapped_to_host),
         "select_services_enabled_and_mapped_to_host": (
             select_services_enabled_and_mapped_to_host),
+        "return_inventory_group": return_inventory_group,
     }
