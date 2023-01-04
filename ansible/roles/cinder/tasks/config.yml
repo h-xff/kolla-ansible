@@ -12,6 +12,11 @@
     - item.value.enabled | bool
   with_dict: "{{ cinder_services }}"
 
+- include_tasks: external_huawei.yml
+  when:
+    - cinder_backend_huawei | bool
+    - inventory_hostname in groups['cinder-volume']
+
 - include_tasks: external_ceph.yml
   when:
     - cinder_backend_ceph | bool
