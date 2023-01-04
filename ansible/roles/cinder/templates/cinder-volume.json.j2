@@ -1,6 +1,15 @@
 {
     "command": "cinder-volume --config-file /etc/cinder/cinder.conf",
     "config_files": [
+{% for file in huawei_xml_files %}
+        {
+            "source": "{{ container_config_directory }}/{{ file }}/",
+            "dest": "/etc/huawei/{{ file }}",
+            "owner": "cinder",
+            "perm": "0600",
+            "optional": {{ (not cinder_backend_huawei | bool) | string | lower }}
+        },
+{% endfor %}
         {
             "source": "{{ container_config_directory }}/cinder.conf",
             "dest": "/etc/cinder/cinder.conf",
