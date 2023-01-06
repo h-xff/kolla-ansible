@@ -25,12 +25,16 @@
     - "servers"
 
 - name: Template ssh keys
-  template:
-    src: "{{ item.src }}"
+  copy:
+    content: "{{ item.content }}"
     dest: "{{ node_config_directory }}/bifrost/{{ item.dest }}"
     mode: "0660"
   become: true
   with_items:
-    - { src: "id_rsa", dest: "id_rsa" }
-    - { src: "id_rsa.pub", dest: "id_rsa.pub" }
-    - { src: "ssh_config", dest: "ssh_config" }
+    - { content: "{{ bifrost_ssh_key.private_key }}", dest: "{{ ssh_key_name | default('id_rsa') }}" }
+    - { content: "{{ bifrost_ssh_key.public_key }}",  dest: "{{ ssh_key_name | default('id_rsa') }}.pub" }
+    - content: |
+        Host *
+          StrictHostKeyChecking no
+          UserKnownHostsFile /dev/null
+      dest: "ssh_config"
