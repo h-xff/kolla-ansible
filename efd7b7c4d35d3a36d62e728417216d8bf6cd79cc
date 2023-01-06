@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "48220773_40e1946b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-01-06T15:24:04Z",
+      "side": 1,
+      "message": "This looks good overall. I think we should at least warn about the feature going away in Rabbit 4.0. The other suggestions could be follow ups.",
+      "revId": "efd7b7c4d35d3a36d62e728417216d8bf6cd79cc",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d511889_dfed799c",
+        "filename": "ansible/roles/rabbitmq/templates/definitions.json.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-01-06T15:24:04Z",
+      "side": 1,
+      "message": "What do you think about including `ha-promote-on-shutdown\": \"always\"` in the ha-all policy? The default is \u0027when-synced\u0027\n\nIt appears that \u0027when-synced\u0027 may cause issues with fail-over in certain cases:\n\nhttps://bugs.launchpad.net/charm-rabbitmq-server/+bug/1943929\n\nI\u0027m curious if you\u0027ve seen this in testing?",
+      "revId": "efd7b7c4d35d3a36d62e728417216d8bf6cd79cc",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50ecb411_97a9f6a1",
+        "filename": "ansible/roles/rabbitmq/templates/definitions.json.j2",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-01-06T15:24:04Z",
+      "side": 1,
+      "message": "I\u0027m also wondering if we should include a message TTL in the ha-all policy (discussed here): https://review.opendev.org/c/openstack/kolla-ansible/+/822191\n\nIn the past we\u0027ve seen stale messages which can be hard to get rid of when mirroring is enabled.",
+      "revId": "efd7b7c4d35d3a36d62e728417216d8bf6cd79cc",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c8eb0cd_561cf2fc",
+        "filename": "releasenotes/notes/add-a-flag-to-handle-rabbitmq-high-availability-44c709318be6cb7b.yaml",
+        "patchSetId": 7
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-01-06T15:24:04Z",
+      "side": 1,
+      "message": "Should we mention here that the feature is subject to deprecation and removal at some unknown stage in the future when Rabbit 4.0 is released? We could perhaps mark it as experimental?\n\nDebian users may even get a surprise upgrade to Rabbit 4, since it doesn\u0027t appear to be pinned [1].\n\n[1] https://github.com/openstack/kolla/blob/master/docker/rabbitmq/Dockerfile.j2#L25",
+      "revId": "efd7b7c4d35d3a36d62e728417216d8bf6cd79cc",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
