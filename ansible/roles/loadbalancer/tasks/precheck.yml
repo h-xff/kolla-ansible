@@ -11,12 +11,14 @@
     name:
       - haproxy
       - keepalived
+  check_mode: false
   register: container_facts
 
 - name: Group hosts by whether they are running keepalived
   group_by:
     key: "keepalived_running_{{ container_facts['keepalived'] is defined }}"
   changed_when: false
+  check_mode: false
   when:
     - enable_keepalived | bool
     - inventory_hostname in groups['loadbalancer']
@@ -25,10 +27,23 @@
   group_by:
     key: "haproxy_running_{{ container_facts['haproxy'] is defined }}"
   changed_when: false
+  check_mode: false
   when:
     - enable_haproxy | bool
     - inventory_hostname in groups['loadbalancer']
 
+<<<<<<< HEAD   (6f497f CI: Use nodepool.public_ipv4 if nodepool.private_ipv4 is emp)
+=======
+- name: Group hosts by whether they are running ProxySQL
+  group_by:
+    key: "proxysql_running_{{ container_facts['proxysql'] is defined }}"
+  changed_when: false
+  check_mode: false
+  when:
+    - enable_proxysql | bool
+    - inventory_hostname in groups['loadbalancer']
+
+>>>>>>> CHANGE (46aeb9 Fix prechecks in check mode)
 - name: Set facts about whether we can run HAProxy and keepalived VIP prechecks
   vars:
     # NOTE(mgoddard): We can only reliably run this precheck if all hosts in
@@ -96,6 +111,7 @@
   register: ping_output
   changed_when: false
   failed_when: ping_output.rc != 1
+  check_mode: false
   with_items:
     - address: "{{ kolla_internal_vip_address }}"
       command: "{{ 'ping' if kolla_internal_vip_address|ipv4 else 'ping6' }}"
@@ -152,6 +168,7 @@
   failed_when: >-
     ( ip_addr_output is failed or
      kolla_internal_vip_address | ipaddr(ip_addr_output.stdout.split()[3]) is none)
+  check_mode: false
   when:
     - enable_haproxy | bool
     - enable_keepalived | bool
@@ -163,6 +180,7 @@
   shell: echo "show stat" | docker exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa 306
   register: haproxy_stat_shell
   changed_when: false
+  check_mode: false
   when: container_facts['haproxy'] is defined
 
 - name: Setting haproxy stat fact
@@ -851,3 +869,27 @@
     - inventory_hostname in groups['loadbalancer']
     - haproxy_stat.find('vitrage_api') == -1
     - haproxy_vip_prechecks
+<<<<<<< HEAD   (6f497f CI: Use nodepool.public_ipv4 if nodepool.private_ipv4 is emp)
+=======
+
+- name: Firewalld checks
+  block:
+    - name: Check if firewalld is running  # noqa command-instead-of-module
+      become: true
+      command:
+        cmd: "systemctl is-active firewalld"
+      register: firewalld_is_active
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Fail if firewalld is not running
+      fail:
+        msg: >-
+          firewalld is not running.
+          Please install and configure firewalld.
+      when:
+        - firewalld_is_active.rc != 0
+  when:
+    - enable_external_api_firewalld | bool
+>>>>>>> CHANGE (46aeb9 Fix prechecks in check mode)

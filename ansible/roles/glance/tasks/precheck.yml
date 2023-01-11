@@ -8,7 +8,13 @@
 - name: Get container facts
   become: true
   kolla_container_facts:
+<<<<<<< HEAD   (6f497f CI: Use nodepool.public_ipv4 if nodepool.private_ipv4 is emp)
     name: "{{ glance_services.values()|map(attribute='container_name')|list }}"
+=======
+    container_engine: "{{ kolla_container_engine }}"
+    name: "{{ glance_services.values() | map(attribute='container_name') | list }}"
+  check_mode: false
+>>>>>>> CHANGE (46aeb9 Fix prechecks in check mode)
   register: container_facts
 
 - name: Checking free port for Glance API

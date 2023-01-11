@@ -4,6 +4,7 @@
   command: docker --version
   register: result
   changed_when: false
+  check_mode: false
   when: inventory_hostname in groups['baremetal']
   failed_when: result is failed
                or result.stdout | regex_replace('.*\\b(\\d+\\.\\d+\\.\\d+)\\b.*', '\\1')  is version(docker_version_min, '<')
@@ -18,13 +19,19 @@
   run_once: True
   register: result
   changed_when: false
+<<<<<<< HEAD   (6f497f CI: Use nodepool.public_ipv4 if nodepool.private_ipv4 is emp)
   failed_when: result.stdout | regex_replace('(.*ssh_key.*)', '')  is search(":")
+=======
+  failed_when: result.stdout | regex_replace('(.*ssh_key.*)', '') is search(":")
+  check_mode: false
+>>>>>>> CHANGE (46aeb9 Fix prechecks in check mode)
 
 - name: Check if nscd is running
   command: pgrep nscd
   ignore_errors: yes
   failed_when: false
   changed_when: false
+  check_mode: false
   register: nscd_status
 
 - name: Fail if nscd is running
