@@ -1,23 +1,39 @@
+CEPH="ceph --connect-timeout 120"
 # Status
-ceph orch status --detail
+$CEPH orch status --detail
+$CEPH orch host ls
+$CEPH orch ls
+$CEPH orch ps
+$CEPH health detail
+$CEPH -s
+$CEPH mon dump
 
-# Apply cluster spec
-ceph orch apply -i /var/run/ceph/cluster.yml
-
-# OSDs
-{% for osd in cephadm_ceph_osd_devices %}
-ceph orch daemon add osd {{ osd }}
+{% for host in groups['all'] %}
+$CEPH orch host add {{ hostvars[host]['ansible_hostname'] }} {{ hostvars[host]['ansible_vxlan0']['ipv4']['address'] }}
 {% endfor %}
 
+$CEPH orch host ls
+$CEPH orch ls
+$CEPH orch ps
+$CEPH orch export
+
+# Apply cluster spec
+echo "Applying cluster spec"
+$CEPH orch apply -i /var/run/ceph/cluster.yml
+
+$CEPH osd metadata
+
 # Pools
+echo "Creating pools"
 {% for pool in cephadm_ceph_pools %}
-ceph osd pool create {{ pool }}
+$CEPH osd pool create {{ pool }}
 {% endfor %}
 
 # Users
+echo "Creating users"
 {% for user in cephadm_ceph_users %}
-ceph auth get-or-create {{ user }}
+$CEPH auth get-or-create {{ user }}
 {% endfor %}
 
 # Health
-ceph health detail
+$CEPH health detail
