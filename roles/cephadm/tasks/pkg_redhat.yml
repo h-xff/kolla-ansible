@@ -6,6 +6,12 @@
     recurse: yes
   become: True
 
+- name: Ensure podman is removed
+  package:
+    name: podman
+    state: absent
+  become: True
+
 - name: Install centos-release-ceph
   dnf:
     name: "centos-release-ceph-{{ cephadm_ceph_release }}"
