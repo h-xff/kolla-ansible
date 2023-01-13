@@ -45,6 +45,12 @@
       become: true
       vars:
         disk_type: "{{ 'ceph-lvm' if scenario in ['cephadm'] else scenario }}"
+    
+    - name: Remove podman
+      package:
+        name: podman
+        state: absent
+      become: true
 
 - hosts: primary
   any_errors_fatal: true
