@@ -1,22 +1,26 @@
 # Status
-ceph orch status --detail
+ceph --connect-timeout 5 orch status --detail
 
 # Apply cluster spec
-ceph orch apply -i /var/run/ceph/cluster.yml
+echo "Applying cluster spec"
+ceph --connect-timeout 5 orch apply -i /var/run/ceph/cluster.yml
 
 # OSDs
+echo "Creating OSDs"
 {% for osd in cephadm_ceph_osd_devices %}
-ceph orch daemon add osd {{ osd }}
+ceph --connect-timeout 5 orch daemon add osd {{ osd }}
 {% endfor %}
 
 # Pools
+echo "Creating pools"
 {% for pool in cephadm_ceph_pools %}
-ceph osd pool create {{ pool }}
+ceph --connect-timeout 5 osd pool create {{ pool }}
 {% endfor %}
 
 # Users
+echo "Creating users"
 {% for user in cephadm_ceph_users %}
-ceph auth get-or-create {{ user }}
+ceph --connect-timeout 5 auth get-or-create {{ user }}
 {% endfor %}
 
 # Health
