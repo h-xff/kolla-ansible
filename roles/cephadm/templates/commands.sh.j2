@@ -1,23 +1,57 @@
+CEPH="ceph --connect-timeout 5"
 # Status
-ceph orch status --detail
+$CEPH orch status --detail
+$CEPH health detail
+$CEPH -s
+$CEPH mon dump
+$CEPH osd lspools
 
 # Apply cluster spec
-ceph orch apply -i /var/run/ceph/cluster.yml
+echo "Applying cluster spec"
+$CEPH orch apply -i /var/run/ceph/cluster.yml
+
+# Status
+$CEPH orch status --detail
+$CEPH health detail
+$CEPH -s
+$CEPH mon dump
+$CEPH osd lspools
 
 # OSDs
+echo "Creating OSDs"
 {% for osd in cephadm_ceph_osd_devices %}
-ceph orch daemon add osd {{ osd }}
+$CEPH orch daemon add osd {{ osd }}
+{% if not loop.last %}
+sleep 5
+# Status
+$CEPH orch status --detail
+$CEPH health detail
+$CEPH -s
+$CEPH mon dump
+$CEPH osd lspools
+{% endif %}
 {% endfor %}
 
+sleep 60
+
+# Status
+$CEPH orch status --detail
+$CEPH health detail
+$CEPH -s
+$CEPH mon dump
+$CEPH osd lspools
+
 # Pools
+echo "Creating pools"
 {% for pool in cephadm_ceph_pools %}
-ceph osd pool create {{ pool }}
+$CEPH osd pool create {{ pool }}
 {% endfor %}
 
 # Users
+echo "Creating users"
 {% for user in cephadm_ceph_users %}
-ceph auth get-or-create {{ user }}
+$CEPH auth get-or-create {{ user }}
 {% endfor %}
 
 # Health
-ceph health detail
+$CEPH health detail
