@@ -1,6 +1,12 @@
 ---
 - include_tasks: pkg_{{ ansible_os_family | lower }}.yml
 
+- name: Uninstall podman
+  package:
+    name: podman
+    state: absent
+  become: True
+
 - name: Install cephadm
   package:
     name: cephadm
@@ -42,7 +48,8 @@
     mon_ip: "{{ hostvars[inventory_hostname]['ansible_'+api_interface_name].ipv4.address }}"
   command:
     cmd: >
-         cephadm bootstrap
+         cephadm --docker
+         bootstrap
          --ssh-private-key=/etc/ceph/cephadm.id
          --ssh-public-key=/etc/ceph/cephadm.pub
          --skip-monitoring-stack
