@@ -275,7 +275,7 @@ def generate_module():
                              'start_container',
                              'stop_container',
                              'stop_and_remove_container']),
-        api_version=dict(required=False, type='str', default='auto'),
+        api_version=dict(required=False, type='str'),
         auth_email=dict(required=False, type='str'),
         auth_password=dict(required=False, type='str', no_log=True),
         auth_registry=dict(required=False, type='str'),
@@ -297,14 +297,14 @@ def generate_module():
         cgroupns_mode=dict(required=False, type='str',
                            choices=['private', 'host']),
         privileged=dict(required=False, type='bool', default=False),
-        graceful_timeout=dict(required=False, type='int', default=10),
+        graceful_timeout=dict(required=False, type='int'),
         remove_on_exit=dict(required=False, type='bool', default=True),
         restart_policy=dict(required=False, type='str', choices=[
                             'no',
                             'on-failure',
                             'always',
                             'unless-stopped']),
-        restart_retries=dict(required=False, type='int', default=10),
+        restart_retries=dict(required=False, type='int'),
         state=dict(required=False, type='str', default='running',
                    choices=['running',
                             'exited',
@@ -318,7 +318,7 @@ def generate_module():
         volumes_from=dict(required=False, type='list'),
         dimensions=dict(required=False, type='dict', default=dict()),
         tty=dict(required=False, type='bool', default=False),
-        client_timeout=dict(required=False, type='int', default=120),
+        client_timeout=dict(required=False, type='int'),
         ignore_missing=dict(required=False, type='bool', default=False),
     )
     required_if = [
@@ -344,17 +344,39 @@ def generate_module():
         bypass_checks=False
     )
 
+    common_options_defaults = {
+            'auth_email': None,
+            'auth_password': None,
+            'auth_registry': None,
+            'auth_username': None,
+            'environment': {
+                'KOLLA_CONFIG_STRATEGY': 'COPY_ALWAYS'
+            },
+            'restart_policy': 'unless-stopped',
+            'restart_retries': 10,
+            'api_version': 'auto',
+            'graceful_timeout': 10,
+            'client_timeout': 120,
+    }
+
     new_args = module.params.pop('common_options', dict())
+
+    for key, value in module.params.items():
+        if value is None:
+            if key in common_options_defaults:
+                if key in new_args:
+                    continue
+                else:
+                    new_args[key] = common_options_defaults[key]
+            else:
+                continue
+        if value is not None:
+            new_args[key] = value
 
     # NOTE(jeffrey4l): merge the environment
     env = module.params.pop('environment', dict())
     if env:
         new_args['environment'].update(env)
-
-    for key, value in module.params.items():
-        if key in new_args and value is None:
-            continue
-        new_args[key] = value
 
     # if pid_mode = ""/None/False, remove it
     if not new_args.get('pid_mode', False):
