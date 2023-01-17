@@ -354,6 +354,8 @@ def generate_module():
     for key, value in module.params.items():
         if key in new_args and value is None:
             continue
+        if key in new_args and new_args[key] is not None:
+            continue
         new_args[key] = value
 
     # if pid_mode = ""/None/False, remove it
