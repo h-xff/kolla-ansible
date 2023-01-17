@@ -62,7 +62,7 @@ class ModuleArgsTest(base.BaseTestCase):
                          'start_container',
                          'stop_container',
                          'stop_and_remove_container']),
-            api_version=dict(required=False, type='str', default='auto'),
+            api_version=dict(required=False, type='str'),
             auth_email=dict(required=False, type='str'),
             auth_password=dict(required=False, type='str', no_log=True),
             auth_registry=dict(required=False, type='str'),
@@ -83,14 +83,14 @@ class ModuleArgsTest(base.BaseTestCase):
             cgroupns_mode=dict(required=False, type='str',
                                choices=['private', 'host']),
             privileged=dict(required=False, type='bool', default=False),
-            graceful_timeout=dict(required=False, type='int', default=10),
+            graceful_timeout=dict(required=False, type='int'),
             remove_on_exit=dict(required=False, type='bool', default=True),
             restart_policy=dict(
                 required=False, type='str', choices=['no',
                                                      'on-failure',
                                                      'always',
                                                      'unless-stopped']),
-            restart_retries=dict(required=False, type='int', default=10),
+            restart_retries=dict(required=False, type='int'),
             state=dict(required=False, type='str', default='running',
                        choices=['running',
                                 'exited',
@@ -104,7 +104,7 @@ class ModuleArgsTest(base.BaseTestCase):
             volumes_from=dict(required=False, type='list'),
             dimensions=dict(required=False, type='dict', default=dict()),
             tty=dict(required=False, type='bool', default=False),
-            client_timeout=dict(required=False, type='int', default=120),
+            client_timeout=dict(required=False, type='int'),
             healthcheck=dict(required=False, type='dict'),
             ignore_missing=dict(required=False, type='bool', default=False),
         )
@@ -140,7 +140,6 @@ FAKE_DATA = {
     'params': {
         'command': None,
         'detach': True,
-        'environment': {},
         'host_config': {
             'network_mode': 'host',
             'ipc_mode': '',
@@ -213,10 +212,65 @@ FAKE_DATA = {
 
 }
 
+FAKE_DATA_COMMON_OPTS = {
+    'auth_username': 'kevko',
+    'auth_password': 'SECRET',
+    'auth_registry': 'Quay.io/kolla',
+    'restart_policy': 'no',
+    'auth_email': 'kevko@kevko.org',
+    'restart_retries': 5,
+    'graceful_timeout': 60,
+    'client_timeout': 150
+}
+
 
 def get_DockerWorker(mod_param, docker_api_version='1.40'):
     module = mock.MagicMock()
-    module.params = mod_param
+
+    common_options_defaults = {
+        'auth_email': None,
+        'auth_password': None,
+        'auth_registry': None,
+        'auth_username': None,
+        'environment': None,
+        'restart_policy': 'no',
+        'restart_retries': 10,
+        'api_version': 'auto',
+        'graceful_timeout': 60,
+        'client_timeout': 120,
+    }
+
+    module.params = copy.deepcopy(mod_param)
+
+    new_args = module.params.pop('common_options', dict())
+    env_module_environment = module.params.pop('environment', dict())
+
+    for key, value in module.params.items():
+        if value is None:
+            if key in common_options_defaults:
+                if key in new_args:
+                    continue
+                else:
+                    if common_options_defaults[key] is not None:
+                        new_args[key] = common_options_defaults[key]
+            else:
+                continue
+        if value is not None:
+            new_args[key] = value
+
+    env_module_common_options = new_args.pop('environment', dict())
+    new_args['environment'] = env_module_common_options
+    new_args['environment'].update(env_module_environment)
+
+    # if pid_mode = ""/None/False, remove it
+    if not new_args.get('pid_mode', False):
+        new_args.pop('pid_mode', None)
+    # if ipc_mode = ""/None/False, remove it
+    if not new_args.get('ipc_mode', False):
+        new_args.pop('ipc_mode', None)
+
+    module.params = new_args
+
     with mock.patch("docker.APIClient") as MockedDockerClientClass:
         MockedDockerClientClass.return_value._version = docker_api_version
         dw = dwm.DockerWorker(module)
@@ -224,11 +278,21 @@ def get_DockerWorker(mod_param, docker_api_version='1.40'):
         return dw
 
 
+def inject_env_when_create_container(container_data):
+    container_env = container_data.get('environment', dict())
+    container_svc_name = container_data.get('name').replace('_', '-')
+    container_env.update({'KOLLA_SERVICE_NAME': container_svc_name})
+    container_data['environment'] = container_env
+
+
 class TestMainModule(base.BaseTestCase):
 
     def setUp(self):
         super(TestMainModule, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options['params']['common_options'] = \
+            FAKE_DATA_COMMON_OPTS
 
     @mock.patch("kolla_docker.traceback.format_exc")
     @mock.patch("kolla_docker_worker.get_docker_client")
@@ -284,12 +348,16 @@ class TestContainer(base.BaseTestCase):
     def setUp(self):
         super(TestContainer, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options['params']['common_options'] = \
+            FAKE_DATA_COMMON_OPTS
 
     def test_create_container_without_dimensions(self):
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
 
     def test_create_container_with_dimensions(self):
@@ -298,6 +366,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
         self.fake_data['params'].pop('dimensions')
         self.fake_data['params']['host_config']['blkio_weight'] = '10'
@@ -317,6 +386,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.dw.module.exit_json.assert_called_once_with(
             failed=True, msg=repr("Unsupported dimensions"),
             unsupported_dimensions=set(['random']))
@@ -328,6 +398,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
         expected_args = {'command', 'detach', 'environment', 'host_config',
                          'healthcheck', 'image', 'labels', 'name', 'tty',
@@ -341,6 +412,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
         self.assertEqual(['/tmp'],  # nosec: B108
                          self.dw.dc.create_host_config.call_args[1]['tmpfs'])
@@ -351,6 +423,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config = mock.MagicMock(
             return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
+        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
         self.assertFalse(self.dw.dc.create_host_config.call_args[1]['tmpfs'])
 
@@ -370,6 +443,7 @@ class TestContainer(base.BaseTestCase):
                                              new_container]
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
         self.dw.create_container = mock.MagicMock()
+        inject_env_when_create_container(self.fake_data['params'])
         self.dw.start_container()
         self.assertFalse(self.dw.changed)
         self.dw.create_container.assert_called_once_with()
@@ -395,6 +469,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.check_container_differs = mock.MagicMock(return_value=True)
         self.dw.dc.remove_container = mock.MagicMock()
         self.dw.create_container = mock.MagicMock()
+        inject_env_when_create_container(self.fake_data['params'])
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
         self.dw.dc.remove_container.assert_called_once_with(
@@ -518,6 +593,45 @@ class TestContainer(base.BaseTestCase):
             'my_container', timeout=10)
         self.dw.module.fail_json.assert_not_called()
 
+    def test_stop_container_graceful_timeout(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'stop_container',
+                                    'graceful_timeout': 45})
+        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.stop_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=45)
+        self.dw.module.fail_json.assert_not_called()
+
+    def test_stop_container_common_opts(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'stop_container',
+                                    'common_options': FAKE_DATA_COMMON_OPTS})
+        self.dw.dc.containers.return_value = \
+            self.fake_data_with_common_options['containers']
+        self.dw.stop_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=60)
+        self.dw.module.fail_json.assert_not_called()
+
+    def test_stop_container_common_opts_graceful_timeout_override(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'stop_container',
+                                    'common_options': FAKE_DATA_COMMON_OPTS,
+                                    'graceful_timeout': 30})
+        self.dw.dc.containers.return_value = \
+            self.fake_data_with_common_options['containers']
+        self.dw.stop_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=30)
+        self.dw.module.fail_json.assert_not_called()
+
     def test_stop_container_already_stopped(self):
         self.dw = get_DockerWorker({'name': 'exited_container',
                                     'action': 'stop_container'})
@@ -589,6 +703,60 @@ class TestContainer(base.BaseTestCase):
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
         self.dw.systemd.restart.assert_called_once_with()
+
+    def test_restart_container_graceful_timeout(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'restart_container',
+                                    'graceful_timeout': 45})
+        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.fake_data['container_inspect'].update(
+            self.fake_data['containers'][0])
+        self.dw.dc.inspect_container.return_value = (
+            self.fake_data['container_inspect'])
+        self.dw.restart_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.inspect_container.assert_called_once_with('my_container')
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=45)
+        self.dw.dc.start.assert_called_once_with('my_container')
+
+    def test_restart_container_common_opts(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'restart_container',
+                                    'common_options': FAKE_DATA_COMMON_OPTS})
+        self.dw.dc.containers.return_value = \
+            self.fake_data_with_common_options['containers']
+        self.fake_data_with_common_options['container_inspect'].update(
+            self.fake_data_with_common_options['containers'][0])
+        self.dw.dc.inspect_container.return_value = (
+            self.fake_data_with_common_options['container_inspect'])
+        self.dw.restart_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.inspect_container.assert_called_once_with('my_container')
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=60)
+        self.dw.dc.start.assert_called_once_with('my_container')
+
+    def test_restart_container_common_opts_graceful_timeout_override(self):
+        self.dw = get_DockerWorker({'name': 'my_container',
+                                    'action': 'restart_container',
+                                    'common_options': FAKE_DATA_COMMON_OPTS,
+                                    'graceful_timeout': 30})
+        self.dw.dc.containers.return_value = \
+            self.fake_data_with_common_options['containers']
+        self.fake_data_with_common_options['container_inspect'].update(
+            self.fake_data_with_common_options['containers'][0])
+        self.dw.dc.inspect_container.return_value = (
+            self.fake_data_with_common_options['container_inspect'])
+        self.dw.restart_container()
+
+        self.assertTrue(self.dw.changed)
+        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.inspect_container.assert_called_once_with('my_container')
+        self.dw.dc.stop.assert_called_once_with('my_container', timeout=30)
+        self.dw.dc.start.assert_called_once_with('my_container')
 
     def test_restart_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake-container',
@@ -1137,6 +1305,9 @@ class TestAttrComp(base.BaseTestCase):
     def setUp(self):
         super(TestAttrComp, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options = copy.deepcopy(FAKE_DATA)
+        self.fake_data_with_common_options['params']['common_options'] = \
+            FAKE_DATA_COMMON_OPTS
 
     def test_compare_cap_add_neg(self):
         container_info = {'HostConfig': dict(CapAdd=['data'])}
