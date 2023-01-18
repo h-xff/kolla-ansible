@@ -16,6 +16,23 @@
       "message": "module_dict_default \u003d {\"some_option\": \"some_default_value\"}\nuser_common_options_dict \u003d \"{\"some_option\" : \"some_user_defined_value\"}\"\n\nCurrent buggy code is doing this : \n\nResult :   {\"some_option\" : \"some_default_value\"}   \n\ninsted of \n\nResult : {\"some_option\" : \"some_user_defined_value\"}",
       "revId": "70d68962364e47072df82d38f93319aa39cf99fa",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a590071_d5c244f2",
+        "filename": "ansible/library/kolla_docker.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 357,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-01-18T09:47:18Z",
+      "side": 1,
+      "message": "This suggests common_options takes precedence over module parameters? That seems wrong to me.\n\nThe precedence should be:\n\nprovided module arguments \u003e common options \u003e module parameter defaults\n\nI think the problem with the current logic is that if a parameter default is not None, then it overrides any common options.\n\nProbably the \"correct\" way to do this is using module defaults https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_module_defaults.html. It would make site.yml more verbose though.",
+      "revId": "70d68962364e47072df82d38f93319aa39cf99fa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
