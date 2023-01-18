@@ -76,6 +76,19 @@ the value of ``kolla_internal_fqdn`` in RegionOne:
        username: "{{ keystone_admin_user }}"
        password: "{{ keystone_admin_password }}"
        user_domain_name: "{{ default_user_domain_name }}"
+       project_name: "{{ keystone_admin_project }}"
+       domain_name: "default"
+
+Or using the system scope token which is supported by Ironic and keystone
+only. Rest all other OpenStack service does not support system scope.
+
+.. code-block:: yaml
+
+   openstack_auth:
+       auth_url: "{{ keystone_internal_url }}"
+       username: "{{ keystone_admin_user }}"
+       password: "{{ keystone_admin_password }}"
+       user_domain_name: "{{ default_user_domain_name }}"
        system_scope: "all"
 
 .. note::
