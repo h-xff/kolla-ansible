@@ -31,6 +31,7 @@
     zone: "{{ external_api_firewalld_zone }}"
   become: true
   when:
+    - kolla_action != "config"
     - enable_haproxy | bool
     - item.value.enabled | bool
     - item.value.port is defined
