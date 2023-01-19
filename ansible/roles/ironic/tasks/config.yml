@@ -170,7 +170,7 @@
   vars:
     service: "{{ ironic_services['ironic-tftp'] }}"
   copy:
-    src: "{{ node_custom_config }}/ironic/{{ item }}"
+    src: "{{ ironic_agent_files_directory }}/ironic/{{ item }}"
     dest: "{{ node_config_directory }}/ironic-tftp/{{ item }}"
     mode: "0660"
   become: true
@@ -191,7 +191,7 @@
   vars:
     service: "{{ ironic_services['ironic-http'] }}"
   copy:
-    src: "{{ node_custom_config }}/ironic/{{ item }}"
+    src: "{{ ironic_agent_files_directory }}/ironic/{{ item }}"
     dest: "{{ node_config_directory }}/ironic-http/{{ item }}"
     mode: "0660"
   become: true
@@ -249,7 +249,7 @@
       - ironic-api
       - ironic-conductor
   template:
-    src: "{{ ironic_policy_file_path }}"
+    src: "{{ ironic_policy_files_directory }}"
     dest: "{{ node_config_directory }}/{{ item.key }}/{{ ironic_policy_file }}"
     mode: "0660"
   become: true
