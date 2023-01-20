@@ -1,10 +1,25 @@
 ---
-- name: Check nova upgrade status
+- name: Running Nova API upgrade checks container
+  vars:
+    nova_api: "{{ nova_services['nova-api'] }}"
   become: true
-  command: "{{ kolla_container_engine }} exec -t nova_api nova-status upgrade check"
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ nova_api.image }}"
+    name: "nova_api_upgrade_checks"
+    labels:
+      UPGRADE:
+    command: >
+      bash -c "sudo -E kolla_set_configs && nova-status upgrade check"
+    restart_policy: no
+    volumes: "{{ nova_api_default_volumes }}"
+  run_once: True
   register: nova_upgrade_check_stdout
-  when: inventory_hostname == groups['nova-api'][0]
-  failed_when: false
+  delegate_to: "{{ groups['nova-api'][0] }}"
 
 - name: Upgrade status check result
   fail:
