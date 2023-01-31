@@ -1,0 +1,147 @@
+---
+- name: Get agent ID
+  become: true
+  kolla_toolbox:
+    module_name: command
+    module_args: >-
+      openstack
+      --os-interface internal
+      --os-auth-url {{ openstack_auth.auth_url }}
+      --os-identity-api-version 3
+      --os-project-domain-name {{ openstack_auth.domain_name }}
+      --os-project-name {{ openstack_auth.project_name }}
+      --os-username {{ openstack_auth.username }}
+      --os-password {{ openstack_auth.password }}
+      --os-user-domain-name {{ openstack_auth.user_domain_name }}
+      --os-region-name {{ openstack_region_name }}
+      {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+      network agent list --agent-type l3 --host {{ inventory_hostname }} -f value -c ID
+  register: l3_agent_id
+  failed_when: l3_agent_id.stdout == ""
+  when: neutron_l3_agent_graceful_failover | bool
+
+- name: Wait for routers to be synced on foreign network node l3 agents
+  become: true
+  kolla_toolbox:
+    module_name: command
+    module_args: |
+      /usr/bin/python3 -c '
+      import os
+      import sys
+
+      for f in os.scandir("/opt/ansible/lib"):
+          if f.is_dir() and f.name.startswith("python"):
+              sys.path.append(f.path  + "/site-packages")
+
+      import openstack
+
+      this_agent_id = "{{ l3_agent_id.stdout }}"
+
+      client = openstack.connection.Connection(
+          interface="internal",
+          identity_api_version="3",
+          region_name="{{ openstack_region_name }}",
+          auth=dict(
+            auth_url="{{ openstack_auth.auth_url }}",
+            project_domain_name="{{ openstack_auth.domain_name }}",
+            project_name="{{ openstack_auth.project_name }}",
+            username="{{ openstack_auth.username }}",
+            password="{{ openstack_auth.password }}",
+            user_domain_name="{{ openstack_auth.user_domain_name }}"
+          )
+      )
+      l3_agent_synced = [
+          len([
+              router
+              for router in client.network.agent_hosted_routers(agent)
+                  if router.is_admin_state_up
+          ]) <= client.network.get_agent(agent).configuration["routers"]
+          for agent in client.network.agents()
+              if agent.agent_type == "L3 agent"
+                 and agent.id != this_agent_id
+                 and (agent.configuration["agent_mode"] == "dvr_snat" or agent.configuration["agent_mode"] == "legacy")
+      ]
+      if not all(l3_agent_synced):
+          sys.exit(1)
+      '
+  register: router_ha
+  until: router_ha.rc == 0
+  retries: 30
+  delay: 10
+  when: neutron_l3_agent_graceful_failover | bool
+
+- name: Disable agent
+  become: true
+  kolla_toolbox:
+    module_name: command
+    module_args: >-
+      openstack
+      --os-interface internal
+      --os-auth-url {{ openstack_auth.auth_url }}
+      --os-identity-api-version 3
+      --os-project-domain-name {{ openstack_auth.domain_name }}
+      --os-project-name {{ openstack_auth.project_name }}
+      --os-username {{ openstack_auth.username }}
+      --os-password {{ openstack_auth.password }}
+      --os-user-domain-name {{ openstack_auth.user_domain_name }}
+      --os-region-name {{ openstack_region_name }}
+      {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+      network agent set --disable {{ l3_agent_id.stdout }}
+  when: neutron_l3_agent_graceful_failover | bool
+
+- name: Wait for router termination on agent
+  become: true
+  kolla_toolbox:
+    module_name: command
+    module_args: >-
+      openstack
+      --os-interface internal
+      --os-auth-url {{ openstack_auth.auth_url }}
+      --os-identity-api-version 3
+      --os-project-domain-name {{ openstack_auth.domain_name }}
+      --os-project-name {{ openstack_auth.project_name }}
+      --os-username {{ openstack_auth.username }}
+      --os-password {{ openstack_auth.password }}
+      --os-user-domain-name {{ openstack_auth.user_domain_name }}
+      --os-region-name {{ openstack_region_name }}
+      {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+      network agent show -f json {{ l3_agent_id.stdout }}
+  register: l3_agent_show
+  until: (l3_agent_show.stdout | from_json).configuration.routers | int == 0
+  retries: 30
+  delay: 10
+  when: neutron_l3_agent_graceful_failover | bool
+
+- name: Restart neutron-l3-agent container
+  vars:
+    service_name: "neutron-l3-agent"
+    service: "{{ neutron_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    environment: "{{ service.environment }}"
+    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions: "{{ service.dimensions }}"
+    privileged: "{{ service.privileged | default(False) }}"
+
+- name: Enable agent
+  become: true
+  kolla_toolbox:
+    module_name: command
+    module_args: >-
+      openstack
+      --os-interface internal
+      --os-auth-url {{ openstack_auth.auth_url }}
+      --os-identity-api-version 3
+      --os-project-domain-name {{ openstack_auth.domain_name }}
+      --os-project-name {{ openstack_auth.project_name }}
+      --os-username {{ openstack_auth.username }}
+      --os-password {{ openstack_auth.password }}
+      --os-user-domain-name {{ openstack_auth.user_domain_name }}
+      --os-region-name {{ openstack_region_name }}
+      {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
+      network agent set --enable {{ l3_agent_id.stdout }}
+  when: neutron_l3_agent_graceful_failover | bool
