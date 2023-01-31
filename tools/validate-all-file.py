@@ -127,7 +127,11 @@ def check_json_j2():
             'api_interface_address': '',
             'kolla_internal_fqdn': '',
             'octavia_provider_drivers': '',
+<<<<<<< HEAD   (f01896 RabbitMQ: Support setting ha-promote-on-shutdown)
             'storage_interface': 'storage_interface',
+=======
+            'rabbitmq_ha_replica_count': 2,
+>>>>>>> CHANGE (743d1a Add flag to change RabbitMQ ha-mode definition)
         }
         data = template.render(**context)
         json.loads(data)
