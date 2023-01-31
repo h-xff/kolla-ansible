@@ -426,21 +426,6 @@
   notify:
     - "Restart {{ service_name }} container"
 
-- name: Copy neutron-l3-agent-wrapper script
-  become: true
-  vars:
-    service_name: "neutron-l3-agent"
-    service: "{{ neutron_services[service_name] }}"
-  template:
-    src: neutron-l3-agent-wrapper.sh.j2
-    dest: "{{ node_config_directory }}/{{ service_name }}/neutron-l3-agent-wrapper.sh"
-    mode: "0770"
-  when:
-    - service.enabled | bool
-    - service.host_in_groups | bool
-  notify:
-    - "Restart {{ service_name }} container"
-
 - name: Copying over extra ml2 plugins
   become: true
   vars:

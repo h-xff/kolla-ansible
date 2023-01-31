@@ -134,26 +134,18 @@
   listen: Restart neutron-l3-agent container
 
 - name: Restart running neutron-l3-agent container
-  vars:
-    service_name: "neutron-l3-agent"
-    service: "{{ neutron_services[service_name] }}"
-  become: true
-  kolla_docker:
-    action: "recreate_or_restart_container"
-    common_options: "{{ docker_common_options }}"
-    name: "{{ service.container_name }}"
-    image: "{{ service.image }}"
-    environment: "{{ service.environment }}"
-    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
-    dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
-    healthcheck: "{{ service.healthcheck | default(omit) }}"
+  include_tasks: restart_neutron_l3_agent.yml
   when:
     - kolla_action != "config"
-    - inventory_hostname == item
-  loop: "{{ groups['neutron_l3_agent_running_True'] | default([]) }}"
-  loop_control:
-    pause: "{{ neutron_l3_agent_failover_delay }}"
+    - groups['neutron_l3_agent_running_True'] is defined
+    - inventory_hostname in groups['neutron_l3_agent_running_True']
+    - inventory_hostname in groups['network'] and groups.network.index(inventory_hostname) % 3 == item
+      or
+      inventory_hostname in groups['compute'] and item == 0
+  loop:
+    - 0
+    - 1
+    - 2
   listen: Restart neutron-l3-agent container
 
 - name: Restart neutron-sriov-agent container

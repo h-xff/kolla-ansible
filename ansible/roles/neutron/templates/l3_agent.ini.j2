@@ -12,6 +12,10 @@ agent_mode = legacy
 {% endif %}
 {% if enable_neutron_agent_ha | bool %}
 ha_vrrp_health_check_interval = 5
+{% if inventory_hostname in groups['network'] %}
+cleanup_on_shutdown = True
+graceful_shutdown_timeout = 0
+{% endif %}
 {% endif %}
 [agent]
 {% if neutron_l3_agent_extensions %}
