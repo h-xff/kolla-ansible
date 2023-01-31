@@ -2,7 +2,7 @@
 
 set -o errexit
 
-{% if enable_neutron_agent_ha | bool %}
+{% if enable_neutron_agent_ha | bool and inventory_hostname in groups['network'] %}
 # NOTE(jeffrey4l): Remove all l3 related netns in case of multiple active routers in l3 high available mode.
 neutron-netns-cleanup \
         --config-file /etc/neutron/neutron.conf \
