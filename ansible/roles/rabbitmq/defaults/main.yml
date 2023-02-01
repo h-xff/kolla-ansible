@@ -92,7 +92,17 @@ rabbitmq_ha_promote_on_shutdown:
 # If no replica count is specified, replicates across all nodes with definition
 # "ha-mode":"all". Otherwise, uses
 # "ha-mode":"exactly","ha-params":{{ rabbitmq_ha_replica_count | int }}
+<<<<<<< HEAD   (743d1a Add flag to change RabbitMQ ha-mode definition)
 rabbitmq_ha_replica_count:
+=======
+rabbitmq_server_count: "{{ groups[role_rabbitmq_groups] | length }}"
+rabbitmq_ha_replica_count: "{{ (rabbitmq_server_count | int // 2 + 1) }}"
+# If no TTL is specified, messages will not expire
+rabbitmq_message_ttl_ms:
+# If no queue expiry is specified, queues will not expire
+rabbitmq_queue_expiry_ms:
+rabbitmq_extra_config: {}
+>>>>>>> CHANGE (dae2cb Add flags for RabbitMQ message TTL & queue expiry)
 
 ####################
 # Plugins
