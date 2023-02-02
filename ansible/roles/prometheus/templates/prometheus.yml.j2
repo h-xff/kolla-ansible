@@ -147,7 +147,8 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: '{{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_blackbox_exporter_port }}'
+{% set index = groups['prometheus'].index(inventory_hostname) %}
+        replacement: {{ 'api' | kolla_address(groups['prometheus-blackbox-exporter'][index % (groups['prometheus-blackbox-exporter'] | length)]) | put_address_in_context('url') }}:{{ prometheus_blackbox_exporter_port }}
 {% endif %}
 
 {% if enable_prometheus_libvirt_exporter | bool %}
