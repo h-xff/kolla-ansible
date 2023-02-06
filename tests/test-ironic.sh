@@ -5,6 +5,7 @@ set -o errexit
 set -o pipefail
 
 # Enable unbuffered output for Ansible in Jenkins.
+#
 export PYTHONUNBUFFERED=1
 
 function test_ironic_logged {
