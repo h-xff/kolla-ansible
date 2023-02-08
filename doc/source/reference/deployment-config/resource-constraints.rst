@@ -25,7 +25,6 @@ The resources currently supported by Kolla Ansible are:
     mem_limit
     mem_reservation
     memswap_limit
-    kernel_memory
     blkio_weight
     ulimits
 

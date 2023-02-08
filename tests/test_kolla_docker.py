@@ -1454,7 +1454,7 @@ class TestAttrComp(base.BaseTestCase):
             'blkio_weight': 10, 'mem_limit': 30}
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1466,7 +1466,7 @@ class TestAttrComp(base.BaseTestCase):
             'blkio_weight': 10}
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 10,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1478,7 +1478,7 @@ class TestAttrComp(base.BaseTestCase):
             'blki_weight': 0}
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1492,7 +1492,7 @@ class TestAttrComp(base.BaseTestCase):
         self.fake_data['params']['dimensions'] = dict()
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '1', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1508,7 +1508,7 @@ class TestAttrComp(base.BaseTestCase):
         # Ideally it should return True stating that the docker
         # dimensions have been changed.
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 10, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 10, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 10,
             'Ulimits': []}
@@ -1524,7 +1524,7 @@ class TestAttrComp(base.BaseTestCase):
         # Ideally it should return True stating that the docker
         # dimensions have been changed.
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1557,7 +1557,7 @@ class TestAttrComp(base.BaseTestCase):
             'ulimits': {'nofile': {'soft': 131072, 'hard': 131072}}}
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
@@ -1571,7 +1571,7 @@ class TestAttrComp(base.BaseTestCase):
                                 soft=131072, hard=131072)
         container_info = dict()
         container_info['HostConfig'] = {
-            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpuPeriod': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': [ulimits_nofile]}
