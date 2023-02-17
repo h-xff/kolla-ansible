@@ -44,6 +44,8 @@ EOF
     deactivate
     source ~/openstackclient-venv/bin/activate
 
+    sudo docker ps -a
+    date
     # Create an instance, and check that its name resolves.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net dns-test --wait
     attempt=1
@@ -56,9 +58,14 @@ EOF
         if [[ $attempt -eq 10 ]]; then
             echo "Failed to resolve dns-test.example.org."
             openstack recordset list ${ZONE_ID}
+            openstack port show $(openstack port list --server dns-test  -c 'ID'  -f value)
+            openstack zone show ${ZONE_ID}
+            openstack server show dns-test
+            openstack server delete dns-test
             exit 1
         fi
         sleep 10
+        sudo docker ps -a | grep designate
     done
 }
 
