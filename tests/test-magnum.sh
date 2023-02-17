@@ -44,6 +44,7 @@ EOF
     deactivate
     source ~/openstackclient-venv/bin/activate
 
+    sudo docker ps -a
     # Create an instance, and check that its name resolves.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net dns-test --wait
     attempt=1
