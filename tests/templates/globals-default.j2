@@ -13,7 +13,10 @@ kolla_base_distro: "{{ base_distro }}"
 # Zed dropped install_type so we have it only on upgrades
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
+{% if scenario != "magnum" %}
 docker_restart_policy: "no"
+{% endif %}
+
 docker_custom_config:
   debug: true
   registry-mirrors:
