@@ -44,6 +44,10 @@ EOF
     deactivate
     source ~/openstackclient-venv/bin/activate
 
+    #It appears that designate_sink container is not being restarted by the reconfigure action,
+    # here we force stop and start the designate_sink container
+    sudo docker stop designate_sink
+    sudo docker start designate_sink
     # Create an instance, and check that its name resolves.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net dns-test --wait
     attempt=1
