@@ -121,4 +121,10 @@
         - "{{ node_custom_config }}/cinder/cinder-volume/nfs_shares"
         - "{{ node_custom_config }}/cinder/{{ inventory_hostname }}/nfs_shares"
       skip: "{{ not enable_cinder_backend_nfs | bool }}"
+<<<<<<< PATCH SET (1783d2 Drop Cinder HNAS support)
+  when: inventory_hostname in groups['cinder-volume']
+  notify:
+    - Restart cinder-volume container
+=======
   when: service | service_enabled_and_mapped_to_host
+>>>>>>> BASE      (3dae9a Fix variable name in globals.yml for enabling the memcached_)
