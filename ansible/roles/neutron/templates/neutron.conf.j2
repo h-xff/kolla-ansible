@@ -2,6 +2,10 @@
 [DEFAULT]
 debug = {{ neutron_logging_debug }}
 
+{% if service_name == 'neutron-l3-agent' | bool %}
+graceful_shutdown_timeout = {{ neutron_l3_agent_graceful_timeout }}
+{% endif %}
+
 log_dir = /var/log/kolla/neutron
 
 # NOTE(elemoine): set use_stderr to False or the logs will also be sent to

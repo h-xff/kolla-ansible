@@ -147,6 +147,9 @@ containerd_grpc_gid: 42463
 # Timeout after Docker sends SIGTERM before sending SIGKILL.
 docker_graceful_timeout: 60
 
+# Timeout in seconds after sending SIGTERM before sending SIGKILL for Neutron L3 agents.
+neutron_l3_agent_graceful_timeout: "{{ '300' if enable_neutron_agent_ha else docker_graceful_timeout }}"
+
 # Common options used throughout Docker
 docker_common_options:
   auth_email: "{{ docker_registry_email }}"

@@ -139,6 +139,20 @@ The default value is 0. A nonzero starting value would only result in
 outages if the failover time was greater than the delay, which would be more
 difficult to diagnose than consistent behaviour.
 
+Adding more HA routers will also increase the time it takes the L3 agent
+container to shut down. The timeout for containers to stop gracefully is managed
+with ``docker_graceful_timeout``, which is set at 60 seconds by default. The
+shutdown process can take as long as 10 seconds per HA router. Because of this
+the timeout for the L3 agent container is governed separately by:
+
+.. code-block:: yaml
+
+   neutron_l3_agent_graceful_timeout:
+
+Which is an integer number of seconds. The default is 300 seconds (5 minutes) when
+``enable_neutron_agent_ha`` is enabled and the same as
+``docker_graceful_timeout`` otherwise.
+
 OVN (ml2/ovn)
 ~~~~~~~~~~~~~
 
