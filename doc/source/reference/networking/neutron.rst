@@ -139,6 +139,15 @@ The default value is 0. A nonzero starting value would only result in
 outages if the failover time was greater than the delay, which would be more
 difficult to diagnose than consistent behaviour.
 
+Adding more HA routers will also increase the time it takes the l3 agent
+container to shut down. The default timeout for containers to stop gracefully is
+60 seconds. The shutdown process can take as long as 10 seconds per HA router.
+It is therefore often sensible to also assign a higher value to:
+
+.. code-block:: yaml
+
+   docker_graceful_timeout:
+
 OVN (ml2/ovn)
 ~~~~~~~~~~~~~
 
