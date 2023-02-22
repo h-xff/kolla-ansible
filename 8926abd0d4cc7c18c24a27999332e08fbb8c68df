@@ -53,6 +53,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8229876b_239cdd1d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 30911
+      },
+      "writtenOn": "2023-02-22T16:33:56Z",
+      "side": 1,
+      "message": "My main motivation was to remove the cleanup script, because it introduces a delay in router reconciliation after the container was started. I think this complicates restarting the agents sequentially, which should be done to avoid disrupting any connections.\nI agree that there should be some guard against unclean shutdowns. At some point I tried introducing a stop-start procedure with the cleanup script running in between, depending on the exit code of the container. I could not get that to work properly and without any loss of connectivity however, so I gave up on that for now.\nMaybe keeping the wrapper is actually the best option\n\nDuring my tests I stumbled upon some caveats, which might be relevant\n* With DVR, l3 agents on compute nodes in `neutron_compute_dvr_mode` should not have `cleanup_on_shutdown \u003d True`, because they are not HA and cleanup will thus lead to loss of connectivity for instances with floating IPs on the agent\u0027s node\n* With DVR, l3 agents on compute nodes may be restarted in parallel to save time for the same reason as above\n* I could not get the restart handler to run sequentially without moving the restart into its own task using an `include_tasks` statement in the handler. Have you verified that this actually works?\n* When some l3 agents were stopped, there might still be loss of connectivity while one agent is gracefully shutting down and the other one is still reconciling after being started. For this scenario `neutron_l3_agent_failover_delay` is still necessary\n\nI am really interested in having kolla-ansible deployments without any connection loss, so if I can be of any help (e.g. testing) just let me know.",
+      "parentUuid": "66c570f9_69b51064",
+      "revId": "8926abd0d4cc7c18c24a27999332e08fbb8c68df",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d749c607_e705160d",
