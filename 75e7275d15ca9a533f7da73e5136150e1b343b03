@@ -16,6 +16,23 @@
       "message": "Set redis as first option in groups vars for masakari coordination as I tested it locally and moreover there is same option for designate and cinder.",
       "revId": "75e7275d15ca9a533f7da73e5136150e1b343b03",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f80f3d67_a7b7c762",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 29268
+      },
+      "writtenOn": "2023-02-26T19:13:25Z",
+      "side": 1,
+      "message": "If kolla_enable_tls_external is true, then the internal protocol is https.. however without a ca_cert option being passed, etcd3gw won\u0027t know about the cert and will fail communicating with haproxy\n\nYou\u0027ll probably want to use something like this\n\n{% if kolla_enable_tls_external | bool %}\nbackend_url \u003d etcd3+{{ internal_protocol }}://{{ kolla_internal_fqdn }}:{{ etcd_client_port }}?ca_cert\u003d{{ openstack_cacert }}\n{% else %}\nbackend_url \u003d etcd3+{{ internal_protocol }}://{{ kolla_internal_vip_address }}:{{ etcd_client_port }}\n{% endif %}\n\n",
+      "revId": "75e7275d15ca9a533f7da73e5136150e1b343b03",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
