@@ -1,6 +1,12 @@
 ---
 - include_tasks: pkg_{{ ansible_os_family | lower }}.yml
 
+- name: Install cephadm
+  package:
+    name: cephadm
+    state: present
+  become: True
+
 - name: Ensure /etc/ceph exists
   file:
     path: /etc/ceph
@@ -36,15 +42,13 @@
     mon_ip: "{{ hostvars[inventory_hostname]['ansible_'+api_interface_name].ipv4.address }}"
   command:
     cmd: >
-         cephadm
-         --docker
-         bootstrap
+         cephadm bootstrap
          --ssh-private-key=/etc/ceph/cephadm.id
          --ssh-public-key=/etc/ceph/cephadm.pub
          --skip-monitoring-stack
          --skip-dashboard
          --skip-firewalld
-         --mon-ip {{ mon_ip }}
+         --mon-addrv='[v2:{{ mon_ip }}:3300,v1:{{ mon_ip }}:6789]'
   become: True
   register: cephadm_bootstrap_output
 
@@ -70,7 +74,7 @@
   command:
     cmd: >
          cephadm shell --
-         bash -x /var/run/ceph/commands.sh
+         bash /var/run/ceph/commands.sh
   become: True
 
 # TODO(mnasiadka): Fix merge_configs to support tabs
