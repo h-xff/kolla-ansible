@@ -30,7 +30,14 @@
             "path": "/var/lib/fluentd/data",
             "owner": "{{ fluentd_user }}:{{ fluentd_user }}",
             "recurse": true
+        },
+{% if enable_fluentd_systemd | bool %}
+        {
+            "path": "/var/log/journal",
+            "owner": "{{ fluentd_user }}:{{ fluentd_user }}",
+            "recurse": true
         }
+{% endif %}
     ]
 
 }
