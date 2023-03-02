@@ -3,6 +3,7 @@
     - name: Get container facts
       become: true
       kolla_container_facts:
+<<<<<<< HEAD   (fb71fb Merge "Add note about removing leading tabs in ceph.conf fil)
         name:
           - "{{ service.container_name }}"
       register: container_facts
@@ -15,6 +16,20 @@
           changed_when: false
 
         # NOTE(dszumski): This can be removed in the Zed cycle
+=======
+        container_engine: "{{ kolla_container_engine }}"
+        name:
+          - "{{ service.container_name }}"
+      register: container_facts
+
+    - block:
+        - name: List RabbitMQ policies
+          become: true
+          command: "docker exec {{ service.container_name }} rabbitmqctl list_policies --silent"
+          register: rabbitmq_policies
+          changed_when: false
+
+>>>>>>> CHANGE (6221bf Remove RabbitMQ ha-all policy when not required)
         - name: Remove ha-all policy from RabbitMQ
           become: true
           command: "docker exec {{ service.container_name }} rabbitmqctl clear_policy ha-all"
