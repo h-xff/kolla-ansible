@@ -16,6 +16,7 @@
   when: inventory_hostname in groups[role_rabbitmq_groups]
   register: rabbitmq_differs
 
+<<<<<<< HEAD   (590082 Merge "opensearch: default dashboards tag to opensearch_tag")
 - name: List RabbitMQ policies
   vars:
     service_name: "rabbitmq"
@@ -38,6 +39,11 @@
   when:
     - "'ha-all' in rabbitmq_policies.stdout"
   run_once: true
+=======
+- include_tasks: remove-ha-all-policy.yml
+  when:
+    - not om_enable_rabbitmq_high_availability | bool
+>>>>>>> CHANGE (3dfca5 Remove RabbitMQ ha-all policy when not required)
 
 - import_tasks: config.yml
 
