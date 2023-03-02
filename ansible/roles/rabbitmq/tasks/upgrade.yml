@@ -27,7 +27,6 @@
   register: rabbitmq_policies
   changed_when: false
 
-# NOTE(dszumski): This can be removed in the Zed cycle
 - name: Remove ha-all policy from RabbitMQ
   vars:
     service_name: "rabbitmq"
@@ -36,6 +35,7 @@
   command: "docker exec {{ service.container_name }} rabbitmqctl clear_policy ha-all"
   delegate_to: "{{ groups[role_rabbitmq_groups] | first }}"
   when:
+    - not om_enable_rabbitmq_high_availability | bool
     - "'ha-all' in rabbitmq_policies.stdout"
   run_once: true
 
