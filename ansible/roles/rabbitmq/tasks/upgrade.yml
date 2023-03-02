@@ -1,4 +1,5 @@
 ---
+<<<<<<< HEAD   (33891c Merge "opensearch: default dashboards tag to opensearch_tag")
 # NOTE(pbourke): These tasks perform a 'full stop upgrade', which is necessary when moving between
 # major releases. In future kolla-ansible releases we may be able to change this to a rolling
 # restart. For info on this process see https://www.rabbitmq.com/upgrade.html
@@ -15,6 +16,11 @@
     environment: "{{ service.environment }}"
   when: inventory_hostname in groups[role_rabbitmq_groups]
   register: rabbitmq_differs
+=======
+- include_tasks: remove-ha-all-policy.yml
+  when:
+    - not om_enable_rabbitmq_high_availability | bool
+>>>>>>> CHANGE (c85b64 Remove RabbitMQ ha-all policy when not required)
 
 - import_tasks: config.yml
 
