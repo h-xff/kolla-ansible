@@ -32,9 +32,9 @@ function test_designate {
     mkdir -p /etc/kolla/config/designate/
     cat << EOF > /etc/kolla/config/designate/designate-sink.conf
 [handler:nova_fixed]
-zone_id = ${ZONE_ID}
+zone_id = "${ZONE_ID}"
 [handler:neutron_floatingip]
-zone_id = ${ZONE_ID}
+zone_id = "${ZONE_ID}"
 EOF
 
     RAW_INVENTORY=/etc/kolla/inventory

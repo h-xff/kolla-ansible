@@ -59,7 +59,7 @@ connection = mysql+pymysql://{{ designate_database_user }}:{{ designate_database
 max_retries = 10
 idle_timeout = 3600
 
-{% if service_name == 'designate-sink' and designate_enable_notifications_sink | bool %}
+{% if designate_enable_notifications_sink | bool %}
 [service:sink]
 enabled_notification_handlers = nova_fixed, neutron_floatingip
 workers = {{ designate_sink_workers }}
