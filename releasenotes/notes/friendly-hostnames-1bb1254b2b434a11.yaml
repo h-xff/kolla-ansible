@@ -1,0 +1,22 @@
+---
+upgrade:
+  - |
+    Replaces the instance label on prometheus metrics with the inventory
+    hostname as opposed to the ip address. The ip address is still used as
+    the target address which means that there is no issue of the hostname
+    being unresolvable.
+
+    Labelling with hostnames is disabled by default but the behaviour can be
+    changed by setting the ``prometheus_instance_label`` variable to either:
+
+    * ``None``: Instance labels will be IP addresses (default)
+
+    * ``{{ ansible_facts.hostname }}``: Instance labels will be hostnames
+
+    * ``{{ ansible_facts.nodename }}``: Instance labels will be FQDNs
+
+    Enabling this feature will result in duplicate metrics for a short time
+    whilst prometheus scrapes metrics with the new names. In future releases
+    this feature will be enabled by default. Please be sure to set the
+    ``prometheus_instance_label`` variable to ``None`` if you do not want
+    to use this feature in the future.
