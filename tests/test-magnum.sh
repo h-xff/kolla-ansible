@@ -40,7 +40,9 @@ EOF
     RAW_INVENTORY=/etc/kolla/inventory
     deactivate
     source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    sudo systemctl status kolla-designate_sink-container.service
     kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &> /tmp/logs/ansible/reconfigure-designate
+    sudo systemctl status kolla-designate_sink-container.service
     deactivate
     source ~/openstackclient-venv/bin/activate
 
