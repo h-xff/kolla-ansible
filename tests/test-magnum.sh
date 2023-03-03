@@ -41,6 +41,7 @@ EOF
     deactivate
     source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
     kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &> /tmp/logs/ansible/reconfigure-designate
+    sudo docker restart designate_sink
     deactivate
     source ~/openstackclient-venv/bin/activate
 
