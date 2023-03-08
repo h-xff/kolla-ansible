@@ -78,8 +78,11 @@
 - name: Copy over ceph.conf
   vars:
     service: "{{ nova_cell_services[item] }}"
+    paths:
+      - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/ceph.conf"
+      - "{{ node_custom_config }}/nova/ceph.conf"
   template:
-    src: "{{ node_custom_config }}/nova/ceph.conf"
+    src: "{{ lookup('first_found', paths) }}"
     dest: "{{ node_config_directory }}/{{ item }}/"
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
@@ -106,8 +109,12 @@
       become: true
 
     - name: Copy over ceph.conf (host libvirt)
+      vars:
+        paths:
+          - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/ceph.conf"
+          - "{{ node_custom_config }}/nova/ceph.conf"
       template:
-        src: "{{ node_custom_config }}/nova/ceph.conf"
+        src: "{{ lookup('first_found', paths) }}"
         dest: "/etc/ceph/ceph.conf"
         owner: "root"
         group: "root"
