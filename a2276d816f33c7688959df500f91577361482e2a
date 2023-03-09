@@ -34,6 +34,24 @@
       "parentUuid": "d1f31883_69737ebb",
       "revId": "a2276d816f33c7688959df500f91577361482e2a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "27535816_21e9590c",
+        "filename": "ansible/roles/nova-cell/defaults/main.yml",
+        "patchSetId": 52
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 34311
+      },
+      "writtenOn": "2023-03-09T10:31:18Z",
+      "side": 1,
+      "message": "Good question.\nThis is snipped is from my other project:\n\nIn systemd style:\n\nExecStart\u003d/usr/bin/podman run --rm --network host \\\n          --conmon-pidfile /%t/%n/%n.pid --cidfile /%t/%n/%n.cid \\\n          --mount type\u003dbind,source\u003d/var/lib/nova,target\u003d/var/lib/nova \\\n          --mount type\u003dbind,source\u003d/var/lib/libvirt,target\u003d/var/lib/libvirt \\\n          --mount type\u003dbind,source\u003d/etc/libvirt/qemu,target\u003d/etc/libvirt/qemu \\\n          --mount type\u003dbind,source\u003d/var/log/libvirt,target\u003d/var/log/libvirt \\\n          --mount type\u003dbind,source\u003d/var/log/console_logs,target\u003d/var/log/console_logs \\\n          --mount type\u003dbind,source\u003d/etc/ssl,target\u003d/etc/ssl \\\n          --mount type\u003dbind,source\u003d/lib/modules,target\u003d/lib/modules,readonly\u003dtrue \\\n          --mount type\u003dbind,source\u003d/run/netns,target\u003d/run/netns,shared \\\n          --mount type\u003dbind,source\u003d/run/lock/nova,target\u003d/run/lock/nova,shared \\\n          --mount type\u003dbind,source\u003d/run/libvirt,target\u003d/run/libvirt,shared \\\n          --mount type\u003dbind,source\u003d/run/nova,target\u003d/run/nova,shared \\\n          --mount type\u003dbind,source\u003d/run/openvswitch,target\u003d/run/openvswitch \\\n          --mount type\u003dbind,source\u003d/dev,target\u003d/dev \\\n          --mount type\u003dbind,source\u003d/sys/fs/cgroup,target\u003d/sys/fs/cgroup \\\n          --mount type\u003dbind,source\u003d/etc/libvirt/qemu.conf,target\u003d/etc/libvirt/qemu.conf \\\n          --mount type\u003dbind,source\u003d/etc/libvirt/libvirtd.conf,target\u003d/etc/libvirt/libvirtd.conf \\\n{% if use_ceph %}\n          --mount type\u003dbind,source\u003d/etc/libvirt/secrets,target\u003d/etc/libvirt/secrets \\\n          --mount type\u003dbind,source\u003d/etc/ceph/ceph.conf,target\u003d/etc/ceph/ceph.conf \\\n{% endif %}\n          --privileged \\\n          --pid\u003dhost \\\n          --cgroupns\u003dhost \\\n          --hostname \"{{ kolla_fqdn }}\" \\\n          --name %n \\\n          {{ nova_libvirt_image_full }} /usr/sbin/libvirtd --listen\n\nBasically you should mount more paths under /run individually.",
+      "parentUuid": "4a3a1995_12bc51d3",
+      "revId": "a2276d816f33c7688959df500f91577361482e2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
