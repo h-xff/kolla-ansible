@@ -39,6 +39,10 @@ listen stats
    bind {{ api_interface_address }}:{{ haproxy_stats_port }}
    mode http
    stats enable
+   {% if enable_prometheus_haproxy_exporter | bool %}
+   option http-use-htx
+   http-request use-service prometheus-exporter if { path /metrics }
+   {% endif %}
    stats uri /
    stats refresh 15s
    stats realm Haproxy\ Stats
