@@ -1,8 +1,23 @@
 ---
-- name: Copy over ceph.conf file
-  template:
-    src: "{{ node_custom_config }}/gnocchi/ceph.conf"
-    dest: "{{ node_config_directory }}/{{ item.key }}/ceph.conf"
+- name: Ensuring gnocchi service ceph config subdir exists
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}/ceph"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  with_dict: "{{ gnocchi_services }}"
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+
+- name: Copy over ceph config for Gnocchi
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/gnocchi/{{ ceph_gnocchi_conf }}"
+      - "{{ node_custom_config }}/gnocchi/{{ item.key }}/{{ ceph_gnocchi_conf }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ceph/{{ ceph_gnocchi_conf }}"
     mode: "0660"
   become: true
   when:
@@ -12,16 +27,18 @@
   notify:
     - Restart {{ item.key }} container
 
-- name: Copy over ceph gnocchi keyring
+- name: Copy over ceph Gnocchi keyrings
+  vars:
+    ceph_cluster: "{{ ceph_gnocchi_conf.split('.')[0] }}"
   template:
-    src: "{{ node_custom_config }}/gnocchi/{{ ceph_gnocchi_keyring }}"
-    dest: "{{ node_config_directory }}/{{ item.key }}/{{ ceph_gnocchi_keyring }}"
+    src: "{{ node_custom_config }}/gnocchi/{{ ceph_cluster }}.{{ ceph_gnocchi_keyring }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ceph/{{ ceph_cluster }}.{{ ceph_gnocchi_keyring }}"
     mode: "0660"
   become: true
+  with_dict: "{{ gnocchi_services }}"
   when:
     - inventory_hostname in groups[item.value.group]
     - item.value.enabled | bool
-  with_dict: "{{ gnocchi_services }}"
   notify:
     - Restart {{ item.key }} container
 
