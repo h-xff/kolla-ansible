@@ -1,4 +1,11 @@
 ---
+- name: Put RabbitMQ node into maintenance mode
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmq-upgrade drain"
+
 - name: Restart rabbitmq container
   vars:
     service_name: "rabbitmq"
