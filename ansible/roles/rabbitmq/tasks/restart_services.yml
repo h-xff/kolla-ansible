@@ -1,4 +1,9 @@
 ---
+- name: Put RabbitMQ node into maintenance mode
+  community.rabbitmq.rabbitmq_upgrade:
+    action: "drain"
+    node: "rabbit@{{ inventory_hostname }}"
+
 - name: Restart rabbitmq container
   vars:
     service_name: "rabbitmq"
