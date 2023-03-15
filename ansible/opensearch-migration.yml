@@ -1,0 +1,51 @@
+---
+- import_playbook: gather-facts.yml
+
+- name: Prechecks
+  gather_facts: false
+  hosts: localhost
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - assert:
+        that: enable_opensearch | bool
+        fail_msg: "OpenSearch is not enabled"
+    - assert:
+        that: not (enable_monasca | bool)
+        fail_msg: "Monasca is enabled, it's not supported by OpenSearch"
+    - assert:
+        that: not (enable_skydive | bool)
+        fail_msg: "Skydive is enabled, it's not supported by OpenSearch"
+    - assert:
+        that: not (enable_elasticsearch | bool)
+        fail_msg: "ElasticSearch is enabled, please disable it"
+
+- name: Migrate Elasticsearch to OpenSearch
+  gather_facts: false
+  hosts: elasticsearch
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - import_role:
+        name: elasticsearch
+        tasks_from: opensearch-migration.yml
+
+- name: Deploy OpenSearch and OpenSearch Dashboards
+  gather_facts: false
+  hosts:
+    - opensearch
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - opensearch
+
+- name: Run haproxy role
+  gather_facts: false
+  hosts:
+    - loadbalancer
+  roles:
+    - { role: loadbalancer }
+  tasks:
+    - include_role:
+        name: opensearch
+        tasks_from: loadbalancer
+      when:
+        - enable_opensearch | bool
+        - enable_haproxy | bool
