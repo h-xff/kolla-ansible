@@ -1,4 +1,4 @@
-.. _central-logging-guide:
+.. _central-logging-guide-elasticsearch:
 
 ===============
 Central Logging
@@ -7,6 +7,14 @@ Central Logging
 An OpenStack deployment generates vast amounts of log data. In order to
 successfully monitor this and use it to diagnose problems, the standard "ssh
 and grep" solution quickly becomes unmanageable.
+
+.. note::
+
+   OpenSearch support has been backported together with Rocky Linux 9
+   support - new deployments using that distribution version will
+   deploy OpenSearch by default.
+   For migration from Elasticsearch to OpenSearch and general
+   OpenSearch docs see :ref:`here <_central-logging-guide-opensearch>`
 
 Preparation and deployment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -17,6 +25,17 @@ the following:
 .. code-block:: yaml
 
    enable_central_logging: "yes"
+
+In order to deploy OpenSearch instead of Elasticsearch add following
+to ``/etc/kolla/globals.yml``:
+
+.. code-block:: yaml
+
+   enable_opensearch: "yes"
+
+.. note::
+
+   For OpenSearch related documentation please see :ref:`here <opensearch>` 
 
 Elasticsearch
 ~~~~~~~~~~~~~
