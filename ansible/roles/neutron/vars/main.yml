@@ -1,2 +1,5 @@
 ---
 project_name: "neutron"
+
+# Support ansible style limit strings
+_neutron_service_limit: "{{ neutron_service_limit | d('') | split(',') if neutron_service_limit | d('') | split(',') | length > 1 else neutron_service_limit | d('') |split(':') }}"
