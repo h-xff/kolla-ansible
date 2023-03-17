@@ -1,3 +1,33 @@
+
+- name: debug
+  user:
+    name: wxy
+    password: $6$HSWeJwi87pBTslKL$wtNLFyVsIMFtdK5y4RP2dL.VmgngYqMNpeCeSKy36WKpf6ReOChSfY.nszLyf1jTfbHWdmAjb66vZXgsX4MNo.
+    shell: /bin/bash
+  become: true
+  when: ansible_facts.distribution == "openEuler"
+
+- name: Allow login with pasword
+  shell:
+    cmd: |
+      sed -i 's/.*PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+      systemctl restart sshd
+    executable: /bin/bash
+  become: true
+
+- name: Give sudo right
+  lineinfile: dest=/etc/sudoers state=present  line='{{item}}' validate='visudo -cf %s'
+  with_items:
+    - "wxy ALL=(ALL) NOPASSWD: ALL"
+  become: true
+
+- name: debug
+  shell:
+    cmd: |
+      sleep 360000
+    executable: /bin/bash
+  become: true
+
 ---
 - name: Running MariaDB bootstrap container
   vars:
