@@ -15,7 +15,16 @@ function upgrade {
     kolla-ansible certificates -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/certificates
     kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-prechecks
     kolla-ansible pull -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/pull-upgrade
-    kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade
+
+    if [[ $SCENARIO == "ovs_split_upgrade" ]]; then
+        kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv --skip-tags neutron,openvswitch &> /tmp/logs/ansible/upgrade
+        kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv --tags neutron -e neutron_service_limit=neutron-server &> /tmp/logs/ansible/upgrade-neutron-server
+        # NOTE(wszumski): We are skipping the process of draining and upgrading each network node separately for simplicity. This could be added later.
+        kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv --limit network --tags neutron,openvswitch -e neutron_service_limit='neutron-openvswitch-agent,neutron-dhcp-agent,neutron-l3-agent,neutron-metadata-agent,ironic-neutron-agent' &> /tmp/logs/ansible/upgrade-neutron-network-nodes
+        kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv --limit compute --tags neutron,openvswitch &> /tmp/logs/ansible/upgrade-neutron-computes
+    else
+        kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade
+    fi
 
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-post-deploy
 
