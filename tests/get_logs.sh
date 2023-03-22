@@ -112,6 +112,14 @@ copy_logs() {
         docker exec haproxy bash -c 'echo show stat | socat stdio /var/lib/kolla/haproxy/haproxy.sock' > ${LOG_DIR}/kolla/haproxy/stats.txt
     fi
 
+    # nova_compute related logs
+    if [[ $(docker ps -a --filter name=nova_compute --format "{{.Names}}") ]]; then
+        mkdir -p ${LOG_DIR}/kolla/nova/instances
+        for instance in $(docker exec nova_compute ls /var/lib/nova/instances/*/console.log); do
+            docker cp nova_compute $instance ${LOG_DIR}/kolla/nova/instances/
+        done
+    fi
+
     # FIXME: remove
     if [[ $(docker ps -a --filter name=ironic_inspector --format "{{.Names}}") ]]; then
         mkdir -p ${LOG_DIR}/kolla/ironic-inspector
