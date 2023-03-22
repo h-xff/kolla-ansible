@@ -10,7 +10,7 @@ export PYTHONUNBUFFERED=1
 
 
 function register_amphora_image {
-    amphora_url=https://tarballs.opendev.org/openstack/octavia/test-images/test-only-amphora-x64-haproxy-ubuntu-bionic.qcow2
+    amphora_url=https://tarballs.opendev.org/openstack/octavia/test-images/test-only-amphora-x64-haproxy-ubuntu-focal.qcow2
     curl -o amphora.qcow2 $amphora_url
     (. /etc/kolla/octavia-openrc.sh && openstack image create amphora-x64-haproxy --file amphora.qcow2  --tag amphora --disk-format qcow2 --property hw_architecture='x86_64' --property hw_rng_model=virtio)
 }
@@ -22,7 +22,12 @@ function test_octavia {
     openstack loadbalancer list
 
     # Create a Loadblanacer
-    openstack loadbalancer create --name lb --vip-subnet-id demo-subnet --wait
+    openstack loadbalancer create --name lb --vip-subnet-id demo-subnet
+    openstack loadbalancer list
+    LB=$(openstack loadbalancer list -c ID -f value)
+    openstack loadbalancer show $LB
+    openstack loadbalancer amphora list
+    openstack server list --all-projects
     # Create a server to act as a backend.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net lb_member --wait
     member_fip=$(openstack floating ip create public1 -f value -c floating_ip_address)
