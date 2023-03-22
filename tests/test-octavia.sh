@@ -22,7 +22,12 @@ function test_octavia {
     openstack loadbalancer list
 
     # Create a Loadblanacer
-    openstack loadbalancer create --name lb --vip-subnet-id demo-subnet --wait
+    openstack loadbalancer create --name lb --vip-subnet-id demo-subnet
+    sleep 60
+    openstack loadbalancer list
+    openstack loadbalancer amphora list
+    openstack port list
+    openstack server list
     # Create a server to act as a backend.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net lb_member --wait
     member_fip=$(openstack floating ip create public1 -f value -c floating_ip_address)
