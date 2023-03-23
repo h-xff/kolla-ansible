@@ -1,0 +1,27 @@
+---
+fixes:
+  - |
+    Improve designate support. Various drift and misconfiguration were found
+    within the designate and neutron role that would prohibit a clean
+    deployment of the DNSaaS service.
+    This patch add the following new variables:
+      * `neutron_dns_integration_type` used to choose neutron DNS integration
+      type to use, can be `internal` or `external`.
+      * `neutron_dns_domain` used to choose DNS TLD used by neutron to create
+      ressource related FQDN (VMs interfaces) when in native module.
+
+    This patch replace few variables as follow:
+      * `designate_ns_record` replaced by `designate_pools`.
+      * `designate_pool_id` replaced by `designate_default_pool_id`.
+
+    This patch imply that user need to migrate to the new variables and
+    structure.
+    For a better understanding of the way designate service works, please have
+    a look at the following related documentation:
+
+    For deeper understanding of this patch, please have a look at the following
+    Launchpad bug records:
+    `bug 2012537
+    <https://bugs.launchpad.net/kolla-ansible/+bug/2012537>`__,
+    `bug 2008691
+    <https://bugs.launchpad.net/kolla-ansible/+bug/2008691>`__,
