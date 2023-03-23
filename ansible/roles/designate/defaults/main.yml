@@ -312,6 +312,17 @@ designate_dnssec_validation: "yes"
 designate_recursion: "no"
 ## Example for designate_forwarders_addresses: "10.199.200.1; 10.199.100.1"
 designate_forwarders_addresses: ""
+designate_pools:
+  - name: "default"
+    id: "{{ designate_default_pool_id }}"
+    description: "Default bind9 pool provided by kolla."
+    scheduler_attributes:
+      - "tier: standard"
+    ns_records:
+      - hostname: "ns1.example.org"
+        priority: 1
+      - hostname: "ns2.example.org"
+        priority: 2
 
 ####################
 # Infoblox
