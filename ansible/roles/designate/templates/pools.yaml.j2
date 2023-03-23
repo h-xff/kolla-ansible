@@ -1,18 +1,17 @@
+---
+{% for pool in designate_pools %}
 {% if designate_backend == 'bind9' or designate_backend_external == 'bind9' %}
-- name: default-bind
-  id: {{ designate_pool_id }}
-  description: Default BIND9 Pool
-  attributes: {}
-  ns_records:
-{% if designate_ns_record is string %}
-    - hostname: {{ designate_ns_record }}.
-      priority: 1
-{% else %}
-{% for host in designate_ns_record %}
-    - hostname: {{ host }}.
-      priority: 1
+- name: {{ pool.name }}
+  description: {{ pool.description }}
+  attributes:
+{% for attribute in pool.scheduler_attributes %}
+    {{ attribute }}
 {% endfor %}
-{% endif %}
+  ns_records:
+{% for ns_record in pool.ns_records %}
+    - hostname: {{ ns_record.hostname }}
+      priority: {{ ns_record.priority }}
+{% endfor %}
   nameservers:
 {% if designate_backend == 'bind9' %}
 {% for host in groups['designate-backend-bind9'] %}
@@ -59,9 +58,9 @@
         rndc_key_file: /etc/designate/rndc.key
 {% endfor %}
 {% endif %}
-{% elif designate_backend == 'infoblox' %}
+{% if designate_backend == 'infoblox' %}
 - name: infoblox
-  id: {{ designate_pool_id }}
+  id: {{ designate_default_pool_id }}
   description: Default Infoblox Pool
   attributes:
     internal: true
@@ -98,3 +97,5 @@
         multi_tenant: {{ designate_infoblox_multi_tenant }}
         ns_group: {{ designate_infoblox_ns_group }}
 {% endif %}
+{% endif %}
+{% endfor %}
