@@ -52,13 +52,13 @@ execution, which is described in
 
    .. code-block:: console
 
-      sudo dnf install git python3-devel libffi-devel gcc openssl-devel python3-libselinux
+      sudo dnf install git python3-devel libffi-devel gcc openssl-devel python3-libselinux python3-docker
 
    For Debian or Ubuntu, run:
 
    .. code-block:: console
 
-      sudo apt install git python3-dev libffi-dev gcc libssl-dev
+      sudo apt install git python3-dev libffi-dev gcc libssl-dev python3-docker
 
 Install dependencies for the virtual environment
 ------------------------------------------------
