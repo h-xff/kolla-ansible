@@ -1,6 +1,7 @@
 {
   "comments": [
     {
+      "unresolved": false,
       "key": {
         "uuid": "1f9dbf25_4e9aa814",
         "filename": "specs/fast-forward-upgrade.rst",
@@ -14,10 +15,10 @@
       "side": 1,
       "message": "your work items seem to conflict with what you are saying your spec is trying to do.  rolling upgrade is not fast forward upgrade.  the expectation on fast forward upgrades is that your control plan services are offline during the process.  also keep in mind that not all openstack services actually support offline / fast forward upgrades, which was mentioned at the fast forward upgrade meeting on monday.  this would mean if you want to to get real fast forward upgrades working you would either need to write a lot of custom code for certain services to get it to work, or only support a subset of the services that kolla supports, neither of which seem like fantastic options to me.",
       "revId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
-      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
-      "unresolved": false
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
       "key": {
         "uuid": "1f9dbf25_6b68a420",
         "filename": "specs/fast-forward-upgrade.rst",
@@ -32,10 +33,10 @@
       "message": "@Borne, regarding \"also keep in mind that not all openstack services actually support offline / fast forward upgrades\".\n\nAll services who support upgrades actually support offline upgrades (is the default mode to). Only a few support rolling-upgrade. Guess s/offline/online/g in the phrase.\n\nProblem with offline upgrade is with services which depends on others (swift requires keystone to auth), or user services requiring some openstack service to work properly (a web service using static files pulled from swift objects). During the offline upgrade the service will be clearly interrupted for the web services, impacting in the user. Others than that, as far i know, every service with the tag support-upgrades can do it offline. (stop services, upgrade packages, do db migrations, start services in an specific order), this is how all upgrades has been done since the beginning.\n\nCan you add which services does not support offline migrations to investigate a bit more about them?",
       "parentUuid": "1f9dbf25_4e9aa814",
       "revId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
-      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
-      "unresolved": false
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
       "key": {
         "uuid": "ff6b8bd7_e0614f3b",
         "filename": "specs/fast-forward-upgrade.rst",
@@ -50,8 +51,138 @@
       "message": "It was mentioned in the FFU meeting and also hinted at here: https://wiki.openstack.org/wiki/Fast_forward_upgrades that Nova has at times required to be brought online to perform some of its upgrades, so just taking the whole control plane offline and upgrading through multiple releases is a problem.  I believe it is line 1 of the \"Gotchas\" section.  It was considered at the FFU meeting that perhaps another flag specifically mentioning support for full offline / ffu upgrades should be added, but there was no consensus on doing so.\n\nRegardless, this spec feels terribly misguided to me as the main heading itself is \"Online fast forward upgrade\", and if it means that the Control Plane is online, that is the complete opposite of the definition of fast forward upgraded as agreed on and stated on that wiki page and at the fast forward upgrade session at the PTG.",
       "parentUuid": "1f9dbf25_6b68a420",
       "revId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
-      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543",
-      "unresolved": false
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ],
+  "submitRequirementResults": [
+    {
+      "submitRequirement": {
+        "name": "Backport-Candidate",
+        "description": {
+          "value": "Backport candidate status"
+        },
+        "applicabilityExpression": {
+          "value": {
+            "expressionString": "is:false"
+          }
+        },
+        "submittabilityExpression": {
+          "expressionString": "is:true"
+        },
+        "overrideExpression": {},
+        "allowOverrideInChildProjects": false
+      },
+      "applicabilityExpressionResult": {
+        "value": {"expression":{"expressionString":"is:false"},"status":"FAIL","errorMessage":{"value":null},"passingAtoms":[],"failingAtoms":["is:false"]}
+      },
+      "submittabilityExpressionResult": {},
+      "overrideExpressionResult": {},
+      "patchSetCommitId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "legacy": {
+        "value": false
+      },
+      "forced": {},
+      "hidden": {}
+    },
+    {
+      "submitRequirement": {
+        "name": "Code-Review",
+        "description": {
+          "value": "Code reviewed by core reviewer"
+        },
+        "applicabilityExpression": {},
+        "submittabilityExpression": {
+          "expressionString": "label:Code-Review\u003dMAX AND -label:Code-Review\u003dMIN"
+        },
+        "overrideExpression": {},
+        "allowOverrideInChildProjects": true
+      },
+      "applicabilityExpressionResult": {},
+      "submittabilityExpressionResult": {
+        "value": {"expression":{"expressionString":"label:Code-Review=MAX AND -label:Code-Review=MIN"},"status":"FAIL","errorMessage":{"value":null},"passingAtoms":[],"failingAtoms":["label:Code-Review=MAX","label:Code-Review=MIN"]}
+      },
+      "overrideExpressionResult": {},
+      "patchSetCommitId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "legacy": {
+        "value": false
+      },
+      "forced": {},
+      "hidden": {}
+    },
+    {
+      "submitRequirement": {
+        "name": "Review-Priority",
+        "description": {
+          "value": "Review priority"
+        },
+        "applicabilityExpression": {},
+        "submittabilityExpression": {
+          "expressionString": "-label:Review-Priority\u003dMIN"
+        },
+        "overrideExpression": {},
+        "allowOverrideInChildProjects": false
+      },
+      "applicabilityExpressionResult": {},
+      "submittabilityExpressionResult": {
+        "value": {"expression":{"expressionString":"-label:Review-Priority=MIN"},"status":"PASS","errorMessage":{"value":null},"passingAtoms":[],"failingAtoms":["label:Review-Priority=MIN"]}
+      },
+      "overrideExpressionResult": {},
+      "patchSetCommitId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "legacy": {
+        "value": false
+      },
+      "forced": {},
+      "hidden": {}
+    },
+    {
+      "submitRequirement": {
+        "name": "Verified",
+        "description": {
+          "value": "Verified in gate by CI"
+        },
+        "applicabilityExpression": {},
+        "submittabilityExpression": {
+          "expressionString": "label:Verified\u003dMAX AND -label:Verified\u003dMIN"
+        },
+        "overrideExpression": {},
+        "allowOverrideInChildProjects": false
+      },
+      "applicabilityExpressionResult": {},
+      "submittabilityExpressionResult": {
+        "value": {"expression":{"expressionString":"label:Verified=MAX AND -label:Verified=MIN"},"status":"FAIL","errorMessage":{"value":null},"passingAtoms":[],"failingAtoms":["label:Verified=MAX","label:Verified=MIN"]}
+      },
+      "overrideExpressionResult": {},
+      "patchSetCommitId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "legacy": {
+        "value": false
+      },
+      "forced": {},
+      "hidden": {}
+    },
+    {
+      "submitRequirement": {
+        "name": "Workflow",
+        "description": {
+          "value": "Approved for gate by core reviewer"
+        },
+        "applicabilityExpression": {},
+        "submittabilityExpression": {
+          "expressionString": "label:Workflow\u003dMAX AND -label:Workflow\u003dMIN"
+        },
+        "overrideExpression": {},
+        "allowOverrideInChildProjects": false
+      },
+      "applicabilityExpressionResult": {},
+      "submittabilityExpressionResult": {
+        "value": {"expression":{"expressionString":"label:Workflow=MAX AND -label:Workflow=MIN"},"status":"FAIL","errorMessage":{"value":null},"passingAtoms":[],"failingAtoms":["label:Workflow=MAX","label:Workflow=MIN"]}
+      },
+      "overrideExpressionResult": {},
+      "patchSetCommitId": "2bcc87fd15b38ac06d46459bc7cdf34b693f07c0",
+      "legacy": {
+        "value": false
+      },
+      "forced": {},
+      "hidden": {}
     }
   ]
 }
