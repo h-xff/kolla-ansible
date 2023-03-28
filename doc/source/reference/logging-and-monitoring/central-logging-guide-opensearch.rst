@@ -22,6 +22,10 @@ the following:
 Migration
 ~~~~~~~~~
 
+.. warning::
+
+   Please backup Elasticsearch data before migration.
+
 In order to perform Elasticsearch to OpenSearch migration - modify
 ``/etc/kolla/globals.yml`` and change the following:
 
