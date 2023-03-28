@@ -169,7 +169,10 @@ function test_opensearch_migration {
     source ${KOLLA_ANSIBLE_VENV_PATH}/bin/activate
     kolla-ansible -i ${RAW_INVENTORY} -vvv opensearch-migration
     echo "SUCESS: Migrated to Opensearch"
+    kolla-ansible -i ${RAW_INVENTORY} -vvv opensearch-migration
+    echo "SUCESS: Retrying Migrated to Opensearch"
     tests/test-prometheus-opensearch.sh
+
 }
 
 function test_prometheus_efk_logged {
