@@ -369,19 +369,32 @@ function test_instance_boot {
     fi
 }
 
+function test_tempest {
+    echo "INSTALL: Installing tempest and dependencies"
+    pip install tempest python-tempestconf
+    echo "TESTING: Running tempest"
+    sudo cp $OS_CACERT /usr/local/share/ca-certificates
+    sudo update-ca-certificates --fresh
+    export SSL_CERT_DIR=/etc/ssl/certs
+    tempest init kolla-cloud
+    discover-tempest-config --out kolla-cloud/etc/tempest.conf --debug --create
+    tempest run --workspace kolla-cloud
+}
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
-    test_smoke
-    test_neutron_modules
-    test_instance_boot
+    #test_smoke
+    #test_neutron_modules
+    #test_instance_boot
 
     # Check for x86_64 architecture to run q35 tests
-    if [[ $(uname -m) == "x86_64" ]]; then
-        set_cirros_image_q35_machine_type
-        test_instance_boot q35
-        unset_cirros_image_q35_machine_type
-    fi
+    #if [[ $(uname -m) == "x86_64" ]]; then
+    #    set_cirros_image_q35_machine_type
+    #    test_instance_boot q35
+    #    unset_cirros_image_q35_machine_type
+    #fi
+    test_tempest
 }
 
 function test_openstack {
