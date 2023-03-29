@@ -394,11 +394,23 @@ function test_instance_boot {
     fi
 }
 
+function test_tempest {
+    echo "INSTALL: Installing tempest and dependencies"
+    pip install tempest python-tempestconf
+    echo "TESTING: Running tempest"
+    sudo cp $OS_CACERT /usr/local/share/ca-certificates
+    sudo update-ca-certificates --fresh
+    export SSL_CERT_DIR=/etc/ssl/certs
+    tempest init kolla-cloud
+    discover-tempest-config --out kolla-cloud/etc/tempest.conf --debug --create
+    tempest run --workspace kolla-cloud
+}
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
-    test_instance_boot
+    test_tempest
 }
 
 function test_openstack {
