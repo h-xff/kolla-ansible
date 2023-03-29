@@ -38,6 +38,7 @@ function setup_openstack_clients {
     python3 -m venv ~/openstackclient-venv
     ~/openstackclient-venv/bin/pip install -U pip
     ~/openstackclient-venv/bin/pip install -c $UPPER_CONSTRAINTS ${packages[@]}
+    ~/openstackclient-venv/bin/pip install tempest
 }
 
 function prepare_images {
