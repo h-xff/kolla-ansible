@@ -323,11 +323,17 @@ function test_instance_boot {
     fi
 }
 
+function test_tempest {
+    echo ""TESTING: Running tempest"
+    tempest init kolla-cloud
+    tempest workspace list
+    tempest run --workspace kolla-cloud
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
-    test_instance_boot
+    test_tempest
 }
 
 function test_openstack {
