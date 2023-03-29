@@ -323,11 +323,22 @@ function test_instance_boot {
     fi
 }
 
+function test_tempest {
+    echo "TESTING: Running tempest"
+    tempest init kolla-cloud
+    iniset $TEMPEST_CONFIG identity uri_v3 "$OS_AUTH_URL"
+    iniset $TEMPEST_CONFIG auth admin_username "$OS_USERNAME"
+    iniset $TEMPEST_CONFIG auth admin_password "$OS_PASSWORD"
+    iniset $TEMPEST_CONFIG auth admin_project_name "$OS_PROJECT_NAME"
+    iniset $TEMPEST_CONFIG auth admin_domain_name "$OS_PROJECT_DOMAIN_NAME"
+    tempest run --workspace kolla-cloud
+}
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
-    test_instance_boot
+    test_tempest
 }
 
 function test_openstack {
