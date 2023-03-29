@@ -456,6 +456,10 @@
             SCENARIO: "{{ scenario }}"
           when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
 
+        - name: Run tempest tests
+          import_role:
+            name: run-tempest
+
         - name: Run test-ovn.sh script
           script:
             cmd: test-ovn.sh
