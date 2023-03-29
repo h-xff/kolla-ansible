@@ -451,6 +451,10 @@
             EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
             SCENARIO: "{{ scenario }}"
           when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
+        
+        - name: Run tempest tests
+          import_role:
+            name: run-tempest
 
         - name: Run test-core-openstack.sh script
           script:
