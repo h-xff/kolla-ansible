@@ -1,0 +1,46 @@
+---
+- block:
+    - name: "{{ project_name }} | Creating database"
+      kolla_toolbox:
+        container_engine: "{{ kolla_container_engine }}"
+        module_name: "mysql_db"
+        module_args:
+          login_host: "{{ database_address }}"
+          login_port: "{{ database_port }}"
+          login_user: "{{ item.root_user | default(database_user) }}"
+          login_password: "{{ database_password }}"
+          name: "{{ item.name }}"
+      loop: "{{ service_database_dbs }}"
+      loop_control:
+        label:
+          name: "{{ item.name }}"
+      register: service_database_result
+      until: service_database_result is success
+      retries: "{{ service_database_retries }}"
+      delay: "{{ service_database_delay }}"
+
+    - name: "{{ project_name }} | Creating database user and setting permissions"
+      kolla_toolbox:
+        container_engine: "{{ kolla_container_engine }}"
+        module_name: mysql_user
+        module_args:
+          login_host: "{{ database_address }}"
+          login_port: "{{ database_port }}"
+          login_user: "{{ item.root_user | default(database_user) }}"
+          login_password: "{{ database_password }}"
+          name: "{{ item.user }}"
+          password: "{{ item.password }}"
+          host: "{{ item.host | default('%') }}"
+          priv: "{{ item.priv }}"
+          append_privs: "{{ item.append_privs | default(true) }}"
+      loop:
+      loop_control:
+        label:
+          name: "{{ item.name }}"
+      register: service_database_result
+      until: service_database_result is success
+      retries: "{{ service_database_retries }}"
+      delay: "{{ service_database_delay }}"
+
+  become: true
+  run_once: True
