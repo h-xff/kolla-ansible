@@ -10,10 +10,16 @@
       login_user: "{{ keystone_database_shard_root_user }}"
       login_password: "{{ database_password }}"
       name: "{{ keystone_database_name }}"
+  register: keystone_db
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
   when:
     - not use_preconfigured_databases | bool
+
+- debug:
+    var: keystone_db
+
+- fail:
 
 - name: Creating Keystone database user and setting permissions
   become: true
