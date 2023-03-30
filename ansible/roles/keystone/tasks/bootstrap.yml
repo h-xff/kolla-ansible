@@ -10,6 +10,10 @@
       login_user: "{{ keystone_database_shard_root_user }}"
       login_password: "{{ database_password }}"
       name: "{{ keystone_database_name }}"
+  register: keystone_db
+  until: keystone_db is not failed
+  retries: 10
+  delay: 10
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
   when:
@@ -30,6 +34,10 @@
       host: "%"
       priv: "{{ keystone_database_name }}.*:ALL"
       append_privs: "yes"
+  register: keystone_user
+  until: keystone_db is not failed
+  retries: 10
+  delay: 10
   run_once: True
   delegate_to: "{{ groups['keystone'][0] }}"
   when:
