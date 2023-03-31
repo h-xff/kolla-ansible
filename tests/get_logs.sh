@@ -112,6 +112,12 @@ copy_logs() {
         docker exec haproxy bash -c 'echo show stat | socat stdio /var/lib/kolla/haproxy/haproxy.sock' > ${LOG_DIR}/kolla/haproxy/stats.txt
     fi
 
+    # RabbitMQ logs
+    if [[ $(docker ps --filter name=rabbitmq --format "{{.Names}}") ]]; then
+        mkdir -p ${LOG_DIR}/kolla/rabbitmq
+        docker exec -it rabbitmq bash -c "rabbitmqctl eval 'ets:tab2list(ranch_server).'" > ${LOG_DIR}/kolla/rabbitmq/tab2list.txt
+    fi
+
     # FIXME: remove
     if [[ $(docker ps -a --filter name=ironic_inspector --format "{{.Names}}") ]]; then
         mkdir -p ${LOG_DIR}/kolla/ironic-inspector
