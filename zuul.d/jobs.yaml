@@ -65,6 +65,13 @@
       base_distro: ubuntu
 
 - job:
+    name: kolla-ansible-debian-multinode-ipv6
+    parent: kolla-ansible-ipv6-base
+    nodeset: kolla-ansible-debian-bullseye-multi
+    vars:
+      base_distro: debian
+
+- job:
     name: kolla-ansible-rocky9-multinode-ipv6
     parent: kolla-ansible-ipv6-base
     nodeset: kolla-ansible-rocky9-multi
@@ -183,6 +190,13 @@
       is_upgrade: yes
 
 - job:
+    name: kolla-ansible-debian-bifrost
+    parent: kolla-ansible-bifrost-base
+    nodeset: kolla-ansible-debian-bullseye
+    vars:
+      base_distro: debian
+
+- job:
     name: kolla-ansible-rocky9-bifrost
     parent: kolla-ansible-bifrost-base
     nodeset: kolla-ansible-rocky9
@@ -216,6 +230,16 @@
     nodeset: kolla-ansible-jammy-multi
     vars:
       base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-debian-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-debian-bullseye-multi
+    vars:
+      base_distro: debian
+      # NOTE(yoctozepto): We need this here because we initialise Swift outside
+      # of Kolla Ansible and need to know the version of images.
+      base_distro_version: bullseye
 
 - job:
     name: kolla-ansible-rocky9-swift
@@ -290,6 +314,13 @@
       base_distro: ubuntu
 
 - job:
+    name: kolla-ansible-debian-magnum
+    parent: kolla-ansible-magnum-base
+    nodeset: kolla-ansible-debian-bullseye
+    vars:
+      base_distro: debian
+
+- job:
     name: kolla-ansible-rocky9-magnum
     parent: kolla-ansible-magnum-base
     nodeset: kolla-ansible-rocky9
@@ -302,6 +333,13 @@
     nodeset: kolla-ansible-jammy
     vars:
       base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-debian-octavia
+    parent: kolla-ansible-octavia-base
+    nodeset: kolla-ansible-debian-bullseye
+    vars:
+      base_distro: debian
 
 - job:
     name: kolla-ansible-rocky9-octavia
@@ -330,6 +368,13 @@
     nodeset: kolla-ansible-rocky9-masakari
     vars:
       base_distro: rocky
+
+- job:
+    name: kolla-ansible-debian-cells
+    parent: kolla-ansible-cells-base
+    nodeset: kolla-ansible-debian-bullseye-multi
+    vars:
+      base_distro: debian
 
 - job:
     name: kolla-ansible-ubuntu-cells
