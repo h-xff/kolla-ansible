@@ -62,21 +62,26 @@
   when:
     - inventory_hostname in groups['opensearch-dashboards']
 
-- name: Delete ElasticSearch load-balancer config
-  file:
-    path: "{{ node_config_directory }}/haproxy/services.d/elasticsearch.cfg"
-    state: "absent"
-  become: true
-  when:
-    - inventory_hostname in groups['loadbalancer']
+- name: Remove Elasticsearch services loadbalancer config
+  gather_facts: false
+  hosts: loadbalancer
+  serial: '{{ kolla_serial|default("0") }}'
+  tasks:
+    - name: Delete ElasticSearch load-balancer config
+      file:
+        path: "{{ node_config_directory }}/haproxy/services.d/elasticsearch.cfg"
+        state: "absent"
+      become: true
+      when:
+        - inventory_hostname in groups['loadbalancer']
 
-- name: Delete Kibana load-balancer config
-  file:
-    path: "{{ node_config_directory }}/haproxy/services.d/kibana.cfg"
-    state: "absent"
-  become: true
-  when:
-    - inventory_hostname in groups['loadbalancer']
+    - name: Delete Kibana load-balancer config
+      file:
+        path: "{{ node_config_directory }}/haproxy/services.d/kibana.cfg"
+        state: "absent"
+      become: true
+      when:
+        - inventory_hostname in groups['loadbalancer']
 
 # TODO: Use the volume name from defaults.yml
 - name: Create OpenSearch Docker volume
