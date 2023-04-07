@@ -1,0 +1,25 @@
+---
+# need to wait kolla_set_configs script to overwrite sasl config file
+- name: Checking libvirt container is ready
+  become: true
+  shell:
+    cmd: >
+      set -o pipefail &&
+      {{ kolla_container_engine }} exec -i nova_libvirt ls /run/libvirtd.pid
+    executable: /bin/bash
+  register: libvirt_container_ready
+  until: libvirt_container_ready is succeeded
+  retries: 10
+
+# The SASL user needs to exist in order for nova-compute to start successfully.
+- name: Create libvirt SASL user
+  become: true
+  shell:
+    cmd: >
+      set -o pipefail &&
+      echo {{ libvirt_sasl_password }} |
+      {{ kolla_container_engine }} exec -i nova_libvirt
+      saslpasswd2 -c -p -a libvirt {{ libvirt_sasl_authname }}
+    executable: /bin/bash
+  changed_when: true
+  no_log: true

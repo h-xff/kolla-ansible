@@ -16,6 +16,10 @@
 - name: Flush handlers
   meta: flush_handlers
 
+- include_tasks: create_sasl_user.yml
+  when:
+    - libvirt_enable_sasl | bool
+
 - import_tasks: wait_discover_computes.yml
   vars:
     # List of virtualised compute hypervisors in this Ansible play batch.
