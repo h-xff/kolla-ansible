@@ -118,3 +118,21 @@ availability. These are durable queues and classic queue mirroring. Setting the
 flag ``om_enable_rabbitmq_high_availability`` to ``true`` will enable both of
 these features. There are some queue types which are intentionally not mirrored
 using the exclusionary pattern ``^(?!(amq\\.)|(.*_fanout_)|(reply_)).*``.
+
+After enabling this value on a running system, there are some additional steps
+needed to migrate from transient to durable queues.
+
+1. Stop all OpenStack services which use RabbitMQ.
+
+2. Reset the state on each RabbitMQ node with the following commands. Each
+   command must be run on all RabbitMQ nodes before moving on to the next
+   command. This will remove all queues.
+
+   .. code-block:: console
+
+      rabbitmqctl stop_app
+      rabbitmqctl force_reset
+      rabbitmqctl start_app
+
+3. Start the OpenStack services again, at which point they will recreate the
+   appropriate queues as durable.
