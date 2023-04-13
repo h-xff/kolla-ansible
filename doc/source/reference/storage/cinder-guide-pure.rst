@@ -31,7 +31,8 @@ configure the ``FlashArray NVMe-RoCE`` Cinder driver in
 
 .. code-block:: yaml
 
-  enable_cinder_backend_pure_roce: "yes"
+  enable_cinder_backend_pure_nvme: "yes"
+  pure_nvme_transport: "roce"
 
 .. end
 
@@ -39,7 +40,7 @@ configure the ``FlashArray NVMe-RoCE`` Cinder driver in
 
   The NVMe-RoCE driver is only supported from OpenStack Zed and later.
 
-It is important to note that you cannot mix iSCSI and FC Pure Storage
+It is important to note that you cannot mix different Pure Storage
 FlashArray drivers in the same OpenStack cluster.
 
 Also set the values for the following parameters in ``/etc/kolla/globals.yml``:
