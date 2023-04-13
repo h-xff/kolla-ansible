@@ -15,4 +15,5 @@ supported by kolla.
    cinder-guide-pure
    manila-guide
    manila-hnas-guide
+   manila-pure-guide
    swift-guide
