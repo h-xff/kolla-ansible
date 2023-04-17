@@ -51,6 +51,24 @@
       "message": "Should this move to ansible/roles/rabbitmq/tasks/precheck.yml? We don\u0027t need to run it for every service.",
       "revId": "8572550fd1d1146a2b810f49749a2595d7e6e7b2",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa664deb_6a981ad1",
+        "filename": "ansible/roles/service-precheck/tasks/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2023-04-17T15:20:37Z",
+      "side": 1,
+      "message": "I\u0027d thought that reconfiguring a service to use durable queues without resetting the state of RabbitMQ was causing the error seen when deploying with ``om_enable_rabbitmq_high_availability \u003d True`` without this precheck.\n\n```ERROR oslo_service.service amqp.exceptions.PreconditionFailed: Exchange.declare: (406) PRECONDITION_FAILED - inequivalent arg \u0027durable\u0027 for exchange \u0027neutron\u0027 in vhost \u0027/\u0027: received \u0027true\u0027 but current is \u0027false\u0027```\n\nHowever, after testing it now it seems that this only occurs if you also reconfigure RabbitMQ to apply the ha-all policy as this causes new queue (the mirrors) to be declared. So yes, it should be OK to just run this precheck in the RabbitMQ task.\n\nIt is worth noting that this means reconfiguring a service without touching RabbitMQ will mean that the preexisitng transient queues are still used, even though the config file specifies durable queues.",
+      "parentUuid": "fa026481_42cfac28",
+      "revId": "8572550fd1d1146a2b810f49749a2595d7e6e7b2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
