@@ -39,6 +39,30 @@
       },
       "revId": "28dc39dc131d032b4d3489d9c9a9cf437bf01733",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "433f88d0_bfc6a8ed",
+        "filename": "releasenotes/notes/fix-designate-role-support-18e4c8ae34196ac7.yaml",
+        "patchSetId": 9
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-04-19T15:47:08Z",
+      "side": 1,
+      "message": "The current kolla-ansible deployment doesn\u0027t use mdns as expected neither the pools concept (same issue that when we fixed sink usage, misunderstanding of how the service works).\n\nExemple: On neutron we are using the designate_ns_record pool name/ID where we shouldn\u0027t as it can be either a FQDN, an IP address or a list of mixed types.\n\noverhaul it works \"by accident\" as mdns/dns servers deployed are all exposed to any external ressources where mdns should never been exposed out of one specific scenario that this patch actually take care of.\n\nDesignate second deployment doesn\u0027t works properly as the designate-manage pool update command, the command look to compare pools through the pool declaration ID, which isn\u0027t working currently as we don\u0027t set one.\n\nWill update the reno to be more explicit about issues fixed.",
+      "parentUuid": "bb9b6c73_06ca3883",
+      "range": {
+        "startLine": 4,
+        "startChar": 31,
+        "endLine": 6,
+        "endChar": 37
+      },
+      "revId": "28dc39dc131d032b4d3489d9c9a9cf437bf01733",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
