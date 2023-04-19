@@ -64,10 +64,13 @@ transport_url = {{ rpc_transport_url }}
 router_distributed = True
 {% endif %}
 
-{% if enable_designate | bool %}
-{% if designate_ns_record is string %}
-dns_domain = {{ designate_ns_record }}.
+{% if neutron_dns_integration_type == "internal" %}
+dns_domain = {{ neutron_dns_domain }}.
+{% else %}
+dns_domain = ""
 {% endif %}
+
+{% if enable_designate | bool and neutron_dns_integration_type == "external" %}
 external_dns_driver = designate
 {% if neutron_plugin_agent == 'vmware_nsxv' %}
 nsx_extension_drivers = vmware_nsxv_dns
@@ -168,8 +171,8 @@ auth_type = password
 project_domain_id = {{ default_project_domain_id }}
 user_domain_id = {{ default_user_domain_id }}
 project_name = service
-username = {{ designate_keystone_user }}
-password = {{ designate_keystone_password }}
+username = {{ neutron_keystone_user }}
+password = {{ neutron_keystone_password }}
 allow_reverse_dns_lookup = True
 ipv4_ptr_zone_prefix_size = 24
 ipv6_ptr_zone_prefix_size = 116
