@@ -95,6 +95,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f832d224_0ca71241",
+        "filename": "ansible/roles/nova/tasks/upgrade.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-04-19T08:31:43Z",
+      "side": 1,
+      "message": "I really think that we should move from this habit to use groups[\u0027something\u0027][0] ..because host [0] can fail in previous tasks or host [0] can be in maintanence mode or something else.\n\nAs run_once: true was added, there should be enough to use when: \"\u0027nova-api\u0027 in group_names\" ... then there is certainty that task will be executed on host which is in group nova-api and it will be ran only once ..\n\nWhat do you think ?",
+      "range": {
+        "startLine": 21,
+        "startChar": 2,
+        "endLine": 21,
+        "endChar": 44
+      },
+      "revId": "e34fbb174c7042f61fc7742363ee7e81569aaba5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5b2ba3ad_8ad16c25",
         "filename": "ansible/roles/nova/tasks/upgrade.yml",
         "patchSetId": 7
@@ -106,6 +129,30 @@
       "writtenOn": "2023-03-28T08:50:19Z",
       "side": 1,
       "message": "I added back failed_when, so we proceed to the next task which checks the return status. This allows us to proceed even when return status is 1 (WARNING).\n\nNOTE: Nova only recently started to fail on the N-1 compute upgrade check: https://review.opendev.org/c/openstack/nova/+/845262\n\nOlder releases may need a backport of the above patch or we will need to fail on exit code 1.",
+      "range": {
+        "startLine": 22,
+        "startChar": 2,
+        "endLine": 22,
+        "endChar": 20
+      },
+      "revId": "e34fbb174c7042f61fc7742363ee7e81569aaba5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff46ca48_67c5bd6c",
+        "filename": "ansible/roles/nova/tasks/upgrade.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-04-19T08:31:43Z",
+      "side": 1,
+      "message": "I don\u0027t know what return codes are returned from \"nova-status upgrade check\" , did you investigate ? \n\nMaybe we can amend failed_when to something more, not only \"false\" ?",
+      "parentUuid": "5b2ba3ad_8ad16c25",
       "range": {
         "startLine": 22,
         "startChar": 2,
@@ -134,6 +181,29 @@
         "startChar": 5,
         "endLine": 10,
         "endChar": 51
+      },
+      "revId": "e34fbb174c7042f61fc7742363ee7e81569aaba5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d8da8f0_69ac20cc",
+        "filename": "releasenotes/notes/perform-nova-upgrade-checks-with-upgraded-image-dca9c515bcd89ec8.yaml",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-04-19T08:31:43Z",
+      "side": 1,
+      "message": "Can u please explain upgrade procedure to just understand better ? \n\n1. upgrade check\n2. upgrade control plane\n3. upgrade compute plane\n\nSo, what is the current status ? \n\nLet say I have all components zed but one compute i forgot to upgrade before so it\u0027s yoga...\n\nCurrent : \n\n1. All zeds, one yoga \u003d N-1 - pass\n2. Upgrade - all antelope\n3. All computes zed - ok, one yoga - problem\n\nProposal:\n\n1. Checks from nova + 1 - antelope - all zeds \u003d n -1 , yoga - n -2 - fail\n2. not going to upgrade \n3. 2 fail , 3 is not going to be executed \n\nAm i right ?",
+      "range": {
+        "startLine": 4,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 55
       },
       "revId": "e34fbb174c7042f61fc7742363ee7e81569aaba5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
