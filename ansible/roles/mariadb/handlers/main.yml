@@ -48,6 +48,10 @@
   no_log: true
   listen: Bootstrap MariaDB cluster
 
+- name: Ensure MariaDB is running normally on bootstrap host
+  include_tasks: 'restart_services.yml'
+  listen: Bootstrap MariaDB cluster
+
 - name: Restart MariaDB on existing cluster members
   include_tasks: 'restart_services.yml'
   when:
@@ -76,10 +80,6 @@
     - 1
     - 2
     - 3
-
-- name: Ensure MariaDB is running normally on bootstrap host
-  include_tasks: 'restart_services.yml'
-  listen: Bootstrap MariaDB cluster
 
 - name: Restart mariadb-clustercheck container
   vars:
