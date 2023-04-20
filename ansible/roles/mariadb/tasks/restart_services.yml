@@ -1,4 +1,21 @@
 ---
+- name: Wait for MariaDB service to sync WSREP
+  become: true
+  command: >-
+    {{ kolla_container_engine }} exec {{ mariadb_service.container_name }}
+    mysql -uroot -p{{ database_password }}
+    --silent --skip-column-names
+    -e 'SHOW STATUS LIKE "wsrep_local_state_comment"'
+  changed_when: false
+  register: result
+  until: result.stdout == "wsrep_local_state_comment\tSynced"
+  retries: 10
+  delay: 6
+  no_log: true
+  when:
+    - (groups[mariadb_shard_group + '_port_alive_True'] is defined and
+      inventory_hostname in groups[mariadb_shard_group + '_port_alive_True'])
+
 - name: Restart MariaDB container
   vars:
     service_name: "mariadb"
@@ -13,6 +30,7 @@
     dimensions: "{{ service.dimensions }}"
     environment: "{{ service.environment | default(omit) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+  throttle: 1
 
 # NOTE(yoctozepto): We have to loop this to avoid breaking on connection resets
 - name: Wait for MariaDB service port liveness
