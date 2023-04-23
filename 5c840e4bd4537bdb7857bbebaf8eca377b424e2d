@@ -33,6 +33,24 @@
       "message": "ok, i just saw your comments in https://review.opendev.org/c/openstack/kolla-ansible/+/879129, but I still have a question. Why OpenEuler if there is Rocky ?",
       "revId": "5c840e4bd4537bdb7857bbebaf8eca377b424e2d",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fc77d445_2a9fc90e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 15054
+      },
+      "writtenOn": "2023-04-23T01:14:49Z",
+      "side": 1,
+      "message": "openEuler is not a RedHat/CentOS based OS. Currently the only thing they are the same is the package management tool(yum/dnf/rpm). Others, such as supported package version/list, linux kernel version/feature, are all different. The yum/dnf/rpm package system will be replaced in the future as well.\n\nIt\u0027s now the most widely used Linux OS in China. Among openEuler users, many of them require cloud infrastruture support and most of them are using OpenStack and Kubernetes on openEuler. So keeping OpenStack working on openEuler is a requirement as well. For kolla-ansible, it\u0027ll be great if it can be tested on openEuler, so we added the CI before. I\u0027m the OpenStack SIG maintainer in openEuler community, and will keep maintaining the openEuler CI in OpenStack community.\n\nAs the CI result shown in the Patch, now there are two problem in kolla-ansible openEuler CI:\n1. TIMEOUT problem: it\u0027s related by two case, the first is about MariaDB setup problem and it looks that has been fixed recently. The second is about the network speed for `yum install`, I\u0027m now working on fixing it in OpenStack Infra. The solotion is to use Infra mirror[1], fix the mirror bug and let it work.\n\n2. The incoming Patch[2] that bump ansible version doesn\u0027t work on openEuler. I\u0027ll take a look farther and fix it ASAP\n\n[1]: https://mirror.dfw.rax.opendev.org/openeuler/\n[2]: https://review.opendev.org/c/openstack/kolla-ansible/+/881018",
+      "parentUuid": "43d54dde_2d69b91e",
+      "revId": "5c840e4bd4537bdb7857bbebaf8eca377b424e2d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
