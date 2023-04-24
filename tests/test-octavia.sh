@@ -8,6 +8,11 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+function check_certificate_expiry {
+    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    kolla-ansible octavia-certificates --check-expiry 7
+    deactivate
+}
 
 function register_amphora_image {
     amphora_url=https://tarballs.opendev.org/openstack/octavia/test-images/test-only-amphora-x64-haproxy-ubuntu-focal.qcow2
@@ -16,6 +21,9 @@ function register_amphora_image {
 }
 
 function test_octavia {
+    # Check if any certs expire within a week.
+    check_certificate_expiry
+
     register_amphora_image
 
     # Smoke test.
