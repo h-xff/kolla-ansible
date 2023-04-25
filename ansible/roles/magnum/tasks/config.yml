@@ -67,6 +67,20 @@
   with_dict: "{{ magnum_services }}"
   notify:
     - Restart {{ item.key }} container
+    
+- name: Copying over kubeconfig for management cluster 
+  vars:
+        service: "{{ magnum_services['magnum-conductor'] }}"
+  copy:
+        src: "{{ node_custom_config }}/magnum/kubeconfig"
+        dest: "{{ node_config_directory }}/magnum-conductor/kubeconfig"
+        mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart magnum-conductor container
 
 - name: Copying over existing policy file
   template:
