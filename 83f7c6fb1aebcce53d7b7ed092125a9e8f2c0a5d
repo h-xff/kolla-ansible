@@ -325,6 +325,30 @@
       },
       "revId": "83f7c6fb1aebcce53d7b7ed092125a9e8f2c0a5d",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e79f9730_70bd2da9",
+        "filename": "ansible/roles/designate/tasks/config.yml",
+        "patchSetId": 9
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2023-04-26T10:36:18Z",
+      "side": 1,
+      "message": "No, that is not correct. It is all explained in the comment above.\n\nI believe that you are misunderstanding how the certificates are distributed. \n\nThe role `certificates` does indeed create certificate files named `backend*`. However, these files are created on the Ansible Controller - not on the inventory nodes.\n\nAs explained in my comment above, when role `service-cert-copy` runs it copies the `backend*` certificates (or specifically named certificates if they exist instead) to the Inventory Node, but the certificate file is NOT named `backend*` there. See above.\n\nSo, again:\n\n1. This works for all deployment scenarios\n2. It uses the same approach as other services (Neutron TLS Proxy and Glance TLS Proxy)",
+      "parentUuid": "ec0e6f10_540fd4cc",
+      "range": {
+        "startLine": 45,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 42
+      },
+      "revId": "83f7c6fb1aebcce53d7b7ed092125a9e8f2c0a5d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
