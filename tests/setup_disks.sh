@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # $1: scenario / ceph store type
+#
 
 set -o xtrace
 set -o errexit
