@@ -473,7 +473,7 @@ class TestContainer(base.BaseTestCase):
         expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
         self.assertEqual(expected, self.dw.result)
 
-    def test_start_container_no_systemd(self):
+    def test_start_container_restart_policy_no(self):
         self.fake_data['params'].update({'name': 'my_container',
                                          'restart_policy': 'no',
                                          'auth_username': 'fake_user',
@@ -488,13 +488,10 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.containers = mock.MagicMock(
             return_value=self.fake_data['containers'])
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
-        self.dw.dc.start = mock.MagicMock()
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.start.assert_called_once_with(
-            container=self.fake_data['params']['name']
-        )
-        self.dw.systemd.start.assert_not_called()
+        self.dw.dc.start.assert_not_called()
+        self.dw.systemd.start.assert_called_once()
 
     def test_start_container_systemd_start_fail(self):
         self.fake_data['params'].update({'name': 'my_container',
@@ -531,7 +528,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.stop.assert_not_called()
         self.dw.module.fail_json.assert_not_called()
 
-    def test_stop_container_no_systemd(self):
+    def test_stop_container_restart_policy_no(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_container',
                                     'restart_policy': 'no'})
@@ -622,7 +619,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.containers.assert_called_once_with(all=True)
         self.dw.systemd.restart.assert_called_once_with()
 
-    def test_restart_container_no_systemd(self):
+    def test_restart_container_restart_policy_no(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_container',
                                     'restart_policy': 'no'})
@@ -635,9 +632,7 @@ class TestContainer(base.BaseTestCase):
 
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.stop.assert_called_once_with(
-            'my_container', timeout=10)
-        self.dw.dc.start.assert_called_once_with('my_container')
+        self.dw.systemd.restart.assert_called_once_with()
         self.dw.module.fail_json.assert_not_called()
 
     def test_restart_container_not_exists(self):
