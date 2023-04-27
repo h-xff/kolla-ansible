@@ -1,2 +1,29 @@
 ---
 - import_tasks: deploy.yml
+<<<<<<< PATCH SET (41bba5 Introduce oneshot docker_restart_policy)
+
+- name: Run upgrade in MariaDB container
+  vars:
+    service_name: "mariadb"
+    service: "{{ mariadb_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    dimensions: "{{ service.dimensions }}"
+    environment:
+      KOLLA_UPGRADE:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      DB_HOST: "{{ api_interface_address }}"
+      DB_PORT: "{{ mariadb_port }}"
+      DB_ROOT_PASSWORD: "{{ database_password }}"
+    image: "{{ service.image }}"
+    labels:
+      UPGRADE:
+    name: "upgrade_mariadb"
+    restart_policy: oneshot
+    volumes: "{{ service.volumes }}"
+  no_log: true
+=======
+>>>>>>> BASE      (45ec9c Add python 3.10 to setup.cfg metadata)
