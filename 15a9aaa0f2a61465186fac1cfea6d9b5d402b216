@@ -111,6 +111,30 @@
       },
       "revId": "15a9aaa0f2a61465186fac1cfea6d9b5d402b216",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fb79cf5_e231c1f9",
+        "filename": "ansible/roles/designate/tasks/config.yml",
+        "patchSetId": 13
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2023-04-27T06:43:57Z",
+      "side": 1,
+      "message": "on L45 nothing can be changed. \n\nExplanation:\n\nThe regexp needs no match the `.` character in the filename. In regexp, `.` normally means \"a character, except for newline\". So, to actually match `.` one needs to escape it to `\\.`. \n\nBut due to shenanigans, the `\\` also needs to be escaped, yielding `\\\\.` -  because of YAML-formatting (?). See [1].\n\nThe `^designate-(cert|key)\\\\.pem$\"` regexp will match the files:\n- designate-cert.pem\n- designate-key.pem\n\nWhich is the intended outcome. See Neutron and Glance.\n\n[1] https://docs.ansible.com/ansible/latest/collections/ansible/builtin/assemble_module.html#parameter-regexp",
+      "parentUuid": "6f3ba738_bbcc67ba",
+      "range": {
+        "startLine": 45,
+        "startChar": 34,
+        "endLine": 45,
+        "endChar": 35
+      },
+      "revId": "15a9aaa0f2a61465186fac1cfea6d9b5d402b216",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
