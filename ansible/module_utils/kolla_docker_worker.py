@@ -356,7 +356,7 @@ class DockerWorker(ContainerWorker):
         self.changed = True
         options = self.build_container_options()
         self.dc.create_container(**options)
-        if self.params.get('restart_policy') != 'no':
+        if self.params.get('restart_policy') != 'oneshot':
             self.changed |= self.systemd.create_unit_file()
 
     def recreate_or_restart_container(self):
