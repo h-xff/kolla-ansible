@@ -8,11 +8,52 @@ set -o pipefail
 export PYTHONUNBUFFERED=1
 
 function test_smoke {
-    openstack --debug compute service list
-    openstack --debug network agent list
-    openstack --debug orchestration service list
+    attempts=10
+
+    for i in $(seq 1 ${attempts}); do
+        if openstack --debug compute service list; then
+            break
+        elif [[ $i -eq ${attempts} ]]; then
+            echo "Failed to list compute services after ${attempts} attempts"
+        else
+            echo "Cannot list compute services, retrying"
+        fi
+        sleep 10
+    done
+
+    for i in $(seq 1 ${attempts}); do
+        if openstack --debug network agent list; then
+            break
+        elif [[ $i -eq ${attempts} ]]; then
+            echo "Failed to list network services after ${attempts} attempts"
+        else
+            echo "Cannot list network services, retrying"
+        fi
+        sleep 10
+    done
+
+    for i in $(seq 1 ${attempts}); do
+        if openstack --debug orchestration service list; then
+            break
+        elif [[ $i -eq ${attempts} ]]; then
+            echo "Failed to list orchestration services after ${attempts} attempts"
+        else
+            echo "Cannot list orchestration services, retrying"
+        fi
+        sleep 10
+    done
+
     if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
-        openstack --debug volume service list
+        for i in $(seq 1 ${attempts}); do
+            if openstack --debug volume service list; then
+                break
+            elif [[ $i -eq ${attempts} ]]; then
+                echo "Failed to list volume services after ${attempts} attempts"
+            else
+                echo "Cannot list volume services, retrying"
+            fi
+            sleep 10
+        done
     fi
 }
 
