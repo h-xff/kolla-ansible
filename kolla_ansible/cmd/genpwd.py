@@ -96,7 +96,15 @@ def genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys,
                     for n in range(length)
                 ])
 
-    with open(passwords_file, 'w') as f:
+    try:
+        os.remove(passwords_file)
+    except OSError:
+        pass
+
+    os.umask(0o117)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+
+    with os.fdopen(os.open(passwords_file, flags, 0o777), 'w') as f:
         f.write(yaml.safe_dump(passwords, default_flow_style=False))
 
 
