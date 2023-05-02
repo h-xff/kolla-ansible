@@ -98,6 +98,7 @@ def genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys,
 
     with open(passwords_file, 'w') as f:
         f.write(yaml.safe_dump(passwords, default_flow_style=False))
+    os.chmod(passwords_file, 0o640)
 
 
 def main():
