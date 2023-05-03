@@ -102,6 +102,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ba17a8ba_2f1c9cba",
+        "filename": "kolla_ansible/cmd/genpwd.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-05-03T12:27:55Z",
+      "side": 1,
+      "message": "I know what umask in general does, but you do not explain why you set it specifically here. you already set mode for os.open on line 107, which, according to my understanding and testing should be sufficient? I have build a little script which shows that the resulting file mode is the same, regardless of setting the umask, see here:\n\nhttps://paste.opendev.org/show/bf3vIG6yCaCXqnwn83aK/\n\nOutput:\nold umask:  0\nfile mode before write:  w\nfile mode after write:  w\nfile perms:  0o100644\nnew umask:  79\nfile perms before write:  0o100644\nfile mode before write:  w\nfile mode after write:  w\nfile perms:  0o100644\n\nI fail to understand what your usage of umask is trying to achieve, or is this a WIP - then please specify that - and there is code still missing? or is this a defense in depth approach if other file writes are introduced in later patches? then please also specify that in a comment in the code.\n\nit is not clear what the purpose of the code is, that is, _why_ is the code here, not _what_ does the code do.\n\nI already said as much in my first comment:\n\n\u003e what is the purpose of setting the umask[..]?\n\nI did not ask \"what does umask do\"? because I know that.\n\nThank you!",
+      "parentUuid": "f50b8da6_841c2a2d",
+      "range": {
+        "startLine": 104,
+        "startChar": 4,
+        "endLine": 104,
+        "endChar": 19
+      },
+      "revId": "0dad6735ac407211ecd9e208e51597fd7a2f3a71",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dca10dce_39604c9f",
         "filename": "kolla_ansible/cmd/genpwd.py",
         "patchSetId": 7
