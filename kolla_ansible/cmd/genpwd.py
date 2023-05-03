@@ -16,6 +16,7 @@ import argparse
 import hmac
 import os
 import random
+import stat
 import string
 import sys
 
@@ -61,6 +62,16 @@ def genpwd(passwords_file, length, uuid_keys, ssh_keys, blank_keys,
             passwords = yaml.safe_load(f.read())
     except FileNotFoundError:
         print(f"ERROR: Passwords file \"{passwords_file}\" is missing")
+        sys.exit(1)
+
+    if os.stat(passwords_file).st_mode & stat.S_IROTH:
+        print(f"ERROR: Passwords file \"{passwords_file}\" is world-readable."
+              " Aborting.")
+        sys.exit(1)
+
+    if os.stat(passwords_file).st_mode & stat.S_IWOTH:
+        print(f"ERROR: Passwords file \"{passwords_file}\" is world-writeable."
+              " Aborting.")
         sys.exit(1)
 
     if not isinstance(passwords, dict):
