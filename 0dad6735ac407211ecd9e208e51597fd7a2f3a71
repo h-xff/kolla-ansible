@@ -58,6 +58,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f50b8da6_841c2a2d",
+        "filename": "kolla_ansible/cmd/genpwd.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 14200
+      },
+      "writtenOn": "2023-05-03T09:50:29Z",
+      "side": 1,
+      "message": "umask() sets the calling process\u0027s file mode creation mask (umask) to mask \u0026 0777 (i.e., only the file permission bits of mask are used), the umask  is  used  by  open(2), mkdir(2), and other system calls that create files to modify the permissions placed on newly created files or directories.\n\nman 2 umask",
+      "parentUuid": "6043e394_40d63cf2",
+      "range": {
+        "startLine": 104,
+        "startChar": 4,
+        "endLine": 104,
+        "endChar": 19
+      },
+      "revId": "0dad6735ac407211ecd9e208e51597fd7a2f3a71",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dca10dce_39604c9f",
@@ -71,6 +95,30 @@
       "writtenOn": "2023-05-03T09:35:40Z",
       "side": 1,
       "message": "what is the purpose with using both fdopen and open here?\n\nos.open should suffice?\n\nalso I believe you want at least give write access to the current user?\n\na umask of 777 results in a file with no one having permissions on it - write protected - however it can still be deleted/changed by the file owner.",
+      "range": {
+        "startLine": 107,
+        "startChar": 4,
+        "endLine": 107,
+        "endChar": 68
+      },
+      "revId": "0dad6735ac407211ecd9e208e51597fd7a2f3a71",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b0f06499_ec17ca70",
+        "filename": "kolla_ansible/cmd/genpwd.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 14200
+      },
+      "writtenOn": "2023-05-03T09:50:29Z",
+      "side": 1,
+      "message": "777 is not umask, but the mode (optional and the default value 0o777 which I provided).\n\nPython method open() opens the file file and set various flags according to flags and possibly its mode according to mode.The default mode is 0777 (octal), and the current umask value is first masked out.\n\nFollowing is the syntax for open() method − os.open(file, flags[, mode]);\n\nos.open() takes a file name and returns a new file descriptor. This file descriptor can be passed to other low-level functions, such as os.read() and os.write(), or to os.fdopen(), as described below. You only need this when writing code that depends on operating-system-dependent APIs, such as using the O_EXCL flag to open(2).\n\nos.fdopen() takes an existing file descriptor — typically produced by Unix system calls such as pipe() or dup(), and builds a Python file object around it. Effectively it converts a file descriptor to a full file object, which is useful when interfacing with C code or with APIs that only create low-level file descriptors.",
+      "parentUuid": "dca10dce_39604c9f",
       "range": {
         "startLine": 107,
         "startChar": 4,
