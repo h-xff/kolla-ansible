@@ -70,6 +70,24 @@
       "parentUuid": "27535816_21e9590c",
       "revId": "a2276d816f33c7688959df500f91577361482e2a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96f9ec58_36554fb3",
+        "filename": "ansible/roles/nova-cell/defaults/main.yml",
+        "patchSetId": 52
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 34311
+      },
+      "writtenOn": "2023-05-04T08:44:26Z",
+      "side": 1,
+      "message": "\u003e I tried this approach but it fails when directory doesnt exist under /run so you would have to manually create them and that is kinda against whole idea of /run. I was able to make mounting whole /run running with masking /run/secrets as tmpfs with command below:\n\u003e sudo podman run -d --mount type\u003dbind,src\u003d/run/,target\u003d/run/,shared --mount type\u003dtmpfs,destination\u003d/run/secrets  --name busybox1 busybox tail -f /dev/null\n\u003e but then secrets got propagated to the host anyway so there is potential security issue. Also there were some issue of active user since it propagated user set in container to the host.\n\u003e \n\u003e My main question is are we sure we need /run directory to be shared across containers? Isnt it used only to communicate with host machine?\n\nTry to restart container with this mount few times and you will se growing list of tmpfs.\n\nFrom my experience you need (for nova and libvirt) shared mount points:\n\n--mount type\u003dbind,source\u003d/run/netns,target\u003d/run/netns,shared \\\n--mount type\u003dbind,source\u003d/run/libvirt,target\u003d/run/libvirt,shared \\\n--mount type\u003dbind,source\u003d/run/nova,target\u003d/run/nova,shared \\\n\n/dev/netns for OVS and it should be shared between ovs/ovn agent, nova and libvirt\n/run/libvirt between nova/libvirt for nova to get access to libvirt socket\n/run/nova between nova/libvirt for libvirt to get info about state of instances\n\nThe list is endless and it is very hard to maintain",
+      "parentUuid": "326e3a4e_dd3bfb88",
+      "revId": "a2276d816f33c7688959df500f91577361482e2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
