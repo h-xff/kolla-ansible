@@ -114,6 +114,7 @@ EOF
     python3 -m venv ~/kolla-venv
     . ~/kolla-venv/bin/activate
 
+    pip install --upgrade pip==22.* setuptools==59.* wheel
     pip install "${KOLLA_SRC_DIR}"
 
     sudo ~/kolla-venv/bin/kolla-build
