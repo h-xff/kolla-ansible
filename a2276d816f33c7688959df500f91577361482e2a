@@ -52,6 +52,24 @@
       "parentUuid": "4a3a1995_12bc51d3",
       "revId": "a2276d816f33c7688959df500f91577361482e2a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "326e3a4e_dd3bfb88",
+        "filename": "ansible/roles/nova-cell/defaults/main.yml",
+        "patchSetId": 52
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 35105
+      },
+      "writtenOn": "2023-05-04T08:30:08Z",
+      "side": 1,
+      "message": "I tried this approach but it fails when directory doesnt exist under /run so you would have to manually create them and that is kinda against whole idea of /run. I was able to make mounting whole /run running with masking /run/secrets as tmpfs with command below:\nsudo podman run -d --mount type\u003dbind,src\u003d/run/,target\u003d/run/,shared --mount type\u003dtmpfs,destination\u003d/run/secrets  --name busybox1 busybox tail -f /dev/null\nbut then secrets got propagated to the host anyway so there is potential security issue. Also there were some issue of active user since it propagated user set in container to the host.\n\nMy main question is are we sure we need /run directory to be shared across containers? Isnt it used only to communicate with host machine?",
+      "parentUuid": "27535816_21e9590c",
+      "revId": "a2276d816f33c7688959df500f91577361482e2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
