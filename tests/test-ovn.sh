@@ -29,13 +29,13 @@ function test_ovn {
         OVNSB_STATUS=$(sudo docker exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
+    if [[ $(grep -o "at tcp:" <<<"${OVNNB_STATUS}" | wc -l) != "3" ]]; then
         echo "ERR: NB Cluster does not have 3 nodes"
         echo "Output: ${OVNNB_STATUS}"
         exit 1
     fi
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
+    if [[ $(grep -o "at tcp:" <<<"${OVNSB_STATUS}" | wc -l) != "3" ]]; then
         echo "ERR: SB Cluster does not have 3 nodes"
         echo "Output: ${OVNSB_STATUS}"
         exit 1
@@ -43,7 +43,9 @@ function test_ovn {
 }
 
 function test_octavia {
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
     echo "Testing OVN Octavia provider"
     echo "Smoke test"
@@ -52,13 +54,13 @@ function test_octavia {
     # Create a server to act as a backend
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net lb_member --wait
     member_fip=$(openstack floating ip create public1 -f value -c floating_ip_address)
-    openstack server add floating ip lb_member ${member_fip}
-    member_ip=$(openstack floating ip show ${member_fip} -f value -c fixed_ip_address)
+    openstack server add floating ip lb_member "${member_fip}"
+    member_ip=$(openstack floating ip show "${member_fip}" -f value -c fixed_ip_address)
 
     # Dummy HTTP server.
     attempts=12
     for i in $(seq 1 ${attempts}); do
-        if ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${member_fip} 'nohup sh -c "while true; do echo -e \"HTTP/1.1 200 OK\n\n $(date)\" | sudo nc -l -p 8000; done &"'; then
+        if ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@"${member_fip}" 'nohup sh -c "while true; do echo -e \"HTTP/1.1 200 OK\n\n $(date)\" | sudo nc -l -p 8000; done &"'; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access server via SSH after ${attempts} attempts"
@@ -76,12 +78,12 @@ function test_octavia {
     openstack loadbalancer listener create --protocol TCP --protocol-port 8000 --name test_ovn_lb_listener --wait test_ovn_lb
     openstack loadbalancer pool create --protocol TCP --lb-algorithm SOURCE_IP_PORT --listener test_ovn_lb_listener --name test_ovn_lb_pool --wait
     subnet_id=$(openstack subnet list -c ID -f value --name demo-subnet)
-    openstack loadbalancer member create --address ${member_ip} --subnet-id ${subnet_id} --protocol-port 8000 --wait test_ovn_lb_pool
+    openstack loadbalancer member create --address "${member_ip}" --subnet-id "${subnet_id}" --protocol-port 8000 --wait test_ovn_lb_pool
     echo "Add a floating IP to the load balancer."
     lb_fip=$(openstack floating ip create public1 -f value -c name)
     lb_vip=$(openstack loadbalancer show test_ovn_lb -f value -c vip_address)
-    lb_port_id=$(openstack port list --fixed-ip ip-address=$lb_vip -f value -c ID)
-    openstack floating ip set $lb_fip --port $lb_port_id
+    lb_port_id=$(openstack port list --fixed-ip ip-address="$lb_vip" -f value -c ID)
+    openstack floating ip set "$lb_fip" --port "$lb_port_id"
 
     echo "OVN NB entries for LB:"
     sudo docker exec ovn_northd ovn-nbctl --db "$ovn_nb_connection" list load_balancer
@@ -96,7 +98,7 @@ function test_octavia {
         --fail
     )
     for i in $(seq 1 ${attempts}); do
-        if curl "${curl_args[@]}" $lb_fip:8000; then
+        if curl "${curl_args[@]}" "$lb_fip":8000; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access load balanced service after ${attempts} attempts"
@@ -109,9 +111,9 @@ function test_octavia {
 
     echo "Cleaning up"
     openstack loadbalancer delete test_ovn_lb --cascade --wait
-    openstack floating ip delete ${lb_fip}
-    openstack server remove floating ip lb_member ${member_fip}
-    openstack floating ip delete ${member_fip}
+    openstack floating ip delete "${lb_fip}"
+    openstack server remove floating ip lb_member "${member_fip}"
+    openstack floating ip delete "${member_fip}"
     openstack server delete --wait lb_member
 }
 
@@ -122,7 +124,7 @@ function test_ovn_logged {
 
 function test_ovn_setup {
     echo "Testing OVN and Octavia OVN provider"
-    test_ovn_logged &> /tmp/logs/ansible/test-ovn
+    test_ovn_logged &>/tmp/logs/ansible/test-ovn
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing OVN failed. See ansible/test-ovn for details"
@@ -131,7 +133,5 @@ function test_ovn_setup {
     fi
     return $result
 }
-
-
 
 test_ovn_setup

@@ -12,14 +12,12 @@ ANSIBLE_VERSION_MAX=2.13
 
 function get_python_bin {
     if [ -n "$_PYTHON_BIN" ]; then
-      echo -n "$_PYTHON_BIN"
-      return
+        echo -n "$_PYTHON_BIN"
+        return
     fi
 
     local ansible_path
-    ansible_path=$(which ansible)
-
-    if [[ $? -ne 0 ]]; then
+    if ! ansible_path=$(command -v ansible); then
         echo "ERROR: Ansible is not installed in the current (virtual) environment." >&2
         echo "Ansible version should be between $ANSIBLE_VERSION_MIN and $ANSIBLE_VERSION_MAX." >&2
         exit 1
@@ -28,7 +26,7 @@ function get_python_bin {
     local ansible_shebang_line
     ansible_shebang_line=$(head -n1 "$ansible_path")
 
-    if ! echo "$ansible_shebang_line" | egrep "^#!" &>/dev/null; then
+    if ! echo "$ansible_shebang_line" | grep -E "^#!" &>/dev/null; then
         echo "ERROR: Ansible script is malformed (missing shebang line)." >&2
         exit 1
     fi
@@ -57,26 +55,22 @@ function check_environment_coherence {
     fi
 
     local ansible_full_version
-    ansible_full_version=$($ansible_python_cmdline -c 'import ansible; print(ansible.__version__)')
-
-    if [[ $? -ne 0 ]]; then
+    if ! ansible_full_version=$($ansible_python_cmdline -c 'import ansible; print(ansible.__version__)'); then
         echo "ERROR: Failed to obtain Ansible version:" >&2
         echo "$ansible_full_version" >&2
         exit 1
     fi
 
     local ansible_version
-    ansible_version=$(echo "$ansible_full_version" | egrep -o '^[0-9]+\.[0-9]+')
 
-    if [[ $? -ne 0 ]]; then
+    if ! ansible_version=$(echo "$ansible_full_version" | grep -E -o '^[0-9]+\.[0-9]+'); then
         echo "ERROR: Failed to parse Ansible version:" >&2
         echo "$ansible_full_version" >&2
         exit 1
     fi
 
-
     if [[ $(printf "%s\n" "$ANSIBLE_VERSION_MIN" "$ANSIBLE_VERSION_MAX" "$ansible_version" | sort -V | head -n1) != "$ANSIBLE_VERSION_MIN" ]] ||
-       [[ $(printf "%s\n" "$ANSIBLE_VERSION_MIN" "$ANSIBLE_VERSION_MAX" "$ansible_version" | sort -V | tail -n1) != "$ANSIBLE_VERSION_MAX" ]]; then
+        [[ $(printf "%s\n" "$ANSIBLE_VERSION_MIN" "$ANSIBLE_VERSION_MAX" "$ansible_version" | sort -V | tail -n1) != "$ANSIBLE_VERSION_MAX" ]]; then
         echo "ERROR: Ansible version should be between $ANSIBLE_VERSION_MIN and $ANSIBLE_VERSION_MAX. Current version is $ansible_full_version which is not supported."
         exit 1
     fi
@@ -92,36 +86,36 @@ function find_base_dir {
     python_dir="python${ansible_python_version}"
     if [ -z "$SNAP" ]; then
         if [[ ${dir_name} == "/usr/bin" ]]; then
-            if test -f /usr/lib/${python_dir}/*-packages/kolla-ansible.egg-link; then
+            if test -f "/usr/lib/$python_dir/site-packages/kolla-ansible.egg-link"; then
                 # Editable install.
-                BASEDIR="$(head -n1 /usr/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                BASEDIR=$(head -n1 "/usr/lib/$python_dir/site-packages/kolla-ansible.egg-link")
             else
                 BASEDIR=/usr/share/kolla-ansible
             fi
         elif [[ ${dir_name} == "/usr/local/bin" ]]; then
-            if test -f /usr/local/lib/${python_dir}/*-packages/kolla-ansible.egg-link; then
+            if test -f "/usr/local/lib/$python_dir/site-packages/kolla-ansible.egg-link"; then
                 # Editable install.
-                BASEDIR="$(head -n1 /usr/local/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                BASEDIR=$(head -n1 "/usr/local/lib/$python_dir/site-packages/kolla-ansible.egg-link")
             else
                 BASEDIR=/usr/local/share/kolla-ansible
             fi
         elif [[ ${dir_name} == ~/.local/bin ]]; then
-            if test -f ~/.local/lib/${python_dir}/*-packages/kolla-ansible.egg-link; then
+            if test -f "$HOME/.local/lib/$python_dir/site-packages/kolla-ansible.egg-link"; then
                 # Editable install.
-                BASEDIR="$(head -n1 ~/.local/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                BASEDIR=$(head -n1 "$HOME/.local/lib/$python_dir/site-packages/kolla-ansible.egg-link")
             else
-                BASEDIR=~/.local/share/kolla-ansible
+                BASEDIR="$HOME/.local/share/kolla-ansible"
             fi
-        elif [[ -n ${VIRTUAL_ENV} ]] && [[ ${dir_name} == "$(readlink -e "${VIRTUAL_ENV}/bin")" ]]; then
-            if test -f ${VIRTUAL_ENV}/lib/${python_dir}/site-packages/kolla-ansible.egg-link; then
+        elif [[ -n "${VIRTUAL_ENV}" ]] && [[ "${dir_name}" == "$(readlink -e "${VIRTUAL_ENV}/bin")" ]]; then
+            if test -f "${VIRTUAL_ENV}/lib/$python_dir/site-packages/kolla-ansible.egg-link"; then
                 # Editable install.
-                BASEDIR="$(head -n1 ${VIRTUAL_ENV}/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                BASEDIR=$(head -n1 "${VIRTUAL_ENV}/lib/$python_dir/site-packages/kolla-ansible.egg-link")
             else
                 BASEDIR="${VIRTUAL_ENV}/share/kolla-ansible"
             fi
         else
             # Running from sources (repo).
-            BASEDIR="$(dirname ${dir_name})"
+            BASEDIR=$(dirname "${dir_name}")
         fi
     else
         BASEDIR="$SNAP/share/kolla-ansible"
@@ -130,8 +124,7 @@ function find_base_dir {
 
 function install_deps {
     echo "Installing Ansible Galaxy dependencies"
-    ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force
-    if [[ $? -ne 0 ]]; then
+    if ! ansible-galaxy collection install -r "${BASEDIR}/requirements.yml" --force; then
         echo "ERROR: Failed to install Ansible Galaxy dependencies" >&2
         exit 1
     fi
@@ -139,8 +132,7 @@ function install_deps {
 
 function process_cmd {
     echo "$ACTION : $CMD"
-    $CMD
-    if [[ $? -ne 0 ]]; then
+    if ! $CMD; then
         echo "Command failed $CMD"
         exit 1
     fi
@@ -207,7 +199,7 @@ EOF
 }
 
 function bash_completion {
-cat <<EOF
+    cat <<EOF
 --inventory -i
 --playbook -p
 --configdir
@@ -266,7 +258,10 @@ SHORT_OPTS="hi:p:t:k:e:CD:v"
 LONG_OPTS="help,version,inventory:,playbook:,skip-tags:,tags:,key:,extra:,check,diff,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental"
 
 RAW_ARGS="$*"
-ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
+ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || {
+    usage >&2
+    exit 2
+}
 
 eval set -- "$ARGS"
 
@@ -275,7 +270,7 @@ find_base_dir
 INVENTORY="${BASEDIR}/ansible/inventory/all-in-one"
 PLAYBOOK="${BASEDIR}/ansible/site.yml"
 VERBOSITY=
-EXTRA_OPTS=${EXTRA_OPTS}
+EXTRA_OPTS=${EXTRA_OPTS:-""}
 CONFIG_DIR="/etc/kolla"
 DANGER_CONFIRM=
 INCLUDE_IMAGES=
@@ -289,289 +284,291 @@ INVENTORIES=()
 while [ "$#" -gt 0 ]; do
     case "$1" in
 
-    (--inventory|-i)
-            INVENTORIES+=("$2")
-            shift 2
-            ;;
+    --inventory | -i)
+        INVENTORIES+=("$2")
+        shift 2
+        ;;
 
-    (--playbook|-p)
-            PLAYBOOK="$2"
-            shift 2
-            ;;
+    --playbook | -p)
+        PLAYBOOK="$2"
+        shift 2
+        ;;
 
-    (--skip-tags)
-            EXTRA_OPTS="$EXTRA_OPTS --skip-tags $2"
-            shift 2
-            ;;
+    --skip-tags)
+        EXTRA_OPTS="$EXTRA_OPTS --skip-tags $2"
+        shift 2
+        ;;
 
-    (--tags|-t)
-            EXTRA_OPTS="$EXTRA_OPTS --tags $2"
-            shift 2
-            ;;
+    --tags | -t)
+        EXTRA_OPTS="$EXTRA_OPTS --tags $2"
+        shift 2
+        ;;
 
-    (--check|-C)
-            EXTRA_OPTS="$EXTRA_OPTS --check"
-            shift 1
-            ;;
+    --check | -C)
+        EXTRA_OPTS="$EXTRA_OPTS --check"
+        shift 1
+        ;;
 
-    (--diff|-D)
-            EXTRA_OPTS="$EXTRA_OPTS --diff"
-            shift 1
-            ;;
+    --diff | -D)
+        EXTRA_OPTS="$EXTRA_OPTS --diff"
+        shift 1
+        ;;
 
-    (--verbose|-v)
-            VERBOSITY="$VERBOSITY --verbose"
-            shift 1
-            ;;
+    --verbose | -v)
+        VERBOSITY="$VERBOSITY --verbose"
+        shift 1
+        ;;
 
-    (--configdir)
-            CONFIG_DIR="$2"
-            shift 2
-            ;;
+    --configdir)
+        CONFIG_DIR="$2"
+        shift 2
+        ;;
 
-    (--yes-i-really-really-mean-it)
-            if [[ ${RAW_ARGS} =~ "$1" ]]
-            then
-                DANGER_CONFIRM="$1"
-            fi
-            shift 1
-            ;;
+    --yes-i-really-really-mean-it)
+        if [[ ${RAW_ARGS} =~ $1 ]]; then
+            DANGER_CONFIRM="$1"
+        fi
+        shift 1
+        ;;
 
-    (--include-images)
-            INCLUDE_IMAGES="$1"
-            shift 1
-            ;;
+    --include-images)
+        INCLUDE_IMAGES="$1"
+        shift 1
+        ;;
 
-    (--include-dev)
-            INCLUDE_DEV="$1"
-            shift 1
-            ;;
+    --include-dev)
+        INCLUDE_DEV="$1"
+        shift 1
+        ;;
 
-    (--key|-k)
-            VAULT_PASS_FILE="$2"
-            EXTRA_OPTS="$EXTRA_OPTS --vault-password-file=$VAULT_PASS_FILE"
-            shift 2
-            ;;
+    --key | -k)
+        VAULT_PASS_FILE="$2"
+        EXTRA_OPTS="$EXTRA_OPTS --vault-password-file=$VAULT_PASS_FILE"
+        shift 2
+        ;;
 
-    (--extra|-e)
-            EXTRA_OPTS="$EXTRA_OPTS -e $2"
-            shift 2
-            ;;
+    --extra | -e)
+        EXTRA_OPTS="$EXTRA_OPTS -e $2"
+        shift 2
+        ;;
 
-    (--passwords)
-            PASSWORDS_FILE="$2"
-            shift 2
-            ;;
+    --passwords)
+        PASSWORDS_FILE="$2"
+        shift 2
+        ;;
 
-    (--limit)
-            EXTRA_OPTS="$EXTRA_OPTS --limit $2"
-            shift 2
-            ;;
+    --limit)
+        EXTRA_OPTS="$EXTRA_OPTS --limit $2"
+        shift 2
+        ;;
 
-    (--forks)
-            EXTRA_OPTS="$EXTRA_OPTS --forks $2"
-            shift 2
-            ;;
+    --forks)
+        EXTRA_OPTS="$EXTRA_OPTS --forks $2"
+        shift 2
+        ;;
 
-    (--vault-id)
-            EXTRA_OPTS="$EXTRA_OPTS --vault-id $2"
-            shift 2
-            ;;
+    --vault-id)
+        EXTRA_OPTS="$EXTRA_OPTS --vault-id $2"
+        shift 2
+        ;;
 
-    (--ask-vault-pass)
-            VERBOSITY="$EXTRA_OPTS --ask-vault-pass"
-            shift 1
-            ;;
+    --ask-vault-pass)
+        VERBOSITY="$EXTRA_OPTS --ask-vault-pass"
+        shift 1
+        ;;
 
-    (--vault-password-file)
-            EXTRA_OPTS="$EXTRA_OPTS --vault-password-file $2"
-            shift 2
-            ;;
+    --vault-password-file)
+        EXTRA_OPTS="$EXTRA_OPTS --vault-password-file $2"
+        shift 2
+        ;;
 
-    (--full)
-            BACKUP_TYPE="full"
-            shift 1
-            ;;
+    --full)
+        BACKUP_TYPE="full"
+        shift 1
+        ;;
 
-    (--incremental)
-            BACKUP_TYPE="incremental"
-            shift 1
-            ;;
+    --incremental)
+        BACKUP_TYPE="incremental"
+        shift 1
+        ;;
 
-    (--version)
-            version
-            exit 0
-            ;;
+    --version)
+        version
+        exit 0
+        ;;
 
-    (--help|-h)
-            usage
-            exit 0
-            ;;
+    --help | -h)
+        usage
+        exit 0
+        ;;
 
-    (--)
-            shift
-            break
-            ;;
+    --)
+        shift
+        break
+        ;;
 
-    (*)
-            echo "error"
-            exit 3
-            ;;
-esac
+    *)
+        echo "error"
+        exit 3
+        ;;
+    esac
 done
 
 case "$1" in
 
-(install-deps)
-        install_deps
-        exit 0
-        ;;
-(prechecks)
-        ACTION="Pre-deployment checking"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=precheck"
-        ;;
-(mariadb_recovery)
-        ACTION="Attempting to restart mariadb cluster"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
-        PLAYBOOK="${BASEDIR}/ansible/mariadb_recovery.yml"
-        ;;
-(mariadb_backup)
-        ACTION="Backup MariaDB databases"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=backup -e mariadb_backup_type=${BACKUP_TYPE}"
-        PLAYBOOK="${BASEDIR}/ansible/mariadb_backup.yml"
-        ;;
-(monasca_cleanup)
-        ACTION="Cleanup unused Monasca services"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=cleanup"
-        PLAYBOOK="${BASEDIR}/ansible/monasca_cleanup.yml"
-        ;;
-(destroy)
-        ACTION="Destroy Kolla containers, volumes and host configuration"
-        PLAYBOOK="${BASEDIR}/ansible/destroy.yml"
-        if [[ "${INCLUDE_IMAGES}" == "--include-images" ]]; then
-            EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_images=yes"
-        fi
-        if [[ "${INCLUDE_DEV}" == "--include-dev" ]]; then
-            EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_dev=yes"
-        fi
-        if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
-            cat << EOF
+install-deps)
+    install_deps
+    exit 0
+    ;;
+prechecks)
+    ACTION="Pre-deployment checking"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=precheck"
+    ;;
+mariadb_recovery)
+    ACTION="Attempting to restart mariadb cluster"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
+    PLAYBOOK="${BASEDIR}/ansible/mariadb_recovery.yml"
+    ;;
+mariadb_backup)
+    ACTION="Backup MariaDB databases"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=backup -e mariadb_backup_type=${BACKUP_TYPE}"
+    PLAYBOOK="${BASEDIR}/ansible/mariadb_backup.yml"
+    ;;
+monasca_cleanup)
+    ACTION="Cleanup unused Monasca services"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=cleanup"
+    PLAYBOOK="${BASEDIR}/ansible/monasca_cleanup.yml"
+    ;;
+destroy)
+    ACTION="Destroy Kolla containers, volumes and host configuration"
+    PLAYBOOK="${BASEDIR}/ansible/destroy.yml"
+    if [[ "${INCLUDE_IMAGES}" == "--include-images" ]]; then
+        EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_images=yes"
+    fi
+    if [[ "${INCLUDE_DEV}" == "--include-dev" ]]; then
+        EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_dev=yes"
+    fi
+    if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
+        cat <<EOF
 WARNING:
     This will PERMANENTLY DESTROY all deployed kolla containers, volumes and host configuration.
     There is no way to recover from this action. To confirm, please add the following option:
     --yes-i-really-really-mean-it
 EOF
-            exit 1
-        fi
-        ;;
-(bootstrap-servers)
-        ACTION="Bootstrapping servers"
-        PLAYBOOK="${BASEDIR}/ansible/kolla-host.yml"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=bootstrap-servers"
-        ;;
-(deploy)
-        ACTION="Deploying Playbooks"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
-        ;;
-(deploy-bifrost)
-        ACTION="Deploying Bifrost"
-        PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
-        ;;
-(deploy-containers)
-        ACTION="Deploying Containers"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy-containers"
-        ;;
-(deploy-servers)
-        ACTION="Deploying servers with bifrost"
-        PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy-servers"
-        ;;
-(gather-facts)
-        ACTION="Gathering Ansible facts"
-        PLAYBOOK="${BASEDIR}/ansible/gather-facts.yml"
-        ;;
-(post-deploy)
-        ACTION="Post-Deploying Playbooks"
-        PLAYBOOK="${BASEDIR}/ansible/post-deploy.yml"
-        ;;
-(pull)
-        ACTION="Pulling Docker images"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=pull"
-        ;;
-(upgrade)
-        ACTION="Upgrading OpenStack Environment"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade -e kolla_serial=${ANSIBLE_SERIAL}"
-        ;;
-(upgrade-bifrost)
-        ACTION="Upgrading Bifrost"
-        PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade"
-        ;;
-(reconfigure)
-        ACTION="Reconfigure OpenStack service"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=reconfigure -e kolla_serial=${ANSIBLE_SERIAL}"
-        ;;
-(stop)
-        ACTION="Stop Kolla containers"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=stop"
-        if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
-            cat << EOF
+        exit 1
+    fi
+    ;;
+bootstrap-servers)
+    ACTION="Bootstrapping servers"
+    PLAYBOOK="${BASEDIR}/ansible/kolla-host.yml"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=bootstrap-servers"
+    ;;
+deploy)
+    ACTION="Deploying Playbooks"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
+    ;;
+deploy-bifrost)
+    ACTION="Deploying Bifrost"
+    PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy"
+    ;;
+deploy-containers)
+    ACTION="Deploying Containers"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy-containers"
+    ;;
+deploy-servers)
+    ACTION="Deploying servers with bifrost"
+    PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=deploy-servers"
+    ;;
+gather-facts)
+    ACTION="Gathering Ansible facts"
+    PLAYBOOK="${BASEDIR}/ansible/gather-facts.yml"
+    ;;
+post-deploy)
+    ACTION="Post-Deploying Playbooks"
+    PLAYBOOK="${BASEDIR}/ansible/post-deploy.yml"
+    ;;
+pull)
+    ACTION="Pulling Docker images"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=pull"
+    ;;
+upgrade)
+    ACTION="Upgrading OpenStack Environment"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade -e kolla_serial=${ANSIBLE_SERIAL}"
+    ;;
+upgrade-bifrost)
+    ACTION="Upgrading Bifrost"
+    PLAYBOOK="${BASEDIR}/ansible/bifrost.yml"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=upgrade"
+    ;;
+reconfigure)
+    ACTION="Reconfigure OpenStack service"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=reconfigure -e kolla_serial=${ANSIBLE_SERIAL}"
+    ;;
+stop)
+    ACTION="Stop Kolla containers"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=stop"
+    if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
+        cat <<EOF
 WARNING:
     This will stop all deployed kolla containers, limit with tags is possible and also with
     skip_stop_containers variable. To confirm, please add the following option:
     --yes-i-really-really-mean-it
 EOF
-            exit 1
-        fi
-        ;;
-(certificates)
-        ACTION="Generate TLS Certificates"
-        PLAYBOOK="${BASEDIR}/ansible/certificates.yml"
-        ;;
-(octavia-certificates)
-        ACTION="Generate octavia Certificates"
-        PLAYBOOK="${BASEDIR}/ansible/octavia-certificates.yml"
-        ;;
-(genconfig)
-        ACTION="Generate configuration files for enabled OpenStack services"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=config"
-        ;;
-(validate-config)
-        ACTION="Validate configuration files for enabled OpenStack services"
-        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=config_validate"
-        ;;
-(prune-images)
-        ACTION="Prune orphaned Kolla images"
-        PLAYBOOK="${BASEDIR}/ansible/prune-images.yml"
-        if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
-            cat << EOF
+        exit 1
+    fi
+    ;;
+certificates)
+    ACTION="Generate TLS Certificates"
+    PLAYBOOK="${BASEDIR}/ansible/certificates.yml"
+    ;;
+octavia-certificates)
+    ACTION="Generate octavia Certificates"
+    PLAYBOOK="${BASEDIR}/ansible/octavia-certificates.yml"
+    ;;
+genconfig)
+    ACTION="Generate configuration files for enabled OpenStack services"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=config"
+    ;;
+validate-config)
+    ACTION="Validate configuration files for enabled OpenStack services"
+    EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=config_validate"
+    ;;
+prune-images)
+    ACTION="Prune orphaned Kolla images"
+    PLAYBOOK="${BASEDIR}/ansible/prune-images.yml"
+    if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
+        cat <<EOF
 WARNING:
     This will PERMANENTLY DELETE all orphaned kolla images. To confirm, please add the following option:
     --yes-i-really-really-mean-it
 EOF
-            exit 1
-        fi
-        ;;
-(nova-libvirt-cleanup)
-        ACTION="Cleanup disabled nova_libvirt containers"
-        PLAYBOOK="${BASEDIR}/ansible/nova-libvirt-cleanup.yml"
-        ;;
-(bash-completion)
-        bash_completion
-        exit 0
-        ;;
-(*)     usage
-        exit 3
-        ;;
+        exit 1
+    fi
+    ;;
+nova-libvirt-cleanup)
+    ACTION="Cleanup disabled nova_libvirt containers"
+    PLAYBOOK="${BASEDIR}/ansible/nova-libvirt-cleanup.yml"
+    ;;
+bash-completion)
+    bash_completion
+    exit 0
+    ;;
+*)
+    usage
+    exit 3
+    ;;
 esac
 
 GLOBALS_DIR="${CONFIG_DIR}/globals.d"
-EXTRA_GLOBALS=$([ -d "${GLOBALS_DIR}" ] && find ${GLOBALS_DIR} -maxdepth 1 -type f -name '*.yml' -printf ' -e @%p' || true 2>/dev/null)
+# shellcheck disable=2015
+EXTRA_GLOBALS=$([ -d "${GLOBALS_DIR}" ] && find "${GLOBALS_DIR}" -maxdepth 1 -type f -name '*.yml' -printf ' -e @%p' || true 2>/dev/null)
 PASSWORDS_FILE="${PASSWORDS_FILE:-${CONFIG_DIR}/passwords.yml}"
 CONFIG_OPTS="-e @${CONFIG_DIR}/globals.yml ${EXTRA_GLOBALS} -e @${PASSWORDS_FILE} -e CONFIG_DIR=${CONFIG_DIR}"
 CMD="ansible-playbook $CONFIG_OPTS $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
-for INVENTORY in ${INVENTORIES[@]}; do
+for INVENTORY in "${INVENTORIES[@]}"; do
     CMD="${CMD} --inventory $INVENTORY"
 done
+
 process_cmd

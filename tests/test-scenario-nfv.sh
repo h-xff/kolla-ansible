@@ -6,7 +6,6 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 function test_tacker {
     echo "TESTING: Tacker VIM,VNFD and VNF creation"
     sh contrib/demos/tacker/deploy-tacker-demo
@@ -15,15 +14,15 @@ function test_tacker {
     openstack vnf descriptor list
 
     while [[ $(openstack vnf show kolla-sample-vnf -f value -c status) != "ACTIVE" ]]; do
-            echo "VNF not running yet"
-            attempt=$((attempt+1))
-            if [[ $attempt -eq 10 ]]; then
-                echo "VNF failed to start"
-                openstack vnf show kolla-sample-vnf
-                return 1
-            fi
-            sleep 10
-        done
+        echo "VNF not running yet"
+        attempt=$((attempt + 1))
+        if [[ $attempt -eq 10 ]]; then
+            echo "VNF failed to start"
+            openstack vnf show kolla-sample-vnf
+            return 1
+        fi
+        sleep 10
+    done
 }
 
 function test_barbican {
@@ -49,7 +48,9 @@ function test_heat {
 }
 
 function test_scenario_nfv_logged {
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
 
     test_tacker
@@ -61,7 +62,7 @@ function test_scenario_nfv_logged {
 
 function test_scenario_nfv {
     echo "Testing Scenario NFV"
-    test_scenario_nfv_logged > /tmp/logs/ansible/test-scenario-nfv 2>&1
+    test_scenario_nfv_logged >/tmp/logs/ansible/test-scenario-nfv 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Scenario NFV failed. See ansible/test-scenario-nfv for details"
