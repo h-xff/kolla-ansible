@@ -8,23 +8,32 @@ export PYTHONUNBUFFERED=1
 
 function init_pebble {
 
+    # shellcheck disable=SC2024
     sudo echo "[i] Pulling letsencrypt/pebble" > /tmp/logs/ansible/certificates
+    # shellcheck disable=SC2129
+    # shellcheck disable=SC2024
     sudo docker pull letsencrypt/pebble &>> /tmp/logs/ansible/certificates
 
+    # shellcheck disable=SC2024
     sudo echo "[i] Force removing old pebble container" &>> /tmp/logs/ansible/certificates
+    # shellcheck disable=SC2024
     sudo docker rm -f pebble &>> /tmp/logs/ansible/certificates
-
+    # shellcheck disable=SC2024
     sudo echo "[i] Run new pebble container" &>> /tmp/logs/ansible/certificates
+    # shellcheck disable=SC2024
     sudo docker run --name pebble --rm -d -e "PEBBLE_VA_NOSLEEP=1" -e "PEBBLE_VA_ALWAYS_VALID=1" --net=host letsencrypt/pebble &>> /tmp/logs/ansible/certificates
-
+    # shellcheck disable=SC2024
     sudo echo "[i] Wait for pebble container be up" &>> /tmp/logs/ansible/certificates
     # wait until pebble starts
     while ! sudo docker logs pebble | grep -q "Listening on"; do
         sleep 1
     done
+    # shellcheck disable=SC2129
+    # shellcheck disable=SC2024
     sudo echo "[i] Wait for pebble container done" &>> /tmp/logs/ansible/certificates
-
+    # shellcheck disable=SC2024
     sudo echo "[i] Pebble container logs" &>> /tmp/logs/ansible/certificates
+    # shellcheck disable=SC2024
     sudo docker logs pebble &>> /tmp/logs/ansible/certificates
 }
 
@@ -37,11 +46,12 @@ function pebble_cacert {
 function certificates {
 
     RAW_INVENTORY=/etc/kolla/inventory
-    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    # shellcheck disable=SC1091
+    source "$KOLLA_ANSIBLE_VENV_PATH"/bin/activate
 
     # generate self-signed certificates for the optional internal TLS tests
     if [[ "$TLS_ENABLED" = "True" ]]; then
-        kolla-ansible -i ${RAW_INVENTORY} -vvv certificates > /tmp/logs/ansible/certificates
+        kolla-ansible -i ${RAW_INVENTORY} -vvv certificates >/tmp/logs/ansible/certificates
     fi
     if [[ "$LE_ENABLED" = "True" ]]; then
         init_pebble
@@ -56,7 +66,8 @@ function certificates {
 function deploy {
 
     RAW_INVENTORY=/etc/kolla/inventory
-    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    # shellcheck disable=SC1091
+    source "$KOLLA_ANSIBLE_VENV_PATH"/bin/activate
 
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
@@ -64,15 +75,14 @@ function deploy {
     certificates
 
     # Actually do the deployment
-    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
-    kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
-    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
-    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &>/tmp/logs/ansible/deploy-prechecks
+    kolla-ansible -i ${RAW_INVENTORY} -vvv pull &>/tmp/logs/ansible/pull
+    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &>/tmp/logs/ansible/deploy
+    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &>/tmp/logs/ansible/post-deploy
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &>/tmp/logs/ansible/validate-config
     fi
 }
-
 
 deploy

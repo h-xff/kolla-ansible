@@ -9,10 +9,11 @@ export PYTHONUNBUFFERED=1
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
-    KOLLA_CONFIG_PATH=${KOLLA_CONFIG_PATH:-/etc/kolla}
-    export OS_CLIENT_CONFIG_FILE=${KOLLA_CONFIG_PATH}/clouds.yaml
+    KOLLA_CONFIG_PATH="${KOLLA_CONFIG_PATH:-/etc/kolla}"
+    export OS_CLIENT_CONFIG_FILE="${KOLLA_CONFIG_PATH}"/clouds.yaml
     export OS_CLOUD=kolla-admin-internal
-    . ~/openstackclient-venv/bin/activate
+    # shellcheck source=/dev/null
+    source ~/openstackclient-venv/bin/activate
 
     echo "Enabling DHCP on the external (\"public\") subnet"
     openstack subnet set --dhcp public1-subnet
@@ -38,10 +39,10 @@ function test_ironic_logged {
     local attempt
     attempt=1
     while [[ $(openstack server show kolla_bm_boot_test -f value -c status) != "ACTIVE" ]]; do
-        echo "Server not yet active, check $attempt - retrying"
-        attempt=$((attempt+1))
-        if [[ $attempt -eq 16 ]]; then
-            echo "FAILED: Server did not become active after $attempt checks"
+        echo "Server not yet active, check ${attempt} - retrying"
+        attempt=$((attempt + 1))
+        if [[ "${attempt}" -eq 16 ]]; then
+            echo "FAILED: Server did not become active after ${attempt} checks"
             openstack server show kolla_bm_boot_test
             return 1
         fi
@@ -56,14 +57,14 @@ function test_ironic_logged {
 
 function test_ironic {
     echo "Testing Ironic"
-    test_ironic_logged > /tmp/logs/ansible/test-ironic 2>&1
+    test_ironic_logged >/tmp/logs/ansible/test-ironic 2>&1
     result=$?
-    if [[ $result != 0 ]]; then
+    if [[ "${result}" != 0 ]]; then
         echo "Testing Ironic failed. See ansible/test-ironic for details"
     else
         echo "Successfully tested Ironic. See ansible/test-ironic for details"
     fi
-    return $result
+    return "${result}"
 }
 
 test_ironic

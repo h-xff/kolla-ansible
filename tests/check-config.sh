@@ -23,7 +23,6 @@ function check_config {
                 -not -path /etc/kolla \
                 -not -path /etc/kolla/clouds.yaml \
                 -not -regex .*-openrc.sh \
-                -not -regex .*-openrc-system.sh \
                 -not -name globals.yml \
                 -not -name header \
                 -not -name inventory \
@@ -34,9 +33,9 @@ function check_config {
                 -not -name sources.list \
                 -not -name template_overrides.j2)
     do
-        mode=$(sudo stat -c %a $f)
-        owner=$(sudo stat -c %U:%G $f)
-        if [[ -d $f ]]; then
+        mode=$(sudo stat -c %a "${f}")
+        owner=$(sudo stat -c %U:%G "${f}")
+        if [[ -d "${f}" ]]; then
             # Directories should be 770.
             if [[ $mode != "770" ]]; then
                 failed=1
@@ -44,7 +43,7 @@ function check_config {
             fi
         else
             # Files should be 600, 660 or 770.
-            if [[ ! $mode =~ ^(600|660|770)$ ]] ; then
+            if [[ ! $mode =~ ^(600|660|770)$ ]]; then
                 failed=1
                 echo "ERROR: Unexpected permissions on file $f. Got $mode, expected 770 or 660"
             fi
