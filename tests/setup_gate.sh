@@ -92,6 +92,7 @@ EOF
 
 
     python3 -m venv ~/kolla-venv
+    # shellcheck source=/dev/null
     source ~/kolla-venv/bin/activate
     if [[ "$CONTAINER_ENGINE" == "docker" ]]; then
         pip install "${KOLLA_SRC_DIR}" "docker<7"
@@ -103,9 +104,9 @@ EOF
 
     # NOTE(yoctozepto): due to debian buster we push after images are built
     # see https://github.com/docker/for-linux/issues/711
-    if [[ "debian" == $BASE_DISTRO ]]; then
-        for img in $(sudo ${CONTAINER_ENGINE} image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
-            sudo $CONTAINER_ENGINE push $img;
+    if [[ "debian" == "$BASE_DISTRO" ]]; then
+        for img in $(sudo "$CONTAINER_ENGINE" image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
+            sudo "$CONTAINER_ENGINE" push "$img";
         done
     fi
 
@@ -115,8 +116,9 @@ EOF
 
 RAW_INVENTORY=/etc/kolla/inventory
 
-source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+# shellcheck source=/dev/null
+source "$KOLLA_ANSIBLE_VENV_PATH/bin/activate"
+kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &>/tmp/logs/ansible/bootstrap-servers
 deactivate
 
 prepare_images

@@ -66,11 +66,11 @@ check_failure() {
     fi
 
     if [[ -n "$unhealthy_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 
     if [[ -n "$failed_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 }
 

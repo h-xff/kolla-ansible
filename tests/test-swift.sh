@@ -5,9 +5,10 @@ set -o errexit
 
 export PYTHONUNBUFFERED=1
 
-
 function test_swift_logged {
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
 
     echo "TESTING: Swift"
@@ -19,7 +20,7 @@ function test_swift_logged {
     CONTENT='Hello, Swift!'
     FILE_PATH=/tmp/swift_test_object
 
-    echo "$CONTENT" > $FILE_PATH
+    echo "$CONTENT" >$FILE_PATH
 
     openstack --debug object create $CONTAINER_NAME $FILE_PATH
 
@@ -27,7 +28,7 @@ function test_swift_logged {
 
     openstack --debug object save $CONTAINER_NAME $FILE_PATH
 
-    SAVED_CONTENT=`cat $FILE_PATH`
+    SAVED_CONTENT=$(cat $FILE_PATH)
 
     rm -f $FILE_PATH
 
@@ -57,7 +58,7 @@ function test_swift {
     if [[ -f $log_file ]]; then
         log_file=${log_file}-upgrade
     fi
-    test_swift_logged > $log_file 2>&1
+    test_swift_logged >$log_file 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Swift failed. See ansible/test-swift for details"
@@ -66,6 +67,5 @@ function test_swift {
     fi
     return $result
 }
-
 
 test_swift

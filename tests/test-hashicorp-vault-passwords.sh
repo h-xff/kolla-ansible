@@ -6,7 +6,7 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 function install_vault {
-    if [[ "debian" == $BASE_DISTRO ]]; then
+    if [[ "debian" == "$BASE_DISTRO" ]]; then
         curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
         sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
         sudo apt-get update -y && sudo apt-get install -y vault jq
@@ -34,7 +34,7 @@ function test_writepwd {
     kolla-writepwd \
         --passwords /etc/kolla/passwords.yml \
         --vault-addr 'http://127.0.0.1:8200' \
-        --vault-token ${TOKEN} \
+        --vault-token "${TOKEN}" \
         --vault-mount-point secret
 }
 
@@ -44,7 +44,7 @@ function test_readpwd {
     kolla-readpwd \
         --passwords /tmp/passwords-hashicorp-vault.yml \
         --vault-addr 'http://127.0.0.1:8200' \
-        --vault-token ${TOKEN} \
+        --vault-token "${TOKEN}" \
         --vault-mount-point secret
 }
 
