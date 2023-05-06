@@ -14,23 +14,23 @@ function check_openstack_log_file_for_level {
     # $1: file
     # $2: log level
     # Filter out false positives from logged config options.
-    sudo egrep " $2 " $1 | egrep -v "(logging_exception_prefix|rate_limit_except_level)"
+    sudo grep -E " $2 " "$1" | grep -E -v "(logging_exception_prefix|rate_limit_except_level)"
 }
 
 function check_fluentd_log_file_for_level {
     # $1: file
     # $2: log level
-    sudo egrep "\[$2\]:" $1
+    sudo grep -E "\[$2\]:" "$1"
 }
 
 function check_fluentd_log_file_for_content {
     # $1: file
     # $2: content
-    sudo egrep " $2 " $1
+    sudo grep -E " $2 " "$1"
 }
 
 function check_docker_log_file_for_sigkill {
-    sudo journalctl --no-pager -u ${CONTAINER_ENGINE}.service | grep "signal 9"
+    sudo journalctl --no-pager -u "$CONTAINER_ENGINE".service | grep "signal 9"
 }
 
 function filter_out_expected_critical {
@@ -44,7 +44,7 @@ function filter_out_expected_critical {
         # See: https://bugs.launchpad.net/neutron/+bug/1863579
         grep -v "Unhandled error: oslo_db.exception.DBConnectionError" |
         grep -v "WSREP has not yet prepared node for application use" |
-        grep -v "Failed to fetch token data from identity server"
+            grep -v "Failed to fetch token data from identity server"
         ;;
     *)
         # Sometimes we see this during upgrades of Keystone.
@@ -63,16 +63,19 @@ for level in CRITICAL ERROR WARNING; do
     any_matched=0
     echo "Checking for $level log messages"
     for f in $(sudo find /var/log/kolla/ -type f); do
-        if check_openstack_log_file_for_level $f $level >/dev/null; then
+        if check_openstack_log_file_for_level "$f" $level >/dev/null; then
             any_matched=1
             if [[ $level = CRITICAL ]]; then
-                if check_openstack_log_file_for_level $f $level | filter_out_expected_critical $f >/dev/null; then
+                if check_openstack_log_file_for_level "$f" $level | filter_out_expected_critical "$f" >/dev/null; then
                     any_critical=1
                 fi
             fi
-            echo $f >> $all_file
-            check_openstack_log_file_for_level $f $level >> $all_file
-            echo >> $all_file
+            {
+                echo "$f"
+                check_openstack_log_file_for_level "$f" $level
+                echo
+            } >>$all_file
+
         fi
     done
     if [[ $any_matched -eq 1 ]]; then
@@ -86,17 +89,17 @@ fluentd_error_summary_file=/tmp/logs/kolla/fluentd-error.log
 if check_fluentd_log_file_for_level $fluentd_log_file error >/dev/null; then
     any_critical=1
     echo "(critical) Found some error log messages in fluentd logs. Matches in $fluentd_error_summary_file"
-    check_fluentd_log_file_for_level $fluentd_log_file error > $fluentd_error_summary_file
-    echo >> $fluentd_error_summary_file
+    check_fluentd_log_file_for_level $fluentd_log_file error >$fluentd_error_summary_file
+    echo >>$fluentd_error_summary_file
 fi
 
 for string in "${fluentchecks[@]}"; do
     fluentd_file=/tmp/logs/kolla/fluentd-errors.log
     if check_fluentd_log_file_for_content $fluentd_log_file "$string" >/dev/null; then
         any_critical=1
-        echo "$string" >> $fluentd_file
-        check_fluentd_log_file_for_content $fluentd_log_file "$string" >> $fluentd_file
-        echo >> $fluentd_file
+        { echo "$string";
+        check_fluentd_log_file_for_content $fluentd_log_file "$string";
+        echo; } >> $fluentd_file
     fi
 done
 
