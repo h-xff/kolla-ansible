@@ -15,8 +15,8 @@ check_podman_failures() {
         --filter status=unknown)
 
     for container in $failed_containers; do
-        podman inspect $container
-        podman logs $container
+        podman inspect "$container"
+        podman logs "$container"
     done
 }
 
@@ -41,8 +41,8 @@ check_docker_failures() {
         --filter status=dead)
 
     for container in $failed_containers; do
-        docker inspect $container
-        docker logs $container
+        docker inspect "$container"
+        docker logs "$container"
     done
 }
 
@@ -66,11 +66,11 @@ check_failure() {
     fi
 
     if [[ -n "$unhealthy_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 
     if [[ -n "$failed_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 }
 

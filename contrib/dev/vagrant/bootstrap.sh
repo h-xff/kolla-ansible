@@ -6,16 +6,16 @@
 # To use it, set it as 'PROVISION_SCRIPT' inside your Vagrantfile.custom.
 # You can use Vagrantfile.custom.example as a template for this.
 
-VM=$1
-MODE=$2
-KOLLA_PATH=$3
-KOLLA_ANSIBLE_PATH=$4
-KOLLA_CLI_PATH=$5
-NUMBER_OF_COMPUTE_NODES=$6
-NUMBER_OF_STORAGE_NODES=$7
-NUMBER_OF_NETWORK_NODES=$8
-NUMBER_OF_CONTROL_NODES=$9
-NUMBER_OF_MONITOR_NODES=$10
+VM=${1}
+MODE=${2}
+KOLLA_PATH=${3}
+KOLLA_ANSIBLE_PATH=${4}
+KOLLA_CLI_PATH=${5}
+NUMBER_OF_COMPUTE_NODES=${6}
+NUMBER_OF_STORAGE_NODES=${7}
+NUMBER_OF_NETWORK_NODES=${8}
+NUMBER_OF_CONTROL_NODES=${9}
+NUMBER_OF_MONITOR_NODES=${10}
 
 export http_proxy=
 export https_proxy=
@@ -28,7 +28,6 @@ else
 fi
 REGISTRY_URL="operator.local"
 REGISTRY=${REGISTRY_URL}:${REGISTRY_PORT}
-ADMIN_PROTOCOL="http"
 
 function _ensure_lsb_release {
     if type lsb_release >/dev/null 2>&1; then
@@ -125,7 +124,7 @@ EOF
         usermod -aG docker vagrant
     elif is_ubuntu; then
         apt-key adv --keyserver hkp://pgp.mit.edu:80 --recv-keys 58118E89F3A912897C070ADBF76221572C52609D
-        echo "deb https://apt.dockerproject.org/repo ubuntu-xenial main" > /etc/apt/sources.list.d/docker.list
+        echo "deb https://apt.dockerproject.org/repo ubuntu-xenial main" >/etc/apt/sources.list.d/docker.list
         apt update
         apt -y install docker-engine
         sed -i -r "s|(ExecStart)=(.+)|\1=/usr/bin/docker daemon --insecure-registry ${REGISTRY} --registry-mirror=http://${REGISTRY}|" /lib/systemd/system/docker.service
@@ -142,8 +141,8 @@ Environment="HTTP_PROXY=${http_proxy}" "HTTPS_PROXY=${https_proxy}" "NO_PROXY=lo
 EOF
 
         if [[ "$(grep http_ /etc/bashrc)" == "" ]]; then
-            echo "export http_proxy=${http_proxy}" >> /etc/bashrc
-            echo "export https_proxy=${https_proxy}" >> /etc/bashrc
+            echo "export http_proxy=${http_proxy}" >>/etc/bashrc
+            echo "export https_proxy=${https_proxy}" >>/etc/bashrc
         fi
     fi
 
@@ -168,9 +167,9 @@ function configure_kolla {
 
 function configure_kolla_cli {
     # Run the CLI setup script
-    pushd ${KOLLA_CLI_PATH}
+    pushd "${KOLLA_CLI_PATH}" || exit
     python ./cli_setup.py
-    popd
+    popd || exit
 
     # Set up the kolla-cli inventory
     if [ "$MODE" == 'aio' ]; then
@@ -180,34 +179,34 @@ function configure_kolla_cli {
             kolla-cli group addhost $group localhost
         done
     else
-        for node_num in $(seq 1 ${NUMBER_OF_COMPUTE_NODES}); do
+        for node_num in $(seq 1 "${NUMBER_OF_COMPUTE_NODES}"); do
             node_name="compute0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost compute $node_name
+            kolla-cli host add "$node_name"
+            kolla-cli group addhost compute "$node_name"
         done
 
-        for node_num in $(seq 1 ${NUMBER_OF_STORAGE_NODES}); do
+        for node_num in $(seq 1 "${NUMBER_OF_STORAGE_NODES}"); do
             node_name="storage0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost storage $node_name
+            kolla-cli host add "$node_name"
+            kolla-cli group addhost storage "$node_name"
         done
 
-        for node_num in $(seq 1 ${NUMBER_OF_NETWORK_NODES}); do
+        for node_num in $(seq 1 "${NUMBER_OF_NETWORK_NODES}"); do
             node_name="network0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost network $node_name
+            kolla-cli host add "$node_name"
+            kolla-cli group addhost network "$node_name"
         done
 
-        for node_num in $(seq 1 ${NUMBER_OF_CONTROL_NODES}); do
+        for node_num in $(seq 1 "${NUMBER_OF_CONTROL_NODES}"); do
             node_name="control0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost control $node_name
+            kolla-cli host add "$node_name"
+            kolla-cli group addhost control "$node_name"
         done
 
-        for node_num in $(seq 1 ${NUMBER_OF_MONITOR_NODES}); do
+        for node_num in $(seq 1 "${NUMBER_OF_MONITOR_NODES}"); do
             node_name="monitor0${node_num}"
-            kolla-cli host add $node_name
-            kolla-cli group addhost monitoring $node_name
+            kolla-cli host add "$node_name"
+            kolla-cli group addhost monitoring "$node_name"
         done
     fi
 }
@@ -225,9 +224,9 @@ function configure_operator {
 
     pip install --upgrade "ansible>=2" python-openstackclient python-neutronclient tox
 
-    pip install ${KOLLA_ANSIBLE_PATH}
-    pip install ${KOLLA_PATH}
-    pip install ${KOLLA_CLI_PATH}
+    pip install "${KOLLA_ANSIBLE_PATH}"
+    pip install "${KOLLA_PATH}"
+    pip install "${KOLLA_CLI_PATH}"
 
     # Set selinux to permissive
     if [[ "$(getenforce)" == "Enforcing" ]]; then
@@ -235,11 +234,11 @@ function configure_operator {
         setenforce permissive
     fi
 
-    tox -c ${KOLLA_PATH}/tox.ini -e genconfig
+    tox -c "${KOLLA_PATH}/tox.ini" -e genconfig
     mkdir -p /etc/kolla
-    cp -r ${KOLLA_ANSIBLE_PATH}/etc/kolla/* /etc/kolla
-    cp -r ${KOLLA_PATH}/etc/kolla/* /etc/kolla
-    ${KOLLA_ANSIBLE_PATH}/tools/generate_passwords.py
+    cp -r "${KOLLA_ANSIBLE_PATH}/etc/kolla/*" /etc/kolla
+    cp -r "${KOLLA_PATH}/etc/kolla/*" /etc/kolla
+    "${KOLLA_ANSIBLE_PATH}/tools/generate_passwords.py"
     mkdir -p /usr/share/kolla
     chown -R vagrant: /etc/kolla /usr/share/kolla
 
@@ -247,7 +246,7 @@ function configure_operator {
     configure_kolla
 
     # Make sure Ansible uses scp.
-    cat > ~vagrant/.ansible.cfg <<EOF
+    cat >~vagrant/.ansible.cfg <<EOF
 [defaults]
 forks=100
 remote_user = root
@@ -258,7 +257,7 @@ EOF
     chown vagrant: ~vagrant/.ansible.cfg
 
     mkdir -p /etc/kolla/config/nova/
-    cat > /etc/kolla/config/nova/nova-compute.conf <<EOF
+    cat >/etc/kolla/config/nova/nova-compute.conf <<EOF
 [libvirt]
 virt_type = qemu
 cpu_mode = none
