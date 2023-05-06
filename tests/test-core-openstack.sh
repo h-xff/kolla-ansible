@@ -21,14 +21,14 @@ function create_a_volume {
 
     local attempt
 
-    openstack volume create --size 1 $volume_name
+    openstack volume create --size 1 "$volume_name"
     attempt=1
-    while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
+    while [[ $(openstack volume show "$volume_name" -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not available yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume $volume_name failed to become available"
-            openstack volume show $volume_name
+            openstack volume show "$volume_name"
             return 1
         fi
         sleep 10
@@ -41,14 +41,14 @@ function create_a_volume_from_image {
 
     local attempt
 
-    openstack volume create --image $image_name --size 1 $volume_name
+    openstack volume create --image "$image_name" --size 1 "$volume_name"
     attempt=1
-    while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
+    while [[ $(openstack volume show "$volume_name" -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not available yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 11 ]]; then
             echo "Volume $volume_name failed to become available"
-            openstack volume show $volume_name
+            openstack volume show "$volume_name"
             return 1
         fi
         sleep 30
@@ -63,14 +63,14 @@ function create_an_image_from_volume {
 
     # NOTE(yoctozepto): Adding explicit microversion of Victoria as a sane default to work
     # around the bug: https://storyboard.openstack.org/#!/story/2009287
-    openstack --os-volume-api-version 3.62 image create --volume $volume_name $image_name
+    openstack --os-volume-api-version 3.62 image create --volume "$volume_name" "$image_name"
     attempt=1
-    while [[ $(openstack image show $image_name -f value -c status) != "active" ]]; do
+    while [[ $(openstack image show "$image_name" -f value -c status) != "active" ]]; do
         echo "Image $image_name not active yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 11 ]]; then
             echo "Image $image_name failed to become active"
-            openstack image show $image_name
+            openstack image show "$image_name"
             return 1
         fi
         sleep 30
@@ -83,14 +83,14 @@ function create_an_image_from_instance {
 
     local attempt
 
-    openstack server image create $instance_name --name $image_name
+    openstack server image create "$instance_name" --name "$image_name"
     attempt=1
-    while [[ $(openstack image show $image_name -f value -c status) != "active" ]]; do
+    while [[ $(openstack image show "$image_name" -f value -c status) != "active" ]]; do
         echo "Image $image_name not active yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 11 ]]; then
             echo "Image $image_name failed to become active"
-            openstack image show $image_name
+            openstack image show "$image_name"
             return 1
         fi
         sleep 30
@@ -103,27 +103,27 @@ function attach_and_detach_a_volume {
 
     local attempt
 
-    openstack server add volume $instance_name $volume_name --device /dev/vdb
+    openstack server add volume "$instance_name" "$volume_name" --device /dev/vdb
     attempt=1
-    while [[ $(openstack volume show $volume_name -f value -c status) != "in-use" ]]; do
+    while [[ $(openstack volume show "$volume_name" -f value -c status) != "in-use" ]]; do
         echo "Volume $volume_name not attached yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to attach"
-            openstack volume show $volume_name
+            openstack volume show "$volume_name"
             return 1
         fi
         sleep 10
     done
 
-    openstack server remove volume $instance_name $volume_name
+    openstack server remove volume "$instance_name" "$volume_name"
     attempt=1
-    while [[ $(openstack volume show $volume_name -f value -c status) != "available" ]]; do
+    while [[ $(openstack volume show "$volume_name" -f value -c status) != "available" ]]; do
         echo "Volume $volume_name not detached yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to detach"
-            openstack volume show $volume_name
+            openstack volume show "$volume_name"
             return 1
         fi
         sleep 10
@@ -136,24 +136,24 @@ function delete_a_volume {
     local attempt
     local result
 
-    openstack volume delete $volume_name
+    openstack volume delete "$volume_name"
 
     attempt=1
     # NOTE(yoctozepto): This is executed outside of the `while` clause
     # *on purpose*. You see, bash is evil (TM) and will silence any error
     # happening in any "condition" clause (such as `if` or `while`) even with
     # `errexit` being set.
-    result=$(openstack volume list --name $volume_name -f value -c ID)
+    result=$(openstack volume list --name "$volume_name" -f value -c ID)
     while [[ -n "$result" ]]; do
         echo "Volume $volume_name not deleted yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to delete"
-            openstack volume show $volume_name
+            openstack volume show "$volume_name"
             return 1
         fi
         sleep 10
-        result=$(openstack volume list --name $volume_name -f value -c ID)
+        result=$(openstack volume list --name "$volume_name" -f value -c ID)
     done
 }
 
@@ -163,21 +163,21 @@ function create_instance {
 
     if [[ $IP_VERSION -eq 6 ]]; then
         # NOTE(yoctozepto): CirrOS has no IPv6 metadata support, hence need to use configdrive
-        server_create_extra="${server_create_extra} --config-drive True"
+        server_create_extra="$server_create_extra --config-drive True"
     fi
 
-    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net ${server_create_extra} ${name}
+    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net "$server_create_extra" "$name"
     # If the status is not ACTIVE, print info and exit 1
-    if [[ $(openstack server show ${name} -f value -c status) != "ACTIVE" ]]; then
+    if [[ $(openstack server show "$name" -f value -c status) != "ACTIVE" ]]; then
         echo "FAILED: Instance is not active"
-        openstack --debug server show ${name}
+        openstack --debug server show "$name"
         return 1
     fi
 }
 
 function delete_instance {
     local name=$1
-    openstack server delete --wait ${name}
+    openstack server delete --wait "$name"
 }
 
 function create_fip {
@@ -186,19 +186,19 @@ function create_fip {
 
 function delete_fip {
     local fip_addr=$1
-    openstack floating ip delete ${fip_addr}
+    openstack floating ip delete "$fip_addr"
 }
 
 function attach_fip {
     local instance_name=$1
     local fip_addr=$2
-    openstack server add floating ip ${instance_name} ${fip_addr}
+    openstack server add floating ip "$instance_name" "$fip_addr"
 }
 
 function detach_fip {
     local instance_name=$1
     local fip_addr=$2
-    openstack server remove floating ip ${instance_name} ${fip_addr}
+    openstack server remove floating ip "$instance_name" "$fip_addr"
 }
 
 function set_cirros_image_q35_machine_type {
@@ -217,9 +217,9 @@ function test_neutron_modules {
     fi
 
     local modules
-    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
+    modules=( "$(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'")" )
     for module in "${modules[@]}"; do
-        if ! grep -q "^${module} " /proc/modules; then
+        if ! grep -q "^$module " /proc/modules; then
             echo "Error: Module $module is not loaded."
             exit 1
         else
@@ -234,13 +234,13 @@ function test_ssh {
     local attempts
     attempts=12
     for i in $(seq 1 ${attempts}); do
-        if ping -c1 -W1 ${fip_addr} && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} hostname; then
+        if ping -c1 -W1 "$fip_addr" && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@"$fip_addr" hostname; then
             break
         elif [[ $i -eq ${attempts} ]]; then
-            echo "Failed to access server via SSH after ${attempts} attempts"
+            echo "Failed to access server via SSH after $attempts attempts"
             echo "Console log:"
-            openstack console log show ${instance_name} || true
-            openstack --debug server show ${instance_name}
+            openstack console log show "$instance_name" || true
+            openstack --debug server show "$instance_name"
             return 1
         else
             echo "Cannot access server - retrying"
@@ -251,7 +251,7 @@ function test_ssh {
 
 function test_instance_boot {
     local fip_addr
-    local machine_type="${1}"
+    local machine_type="$1"
     local fip_file="/tmp/kolla_ci_pre_upgrade_fip_addr${machine_type:+_$machine_type}"
     local upgrade_instance_name="kolla_upgrade_test${machine_type:+_$machine_type}"
     local volume_name="durable_volume${machine_type:+_$machine_type}"
@@ -289,12 +289,12 @@ function test_instance_boot {
             echo "TESTING: Cinder volume upgrade stability (PHASE: $PHASE)"
 
             if [[ $PHASE == 'deploy' ]]; then
-                create_a_volume $volume_name
-                openstack volume show $volume_name
+                create_a_volume "$volume_name"
+                openstack volume show "$volume_name"
             elif [[ $PHASE == 'upgrade' ]]; then
-                openstack volume show $volume_name
-                attach_and_detach_a_volume $volume_name kolla_boot_test
-                delete_a_volume $volume_name
+                openstack volume show "$volume_name"
+                attach_and_detach_a_volume "$volume_name" kolla_boot_test
+                delete_a_volume "$volume_name"
             fi
 
             echo "SUCCESS: Cinder volume upgrade stability (PHASE: $PHASE)"
@@ -325,22 +325,21 @@ function test_instance_boot {
     if [[ $IP_VERSION -eq 4 ]]; then
         echo "TESTING: Floating ip allocation"
         fip_addr=$(create_fip)
-        attach_fip kolla_boot_test ${fip_addr}
+        attach_fip kolla_boot_test "$fip_addr"
         echo "SUCCESS: Floating ip allocation"
     else
         # NOTE(yoctozepto): Neutron has no IPv6 NAT support, hence no floating ip addresses
-        local instance_addresses
-        fip_addr=$(openstack server show kolla_boot_test -f yaml -c addresses|tail -1|cut -d- -f2)
+        fip_addr=$(openstack server show kolla_boot_test -f yaml -c addresses | tail -1 | cut -d- -f2)
     fi
 
     echo "TESTING: PING&SSH to instance"
-    test_ssh kolla_boot_test ${fip_addr}
+    test_ssh kolla_boot_test "$fip_addr"
     echo "SUCCESS: PING&SSH to instance"
 
     if [[ $IP_VERSION -eq 4 ]]; then
         echo "TESTING: Floating ip deallocation"
-        detach_fip kolla_boot_test ${fip_addr}
-        delete_fip ${fip_addr}
+        detach_fip kolla_boot_test "$fip_addr"
+        delete_fip "$fip_addr"
         echo "SUCCESS: Floating ip deallocation"
     fi
 
@@ -352,17 +351,17 @@ function test_instance_boot {
         echo "TESTING: Instance (Nova and Neutron) upgrade stability (PHASE: $PHASE)"
 
         if [[ $PHASE == 'deploy' ]]; then
-            create_instance $upgrade_instance_name
+            create_instance "$upgrade_instance_name"
             fip_addr=$(create_fip)
-            attach_fip $upgrade_instance_name ${fip_addr}
-            test_ssh $upgrade_instance_name ${fip_addr}  # tested to see if the instance has not just failed booting already
-            echo ${fip_addr} > $fip_file
+            attach_fip "$upgrade_instance_name" "$fip_addr"
+            test_ssh "$upgrade_instance_name" "$fip_addr"  # tested to see if the instance has not just failed booting already
+            echo "$fip_addr" > "$fip_file"
         elif [[ $PHASE == 'upgrade' ]]; then
-            fip_addr=$(cat $fip_file)
-            test_ssh $upgrade_instance_name ${fip_addr}
-            detach_fip $upgrade_instance_name ${fip_addr}
-            delete_fip ${fip_addr}
-            delete_instance $upgrade_instance_name
+            fip_addr=$(cat "$fip_file")
+            test_ssh "$upgrade_instance_name" "$fip_addr"
+            detach_fip "$upgrade_instance_name" "$fip_addr"
+            delete_fip "$fip_addr"
+            delete_instance "$upgrade_instance_name"
         fi
 
         echo "SUCCESS: Instance (Nova and Neutron) upgrade stability (PHASE: $PHASE)"
@@ -370,8 +369,11 @@ function test_instance_boot {
 }
 
 function test_openstack_logged {
-    . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
+    # shellcheck source=/dev/null
+    source /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
+    # shellcheck source=/dev/null
+    source ~/openstackclient-venv/bin/activate
     test_smoke
     test_neutron_modules
     test_instance_boot
@@ -387,10 +389,10 @@ function test_openstack_logged {
 function test_openstack {
     echo "Testing OpenStack"
     log_file=/tmp/logs/ansible/test-core-openstack
-    if [[ -f $log_file ]]; then
-        log_file=${log_file}-upgrade
+    if [[ -f "$log_file" ]]; then
+        log_file="$log_file"-upgrade
     fi
-    test_openstack_logged > $log_file 2>&1
+    test_openstack_logged >$log_file 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing OpenStack failed. See ansible/test-core-openstack for details"
