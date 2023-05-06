@@ -55,9 +55,11 @@ function test_hacluster_logged {
 
 function test_masakari_logged {
     # Source OpenStack credentials
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
 
     # Activate virtualenv to access Masakari client
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
 
     # Create Masakari segment
@@ -81,8 +83,8 @@ function test_masakari_logged {
 
 function test_masakari {
     echo "Testing Masakari"
-    test_hacluster_logged > /tmp/logs/ansible/test-hacluster 2>&1
-    test_masakari_logged > /tmp/logs/ansible/test-masakari 2>&1
+    test_hacluster_logged >/tmp/logs/ansible/test-hacluster 2>&1
+    test_masakari_logged >/tmp/logs/ansible/test-masakari 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Masakari failed. See ansible/test-masakari for details"

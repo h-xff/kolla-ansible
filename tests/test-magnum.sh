@@ -8,7 +8,6 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 function test_magnum_clusters {
     openstack coe cluster list
     openstack coe cluster template list
@@ -30,7 +29,7 @@ function test_designate {
     ZONE_ID=$(openstack zone show example.org. -f value -c id)
 
     mkdir -p /etc/kolla/config/designate/
-    cat << EOF > /etc/kolla/config/designate/designate-sink.conf
+    cat <<EOF >/etc/kolla/config/designate/designate-sink.conf
 [handler:nova_fixed]
 zone_id = ${ZONE_ID}
 [handler:neutron_floatingip]
@@ -39,9 +38,11 @@ EOF
 
     RAW_INVENTORY=/etc/kolla/inventory
     deactivate
-    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-    kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &> /tmp/logs/ansible/reconfigure-designate
+    # shellcheck source=/dev/null
+    source "$KOLLA_ANSIBLE_VENV_PATH/bin/activate"
+    kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &>/tmp/logs/ansible/reconfigure-designate
     deactivate
+    # shellcheck source=/dev/null
     source ~/openstackclient-venv/bin/activate
 
     # Create an instance, and check that its name resolves.
@@ -52,10 +53,10 @@ EOF
         if [[ -n $IP ]]; then
             break
         fi
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Failed to resolve dns-test.example.org."
-            openstack recordset list ${ZONE_ID}
+            openstack recordset list "${ZONE_ID}"
             exit 1
         fi
         sleep 10
@@ -63,7 +64,9 @@ EOF
 }
 
 function test_magnum_logged {
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
     test_magnum_clusters
     test_designate
@@ -72,7 +75,7 @@ function test_magnum_logged {
 
 function test_magnum {
     echo "Testing Magnum, Trove and Designate"
-    test_magnum_logged > /tmp/logs/ansible/test-magnum 2>&1
+    test_magnum_logged >/tmp/logs/ansible/test-magnum 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Magnum, Trove and Designate failed. See ansible/test-magnum for details"
