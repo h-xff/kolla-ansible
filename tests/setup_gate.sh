@@ -7,7 +7,6 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 function setup_openstack_clients {
     # Prepare virtualenv for openstack deployment tests
     local packages=(python-openstackclient python-heatclient)
@@ -32,12 +31,12 @@ function setup_openstack_clients {
     if [[ $SCENARIO == ovn ]]; then
         packages+=(python-octaviaclient)
     fi
-    if [[ "debian" == $BASE_DISTRO ]]; then
+    if [[ "debian" == "$BASE_DISTRO" ]]; then
         sudo apt -y install python3-venv
     fi
     python3 -m venv ~/openstackclient-venv
     ~/openstackclient-venv/bin/pip install -U pip
-    ~/openstackclient-venv/bin/pip install -c $UPPER_CONSTRAINTS ${packages[@]}
+    ~/openstackclient-venv/bin/pip install -c "$UPPER_CONSTRAINTS" "${packages[@]}"
 }
 
 function prepare_images {
@@ -112,7 +111,8 @@ EOF
     sudo docker run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
     python3 -m venv ~/kolla-venv
-    . ~/kolla-venv/bin/activate
+    # shellcheck source=/dev/null
+    source "$HOME/kolla-venv/bin/activate"
 
     pip install "${KOLLA_SRC_DIR}"
 
@@ -120,22 +120,22 @@ EOF
 
     # NOTE(yoctozepto): due to debian buster we push after images are built
     # see https://github.com/docker/for-linux/issues/711
-    if [[ "debian" == $BASE_DISTRO ]]; then
+    if [[ "debian" == "$BASE_DISTRO" ]]; then
         for img in $(sudo docker image ls --format '{{ .Repository }}:{{ .Tag }}' | grep lokolla/); do
-            sudo docker push $img;
+            sudo docker push "$img"
         done
     fi
 
     deactivate
 }
 
-
 setup_openstack_clients
 
 RAW_INVENTORY=/etc/kolla/inventory
 
-source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+# shellcheck source=/dev/null
+source "$KOLLA_ANSIBLE_VENV_PATH/bin/activate"
+kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &>/tmp/logs/ansible/bootstrap-servers
 deactivate
 
 prepare_images

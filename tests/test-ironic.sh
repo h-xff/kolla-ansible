@@ -9,8 +9,11 @@ export PYTHONUNBUFFERED=1
 
 function test_ironic_logged {
     # Assumes init-runonce has been executed.
-    . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
+    # shellcheck source=/dev/null
+    source /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
+    # shellcheck source=/dev/null
+    source ~/openstackclient-venv/bin/activate
 
     echo "Enabling DHCP on the external (\"public\") subnet"
     openstack subnet set --dhcp public1-subnet
@@ -37,7 +40,7 @@ function test_ironic_logged {
     attempt=1
     while [[ $(openstack server show kolla_bm_boot_test -f value -c status) != "ACTIVE" ]]; do
         echo "Server not yet active, check $attempt - retrying"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 16 ]]; then
             echo "FAILED: Server did not become active after $attempt checks"
             openstack server show kolla_bm_boot_test
@@ -54,7 +57,7 @@ function test_ironic_logged {
 
 function test_ironic {
     echo "Testing Ironic"
-    test_ironic_logged > /tmp/logs/ansible/test-ironic 2>&1
+    test_ironic_logged >/tmp/logs/ansible/test-ironic 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Ironic failed. See ansible/test-ironic for details"

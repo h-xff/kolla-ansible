@@ -8,7 +8,8 @@ set -o pipefail
 export PYTHONUNBUFFERED=1
 
 function deploy_tenks_logged {
-    . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
+    source /etc/kolla/admin-openrc.sh
 
     echo "Creating IPA images for Ironic"
     ~/openstackclient-venv/bin/openstack image create --disk-format aki --container-format aki --private \
@@ -29,17 +30,17 @@ EOF
     sudo chmod 755 /usr/bin/ovs-vsctl
 
     # Install the Tenks venv.
-    python3 -m venv ${TENKS_VENV_PATH}
-    ${TENKS_VENV_PATH}/bin/pip install -U pip
-    ${TENKS_VENV_PATH}/bin/pip install ${TENKS_SRC_PATH}
+    python3 -m venv "${TENKS_VENV_PATH}"
+    "${TENKS_VENV_PATH}"/bin/pip install -U pip
+    "${TENKS_VENV_PATH}"/bin/pip install "${TENKS_SRC_PATH}"
 
     local attempt
     attempt=1
-    while ! ${TENKS_VENV_PATH}/bin/ansible-galaxy install \
-            --role-file="${TENKS_SRC_PATH}/requirements.yml" \
-            --roles-path="${TENKS_SRC_PATH}/ansible/roles/"; do
+    while ! "${TENKS_VENV_PATH}"/bin/ansible-galaxy install \
+        --role-file="${TENKS_SRC_PATH}/requirements.yml" \
+        --roles-path="${TENKS_SRC_PATH}/ansible/roles/"; do
         echo "ansible-galaxy install failed, attempt $attempt"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "enough retrying, farewell"
             return 1
@@ -48,7 +49,7 @@ EOF
     done
 
     # Run Tenks.
-    ${TENKS_VENV_PATH}/bin/ansible-playbook \
+    "${TENKS_VENV_PATH}"/bin/ansible-playbook \
         -vvv \
         --inventory "${TENKS_SRC_PATH}/ansible/inventory" \
         --extra-vars=@"$HOME/tenks.yml" \
@@ -57,7 +58,7 @@ EOF
 
 function deploy_tenks {
     echo "Configuring virtual bare metal via Tenks"
-    deploy_tenks_logged > /tmp/logs/ansible/deploy-tenks 2>&1
+    deploy_tenks_logged >/tmp/logs/ansible/deploy-tenks 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Deploying tenks failed. See ansible/deploy-tenks for details"

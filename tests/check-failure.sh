@@ -6,7 +6,6 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 check_failure() {
     # All docker container's status are created, restarting, running, removing,
     # paused, exited and dead. Containers without running status are treated as
@@ -24,11 +23,11 @@ check_failure() {
         --filter health=unhealthy)
 
     if [[ -n "$unhealthy_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 
     if [[ -n "$failed_containers" ]]; then
-        exit 1;
+        exit 1
     fi
 }
 
