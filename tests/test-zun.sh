@@ -6,7 +6,9 @@ set -o errexit
 export PYTHONUNBUFFERED=1
 
 function test_zun_logged {
+    # shellcheck source=/dev/null
     . /etc/kolla/admin-openrc.sh
+    # shellcheck source=/dev/null
     . ~/openstackclient-venv/bin/activate
 
     container_engine="${1:-docker}"
@@ -15,13 +17,13 @@ function test_zun_logged {
     openstack appcontainer service list
     openstack appcontainer host list
     openstack subnet set --no-dhcp demo-subnet
-    sudo ${container_engine} pull alpine
-    sudo ${container_engine} save alpine | openstack image create alpine --public --container-format docker --disk-format raw
+    sudo "$container_engine" pull alpine
+    sudo "$container_engine" save alpine | openstack image create alpine --public --container-format docker --disk-format raw
     openstack appcontainer run --net network=demo-net --name test alpine sleep 1000
     attempt=1
     while [[ $(openstack appcontainer show test -f value -c status) != "Running" ]]; do
         echo "Container not running yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Container failed to start"
             openstack appcontainer show test
@@ -39,7 +41,7 @@ function test_zun_logged {
     attempt=1
     while openstack appcontainer show test; do
         echo "Container not deleted yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Zun failed to delete the container"
             openstack appcontainer show test
@@ -55,7 +57,7 @@ function test_zun_logged {
     attempt=1
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "available" ]]; do
         echo "Volume not available yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to become available"
             openstack volume show zun_test_volume
@@ -67,7 +69,7 @@ function test_zun_logged {
     attempt=1
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "in-use" ]]; do
         echo "Volume not attached yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to attach"
             openstack volume show zun_test_volume
@@ -78,7 +80,7 @@ function test_zun_logged {
     attempt=1
     while [[ $(openstack appcontainer show test2 -f value -c status) != "Running" ]]; do
         echo "Container not running yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Container failed to start"
             openstack appcontainer show test2
@@ -90,7 +92,7 @@ function test_zun_logged {
     attempt=1
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "available" ]]; do
         echo "Volume not detached yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Volume failed to detach"
             openstack volume show zun_test_volume
@@ -124,7 +126,7 @@ EOF
     attempt=1
     while [[ $(zun capsule-describe capsule-test | awk '/ status /{print $4}') != "Running" ]]; do
         echo "Capsule not running yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Capsule failed to start"
             zun capsule-describe capsule-test
@@ -139,7 +141,7 @@ EOF
     attempt=1
     while zun capsule-describe capsule-test; do
         echo "Capsule not deleted yet"
-        attempt=$((attempt+1))
+        attempt=$((attempt + 1))
         if [[ $attempt -eq 10 ]]; then
             echo "Zun failed to delete the capsule"
             zun capsule-describe capsule-test
@@ -156,7 +158,7 @@ function test_zun {
     if [[ -f $log_file ]]; then
         log_file=${log_file}-upgrade
     fi
-    test_zun_logged $1 > $log_file 2>&1
+    test_zun_logged "$1" > $log_file 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing Zun failed. See ansible/test-zun for details"
@@ -166,4 +168,4 @@ function test_zun {
     return $result
 }
 
-test_zun $1
+test_zun "$1"
