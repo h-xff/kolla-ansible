@@ -6,11 +6,11 @@ set -o errexit
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-
 function upgrade {
     RAW_INVENTORY=/etc/kolla/inventory
 
-    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    # shellcheck source=/dev/null
+    source "$KOLLA_ANSIBLE_VENV_PATH/bin/activate"
 
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks --skip-tags rabbitmq-ha-precheck &> /tmp/logs/ansible/upgrade-prechecks
 
@@ -48,8 +48,7 @@ function upgrade {
 
     kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/upgrade-post-deploy
 
-    kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+    kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &>/tmp/logs/ansible/validate-config
 }
-
 
 upgrade
