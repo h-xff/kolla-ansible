@@ -34,28 +34,28 @@ function check_config {
                 -not -name sources.list \
                 -not -name template_overrides.j2)
     do
-        mode=$(sudo stat -c %a $f)
-        owner=$(sudo stat -c %U:%G $f)
-        if [[ -d $f ]]; then
+        mode=$(sudo stat -c %a "${f}")
+        owner=$(sudo stat -c %U:%G "${f}")
+        if [[ -d "${f}" ]]; then
             # Directories should be 770.
             if [[ $mode != "770" ]]; then
                 failed=1
-                echo "ERROR: Unexpected permissions on directory $f. Got $mode, expected 770"
+                echo "ERROR: Unexpected permissions on directory ${f}. Got ${mode}, expected 770"
             fi
         else
             # Files should be 600, 660 or 770.
-            if [[ ! $mode =~ ^(600|660|770)$ ]] ; then
+            if [[ ! "${mode}" =~ ^(600|660|770)$ ]]; then
                 failed=1
-                echo "ERROR: Unexpected permissions on file $f. Got $mode, expected 770 or 660"
+                echo "ERROR: Unexpected permissions on file ${f}. Got ${mode}, expected 770 or 660"
             fi
         fi
         # Owner user & group should be the config owner, default root.
-        if [[ $owner != "$expected_user:$expected_group" ]]; then
+        if [[ "${owner}" != "$expected_user:$expected_group" ]]; then
             failed=1
-            echo "ERROR: Unexpected ownership on $f. Got $owner, expected $expected_user:$expected_group"
+            echo "ERROR: Unexpected ownership on ${f}. Got ${owner}, expected ${expected_user}:${expected_group}"
         fi
     done
-    return $failed
+    return "${failed}"
 }
 
 check_config

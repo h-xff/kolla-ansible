@@ -14,10 +14,10 @@ function check_skyline {
     skyline_body="{\"region\": \"${OS_REGION_NAME}\", \"domain\": \"${OS_USER_DOMAIN_NAME}\", \"username\": \"${OS_USERNAME}\", \"password\": \"${OS_PASSWORD}\"}"
 
     output_path=$1
-    if ! curl -k --include --fail -X POST $skyline_login_url -H "Accept: application/json" -H "Content-Type: application/json" -d "${skyline_body}"  > $output_path; then
+    if ! curl -k --include --fail -X POST "$skyline_login_url" -H "Accept: application/json" -H "Content-Type: application/json" -d "${skyline_body}"  > "$output_path"; then
         return 1
     fi
-    if ! grep -E '"keystone_token":' $output_path >/dev/null; then
+    if ! grep -E '"keystone_token":' "$output_path" >/dev/null; then
         return 1
     fi
 }
@@ -26,12 +26,12 @@ function test_skyline {
     echo "TESTING: Skyline"
     output_path=$(mktemp)
     attempt=1
-    while ! check_skyline $output_path; do
+    while ! check_skyline "$output_path"; do
         echo "Skyline not accessible yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 12 ]]; then
+        if [[ "${attempt}" -eq 12 ]]; then
             echo "FAILED: Skyline did not become accessible. Response:"
-            cat $output_path
+            cat "$output_path"
             return 1
         fi
         sleep 10
@@ -40,8 +40,10 @@ function test_skyline {
 }
 
 function test_skyline_logged {
-    . /etc/kolla/admin-openrc.sh
-    . ~/openstackclient-venv/bin/activate
+    # shellcheck disable=SC1091
+    source /etc/kolla/admin-openrc.sh
+    # shellcheck disable=SC1090
+    source ~/openstackclient-venv/bin/activate
     test_skyline
 }
 
