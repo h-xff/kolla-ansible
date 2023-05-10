@@ -1,0 +1,28 @@
+---
+upgrade:
+  - |
+    The variable ``om_enable_rabbitmq_high_availability`` is now set to
+    ``True`` by default. An upgrade will therefore require some manual steps to
+    migrate from transient to durable queues. Note that this will be caught by
+    a precheck. These steps are:
+
+    1. Stop all OpenStack services which use RabbitMQ, so that they will not
+    attempt to recreate any queues yet.
+
+    2. Reconfigure RabbitMQ to enable classic queue mirroring
+    ``kolla-ansible reconfigure --tags rabbitmq --skip-tags
+    rabbitmq-ha-precheck``
+
+    3. Reset the state on each RabbitMQ node with the following commands. Each
+    command must be run on all RabbitMQ nodes before moving on to the next
+    command. This will remove all queues.
+    ``rabbitmqctl stop_app``
+    ``rabbitmqctl force_reset``
+    ``rabbitmqctl start_app``
+
+    4. Reconfigure the OpenStack services using ``kolla-ansible reconfigure``,
+    at which point they will start again and recreate the appropriate queues as
+    durable.
+
+    See docs for details:
+    https://docs.openstack.org/kolla-ansible/zed/reference/message-queues/rabbitmq.html#high-availability
