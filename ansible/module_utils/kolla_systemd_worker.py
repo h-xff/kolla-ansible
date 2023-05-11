@@ -140,6 +140,9 @@ class SystemdWorker(object):
         )
 
     def check_unit_change(self, new_content=''):
+        if self.container_dict['restart_policy'] == "no":
+            return False
+
         if not new_content:
             new_content = self.generate_unit_file()
 
