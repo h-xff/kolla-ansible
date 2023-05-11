@@ -15,6 +15,9 @@ function test_ironic_logged {
     echo "Enabling DHCP on the external (\"public\") subnet"
     openstack subnet set --dhcp public1-subnet
 
+    # List Ironic in Keystone catalog
+    openstack catalog list | grep ironic
+
     # Smoke test ironic API.
     openstack baremetal driver list
     openstack baremetal node list
