@@ -16,6 +16,29 @@
       "message": "recheck docker-py fixed",
       "revId": "e9998268fe0316d47164d6232a6d391e46d88a49",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "746b9c1e_1d357b42",
+        "filename": "tests/test-core-openstack.sh",
+        "patchSetId": 3
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-05-16T08:54:23Z",
+      "side": 1,
+      "message": "this fails:\n\n\u003e TESTING: Server creation\n\n+ create_instance kolla_boot_test\n\n+ local name\u003dkolla_boot_test\n\n+ local server_create_extra\n\n+ [[ 4 -eq 6 ]]\n\n+ openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net \u0027\u0027 kolla_boot_test\n\nusage: openstack server create [-h] [-f {json,shell,table,value,yaml}]\n[...]\nopenstack server create: error: unrecognized arguments: kolla_boot_test\n\nsee here: https://zuul.opendev.org/t/openstack/build/5639e7f8a9774ca7b4e5fae9d9df7771/log/primary/logs/ansible/test-core-openstack\n\nI would rewrite it like this:\n\nfunction create_instance {\n    local name\u003d$1\n    local server_create_extra\n    if [[ $IP_VERSION -eq 6 ]]; then\n        # NOTE(yoctozepto): CirrOS has no IPv6 metadata support, hence need to use configdrive\n        server_create_extra\u003d\"${server_create_extra} --config-drive True\"\n        openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net \"${server_create_extra}\" \"${name}\n    fi\n    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net \"${name}\"",
+      "range": {
+        "startLine": 169,
+        "startChar": 0,
+        "endLine": 169,
+        "endChar": 42
+      },
+      "revId": "e9998268fe0316d47164d6232a6d391e46d88a49",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
