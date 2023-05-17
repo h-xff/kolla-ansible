@@ -1,18 +1,36 @@
+---
+# NOTE (Fl1nt): All notes and knowledge come from: 
+# https://docs.openstack.org/designate/latest/admin/pools.html
+#
+# designate-manage pool update works by matching value of the pool ID
+# it means we need to keep track on IDs OR use a destructive operation.
+#
+# also_notifies variable is used by designate mdns to send
+# DNS NOTIFY packets to any additional servers.
+
+{% for pool in designate_pools %}
 {% if designate_backend == 'bind9' or designate_backend_external == 'bind9' %}
-- name: default-bind
-  id: {{ designate_pool_id }}
-  description: Default BIND9 Pool
-  attributes: {}
-  ns_records:
-{% if designate_ns_record is string %}
-    - hostname: {{ designate_ns_record }}.
-      priority: 1
-{% else %}
-{% for host in designate_ns_record %}
-    - hostname: {{ host }}.
-      priority: 1
+- name: {{ pool.name }}
+  description: {{ pool.description }}
+  id: {{ pool.id | default( designate_default_pool_id ) }}
+  attributes:
+{% for attribute in pool.scheduler_attributes %}
+    {{ attribute }}
 {% endfor %}
-{% endif %}
+  # NOTE (Fl1nt): List of authoritative dns servers used at zone creation.
+  # When creating zones designate will create SOA and NS entries to point
+  # towards those nameservers.
+  # For users to be able to contact zone DNS they need to be
+  # publicly reachable.
+  ns_records:
+{% for ns_record in pool.ns_records %}
+    - hostname: {{ ns_record.hostname }}.
+      priority: {{ ns_record.priority }}
+{% endfor %}
+  # NOTE (Fl1nt): List of authoritative servers used for changes validation.
+  # According to designate definition, a nameserver is where designate look
+  # to validate that changes (on zones) send to targets, it doesn't directly
+  # write changes on nameservers.
   nameservers:
 {% if designate_backend == 'bind9' %}
 {% for host in groups['designate-backend-bind9'] %}
@@ -25,6 +43,14 @@
       port: {{ designate_bind_port }}
 {% endfor %}
 {% endif %}
+  # NOTE (Fl1nt): List of mdns or real DNS Servers.
+  # According to designate definition, a target server is where designate send
+  # changes on zone entries to be written, for scalability concerns
+  # usual designate deployments use it's mdns server as it can scale
+  # horizontally.
+  # mdns Servers always are kept private except with external deployments
+  # where they need to be reachable by the external DNS servers for zone
+  # transfers requests.
   targets:
 {% if designate_backend == 'bind9' %}
 {% for bind_host in groups['designate-backend-bind9'] %}
@@ -32,20 +58,32 @@
       description: BIND9 Server {{ 'api' | kolla_address(bind_host) }}
       masters:
 {% for mdns_host in groups['designate-mdns'] %}
-        - host: {{ 'dns' | kolla_address(mdns_host) }}
+        - host: {{ 'api' | kolla_address(mdns_host) }}
           port: {{ designate_mdns_port }}
 {% endfor %}
+      # NOTE (Fl1nt): List of authoritative servers to be used by mdns to
+      # send notification on new changes.
+      # For internal deployments mdns can talk to DNS servers internally.
       options:
         host: {{ 'api' | kolla_address(bind_host) }}
         port: {{ designate_bind_port }}
         rndc_host: {{ 'api' | kolla_address(bind_host) }}
         rndc_port: {{ designate_rndc_port }}
         rndc_key_file: /etc/designate/rndc.key
+{% if pool.also_notifies %}
+  also_notifies:
+{% for instance in pool.also_notifies %}
+    - host: {{ instance.hostname }}
+      port: {{ instance.port }}
+{% endfor %}
+{% endif %}
 {% endfor %}
 {% elif designate_backend_external == 'bind9' %}
 {% for bind_host in designate_backend_external_bind9_nameservers.replace(" ", "").split(',') %}
     - type: bind9
       description: BIND9 Server {{ bind_host }}
+      # NOTE (Fl1nt): With external server, we need mdns servers to be exposed
+      # as it's the remote server that call mdns for zone transfers (AXFRs).
       masters:
 {% for mdns_host in groups['designate-mdns'] %}
         - host: {{ 'dns' | kolla_address(mdns_host) }}
@@ -59,9 +97,9 @@
         rndc_key_file: /etc/designate/rndc.key
 {% endfor %}
 {% endif %}
-{% elif designate_backend == 'infoblox' %}
+{% if designate_backend == 'infoblox' %}
 - name: infoblox
-  id: {{ designate_pool_id }}
+  id: {{ designate_default_pool_id }}
   description: Default Infoblox Pool
   attributes:
     internal: true
@@ -83,7 +121,7 @@
       description: Default Infoblox Pool
       masters:
 {% for mdns_host in groups['designate-mdns'] %}
-        - host: {{ 'dns' | kolla_address(mdns_host) }}
+        - host: {{ 'api' | kolla_address(mdns_host) }}
           port: {{ designate_mdns_port }}
 {% endfor %}
       options:
@@ -98,3 +136,5 @@
         multi_tenant: {{ designate_infoblox_multi_tenant }}
         ns_group: {{ designate_infoblox_ns_group }}
 {% endif %}
+{% endif %}
+{% endfor %}
