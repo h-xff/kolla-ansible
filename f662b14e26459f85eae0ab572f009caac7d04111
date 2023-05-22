@@ -16,6 +16,24 @@
       "message": "so how much performance improvement do you typically get by this? I assume you measured it?",
       "revId": "f662b14e26459f85eae0ab572f009caac7d04111",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17a573b8_da931347",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-05-22T09:49:27Z",
+      "side": 1,
+      "message": "It really depends on your setup. The linked repo [1] provides some context from a test setup on the overhead of \u0027noop\u0027 tasks with a medium sized inventory (100 hosts).\n\nMore anecdotally, in one deployment of ~600 hosts where I did some measurements, we found that when executing against all hosts in the inventory, every task took at least 60 seconds, regardless of whether the host was skipped, or if there was a loop etc.\n\nIn that context, reducing the number of tasks that run against all hosts is by far the most effective way to improve performance at scale. If you look for historical commits on the performance-improvements blueprint, you\u0027ll see similar changes.\n\n[1] https://github.com/stackhpc/ansible-scaling/blob/master/doc/skip.md",
+      "parentUuid": "b6cbe53a_365fd5b0",
+      "revId": "f662b14e26459f85eae0ab572f009caac7d04111",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
