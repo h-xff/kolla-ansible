@@ -3,9 +3,11 @@
   become: True
   kolla_container_facts:
     container_engine: "{{ kolla_container_engine }}"
-    name: "rabbitmq"
+    # NOTE: BUGFIX
+    name: "{{ rabbitmq_services.rabbitmq.container_name }}"
   register: container_info
 
+# FIXME: doesn't work for outward RabbitMQ
 - name: Put RabbitMQ node into maintenance mode
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
