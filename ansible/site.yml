@@ -380,14 +380,9 @@
     - { role: redis,
         tags: redis }
 
-- name: Apply role mariadb
-  gather_facts: false
-  hosts:
-    - mariadb
-    - '&enable_mariadb_True'
-  roles:
-    - { role: mariadb,
-        tags: mariadb }
+# MariaDB deployment is more complicated than other services, so is covered in
+# its own playbook.
+- import_playbook: mariadb.yml
 
 - name: Apply role memcached
   gather_facts: false
@@ -440,6 +435,7 @@
     - { role: multipathd,
         tags: multipathd }
 
+# TODO: apply the same treatment
 - name: Apply role rabbitmq
   gather_facts: false
   hosts:
