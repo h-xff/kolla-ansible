@@ -139,6 +139,7 @@
         path: "/etc/kolla/config/{{ item }}"
         state: directory
       loop:
+        - cinder
         - neutron
         - nova
         - bifrost
@@ -181,6 +182,10 @@
         - src: "tests/templates/tenks-deploy-config.yml.j2"
           dest: "{{ ansible_env.HOME }}/tenks.yml"
           when: "{{ scenario == 'ironic' }}"
+        # cinder.conf
+        - src: "tests/templates/cinder-overrides.j2"
+          dest: /etc/kolla/config/cinder/cinder-volume.conf
+          when: "{{ scenario == 'cephadm' }}"
       when: item.when | default(true)
 
     - block:
