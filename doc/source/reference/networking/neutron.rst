@@ -150,6 +150,21 @@ the following:
 
    neutron_plugin_agent: "ovn"
 
+OVN cannot use the host's networking in order to forward DNS
+queries from instances, so there is a special setting indicating
+which nameservers should be announced to instances via DHCP,
+when no DNS servers are specificed in that neutron network:
+
+.. path /etc/kolla/config/neutron/ml2_conf.ini
+.. code-block:: yaml
+
+   [ovn]
+   dns_servers: "1.1.1.1,8.8.8.8,8.8.4.4"
+
+You should likely override these defaults with the addresses of some
+local resolvers. Note that currently only IPv4 nameserver addresses
+are supported.
+
 When using OVN - Kolla Ansible will not enable distributed floating ip
 functionality (not enable external bridges on computes) by default.
 To change this behaviour you need to set the following:
