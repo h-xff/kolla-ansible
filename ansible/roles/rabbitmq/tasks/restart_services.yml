@@ -6,6 +6,13 @@
     name: "rabbitmq"
   register: container_info
 
+- name: Ensure RabbitMQ node is fully booted
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl await_startup"  
+
 - name: Put RabbitMQ node into maintenance mode
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
