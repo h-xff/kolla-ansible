@@ -6,6 +6,30 @@
     name: "rabbitmq"
   register: container_info
 
+- name: Make sure RabbitMQ node is fully booted
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl await_startup"
+  when: container_info._containers | length > 0
+
+- name: Make sure RabbitMQ cluster is in good shape
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl await_online_nodes {{ groups['rabbitmq'] | length }}"
+  when: container_info._containers | length > 0
+
+- name: Print listeners
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmq-diagnostics listeners"
+  when: container_info._containers | length > 0
+
 - name: Put RabbitMQ node into maintenance mode
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
