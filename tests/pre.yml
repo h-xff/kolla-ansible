@@ -55,13 +55,14 @@
         name: lvm2
       when: scenario in ['cephadm', 'zun', 'swift']
 
-    # TODO(mnasiadka): Remove this once ansible-collection-kolla
-    # installs apparmor
-    - name: Install apparmor on Debian/Ubuntu
-      become: true
+    - name: Install gawk and Python modules
       package:
-        name: apparmor
-      when: ansible_os_family == 'Debian'
+        name:
+          - gawk
+          - python3-pip
+          - python3-setuptools
+          - python3-wheel
+      become: true
 
     - name: Ensure /tmp/logs/ dir
       file:
