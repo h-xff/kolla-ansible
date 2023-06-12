@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c64b516e_14dc1db3",
+        "filename": "ansible/roles/octavia/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 308,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-06-12T07:15:01Z",
+      "side": 1,
+      "message": "There is a difference between ipv4 and ipv6 in icmp protocol name. For example while ipv4/ipv6 tcp port 22 can be created via ansible module as below (tcp, port_min, port_max, ethertype): \n\nIPv4 - \n\n- name: Add rules for security groups\n  become: true\n  kolla_toolbox:\n    module_name: os_security_group_rule\n    module_args:\n      .\n      .\n      .\n      .\n      protocol: \"tcp\"   \u003c\u003c\u003c\n      port_range_min: \"22\"\n      port_range_max: \"22\"\n      ethertype: \"IPv4\"  \u003c\u003c\u003c\n      .\n      .\n      .\n      \nFor IPv6 it is not possible to define only protocol: icmp and ethertype: IPv6 because this is generating error and not working, there is need to define explicitly icmp (IPv4) and ipv6-icmp (IPv6). For other protocols it normally works. This was tested by me on local env.\n\nTLDR;\n\nIPv4 - icmp, IPv6 - ipv6-icmp\n\nThere is only one question :\n\n -   protocol: \"{{ \u0027ipv6\u0027 if octavia_network_address_family \u003d\u003d \u0027ipv6\u0027 else \u0027\u0027 }}icmp\"\n \n or \n \n -  protocol: \"{{ \u0027ipv6-icmp\u0027 if octavia_network_address_family \u003d\u003d \u0027ipv6\u0027 else \u0027icmp\u0027 }}\"\n \n Which do you prefer ?",
+      "parentUuid": "eccb80b0_56296789",
+      "range": {
+        "startLine": 308,
+        "startChar": 79,
+        "endLine": 308,
+        "endChar": 81
+      },
+      "revId": "af0d25547cfc44a135aaa6582033b11b5868ad03",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0f5a3e30_4128d29e",
         "filename": "ansible/roles/octavia/tasks/prepare.yml",
         "patchSetId": 1
@@ -37,6 +61,24 @@
       "writtenOn": "2023-06-12T02:21:05Z",
       "side": 1,
       "message": "container_engine: \"{{ kolla_container_engine }}\"?\n\nBTW, i am not familiar with IPV6, Is the router used for allocating ipv6 address?",
+      "revId": "af0d25547cfc44a135aaa6582033b11b5868ad03",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "182e68f8_6549b00e",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-06-12T07:15:01Z",
+      "side": 1,
+      "message": "Yes, router is on lb-mgmt-net/lb-mgmt-subnet (has interfaces from this network), without gateway to another network, only one end is connected to this network.\n\nThis is needed for IPv6 SLAAC\n\nhttps://www.networkacademy.io/ccna/ipv6/stateless-address-autoconfiguration-slaac\n\nI understand that you are not familiar with ipv6 ...but for octavia it\u0027s very good choice, because you don\u0027t need think about size of ipv4 subnet ... \n\nit\u0027s very unpleasant when you run out of ipv4 addresses for amphoras and you need to somehow reconfigure octavia and migrate all amphoras, this will not happen with ipv6 subnet.\n\nThis approach is also used in ubuntu\u0027s juju charms.",
+      "parentUuid": "0f5a3e30_4128d29e",
       "revId": "af0d25547cfc44a135aaa6582033b11b5868ad03",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
