@@ -35,6 +35,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3585b9f9_7dc36be7",
+        "filename": "ansible/roles/octavia/defaults/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-06-12T08:43:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e76b41b4_e8403fa6",
+      "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "92e91181_6429e3e5",
@@ -48,6 +66,24 @@
       "writtenOn": "2023-06-12T07:43:13Z",
       "side": 1,
       "message": "This looks so hacky, but I\u0027m not sure what a better solution would be. Maybe adapt the function in kolla_toolbox to accept also the lower case variant? Or even in the ansible collection?",
+      "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68f993da_78f1d1b5",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-06-12T08:43:54Z",
+      "side": 1,
+      "message": "Well, I was wondering how to deal with this and I\u0027ve chosen this approach. Openstack cloud collection, module os_security_group_rule only accept IPv4/IPv6, ipv4/ipv6 will generate error and will fail. Kolla-address.py accept both variants because it\u0027s handled in code : \n\n    address_family \u003d host.get(network_name + \u0027_address_family\u0027)\n    if address_family is None:\n        raise FilterError(\"Address family undefined \"\n                          \"for network \u0027{network_name}\u0027 \"\n                          \"(set \u0027{network_name}_address_family\u0027)\"\n                          .format(network_name\u003dnetwork_name))\n    address_family \u003d address_family.lower()\n    if address_family not in [\u0027ipv4\u0027, \u0027ipv6\u0027]:\n    .\n    .\n    .\n    .\n    .\n\nSo, we can replace all occurences of ipv4/ipv6 string to IPv4/IPv6 in kolla-ansible code and by default it will work, but we will not cover user overrides ...so upstream openstack cloud collections will still fail.\n\nSo, there are two solutions:\n\n1, Fix os_security_group_rule module in openstack cloud collections upstream\n2, Use the last character from all possible strings - IPv4, IPv6, ipv4, ipv6  and \n   generate always IPv4/IPv6 for openstack cloud collections os_security_group_rule \n   module as it is now.\n   \nI think we should merge as it is now and send openstack cloud collection fix in parallel, i don\u0027t see another option, do you ?",
+      "parentUuid": "92e91181_6429e3e5",
       "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
