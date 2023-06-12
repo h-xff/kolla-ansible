@@ -16,6 +16,57 @@
       "message": "Hi, Michal, thanks for your careful explanation.",
       "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e76b41b4_e8403fa6",
+        "filename": "ansible/roles/octavia/defaults/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 13252
+      },
+      "writtenOn": "2023-06-12T07:43:13Z",
+      "side": 1,
+      "message": "Nit: place this after octavia_amp_network_cidr for ordering?",
+      "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92e91181_6429e3e5",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 13252
+      },
+      "writtenOn": "2023-06-12T07:43:13Z",
+      "side": 1,
+      "message": "This looks so hacky, but I\u0027m not sure what a better solution would be. Maybe adapt the function in kolla_toolbox to accept also the lower case variant? Or even in the ansible collection?",
+      "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9cba1bd_e5088a75",
+        "filename": "ansible/roles/octavia/tasks/prepare.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 13252
+      },
+      "writtenOn": "2023-06-12T07:43:13Z",
+      "side": 1,
+      "message": "If you really only want this for SLAAC, you need to add a check for octavia_amp_network[\u0027subnet\u0027][\u0027ipv6_ra_mode\u0027] to the when:\n\nOtherwise drop the \"SLAAC\" from the name here. I actually think dhcpv6_stateful is a better ra_mode in most circumstances, not sure whether it would work without a router. There was also some discussion in neutron about having RAs getting generated without a router in isolated networks, but I don\u0027t remember the outcome.\n\nMaybe we want to have an overridable flag for this that just defaults to the below when: conditions?",
+      "revId": "33b8654f6f3fb4cc293020780f98e99b176657a0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
