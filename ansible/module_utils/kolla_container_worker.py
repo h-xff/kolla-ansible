@@ -205,6 +205,24 @@ class ContainerWorker(ABC):
     def compare_volumes(self, container_info):
         pass
 
+    @staticmethod
+    def dimensions_differ(a, b):
+        unit_sizes = {
+            'b': 1,
+            'k': 1024
+        }
+        unit_sizes['m'] = unit_sizes['k'] * 1024
+        unit_sizes['g'] = unit_sizes['m'] * 1024
+        a = str(a)
+        b = str(b)
+        a_last_char = a[-1].lower()
+        b_last_char = b[-1].lower()
+        if a_last_char in unit_sizes:
+            a = str(int(a[:-1]) * unit_sizes[a_last_char])
+        if b_last_char in unit_sizes:
+            b = str(int(b[:-1]) * unit_sizes[b_last_char])
+        return a != b
+
     def compare_dimensions(self, container_info):
         new_dimensions = self.params.get('dimensions')
 
@@ -226,7 +244,8 @@ class ContainerWorker(ABC):
                     if self.compare_ulimits(new_dimensions[key1],
                                             current_dimensions[key2]):
                         return True
-                elif new_dimensions[key1] != current_dimensions[key2]:
+                elif self.dimensions_differ(new_dimensions[key1],
+                                            current_dimensions[key2]):
                     return True
             elif current_dimensions[key2]:
                 # The default values of all currently supported resources are
