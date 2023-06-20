@@ -159,6 +159,8 @@ neutron_services:
     image: "{{ neutron_metering_agent_image_full }}"
     privileged: True
     enabled: "{{ enable_neutron_metering | bool }}"
+    environment:
+      KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     group: "neutron-metering-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
     volumes: "{{ neutron_metering_agent_default_volumes + neutron_metering_agent_extra_volumes }}"
