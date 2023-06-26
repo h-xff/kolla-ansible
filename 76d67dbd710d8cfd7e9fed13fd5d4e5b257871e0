@@ -16,6 +16,24 @@
       "message": "Please, check telegraf template, there is also database_port mentioned but telegraf is gathering metrics for mariadb node, so i think replacement should be also there..\n\nansible/roles/telegraf/templates/telegraf.conf.j2-{% if inventory_hostname in groups[\u0027mariadb\u0027] and (enable_mariadb or enable_external_mariadb_load_balancer) | bool %}\nansible/roles/telegraf/templates/telegraf.conf.j2-[[inputs.mysql]]\nansible/roles/telegraf/templates/telegraf.conf.j2:  servers \u003d [\"{{ database_user }}:{{ database_password }}@{{ mariadb_proto }}({{ api_interface_address | put_address_in_context(\u0027url\u0027) }}:{{ database_port }})/\"]\nansible/roles/telegraf/templates/telegraf.conf.j2-  perf_events_statements_digest_text_limit  \u003d 120\n\nWhat about prechecks ? \n\nansible/roles/mariadb/tasks/precheck.yml-  register: container_facts\nansible/roles/mariadb/tasks/precheck.yml-\nansible/roles/mariadb/tasks/precheck.yml-- name: Checking free port for MariaDB\nansible/roles/mariadb/tasks/precheck.yml-  wait_for:\nansible/roles/mariadb/tasks/precheck.yml-    host: \"{{ api_interface_address }}\"\nansible/roles/mariadb/tasks/precheck.yml:    port: \"{{ database_port }}\"\nansible/roles/mariadb/tasks/precheck.yml-    connect_timeout: 1\nansible/roles/mariadb/tasks/precheck.yml-    timeout: 1\nansible/roles/mariadb/tasks/precheck.yml-    state: stopped\nansible/roles/mariadb/tasks/precheck.yml-  when:\nansible/roles/mariadb/tasks/precheck.yml-    - container_facts[\u0027mariadb\u0027] is not defined",
       "revId": "76d67dbd710d8cfd7e9fed13fd5d4e5b257871e0",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffeb7918_59c83365",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2023-06-26T09:46:00Z",
+      "side": 1,
+      "message": "So what\u0027s the difference between database_port and mariadb_port?",
+      "parentUuid": "06ba4d05_3b1cec6f",
+      "revId": "76d67dbd710d8cfd7e9fed13fd5d4e5b257871e0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
