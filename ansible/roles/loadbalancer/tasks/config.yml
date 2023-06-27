@@ -98,6 +98,7 @@
   become: true
   with_dict: "{{ loadbalancer_services }}"
   when:
+    - groups[service.group] | length > 1
     - inventory_hostname in groups[service.group]
     - inventory_hostname in groups[item.value.group]
     - item.key != 'keepalived'
