@@ -136,12 +136,14 @@ backend {{ service_name }}_back
         {% if auth_user and auth_pass %}
 {{ userlist_macro(haproxy_name, auth_user, auth_pass) }}
         {% endif %}
-        {% if with_frontend %}
+        {# Skip internal bingings/backends if not present a vip #}
+        {% set skip_internal_vip = not external and not haproxy_enable_internal_vip|bool and with_frontend %}
+        {% if with_frontend and not skip_internal_vip %}
 {{ frontend_macro(haproxy_name, haproxy_service.port, mode, external,
                   frontend_http_extra, frontend_tcp_extra) }}
         {% endif %}
         {# Redirect (to https) is a special case, as it does not include a backend #}
-        {% if with_backend and mode != 'redirect' %}
+        {% if with_backend and mode != 'redirect' and not skip_internal_vip %}
 {{ backend_macro(haproxy_name, listen_port, mode, host_group, active_passive,
                  custom_member_list, backend_http_extra, backend_tcp_extra,
                  auth_user, auth_pass, tls_backend) }}
