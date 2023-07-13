@@ -150,7 +150,8 @@ skyline_system_admin_roles:
   - admin
 skyline_system_reader_roles:
   - system_reader
-skyline_keystone_url: "{{ keystone_internal_url }}/v3/"
+skyline_keystone_url: "{{ keystone_public_url if skyline_use_keystone_public_url | bool else keystone_internal_url }}/v3/"
+skyline_use_keystone_public_url: "{% if keystone_enable_federation_openid | bool %}true{% else %}false{% endif %}"
 skyline_session_name: session
 skyline_reclaim_instance_interval: 604800
 
