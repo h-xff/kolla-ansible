@@ -28,6 +28,11 @@ openstack:
 {% if enable_neutron_vpnaas | bool %}
     vpnaas: neutron_vpn
 {% endif %}
+{% if keystone_enable_federation_openid | bool %}
+    sso_enabled: true
+    sso_protocols:
+    - openid
+{% endif %}
   keystone_url: {{ skyline_keystone_url }}
   nginx_prefix: {{ skyline_nginx_prefix }}
   reclaim_instance_interval: {{ skyline_reclaim_instance_interval }}
