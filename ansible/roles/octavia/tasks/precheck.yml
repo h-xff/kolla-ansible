@@ -63,3 +63,9 @@
     - octavia_auto_configure | bool
     - octavia_network_type == "tenant"
     - neutron_plugin_agent != 'openvswitch'
+
+- name: Checking whether Redis is enabled
+  assert:
+    that: enable_redis | bool
+    fail_msg: "Redis must be enabled when using octavia"
+  run_once: True
