@@ -58,6 +58,8 @@ horizon_services:
         listen_port: "{{ horizon_listen_port }}"
         frontend_http_extra:
           - "use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }"
+        frontend_extra_options:
+          - "http-request deny if { path -i -m beg /server-status }"
         backend_http_extra:
           - "balance {{ 'roundrobin' if enable_memcached | bool or horizon_backend_database | bool else 'source' }}"
         tls_backend: "{{ horizon_enable_tls_backend }}"
