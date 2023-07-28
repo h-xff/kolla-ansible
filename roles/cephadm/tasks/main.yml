@@ -60,6 +60,12 @@
     dest: "/var/run/ceph/{{ ceph_fsid }}/cluster.yml"
   become: True
 
+- name: Template out osd spec
+  template:
+    src: templates/osds.yml.j2
+    dest: "/var/run/ceph/{{ ceph_fsid }}/osds.yml"
+  become: True
+
 - name: Template out command spec
   template:
     src: templates/commands.sh.j2
