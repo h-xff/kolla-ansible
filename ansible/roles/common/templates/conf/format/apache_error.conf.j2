@@ -1,0 +1,12 @@
+<filter apache_error>
+  @type parser
+  reserve_data true
+  key_name Payload
+  <parse>
+    @type apache_error
+    expression ^\[[^ ]* (?<time>[^\]]*)\] \[(?<level>[^\]]*)\](?: \[pid (?<pid>[^\]]*)\])? (?<message>.*)$
+    time_key Timestamp
+    time_format %a %b %d %H:%M:%S.%6N %Y
+    keep_time_key true
+  </parse>
+</filter>
