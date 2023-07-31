@@ -1,0 +1,12 @@
+<filter django_access>
+  @type parser
+  reserve_data true
+  key_name Payload
+  <parse>
+    @type grok
+    grok_pattern \[%{HTTPDATE:Timestamp}\] \[%{WORD:subsystem}:%{WORD:severity}\] \[pid %{WORD:pid}:tid %{WORD:tid}\] (?:\d+|-)
+    time_key Timestamp
+    time_format %a %b %d %H:%M:%S.%6N %Y
+    keep_time_key true
+  </parse>
+</filter>
