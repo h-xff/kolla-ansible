@@ -106,11 +106,13 @@ class SystemdWorker(object):
         return False
 
     def stop(self):
-        return self.perform_action(
-            'StopUnit',
+        job = self.manager.StopUnit(
             self.container_dict['service_name'],
             self.job_mode
         )
+        if job:
+            return self.wait_for_job(job)
+        return False
 
     def reload(self):
         return self.perform_action(
@@ -190,15 +192,27 @@ class SystemdWorker(object):
 
         return None
 
-    def wait_for_unit(self, timeout):
+    def wait_for_job(self, job):
+        job_id = job.split('/org/freedesktop/systemd1/job/')[1]
+
+        # NOTE(mnasiadka): When GetJob returns an exception it means
+        #                 it's complete
+        while True:
+            try:
+                self.manager.GetJob(job_id)
+            except:
+                break
+
+    def wait_for_unit(self, timeout, state='running'):
         delay = 5
         elapsed = 0
 
         while True:
-            if self.get_unit_state() == 'running':
+            if self.get_unit_state() == state:
                 return True
             elif elapsed > timeout:
                 return False
             else:
                 sleep(delay)
                 elapsed += delay
+
