@@ -239,15 +239,16 @@ class DockerWorker(ContainerWorker):
             # filesystem and raise error.  But the container info is
             # disappeared already. If this happens, assume the container is
             # removed.
-            try:
-                self.dc.remove_container(
-                    container=self.params.get('name'),
-                    force=True
-                )
-                self.systemd.remove_unit_file()
-            except docker.errors.APIError:
-                if self.check_container():
-                    raise
+            if not container['Status'].startswith('Up '):
+                try:
+                    self.dc.remove_container(
+                        container=self.params.get('name'),
+                        force=True
+                    )
+                    self.systemd.remove_unit_file()
+                except docker.errors.APIError:
+                    if self.check_container():
+                        raise
 
     def parse_dimensions(self, dimensions):
         # When the data object contains types such as
@@ -447,7 +448,6 @@ class DockerWorker(ContainerWorker):
         elif not container['Status'].startswith('Exited '):
             self.changed = True
             if self.params.get('restart_policy') != 'no':
-                self.systemd.create_unit_file()
                 self.systemd.stop()
             else:
                 self.dc.stop(name, timeout=graceful_timeout)
