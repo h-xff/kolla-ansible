@@ -233,21 +233,29 @@ class DockerWorker(ContainerWorker):
 
     def remove_container(self):
         self.changed |= self.systemd.remove_unit_file()
-        if self.check_container():
+        container = self.check_container()
+        if container:
             self.changed = True
             # NOTE(jeffrey4l): in some case, docker failed to remove container
             # filesystem and raise error.  But the container info is
             # disappeared already. If this happens, assume the container is
             # removed.
-            try:
-                self.dc.remove_container(
-                    container=self.params.get('name'),
-                    force=True
-                )
-                self.systemd.remove_unit_file()
-            except docker.errors.APIError:
-                if self.check_container():
-                    raise
+            # NOTE(mnasiadka): check if container is not up before removing
+            if not container['Status'].startswith('Up '):
+                try:
+                    self.dc.remove_container(
+                        container=self.params.get('name'),
+                        force=True
+                    )
+                    self.systemd.remove_unit_file()
+                except docker.errors.APIError:
+                    if self.check_container():
+                        raise
+        else:
+            self.module.fail_json(
+                changed=True,
+                msg="Failed removing running container",
+                **self.check_container())
 
     def parse_dimensions(self, dimensions):
         # When the data object contains types such as
