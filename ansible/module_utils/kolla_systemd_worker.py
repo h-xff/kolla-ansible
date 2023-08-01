@@ -106,11 +106,10 @@ class SystemdWorker(object):
         return False
 
     def stop(self):
-        return self.perform_action(
-            'StopUnit',
+        return self.manager.StopUnit(
             self.container_dict['service_name'],
             self.job_mode
-        )
+        )        
 
     def reload(self):
         return self.perform_action(
