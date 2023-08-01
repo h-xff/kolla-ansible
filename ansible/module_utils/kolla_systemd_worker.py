@@ -29,9 +29,10 @@ StartLimitBurst=${restart_retries}
 
 [Service]
 ExecStart=/usr/bin/docker start -a ${name}
-ExecStop=/usr/bin/docker stop ${name} -t ${graceful_timeout}
+ExecStop=/usr/bin/docker stop ${name} -s SIGTERM -t 600
 Restart=${restart_policy}
 RestartSec=${restart_duration}
+TimeoutSec=900
 
 [Install]
 WantedBy=multi-user.target
