@@ -93,7 +93,7 @@ class SystemdWorker(object):
             self.container_dict['service_name'],
             self.job_mode
         ):
-            return self.wait_for_unit(self.container_dict['restart_timeout'])
+            return self.wait_for_unit(self.container_dict['restart_timeout'], 'running')
         return False
 
     def restart(self):
@@ -102,7 +102,7 @@ class SystemdWorker(object):
             self.container_dict['service_name'],
             self.job_mode
         ):
-            return self.wait_for_unit(self.container_dict['restart_timeout'])
+            return self.wait_for_unit(self.container_dict['restart_timeout'], 'running')
         return False
 
     def stop(self):
@@ -110,7 +110,9 @@ class SystemdWorker(object):
             'StopUnit',
             self.container_dict['service_name'],
             self.job_mode
-        )
+        ):
+            return self.wait_for_unit(self.container_dict['restart_timeout'], 'dead')
+        return False
 
     def reload(self):
         return self.perform_action(
@@ -190,12 +192,12 @@ class SystemdWorker(object):
 
         return None
 
-    def wait_for_unit(self, timeout):
+    def wait_for_unit(self, timeout, state):
         delay = 5
         elapsed = 0
 
         while True:
-            if self.get_unit_state() == 'running':
+            if self.get_unit_state() == state:
                 return True
             elif elapsed > timeout:
                 return False
