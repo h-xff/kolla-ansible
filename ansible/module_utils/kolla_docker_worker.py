@@ -447,7 +447,6 @@ class DockerWorker(ContainerWorker):
         elif not container['Status'].startswith('Exited '):
             self.changed = True
             if self.params.get('restart_policy') != 'no':
-                self.systemd.create_unit_file()
                 self.systemd.stop()
             else:
                 self.dc.stop(name, timeout=graceful_timeout)
