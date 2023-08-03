@@ -424,9 +424,6 @@ class TestContainer(base.BaseTestCase):
         self.dw.create_container = mock.MagicMock()
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.remove_container.assert_called_once_with(
-            container=self.fake_data['params'].get('name'),
-            force=True)
         self.dw.create_container.assert_called_once_with()
 
     def test_start_container(self):
@@ -468,10 +465,6 @@ class TestContainer(base.BaseTestCase):
             mock.call(name, stdout=True, stderr=False),
             mock.call(name, stdout=False, stderr=True)])
         self.dw.systemd.stop.assert_called_once_with()
-        self.dw.dc.remove_container.assert_called_once_with(
-            container=name, force=True)
-        expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
-        self.assertEqual(expected, self.dw.result)
 
     def test_start_container_no_systemd(self):
         self.fake_data['params'].update({'name': 'my_container',
@@ -539,11 +532,16 @@ class TestContainer(base.BaseTestCase):
         self.dw.stop_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.assert_has_calls([
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True)])
         self.dw.systemd.stop.assert_not_called()
         self.dw.dc.stop.assert_called_once_with(
             'my_container', timeout=10)
-        self.dw.module.fail_json.assert_not_called()
+        self.dw.module.fail_json.assert_called_once()
 
     def test_stop_container_already_stopped(self):
         self.dw = get_DockerWorker({'name': 'exited_container',
@@ -589,8 +587,7 @@ class TestContainer(base.BaseTestCase):
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_with(all=True)
         self.dw.systemd.stop.assert_called_once()
-        self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container', force=True)
+        self.dw.module.fail_json.assert_called_once()
 
     def test_stop_and_remove_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
@@ -671,11 +668,9 @@ class TestContainer(base.BaseTestCase):
         self.dw.remove_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container',
-            force=True
-        )
+        self.dw.dc.containers.assert_has_calls([
+            mock.call(all=True)])
+        self.dw.module.fail_json.assert_called_once()
 
     def test_get_container_env(self):
         fake_env = dict(KOLLA_BASE_DISTRO='ubuntu')

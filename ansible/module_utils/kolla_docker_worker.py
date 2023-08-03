@@ -23,6 +23,8 @@ from ansible.module_utils.kolla_container_worker import ContainerWorker
 
 from distutils.version import StrictVersion
 
+from time import sleep
+
 
 def get_docker_client():
     return docker.APIClient
@@ -233,21 +235,29 @@ class DockerWorker(ContainerWorker):
 
     def remove_container(self):
         self.changed |= self.systemd.remove_unit_file()
-        if self.check_container():
+        container = self.check_container()
+        if container:
             self.changed = True
             # NOTE(jeffrey4l): in some case, docker failed to remove container
             # filesystem and raise error.  But the container info is
             # disappeared already. If this happens, assume the container is
             # removed.
-            try:
-                self.dc.remove_container(
-                    container=self.params.get('name'),
-                    force=True
-                )
-                self.systemd.remove_unit_file()
-            except docker.errors.APIError:
-                if self.check_container():
-                    raise
+            # NOTE(mnasiadka): check if container is not up before removing
+            if not container['Status'].startswith('Up '):
+                try:
+                    self.dc.remove_container(
+                        container=self.params.get('name'),
+                        force=True
+                    )
+                    self.systemd.remove_unit_file()
+                except docker.errors.APIError:
+                    if self.check_container():
+                        raise
+            else:
+                self.module.fail_json(
+                    changed=True,
+                    msg="Failed removing running container",
+                    **container)
 
     def parse_dimensions(self, dimensions):
         # When the data object contains types such as
@@ -447,10 +457,41 @@ class DockerWorker(ContainerWorker):
         elif not container['Status'].startswith('Exited '):
             self.changed = True
             if self.params.get('restart_policy') != 'no':
-                self.systemd.create_unit_file()
-                self.systemd.stop()
+                # If container is running and there is no systemd unit
+                # we need to stop the container using docker command
+                if not self.systemd.check_unit_file():
+                    self.dc.stop(name, timeout=graceful_timeout)
+                    delay = 5
+                    elapsed = 0
+                    while True:
+                        container = self.check_container()
+                        if container['Status'].startswith('Exited '):
+                            break
+                        elif elapsed > graceful_timeout:
+                            self.module.fail_json(
+                                msg="Failed to stop container: {}".format(
+                                    name))
+                            break
+                        else:
+                            sleep(delay)
+                            elapsed += delay
+                else:
+                    self.systemd.stop()
             else:
                 self.dc.stop(name, timeout=graceful_timeout)
+                delay = 5
+                elapsed = 0
+                while True:
+                    container = self.check_container()
+                    if container['Status'].startswith('Exited '):
+                        break
+                    elif elapsed > graceful_timeout:
+                        self.module.fail_json(
+                            msg="Failed to stop container: {}".format(name))
+                        break
+                    else:
+                        sleep(delay)
+                        elapsed += delay
 
     def stop_and_remove_container(self):
         container = self.check_container()
