@@ -425,8 +425,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
         self.dw.dc.remove_container.assert_called_once_with(
-            container=self.fake_data['params'].get('name'),
-            force=True)
+            container=self.fake_data['params'].get('name'))
         self.dw.create_container.assert_called_once_with()
 
     def test_start_container(self):
@@ -469,7 +468,7 @@ class TestContainer(base.BaseTestCase):
             mock.call(name, stdout=False, stderr=True)])
         self.dw.systemd.stop.assert_called_once_with()
         self.dw.dc.remove_container.assert_called_once_with(
-            container=name, force=True)
+            container=name)
         expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
         self.assertEqual(expected, self.dw.result)
 
@@ -590,7 +589,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.containers.assert_called_with(all=True)
         self.dw.systemd.stop.assert_called_once()
         self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container', force=True)
+            container='my_container')
 
     def test_stop_and_remove_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
@@ -673,9 +672,7 @@ class TestContainer(base.BaseTestCase):
         self.assertTrue(self.dw.changed)
         self.dw.dc.containers.assert_called_once_with(all=True)
         self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container',
-            force=True
-        )
+            container='my_container')
 
     def test_get_container_env(self):
         fake_env = dict(KOLLA_BASE_DISTRO='ubuntu')
