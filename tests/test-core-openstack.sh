@@ -278,6 +278,11 @@ function test_ssh {
     done
 }
 
+function list_images_and_volumes {
+        openstack volume list --all-projects --long
+        openstack image list --long
+}
+
 function test_instance_boot {
     local fip_addr
 
@@ -288,16 +293,22 @@ function test_instance_boot {
     if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
         echo "TESTING: Cinder volume creation and attachment"
 
+        list_images_and_volumes
+
         create_a_volume test_volume
         openstack volume show test_volume
         attach_and_detach_a_volume test_volume kolla_boot_test
         delete_a_volume test_volume
+
+        list_images_and_volumes
 
         # test a qcow2 image (non-cloneable)
         create_a_volume_from_image test_volume_from_image cirros
         openstack volume show test_volume_from_image
         attach_and_detach_a_volume test_volume_from_image kolla_boot_test
         delete_a_volume test_volume_from_image
+
+        list_images_and_volumes
 
         # test a raw image (cloneable)
         openstack image create --disk-format raw --container-format bare --public \
@@ -307,6 +318,8 @@ function test_instance_boot {
         attach_and_detach_a_volume test_volume_from_image kolla_boot_test
         delete_a_volume test_volume_from_image
         openstack image delete raw-image
+
+        list_images_and_volumes
 
         echo "SUCCESS: Cinder volume creation and attachment"
 
@@ -327,13 +340,19 @@ function test_instance_boot {
 
         echo "TESTING: Glance image from Cinder volume and back to volume"
 
+        list_images_and_volumes
+
         create_a_volume test_volume_to_image
         openstack volume show test_volume_to_image
         create_an_image_from_volume test_image_from_volume test_volume_to_image
 
+        list_images_and_volumes
+
         create_a_volume_from_image test_volume_from_image_from_volume test_image_from_volume
         openstack volume show test_volume_from_image_from_volume
         attach_and_detach_a_volume test_volume_from_image_from_volume kolla_boot_test
+
+        list_images_and_volumes
 
         delete_a_volume test_volume_from_image_from_volume
         openstack image delete test_image_from_volume
@@ -342,10 +361,14 @@ function test_instance_boot {
         echo "SUCCESS: Glance image from Cinder volume and back to volume"
     fi
 
+    list_images_and_volumes
+
     echo "TESTING: Instance image upload"
     create_an_image_from_instance image_from_instance kolla_boot_test
     openstack image delete image_from_instance
     echo "SUCCESS: Instance image upload"
+
+    list_images_and_volumes
 
     if [[ $IP_VERSION -eq 4 ]]; then
         echo "TESTING: Floating ip allocation"
