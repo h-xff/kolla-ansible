@@ -539,11 +539,16 @@ class TestContainer(base.BaseTestCase):
         self.dw.stop_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.assert_has_calls([
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True),
+            mock.call(all=True)])
         self.dw.systemd.stop.assert_not_called()
         self.dw.dc.stop.assert_called_once_with(
             'my_container', timeout=10)
-        self.dw.module.fail_json.assert_not_called()
+        self.dw.module.fail_json.assert_called_once()
 
     def test_stop_container_already_stopped(self):
         self.dw = get_DockerWorker({'name': 'exited_container',
