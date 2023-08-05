@@ -34,6 +34,23 @@
       "parentUuid": "a1894cfd_7a4124ff",
       "revId": "1e84aae46785fd6923fe40e5e7063cd81cf9b620",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "958b6657_329a4de8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-08-05T19:14:51Z",
+      "side": 1,
+      "message": "frontend horizon_front\n    mode http\n    http-request del-header X-Forwarded-Proto\n    use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }\n    option httplog\n    option forwardfor\n    http-request set-header X-Forwarded-Proto https if { ssl_fc }\n    bind 192.0.2.10:443 ssl crt /etc/haproxy/haproxy-internal.pem\n    default_backend horizon_back\n\nbackend horizon_back\n    mode http\n    balance roundrobin\n    server primary 192.0.2.1:443 check check-ssl inter 2000 rise 2 fall 5 ssl verify required ca-file ca-certificates.crt \n\nfrontend horizon_redirect_front\n    mode http\n    bind 192.0.2.10:80\n    redirect scheme https code 301 if !{ ssl_fc }\n\nbackend acme_client_back\n    mode http\n    \nThis is services.d/horizon.cfg from zuul logs for this patchset, and I can\u0027t see deny for server-status, probably because no config for external vip.\n\nMoreover, you are adding frontend_extra_options but there is already frontend_http_extra, so you are adding what is already there.\n\n\nDrop your changes for haproxy template and just add line \n\n- \"http-request deny if { path -i -m beg /server-status }\"\n\nto frontend_http_extra for horizon external in defaults.\n\n!! Also , add frontend_http_extra option for deny server status also for all apache services below : \n\n(kolla-ansible)[root]# grep -r VirtualHost . | awk -F \u0027:\u0027 \u0027{print $1}\u0027 | sort | uniq | sort \n./ansible/roles/aodh/templates/wsgi-aodh.conf.j2\n./ansible/roles/cinder/templates/cinder-wsgi.conf.j2\n./ansible/roles/cloudkitty/templates/wsgi-cloudkitty.conf.j2\n./ansible/roles/freezer/templates/wsgi-freezer-api.conf.j2\n./ansible/roles/gnocchi/templates/wsgi-gnocchi.conf.j2\n./ansible/roles/heat/templates/wsgi-heat-api-cfn.conf.j2\n./ansible/roles/heat/templates/wsgi-heat-api.conf.j2\n./ansible/roles/horizon/templates/horizon.conf.j2\n./ansible/roles/ironic/templates/ironic-api-wsgi.conf.j2\n./ansible/roles/ironic/templates/ironic-http-httpd.conf.j2\n./ansible/roles/keystone/templates/wsgi-keystone.conf.j2\n./ansible/roles/letsencrypt/templates/letsencrypt-webserver.conf.j2\n./ansible/roles/masakari/templates/wsgi-masakari.conf.j2\n./ansible/roles/nova/templates/nova-api-wsgi.conf.j2\n./ansible/roles/octavia/templates/octavia-wsgi.conf.j2\n./ansible/roles/placement/templates/placement-api-wsgi.conf.j2\n./ansible/roles/trove/templates/trove-wsgi.conf.j2\n./ansible/roles/vitrage/templates/wsgi-vitrage.conf.j2\n./ansible/roles/zun/templates/wsgi-zun.conf.j2",
+      "revId": "1e84aae46785fd6923fe40e5e7063cd81cf9b620",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
