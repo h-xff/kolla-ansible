@@ -18,7 +18,20 @@
             "dest": "/etc/cyborg/{{ cyborg_policy_file }}",
             "owner": "cyborg",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% if cyborg_enable_tls_backend | bool %},
+        {
+            "source": "{{ container_config_directory }}/cyborg-cert.pem",
+            "dest": "/etc/cyborg/certs/cyborg-cert.pem",
+            "owner": "cyborg",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/cyborg-key.pem",
+            "dest": "/etc/cyborg/certs/cyborg-key.pem",
+            "owner": "cyborg",
+            "perm": "0600"
+        }
+    {% endif %}],
     ],
     "permissions": [
         {
