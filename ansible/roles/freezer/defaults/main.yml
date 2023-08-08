@@ -21,6 +21,8 @@ freezer_services:
         external_fqdn: "{{ freezer_external_fqdn }}"
         port: "{{ freezer_api_public_port }}"
         listen_port: "{{ freezer_api_listen_port }}"
+        frontend_http_extra:
+          - "http-request deny if { path -i -m beg /server-status }"
   freezer-scheduler:
     container_name: freezer_scheduler
     group: freezer-scheduler
