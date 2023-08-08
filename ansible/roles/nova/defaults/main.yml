@@ -25,6 +25,8 @@ nova_services:
         port: "{{ nova_api_public_port }}"
         listen_port: "{{ nova_api_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
+        frontend_http_extra:
+          - "http-request deny if { path -i -m beg /server-status }"
       nova_metadata:
         enabled: "{{ enable_nova }}"
         mode: "http"
@@ -40,6 +42,8 @@ nova_services:
         port: "{{ nova_metadata_port }}"
         listen_port: "{{ nova_metadata_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
+        frontend_http_extra:
+          - "http-request deny if { path -i -m beg /server-status }"
   nova-scheduler:
     container_name: "nova_scheduler"
     group: "nova-scheduler"
