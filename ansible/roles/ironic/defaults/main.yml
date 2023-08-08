@@ -24,6 +24,8 @@ ironic_services:
         port: "{{ ironic_api_public_port }}"
         listen_port: "{{ ironic_api_listen_port }}"
         tls_backend: "{{ ironic_enable_tls_backend }}"
+        frontend_http_extra:
+          - "{{ 'http-request deny if { path -i -m beg /server-status }' if enable_haproxy | bool else '' }}"
   ironic-conductor:
     container_name: ironic_conductor
     group: ironic-conductor
