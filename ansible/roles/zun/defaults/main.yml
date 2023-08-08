@@ -22,6 +22,8 @@ zun_services:
         external_fqdn: "{{ zun_external_fqdn }}"
         port: "{{ zun_api_public_port }}"
         listen_port: "{{ zun_api_listen_port }}"
+        frontend_http_extra:
+          - "{{ 'http-request deny if { path -i -m beg /server-status }' if enable_haproxy | bool else '' }}"
   zun-wsproxy:
     container_name: zun_wsproxy
     group: zun-wsproxy

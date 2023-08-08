@@ -24,6 +24,8 @@ placement_services:
         port: "{{ placement_api_public_port }}"
         listen_port: "{{ placement_api_listen_port }}"
         tls_backend: "{{ placement_enable_tls_backend }}"
+        frontend_http_extra:
+          - "{{ 'http-request deny if { path -i -m beg /server-status }' if enable_haproxy | bool else '' }}"
 
 ####################
 # Config Validate

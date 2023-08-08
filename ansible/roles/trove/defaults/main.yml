@@ -24,6 +24,8 @@ trove_services:
         tls_backend: "{{ trove_enable_tls_backend }}"
         external_fqdn: "{{ trove_external_fqdn }}"
         port: "{{ trove_api_public_port }}"
+        frontend_http_extra:
+          - "{{ 'http-request deny if { path -i -m beg /server-status }' if enable_haproxy | bool else '' }}"
   trove-conductor:
     container_name: trove_conductor
     group: trove-conductor

@@ -29,6 +29,11 @@ TraceEnable off
     <Location "/">
         Require all granted
     </Location>
+    {% if not enable_haproxy | bool %}
+    <Location "/server-status">
+        Require local
+    </Location>
+    {% endif %}
 
     Alias /static {{ python_path }}/static
     <Location "/static">
