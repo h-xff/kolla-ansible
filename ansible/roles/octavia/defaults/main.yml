@@ -24,6 +24,8 @@ octavia_services:
         port: "{{ octavia_api_public_port }}"
         listen_port: "{{ octavia_api_listen_port }}"
         tls_backend: "{{ octavia_enable_tls_backend }}"
+        frontend_http_extra:
+          - "http-request deny if { path -i -m beg /server-status }"
   octavia-driver-agent:
     container_name: octavia_driver_agent
     group: octavia-driver-agent

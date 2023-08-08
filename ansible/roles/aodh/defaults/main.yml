@@ -22,6 +22,8 @@ aodh_services:
         external_fqdn: "{{ aodh_external_fqdn }}"
         port: "{{ aodh_api_public_port }}"
         listen_port: "{{ aodh_api_listen_port }}"
+        frontend_http_extra:
+          - "http-request deny if { path -i -m beg /server-status }"
   aodh-evaluator:
     container_name: aodh_evaluator
     group: aodh-evaluator
