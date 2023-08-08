@@ -160,6 +160,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "23f426b3_52c281a3",
+        "filename": "ansible/roles/common/templates/conf/input/11-systemd.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-08-08T07:26:29Z",
+      "side": 1,
+      "message": "I just wanted to confirm this with upstream docs, here they are:\n\n\u003e The journal service stores log data either persistently below /var/log/journal or in a volatile way below /run/log/journal/ (in the latter case it is lost at reboot). By default, log data is stored persistently if /var/log/journal/ exists during boot, with an implicit fallback to volatile storage otherwise. Use Storage\u003d in journald.conf(5) to configure where log data is placed, independently of the existence of /var/log/journal/.\n\n\u003e Note that journald will initially use volatile storage, until a call to journalctl --flush (or sending SIGUSR1 to journald) will cause it to switch to persistent logging (under the conditions mentioned above). This is done automatically on boot via \"systemd-journal-flush.service\".\n\n\u003e On systems where /var/log/journal/ does not exist yet but where persistent logging is desired (and the default journald.conf is used), it is sufficient to create the directory, and ensure it has the correct access modes and ownership:\n\nmkdir -p /var/log/journal\nsystemd-tmpfiles --create --prefix /var/log/journal\n\nsource: https://www.freedesktop.org/software/systemd/man/systemd-journald.service.html#Description\n\nlooking at the package in rocky linux 9:\n\nhttps://git.rockylinux.org/staging/rpms/systemd/-/tree/r9\n\nI can\u0027t find anything that seems to indicate that it deviates from upstream.\n\nHTH",
+      "parentUuid": "8194d92c_bb6b4abb",
+      "revId": "9119fe879c8e687885014d1cbc2743c6d743477a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2f4b2d3c_53f4fbf2",
