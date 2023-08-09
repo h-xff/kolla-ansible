@@ -195,6 +195,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f81e9040_3fe099d7",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 222
+      },
+      "lineNbr": 970,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-08-09T11:01:14Z",
+      "side": 1,
+      "message": "no, not working , i thought that you tried what are u reviewing :) \n\n    ---\n    - name: Test var\n      hosts: localhost\n      connection: local\n    \n      vars:\n        enable_letsencrypt: \"yes\"\n        acme_client_lego: \"server lego 192.168.1.1:1111\"\n        acme_client_servers: \"{% set arr \u003d [] %}{% if enable_letsencrypt | bool %}{{ arr.append(acme_client_lego) }}{% endif %}{{ arr }}\"\n        acme_client_servers_maksim: \"{% if enable_letsencrypt | bool %}{{ acme_client_lego | list }}{% else %}[]{% endif %}\"\n    \n      tasks:\n        - name: Current approach\n          debug:\n            var: acme_client_servers\n    \n        - name: Maksim suggested approach\n          debug:\n            var: acme_client_servers_maksim\n\n\n    [WARNING]: No inventory was parsed, only implicit localhost is available\n    [WARNING]: provided hosts list is empty, only localhost is available. Note that the implicit localhost does not match \u0027all\u0027\n\n    PLAY [Test var] ***************************************************************************************************************************************************************************************************\n     \n    TASK [Gathering Facts] ********************************************************************************************************************************************************************************************\n    ok: [localhost]\n    \n    TASK [Current approach] *******************************************************************************************************************************************************************************************    \n    ok: [localhost] \u003d\u003e {\n        \"acme_client_servers\": [\n            \"server lego 192.168.1.1:1111\"\n        ]\n    }\n    \n    TASK [Maksim suggested approach] **********************************************************************************************************************************************************************************    \n    ok: [localhost] \u003d\u003e {\n        \"acme_client_servers_maksim\": [\n            \"s\",\n            \"e\",\n            \"r\",\n            \"v\",\n            \"e\",\n            \"r\",\n            \" \",\n            \"l\",\n            \"e\",\n            \"g\",\n            \"o\",\n            \" \",\n            \"1\",\n            \"9\",\n            \"2\",\n            \".\",\n            \"1\",\n            \"6\",\n            \"8\",\n            \".\",\n            \"1\",\n            \".\",\n            \"1\",\n            \":\",\n            \"1\",\n            \"1\",\n            \"1\",\n            \"1\"\n        ]\n    }",
+      "parentUuid": "a42d0093_b049270e",
+      "revId": "d9e04deab773a3d7e85737a9ca3c8fe0a6b2d1f4",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e0027c5f_8707d2bd",
