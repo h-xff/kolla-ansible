@@ -1,5 +1,9 @@
 [defaults]
 callback_plugins = {{ ara_callback_plugins.stdout }}
+# The ARA plugin adds a small per-task overhead. This adds between 5-15 minutes
+# per job. The sqlite log file is ~6MiB (default), but rendering to static html
+# can add up to 300MiB.
+callbacks_enabled = default,profile_tasks,timer,ara_default
 host_key_checking = False
 # Ensure that facts are referenced via ansible_facts.<fact>.
 inject_facts_as_vars = False
