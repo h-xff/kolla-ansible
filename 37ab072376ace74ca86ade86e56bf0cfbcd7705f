@@ -217,6 +217,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "da3dac6c_98ba0b45",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-08-11T14:46:58Z",
+      "side": 1,
+      "message": "I think we would need something like the following for the \u0027kolla wins\u0027 approach:\n\n- Diff the target retention policy with the active retention policy, ignoring some additional fields in the active policy\n- If the policy is different, extract seq_no and primary_term from the current active policy\n- Update the policy, incrementing the seq_no field\n- Apply the new policy to existing indices. This step, from what I understand is asynchronous, and may take longer than you would typically wait for an Ansible task to complete. Eg. in some cases the new policy isn\u0027t applied until existing transitions have completed.\n- When the previous step has completed, check that the policy has been updated on existing indices (correct seq_no). Due to the asynchronous nature of applying the new policy, this step would need to run after the first service reconfigure. It could be as simple as just checking the UI, which provides a good overview.\n\nIt\u0027s quite rare to change the retention policy in my experience. Perhaps once or twice in a few years? People using OpenSearch will already be logging into OpenSearch Dashboards to view logs. Using the UI to update an existing policy is a click away for most, and is already well documented externally.\n\nHaving said that, if there is overwhelming support for the \u0027kolla\u0027 wins case, I can implement it.",
+      "parentUuid": "d506fb7d_d9f1fe90",
+      "revId": "37ab072376ace74ca86ade86e56bf0cfbcd7705f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4cfa6171_a45bb254",
         "filename": "ansible/roles/opensearch/tasks/post-config.yml",
         "patchSetId": 2
