@@ -48,6 +48,20 @@
   no_log: true
   listen: Bootstrap MariaDB cluster
 
+- name: Stop first MariaDB container
+  vars:
+    service_name: "mariadb"
+    service: "{{ mariadb_services[service_name] }}"
+  become: true
+  kolla_docker:
+    action: "stop_and_remove_container"
+    image: "{{ service.image }}"
+    name: "{{ service.container_name }}"
+    restart_policy: no
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+  listen: Bootstrap MariaDB cluster
+
 - name: Ensure MariaDB is running normally on bootstrap host
   group_by:
     key: mariadb_bootstrap_restart
