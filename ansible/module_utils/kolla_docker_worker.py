@@ -447,7 +447,9 @@ class DockerWorker(ContainerWorker):
             if not self.systemd.check_unit_file():
                 self.dc.stop(name, timeout=graceful_timeout)
             else:
-                self.systemd.stop()
+                if not self.systemd.stop():
+                    self.module.fail_json(
+                        msg="Cannot stop {} container".format(name))
 
     def stop_and_remove_container(self):
         container = self.check_container()

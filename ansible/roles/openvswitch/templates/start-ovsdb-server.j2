@@ -1,5 +1,26 @@
 #!/bin/bash
 
+catch_kill() {
+  echo "Caught SIGKILL signal!"
+  kill -KILL "$pid" 2>/dev/null
+}
+
+catch_term() {
+  echo "Caught SIGTERM signal!"
+  kill -TERM "$pid" 2>/dev/null
+}
+
+catch_quit() {
+  echo "Caught SIGTERM signal!"
+  kill -QUIT "$pid" 2>/dev/null
+}
+
+trap catch_term SIGTERM
+trap catch_kill SIGKILL
+trap catch_quit SIGQUIT
+
+pid=$$
+
 # NOTE(mnasiadka): ensure existing ovsdb doesn't need to be upgraded
 
 if ([ -f /var/lib/openvswitch/conf.db ] && [ `ovsdb-tool needs-conversion /var/lib/openvswitch/conf.db` == "yes" ]); then
