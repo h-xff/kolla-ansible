@@ -20,7 +20,19 @@ function reconfigure {
     fi
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/reconfigure-prechecks
     kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure &> /tmp/logs/ansible/reconfigure
+    deactivate
+}
+
+function stop {
+    RAW_INVENTORY=/etc/kolla/inventory
+
+    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+
+    kolla-ansible -i ${RAW_INVENTORY} -vvv stop --yes-i-really-really-mean-it --skip-tags haproxy,rabbitmq,mariadb &> /tmp/logs/ansible/stop
+
+    deactivate
 }
 
 
 reconfigure
+stop
