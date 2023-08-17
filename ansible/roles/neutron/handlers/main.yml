@@ -13,6 +13,12 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+<<<<<<< PATCH SET (6c4c8a WIP: fail when systemd unit fails to stop)
+    graceful_timeout: "600"
+  when:
+    - kolla_action != "config"
+=======
+>>>>>>> BASE      (fa736f Merge "ironic: Change Prometheus metrics dir")
 
 - name: Restart neutron-openvswitch-agent container
   vars:
@@ -29,6 +35,12 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+<<<<<<< PATCH SET (6c4c8a WIP: fail when systemd unit fails to stop)
+    graceful_timeout: "600"
+  when:
+    - kolla_action != "config"
+=======
+>>>>>>> BASE      (fa736f Merge "ironic: Change Prometheus metrics dir")
 
 - name: Restart fake neutron-openvswitch-agent container
   vars:
@@ -135,6 +147,7 @@
     dimensions: "{{ service.dimensions }}"
     privileged: "{{ service.privileged | default(False) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    graceful_timeout: "600"
   when:
     - inventory_hostname == item
   loop: "{{ groups['neutron_l3_agent_running_True'] | default([]) }}"
