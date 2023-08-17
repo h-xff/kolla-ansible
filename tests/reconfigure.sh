@@ -18,9 +18,20 @@ function reconfigure {
     if [[ $SCENARIO == "ovn" ]]; then
         sudo ${CONTAINER_ENGINE} rm -f ovn_nb_db ovn_sb_db && sudo ${CONTAINER_ENGINE} volume rm ovn_nb_db ovn_sb_db
     fi
-    kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/reconfigure-prechecks
-    kolla-ansible reconfigure -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/reconfigure
+    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/reconfigure-prechecks
+    kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure &> /tmp/logs/ansible/reconfigure
+    deactivate
 }
 
+function stop {
+    RAW_INVENTORY=/etc/kolla/inventory
+
+    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+
+    kolla-ansible -i ${RAW_INVENTORY} -vvv stop --yes-i-really-really-mean-it --skip-tags haproxy,rabbitmq,mariadb &> /tmp/logs/ansible/stop
+
+    deactivate
+}
 
 reconfigure
+stop

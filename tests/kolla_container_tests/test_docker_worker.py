@@ -520,7 +520,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.start.assert_not_called()
         self.dw.systemd.start.assert_called_once()
         self.dw.module.fail_json.assert_called_once_with(
-            changed=True, msg='Container timed out',
+            changed=True, msg='Container start timed out',
             **self.fake_data['containers'][0])
 
     def test_stop_container(self):
