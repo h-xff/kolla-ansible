@@ -224,7 +224,11 @@ function create_instance {
                 break
             fi
         else
-            echo "Cannot create instance, retrying"
+            if [[ $i -eq ${attempts} ]]; then
+                echo "Failed to create instance after ${attempts} attempts"
+                exit
+            fi
+            echo "Cannot create instance, retrying (attempt no ${i})"
             openstack server delete ${name}
         fi
         sleep 10
