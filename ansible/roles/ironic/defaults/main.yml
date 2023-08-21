@@ -312,6 +312,8 @@ ironic_inspector_pxe_filter: "{% if enable_neutron | bool %}dnsmasq{% else %}noo
 ironic_prometheus_exporter_data_dir: "/var/lib/ironic-prometheus-exporter/data"
 ironic_prometheus_exporter_sensor_data_interval: 30
 ironic_prometheus_exporter_sensor_data_undeployed_nodes: "true"
+ironic_ntp_server: "{{ 'api' | kolla_address }}"
+ironic_enable_ntp_precheck: true
 
 
 ####################
@@ -368,3 +370,25 @@ ironic_ks_users:
 # TLS
 ####################
 ironic_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# Kernel Parameters
+####################
+ironic_pxe_append_params_default:
+  - "nofb"
+  - "nomodeset"
+  - "vga=normal"
+  - "console=tty0"
+  - "console=ttyS0,{{ ironic_console_serial_speed }}"
+  - "{% if ironic_ntp_server | length %}ipa-ntp-server={{ ironic_ntp_server }}{% endif %}"
+ironic_pxe_append_params_extras: []
+ironic_pxe_append_params: "{{ (ironic_pxe_append_params_default + ironic_pxe_append_params_extras) | join(' ') }}"
+
+ironic_inspector_kernel_params_default:
+  - "ipa-inspection-callback-url={{ ironic_inspector_internal_endpoint }}/v1/continue"
+  - "systemd.journald.forward_to_console=yes"
+  - "initrd=ironic-agent.initramfs"
+  - "BOOTIF={% raw %}${mac}{% endraw %}"
+  - "{% if ironic_ntp_server | length %}ipa-ntp-server={{ ironic_ntp_server }}{% endif %}"
+ironic_inspector_kernel_params_extras: "{{ ironic_inspector_kernel_cmdline_extras }}"
+ironic_inspector_kernel_params: "{{ (ironic_inspector_kernel_params_default + ironic_inspector_kernel_params_extras) | join(' ') }}"
