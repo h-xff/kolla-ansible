@@ -16,6 +16,24 @@
       "message": "this apparently raised an api error in this test somehow:\n\nhttps://zuul.opendev.org/t/openstack/build/45f8150501e549aca739790997d6beaf/log/primary/logs/ansible/deploy-prechecks#5394\n\n```\n\u003c172.99.67.162\u003e SSH: EXEC ssh -C -o ControlMaster\u003dauto -o ControlPersist\u003d60s -o StrictHostKeyChecking\u003dno -o KbdInteractiveAuthentication\u003dno -o PreferredAuthentications\u003dgssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication\u003dno -o ConnectTimeout\u003d10 -o \u0027ControlPath\u003d\"/home/zuul/.ansible/cp/622be34da4\"\u0027 172.99.67.162 \u0027/bin/sh -c \u0027\"\u0027\"\u0027sudo -H -S -n  -u root /bin/sh -c \u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027echo BECOME-SUCCESS-swtxerwogbjjpmonzujqteooglwkbgyn ; /usr/bin/python3\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027\"\u0027 \u0026\u0026 sleep 0\u0027\"\u0027\"\u0027\u0027\n\nEscalation succeeded\n\n\u003c172.99.67.162\u003e (1, b\u0027\\n{\"failed\": true, \"msg\": \"Internal error: GET operation failed\", \"exception\": \"  File \\\\\"/tmp/ansible_kolla_container_facts_payload_1dl8j313/ansible_kolla_container_facts_payload.zip/ansible/modules/kolla_container_facts.py\\\\\", line 97, in use_podman\\\\n  File \\\\\"/usr/local/lib/python3.9/site-packages/podman/domain/containers_manager.py\\\\\", line 87, in list\\\\n    response \u003d self.client.get(\\\\\"/containers/json\\\\\", params\u003dparams)\\\\n  File \\\\\"/usr/local/lib/python3.9/site-packages/podman/api/client.py\\\\\", line 236, in get\\\\n    return self._request(\\\\n  File \\\\\"/usr/local/lib/python3.9/site-packages/podman/api/client.py\\\\\", line 415, in _request\\\\n    raise APIError(uri.geturl(), explanation\u003df\\\\\"{method.upper()} operation failed\\\\\") from e\\\\n\", \"invocation\": {\"module_args\": {\"container_engine\": \"podman\", \"name\": [\"haproxy\", \"proxysql\", \"keepalived\"], \"api_version\": \"auto\"}}}\\n\u0027, b\u0027\u0027)\n\n\u003c172.99.67.162\u003e Failed to connect to the host via ssh: \n\nThe full traceback is:\n\n  File \"/tmp/ansible_kolla_container_facts_payload_1dl8j313/ansible_kolla_container_facts_payload.zip/ansible/modules/kolla_container_facts.py\", line 97, in use_podman\n\n  File \"/usr/local/lib/python3.9/site-packages/podman/domain/containers_manager.py\", line 87, in list\n\n    response \u003d self.client.get(\"/containers/json\", params\u003dparams)\n\n  File \"/usr/local/lib/python3.9/site-packages/podman/api/client.py\", line 236, in get\n\n    return self._request(\n\n  File \"/usr/local/lib/python3.9/site-packages/podman/api/client.py\", line 415, in _request\n\n    raise APIError(uri.geturl(), explanation\u003df\"{method.upper()} operation failed\") from e\n\nfatal: [primary]: FAILED! \u003d\u003e {\n\n    \"changed\": false,\n\n    \"invocation\": {\n\n        \"module_args\": {\n\n            \"api_version\": \"auto\",\n\n            \"container_engine\": \"podman\",\n\n            \"name\": [\n\n                \"haproxy\",\n\n                \"proxysql\",\n\n                \"keepalived\"\n\n            ]\n\n        }\n\n    },\n\n    \"msg\": \"Internal error: GET operation failed\"\n\n}\n\n```",
       "revId": "d9bfcf3c0ce0999eec7ac9c5b08d37da0916d6cf",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c1633b6_663fec6c",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 78
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 35105
+      },
+      "writtenOn": "2023-08-21T09:37:59Z",
+      "side": 1,
+      "message": "yes, but problem is that podman-py doesn÷t show what kind of error it is because it has hardcoded that it is method.upper() error which I highly doubt is the problem. Also thing I don\u0027t understand is that it was working some patches ago without problem.",
+      "parentUuid": "bf627f02_803ea00a",
+      "revId": "d9bfcf3c0ce0999eec7ac9c5b08d37da0916d6cf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
