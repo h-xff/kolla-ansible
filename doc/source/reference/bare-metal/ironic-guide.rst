@@ -106,6 +106,25 @@ The port used for conductor's HTTP server is controlled via
 
     ironic_http_port: "8089"
 
+Configure Ironic Python Agent NTP server (optional)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Ironic assumes the controllers serves NTP in it's default configuration,
+you can change the NTP server Ironic Python Agent uses by changing
+``ironic_ntp_server`` in ``/etc/kolla/globals.yml``
+
+.. code-block:: yaml
+
+    ironic_ntp_server: "192.168.33.3"
+
+You can also disable the Ironic NTP Precheck which is enabled by default
+and checks for NTP servers listening on controller nodes on port 123.
+You should disable the precheck if your NTP server is configured as a
+hostname.
+
+.. code-block:: yaml
+
+    ironic_enable_ntp_precheck: false
+
 Revert to plain PXE (not recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Starting with Yoga, Ironic has changed the default PXE from plain PXE to iPXE.
