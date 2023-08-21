@@ -1,0 +1,25 @@
+---
+features:
+  - |
+    Adds a new 'Kernel Parameters' section to Ironic defaults.yml and
+    adds a default configuration for Ironic Python Agent (IPA) NTP server.
+
+    You can now use ironic_pxe_append_params_extras to provide extra
+    arguments to the IPA image in Ironic.
+deprecations:
+  - |
+    ironic_inspector_kernel_cmdline_extras has been deprecated, you should
+    instead use the replacement ironic_inspector_kernel_params_extras variable.
+upgrade:
+  - |
+    In default Ironic configurations the controller should be serving NTP on
+    the internal network, and should be accessible on the baremetal
+    provisioning network.
+
+    In the event that the default Ironic NTP server is not appropiate for your
+    deployment you can change the 'ironic_ntp_server' variable to point to the
+    desired NTP server for your Ironic deployment.
+
+    You may also disable the Ironic NTP precheck by setting the
+    'ironic_enable_ntp_precheck' variable to false. This would be required
+    when setting the Ironic NTP server to a hostname.
