@@ -85,3 +85,24 @@
   connection: local
   run_once: True
   when: not ironic_dnsmasq_dhcp_ranges is sequence
+
+- name: Gather facts on IP addresses
+  setup:
+    gather_subset:
+      - all_ipv4_addresses
+
+- name: Checking specified Ironic NTP server
+  set_fact:
+    ironic_enable_ntp_precheck: false
+  when: not ironic_ntp_server in ansible_facts.all_ipv4_addresses | bool
+
+- name: Gather facts on listening ports
+  listen_ports_facts:
+  when: ironic_enable_ntp_precheck | bool
+
+- name: Ensure Ironic NTP server is listening
+  assert:
+    that:
+      - ansible_facts.udp_listen | map(attribute='port') is contains (123)
+    fail_msg: "No listening NTP servers were found"
+  when: ironic_enable_ntp_precheck | bool
