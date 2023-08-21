@@ -106,6 +106,25 @@ The port used for conductor's HTTP server is controlled via
 
     ironic_http_port: "8089"
 
+Configure Ironic Python Agent NTP server (optional)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Ironic assumes the controllers serve NTP in it's default configuration,
+you can change the NTP server Ironic Python Agent uses by changing
+``ironic_ntp_server`` in ``/etc/kolla/globals.yml``
+
+.. code-block:: yaml
+
+    ironic_ntp_server: "192.168.33.3"
+
+By default the NTP precheck is disabled in Kolla-Ansible, if you want to
+enable this for your case, setting the following flag will test if your
+configured NTP server is listening on port 123. You should not enable the
+precheck if your NTP server is configured as a hostname.
+
+.. code-block:: yaml
+
+    ironic_enable_ntp_precheck: true
+
 Revert to plain PXE (not recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Starting with Yoga, Ironic has changed the default PXE from plain PXE to iPXE.
