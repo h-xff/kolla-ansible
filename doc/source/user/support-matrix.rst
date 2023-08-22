@@ -19,8 +19,14 @@ Kolla Ansible supports the following host Operating Systems (OS):
    based images. Users can build them on their own. We recommend using Rocky
    Linux 9 images instead.
 
+.. note::
+
+   Debian Bookworm is no longer supported as a host OS. The Antelope (2023.1)
+   release supports both Debian Bullseye and Debian Bookworm, and provides
+   a route for migration.
+
 * CentOS Stream 9
-* Debian Bullseye (11)
+* Debian Bookworm (12)
 * openEuler 22.03 LTS
 * Rocky Linux 9
 * Ubuntu Jammy (22.04)
