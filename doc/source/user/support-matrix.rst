@@ -20,7 +20,7 @@ Kolla Ansible supports the following host Operating Systems (OS):
    Linux 9 images instead.
 
 * CentOS Stream 9
-* Debian Bullseye (11)
+* Debian Bookworm (12)
 * openEuler 22.03 LTS
 * Rocky Linux 9
 * Ubuntu Jammy (22.04)
