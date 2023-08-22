@@ -1,0 +1,20 @@
+---
+fixes:
+  - |
+    Fixes incorrect variables used for user_domain_name and project_domain_name
+    within templates for masakari and tacker ansible roles.
+
+    All configuration templates that used ``user_domain_id`` and
+    ``project_domain_id`` have been updated to use ``user_domain_name`` and
+    ``project_domain_name`` respectively, this standardisation
+    allows the use of a second domain other than Default for OpenStack services
+    without having to know the second domains UID.
+
+    Configuration that hardcoded the domain as ``default`` have been updated to
+    use ``default_project_domain_name`` and ``default_user_domain_name``
+    variables.
+
+    Removed ``user_domain_id`` and ``project_domain_id`` from kuryr.conf.j2,
+    only one configuration is required and config already containers
+    ``user_domain_name`` and ``project_domain_name``
+    `LP#2032675 <https://launchpad.net/bugs/2032675>`__
