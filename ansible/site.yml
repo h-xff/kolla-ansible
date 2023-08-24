@@ -56,6 +56,8 @@
         - enable_opensearch_{{ enable_opensearch | bool }}
         - enable_opensearch_dashboards_{{ enable_opensearch_dashboards | bool }}
         - enable_openvswitch_{{ enable_openvswitch | bool }}_enable_ovs_dpdk_{{ enable_ovs_dpdk | bool }}
+        - enable_frr_{{ enable_frr | bool }}
+        - enable_ovn_bgp_agent_{{ enable_ovn_bgp_agent | bool }}
         - enable_outward_rabbitmq_{{ enable_outward_rabbitmq | bool }}
         - enable_ovn_{{ enable_ovn | bool }}
         - enable_placement_{{ enable_placement | bool }}
@@ -543,6 +545,17 @@
 # own playbook.
 - import_playbook: nova.yml
 
+- name: Apply role frr
+  gather_facts: false
+  hosts:
+    - frr
+    - '&enable_frr_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: frr,
+        tags: frr,
+        when: "enable_frr | bool"}
+
 - name: Apply role openvswitch
   gather_facts: false
   hosts:
@@ -606,6 +619,18 @@
   roles:
     - { role: neutron,
         tags: neutron }
+
+- name: Apply role ovn-bgp-agent
+  gather_facts: false
+  hosts:
+    - ovn-bgp-agent
+    - '&enable_ovn_bgp_agent_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ovn-bgp-agent,
+        tags: ovn-bgp-agent,
+        when: "enable_ovn_bgp_agent | bool"
+        }
 
 - name: Apply role kuryr
   gather_facts: false
