@@ -30,7 +30,7 @@
   loop:
     - "{{ neutron_bridge_name.split(',') }}"
   when:
-    - inventory_hostname in groups["network"]
+    - (inventory_hostname in groups["network"])
       or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
 
 - name: Ensuring OVS ports are properly setup
@@ -44,7 +44,3 @@
       port: "{{ item.1 }}"
   with_together:
     - "{{ neutron_bridge_name.split(',') }}"
-    - "{{ neutron_external_interface.split(',') }}"
-  when:
-    - inventory_hostname in groups["network"]
-      or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
