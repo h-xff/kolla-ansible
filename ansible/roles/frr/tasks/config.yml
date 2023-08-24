@@ -1,0 +1,399 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ project_name }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ frr_services }}"
+
+- name: Ensuring pid directories exist
+  file:
+    path: "/var/run/{{ project_name }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ frr_services }}"
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ project_name }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[item.value.group]
+    - item.value.enabled | bool
+  with_dict: "{{ frr_services }}"
+  notify:
+    - Restart frr container
+
+- name: Copying over start-frr
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/start-frr"
+    mode: "0770"
+  with_first_found:
+    - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/start-frr"
+    - "{{ node_custom_config }}/frr/start-frr"
+    - "start-frr.j2"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over daemons
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/daemons"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/daemons"
+        - "{{ node_custom_config }}/frr/daemons"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over zebrasrv.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/zebrasrv.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/zebrasrv.conf"
+        - "{{ node_custom_config }}/frr/zebrasrv.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over zebra.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/zebra.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/zebra.conf"
+        - "{{ node_custom_config }}/frr/zebra.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ripd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ripd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ripd.conf"
+        - "{{ node_custom_config }}/frr/ripd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ripngd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ripngd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ripngd.conf"
+        - "{{ node_custom_config }}/frr/ripngd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ospfd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ospfd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ospfd.conf"
+        - "{{ node_custom_config }}/frr/ospfd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over bgpd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/bgpd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/bgpd.conf"
+        - "{{ node_custom_config }}/frr/bgpd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ospf6d.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ospf6d.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ospf6d.conf"
+        - "{{ node_custom_config }}/frr/ospf6d.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ospfapi.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ospfapi.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ospfapi.conf"
+        - "{{ node_custom_config }}/frr/ospfapi.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over isisd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/isisd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/isisd.conf"
+        - "{{ node_custom_config }}/frr/isisd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over babeld.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/babeld.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/babeld.conf"
+        - "{{ node_custom_config }}/frr/babeld.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over nhrpd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/nhrpd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/nhrpd.conf"
+        - "{{ node_custom_config }}/frr/nhrpd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over pimd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/pimd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/pimd.conf"
+        - "{{ node_custom_config }}/frr/pimd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over ldpd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/ldpd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/ldpd.conf"
+        - "{{ node_custom_config }}/frr/ldpd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over eigprd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/eigprd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/eigprd.conf"
+        - "{{ node_custom_config }}/frr/eigprd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over bfdd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/bfdd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/bfdd.conf"
+        - "{{ node_custom_config }}/frr/bfdd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over fabricd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/fabricd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/fabricd.conf"
+        - "{{ node_custom_config }}/frr/fabricd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
+
+- name: Copying over vrrpd.conf
+  become: true
+  vars:
+    service: "{{ frr_services['frr'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/{{ project_name }}/vrrpd.conf"
+    mode: "0660"
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/frr/{{ inventory_hostname }}/vrrpd.conf"
+        - "{{ node_custom_config }}/frr/vrrpd.conf"
+      skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart frr container
