@@ -26,15 +26,6 @@ keystone_services:
         port: "{{ keystone_public_port }}"
         listen_port: "{{ keystone_public_listen_port }}"
         backend_http_extra: "{{ ['balance source'] if enable_keystone_federation | bool else [] }}"
-      # NOTE(yoctozepto): Admin port settings are kept only for upgrade compatibility.
-      # TODO(yoctozepto): Remove after Zed.
-      keystone_admin:
-        enabled: "{{ enable_keystone and kolla_action == 'upgrade' }}"
-        mode: "http"
-        external: false
-        tls_backend: "{{ keystone_enable_tls_backend }}"
-        port: "{{ keystone_admin_port }}"
-        listen_port: "{{ keystone_admin_listen_port }}"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
@@ -206,10 +197,6 @@ keystone_enabled_notification_topics: "{{ keystone_notification_topics | selecta
 keystone_service_endpoints:
   - {'interface': 'internal', 'url': '{{ keystone_internal_url }}'}
   - {'interface': 'public', 'url': '{{ keystone_public_url }}'}
-
-# TODO(yoctozepto): Remove admin_endpoint leftovers in Antelope (2023.1).
-keystone_service_admin_endpoint: {'interface': 'admin', 'url': '{{ keystone_internal_url }}'}
-keystone_create_admin_endpoint: false
 
 keystone_ks_services:
   - name: "keystone"
