@@ -105,6 +105,24 @@
       "parentUuid": "eb8d570f_5eb6da98",
       "revId": "c2e11d5848084f046035548eacaf26febb94cea3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5fd123f_07ce29c5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 30695
+      },
+      "writtenOn": "2023-08-28T16:56:09Z",
+      "side": 1,
+      "message": "We usually don\u0027t hold old logs and we already applied this change in our environment for a while, so I do not have this kind of log, but we have some missing routers error which shows us the command used to retrieve them using namespaces and iptables:\n\n```\n2023-07-20 11:21:56.694 7 WARNING neutron.services.metering.drivers.iptables.iptables_driver [-] Failed to get traffic counters for router [{\u0027id\u0027: \u002764899507-23d0-4415-a6d5-9e66c06ee418\u0027, \u0027name\u0027: \u0027c_rally_b39d9d41_6VaAwfCq\u0027, \u0027project_id\u0027: \u0027f7cf295c84124c3dbfcaee0b14f38f52\u0027, \u0027admin_state_up\u0027: True, \u0027status\u0027: \u0027ACTIVE\u0027, \u0027gw_port_id\u0027: \u0027feb92ffe-bb6f-416e-ba73-5c3444b74c51\u0027, \u0027distributed\u0027: False, \u0027_metering_labels\u0027: [{\u0027id\u0027: \u00271697771b-af0e-4ceb-9637-fa97891f1e44\u0027, \u0027rules\u0027: [{\u0027id\u0027: \u00270a5abdd4-9eda-41e1-befb-2e61bdadd9ba\u0027, \u0027metering_label_id\u0027: \u00271697771b-af0e-4ceb-9637-fa97891f1e44\u0027, \u0027direction\u0027: \u0027ingress\u0027, \u0027remote_ip_prefix\u0027: None, \u0027source_ip_prefix\u0027: None, \u0027destination_ip_prefix\u0027: \u0027\u003chide-ip\u003e/32\u0027, \u0027excluded\u0027: True}, {\u0027id\u0027: \u002764b863e0-f428-4319-b70f-44701dd86ce1\u0027, \u0027metering_label_id\u0027: \u00271697771b-af0e-4ceb-9637-fa97891f1e44\u0027, \u0027direction\u0027: \u0027ingress\u0027, \u0027remote_ip_prefix\u0027: None, \u0027source_ip_prefix\u0027: None, \u0027destination_ip_prefix\u0027: \u00270.0.0.0/0\u0027, \u0027excluded\u0027: False}], \u0027shared\u0027: True, \u0027name\u0027: \u0027shared-public-ingress\u0027}, {\u0027id\u0027: \u00279412d4aa-beef-4e0d-8735-2b7602e4114a\u0027, \u0027rules\u0027: [{\u0027id\u0027: \u002747d58698-7370-46b4-827a-537004b1b128\u0027, \u0027metering_label_id\u0027: \u00279412d4aa-beef-4e0d-8735-2b7602e4114a\u0027, \u0027direction\u0027: \u0027egress\u0027, \u0027remote_ip_prefix\u0027: None, \u0027source_ip_prefix\u0027: None, \u0027destination_ip_prefix\u0027: \u0027\u003chide-ip\u003e/32\u0027, \u0027excluded\u0027: True}, {\u0027id\u0027: \u0027f581117c-8f21-49f2-9ea7-1524538dd36a\u0027, \u0027metering_label_id\u0027: \u00279412d4aa-beef-4e0d-8735-2b7602e4114a\u0027, \u0027direction\u0027: \u0027egress\u0027, \u0027remote_ip_prefix\u0027: None, \u0027source_ip_prefix\u0027: None, \u0027destination_ip_prefix\u0027: \u00270.0.0.0/0\u0027, \u0027excluded\u0027: False}], \u0027shared\u0027: True, \u0027name\u0027: \u0027shared-public-egress\u0027}]}] due to [Exit code: 255; Cmd: [\u0027ip\u0027, \u0027netns\u0027, \u0027exec\u0027, \u0027qrouter-64899507-23d0-4415-a6d5-9e66c06ee418\u0027, \u0027iptables\u0027, \u0027-t\u0027, \u0027filter\u0027, \u0027-L\u0027, \u0027neutron-meter-l-9412d4aa-bee\u0027, \u0027-n\u0027, \u0027-v\u0027, \u0027-x\u0027, \u0027-w\u0027, \u002710\u0027, \u0027-Z\u0027]; Stdin: ; Stdout: ; Stderr: Cannot open network namespace \"qrouter-64899507-23d0-4415-a6d5-9e66c06ee418\": No such file or directory\n]. This error message can happen when routers are migrated; therefore, most of the times they can be ignored.: neutron_lib.exceptions.ProcessExecutionError: Exit code: 255; Cmd: [\u0027ip\u0027, \u0027netns\u0027, \u0027exec\u0027, \u0027qrouter-64899507-23d0-4415-a6d5-9e66c06ee418\u0027, \u0027iptables\u0027, \u0027-t\u0027, \u0027filter\u0027, \u0027-L\u0027, \u0027neutron-meter-l-9412d4aa-bee\u0027, \u0027-n\u0027, \u0027-v\u0027, \u0027-x\u0027, \u0027-w\u0027, \u002710\u0027, \u0027-Z\u0027]; Stdin: ; Stdout: ; Stderr: Cannot open network namespace \"qrouter-64899507-23d0-4415-a6d5-9e66c06ee418\": No such file or directory\n```",
+      "parentUuid": "e10b0bf8_5aa38f5c",
+      "revId": "c2e11d5848084f046035548eacaf26febb94cea3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
