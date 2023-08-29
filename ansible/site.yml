@@ -69,6 +69,7 @@
         - enable_telegraf_{{ enable_telegraf | bool }}
         - enable_trove_{{ enable_trove | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
+        - enable_zaqar_{{ enable_zaqar | bool }}
         - enable_zun_{{ enable_zun | bool }}
   tags: always
 
@@ -330,6 +331,11 @@
             tasks_from: loadbalancer
           tags: watcher
           when: enable_watcher | bool
+        - include_role:
+            name: zaqar
+            tasks_from: loadbalancer
+          tags: zaqar
+          when: enable_zaqar | bool
         - include_role:
             name: zun
             tasks_from: loadbalancer
@@ -1073,3 +1079,17 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role zaqar
+  gather_facts: false
+  hosts:
+    - zaqar-server
+    - '&enable_zaqar_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ zaqar_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: zaqar,
+        tags: zaqar }

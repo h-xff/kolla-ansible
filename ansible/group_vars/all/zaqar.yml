@@ -1,0 +1,10 @@
+---
+enable_zaqar: "no"
+
+zaqar_internal_fqdn: "{{ kolla_internal_fqdn }}"
+zaqar_external_fqdn: "{{ kolla_external_fqdn }}"
+zaqar_internal_endpoint: "{{ zaqar_internal_fqdn | kolla_url(internal_protocol, zaqar_server_port) }}"
+zaqar_public_endpoint: "{{ zaqar_external_fqdn | kolla_url(public_protocol, zaqar_server_port) }}"
+zaqar_server_port: "8888"
+zaqar_server_public_port: "{{ haproxy_single_external_frontend_public_port if haproxy_single_external_frontend | bool else zaqar_server_port }}"
+zaqar_server_listen_port: "{{ zaqar_server_port }}"
