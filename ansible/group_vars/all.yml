@@ -752,6 +752,14 @@ zun_external_fqdn: "{{ kolla_external_fqdn }}"
 zun_internal_base_endpoint: "{{ zun_internal_fqdn | kolla_url(internal_protocol, zun_api_port) }}"
 zun_public_base_endpoint: "{{ zun_external_fqdn | kolla_url(public_protocol, zun_api_public_port) }}"
 
+zaqar_internal_fqdn: "{{ kolla_internal_fqdn }}"
+zaqar_external_fqdn: "{{ kolla_external_fqdn }}"
+zaqar_internal_endpoint: "{{ zaqar_internal_fqdn | kolla_url(internal_protocol, zaqar_server_port) }}"
+zaqar_public_endpoint: "{{ zaqar_external_fqdn | kolla_url(public_protocol, zaqar_server_port) }}"
+zaqar_server_port: "8888"
+zaqar_server_public_port: "{{ haproxy_single_external_frontend_public_port if haproxy_single_external_frontend | bool else zaqar_server_port }}"
+zaqar_server_listen_port: "{{ zaqar_server_port }}"
+
 public_protocol: "{{ 'https' if kolla_enable_tls_external | bool else 'http' }}"
 internal_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }}"
 
@@ -936,6 +944,7 @@ enable_trove: "no"
 enable_trove_singletenant: "no"
 enable_venus: "no"
 enable_watcher: "no"
+enable_zaqar: "no"
 enable_zun: "no"
 
 ovs_datapath: "{{ 'netdev' if enable_ovs_dpdk | bool else 'system' }}"
