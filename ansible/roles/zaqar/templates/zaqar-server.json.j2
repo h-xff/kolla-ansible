@@ -1,0 +1,24 @@
+{
+    "command": "/usr/local/bin/uwsgi --ini /etc/zaqar/uwsgi.conf --pidfile2 /tmp/uwsgizaqarmasterprocess.pid",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/zaqar.conf",
+            "dest": "/etc/zaqar/zaqar.conf",
+            "owner": "zaqar",
+            "perm": "0644"
+        },
+        {
+            "source": "{{ container_config_directory }}/zaqar-wsgi.conf",
+            "dest": "/etc/zaqar/uwsgi.conf",
+            "owner": "zaqar",
+            "perm": "0644"
+        }
+    ],
+   "permissions": [
+        {
+            "path":"/var/log/kolla/zaqar/zaqar-server.log",
+            "owner": "zaqar:zaqar",
+            "recurse": true
+        }
+    ]
+}

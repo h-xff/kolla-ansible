@@ -66,6 +66,7 @@ Kolla Ansible deploys containers for the following OpenStack projects:
 - `Trove <https://docs.openstack.org/trove/latest/>`__
 - `Venus <https://docs.openstack.org/venus/latest/>`__
 - `Watcher <https://docs.openstack.org/watcher/latest/>`__
+- `Zaqar <https://docs.openstack.org/zaqar/latest/>`__
 - `Zun <https://docs.openstack.org/zun/latest/>`__
 
 Infrastructure components
