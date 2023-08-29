@@ -1,0 +1,120 @@
+---
+zaqar_services:
+  zaqar-server:
+    container_name: zaqar_server
+    group: zaqar-server
+    enabled: true
+    image: "{{ zaqar_server_image_full }}"
+    volumes: "{{ zaqar_server_default_volumes }}"
+    dimensions: "{{ zaqar_server_dimensions }}"
+    healthcheck: "{{ zaqar_server_healthcheck }}"
+    haproxy:
+      zaqar_server:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: false
+        port: "{{ zaqar_server_port }}"
+      zaqar_server_external:
+        enabled: "{{ enable_zaqar }}"
+        mode: "http"
+        external: true
+        external_fqdn: "{{ zaqar_external_fqdn }}"
+        port: "{{ zaqar_server_port }}"
+
+####################
+# Config Validate
+####################
+zaqar_config_validation:
+  - generator: "/zaqar/tools/config/zaqar-config-generator.conf"
+    config: "/etc/zaqar/zaqar.conf"
+
+####################
+# Database
+####################
+zaqar_database_name: "zaqar"
+zaqar_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}zaqar{% endif %}"
+zaqar_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# Docker
+####################
+zaqar_tag: "{{ openstack_tag }}"
+
+zaqar_server_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/zaqar-server"
+zaqar_server_tag: "{{ zaqar_tag }}"
+zaqar_server_image_full: "{{ zaqar_server_image }}:{{ zaqar_server_tag }}"
+
+zaqar_server_dimensions: "{{ default_container_dimensions }}"
+
+zaqar_server_enable_healthchecks: "{{ enable_container_healthchecks }}"
+zaqar_server_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+zaqar_server_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+zaqar_server_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+zaqar_server_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ zaqar_server_port }}"]
+zaqar_server_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+zaqar_server_healthcheck:
+  interval: "{{ zaqar_server_healthcheck_interval }}"
+  retries: "{{ zaqar_server_healthcheck_retries }}"
+  start_period: "{{ zaqar_server_healthcheck_start_period }}"
+  test: "{% if zaqar_server_enable_healthchecks | bool %}{{ zaqar_server_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ zaqar_server_healthcheck_timeout }}"
+
+zaqar_server_default_volumes:
+  - "{{ node_config_directory }}/zaqar-server/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "{{ kolla_dev_repos_directory ~ '/zaqar/zaqar:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/zaqar' if zaqar_dev_mode | bool else '' }}"
+  - "zaqar:/var/lib/zaqar/"
+
+####################
+# OpenStack
+####################
+zaqar_internal_endpoint: "{{ zaqar_internal_fqdn | kolla_url(internal_protocol, zaqar_server_port) }}"
+zaqar_public_endpoint: "{{ zaqar_external_fqdn | kolla_url(public_protocol, zaqar_server_port) }}"
+
+zaqar_logging_debug: "{{ openstack_logging_debug }}"
+
+zaqar_keystone_user: "zaqar"
+
+openstack_zaqar_auth: "{{ openstack_auth }}"
+
+####################
+# Kolla
+####################
+zaqar_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+zaqar_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+zaqar_dev_mode: "{{ kolla_dev_mode }}"
+zaqar_source_version: "{{ kolla_source_version }}"
+
+####################
+# logging
+####################
+openstack_logging_default_format_string: "%(asctime)s.%(msecs)03d %(process)d %(levelname)s %(name)s [- req-None - - - - -] %(instance)s%(message)s"
+openstack_logging_context_format_string: "%(asctime)s.%(msecs)03d %(process)d %(levelname)s %(name)s [%(global_request_id)s %(request_id)s %(user_identity)s] %(instance)s%(message)s"
+
+####################
+# Notifications
+####################
+zaqar_notification_topics:
+  - name: notifications
+    enabled: "{{ enable_ceilometer | bool }}"
+
+zaqar_enabled_notification_topics: "{{ zaqar_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
+
+####################
+# Keystone
+####################
+zaqar_ks_services:
+  - name: "zaqar"
+    type: "CMS"
+    description: "Cloud Messaging Service"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ zaqar_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ zaqar_public_endpoint }}'}
+
+zaqar_ks_users:
+  - project: "service"
+    user: "{{ zaqar_keystone_user }}"
+    password: "{{ zaqar_keystone_password }}"
+    role: "admin"
