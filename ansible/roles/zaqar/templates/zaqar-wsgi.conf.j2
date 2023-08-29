@@ -1,0 +1,14 @@
+{% set python_path = '/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages' %}
+[uwsgi]
+lazy-apps = true
+add-header = Connection: close
+wsgi-file = {{ python_path }}/zaqar/transport/wsgi/app.py
+buffer-size = 65535
+thunder-lock = true
+threads = 4
+enable_threads = true
+processes = 2
+http = {{ api_interface_address | put_address_in_context('url') }}:{{ zaqar_server_port }}
+exit-on-reload = true
+die-on-term = true
+master = true
