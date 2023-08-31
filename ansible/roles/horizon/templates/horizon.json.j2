@@ -7,45 +7,45 @@
         {
             "source": "{{ container_config_directory }}/horizon.conf",
             "dest": "/etc/{{ apache_dir }}/{{ apache_file }}",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         },
 {% for path in custom_policy %}
         {
             "source": "{{ container_config_directory }}/{{ path | basename }}",
             "dest": "/etc/openstack-dashboard/{{ path | basename }}",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         },
 {% endfor %}
         {
             "source": "{{ container_config_directory }}/local_settings",
             "dest": "/etc/openstack-dashboard/local_settings",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         },
         {
             "source": "{{ container_config_directory }}/custom_local_settings",
             "dest": "/etc/openstack-dashboard/custom_local_settings",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         }{% if horizon_enable_tls_backend | bool %},
         {
             "source": "{{ container_config_directory }}/horizon-cert.pem",
             "dest": "/etc/horizon/certs/horizon-cert.pem",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         },
         {
             "source": "{{ container_config_directory }}/horizon-key.pem",
             "dest": "/etc/horizon/certs/horizon-key.pem",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         }{% endif %}{% if horizon_custom_themes | length > 0 %},
         {
             "source": "{{ container_config_directory}}/themes",
             "dest": "/etc/openstack-dashboard/themes",
-            "owner": "horizon",
+            "owner": "root:horizon",
             "perm": "0600"
         }{% endif %}
     ]
