@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bee28a1b_be1598a9",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 604,
+      "author": {
+        "id": 30911
+      },
+      "writtenOn": "2023-08-31T11:30:45Z",
+      "side": 1,
+      "message": "I had a quick look at the tests kolla-ansible does. Most of this change would be skipped during initial deployments ([1]), but it should get triggered during upgrade tests.\nAre there tests that check instance availability during upgrades? If not then we will only check whether the code in this change runs successfully, but not if it has the desired effect.\nAre upgrade tests run in a high available deployment? If not then this change will only delay the restart of the l3 agent without any agents to take over, thus increasing the downtime compared to a simple restart.\n\nIf the intention is to just run this code on upgrades then I could simply switch this to `true` during tests. For anything more I would have to check how to implement that.\n\n[1]\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/874769/2/ansible/roles/neutron/handlers/main.yml#143",
+      "parentUuid": "a6009cf3_e04b9d31",
+      "revId": "3786a35d3442ba9a48a516a98d9e60a28281f01e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e0f1235c_e6d224bd",
         "filename": "ansible/roles/neutron/tasks/restart_neutron_l3_agent.yml",
         "patchSetId": 2
@@ -54,6 +72,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a165527d_bc500407",
+        "filename": "ansible/roles/neutron/tasks/restart_neutron_l3_agent.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 30911
+      },
+      "writtenOn": "2023-08-31T11:30:45Z",
+      "side": 1,
+      "message": "I absolutely agree, but did not want to put any more effort into this change at this point.\nI whipped it up as a proof of concept and to alleviate some of the operational pain we had with neutron deployments.\nThe approach of comparing configured routers with routers marked as active on the l3 agent is inherently racy and probably only works well in environments with little churn in router creation/deletion. It was dismissed rather briefly when I mentioned it on the mailing list ([1]).\nAfter writing this it was my impression that the proper fix for the issue was the approach taken by tripleo ([2]) and that this was also favoured by kolla ([3]).\nThat being said, we have this running in our production environment and have done a couple of deployments with it. It works reasonably well and we do not have the resources right now to work on an alternative version.\nHowever, if kolla really wants to use this approach I could probably set some time apart to get this into an acceptable state. If there is no definite commitment on that then I would rather carry this change along downstream and hope that I do not have to touch it again until a proper solution has been found ;)\n\n\n[1]\nhttps://lists.openstack.org/pipermail/openstack-discuss/2023-March/032823.html\n\n[2]\nhttps://bugs.launchpad.net/tripleo/+bug/1749209\n\n[3]\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/864780/29",
+      "parentUuid": "e0f1235c_e6d224bd",
+      "revId": "3786a35d3442ba9a48a516a98d9e60a28281f01e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2f40ef18_ac533944",
         "filename": "ansible/roles/neutron/tasks/restart_neutron_l3_agent.yml",
         "patchSetId": 2
@@ -65,6 +101,30 @@
       "writtenOn": "2023-08-23T14:07:43Z",
       "side": 1,
       "message": "so, I\u0027m not sure if this complex python program really should be part of this restart task or be split out into it\u0027s own python file and just being called here.\n\nthis way we would get additional benefits like actual python linting and it would be possible to test this code on it\u0027s own.\n\nthat being said, this could also be done in a follow up.",
+      "range": {
+        "startLine": 27,
+        "startChar": 3,
+        "endLine": 66,
+        "endChar": 7
+      },
+      "revId": "3786a35d3442ba9a48a516a98d9e60a28281f01e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d037030_ef5a9d2a",
+        "filename": "ansible/roles/neutron/tasks/restart_neutron_l3_agent.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 30911
+      },
+      "writtenOn": "2023-08-31T11:30:45Z",
+      "side": 1,
+      "message": "Hi Sven,\nI agree that this should not be merged like this. This is more in a proof of concept state. Michal Nasiadka made a similar comment ([1]), which I have replied to. Let\u0027s take this discussion there.\n\n[1]\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/874769/2#message-d666bdade723c52d0efa22f5caa4ec1e8f175396",
+      "parentUuid": "2f40ef18_ac533944",
       "range": {
         "startLine": 27,
         "startChar": 3,
