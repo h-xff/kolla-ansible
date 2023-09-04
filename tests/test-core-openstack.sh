@@ -381,3 +381,5 @@ function test_openstack {
 }
 
 test_openstack
+
+# Dummy :)
