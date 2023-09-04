@@ -191,7 +191,7 @@ class PodmanWorker(ContainerWorker):
                 else:
                     filtered_volumes[src] = dict(
                         bind=dest,
-                        mode='rw'
+                        mode='rw,z'
                     )
 
     def parse_dimensions(self, dimensions):

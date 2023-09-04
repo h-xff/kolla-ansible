@@ -38,7 +38,7 @@ tgtd_dimensions: "{{ default_container_dimensions }}"
 
 iscsid_default_volumes:
   - "{{ node_config_directory }}/iscsid/:{{ container_config_directory }}/:ro"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/dev/:/dev/"
@@ -48,7 +48,7 @@ iscsid_default_volumes:
   - "iscsi_info:/etc/iscsi"
 tgtd_default_volumes:
   - "{{ node_config_directory }}/tgtd/:{{ container_config_directory }}/:ro"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/dev/:/dev/"
