@@ -139,21 +139,21 @@ gnocchi_api_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ gnocchi_metric_datadir_volume }}:/var/lib/gnocchi/"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 
 gnocchi_metricd_default_volumes:
   - "{{ node_config_directory }}/gnocchi-metricd/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ gnocchi_metric_datadir_volume }}:/var/lib/gnocchi/"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 
 gnocchi_statsd_default_volumes:
   - "{{ node_config_directory }}/gnocchi-statsd/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ gnocchi_metric_datadir_volume }}:/var/lib/gnocchi/"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 
 gnocchi_extra_volumes: "{{ default_extra_volumes }}"
 gnocchi_api_extra_volumes: "{{ gnocchi_extra_volumes }}"

@@ -128,7 +128,7 @@ horizon_default_volumes:
   - "{{ kolla_dev_repos_directory ~ '/murano-dashboard/muranodashboard:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/muranodashboard' if horizon_murano_dev_mode | bool else '' }}"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
   - "/tmp:/tmp"
 
 horizon_extra_volumes: "{{ default_extra_volumes }}"
