@@ -20,14 +20,18 @@ function deploy {
     fi
     # Actually do the deployment
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
-    kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
-    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
+    kolla-ansible -i ${RAW_INVENTORY} -vvv pull -t common &> /tmp/logs/ansible/pull
+    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy -t common &> /tmp/logs/ansible/deploy
     kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+        kolla-ansible -i ${raw_inventory} -vvv validate-config &> /tmp/logs/ansible/validate-config
     fi
 }
 
 
 deploy
+sudo podman info --debug &> /tmp/logs/ansible/deploy
+sudo ls -la /var/log/ &> /tmp/logs/ansible/deploy
+sudo ls -la $(sudo readlink -f /var/log/kolla) &> /tmp/logs/ansible/deploy
+sudo stat $(sudo readlink -f /var/log/kolla) &> /tmp/logs/ansible/deploy
