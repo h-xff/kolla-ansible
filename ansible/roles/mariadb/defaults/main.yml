@@ -83,12 +83,12 @@ mariadb_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ mariadb_datadir_volume }}:/var/lib/mysql"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 mariadb_clustercheck_default_volumes:
   - "{{ node_config_directory }}/mariadb-clustercheck/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 
 mariadb_extra_volumes: "{{ default_extra_volumes }}"
 mariadb_clustercheck_extra_volumes: "{{ default_extra_volumes }}"

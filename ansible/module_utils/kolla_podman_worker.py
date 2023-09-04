@@ -173,6 +173,8 @@ class PodmanWorker(ContainerWorker):
                     mount_item['read_only'] = True
                 if mode == 'shared':
                     mount_item['propagation'] = 'shared'
+                if mode == 'z':
+                    mount_item['relabel'] = 'z'
                 mounts.append(mount_item)
             else:
                 try:
