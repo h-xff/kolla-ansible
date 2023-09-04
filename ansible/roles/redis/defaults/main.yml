@@ -64,12 +64,12 @@ redis_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ project_name }}:/var/lib/redis/"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 redis_sentinel_default_volumes:
   - "{{ node_config_directory }}/redis-sentinel/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - "kolla_logs:/var/log/kolla:z"
 
 redis_extra_volumes: "{{ default_extra_volumes }}"
 redis_sentinel_extra_volumes: "{{ default_extra_volumes }}"
