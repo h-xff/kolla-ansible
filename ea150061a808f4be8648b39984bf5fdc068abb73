@@ -105,6 +105,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "42dd82fb_f1ea94ff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 21
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "Using the kolla current pools.yaml just doesn\u0027t work, it simply can\u0027t work like this as the current settings just doesn\u0027t fit upstream designate configuration requirements and when it work on few environment it\u0027s just a side effect of how designate work.\n\nThe current pools.yaml structure doesn\u0027t respect any designate requirements.",
+      "parentUuid": "9de24f60_8460f72b",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4101f4f0_8ae4e208",
@@ -118,6 +136,24 @@
       "writtenOn": "2023-09-06T06:00:59Z",
       "side": 1,
       "message": "Even if external DNS integration is enabled, neutron will still do the internal DNS resolution, too, so having this as an either/or variable is wrong.",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5ea52c3_dc38a7dd",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 21
+      },
+      "lineNbr": 1110,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "I can make the default scenario to be DNSaaS+Openstack integration+Neutron internal domain management, but this will confuse more people as they probably doesn\u0027t care for the internal domain resolver once they do activate neutron/nova integration for designate.",
+      "parentUuid": "4101f4f0_8ae4e208",
       "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -139,6 +175,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0696c8ad_9a9e8693",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 21
+      },
+      "lineNbr": 1113,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "It\u0027s the RFC compliant way to create sane default DNS related example and placeholder as for IANA recommendation, it is also how the official upstream openstack documentation usage.\n\nhttps://docs.openstack.org/neutron/latest/admin/config-dns-int.html\nhttps://www.iana.org/help/example-domains\nhttps://www.rfc-editor.org/rfc/rfc2606.html\nhttps://www.rfc-editor.org/rfc/rfc6761.html\n\nThe previous placeholder is not correct neither as it designate a fully qualified endpoint through: \"ns1.sample.openstack.org\" where this value should be a TLD.\n\nThis value can\u0027t be used as in the current available config as it do instruct neutron to use this FQDN as a designate_ns_record AND neutron dns_domain when enabling designate, it just doesn\u0027t work as:\n\n1°/- ns1.sample.openstack.org will be used by neutron as the domain name for VMs which isn\u0027t what you want as \u003cinstance_name\u003e.\u003cdomain\u003e.\u003ctld\u003e shouldn\u0027t be something like: example.ns1.sample.openstack.org this is non sense.\n\n2°/- dns_domain and designate TLD is completely two different things:\n\nThis variable is a sane default to replace the improper upper current value.\nAs kolla doesn\u0027t allow empty string default variable, it\u0027s a better choice as otherwise, someone will keep asking me why do we keep a neutron_dns_domain empty variable.\n\nAs a default, you can still override it on your globals.yml file.",
+      "parentUuid": "2552ef29_1d62c930",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e4440e2f_c5ebc4e4",
@@ -152,6 +206,24 @@
       "writtenOn": "2023-09-06T06:00:59Z",
       "side": 1,
       "message": "IMO this is not needed at all, you can use an override for more complicated environments.\n\nAlso having defaults pointing to example.org should not happen.",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4570e867_c9624bbb",
+        "filename": "ansible/roles/designate/defaults/main.yml",
+        "patchSetId": 21
+      },
+      "lineNbr": 325,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "This fix all listed bug about pools not being able to update/create properly as it create them according to expected designate structure:\n\nhttps://docs.openstack.org/designate/latest/admin/pools.html\n\nAdditionally, this make designate support for attributes and multiple pools management.",
+      "parentUuid": "e4440e2f_c5ebc4e4",
       "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -173,6 +245,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "40d617a4_9fd1bc45",
+        "filename": "ansible/roles/designate/templates/designate.conf.j2",
+        "patchSetId": 21
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "When setting up designate to use external DNS, you need mDNS to be publicly reachable, if you don\u0027t do that then designate can\u0027t update the remote master zone with appropriate AXFR request.",
+      "parentUuid": "7b4f926b_7fc1c689",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "47f84339_46d07785",
@@ -190,6 +280,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "83014bd1_bf6a1828",
+        "filename": "ansible/roles/neutron/templates/neutron.conf.j2",
+        "patchSetId": 21
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "Yes, the goal here is to use the sane default from openstack which is .openstacklocal.\n\nThere is literally three scenario there:\n\n1°/- You want designate as a DNSaaS, no openstack integration, neutron internal domain management.\n\n2°/- You want designate as a DNSaaS + openstack integration so each time you create a network and/or a nova instance you\u0027ll get it registered as a recordset and PTR on your network set zone.\n\n3°/- You want designate as a DNSaaS, no openstack integration, neutron default internal domain management.\n\nCurrently, as kolla do activate by default DNSaaS with full feature extensions on neutron, the first scenario isn\u0027t used by anyone and doesn\u0027t make sense as you can\u0027t redirect this internal resolver to your own external attached domain.",
+      "parentUuid": "47f84339_46d07785",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c1d339c4_daeea76a",
@@ -203,6 +311,24 @@
       "writtenOn": "2023-09-06T06:00:59Z",
       "side": 1,
       "message": "completely unrelated change",
+      "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "488fbf09_2f6aaef9",
+        "filename": "ansible/roles/neutron/templates/neutron.conf.j2",
+        "patchSetId": 21
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 32398
+      },
+      "writtenOn": "2023-09-06T09:32:59Z",
+      "side": 1,
+      "message": "Sorry to be rude there but I already explained WHY we NEED it to be changed there, when you want to enable neutron/nova complete and native integration without having to use sink and notifications topics, you need to get neutron to use its own credential to call the designate API natively.",
+      "parentUuid": "c1d339c4_daeea76a",
       "revId": "ea150061a808f4be8648b39984bf5fdc068abb73",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
