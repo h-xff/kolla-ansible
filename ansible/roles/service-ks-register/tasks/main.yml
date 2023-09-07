@@ -12,6 +12,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       loop: "{{ service_ks_register_services }}"
       loop_control:
         label: "{{ item.name }} ({{ item.type }})"
@@ -34,6 +35,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       with_subelements:
         - "{{ service_ks_register_services }}"
         - endpoints
@@ -56,6 +58,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       with_items: "{{ service_ks_register_users | map(attribute='project') | unique | list }}"
       register: service_ks_register_result
       until: service_ks_register_result is success
@@ -75,6 +78,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       with_items: "{{ service_ks_register_users }}"
       loop_control:
         label: "{{ item.user }} -> {{ item.project }}"
@@ -93,6 +97,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       with_items: "{{ service_ks_register_users | map(attribute='role') | unique | list + service_ks_register_roles }}"
       register: service_ks_register_result
       until: service_ks_register_result is success
@@ -112,6 +117,7 @@
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+      become: true
       with_items: "{{ service_ks_register_users + service_ks_register_user_roles }}"
       loop_control:
         label: "{{ item.user }} -> {{ item.project }} -> {{ item.role }}"

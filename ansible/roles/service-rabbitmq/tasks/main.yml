@@ -7,6 +7,7 @@
         module_args:
           name: "{{ item }}"
         user: rabbitmq
+      become: true
       loop: "{{ service_rabbitmq_users | map(attribute='vhost') | unique | reject('equalto', '/') | list }}"
       register: service_rabbitmq_result
       until: service_rabbitmq_result is success
@@ -28,6 +29,7 @@
           tags: "{{ item.tags | default([]) | join(',') }}"
           write_priv: ".*"
         user: rabbitmq
+      become: true
       loop: "{{ service_rabbitmq_users }}"
       loop_control:
         label: "{{ item.user }} -> {{ item.vhost }}"
