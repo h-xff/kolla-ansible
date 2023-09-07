@@ -139,7 +139,7 @@ class TestFilters(unittest.TestCase):
                     "/etc/kolla/keystone-ssh/:/var/lib/kolla/config_files/:ro",
                     "/etc/localtime:/etc/localtime:ro",
                     "",
-                    "kolla_logs:/var/log/kolla/",
+                    "kolla_logs:/var/log/kolla",
                     "keystone_fernet_tokens:/etc/keystone/fernet-keys"
                 ]
             }
@@ -199,7 +199,7 @@ class TestFilters(unittest.TestCase):
                     "/etc/localtime:/etc/localtime:ro",
                     "",
                     "",
-                    "kolla_logs:/var/log/kolla/",
+                    "kolla_logs:/var/log/kolla",
                     "keystone_fernet_tokens:/etc/keystone/fernet-keys"
                 ]
             }
@@ -302,7 +302,7 @@ class TestFilters(unittest.TestCase):
                     "",
                     "glance:/var/lib/glance/",
                     "",
-                    "kolla_logs:/var/log/kolla/",
+                    "kolla_logs:/var/log/kolla",
                     "",
                     ""
                 ]
@@ -367,7 +367,7 @@ class TestFilters(unittest.TestCase):
                 "volumes": [
                     "/etc/localtime:/etc/localtime:ro",
                     "",
-                    "kolla_logs:/var/log/kolla/"
+                    "kolla_logs:/var/log/kolla"
                 ]
             }
         }
@@ -476,7 +476,7 @@ class TestFilters(unittest.TestCase):
                 "image": "keystone:latest",
                 "volumes": [
                     "/etc/kolla/keystone/:/var/lib/kolla/config_files/:ro",
-                    "kolla_logs:/var/log/kolla/"
+                    "kolla_logs:/var/log/kolla"
                 ]
             },
             "keystone-ssh": {
@@ -507,7 +507,7 @@ class TestFilters(unittest.TestCase):
                 "image": "keystone-ssh:latest",
                 "volumes": [
                     "/etc/kolla/keystone-ssh/:/var/lib/kolla/config_files/:ro",
-                    "kolla_logs:/var/log/kolla/"
+                    "kolla_logs:/var/log/kolla"
                 ]
             }
         }

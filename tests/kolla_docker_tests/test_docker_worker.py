@@ -1327,16 +1327,16 @@ class TestAttrComp(base.BaseTestCase):
     def test_compare_volumes_neg(self):
         container_info = {
             'Config': dict(Volumes=['/var/log/kolla/']),
-            'HostConfig': dict(Binds=['kolla_logs:/var/log/kolla/:rw'])}
+            'HostConfig': dict(Binds=['kolla_logs:/var/log/kolla:rw'])}
         self.dw = get_DockerWorker(
-            {'volumes': ['kolla_logs:/var/log/kolla/:rw']})
+            {'volumes': ['kolla_logs:/var/log/kolla:rw']})
 
         self.assertFalse(self.dw.compare_volumes(container_info))
 
     def test_compare_volumes_pos(self):
         container_info = {
             'Config': dict(Volumes=['/var/log/kolla/']),
-            'HostConfig': dict(Binds=['kolla_logs:/var/log/kolla/:rw'])}
+            'HostConfig': dict(Binds=['kolla_logs:/var/log/kolla:rw'])}
         self.dw = get_DockerWorker(
             {'volumes': ['/dev/:/dev/:rw']})
 
