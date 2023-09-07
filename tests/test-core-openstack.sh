@@ -257,6 +257,14 @@ function detach_fip {
     openstack server remove floating ip ${instance_name} ${fip_addr}
 }
 
+function set_cirros_image_q35_machine_type {
+    openstack image set --property hw_machine_type=q35 cirros
+}
+
+function unset_cirros_image_q35_machine_type {
+    openstack image unset --property hw_machine_type cirros
+}
+
 function test_ssh {
     local instance_name=$1
     local fip_addr=$2
@@ -281,9 +289,15 @@ function test_ssh {
 function test_instance_boot {
     local fip_addr
 
-    echo "TESTING: Server creation"
+    echo "TESTING: I440FX machine type Server creation"
     create_instance kolla_boot_test
-    echo "SUCCESS: Server creation"
+    echo "SUCCESS: I440FX machine type Server creation"
+
+    echo "TESTING: Q35 machine type Server creation"
+    set_cirros_image_q35_machine_type
+    create_instance kolla_boot_test
+    unset_cirros_image_q35_machine_type
+    echo "SUCCESS: Q35 machine type Server creation"
 
     if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
         echo "TESTING: Cinder volume creation and attachment"
