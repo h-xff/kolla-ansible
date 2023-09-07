@@ -257,6 +257,14 @@ function detach_fip {
     openstack server remove floating ip ${instance_name} ${fip_addr}
 }
 
+function set_cirros_image_q35_machine_type {
+    openstack image set --property hw_machine_type=q35 cirros
+}
+
+function unset_cirros_image_q35_machine_type {
+    openstack image unset --property hw_machine_type cirros
+}
+
 function test_ssh {
     local instance_name=$1
     local fip_addr=$2
@@ -280,6 +288,12 @@ function test_ssh {
 
 function test_instance_boot {
     local fip_addr
+    local machine_type="${1:-i440fx}"
+    local upgrade_instance_name="kolla_upgrade_test_${machine_type}"
+
+    if [[ $machine_type == "q35" ]]; then
+        set_cirros_image_q35_machine_type
+    fi
 
     echo "TESTING: Server creation"
     create_instance kolla_boot_test
@@ -377,20 +391,24 @@ function test_instance_boot {
         echo "TESTING: Instance (Nova and Neutron) upgrade stability (PHASE: $PHASE)"
 
         if [[ $PHASE == 'deploy' ]]; then
-            create_instance kolla_upgrade_test
+            create_instance $upgrade_instance_name
             fip_addr=$(create_fip)
-            attach_fip kolla_upgrade_test ${fip_addr}
-            test_ssh kolla_upgrade_test ${fip_addr}  # tested to see if the instance has not just failed booting already
-            echo ${fip_addr} > /tmp/kolla_ci_pre_upgrade_fip_addr
+            attach_fip $upgrade_instance_name ${fip_addr}
+            test_ssh $upgrade_instance_name ${fip_addr}  # tested to see if the instance has not just failed booting already
+            echo ${fip_addr} > /tmp/kolla_ci_pre_upgrade_fip_addr_${machine_type}
         elif [[ $PHASE == 'upgrade' ]]; then
-            fip_addr=$(cat /tmp/kolla_ci_pre_upgrade_fip_addr)
-            test_ssh kolla_upgrade_test ${fip_addr}
-            detach_fip kolla_upgrade_test ${fip_addr}
+            fip_addr=$(cat /tmp/kolla_ci_pre_upgrade_fip_addr_${machine_type})
+            test_ssh $upgrade_instance_name ${fip_addr}
+            detach_fip $upgrade_instance_name ${fip_addr}
             delete_fip ${fip_addr}
-            delete_instance kolla_upgrade_test
+            delete_instance $upgrade_instance_name
         fi
 
         echo "SUCCESS: Instance (Nova and Neutron) upgrade stability (PHASE: $PHASE)"
+    fi
+
+    if [[ $machine_type == "q35" ]]; then
+        unset_cirros_image_q35_machine_type
     fi
 }
 
@@ -398,7 +416,12 @@ function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
-    test_instance_boot
+
+    echo "Testing with default i440fx machine type"
+    test_instance_boot "i440fx"
+
+    echo "Testing with q35 machine type"
+    test_instance_boot "q35"
 }
 
 function test_openstack {
