@@ -1,5 +1,5 @@
 ---
-- name: Restart fluentd container
+- name: Restart fluentd container task
   vars:
     service_name: "fluentd"
     service: "{{ common_services[service_name] }}"
@@ -12,8 +12,30 @@
     volumes: "{{ service.volumes }}"
     environment: "{{ service.environment }}"
     dimensions: "{{ service.dimensions }}"
+  listen:
+    - Restart fluentd container
   when:
     - kolla_action != "config"
+
+- name: debug
+  shell: sleep 30
+  become: true
+  listen:
+    - Restart fluentd container
+
+- name: debug
+  shell: ls -la /var/lib/containers/storage/volumes/kolla_logs/
+  become: true
+  register: ouput_test
+  listen:
+    - Restart fluentd container
+
+- name: print
+  become: true
+  debug:
+    var: ouput_test
+  listen:
+    - Restart fluentd container
 
 - name: Restart kolla-toolbox container
   vars:
