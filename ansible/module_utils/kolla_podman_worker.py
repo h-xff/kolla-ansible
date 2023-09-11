@@ -175,8 +175,12 @@ class PodmanWorker(ContainerWorker):
                     mount_item['propagation'] = 'shared'
                 mounts.append(mount_item)
             else:
+                mode = None
                 try:
-                    src, dest = item.split(':')
+                    if item.count(':') == 2:
+                        src, dest, mode = item.split(':')
+                    else:
+                        src, dest = item.split(':')
                 except ValueError:
                     self.module.fail_json(
                         msg="Wrong format of volume: {}".format(item),
@@ -189,10 +193,17 @@ class PodmanWorker(ContainerWorker):
                     )
                     mounts.append(mount_item)
                 else:
-                    filtered_volumes[src] = dict(
-                        bind=dest,
-                        mode='rw'
-                    )
+                    if mode == 'z':
+                        filtered_volumes[src] = dict(
+                            bind=dest,
+                            relabel='shared',
+                            mode='rw'
+                        )
+                    else:
+                        filtered_volumes[src] = dict(
+                            bind=dest,
+                            mode='rw'
+                        )
 
     def parse_dimensions(self, dimensions):
         dimensions = dimensions.copy()
