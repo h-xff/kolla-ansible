@@ -209,6 +209,20 @@ function unset_cirros_image_q35_machine_type {
     openstack image unset --property hw_machine_type cirros
 }
 
+function test_neutron_modules {
+    local modules
+    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
+
+    for module in "${modules[@]}"; do
+        if ! lsmod | grep -qw "$module"; then
+            echo "Error: Module $module is not loaded."
+            exit 1
+        else
+            echo "Module $module is loaded."
+        fi
+    done
+}
+
 function test_ssh {
     local instance_name=$1
     local fip_addr=$2
@@ -354,6 +368,7 @@ function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_neutron_modules
     test_instance_boot
 
     # Check for x86_64 architecture to run q35 tests
