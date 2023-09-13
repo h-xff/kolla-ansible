@@ -4,6 +4,8 @@ set -o xtrace
 set -o errexit
 set -o pipefail
 
+# test me
+
 # Enable unbuffered output
 export PYTHONUNBUFFERED=1
 
