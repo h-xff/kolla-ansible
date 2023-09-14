@@ -191,7 +191,16 @@
       is_upgrade: yes
 
 - job:
-    name: kolla-ansible-ubuntu-source-upgrade-ovn
+    name: kolla-ansible-debian-upgrade-ovn
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-debian-bullseye-multi
+    timeout: 9000
+    vars:
+      base_distro: debian
+      is_upgrade: yes
+
+- job:
+    name: kolla-ansible-ubuntu-upgrade-ovn
     parent: kolla-ansible-ovn-base
     nodeset: kolla-ansible-focal-multi
     timeout: 9000
@@ -357,7 +366,18 @@
       base_distro: rocky
 
 - job:
+<<<<<<< HEAD   (4fb7eb CI: Remove redundant set/unset_cirros_image_q35_machine_type)
     name: kolla-ansible-ubuntu-source-ovn
+=======
+    name: kolla-ansible-debian-ovn
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-debian-bookworm-multi
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-ubuntu-ovn
+>>>>>>> CHANGE (319da0 ovn: Fix broken deployment/reconfig on Ubuntu)
     parent: kolla-ansible-ovn-base
     nodeset: kolla-ansible-jammy-multi
     vars:
