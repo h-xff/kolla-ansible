@@ -20,6 +20,7 @@ function test_ovn {
     echo "OVN SB DB entries:"
     sudo docker exec ovn_northd ovn-sbctl --db "$ovn_sb_connection" show
 
+<<<<<<< HEAD   (4fb7eb CI: Remove redundant set/unset_cirros_image_q35_machine_type)
     # Test OVSDB cluster state
     if [[ $BASE_DISTRO =~ ^(debian|ubuntu)$ ]]; then
         OVNNB_STATUS=$(sudo docker exec ovn_nb_db ovs-appctl -t /var/run/openvswitch/ovnnb_db.ctl cluster/status OVN_Northbound)
@@ -28,6 +29,10 @@ function test_ovn {
         OVNNB_STATUS=$(sudo docker exec ovn_nb_db ovs-appctl -t /var/run/ovn/ovnnb_db.ctl cluster/status OVN_Northbound)
         OVNSB_STATUS=$(sudo docker exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
     fi
+=======
+    OVNNB_STATUS=$(sudo ${container_engine} exec ovn_nb_db ovs-appctl -t /var/run/ovn/ovnnb_db.ctl cluster/status OVN_Northbound)
+    OVNSB_STATUS=$(sudo ${container_engine} exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
+>>>>>>> CHANGE (319da0 ovn: Fix broken deployment/reconfig on Ubuntu)
 
     if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
         echo "ERR: NB Cluster does not have 3 nodes"
