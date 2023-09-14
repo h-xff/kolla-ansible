@@ -67,6 +67,24 @@
       "message": "I don\u0027t think this condition makes sense. breth2-ovs is a bit of a kayobe-ism, and very hard-coded to your test setup.\n\nI also think that an OVN setup could have this type of interface.",
       "revId": "f12112e39f24ed7065f35b961db34977b2c127ba",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c381c92f_118903ee",
+        "filename": "ansible/roles/prechecks/tasks/ovs_checks.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-09-14T09:59:45Z",
+      "side": 1,
+      "message": "A better test of OVN presence would be the existence of the OVN containers, or ovn_nb_db or ovn_sb_db Docker volumes (as a backup in case containers aren\u0027t running, but this would only fail on the controllers).\n\nFor OVS we might say that if we can detect the presence of OVS (either the containers or openvswitch_db docker volume) and absence of OVN based on the above condition.\n\nSomething like (pseudocode):\n\nhas_ovn: \u003cOVN containers or volumes present\u003e\nhas_ovs: \u003cOVS containers or volumes present\u003e\n\nThen assertion tasks could be:\n\nassert not has_ovn when agent \u003d\u003d ovs\n\nassert not has_ovs or has_ovn when agent \u003d\u003d ovn\n\nassert not has_ovs and not has_ovn when agent not in [ovs, ovn]\n\nDoes that make sense?",
+      "parentUuid": "dc92ecee_200c322e",
+      "revId": "f12112e39f24ed7065f35b961db34977b2c127ba",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
