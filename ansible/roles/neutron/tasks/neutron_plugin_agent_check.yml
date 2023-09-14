@@ -1,0 +1,31 @@
+---
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    container_engine: "{{ kolla_container_engine }}"
+    name:
+      - openvswitch_vswitchd
+  check_mode: false
+  register: container_facts
+
+- name: Get list of OVS bridges
+  become: true
+  command: docker exec openvswitch_vswitchd ovs-vsctl list-br
+  register: bridge_list
+  when: container_facts['openvswitch_vswitchd'] is defined
+
+- name: Check for ML2/OVS presence
+  assert:
+    that: not bridge_list.stdout | regex_search('^br-tun', multiline=True, ignorecase=True)
+    fail_msg: "ML2/OVS agent detected, neutron_plugin_agent is not set to 'openvswitch', Kolla-Ansible does not support this migration operation."
+  when:
+    - neutron_plugin_agent != 'openvswitch'
+    - container_facts['openvswitch_vswitchd'] is defined
+
+- name: Check for ML2/OVN presence
+  assert:
+    that: not bridge_list.stdout | regex_search('^breth2-ovs', multiline=True, ignorecase=True)
+    fail_msg: "ML2/OVN agent detected, neutron_plugin_agent is not set to 'ovn', Kolla-Ansible does not support this migration operation."
+  when:
+    - neutron_plugin_agent != 'ovn'
+    - container_facts['openvswitch_vswitchd'] is defined
