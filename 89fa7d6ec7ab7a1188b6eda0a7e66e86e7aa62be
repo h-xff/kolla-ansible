@@ -329,6 +329,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9e7e90a2_57cc8c02",
+        "filename": "ansible/roles/letsencrypt/templates/letsencrypt-webserver.json.j2",
+        "patchSetId": 227
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "Do you think that if it wasn\u0027t there, CI would pass? :D",
+      "parentUuid": "7b7024f4_c2fcafef",
+      "range": {
+        "startLine": 5,
+        "startChar": 17,
+        "endLine": 5,
+        "endChar": 45
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9628ba91_5b62d3ab",
@@ -342,6 +366,30 @@
       "writtenOn": "2023-09-18T09:13:21Z",
       "side": 1,
       "message": "use this one:\n\n```\nssl_tmp_dir\u003d$(mktemp -d)\n    openssl req -x509 -newkey rsa:2048 -sha256 -days 1 -nodes -keyout ${ssl_tmp_dir}/haproxy$$.key -out ${ssl_tmp_dir}/haproxy$$.crt -subj \"/CN\u003d{{ kolla_external_fqdn }}\"\n    cat ${ssl_tmp_dir}/haproxy$$.crt ${ssl_tmp_dir}/haproxy$$.key\u003e /etc/haproxy/certificates/haproxy.pem\n    rm -rf ${ssl_tmp_dir}\n```",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 47
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9d0e490_023a08a2",
+        "filename": "ansible/roles/loadbalancer/templates/haproxy/haproxy_run.sh.j2",
+        "patchSetId": 227
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9628ba91_5b62d3ab",
       "range": {
         "startLine": 12,
         "startChar": 0,
@@ -375,6 +423,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fe46769_89597ffb",
+        "filename": "ansible/roles/loadbalancer/templates/haproxy/haproxy_run.sh.j2",
+        "patchSetId": 227
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1973b395_f1ca0d54",
+      "range": {
+        "startLine": 27,
+        "startChar": 4,
+        "endLine": 29,
+        "endChar": 65
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "810b45da_82783749",
@@ -388,6 +460,30 @@
       "writtenOn": "2023-09-18T09:13:21Z",
       "side": 1,
       "message": "any reason we can\u0027t use `/var/log/` here instead of `/tmp/`?",
+      "range": {
+        "startLine": 11,
+        "startChar": 4,
+        "endLine": 28,
+        "endChar": 62
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cdd3e59d_6ec2aafb",
+        "filename": "tests/deploy.sh",
+        "patchSetId": 227
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "Yeah, the reason is that CI is built that way - that is just fact that logs from CI tests are saved to /tmp location. If you have the ambition to rewrite all CI tests, feel free to do it, but not in this patchset. For now, this is standard location.\n\n\ntests/pre.yml:    logs_dir: \"/tmp/logs\"\ntests/pre.yml:    - name: Ensure /tmp/logs/ dir\ntests/pre.yml:    - name: Ensure /tmp/logs/pre dir\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks --skip-tags rabbitmq-ha-precheck \u0026\u003e /tmp/logs/ansible/upgrade-prechecks\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv pull \u0026\u003e /tmp/logs/ansible/pull-upgrade\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv stop --tags $SERVICE_TAGS --yes-i-really-really-mean-it \u0026\u003e /tmp/logs/ansible/stop\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv genconfig \u0026\u003e /tmp/logs/ansible/genconfig\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure --tags rabbitmq \u0026\u003e /tmp/logs/ansible/reconfigure-rabbitmq\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv rabbitmq-reset-state \u0026\u003e /tmp/logs/ansible/rabbitmq-reset-state\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade \u0026\u003e /tmp/logs/ansible/upgrade\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy --tags keystone \u0026\u003e /tmp/logs/ansible/upgrade-deploy\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy \u0026\u003e /tmp/logs/ansible/upgrade-post-deploy\ntests/upgrade.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config \u0026\u003e /tmp/logs/ansible/validate-config\ntests/test-masakari.sh:    test_hacluster_logged $1 \u003e /tmp/logs/ansible/test-hacluster 2\u003e\u00261\ntests/test-masakari.sh:    test_masakari_logged \u003e /tmp/logs/ansible/test-masakari 2\u003e\u00261\ntests/deploy-tenks.sh:    deploy_tenks_logged $1 \u003e /tmp/logs/ansible/deploy-tenks 2\u003e\u00261\ntests/run.yml:        logs_dir: \"/tmp/logs\"\ntests/run.yml:        logs_dir: /tmp/logs/build\ntests/run.yml:        cmd: \"{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -m setup \u003e /tmp/logs/ansible/initial-setup\"\ntests/deploy-bifrost.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy-bifrost \u0026\u003e /tmp/logs/ansible/deploy-bifrost\ntests/setup_gate.sh:    mkdir -p /tmp/logs/build\ntests/setup_gate.sh:kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers \u0026\u003e /tmp/logs/ansible/bootstrap-servers\ntests/test-swift.sh:    log_file\u003d/tmp/logs/ansible/test-swift\ntests/test-mariadb.sh:    test_mariadb_logged \u003e /tmp/logs/ansible/test-mariadb 2\u003e\u00261\ntests/check-logs.sh:    all_file\u003d/tmp/logs/kolla/all-${level}.log\ntests/check-logs.sh:fluentd_error_summary_file\u003d/tmp/logs/kolla/fluentd-error.log\ntests/test-magnum.sh:    kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure \u0026\u003e /tmp/logs/ansible/reconfigure-designate\ntests/test-magnum.sh:    test_magnum_logged \u003e /tmp/logs/ansible/test-magnum 2\u003e\u00261\ntests/test-ironic.sh:    test_ironic_logged \u003e /tmp/logs/ansible/test-ironic 2\u003e\u00261\ntests/test-prometheus-opensearch.sh:    test_prometheus_opensearch_logged \u003e /tmp/logs/ansible/test-prometheus-opensearch 2\u003e\u00261\ntests/test-ovn.sh:    test_ovn_logged \u0026\u003e /tmp/logs/ansible/test-ovn\ntests/reconfigure.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks \u0026\u003e /tmp/logs/ansible/reconfigure-prechecks\ntests/reconfigure.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure \u0026\u003e /tmp/logs/ansible/reconfigure\ntests/upgrade-bifrost.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy-bifrost \u0026\u003e /tmp/logs/ansible/upgrade-bifrost\ntests/init-core-openstack.sh:    KOLLA_DEBUG\u003d1 tools/init-runonce |\u0026 gawk \u0027{ print strftime(\"%F %T\"), $0; }\u0027 \u0026\u003e /tmp/logs/ansible/init-runonce\ntests/test-scenario-nfv.sh:    test_scenario_nfv_logged \u003e /tmp/logs/ansible/test-scenario-nfv 2\u003e\u00261\ntests/test-venus.sh:    test_venus_scenario_logged \u003e /tmp/logs/ansible/test-venus-scenario 2\u003e\u00261\ntests/test-dashboard.sh:    log_file\u003d/tmp/logs/ansible/test-dashboard\ntests/post.yml:    logs_dir: \"/tmp/logs\"\ntests/post.yml:      shell: \"iptables-save \u003e /tmp/logs/iptables\"\ntests/post.yml:        creates: /tmp/logs/iptables\ntests/post.yml:    - name: Download /tmp/logs file to executor\ntests/post.yml:        src: \"/tmp/logs\"\ntests/test-core-openstack.sh:    log_file\u003d/tmp/logs/ansible/test-core-openstack\ntests/test-zun.sh:    log_file\u003d/tmp/logs/ansible/test-zun\ntests/deploy.sh:    sudo echo \"[i] Pulling letsencrypt/pebble\" \u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo docker pull letsencrypt/pebble \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo echo \"[i] Force removing old pebble container\" \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo docker rm -f pebble \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo echo \"[i] Run new pebble container\" \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo docker run --name pebble --rm -d -e \"PEBBLE_VA_NOSLEEP\u003d1\" -e \"PEBBLE_VA_ALWAYS_VALID\u003d1\" --net\u003dhost letsencrypt/pebble \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo echo \"[i] Wait for pebble container be up\" \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo echo \"[i] Wait for pebble container done\" \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo echo \"[i] Pebble container logs\" \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    sudo docker logs pebble \u0026\u003e\u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:        kolla-ansible -i ${RAW_INVENTORY} -vvv certificates \u003e /tmp/logs/ansible/certificates\ntests/deploy.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks \u0026\u003e /tmp/logs/ansible/deploy-prechecks\ntests/deploy.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv pull \u0026\u003e /tmp/logs/ansible/pull\ntests/deploy.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy \u0026\u003e /tmp/logs/ansible/deploy\ntests/deploy.sh:    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy \u0026\u003e /tmp/logs/ansible/post-deploy\ntests/deploy.sh:        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config \u0026\u003e /tmp/logs/ansible/validate-config\ntests/test-octavia.sh:    test_octavia_logged \u003e /tmp/logs/ansible/test-octavia 2\u003e\u00261\ntests/init-swift.sh:    init_swift_logged \u0026\u003e /tmp/logs/ansible/init-swift\ntests/get_logs.sh:    LOG_DIR\u003d${LOG_DIR:-/tmp/logs}",
+      "parentUuid": "810b45da_82783749",
       "range": {
         "startLine": 11,
         "startChar": 4,
@@ -421,6 +517,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ff1681e_6138745c",
+        "filename": "tests/run.yml",
+        "patchSetId": 227
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "This question is not relevant for this patchset, probably nothing. If you have ambition to rewrite all tests, go for it and propose change, that\u0027s quite a big change.",
+      "parentUuid": "d15071ab_74a12118",
+      "range": {
+        "startLine": 16,
+        "startChar": 19,
+        "endLine": 16,
+        "endChar": 28
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e6f33e8e_cc6159c1",
@@ -434,6 +554,30 @@
       "writtenOn": "2023-09-18T09:13:21Z",
       "side": 1,
       "message": "see above",
+      "range": {
+        "startLine": 68,
+        "startChar": 19,
+        "endLine": 68,
+        "endChar": 22
+      },
+      "revId": "89fa7d6ec7ab7a1188b6eda0a7e66e86e7aa62be",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "897b9186_eb908a07",
+        "filename": "tests/run.yml",
+        "patchSetId": 227
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2023-09-18T10:13:57Z",
+      "side": 1,
+      "message": "see above",
+      "parentUuid": "e6f33e8e_cc6159c1",
       "range": {
         "startLine": 68,
         "startChar": 19,
