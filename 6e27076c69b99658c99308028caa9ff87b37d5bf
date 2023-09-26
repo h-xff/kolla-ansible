@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "500fc017_45d6745d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-09-26T16:11:26Z",
+      "side": 1,
+      "message": "Please also update the ironic section in the docs: https://docs.openstack.org/kolla-ansible/latest/reference/bare-metal/ironic-guide.html. It\u0027s in doc/source/reference/bare-metal/ironic-guide.rst.",
+      "revId": "6e27076c69b99658c99308028caa9ff87b37d5bf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "cce98acd_555e4580",
         "filename": "ansible/roles/ironic/defaults/main.yml",
         "patchSetId": 6
@@ -49,6 +66,41 @@
       "side": 1,
       "message": "yep, UDP only port 123",
       "parentUuid": "8db3fff7_8d81f3f0",
+      "revId": "6e27076c69b99658c99308028caa9ff87b37d5bf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "889b14b7_96b8ee4a",
+        "filename": "ansible/roles/ironic/tasks/precheck.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-09-26T16:11:26Z",
+      "side": 1,
+      "message": "Yes it is, and unfortunately wait_for only works with TCP currently.\n\nIt\u0027s a bit tricky to check this, given that there\u0027s no guarantee which NTP client is installed. It\u0027s also not guaranteed that the controller has access to the same NTP server as the BM node.\n\nAnother option that could work is checking for a listening port using ss, something like:\n\n  ss -nulp \u0027( sport \u003d :123 and src \u003d \u003cIP\u003e )\u0027\n\nThis would only make sense in the default case where the controller is the NTP server. We could check this using ansible_facts.all_ipv{4,6}_addresses.\n\nDoes it make sense?",
+      "parentUuid": "2ebccf36_ea33141c",
+      "revId": "6e27076c69b99658c99308028caa9ff87b37d5bf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbdb9d8e_a25c523f",
+        "filename": "releasenotes/notes/ironic-parameter-ntp-rework-672efa37e5cc918f.yaml",
+        "patchSetId": 6
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2023-09-26T16:11:26Z",
+      "side": 1,
+      "message": "This reno should include an upgrade section that states that when ironic is enabled, by default the controller is expected to serve NTP on the internal API network, and that this should be accessible to the bare metal provisioning network.",
       "revId": "6e27076c69b99658c99308028caa9ff87b37d5bf",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
