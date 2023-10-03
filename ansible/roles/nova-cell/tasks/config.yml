@@ -170,10 +170,11 @@
 
 - name: Copying 'release' file for nova_compute
   vars:
+    hostnqn: "nqn.2014-08.org.nvmexpress:uuid:{{ ansible_facts.hostname | to_uuid }}"
     service: "{{ nova_cell_services['nova-compute'] }}"
   copy:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/nova-compute/release"
+    dest: "{{ node_config_directory }}/nova-compute/hostnqn"
     mode: "0660"
   with_first_found:
     - files:
@@ -181,6 +182,19 @@
         - "{{ node_custom_config }}/nova_compute/release"
         - "{{ node_custom_config }}/nova/release"
       skip: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart nova-compute container
+
+- name: Generating 'hostnqn' file for nova_compute
+  vars:
+    service: "{{ nova_cell_services['nova-compute'] }}"
+  template:
+    src: "templates/hostnqn.j2"
+    dest: "{{ node_config_directory }}/nova-compute/hostnqn"
+    mode: "0660"
   when:
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
