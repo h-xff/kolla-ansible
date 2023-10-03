@@ -416,6 +416,7 @@ nova_conductor_default_volumes:
 nova_compute_default_volumes:
   - "{{ node_config_directory }}/nova-compute/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
+  = "{{ '/etc/nvme/hostnqn:/etc/nvme/hostnqn:ro' if enable_nvme | bool else '' }}"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "/lib/modules:/lib/modules:ro"
   - "/run:/run:shared"
