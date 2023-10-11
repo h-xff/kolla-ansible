@@ -14,6 +14,10 @@ function reconfigure {
 
     # TODO(jeffrey4l): make some configure file change and
     # trigger a real reconfigure
+    # TODO(mnasiadka): use container engine dependent commands here when adding podman jobs
+    if [[ $SCENARIO == "ovn" ]]; then
+        sudo docker rm -f ovn_nb_db ovn_sb_db && sudo docker volume rm ovn_nb_db ovn_sb_db
+    fi
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/reconfigure-prechecks
     kolla-ansible -i ${RAW_INVENTORY} -vvv reconfigure &> /tmp/logs/ansible/reconfigure
 }
