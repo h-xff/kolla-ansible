@@ -27,6 +27,24 @@
   when:
     - kolla_copy_ca_into_containers | bool
 
+- name: Register fluentd agent version
+  become: true
+  command: >
+    {{ kolla_container_engine }} exec fluentd
+    /usr/sbin/td-agent --version | awk '{print $2}'
+  register: fluentd_agent_version
+  when: common_services.fluentd.enabled | bool
+
+- name: Register fluentd user name
+  fluentd_user: "{{ '_fluentd' if fluentd_agent_version is version('5.0', '>=') \
+                   else 'td-agent' }}"
+  when: common_services.fluentd.enabled | bool
+
+- name: Register fluentd command path
+  fluentd_cmd: "{{ '/usr/sbin/fluentd' if fluentd_agent_version is version('5.0', '>=') \
+                   else '/usr/sbin/td-agent' }}"
+  when: common_services.fluentd.enabled | bool
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
