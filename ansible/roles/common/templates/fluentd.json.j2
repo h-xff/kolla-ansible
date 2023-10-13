@@ -1,8 +1,12 @@
-{% set fluentd_user = 'td-agent' %}
 {% set fluentd_dir = '/etc/td-agent' %}
 {% set fluentd_conf = 'td-agent.conf' %}
+{% if fluentd_agent_version | version('5.0', '>=') %}
+{% set fluentd_cmd = '/usr/sbin/fluentd' %}
+{% set fluentd_user = '_fluentd' %}
+{% else %}
 {% set fluentd_cmd = '/usr/sbin/td-agent' %}
-
+{% set fluentd_user = 'td-agent' %}
+{% endif %}
 {
     "command": "{{ fluentd_cmd }} -o /var/log/kolla/fluentd/fluentd.log",
     "config_files": [

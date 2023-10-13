@@ -38,6 +38,14 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Register fluentd agent version
+  become: true
+  command: >
+    {{ kolla_container_engine }} exec fluentd
+    /usr/sbin/td-agent --version | awk '{print $2}'
+  register: fluentd_agent_version
+  when: common_services.fluentd.enabled | bool
+
 - name: Find custom fluentd input config files
   find:
     path: "{{ node_custom_config }}/fluentd/input"
