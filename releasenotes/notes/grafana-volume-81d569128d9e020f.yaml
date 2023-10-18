@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Fixes not being able to add additional plugins at build time due to the
+    `grafana` volume being mounted over the existing `/var/lib/grafana`
+    directory. This is fixed by narrowing the scope of the volume (by use of a
+    new volume) to only `/var/lib/grafana/dashboards`. This however leaves
+    behind the old volume which should be removed with `docker volume rm
+    grafana`.
