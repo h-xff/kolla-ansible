@@ -1,0 +1,10 @@
+---
+fixes:
+  - |
+    Fixes not being able to add additional plugins at build time due to the
+    `grafana` volume being mounted over the existing `/var/lib/grafana`
+    directory. This is fixed by removing the `grafana` volume. This however
+    leaves behind the volume which should be removed with `docker volume rm
+    grafana`. Please note that any plugins installed via the cli directly and
+    not through kolla will be lost when doing this. In a future release we will
+    include code to automatically remove this volume.
