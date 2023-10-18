@@ -1,4 +1,47 @@
 ---
+- name: Check ovn-nb-db schema version
+  vars:
+    service_name: "ovn-nb-db"
+    service: "{{ ovn_db_services[service_name] }}"
+  become: true
+  command: >
+        {{ kolla_container_engine }} exec ovn_nb_db ovsdb-client -t 10 get-schema-version unix:/run/ovn/ovnnb_db.sock
+        OVN_Northbound
+  register: ovn_nb_db_schema_version_current
+  ignore_errors: true
+  listen: "Restart ovn-nb-db container"
+
+- name: Check ovn-nb-db schema version in new image
+  vars:
+    service_name: "ovn-nb-db"
+    service: "{{ ovn_db_services[service_name] }}"
+  become: true
+  kolla_container:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ service.image }}"
+    name: "{{ service.container_name}}_schema_check"
+    restart_policy: oneshot
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    command: "cat /usr/share/ovn/ovn-nb.ovsschema"
+  run_once: True
+  register: ovn_nb_db_schema_version_new
+  listen: "Restart ovn-nb-db container"
+
+- name: Print ovn_nb_db_schema_version_new
+  debug:
+    msg: "{{ ovn_nb_db_schema_version_new.stdout.version }}"
+  listen: "Restart ovn-nb-db container"
+
+- name: Fail when new ovn-nb-db schema is older than current
+  assert:
+    that: ovn_nb_db_schema_version_new >= ovn_nb_db_schema_version_current
+  when: ovn_nb_db_schema_current.rc == 0
+  listen: "Restart ovn-nb-db container"
+
 - name: Restart ovn-nb-db container
   vars:
     service_name: "ovn-nb-db"
@@ -11,6 +54,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
+  listen: "Restart ovn-nb-db container"
 
 - name: Restart ovn-sb-db container
   vars:
