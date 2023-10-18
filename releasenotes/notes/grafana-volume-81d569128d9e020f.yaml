@@ -1,0 +1,17 @@
+---
+fixes:
+  - |
+    Fixes not being able to add additional plugins at build time due to the
+    `grafana` volume being mounted over the existing `/var/lib/grafana`
+    directory. This is fixed by removing the `grafana` volume. This however
+    leaves behind the volume which can be removed by setting
+    `grafana_remove_old_volume` to `true`. Please note that any plugins
+    installed via the cli directly and not through kolla will be lost when
+    doing this. In a future release `grafana_remove_old_volume` will default to
+    `true`.
+upgrade:
+  - |
+    The `grafana` volume has been replaced with `grafana-dashboards`. If you
+    wish to autoremove the old volume, set `grafana_remove_old_volume` to
+    `true`. Note that doing this will lose any plugins installed via the cli
+    directly and not through kolla.
