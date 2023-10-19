@@ -139,3 +139,5 @@ kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bo
 deactivate
 
 prepare_images
+
+
