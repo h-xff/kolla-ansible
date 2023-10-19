@@ -1,3 +1,4 @@
+<<<<<<< HEAD   (f59eda Add ML2/OVN and ML2/OVS setting checks for neutron)
 #!/usr/bin/python
 
 # Copyright (c) 2019 StackHPC Ltd.
@@ -22,3 +23,5 @@ class FilterModule(object):
 
     def filters(self):
         return filters.get_filters()
+=======
+>>>>>>> CHANGE (0386f5 Rename per role filters files)
