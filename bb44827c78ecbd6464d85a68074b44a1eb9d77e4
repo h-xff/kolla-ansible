@@ -69,6 +69,41 @@
       "parentUuid": "f1ef66d3_2935c866",
       "revId": "bb44827c78ecbd6464d85a68074b44a1eb9d77e4",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9bdfd7ad_0e2dca3d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-10-27T09:47:27Z",
+      "side": 1,
+      "message": "I reproduced this:\n\n`\nERROR:__main__:Unexpected error:                                                                       \nTraceback (most recent call last):                                                                     \n  File \"/usr/local/bin/kolla_set_configs\", line 424, in main                                           \n    execute_config_strategy(config)                                                                    \n  File \"/usr/local/bin/kolla_set_configs\", line 390, in execute_config_strategy                        \n    copy_config(config)                                                                                \n  File \"/usr/local/bin/kolla_set_configs\", line 304, in copy_config                                    \n    config_file.copy()                                                                                 \n  File \"/usr/local/bin/kolla_set_configs\", line 150, in copy                                           \n    self._delete_path(dest)                                                                            \n  File \"/usr/local/bin/kolla_set_configs\", line 107, in _delete_path                                   \n    shutil.rmtree(path)                                                                                \n  File \"/usr/lib64/python3.9/shutil.py\", line 740, in rmtree                                           \n    onerror(os.rmdir, path, sys.exc_info())                                                            \n  File \"/usr/lib64/python3.9/shutil.py\", line 738, in rmtree                                           \n    os.rmdir(path)                                                                                     \nOSError: [Errno 16] Device or resource busy: \u0027/var/lib/grafana/dashboards\u0027         `\n\nYou can prevent Kolla trying to remove the directory by adding `merge: true` to config.json. Eg.:\n\n```\n        {                                                       \n            \"source\": \"/var/lib/kolla/config_files/dashboards/\",\n            \"dest\": \"/var/lib/grafana/dashboards/\",             \n            \"owner\": \"grafana\",                                 \n            \"perm\": \"0755\",                                     \n            \"optional\": true,                                   \n            \"merge\": true        \u003c-----------------                               \n        }                                                       \n```\n\nSee: https://docs.openstack.org/kolla/latest/admin/kolla_api.html#format-of-the-configuration-file",
+      "parentUuid": "004a07e2_34db4acd",
+      "revId": "bb44827c78ecbd6464d85a68074b44a1eb9d77e4",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea4ca61e_50fb42d3",
+        "filename": "releasenotes/notes/grafana-volume-81d569128d9e020f.yaml",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-10-27T09:47:27Z",
+      "side": 1,
+      "message": "There is a corner case to be aware of: If you have installed a plugin via the Grafana command line, or the Grafana UI, then it will be removed by this change.\n\nWe should discourage users from installing plugins using the above methods, because when there is more than one Grafana instance, you have to ensure that plugins are installed consistently across each instance.\n\nEg. Grafana docs state:\n\n```\nNote: The Plugin catalog is designed to work with a single Grafana server instance only. Support for Grafana clusters will be added in future Grafana releases. [1]\n```\n[1] https://grafana.com/docs/grafana/latest/administration/plugin-management/\n\n\nIn this release note, we must warn users that if they have installed plugins via the Grafana UI, or CLI, they will be removed, and that they should switch to installing them at image build time.  If we leave the original Grafana volume around for one release, they can at least reference that.",
+      "revId": "bb44827c78ecbd6464d85a68074b44a1eb9d77e4",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
