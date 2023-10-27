@@ -22,6 +22,7 @@ TEMPLATE = '''# ${service_name}
 
 [Unit]
 Description=${engine} ${service_name}
+PartOf=kolla.target
 After=${deps}
 Requires=${deps}
 StartLimitInterval=${restart_timeout}
@@ -34,7 +35,7 @@ Restart=${restart_policy}
 RestartSec=${restart_duration}
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=kolla.target
 '''
 
 
