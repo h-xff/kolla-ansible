@@ -61,9 +61,7 @@ function create_an_image_from_volume {
 
     local attempt
 
-    # NOTE(yoctozepto): Adding explicit microversion of Victoria as a sane default to work
-    # around the bug: https://storyboard.openstack.org/#!/story/2009287
-    openstack --os-volume-api-version 3.62 image create --volume $volume_name $image_name
+    openstack image create --volume $volume_name $image_name
     attempt=1
     while [[ $(openstack image show $image_name -f value -c status) != "active" ]]; do
         echo "Image $image_name not active yet"
