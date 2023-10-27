@@ -139,7 +139,8 @@ setup_openstack_clients
 RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers -e container_engine=${CONTAINER_ENGINE} -e virtualenv=${KOLLA_ANSIBLE_VENV_PATH} &> /tmp/logs/ansible/bootstrap-servers
+# NOTE(mnasiadka): we need to link podman because we crea
 deactivate
 
 prepare_images
