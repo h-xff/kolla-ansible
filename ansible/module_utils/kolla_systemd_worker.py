@@ -34,7 +34,7 @@ Restart=${restart_policy}
 RestartSec=${restart_duration}
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=kolla.target
 '''
 
 
