@@ -8,6 +8,11 @@
   serial: '{{ kolla_serial|default("0") }}'
   gather_facts: false
   tasks:
+    - name: Group hosts to determine when using --limit
+      group_by:
+        key: "all_using_limit_{{ (ansible_play_batch | length) != (groups['all'] | length) }}"
+      changed_when: false
+
     - name: Gather facts
       setup:
         filter: "{{ kolla_ansible_setup_filter }}"
@@ -15,17 +20,12 @@
       when:
         - not ansible_facts
 
-    - name: Gather package facts
-      package_facts:
-      when:
-        - "'packages' not in ansible_facts"
-        - kolla_action is defined
-        - kolla_action == "precheck"
-
-    - name: Group hosts to determine when using --limit
-      group_by:
-        key: "all_using_limit_{{ (ansible_play_batch | length) != (groups['all'] | length) }}"
-      changed_when: false
+    #- name: Gather package facts
+    #  package_facts:
+    #  when:
+    #    - "'packages' not in ansible_facts"
+    #    - kolla_action is defined
+    #    - kolla_action == "precheck"
   tags: always
 
 # NOTE(pbourke): This case covers deploying subsets of hosts using --limit. The
@@ -57,13 +57,13 @@
       when:
         - not hostvars[item].ansible_facts
 
-    - name: Gather package facts
-      package_facts:
-      delegate_facts: True
-      delegate_to: "{{ item }}"
-      with_items: "{{ delegate_hosts }}"
-      when:
-        - "'packages' not in hostvars[item].ansible_facts"
-        - kolla_action is defined
-        - "kolla_action == 'precheck'"
+    #- name: Gather package facts
+    #  package_facts:
+    #  delegate_facts: True
+    #  delegate_to: "{{ item }}"
+    #  with_items: "{{ delegate_hosts }}"
+    #  when:
+    #    - "'packages' not in hostvars[item].ansible_facts"
+    #    - kolla_action is defined
+    #    - "kolla_action == 'precheck'"
   tags: always
