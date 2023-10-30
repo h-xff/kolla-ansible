@@ -213,3 +213,16 @@ sure to set the ``prometheus_instance_label`` variable to ``None``.
    This feature may generate duplicate metrics temporarily while Prometheus
    updates the metric labels. Please be aware of this while analyzing metrics
    during the transition period.
+
+Target address
+~~~~~~~~~~~~~~
+
+By default, Prometheus server uses the IP of the API interface of scrape
+targets when collecting metrics. This may be overridden by setting
+``prometheus_target_address`` as a host variable.
+
+Prometheus server is one of the few instances where we need to know IP
+addresses of all other hosts in the cloud. Being able to specify these via
+``prometheus_target_address`` allows us to operate when facts are not available
+for all hosts. This could be due to some hosts being unreachable or having
+previously failed.
