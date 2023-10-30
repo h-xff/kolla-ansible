@@ -22,7 +22,7 @@ from kolla_ansible.helpers import _call_bool_filter
 
 
 @pass_context
-def kolla_address(context, network_name, hostname=None):
+def kolla_address(context, network_name, hostname=None, override_var=None):
     """returns IP address on the requested network
 
     The output is affected by '<network_name>_*' variables:
@@ -33,6 +33,8 @@ def kolla_address(context, network_name, hostname=None):
     :param network_name: string denoting the name of the network to get IP
                          address for, e.g. 'api'
     :param hostname: to override host which address is retrieved for
+    :param override_var: optional name of a host variable that can be used
+                         to override the IP address
     :returns: string with IP address
     """
 
@@ -57,6 +59,10 @@ def kolla_address(context, network_name, hostname=None):
                           .format(hostname=hostname))
 
     del hostvars  # remove for clarity (no need for other hosts)
+
+    if override_var is not None:
+        if override_var in host:
+            return host[override_var]
 
     # NOTE(yoctozepto): variable "host" will *not* return Undefined
     # same applies to all its children (act like plain dictionary)
