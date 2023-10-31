@@ -1,0 +1,16 @@
+---
+fixes:
+  - | Reliability and perfomance improvments for the general broker configuration.
+    - reduce the net_ticktime (https://www.rabbitmq.com/nettick.html)
+      for faster detection of broken nodes (default value was 60s)
+    - increase the default of 2 elang nesia table loader to 20 for faster
+      startup times of the brokers
+    - change the default behavior of the rabbitmq erlang scheduler-to-core
+      binding back to the erlang default
+    - set a better rabbitmq memory sizing to enable flow-control in
+      a meaningful way (the previous scenarion assumed that the enire
+      node memory can be used by rabbitmq)
+    - configure a disk free limit to ensure that there is enough memory to
+      persist messages
+    - configure queue_leader_locator to be "client-local" for
+      queues that are still not quorum queues
