@@ -15,15 +15,14 @@ network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
 docker_restart_policy: "no"
-docker_custom_config:
-  debug: true
-  registry-mirrors:
-    - {{ infra_dockerhub_mirror }}
-{% if need_build_image and is_previous_release %}
-  insecure-registries:
-    - primary:4000
-{% endif %}
+docker_debug: true
+docker_registry_mirrors:
+  - {{ infra_dockerhub_mirror }}
+docker_registry_insecure: true
+docker_registry:
+  - primary:4000
 {% if ansible_facts.distribution == "openEuler" %}
+docker_custom_config:
   exec-opts: ["native.umask=normal"]
 {% endif %}
 
