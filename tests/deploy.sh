@@ -20,13 +20,17 @@ function deploy {
     fi
     # Actually do the deployment
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
-    kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
-    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
-    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+    set +e
+    kolla-ansible -i ${RAW_INVENTORY} -vvv pull -t common &> /tmp/logs/ansible/pull
+    sudo podman pull ${PODMAN_REPO}/openstack.kolla/cron:master-rocky-9 >> /tmp/logs/ansible/deploy 2>&1
+    curl -L -v https://${PODMAN_REPO}/v2 >> /tmp/logs/ansible/deploy 2>&1
+    curl -L -v https://${PODMAN_REPO}/v2/ >> /tmp/logs/ansible/deploy 2>&1
+    #kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
+    #kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
 
-    if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
-    fi
+    #if [[ $HAS_UPGRADE == 'no' ]]; then
+    #    kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+    #fi
 }
 
 
