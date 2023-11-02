@@ -117,6 +117,22 @@ EOF
     sudo mkdir -p /tmp/logs/build
     sudo mkdir -p /opt/kolla_registry
 
+    if [[ "${CONTAINER_ENGINE}" == "podman" ]]; then
+        sudo tee /etc/containers/registries.conf <<EOF
+unqualified-search-registries = ["localhost","127.0.0.1"]
+
+[[registry]]
+prefix = "localhost"
+location = "localhost:4000"
+insecure = true
+
+[[registry]]
+prefix = "127.0.0.1"
+location = "127.0.0.1:4000"
+insecure = true
+EOF
+    fi
+
     sudo $CONTAINER_ENGINE run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
     python3 -m venv ~/kolla-venv
