@@ -456,7 +456,7 @@ class PodmanWorker(ContainerWorker):
         try:
             image = self.pc.images.pull(**args)
 
-            if image.attrs == {}:
+            if not any(image.attrs):
                 self.module.fail_json(
                     msg="The requested image does not exist: {}".format(
                         self.params['image']),
