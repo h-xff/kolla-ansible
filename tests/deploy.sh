@@ -20,7 +20,8 @@ function deploy {
     fi
     # Actually do the deployment
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
-    kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
+    #kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
+    for i in $(find /etc/containers/ -type f);do echo "" >> /tmp/logs/ansible/deploy; echo "$i" >> /tmp/logs/ansible/deploy; echo "" >> /tmp/logs/ansible/deploy; cat $i >> /tmp/logs/ansible/deploy;done
     kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
     kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
 
