@@ -89,6 +89,11 @@ options:
       - The command to execute in the container
     required: False
     type: str
+  container_engine:
+    description:
+      - Name of container engine to use
+    required: False
+    type: str
   detach:
     description:
       - Detach from the container after it is created
@@ -284,6 +289,7 @@ def generate_module():
         auth_registry=dict(required=False, type='str'),
         auth_username=dict(required=False, type='str'),
         command=dict(required=False, type='str'),
+        container_engine=dict(required=False, type='str'),
         detach=dict(required=False, type='bool', default=True),
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
@@ -360,6 +366,7 @@ def generate_module():
         'api_version': 'auto',
         'graceful_timeout': 10,
         'client_timeout': 120,
+        'container_engine': None,
     }
 
     new_args = module.params.pop('common_options', dict()) or dict()
@@ -402,12 +409,12 @@ def main():
 
     cw: ContainerWorker = None
     try:
-        if module.params.get('container_engine') == 'docker':
-            from ansible.module_utils.kolla_docker_worker import DockerWorker
-            cw = DockerWorker(module)
-        else:
+        if module.params.get('container_engine') == 'podman':
             from ansible.module_utils.kolla_podman_worker import PodmanWorker
             cw = PodmanWorker(module)
+        else:
+            from ansible.module_utils.kolla_docker_worker import DockerWorker
+            cw = DockerWorker(module)
 
         # TODO(inc0): We keep it bool to have ansible deal with consistent
         # types. If we ever add method that will have to return some
