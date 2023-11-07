@@ -89,6 +89,11 @@ options:
       - The command to execute in the container
     required: False
     type: str
+  container_engine:
+    description:
+      - - Name of container engine to use
+    required: True
+    type: str
   detach:
     description:
       - Detach from the container after it is created
@@ -284,6 +289,7 @@ def generate_module():
         auth_registry=dict(required=False, type='str'),
         auth_username=dict(required=False, type='str'),
         command=dict(required=False, type='str'),
+        container_engine=dict(required=True, type='str', default='docker'),,
         detach=dict(required=False, type='bool', default=True),
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
