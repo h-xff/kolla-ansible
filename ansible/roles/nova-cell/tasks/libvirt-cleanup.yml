@@ -36,14 +36,14 @@
 
     - name: Stop and remove nova_libvirt container
       become: true
-      kolla_docker:
+      kolla_container:
         action: "stop_and_remove_container"
         name: nova_libvirt
   when: container_facts['nova_libvirt'] is defined
 
 - name: Remove nova_libvirt Docker volumes
   become: true
-  kolla_docker:
+  kolla_container:
     action: "remove_volume"
     name: "{{ item }}"
   loop:

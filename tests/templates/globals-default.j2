@@ -14,11 +14,7 @@ kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
-{% if container_engine == 'podman' %}
-podman_registry: "primary:4000"
-podman_registry_insecure: "yes"
-{% endif %}
-docker_restart_policy: "no"
+container_restart_policy: "no"
 docker_custom_config:
   debug: true
   registry-mirrors:
@@ -56,18 +52,18 @@ openstack_service_rpc_workers: "1"
 
 {% if need_build_image and not is_previous_release %}
 # NOTE(Jeffrey4l): use different a docker namespace name in case it pull image from hub.docker.io when deplying
-docker_namespace: "lokolla"
+container_namespace: "lokolla"
 # NOTE(yoctozepto): use hostname or FQDN to be compatible between IPv4 and IPv6
 # docker does not support referencing registry via an IPv6 address
 # see: https://github.com/moby/moby/issues/39033
-docker_registry: "primary:4000"
-docker_registry_insecure: yes
+container_registry: "primary:4000"
+container_registry_insecure: yes
 openstack_tag: "{{ build_image_tag }}"
 {% else %}
 # use the published images from a site mirror of quay.io
-docker_registry: "{{ zuul_site_mirror_fqdn }}:4447"
-docker_registry_insecure: no
-docker_namespace: openstack.kolla
+container_registry: "{{ zuul_site_mirror_fqdn }}:4447"
+container_registry_insecure: no
+container_namespace: openstack.kolla
 {% if docker_image_tag_suffix %}
 openstack_tag_suffix: "{{ docker_image_tag_suffix }}"
 {% endif %}
@@ -77,7 +73,7 @@ openstack_tag_suffix: "{{ docker_image_tag_suffix }}"
 enable_zun: "yes"
 enable_kuryr: "yes"
 enable_etcd: "yes"
-docker_configure_for_zun: "yes"
+container_configure_for_zun: "yes"
 containerd_configure_for_zun: "yes"
 enable_cinder: "yes"
 # lvm backup driver for cinder-backup does not exist
@@ -165,7 +161,6 @@ neutron_enable_ovn_agent: "yes"
 enable_octavia: "yes"
 octavia_provider_drivers: "ovn:OVN provider"
 octavia_provider_agents: "ovn"
-enable_redis: "yes"
 {% endif %}
 
 {% if scenario == "prometheus-opensearch" %}
@@ -192,7 +187,6 @@ octavia_amp_flavor:
   ram: 1024
   disk: 5
 octavia_network_type: "tenant"
-enable_redis: "yes"
 {% endif %}
 
 {% if scenario == "venus" %}

@@ -161,24 +161,24 @@ The ``docker_storage_driver`` variable is optional. If set, it defines the
 <https://docs.docker.com/storage/storagedriver/select-storage-driver/>`__ to
 use for Docker.
 
-The ``docker_runtime_directory`` variable is optional. If set, it defines the
-runtime (``data-root``) directory for Docker.
+The ``container_runtime_directory`` variable is optional. If set, it defines
+the runtime (``data-root``) directory for selected container engine.
 
-The ``docker_registry`` variable, which is not set by default, defines the
+The ``container_registry`` variable, which is not set by default, defines the
 address of the Docker registry. If the variable is not set,
 `Quay.io <https://quay.io/organization/openstack.kolla>`__ will be used.
 
-The ``docker_registry_insecure`` variable, which defaults to ``false``,
-defines whether to configure ``docker_registry`` as an insecure registry.
+The ``container_registry_insecure`` variable, which defaults to ``false``,
+defines whether to configure ``container_registry`` as an insecure registry.
 Insecure registries allow to use broken certificate chains and HTTP without
 TLS but it's strongly discouraged in production unless in very specific
 circumstances. For more discussion, see the official Docker documentation on
 `insecure registries <https://docs.docker.com/registry/insecure/>`__.
 Additionally, notice this will disable Docker registry authentication.
 
-The ``docker_log_max_file`` variable, which defaults to ``5``, defines the
+The ``container_log_max_file`` variable, which defaults to ``5``, defines the
 maximum number of log files to retain per container. The
-``docker_log_max_size`` variable, which defaults to ``50m``, defines the
+``container_log_max_size`` variable, which defaults to ``50m``, defines the
 maximum size of each rotated log file per container.
 
 The ``docker_http_proxy``, ``docker_https_proxy`` and ``docker_no_proxy``

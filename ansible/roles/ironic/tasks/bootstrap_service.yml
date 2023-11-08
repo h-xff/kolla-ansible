@@ -9,9 +9,9 @@
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     detach: False
     environment: "{{ upgrade_environment if ironic_enable_rolling_upgrade | bool else bootstrap_environment }}"
     image: "{{ ironic_api.image }}"
@@ -28,9 +28,9 @@
   vars:
     ironic_inspector: "{{ ironic_services['ironic-inspector'] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     detach: False
     environment:
       KOLLA_BOOTSTRAP:
@@ -49,9 +49,9 @@
   vars:
     ironic_tftp: "{{ ironic_services['ironic-tftp'] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     detach: False
     environment:
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot

@@ -34,9 +34,9 @@
   vars:
     keystone: "{{ keystone_services.keystone }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     detach: False
     environment:
       KOLLA_BOOTSTRAP:
@@ -53,9 +53,9 @@
   vars:
     keystone_fernet: "{{ keystone_services['keystone-fernet'] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     detach: False
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"

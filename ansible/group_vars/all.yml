@@ -94,43 +94,43 @@ database_port: "3306"
 database_connection_recycle_time: 10
 database_max_pool_size: 1
 
-####################
+###########################
 # Container engine options
-####################
+###########################
 kolla_container_engine: "docker"
 
 ####################
-# Docker options
+# Container options
 ####################
-docker_registry_email:
-docker_registry: "quay.io"
-docker_namespace: "openstack.kolla"
-docker_registry_username:
-# Please read the docs carefully before applying docker_registry_insecure.
-docker_registry_insecure: "no"
-docker_runtime_directory: ""
-# Docker client timeout in seconds.
-docker_client_timeout: 120
+container_registry_email:
+container_registry: "quay.io"
+container_namespace: "openstack.kolla"
+container_registry_username:
+# Please read the docs carefully before applying container_registry_insecure.
+container_registry_insecure: "no"
+container_runtime_directory: ""
+# Container client timeout in seconds.
+container_client_timeout: 120
 
 # Docker networking options
 docker_disable_default_iptables_rules: "yes"
 docker_disable_default_network: "{{ docker_disable_default_iptables_rules }}"
 docker_disable_ip_forward: "{{ docker_disable_default_iptables_rules }}"
 
-# Retention settings for Docker logs
-docker_log_max_file: "5"
-docker_log_max_size: "50m"
+# Retention settings for container logs
+container_log_max_file: "5"
+container_log_max_size: "50m"
 
 # Valid options are [ no, on-failure, always, unless-stopped ]
-docker_restart_policy: "unless-stopped"
+container_restart_policy: "unless-stopped"
 
 # '0' means unlimited retries (applies only to 'on-failure' policy)
-docker_restart_policy_retry: "10"
+container_restart_policy_retry: "10"
 
 # Extra docker options for Zun
-docker_configure_for_zun: "no"
-docker_zun_options: -H tcp://{{ api_interface_address | put_address_in_context('url') }}:2375
-docker_zun_config:
+container_configure_for_zun: "no"
+container_zun_options: -H tcp://{{ api_interface_address | put_address_in_context('url') }}:2375
+container_zun_config:
   cluster-store: etcd://{% for host in groups.get('etcd', []) %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['etcd_client_port'] }}{% if not loop.last %},{% endif %}{% endfor %}
 
 # Extra containerd options for Zun
@@ -145,25 +145,25 @@ zun_configure_for_cinder_ceph: "no"
 containerd_grpc_gid: 42463
 
 # Timeout after Docker sends SIGTERM before sending SIGKILL.
-docker_graceful_timeout: 60
+container_graceful_timeout: 60
 
 # Common options used throughout Docker
-docker_common_options:
-  auth_email: "{{ docker_registry_email }}"
-  auth_password: "{{ docker_registry_password }}"
-  auth_registry: "{{ docker_registry }}"
-  auth_username: "{{ docker_registry_username }}"
+container_common_options:
+  auth_email: "{{ container_registry_email }}"
+  auth_password: "{{ container_registry_password }}"
+  auth_registry: "{{ container_registry }}"
+  auth_username: "{{ container_registry_username }}"
   environment:
     KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-  restart_policy: "{{ docker_restart_policy }}"
-  restart_retries: "{{ docker_restart_policy_retry }}"
-  graceful_timeout: "{{ docker_graceful_timeout }}"
-  client_timeout: "{{ docker_client_timeout }}"
+  restart_policy: "{{ container_restart_policy }}"
+  restart_retries: "{{ container_restart_policy_retry }}"
+  graceful_timeout: "{{ container_graceful_timeout }}"
+  client_timeout: "{{ container_client_timeout }}"
   container_engine: "{{ kolla_container_engine }}"
 
 # Container engine specific volume paths
-docker_volumes_path: "{{ docker_runtime_directory or '/var/lib/docker' }}/volumes"
-podman_volumes_path: "{{ docker_runtime_directory or '/var/lib/containers' }}/storage/volumes"
+docker_volumes_path: "{{ container_runtime_directory or '/var/lib/docker' }}/volumes"
+podman_volumes_path: "{{ container_runtime_directory or '/var/lib/containers' }}/storage/volumes"
 container_engine_volumes_path: "{{ docker_volumes_path if kolla_container_engine == 'docker' else podman_volumes_path }}"
 
 #####################
@@ -190,7 +190,7 @@ run_default_subdirectories:
 ####################
 # Dimensions options
 ####################
-# Dimension options for Docker Containers
+# Dimension options for Containers
 # NOTE(mnasiadka): Lower 1073741816 nofile limit on EL9 (RHEL9/CentOS Stream 9/Rocky Linux 9)
 #                  fixes at least rabbitmq and mariadb
 default_container_dimensions: "{{ default_container_dimensions_el9 if ansible_facts.os_family == 'RedHat' else '{}' }}"
@@ -213,7 +213,7 @@ default_podman_dimensions_el9:
 # Healthcheck options
 #####################
 enable_container_healthchecks: "yes"
-# Healthcheck options for Docker containers
+# Healthcheck options for containers
 # interval/timeout/start_period are in seconds
 default_container_healthcheck_interval: 30
 default_container_healthcheck_timeout: 30
@@ -223,7 +223,7 @@ default_container_healthcheck_start_period: 5
 #######################
 # Extra volumes options
 #######################
-# Extra volumes for Docker Containers
+# Extra volumes for Containers
 default_extra_volumes: []
 
 ####################
@@ -710,7 +710,7 @@ external_api_firewalld_zone: "public"
 # OpenStack options
 ####################
 openstack_release: "master"
-# Docker image tag used by default.
+# Container image tag used by default.
 openstack_tag: "{{ openstack_release }}-{{ kolla_base_distro }}-{{ kolla_base_distro_version }}{{ openstack_tag_suffix }}"
 openstack_tag_suffix: ""
 openstack_logging_debug: "False"
@@ -868,7 +868,6 @@ enable_nova_serialconsole_proxy: "no"
 enable_nova_ssh: "yes"
 enable_octavia: "no"
 enable_octavia_driver_agent: "{{ enable_octavia | bool and neutron_plugin_agent == 'ovn' }}"
-enable_octavia_jobboard: "{{ enable_octavia | bool and 'amphora' in octavia_provider_drivers }}"
 enable_openvswitch: "{{ enable_neutron | bool and neutron_plugin_agent != 'linuxbridge' }}"
 enable_ovn: "{{ enable_neutron | bool and neutron_plugin_agent == 'ovn' }}"
 enable_ovs_dpdk: "no"

@@ -156,8 +156,8 @@ function configure_kolla {
     # Use local docker registry
     sed -i -r "s,^[# ]*namespace *=.+$,namespace = ${REGISTRY}/lokolla," /etc/kolla/kolla-build.conf
     sed -i -r "s,^[# ]*push *=.+$,push = True," /etc/kolla/kolla-build.conf
-    kolla-cli property set docker_registry ${REGISTRY}
-    kolla-cli property set docker_namespace lokolla
+    kolla-cli property set container_registry ${REGISTRY}
+    kolla-cli property set container_namespace lokolla
     kolla-cli property set docker_insecure_registry True
     # Set network interfaces
     kolla-cli property set network_interface eth1

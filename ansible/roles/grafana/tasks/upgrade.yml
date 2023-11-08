@@ -4,9 +4,9 @@
     service_name: "grafana"
     service: "{{ grafana_services[service_name] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "compare_image"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     name: "{{ project_name }}"
     image: "{{ grafana_image_full }}"
   when: inventory_hostname in groups['grafana']
@@ -21,9 +21,9 @@
 # is upgraded first, we stop all the other ones.
 - name: Stopping all Grafana instances but the first node
   become: true
-  kolla_docker:
+  kolla_container:
     action: "stop_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     name: "{{ project_name }}"
   when:
     - inventory_hostname != groups['grafana'] | first

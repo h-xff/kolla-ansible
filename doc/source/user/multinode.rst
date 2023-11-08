@@ -36,8 +36,8 @@ IP address and port on which the registry is listening:
 
 .. code-block:: yaml
 
-   docker_registry: 192.168.1.100:4000
-   docker_registry_insecure: yes
+   container_registry: 192.168.1.100:4000
+   container_registry_insecure: yes
 
 .. _edit-inventory:
 
