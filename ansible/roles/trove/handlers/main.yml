@@ -4,9 +4,9 @@
     service_name: "trove-api"
     service: "{{ trove_services[service_name] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "recreate_or_restart_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
@@ -20,9 +20,9 @@
     service_name: "trove-conductor"
     service: "{{ trove_services[service_name] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "recreate_or_restart_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
@@ -36,9 +36,9 @@
     service_name: "trove-taskmanager"
     service: "{{ trove_services[service_name] }}"
   become: true
-  kolla_docker:
+  kolla_container:
     action: "recreate_or_restart_container"
-    common_options: "{{ docker_common_options }}"
+    common_options: "{{ container_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"

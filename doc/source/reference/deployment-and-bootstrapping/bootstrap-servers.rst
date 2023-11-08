@@ -161,8 +161,8 @@ The ``docker_storage_driver`` variable is optional. If set, it defines the
 <https://docs.docker.com/storage/storagedriver/select-storage-driver/>`__ to
 use for Docker.
 
-The ``docker_runtime_directory`` variable is optional. If set, it defines the
-runtime (``data-root``) directory for Docker.
+The ``docker_runtime_directory`` variable is optional. If set, it defines
+the runtime (``data-root``) directory for selected container engine.
 
 The ``docker_registry`` variable, which is not set by default, defines the
 address of the Docker registry. If the variable is not set,
