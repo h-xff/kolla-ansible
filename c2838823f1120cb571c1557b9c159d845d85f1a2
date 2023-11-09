@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c655e6eb_4f225d25",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 16363
+      },
+      "writtenOn": "2023-11-09T11:14:52Z",
+      "side": 1,
+      "message": "We hit this problem recently, and would be good to have this fixed upstream, here my suggestions to get this unblocked.",
+      "revId": "c2838823f1120cb571c1557b9c159d845d85f1a2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d00ad5d8_4e174148",
@@ -14,6 +31,30 @@
       "writtenOn": "2023-08-26T20:36:17Z",
       "side": 1,
       "message": "lets check for kolla_enable_tls_internal otherwise use kolla_internal_vip_address",
+      "range": {
+        "startLine": 110,
+        "startChar": 14,
+        "endLine": 110,
+        "endChar": 33
+      },
+      "revId": "c2838823f1120cb571c1557b9c159d845d85f1a2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed711b66_09175bee",
+        "filename": "ansible/roles/prometheus/templates/prometheus.yml.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 16363
+      },
+      "writtenOn": "2023-11-09T11:14:52Z",
+      "side": 1,
+      "message": "2 options here:\n\n- one liner:\n\n      {{ (kolla_internal_fqdn if kolla_enable_tls_internal else kolla_internal_vip_address) | put_address_in_context(\u0027url\u0027) }}:{{ prometheus_openstack_exporter_port }}\n\n- verbose\n\n      {% if kolla_enable_tls_internal %}\n          {{ kolla_internal_fqdn | put_address_in_context(\u0027url\u0027) }}:{{ prometheus_openstack_exporter_port }}\n      {% else %}\n          {{ kolla_internal_vip_address | put_address_in_context(\u0027url\u0027) }}:{{ prometheus_openstack_exporter_port }}\n      {% endif %}",
+      "parentUuid": "d00ad5d8_4e174148",
       "range": {
         "startLine": 110,
         "startChar": 14,
