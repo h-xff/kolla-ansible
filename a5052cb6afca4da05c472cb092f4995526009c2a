@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5a3710e_9f090330",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-11-13T10:19:10Z",
+      "side": 1,
+      "message": "Thanks for updating. The new volume looks good. Some small changes suggested inline.",
+      "revId": "a5052cb6afca4da05c472cb092f4995526009c2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c799e0f5_31884422",
+        "filename": "releasenotes/notes/grafana-volume-81d569128d9e020f.yaml",
+        "patchSetId": 6
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-11-13T10:19:10Z",
+      "side": 1,
+      "message": "We should include an upgrade note here, since there are specific actions which must be undertaken for some users. Something like this?\n\n\nfixes:\n  - |\n    Fixes bug `#2039498 \u003chttps://bugs.launchpad.net/kolla-ansible/+bug/2039498\u003e`__\n    where the `grafana` docker volume was bind mounted over Grafana plugins\n    installed at image build time.\n\n\nupgrade:\n  - |\n    If you have previously installed Grafana plugins via the Grafana UI, or\n    CLI, you must change to installing them at image `build time\n    https://docs.openstack.org/kolla/latest/admin/image-building.html#dockerfile- \n    customisation.`\n    The `grafana` volume, which will contain existing custom plugins,\n    will be automatically removed in the D release.",
+      "revId": "a5052cb6afca4da05c472cb092f4995526009c2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd661850_140d5dce",
+        "filename": "releasenotes/notes/grafana-volume-81d569128d9e020f.yaml",
+        "patchSetId": 6
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-11-13T10:19:10Z",
+      "side": 1,
+      "message": "As Michal suggested earlier, a task could be added to `post_config.yml` to remove the old volume automatically. To defer removing the volume automatically in this release, you could make the task dependent on a variable which is `False` by default, adding a `TODO` note to change it to `True` in the following release. This way it is less likely to be forgotten about.",
+      "revId": "a5052cb6afca4da05c472cb092f4995526009c2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
