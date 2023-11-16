@@ -1,27 +1,22 @@
 ---
-- name: Wait for Ironic nodes not to wait
+- name: Wait for Ironic nodes not to be in wait state
   become: true
-  command: >
-    {{ kolla_container_engine }} exec kolla_toolbox openstack
-    --os-interface {{ openstack_interface }}
-    --os-auth-url {{ openstack_auth.auth_url }}
-    --os-username {{ openstack_auth.username }}
-    --os-password {{ openstack_auth.password }}
-    --os-identity-api-version 3
-    --os-user-domain-name {{ openstack_auth.user_domain_name }}
-    --os-system-scope "all"
-    --os-region-name {{ openstack_region_name }}
-    {% if openstack_cacert != '' %}--os-cacert {{ openstack_cacert }}{% endif %}
-    baremetal node list --format json --column "Provisioning State"
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: "openstack.cloud.baremetal_node_info"
+    module_args:
+    region_name: "{{ openstack_region_name }}"
+    auth: "{{ openstack_auth }}"
+    interface: "{{ openstack_interface }}"
+    cacert: "{{ openstack_cacert }}"
   register: ironic_nodes
   changed_when: false
   retries: 10
   delay: 30
   until:
     - ironic_nodes is success
-    - (ironic_nodes.stdout |
-       from_json |
-       map(attribute='Provisioning State') |
+    - (ironic_nodes.nodes |
+       map(attribute='provision_state') |
        select('search', '\\bwait\\b') |
        length) == 0
   run_once: true
