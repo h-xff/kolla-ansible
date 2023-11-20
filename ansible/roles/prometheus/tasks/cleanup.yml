@@ -1,0 +1,16 @@
+---
+- name: Stop and remove containers for haproxy exporter containers
+  become: true
+  kolla_docker:
+    action: "stop_and_remove_container"
+    name: "prometheus_haproxy_exporter"
+  when:
+    - inventory_hostname in groups[loadbalancer]
+
+- name: Removing config for any disabled services
+  file:
+    path: "{{ node_config_directory }}/prometheus-haproxy-exporter"
+    state: "absent"
+  become: true
+  when:
+    - inventory_hostname in groups[loadbalancer]
