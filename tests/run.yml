@@ -156,6 +156,7 @@
         - nova
         - bifrost
         - swift
+        - horizon
 
     - name: generate configuration files
       template:
@@ -194,6 +195,13 @@
         - src: "tests/templates/tenks-deploy-config.yml.j2"
           dest: "{{ ansible_env.HOME }}/tenks.yml"
           when: "{{ scenario == 'ironic' }}"
+        # horizon policies
+        - src: "tests/templates/horizon-nova-policy-overrides.j2"
+          dest: /etc/kolla/config/horizon/nova_policy.yaml
+          when: "{{ openstack_core_enabled }}"
+        - src: "tests/templates/horizon-neutron-policy-overrides.j2"
+          dest: /etc/kolla/config/horizon/neutron_policy.yaml
+          when: "{{ openstack_core_enabled }}"
       when: item.when | default(true)
 
     - block:
