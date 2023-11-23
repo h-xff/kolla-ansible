@@ -58,3 +58,5 @@ function test_skyline_scenario {
 }
 
 test_skyline_scenario
+
+# Test me
