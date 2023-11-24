@@ -289,6 +289,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e1fd4036_42aa7fad",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2023-11-24T17:53:03Z",
+      "side": 1,
+      "message": "I have spent some time looking at how to fail if we detect a change in the existing policy. It isn\u0027t straight forward, because when you read the active policy from OpenSearch, there are a handful of extra fields in the response. These fields are things like `_seq_no`, `_version`, `schema_version` and in some places `last_updated_time`. Nested objects in the existing policy are also re-ordered.\n\nI think we would need to do something like:\n\n1. Recursively strip out all additional fields added by OpenSearch from the active policy. This may be fragile, since new fields may be added in future OpenSearch releases.\n2. Sort the active policy and the configured policy using a custom Python filter.\n3. Hash the two policies in a custom Python filter, and fail if the hashes don\u0027t match\n\nAn improved solution would give you a proper diff of the policies. \n\nI don\u0027t have time to implement the above in the near future, but I have updated the documentation as requested.",
+      "parentUuid": "7f1c9466_b3666aff",
+      "revId": "37ab072376ace74ca86ade86e56bf0cfbcd7705f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4cfa6171_a45bb254",
         "filename": "ansible/roles/opensearch/tasks/post-config.yml",
         "patchSetId": 2
