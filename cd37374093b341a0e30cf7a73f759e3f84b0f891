@@ -33,6 +33,24 @@
       "message": "In the documentation, there is a note [1]:\n\n```\nYou must enable the new native HTTP representation (HTX) mode by adding option http-use-htx. Then, the http-request use-service line intercepts any requests for /metrics and directs them to the exporter. \n```\n\nWe don\u0027t have that option set, and we haven\u0027t got a combined section, shared with `stats`, as in the example in the documentation. I think we need to choose one or the other. \n\n[1] https://www.haproxy.com/blog/haproxy-exposes-a-prometheus-metrics-endpoint#configuring-haproxy",
       "revId": "cd37374093b341a0e30cf7a73f759e3f84b0f891",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bed7e2a3_6a4b8601",
+        "filename": "ansible/roles/loadbalancer/templates/haproxy/haproxy_main.cfg.j2",
+        "patchSetId": 9
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 35511
+      },
+      "writtenOn": "2023-11-27T11:34:11Z",
+      "side": 1,
+      "message": "http-use-htx has been deprecated in the latest version of HAproxy. CI was failing with that option enabled. https://discourse.haproxy.org/t/docker-image-of-haproxy-latest-seems-doesnt-like-http-use-htx/7261/2\n\nIf we want to continue to use the prometheus-haproxy-exporter-port port then we need to open that port in the config and configure that to serve the /metrics end point. I don\u0027t think it\u0027s necessary to serve stats twice (unless I\u0027m missing something?). I\u0027ve tested that the patch is working as is.",
+      "parentUuid": "7d74913c_35b4cfc5",
+      "revId": "cd37374093b341a0e30cf7a73f759e3f84b0f891",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
