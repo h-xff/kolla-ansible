@@ -16,6 +16,23 @@
       "message": "Can we make these conditional on fluentd_cmd and fluentd_user not being set? So we can do gen-config without pulling images?",
       "revId": "06baa8f63f6b07b1d8f9d48b4601b78d17ddbb2a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4b21b5f_95da2245",
+        "filename": "ansible/roles/common/tasks/config.yml",
+        "patchSetId": 19
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 34579
+      },
+      "writtenOn": "2023-11-29T14:29:31Z",
+      "side": 1,
+      "message": "Couldn\u0027t we register the fluentD labels as `fluentd_labels` on both podman and docker tasks so we can have only one `Set fluentd facts` task ?\n\n```\n- name: Fetch fluentd Docker image labels\n  vars:\n    service_name: \"fluentd\"\n    service: \"{{ common_services[service_name] }}\"\n  become: true\n  docker_image_info:\n    name: \"{{ service.image }}\"\n  register: fluentd_labels\n  when:\n    - kolla_container_engine \u003d\u003d \"docker\"\n    - enable_fluentd | bool\n\n- name: Fetch fluentd Podman image labels\n  vars:\n    service_name: \"fluentd\"\n    service: \"{{ common_services[service_name] }}\"\n  become: true\n  podman_image_info:\n    name: \"{{ service.image }}\"\n  register: fluentd_labels\n  when:\n    - kolla_container_engine \u003d\u003d \"podman\"\n    - enable_fluentd | bool\n\n- name: Set fluentd facts\n  set_fact:\n    fluentd_cmd: \"{{ fluentd_labels.images[0].ContainerConfig.Labels.fluentd_binary | default(\u0027td-agent\u0027) }}\"\n    fluentd_user: \"{{ fluentd_labels.images[0].ContainerConfig.Labels.fluentd_user | default(\u0027td-agent\u0027) }}\"\n  when:\n    - enable_fluentd | bool\n```",
+      "revId": "06baa8f63f6b07b1d8f9d48b4601b78d17ddbb2a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
