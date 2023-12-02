@@ -28,8 +28,13 @@
 - name: Wait for MariaDB service to sync WSREP
   become: true
   command: >-
+<<<<<<< HEAD   (9246e6 Merge "Fix kolla_container_engine since not exist in Yoga" i)
     docker exec {{ mariadb_service.container_name }}
     mysql -uroot -p{{ database_password }}
+=======
+    {{ kolla_container_engine }} exec {{ mariadb_service.container_name }}
+    mysql --print-defaults -uroot -p{{ database_password }}
+>>>>>>> CHANGE (93dc98 [DNM] test mariadb client)
     --silent --skip-column-names
     -e 'SHOW STATUS LIKE "wsrep_local_state_comment"'
   changed_when: false
@@ -37,7 +42,7 @@
   until: result.stdout == "wsrep_local_state_comment\tSynced"
   retries: 10
   delay: 6
-  no_log: true
+  # no_log: true
   when:
     # NOTE(yoctozepto): we don't want to wait for new nodes to fully sync
     # with an existing cluster as this could take time
