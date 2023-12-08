@@ -25,6 +25,16 @@ nova_services:
         port: "{{ nova_api_public_port }}"
         listen_port: "{{ nova_api_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
+  nova-metadata:
+    container_name: "nova_metadata"
+    group: "nova-api"
+    image: "{{ nova_api_image_full }}"
+    enabled: True
+    privileged: True
+    volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
+    dimensions: "{{ nova_api_dimensions }}"
+    healthcheck: "{{ nova_api_healthcheck }}"
+    haproxy:
       nova_metadata:
         enabled: "{{ enable_nova }}"
         mode: "http"
@@ -272,3 +282,9 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+nova_api_wsgi_provider: "gunicorn"
+nova_api_gunicorn_debug_level: "{% if openstack_logging_debug | bool %}DEBUG{% else %}INFO{% endif %}"
+nova_api_gunicorn_timeout: 300
+nova_api_gunicorn_keepalive: 5
+nova_api_gunicorn_workers: "{{ openstack_service_workers }}"
