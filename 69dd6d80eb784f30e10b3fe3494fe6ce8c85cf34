@@ -16,6 +16,24 @@
       "message": "I would prefer we do run that precheck - instead of skipping it.\nSo either move running prechecks after we switch queues - or run the rabbitmq precheck, check if it fails, and then run it again after cleaning out RMQ",
       "revId": "69dd6d80eb784f30e10b3fe3494fe6ce8c85cf34",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "613929c4_d7551756",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2023-12-08T09:38:09Z",
+      "side": 1,
+      "message": "Running the precheck after ``rabbitmq-reset-state``, but before ``upgrade``, would fail as there will be no queues. I\u0027ve instead proposed to still skip the rabbitmq-ha-precheck beforehand, so that the rest of the prechecks run before the upgrade; but also that we run the rabbitmq-ha-precheck after the upgrade. This will therefore ensure that all queues have been recreated as quorum during ``upgrade``.\n\nDoes this capture what you want from running the precheck?",
+      "parentUuid": "2d5f74ab_bb696a79",
+      "revId": "69dd6d80eb784f30e10b3fe3494fe6ce8c85cf34",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
