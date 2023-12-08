@@ -93,6 +93,23 @@
     dest: "{{ node_config_directory }}/nova-api/nova-api-wsgi.conf"
     mode: "0660"
   become: true
+  when:
+    - inventory_hostname in groups["nova-api"]
+    - nova_services["nova-api"].enabled | bool
+    - nova_api_wsgi_provider == "apache"
+  notify:
+    - "Restart nova-api container"
+
+- name: Copying over nova-api-gunicorn.conf.py
+  template:
+    src: "nova-api-gunicorn.conf.py.j2"
+    dest: "{{ node_config_directory }}/nova-api/nova-api-gunicorn.conf.py"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups["nova-api"]
+    - nova_services["nova-api"].enabled | bool
+    - nova_api_wsgi_provider == "gunicorn"
   when: service | service_enabled_and_mapped_to_host
   notify:
     - "Restart nova-api container"
