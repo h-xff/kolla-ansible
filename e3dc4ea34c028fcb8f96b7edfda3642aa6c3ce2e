@@ -16,6 +16,24 @@
       "message": "Use a different name for the network, as it apparently already exists.\n\n```\nopenstack subnet create --subnet-range 192.168.1.0/24 --network demo-net --gateway 192.168.1.1 demo-subnet\nMore than one Network exists with the name \u0027demo-net\u0027.\n```\n\nActually, I would recommend adding a set prefix such as `trove-test` to all openstack elements being created to avoid these kind of errors on the Zuul jobs:\n```\ndemo-subnet ----\u003e trove-test-demo-subnet\nrouter01 ----\u003e trove-test-router01\n```\n\netc...",
       "revId": "e3dc4ea34c028fcb8f96b7edfda3642aa6c3ce2e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56b0ceea_d44ee8aa",
+        "filename": "tests/test-trove.sh",
+        "patchSetId": 34
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 26285
+      },
+      "writtenOn": "2023-12-08T00:59:22Z",
+      "side": 1,
+      "message": "Hi， i don\u0027t know what\u0027s wrong with the CI.  from Wednesday， this job started to failed create resource. In this test, docker still failed to  create the registry container. the ERROR message is : trove_test_registry is already used by container. however,  i can ensure that trove_test_registry is only created by this script. So i infer that maybe we run this script twice somehow?\n\nsudo docker run -d --net\u003dhost -e REGISTRY_HTTP_ADDR\u003d0.0.0.0:16400 --restart\u003dalways --name trove_test_registry registry:2\ndocker: Error response from daemon: Conflict. The container name \"/trove_test_registry\" is already in use by container \"6ee221662f19b2c06c0c99ad532a17966434bfabfda4d31f7248627d3428d339\". You have to remove (or rename) that container to be able to reuse that name.\nSee \u0027docker run --help\u0027.",
+      "parentUuid": "1185d64e_eb3e7a95",
+      "revId": "e3dc4ea34c028fcb8f96b7edfda3642aa6c3ce2e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
