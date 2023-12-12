@@ -1,0 +1,8 @@
+---
+- name: Setup OpenStack clients
+  pip:
+    name: "{{ item.package }}"
+    virtualenv: "~/openstackclient-venv"
+    virtualenv_command: "python3 -m venv"
+  when: item.enabled
+  loop: "{{ openstack_clients_pip_packages }}"
