@@ -1,0 +1,33 @@
+---
+
+openstack_clients_pip_packages:
+  - package: python-openstackclient
+    enabled: true
+  - package: python-heatclient
+    enabled: true
+  - package: python-zunclient
+    enabled: "{{ scenario == 'zun' }}"
+  - package: python-ironicclient
+    enabled: "{{ scenario == 'ironic' }}"
+  - package: python-ironic-inspector-client
+    enabled: "{{ scenario == 'ironic' }}"
+  - package: python-designateclient
+    enabled: "{{ scenario == 'magnum' }}"
+  - package: python-magnumclient
+    enabled: "{{ scenario == 'magnum' }}"
+  - package: python-troveclient
+    enabled: "{{ scenario == 'magnum' }}"
+  - package: python-octaviaclient
+    enabled: "{{ scenario in ['octavia', 'ovn'] }}"
+  - package: python-masakariclient
+    enabled: "{{ scenario == 'masakari' }}"
+  - package: python-tackerclient
+    enabled: "{{ scenario == 'scenario_nfv' }}"
+  - package: python-barbicanclient
+    enabled: "{{ scenario == 'scenario_nfv' }}"
+  - package: python-mistralclient
+    enabled: "{{ scenario == 'scenario_nfv' }}"
+
+openstack_clients_venv_base: "/home/zuul"
+openstack_clients_venv_name: "{{ ansible_user_dir }}"
+openstack_clients_venv_path: "{{ openstack_clients_venv_base }}/{{ openstack_clients_venv_name }}"
