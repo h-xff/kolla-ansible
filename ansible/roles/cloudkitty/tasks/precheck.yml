@@ -24,3 +24,13 @@
   when:
     - container_facts['cloudkitty_api'] is not defined
     - inventory_hostname in groups['cloudkitty-api']
+
+- name: Fail when Elasticsearch is used as storage backend
+  fail:
+    msg: >
+      CloudKitty is configured to use Elasticsearch as storage backend, which
+      is not supported by Kolla Ansible anymore. Please change
+      the cloudkitty_storage_backend variable to 'opensearch'.
+  run_once: True
+  when:
+    - cloudkitty_storage_backend == "elasticsearch"
