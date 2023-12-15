@@ -8,6 +8,8 @@ set -o pipefail
 export PYTHONUNBUFFERED=1
 
 function prepare_images {
+<<<<<<< PATCH SET (a13773 CI: Template out kolla-build.conf using Ansible role)
+=======
     if [[ "${BUILD_IMAGE}" == "False" ]]; then
         return
     fi
@@ -85,6 +87,7 @@ engine = ${CONTAINER_ENGINE}
 gate = ${GATE_IMAGES}
 EOF
 
+>>>>>>> BASE      (da337b Merge "reno: Update master for unmaintained/2023.1")
     sudo mkdir -p /tmp/logs/build
     sudo mkdir -p /opt/kolla_registry
 
