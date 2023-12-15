@@ -16,14 +16,19 @@ copy_logs() {
         exit 1
     fi
 
-    cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
-    cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    if [ -r "${VOLUMES_DIR}/kolla_logs" ]; then
+        cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
+    fi
+
+    if [ -r "/etc/kolla" ]; then
+        cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    fi
     # Don't save the IPA images.
-    rm ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
+    rm -f ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
     mkdir ${LOG_DIR}/system_configs/
     cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,systemd} ${LOG_DIR}/system_configs/
     # copy docker configs if used
-    if [ "$CONTAINER_ENGINE" = "docker" ]; then
+    if [ "$CONTAINER_ENGINE" = "docker" && -r "/etc/docker" ]; then
         cp -rL /etc/docker/ ${LOG_DIR}/system_configs/
     fi
     # Remove /var/log/kolla link to not double the data uploaded
