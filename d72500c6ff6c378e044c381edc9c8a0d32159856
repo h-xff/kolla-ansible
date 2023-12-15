@@ -90,6 +90,24 @@
       "message": "2 things to handle:\n\n1) It should only be set for ceph-volume.\n2) It should be set per cluster. Let\u0027s not assume that all cinder-volumes belong to the same cluster and instead let users decide per host. Do not get me wrong: I think that most of the time it will be the same cluster (with Ceph only at least). However, let\u0027s not wreak havoc if it is not the case. Also, notice this turns on clustering for *all backends*. I.e., enabling Ceph suddenly makes other backends try active-active HA only to fail (see https://review.opendev.org/c/openstack/kolla-ansible/+/847352). Also, other backends than Ceph might benefit from this setting (netapp, pure). I suggest we only document the way to get active-active HA and not force it on users at all. WDYT?",
       "revId": "d72500c6ff6c378e044c381edc9c8a0d32159856",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab50b730_56ae3bdd",
+        "filename": "ansible/roles/cinder/templates/cinder.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-15T10:14:04Z",
+      "side": 1,
+      "message": "\u003e  I suggest we only document the way to get active-active HA and not force it on users at all. WDYT?\n\nno, imho cinder should be HA by default, improving operational reliability when once cinder server fails.\n\nwe use the canonical cluster name \"ceph\" as well in other places, see:\n\nhttps://github.com/openstack/kolla-ansible/blob/583f884f1a6fe216b2fa84dd64beb63f1616c647/ansible/roles/cinder/defaults/main.yml#L270-L271\n\nI don\u0027t really understand 1), can you expand on that?\n\nregarding 2):\n\n\u003e  Let\u0027s not assume that all cinder-volumes belong to the same cluster and instead let users decide per host\n\ndo you meant to say let users decide per cluster?\n\nI also disagree to make this change larger by adding other storage backends.\n\nplease provide separate patches for other backends if your care about them.\n\nthis keeps git history clean and we can easily revert things if problems arise only in certain backend configurations.\n\nfor the record I\u0027m very much in favor to add also support for other backends, just not in the same changeset.",
+      "parentUuid": "f44a99d5_190726c2",
+      "revId": "d72500c6ff6c378e044c381edc9c8a0d32159856",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
