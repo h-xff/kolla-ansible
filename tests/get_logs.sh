@@ -16,18 +16,26 @@ copy_logs() {
         exit 1
     fi
 
-    cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
-    cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    if [ -r "${VOLUMES_DIR}/kolla_logs" ]; then
+        cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
+    fi
+
+    if [ -r "/etc/kolla" ]; then
+        cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    fi
     # Don't save the IPA images.
-    rm ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
+    rm -f ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
     mkdir ${LOG_DIR}/system_configs/
     cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,systemd} ${LOG_DIR}/system_configs/
     # copy docker configs if used
-    if [ "$CONTAINER_ENGINE" = "docker" ]; then
+    if [ "$CONTAINER_ENGINE" = "docker" -a -d "/etc/docker" ]; then
         cp -rL /etc/docker/ ${LOG_DIR}/system_configs/
     fi
     # Remove /var/log/kolla link to not double the data uploaded
-    unlink /var/log/kolla
+    if [ -d "/var/log/kolla" ]; then
+        unlink /var/log/kolla
+    fi
+    mkdir ${LOG_DIR}/system_logs/
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
 
 
@@ -101,11 +109,13 @@ copy_logs() {
     ps -eo user,pid,ppid,lwp,%cpu,%mem,size,rss,cmd > ${LOG_DIR}/system_logs/ps.txt
 
     # container engine related information
-    (${CONTAINER_ENGINE} info &&
-    ${CONTAINER_ENGINE} images &&
-    ${CONTAINER_ENGINE} ps -a &&
-    ${CONTAINER_ENGINE} network ls &&
-    ${CONTAINER_ENGINE} inspect $(${CONTAINER_ENGINE} ps -aq)) > ${LOG_DIR}/system_logs/${CONTAINER_ENGINE}-info.txt
+    if [ -x "$(command -v ${CONTAINER_ENGINE})" ]; then
+        (${CONTAINER_ENGINE} info &&
+        ${CONTAINER_ENGINE} images &&
+        ${CONTAINER_ENGINE} ps -a &&
+        ${CONTAINER_ENGINE} network ls &&
+        ${CONTAINER_ENGINE} inspect $(${CONTAINER_ENGINE} ps -aq)) > ${LOG_DIR}/system_logs/${CONTAINER_ENGINE}-info.txt
+    fi
 
     # save dbus services
     dbus-send --system --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.ListNames > ${LOG_DIR}/system_logs/dbus-services.txt
