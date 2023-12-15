@@ -37,6 +37,7 @@
       neutron_tenant_network_prefix_length: "24"
       previous_release: "2023.2"
       scenario: core
+      scenario_images_core: "^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^heat,^placement"
       tls_enabled: false
       virt_type: qemu
 
@@ -108,6 +109,7 @@
       - ^tests/test-bifrost.sh
     vars:
       scenario: bifrost
+      scenario_images_core: "^bifrost"
 
 - job:
     name: kolla-ansible-ironic-base
@@ -125,6 +127,7 @@
       - openstack/tenks
     vars:
       scenario: ironic
+      scenario_images_extra: ",^dnsmasq,^ironic,^iscsid"
 
 - job:
     name: kolla-ansible-zun-base
@@ -139,6 +142,7 @@
       - ^tests/test-dashboard.sh
     vars:
       scenario: zun
+      scenario_images_extra: ",^zun,^kuryr,^etcd,^cinder,^iscsid"
 
 - job:
     name: kolla-ansible-swift-base
@@ -154,6 +158,7 @@
       - ^tests/test-swift.sh
     vars:
       scenario: swift
+      scenario_images_extra: ",^swift"
 
 - job:
     name: kolla-ansible-cephadm-base
@@ -161,6 +166,7 @@
     voting: false
     vars:
       scenario: cephadm
+      scenario_images_extra: ",^cinder,^etcd"
 
 - job:
     name: kolla-ansible-magnum-base
@@ -173,6 +179,7 @@
       - ^tests/test-magnum.sh
     vars:
       scenario: magnum
+      scenario_images_extra: ",^designate,^magnum,^trove"
 
 - job:
     name: kolla-ansible-octavia-base
@@ -185,6 +192,7 @@
       - ^tests/test-octavia.sh
     vars:
       scenario: octavia
+      scenario_images_extra: ",^redis,^octavia"
 
 - job:
     name: kolla-ansible-masakari-base
@@ -198,6 +206,7 @@
       - ^tests/test-dashboard.sh
     vars:
       scenario: masakari
+      scenario_images_extra: ",^masakari,^hacluster"
 
 - job:
     name: kolla-ansible-mariadb-base
@@ -209,6 +218,7 @@
       - ^tests/test-mariadb.sh
     vars:
       scenario: mariadb
+      scenario_images_core: "^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb"
 
 - job:
     name: kolla-ansible-scenario-nfv-base
@@ -221,6 +231,7 @@
       - ^tests/test-dashboard.sh
     vars:
       scenario: scenario_nfv
+      scenario_images_extra: ",^aodh,^tacker,^mistral,^redis,^barbican"
 
 - job:
     name: kolla-ansible-cells-base
@@ -232,6 +243,7 @@
       - ^tests/test-core-openstack.sh
     vars:
       scenario: cells
+      scenario_images_extra: ",^proxysql"
 
 - job:
     name: kolla-ansible-ovn-base
@@ -244,6 +256,7 @@
       - ^tests/test-core-openstack.sh
     vars:
       scenario: ovn
+      scenario_images_extra: ",^redis,^octavia,^ovn"
 
 - job:
     name: kolla-ansible-prometheus-opensearch-base
@@ -254,6 +267,7 @@
       - ^tests/test-prometheus-opensearch.sh
     vars:
       scenario: prometheus-opensearch
+      scenario_images_core: "^cron,^fluentd,^grafana,^haproxy,^keepalived,^kolla-toolbox,^mariadb,^memcached,^opensearch,^prometheus,^rabbitmq"
 
 - job:
     name: kolla-ansible-venus-base
@@ -265,6 +279,7 @@
       - ^tests/test-venus.sh
     vars:
       scenario: venus
+      scenario_images_core: "^cron,^opensearch,^fluentd,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^rabbitmq,^venus"
 
 - job:
     name: kolla-ansible-hashi-vault-base
@@ -307,6 +322,7 @@
       - ^tests/deploy.sh
     vars:
       scenario: lets-encrypt
+      scenario_images_extra: ",^letsencrypt,^haproxy"
       tls_enabled: true
       le_enabled: true
 
@@ -320,3 +336,4 @@
       - ^tests/test-skyline.sh
     vars:
       scenario: skyline
+      scenario_images_extra: ",^skyline"

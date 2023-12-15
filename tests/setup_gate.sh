@@ -8,6 +8,8 @@ set -o pipefail
 export PYTHONUNBUFFERED=1
 
 function prepare_images {
+<<<<<<< PATCH SET (7f28c7 WIP: CI: Template out kolla-build.conf using role)
+=======
     if [[ "${BUILD_IMAGE}" == "False" ]]; then
         return
     fi
@@ -85,6 +87,7 @@ engine = ${CONTAINER_ENGINE}
 gate = ${GATE_IMAGES}
 EOF
 
+>>>>>>> BASE      (86873f Merge "fix confusing jammy upgrade docs")
     sudo mkdir -p /tmp/logs/build
     sudo mkdir -p /opt/kolla_registry
 
