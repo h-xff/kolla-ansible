@@ -8,6 +8,8 @@ set -o pipefail
 export PYTHONUNBUFFERED=1
 
 function prepare_images {
+<<<<<<< PATCH SET (d48a30 CI: Template out kolla-build.conf using Ansible role)
+=======
     if [[ "${BUILD_IMAGE}" == "False" ]]; then
         return
     fi
@@ -93,6 +95,7 @@ EOF
 gate = ${GATE_IMAGES}
 EOF
 
+>>>>>>> BASE      (a9f5c2 Merge "Fix RabbitMQ version check always getting skipped")
     sudo mkdir -p /tmp/logs/build
     sudo mkdir -p /opt/kolla_registry
 
