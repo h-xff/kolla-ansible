@@ -41,6 +41,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "44b1d92f_c36347f4",
+        "filename": "ansible/roles/prechecks/tasks/service_checks.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-18T17:46:16Z",
+      "side": 1,
+      "message": "this is a cherry pick, please raise this on master branch, where this already got merged. so either please open a new bug report or propose a patch.",
+      "parentUuid": "35907bcb_f2a9836d",
+      "range": {
+        "startLine": 67,
+        "startChar": 2,
+        "endLine": 67,
+        "endChar": 6
+      },
+      "revId": "f39cfcafe8a7aee4a419dd02b6856fb3fcb71ff8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "601d1b6e_a0728be8",
@@ -54,6 +78,24 @@
       "writtenOn": "2023-12-18T15:23:05Z",
       "side": 1,
       "message": "Logic could be simpler:\n\n```\n- (om_enable_rabbitmq_high_availability | bool) \u003d\u003d (om_enable_rabbitmq_quorum_queues | bool)\n```",
+      "revId": "f39cfcafe8a7aee4a419dd02b6856fb3fcb71ff8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1be0239e_f08496d3",
+        "filename": "ansible/roles/prechecks/tasks/service_checks.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-18T17:46:16Z",
+      "side": 1,
+      "message": "no, it was implemented this way before in master, and applies to master this way. but not to this backport.\n\nthis backport needs to really ensure that only one of these is set by the user, your variant evaluates also as true if both are false.\n\nBut both being false is fine on older releases, so we can\u0027t fail on that.\n\nNeverthelesse the check was still wrong, doing classical XOR which also fails if both are false, I have adjusted the code accordingly to only fail if both are set to true.",
+      "parentUuid": "601d1b6e_a0728be8",
       "revId": "f39cfcafe8a7aee4a419dd02b6856fb3fcb71ff8",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
