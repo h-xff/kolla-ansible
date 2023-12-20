@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a20845cb_1dac1001",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-20T11:03:16Z",
+      "side": 1,
+      "message": "so to answer this somehow, regarding feature overlap:\n\nshellcheck does not report the following errors, so it might be worthwhile to still run `bashate`:\n\n- E001: check that lines do not end with trailing whitespace\n- E002: ensure that indents are only spaces, and not hard tabs\n- E003: ensure all indents are a multiple of 4 spaces (a consequence of E002 imho)\n- E004: file did not end with a newline\n- E005: file does not begin with #! or have a .sh prefix (I don\u0027t understand this check, honestly.)\n- E006: check for lines longer than 79 columns\n\nWhat shellcheck actually fixes can be seen in this very changeset.\n\nI would say that bashate mostly focuses on cosmetic/readability stuff like line length, tabs vs spaces, trailing whitespaces etc.\n\nwhile these are nice checks to have to enforce consistency, these do unfortunately nothing to prevent the most common bash pitfalls I stumbled over in over 12 years of coding in bash which result in actual bugs and incorrect code in the wild that does not do what it is supposed to do:\n\n- double quoting to prevent word splitting of variables that may contain spaces\n- actual syntax checks and detection of a lot of common wrong stuff\n- detection of inefficient and brittle coding style like parsing the output of \"ls\" where better alternatives exist (e.g. find .. -exec).\n- provides links to actual examples on how to fix your code\n\nfor the full list of checks, see the wiki, it\u0027s way to long to go over it here one by one:\nhttps://www.shellcheck.net/wiki/\n\nof course we can, and I already did, silence some warnings, because as with every linter not every warning makes sense everywhere.",
+      "parentUuid": "297d81a9_45779609",
+      "revId": "808bdff7b99b5556d27c7709bc88b5b96a333698",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dd314e48_d944745a",
         "filename": "lint-requirements.txt",
         "patchSetId": 2
