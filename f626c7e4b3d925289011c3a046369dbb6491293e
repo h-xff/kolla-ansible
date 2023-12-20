@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa2491fa_e3f5a13f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-20T11:40:20Z",
+      "side": 1,
+      "message": "caching",
+      "range": {
+        "startLine": 13,
+        "startChar": 7,
+        "endLine": 13,
+        "endChar": 14
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "14c463a1_5cf56522",
@@ -14,6 +37,46 @@
       "writtenOn": "2023-12-20T11:21:39Z",
       "side": 1,
       "message": "This will need a release note that mentions the new option. Likely also having a job that verifies the functionality would be good, maybe amending an existing job to use redis would be easiest.",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ecd7ec43_25b63cb3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-20T11:40:20Z",
+      "side": 1,
+      "message": "Thanks for your contribution!\n\nSo, I have mainly two questions and some opinions:\n\n1. Why not use redis via the established oslo_cache backend? It seems to support TLS as well, at least that is what I read from the oslo docs.\n\nIs oslo_cache somehow lacking in any regard?\n\nI would have expected this reasoning in the commit message or in updated documentation in the changeset to be honest.\n\n2. Why use a dedicated role for caching, that interacts with every other role?\n\nThis complicates things imho unnecessarily.\n\nI don\u0027t think it\u0027s idiomatic to directly reference a file inside role \"a\" from role \"b\". if they have some kind of dependency this should be clearly spelled out in the code, e.g. by including the role in the other role.\n\nI checked our codebase and we do not do this anywhere, afaik.\n\nHowever I think it is not necessary to introduce a new role here at all, the single file inside this role is the `cache.conf.j2` template, there are no tasks, nothing else.\n\nSo I think it would be better to adjust each individual service template with the necessary lines to adjust for the redis cache.\n\nThis has the advantage that the roles are as self contained as possible and dependencies are clearly spelled out in the code.\n\nAlso this cache role can\u0027t be triggered independently anyway, because it has no tasks or triggers/handlers associated with it. It doesn\u0027t do anything.\n\nSo, tl;dr:\n\n1. I think this does not need a separate role\n2. I think this should use oslo_cache for all backends and if this is not possible it needs to explain why.\n\nPS: This is also missing release notes and possibly updated documentation on how to configure caching in kolla-ansible.",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7f7293c_247cafce",
+        "filename": "ansible/roles/cache/templates/cache.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-20T11:40:20Z",
+      "side": 1,
+      "message": "what is the reason to use dogpile directly here?\n`oslo_cache` seems to support redis: https://docs.openstack.org/oslo.cache/latest/configuration/index.html#cache.backend\n\na uniform way to access all caches would be preferential, don\u0027t you think?",
+      "range": {
+        "startLine": 4,
+        "startChar": 10,
+        "endLine": 4,
+        "endChar": 29
+      },
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -48,6 +111,29 @@
       "writtenOn": "2023-12-20T11:21:39Z",
       "side": 1,
       "message": "I\u0027m not sure yet how to resolve this, but using \"..\" in a path seems very ugly to me",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "16e9be1b_04385564",
+        "filename": "ansible/roles/ceilometer/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-20T11:40:20Z",
+      "side": 1,
+      "message": "I don\u0027t think this is the idiomatic way to include templates from different roles.\n\neither use `include_role`  (https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_role_module.html) and let the role handle the templating or maybe put the caching config template in the ceilometer role itself.\n\nI\u0027m actually not sure which approach is better here.",
+      "range": {
+        "startLine": 202,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 2
+      },
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
