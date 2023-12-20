@@ -1,9 +1,6 @@
 ---
-{% if ansible_os_family == 'Debian' or ansible_facts.distribution == "openEuler" %}
-# Force the use of python3 on Debian, Ubuntu and openEuler remote hosts. These distros
-# typically have an unversioned Python interpreter which links to python2.7.
-ansible_python_interpreter: /usr/bin/python3
-{% endif %}
+ansible_python_interpreter: "{{ kolla_ansible_venv_path }}/bin/python"
+virtualenv: "{{ kolla_ansible_venv_path }}"
 
 # NOTE(yoctozepto): In CI it makes sense to always try to fail
 # as early as possible.
@@ -13,6 +10,7 @@ kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
+
 {% if container_engine == 'podman' %}
 podman_registry: "primary:4000"
 podman_registry_insecure: true
