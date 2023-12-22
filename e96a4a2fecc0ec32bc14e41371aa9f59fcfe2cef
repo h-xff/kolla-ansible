@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dfa64b96_29fdd5d7",
+        "filename": "tests/test-core-openstack.sh",
+        "patchSetId": 3
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-22T11:27:10Z",
+      "side": 1,
+      "message": "this seems like a race condition to me.\n\naccording to the docs[1]:\n\n\u003e By default, the openstack server resize command gives the guest operating system a chance to perform a controlled shutdown before the instance is powered off and the instance is resized. This behavior can be configured by the administrator but it can also be overridden on a per image basis using the os_shutdown_timeout image metadata setting. This allows different types of operating systems to specify how much time they need to shut down cleanly. See Useful image properties for details.\n\n\u003e Resizing can take some time. During this time, the instance status will be RESIZE\n\nSo shouldn\u0027t we first check for this? we imho also might need a loop, because the time needed for each step is not really static, is it?\n\n[1]: https://docs.openstack.org/nova/latest/user/resize.html",
+      "range": {
+        "startLine": 189,
+        "startChar": 3,
+        "endLine": 193,
+        "endChar": 6
+      },
+      "revId": "e96a4a2fecc0ec32bc14e41371aa9f59fcfe2cef",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
