@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d39a7b8e_52568f65",
+        "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-22T12:45:50Z",
+      "side": 1,
+      "message": "\u003e A change in passwords.yml would still have been applied to any config file where it is being referenced, leading to broken authentication, right? \n\nI don\u0027t quite understand this. Do you mean that auth is broken if the old unchanged password is referenced in configuration files that are not part of the k-a deployment?\n\nwouldn\u0027t that either be a bug in k-a or out of scope?\n\nWe could add a line with regards to that: \"If you have configured these credentials elsewhere outside of k-a, make sure to update these as well\".\n\nBut I\u0027m not sure if you are referring to that. I can\u0027t think of any other case where auth is broken though? If you change the passwords.yml and then reconfigure all passwords are updated, once for the live service and second on disk in the config files, no? What am I missing?",
+      "parentUuid": "b966d933_4f641494",
+      "revId": "5e44ff672ba3933e894c7d8ccf7852ba2d7e66d2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6f45db2d_7ff498e9",
         "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
         "patchSetId": 4
@@ -54,6 +72,47 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3d036cde_6daca655",
+        "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-22T12:45:50Z",
+      "side": 1,
+      "message": "I agree, don\u0027t know how I missed that.",
+      "parentUuid": "6f45db2d_7ff498e9",
+      "revId": "5e44ff672ba3933e894c7d8ccf7852ba2d7e66d2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "13790477_563f9f8b",
+        "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-22T12:45:50Z",
+      "side": 1,
+      "message": "nit: can be reverted",
+      "range": {
+        "startLine": 15,
+        "startChar": 19,
+        "endLine": 15,
+        "endChar": 31
+      },
+      "revId": "5e44ff672ba3933e894c7d8ccf7852ba2d7e66d2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "993f5f38_aff2b592",
         "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
         "patchSetId": 4
@@ -65,6 +124,24 @@
       "writtenOn": "2023-12-22T11:55:53Z",
       "side": 1,
       "message": "I\u0027m not sure whether repeating the same text in two sections is helpful. But I agree that having some kind of note in either section would be good. Sorry for writing this comment without having a good idea with how to resolve it, maybe someone else has better advice?",
+      "revId": "5e44ff672ba3933e894c7d8ccf7852ba2d7e66d2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ad068ff0_8e4a58af",
+        "filename": "releasenotes/notes/update-keystone-passwords-7507119213391652.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2023-12-22T12:45:50Z",
+      "side": 1,
+      "message": "Let me try:\n\"If credentials are updated in ``passwords.yml`` kolla-ansible is now able to update\nthese credentials in the keystone database and in the on disk config files.\n\nThe changes to ``passwords.yml`` are applied once ``kolla-ansible -i INVENTORY reconfigure`` has been run.\n\nIf you want to revert to the old behavior - credentials not automatically updating during reconfigure if they changed in ``passwords.yml`` - you can specify this by setting ``service_ks_update_password`` to ``on_create`` instead of ``always`` in your ``globals.yml``.\n\nThe same applies to the Magnum Trustee User, which has it\u0027s own setting ``magnum_update_keystone_passoword``. Set it to ``on_create`` to revert to the old behavior, the new default is ``always``.\n\nNotice that passwords are just changed if you change them in ``passwords.yml``. This\nmechanism is no complete solution for automatic credential rollover. No passwords are changed if you don\u0027t change them inside ``passwords.yml``.\n\"",
+      "parentUuid": "993f5f38_aff2b592",
       "revId": "5e44ff672ba3933e894c7d8ccf7852ba2d7e66d2",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
