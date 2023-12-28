@@ -27,13 +27,14 @@
         module_name: "os_keystone_endpoint"
         module_args:
           service: "{{ item.0.name }}"
-          url: "{{ item.1.url }}"
+          url: "{{ item.1.url | default(omit) }}"
           endpoint_interface: "{{ item.1.interface }}"
           region: "{{ service_ks_register_endpoint_region }}"
           region_name: "{{ service_ks_register_region_name }}"
           auth: "{{ service_ks_register_auth }}"
           interface: "{{ service_ks_register_interface }}"
           cacert: "{{ service_ks_cacert }}"
+          state: "{{ item.1.state | default(omit) }}"
       with_subelements:
         - "{{ service_ks_register_services }}"
         - endpoints
