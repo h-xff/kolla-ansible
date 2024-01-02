@@ -257,11 +257,27 @@
 
     - name: install kolla-ansible and dependencies
       vars:
+<<<<<<< HEAD   (357db5 Merge "Enable the Fluentd Plugin Systemd")
         ansible_core_version_min: "==2.14.*"
         ansible_core_version_max: "==2.15.*"
+=======
+        ansible_core_version_slurp: "==2.12.*"
+        ansible_core_version_min: "==2.13.*"
+        ansible_core_version_max: "==2.14.*"
+>>>>>>> CHANGE (b151af CI: Run slurp upgrade job (upgrade Y-A))
         # Test latest ansible version on Ubuntu, minimum supported on others.
         ansible_core_version_constraint: >-
+<<<<<<< HEAD   (357db5 Merge "Enable the Fluentd Plugin Systemd")
           {{ ansible_core_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_core_version_max }}
+=======
+          {{ ansible_core_version_slurp if is_slurp else ansible_core_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_core_version_max }}
+        ansible_version_slurp: "==5.*"
+        ansible_version_min: "==6.*"
+        ansible_version_max: "==7.*"
+        # Test latest ansible version on Ubuntu, minimum supported on others.
+        ansible_version_constraint: >-
+          {{ ansible_version_slurp if is_slurp else ansible_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_version_max }}
+>>>>>>> CHANGE (b151af CI: Run slurp upgrade job (upgrade Y-A))
       pip:
         extra_args: "-c {{ upper_constraints_file }}"
         name:
@@ -685,12 +701,34 @@
             new_requirements:
               collections: "{{ (old_requirements.collections | rejectattr('name', 'search', 'ansible-collection-kolla') | list) + [new_requirement] }}"
 
+        - name: upgrade ansible
+          vars:
+            ansible_core_version_min: "==2.13.*"
+            ansible_core_version_max: "==2.14.*"
+            # Test latest ansible version on Ubuntu, minimum supported on others.
+            ansible_core_version_constraint: >-
+              {{ ansible_core_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_core_version_max }}
+            ansible_version_min: "==6.*"
+            ansible_version_max: "==7.*"
+            # Test latest ansible version on Ubuntu, minimum supported on others.
+            ansible_version_constraint: >-
+              {{ ansible_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_version_max }}
+          pip:
+            extra_args: "-c {{ upper_constraints_file }}"
+            name:
+              - "{{ kolla_ansible_src_dir }}"
+              - "ansible-core{{ ansible_core_version_constraint }}"
+              - "ansible{{ ansible_version_constraint }}"
+              - "ara<1.0.0"
+            virtualenv: "{{ kolla_ansible_venv_path }}"
+
         - name: upgrade kolla-ansible
           pip:
             extra_args: "-c {{ upper_constraints_file }}"
             name:
               - "{{ kolla_ansible_src_dir }}"
             virtualenv: "{{ kolla_ansible_venv_path }}"
+
 
         - name: install Ansible collections
           shell: |

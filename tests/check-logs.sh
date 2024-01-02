@@ -92,7 +92,8 @@ fi
 
 for string in "${fluentchecks[@]}"; do
     fluentd_file=/tmp/logs/kolla/fluentd-errors.log
-    if check_fluentd_log_file_for_content $fluentd_log_file "$string" >/dev/null; then
+    # NOTE(mnasiadka): grep -v xinetd is for SLURP job only
+    if check_fluentd_log_file_for_content $fluentd_log_file "$string" | grep -v xinetd >/dev/null; then
         any_critical=1
         echo "$string" >> $fluentd_file
         check_fluentd_log_file_for_content $fluentd_log_file "$string" >> $fluentd_file

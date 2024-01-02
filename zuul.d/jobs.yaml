@@ -158,7 +158,23 @@
       tls_enabled: true
 
 - job:
+<<<<<<< HEAD   (357db5 Merge "Enable the Fluentd Plugin Systemd")
     name: kolla-ansible-debian-upgrade
+=======
+    name: kolla-ansible-rocky9-slurp-upgrade
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rocky9
+    timeout: 9000
+    vars:
+      base_distro: rocky
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: yoga
+      tls_enabled: true
+
+- job:
+    name: kolla-ansible-debian-bullseye-upgrade
+>>>>>>> CHANGE (b151af CI: Run slurp upgrade job (upgrade Y-A))
     parent: kolla-ansible-base
     nodeset: kolla-ansible-debian-bullseye
     timeout: 10800
@@ -183,6 +199,18 @@
       tls_enabled: true
 
 - job:
+    name: kolla-ansible-ubuntu-slurp-upgrade
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-jammy
+    timeout: 9000
+    vars:
+      base_distro: ubuntu
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: yoga
+      tls_enabled: true
+
+- job:
     name: kolla-ansible-rocky9-upgrade-cephadm
     parent: kolla-ansible-cephadm-base
     nodeset: kolla-ansible-rocky9-multi
@@ -192,6 +220,17 @@
       is_upgrade: yes
 
 - job:
+    name: kolla-ansible-rocky9-slurp-upgrade-cephadm
+    parent: kolla-ansible-cephadm-base
+    nodeset: kolla-ansible-rocky9-multi
+    timeout: 9000
+    vars:
+      base_distro: rocky
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: yoga
+
+- job:
     name: kolla-ansible-ubuntu-upgrade-cephadm
     parent: kolla-ansible-cephadm-base
     nodeset: kolla-ansible-jammy-multi
@@ -199,6 +238,18 @@
     vars:
       base_distro: ubuntu
       is_upgrade: yes
+      cephadm_use_package_from_distribution: true
+
+- job:
+    name: kolla-ansible-ubuntu-slurp-upgrade-cephadm
+    parent: kolla-ansible-cephadm-base
+    nodeset: kolla-ansible-jammy-multi
+    timeout: 9000
+    vars:
+      base_distro: ubuntu
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: yoga
       cephadm_use_package_from_distribution: true
 
 - job:
