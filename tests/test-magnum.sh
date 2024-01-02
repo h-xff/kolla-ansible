@@ -10,8 +10,33 @@ export PYTHONUNBUFFERED=1
 
 
 function test_magnum_clusters {
+    export FCOS_VERSION="39.20231119.3.0"
+    wget https://builds.coreos.fedoraproject.org/prod/streams/stable/builds/${FCOS_VERSION}/x86_64/fedora-coreos-${FCOS_VERSION}-openstack.x86_64.qcow2.xz
+    unxz fedora-coreos-${FCOS_VERSION}-openstack.x86_64.qcow2.xz
+    openstack image create --disk-format=qcow2 --container-format=bare --file=fedora-coreos-${FCOS_VERSION}-openstack.x86_64.qcow2 --property os_distro='fedora-coreos' fedora-coreos-latest
+    rm -f fedora-coreos-${FCOS_VERSION}-openstack.x86_64.qcow2.xz
     openstack coe cluster list
     openstack coe cluster template list
+    openstack coe cluster template create kubernetes-cluster-template --image fedora-coreos-latest --external-network public1 --dns-nameserver 8.8.8.8 --master-flavor m1.small --flavor m1.small --coe kubernetes
+    openstack coe cluster create kubernetes-cluster --cluster-template kubernetes-cluster-template --master-count 1 --node-count 1 --keypair mykey
+
+    local attempt
+    attempt=1
+    while [[ $(openstack coe cluster show kubernetes-cluster -f value -c status) != "CREATE_COMPLETE" ]]; do
+        if [[ $(openstack coe cluster show kubernetes-cluster -f value -c status) == "CREATE_FAILED" ]]; do
+            echo "Kubernetes cluster deployment failed"
+            return 1
+        else
+            echo "kubernetes-cluster deployment not finished yet"
+            openstack coe cluster show kubernetes-cluster
+            attempt=$((attempt+1))
+            if [[ $attempt -eq 28 ]]; then
+                echo "kubernetes-cluster deployment failed"
+                openstack coe cluster show kubernetes-cluster
+                return 1
+            fi
+            sleep 300
+    done
 }
 
 function test_trove {
