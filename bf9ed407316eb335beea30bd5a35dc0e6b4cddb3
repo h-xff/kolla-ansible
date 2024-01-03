@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b78af18_7841cb08",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-01-03T10:18:36Z",
+      "side": 1,
+      "message": "Hmm, I am just curious, why were we proposed /var/lib/neutron/kolla in the past instead of /var/lib/neutron ? \n\nThat means that on kolla based deployment there are data in /var/lib/neutron\n\n(neutron-l3-agent)[root@controller0 /]# ls -la /var/lib/neutron/\ntotal 36\ndrwxr-xr-x 1 neutron neutron 4096 Jan  3 09:50 .\ndrwxr-xr-x 1 root    root    4096 Oct  9 07:13 ..\ndrwxr-xr-x 3 neutron neutron 4096 Jan  3 09:50 .cache\ndrwxr-xr-x 3 neutron neutron 4096 Jan  3 09:50 dhcp\ndrwxr-xr-x 3 neutron neutron 4096 Jan  3 09:50 external\ndrwxr-xr-x 3 neutron neutron 4096 Jan  3 09:50 ha_confs\nsrwxr-xr-x 1 neutron neutron    0 Jan  3 09:50 keepalived-state-change\ndrwxr-xr-x 2 neutron neutron 4096 Jan  3 09:50 kolla\ndrwxr-xr-x 2 neutron neutron 4096 Jan  3 09:50 tmp\n(neutron-l3-agent)[root@controller0 /]# ls -la /var/lib/neutron/kolla/\ntotal 8\ndrwxr-xr-x 2 neutron neutron 4096 Jan  3 09:50 .\ndrwxr-xr-x 1 neutron neutron 4096 Jan  3 09:50 ..\nsrw-r--r-- 1 neutron neutron    0 Jan  3 09:50 metadata_proxy\n(neutron-l3-agent)[root@controller0 /]# \n\n\nSo, if we will change the configuration, data will be in /var/lib/neutron/kolla ... but why ? It should be enough to just remount to /var/lib/neutron ? As other services ? \n\nI think we should have two volumes, \n\n1. state path for neutron \n\nFrom config it\u0027s : \n\n#state_path \u003d /var/lib/neutron\n\n2. Metadata socket path \n\nFrom config it\u0027s \n\n#metadata_proxy_socket \u003d $state_path/metadata_proxy\n\n\nSooooo : \n\n1. Create and mount neutron state volume to /var/lib/neutron_state\n2. Set config to state_path \u003d /var/lib/neutron_state\n3. Mount socket volume to /var/lib/neutron_metadata\n4. Set config to metadata_proxy_socket \u003d /var/lib/neutron_metadata/metadata_proxy\n\nWhat do you think ?",
+      "revId": "bf9ed407316eb335beea30bd5a35dc0e6b4cddb3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
