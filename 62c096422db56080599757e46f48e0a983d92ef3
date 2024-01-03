@@ -1,0 +1,169 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "066d3f1c_f0e116de",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "Thanks for updating. I tested it and found some issues we need to fix.",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89c8e396_815ed22d",
+        "filename": "ansible/roles/prometheus/tasks/cleanup.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "We need to ensure that this cleanup happens /before/ the HAProxy service is reconfigured. Otherwise HAProxy will fail to start using the default port settings for HAProxy metrics. This is because the legacy exporter will be bound to the same port that the new metrics endpoint is trying to bind to when the HAProxy container is restarted.",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af2dae50_099f7273",
+        "filename": "ansible/roles/prometheus/tasks/cleanup.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "This is now `kolla_container:`",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8a25458b_719c78db",
+        "filename": "ansible/roles/prometheus/tasks/cleanup.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "Missing quotes around loadbalancer",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a7743a9_47c11626",
+        "filename": "ansible/roles/prometheus/tasks/cleanup.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "Missing quotes around loadbalancer",
+      "range": {
+        "startLine": 16,
+        "startChar": 35,
+        "endLine": 16,
+        "endChar": 47
+      },
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fcdd84fd_c9cc5267",
+        "filename": "releasenotes/notes/haproxy-metrics-endpoint-d62c0f34e29a10b2.yaml",
+        "patchSetId": 10
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "Instead we use the native support for Prometheus which is now built into HAProxy? We need to be very clear that the implementation has changed and it is not backwards compatible.",
+      "range": {
+        "startLine": 5,
+        "startChar": 35,
+        "endLine": 6,
+        "endChar": 33
+      },
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "39d1a690_85c408dd",
+        "filename": "releasenotes/notes/haproxy-metrics-endpoint-d62c0f34e29a10b2.yaml",
+        "patchSetId": 10
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "We cover this in the upgrade section so we should remove it here to avoid duplication.",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10e13057_ad9261ff",
+        "filename": "releasenotes/notes/haproxy-metrics-endpoint-d62c0f34e29a10b2.yaml",
+        "patchSetId": 10
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "Similar to above - we need to emphasise that the new built in metrics endpoint is not backwards compatible.\n\nAll users /must/ review any configuration which references the old metrics, because they are now provided by a new implementation. Even when a metric with the same name is provided by the new implementation, the labels can be different. Eg. new:\n\n`haproxy_frontend_sessions_total{proxy\u003d\"nova_api_front\"} 2`\n\nvs old:\n\n`haproxy_frontend_sessions_total{frontend\u003d\"nova_api_front\"} 2`",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "508bf1e7_767a507c",
+        "filename": "releasenotes/notes/haproxy-metrics-endpoint-d62c0f34e29a10b2.yaml",
+        "patchSetId": 10
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-01-03T13:14:47Z",
+      "side": 1,
+      "message": "I couldn\u0027t find a comparison of how the old metrics relate to the new implementation. Do you have a link?",
+      "revId": "62c096422db56080599757e46f48e0a983d92ef3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
