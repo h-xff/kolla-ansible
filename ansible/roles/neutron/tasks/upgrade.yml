@@ -6,3 +6,11 @@
 
 - include_tasks: legacy_upgrade.yml
   when: not neutron_enable_rolling_upgrade | bool
+
+# TODO(mnasiadka): Remove in 2025.1
+- name: Remove neutron_metadata_socket volume
+  kolla_container:
+    action: "remove_volume"
+    common_options: "{{ docker_common_options }}"
+    name: "neutron_metadata_socket"
+  become: true
