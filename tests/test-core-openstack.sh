@@ -185,7 +185,7 @@ function resize_instance {
     fi
 
     openstack server resize --flavor m2.tiny --wait ${name}
-    # If the status is not VERIFY_RESIZE, print info and exit 1
+    # If the status is not VERIFY_RESIZE, print info and exit 1.
     if [[ $(openstack server show ${name} -f value -c status) != "VERIFY_RESIZE" ]]; then
         echo "FAILED: Instance is not resized"
         openstack --debug server show ${name}
