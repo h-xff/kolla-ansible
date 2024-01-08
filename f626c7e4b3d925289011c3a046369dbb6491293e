@@ -24,6 +24,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "98b9d098_e88b5f58",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-01-08T08:56:14Z",
+      "side": 1,
+      "message": "Thanks for finding the typos, they will be corrected with next commit changes",
+      "parentUuid": "fa2491fa_e3f5a13f",
+      "range": {
+        "startLine": 13,
+        "startChar": 7,
+        "endLine": 13,
+        "endChar": 14
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "14c463a1_5cf56522",
@@ -83,6 +107,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e7aa6cf4_67526141",
+        "filename": "ansible/roles/cache/templates/cache.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-01-08T08:56:14Z",
+      "side": 1,
+      "message": "Thanks for the review.\nI am not sure what you mean by this, the only Redis backend I see there is `dogpile.cache.redis`. I cannot see `oslo_cache.redis` neither in docs you linked nor in the oslo_cache source code.\nHowever, I agree with the uniform way, perhaps we can add redis backend to oslo_cache library.",
+      "parentUuid": "b7f7293c_247cafce",
+      "range": {
+        "startLine": 4,
+        "startChar": 10,
+        "endLine": 4,
+        "endChar": 29
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9805edfc_94299333",
         "filename": "ansible/roles/cache/templates/cache.conf.j2",
         "patchSetId": 1
@@ -94,6 +142,24 @@
       "writtenOn": "2023-12-20T11:21:39Z",
       "side": 1,
       "message": "how is this supposed to work in a HA deployment?",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28132c50_21bf4ce6",
+        "filename": "ansible/roles/cache/templates/cache.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-01-08T08:56:14Z",
+      "side": 1,
+      "message": "good point, i\u0027ve used this for single node just for testing and forgot to replace it with real connection string. I will update that, thank you.",
+      "parentUuid": "9805edfc_94299333",
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -128,6 +194,48 @@
       "writtenOn": "2023-12-20T11:40:20Z",
       "side": 1,
       "message": "I don\u0027t think this is the idiomatic way to include templates from different roles.\n\neither use `include_role`  (https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_role_module.html) and let the role handle the templating or maybe put the caching config template in the ceilometer role itself.\n\nI\u0027m actually not sure which approach is better here.",
+      "range": {
+        "startLine": 202,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 2
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6ea575b8_13b01a91",
+        "filename": "ansible/roles/ceilometer/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-01-08T08:56:14Z",
+      "side": 1,
+      "message": "This was also mentioned by Sven, i am working on resolving that.",
+      "parentUuid": "eb484f53_cfa77008",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db47f62a_9c164262",
+        "filename": "ansible/roles/ceilometer/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-01-08T08:56:14Z",
+      "side": 1,
+      "message": "The reason I did separate template for caching is that we don\u0027t have to edit all the files when we need change to cache configuration, i.e. add TLS certificates in the future (Do not repeat yourself is a good coding habit)\nI will change it using `include_role`",
+      "parentUuid": "16e9be1b_04385564",
       "range": {
         "startLine": 202,
         "startChar": 0,
