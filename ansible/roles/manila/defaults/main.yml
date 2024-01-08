@@ -15,6 +15,7 @@ manila_services:
         external: false
         port: "{{ manila_api_port }}"
         listen_port: "{{ manila_api_listen_port }}"
+        tls_backend: "{{ manila_enable_tls_backend }}"
       manila_api_external:
         enabled: "{{ enable_manila }}"
         mode: "http"
@@ -22,6 +23,7 @@ manila_services:
         external_fqdn: "{{ manila_external_fqdn }}"
         port: "{{ manila_api_public_port }}"
         listen_port: "{{ manila_api_listen_port }}"
+        tls_backend: "{{ manila_enable_tls_backend }}"
   manila-scheduler:
     container_name: "manila_scheduler"
     group: "manila-scheduler"
@@ -107,7 +109,7 @@ manila_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 manila_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 manila_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 manila_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-manila_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ manila_api_port }}"]
+manila_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if manila_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ manila_api_port }}"]
 manila_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 manila_api_healthcheck:
   interval: "{{ manila_api_healthcheck_interval }}"
@@ -308,3 +310,8 @@ manila_cephfs_filesystem_name: ""
 ####################
 manila_glusterfs_share_layout: "layout_volume.GlusterfsVolumeMappedLayout"
 manila_glusterfs_nfs_server_type: "Gluster"
+
+####################
+# TLS
+####################
+manila_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
