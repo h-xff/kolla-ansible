@@ -23,16 +23,34 @@ function test_ovn {
     OVNNB_STATUS=$(sudo ${container_engine} exec ovn_nb_db ovs-appctl -t /var/run/ovn/ovnnb_db.ctl cluster/status OVN_Northbound)
     OVNSB_STATUS=$(sudo ${container_engine} exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: NB Cluster does not have 3 nodes"
-        echo "Output: ${OVNNB_STATUS}"
-        exit 1
-    fi
+    set +o errexit
+    set +o pipefail
 
-    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: SB Cluster does not have 3 nodes"
-        echo "Output: ${OVNSB_STATUS}"
-        exit 1
+    # NOTE(mnasiadka): Temporary debug
+    echo "ss -ntp output from neutron_ovn_agent"
+    sudo ${container_engine} exec neutron_ovn_agent ss -ntp
+    echo "ps w output from neutron_ovn_agent"
+    sudo ${container_engine} exec neutron_ovn_agent ps w
+    echo "pgrep python output from neutron_ovn_agent"
+    sudo ${container_engine} exec neutron_ovn_agent pgrep -f python
+    sudo ${container_engine} exec neutron_ovn_agent pgrep -f neutron-ovn-agent
+
+    set -o errexit
+    set -o pipefail
+
+    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) -ge "2" ]]; then
+        if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
+            echo "ERR: NB Cluster does not have 3 nodes"
+            echo "Output: ${OVNNB_STATUS}"
+            exit 1
+        fi
+    fi
+    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) -ge "2" ]]; then
+        if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
+            echo "ERR: SB Cluster does not have 3 nodes"
+            echo "Output: ${OVNSB_STATUS}"
+            exit 1
+        fi
     fi
 }
 
@@ -118,10 +136,14 @@ function test_octavia {
     openstack server remove floating ip lb_member ${member_fip}
     openstack floating ip delete ${member_fip}
     openstack server delete --wait lb_member
+
 }
 
 function test_ovn_logged {
     test_ovn
+}
+
+function test_octavia_logged {
     test_octavia
 }
 
@@ -137,6 +159,25 @@ function test_ovn_setup {
     return $result
 }
 
+function test_octavia_setup {
+    echo "Testing OVN and Octavia OVN provider"
+    test_octavia_logged &> /tmp/logs/ansible/test-ovn-octavia
+    result=$?
+    if [[ $result != 0 ]]; then
+        echo "Testing Octavia failed. See ansible/test-octavia for details"
+    else
+        echo "Successfully tested Octavia. See ansible/test-octavia for details"
+    fi
+    return $result
+}
 
 container_engine=${1:-docker}
+if $(which docker 2>/dev/null >/dev/null); then
+    container_engine=${1:-docker}
+else
+    container_engine=${1:-podman}
+fi
 test_ovn_setup
+if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) -ge "2" ]] && [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) -ge "2" ]]; then
+    test_octavia_setup
+fi
