@@ -13,7 +13,7 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO != "bifrost" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^heat,^placement"
+        GATE_IMAGES="^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^rabbitmq,^horizon,^heat,^placement,^redis,^octavia,^ovn"
     else
         GATE_IMAGES="bifrost"
     fi
@@ -55,6 +55,10 @@ function prepare_images {
 
     if [[ $SCENARIO == "ovn" ]]; then
         GATE_IMAGES+=",^redis,^octavia,^ovn"
+    fi
+
+    if [[ $SCENARIO == "openvswitch" ]]; then
+        GATE_IMAGES+=",^openvswitch"
     fi
 
     if [[ $SCENARIO == "mariadb" ]]; then
