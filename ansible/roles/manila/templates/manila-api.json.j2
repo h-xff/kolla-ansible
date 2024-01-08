@@ -6,6 +6,18 @@
             "dest": "/etc/manila/manila.conf",
             "owner": "manila",
             "perm": "0600"
+        },
+        {
+            "source": "/var/lib/kolla/config_files/manila-cert.pem",
+            "dest": "/etc/manila/manila-cert.pem",
+            "owner": "manila",
+            "perm": "0600"
+        },
+        {
+            "source": "/var/lib/kolla/config_files/manila-key.pem",
+            "dest": "/etc/manila/manila-key.pem",
+            "owner": "manila",
+            "perm": "0600"
         }{% if manila_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ manila_policy_file }}",
@@ -19,6 +31,10 @@
             "path": "/var/log/kolla/manila",
             "owner": "manila:manila",
             "recurse": true
+        },
+        {
+            "path": "/etc/manila",
+            "owner": "manila:manila"
         }
     ]
 }
