@@ -29,7 +29,7 @@
 
 - job:
     name: kolla-ansible-debian
-    parent: kolla-ansible-base
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-debian-bookworm
     vars:
       base_distro: debian
@@ -37,7 +37,7 @@
 
 - job:
     name: kolla-ansible-debian-podman
-    parent: kolla-ansible-base
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-debian-bookworm
     vars:
       base_distro: debian
@@ -148,8 +148,8 @@
       base_distro: ubuntu
 
 - job:
-    name: kolla-ansible-rocky9-upgrade
-    parent: kolla-ansible-base
+    name: kolla-ansible-rocky9-upgrade-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-rocky9
     timeout: 10800
     vars:
@@ -171,8 +171,8 @@
       tls_enabled: true
 
 - job:
-    name: kolla-ansible-debian-upgrade
-    parent: kolla-ansible-base
+    name: kolla-ansible-debian-upgrade-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-debian-bullseye
     timeout: 10800
     vars:
@@ -195,12 +195,12 @@
 
 - job:
     name: kolla-ansible-debian-upgrade-aarch64
-    parent: kolla-ansible-debian-upgrade
+    parent: kolla-ansible-debian-upgrade-ovn
     nodeset: kolla-ansible-debian-bullseye-aarch64
 
 - job:
-    name: kolla-ansible-ubuntu-upgrade
-    parent: kolla-ansible-base
+    name: kolla-ansible-ubuntu-upgrade-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-jammy
     timeout: 10800
     vars:
@@ -210,7 +210,7 @@
 
 - job:
     name: kolla-ansible-ubuntu-slurp-upgrade
-    parent: kolla-ansible-base
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-jammy
     timeout: 9000
     branches: master
@@ -266,8 +266,8 @@
       cephadm_use_package_from_distribution: true
 
 - job:
-    name: kolla-ansible-rocky9-upgrade-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-rocky9-upgrade
+    parent: kolla-ansible-base
     nodeset: kolla-ansible-rocky9-multi
     timeout: 10800
     vars:
@@ -275,8 +275,8 @@
       is_upgrade: yes
 
 - job:
-    name: kolla-ansible-debian-upgrade-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-debian-upgrade
+    parent: kolla-ansible-base
     nodeset: kolla-ansible-debian-bookworm-multi
     timeout: 10800
     vars:
@@ -284,8 +284,8 @@
       is_upgrade: yes
 
 - job:
-    name: kolla-ansible-ubuntu-upgrade-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-ubuntu-upgrade
+    parent: kolla-ansible-base
     nodeset: kolla-ansible-jammy-multi
     timeout: 10800
     vars:
@@ -449,22 +449,22 @@
       base_distro: rocky
 
 - job:
-    name: kolla-ansible-rocky9-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-rocky9-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-rocky9-multi
     vars:
       base_distro: rocky
 
 - job:
-    name: kolla-ansible-debian-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-debian-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-debian-bookworm-multi
     vars:
       base_distro: debian
 
 - job:
-    name: kolla-ansible-ubuntu-ovn
-    parent: kolla-ansible-ovn-base
+    name: kolla-ansible-ubuntu-ovs
+    parent: kolla-ansible-ovs-base
     nodeset: kolla-ansible-jammy-multi
     vars:
       base_distro: ubuntu
