@@ -319,7 +319,7 @@ ironic_tftp_interface_address: "{{ 'ironic_tftp' | kolla_address }}"
 # Valid options are [ openvswitch, ovn, linuxbridge, vmware_nsxv, vmware_nsxv3, vmware_nsxp, vmware_dvs ]
 # Do note linuxbridge is *EXPERIMENTAL* in Neutron since Zed and it requires extra tweaks to config to be usable.
 # For details, see: https://docs.openstack.org/neutron/latest/admin/config-experimental-framework.html
-neutron_plugin_agent: "openvswitch"
+neutron_plugin_agent: "ovn"
 
 # Valid options are [ internal, infoblox ]
 neutron_ipam_driver: "internal"
@@ -1153,7 +1153,7 @@ neutron_dnsmasq_dns_servers: "1.1.1.1,8.8.8.8,8.8.4.4"
 neutron_legacy_iptables: "no"
 
 # Enable distributed floating ip for OVN deployments
-neutron_ovn_distributed_fip: "no"
+neutron_ovn_distributed_fip: "yes"
 
 neutron_internal_endpoint: "{{ neutron_internal_fqdn | kolla_url(internal_protocol, neutron_server_port) }}"
 neutron_public_endpoint: "{{ neutron_external_fqdn | kolla_url(public_protocol, neutron_server_public_port) }}"
@@ -1168,7 +1168,7 @@ neutron_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 neutron_ovn_availability_zones: []
 
 # Enable OVN agent
-neutron_enable_ovn_agent: "no"
+neutron_enable_ovn_agent: "yes"
 
 #######################
 # Nova options
