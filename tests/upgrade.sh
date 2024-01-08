@@ -29,7 +29,7 @@ function upgrade {
     if [[ $SCENARIO == "masakari" ]]; then
         SERVICE_TAGS+=",masakari"
     fi
-    if [[ $SCENARIO == "ovn" ]] || [[ $SCENARIO == "octavia" ]]; then
+    if [[ $SCENARIO == "octavia" ]]; then
         SERVICE_TAGS+=",octavia"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
