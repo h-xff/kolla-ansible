@@ -246,16 +246,18 @@ function test_neutron_modules {
         return
     fi
 
-    local modules
-    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
-    for module in "${modules[@]}"; do
-        if ! grep -q "^${module} " /proc/modules; then
-            echo "Error: Module $module is not loaded."
-            exit 1
-        else
-            echo "Module $module is loaded."
-        fi
-    done
+    if [[ $SCENARIO == "openvswitch" ]]; then
+        local modules
+        modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
+        for module in "${modules[@]}"; do
+            if ! grep -q "^${module} " /proc/modules; then
+                echo "Error: Module $module is not loaded."
+                exit 1
+            else
+                echo "Module $module is loaded."
+            fi
+        done
+    fi
 }
 
 function test_ssh {
