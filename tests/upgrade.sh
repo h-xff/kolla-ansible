@@ -29,8 +29,8 @@ function upgrade {
     if [[ $SCENARIO == "masakari" ]]; then
         SERVICE_TAGS+=",masakari"
     fi
-    if [[ $SCENARIO == "ovn" ]] || [[ $SCENARIO == "octavia" ]]; then
-        SERVICE_TAGS+=",octavia"
+    if [[ $SCENARIO == "openvswitch" ]]; then
+        SERVICE_TAGS="heat,keystone,neutron,nova"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
         SERVICE_TAGS+=",magnum,designate"
