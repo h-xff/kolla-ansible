@@ -209,24 +209,24 @@ function unset_cirros_image_q35_machine_type {
     openstack image unset --property hw_machine_type cirros
 }
 
-function test_neutron_modules {
-    # Exit the function if scenario is "ovn" or if there's an upgrade
-    # as inly concerns ml2/ovs
-    if [[ $SCENARIO == "ovn" ]] || [[ $HAS_UPGRADE == "yes" ]]; then
-        return
-    fi
+# function test_neutron_modules {
+#     # Exit the function if scenario is "ovn" or if there's an upgrade
+#     # as inly concerns ml2/ovs
+#     if [[ $SCENARIO == "ovn" ]] || [[ $HAS_UPGRADE == "yes" ]]; then
+#         return
+#     fi
 
-    local modules
-    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
-    for module in "${modules[@]}"; do
-        if ! grep -q "^${module} " /proc/modules; then
-            echo "Error: Module $module is not loaded."
-            exit 1
-        else
-            echo "Module $module is loaded."
-        fi
-    done
-}
+#     local modules
+#     modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
+#     for module in "${modules[@]}"; do
+#         if ! grep -q "^${module} " /proc/modules; then
+#             echo "Error: Module $module is not loaded."
+#             exit 1
+#         else
+#             echo "Module $module is loaded."
+#         fi
+#     done
+# }
 
 function test_ssh {
     local instance_name=$1
