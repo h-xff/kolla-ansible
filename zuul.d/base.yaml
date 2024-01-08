@@ -43,7 +43,7 @@
 
 - job:
     parent: kolla-ansible-variables
-    name: kolla-ansible-base
+    name: kolla-ansible-ovs-base
     pre-run: tests/pre.yml
     run: tests/run.yml
     post-run: tests/post.yml
@@ -72,6 +72,22 @@
     roles:
       - zuul: zuul/zuul-jobs
       - zuul: openstack/kolla
+    vars:
+      neutron_plugin_agent: "openvswitch"
+      scenario: openvswitch
+
+- job:
+    name: kolla-ansible-scenario-base
+    parent: kolla-ansible-ovs-base
+    files:
+      - ^requirements-core.yml
+      - ^ansible/roles/(neutron|octavia|openvswitch|ovn-controller|ovn-db)/
+      - ^tests/templates/(inventory|globals-default.j2)
+      - ^tests/test-ovn.sh
+      - ^tests/test-core-openstack.sh
+      - ^tests/reconfigure.sh
+    vars:
+      scenario: ovn
 
 - job:
     parent: kolla-ansible-base
@@ -93,7 +109,7 @@
 
 - job:
     name: kolla-ansible-ipv6-base
-    parent: kolla-ansible-base
+    parent: kolla-ansible-ovs-base
     voting: false
     vars:
       api_network_prefix: "fd::"
@@ -161,7 +177,7 @@
 
 - job:
     name: kolla-ansible-cephadm-base
-    parent: kolla-ansible-base
+    parent: kolla-ansible-scenario-base
     voting: false
     vars:
       scenario: cephadm
