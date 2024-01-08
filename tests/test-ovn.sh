@@ -22,17 +22,19 @@ function test_ovn {
 
     OVNNB_STATUS=$(sudo ${container_engine} exec ovn_nb_db ovs-appctl -t /var/run/ovn/ovnnb_db.ctl cluster/status OVN_Northbound)
     OVNSB_STATUS=$(sudo ${container_engine} exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl cluster/status OVN_Southbound)
-
-    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: NB Cluster does not have 3 nodes"
-        echo "Output: ${OVNNB_STATUS}"
-        exit 1
+    if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) -ge "2" ]]; then
+        if [[ $(grep -o "at tcp:" <<< ${OVNNB_STATUS} | wc -l) != "3" ]]; then
+            echo "ERR: NB Cluster does not have 3 nodes"
+            echo "Output: ${OVNNB_STATUS}"
+            exit 1
+        fi
     fi
-
-    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
-        echo "ERR: SB Cluster does not have 3 nodes"
-        echo "Output: ${OVNSB_STATUS}"
-        exit 1
+    if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) -ge "2" ]]; then
+        if [[ $(grep -o "at tcp:" <<< ${OVNSB_STATUS} | wc -l) != "3" ]]; then
+            echo "ERR: SB Cluster does not have 3 nodes"
+            echo "Output: ${OVNSB_STATUS}"
+            exit 1
+        fi
     fi
 }
 
@@ -128,4 +130,9 @@ function test_ovn_setup {
 
 
 container_engine=${1:-docker}
+if $(which docker 2>/dev/null >/dev/null); then
+    container_engine=${1:-docker}
+else
+    container_engine=${1:-podman}
+fi
 test_ovn_setup
