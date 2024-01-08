@@ -16,7 +16,7 @@ function upgrade {
 
     # NOTE(mattcrees): As om_enable_rabbitmq_quorum_queues now defaults to
     # true in Bobcat, we need to perform a migration to durable queues.
-    SERVICE_TAGS="heat,keystone,neutron,nova"
+    SERVICE_TAGS="heat,keystone,neutron,nova,octavia"
     if [[ $SCENARIO == "zun" ]] || [[ $SCENARIO == "cephadm" ]]; then
         SERVICE_TAGS+=",cinder"
     fi
@@ -29,8 +29,8 @@ function upgrade {
     if [[ $SCENARIO == "masakari" ]]; then
         SERVICE_TAGS+=",masakari"
     fi
-    if [[ $SCENARIO == "ovn" ]] || [[ $SCENARIO == "octavia" ]]; then
-        SERVICE_TAGS+=",octavia"
+    if [[ $SCENARIO == "openvswitch" ]]; then
+        SERVICE_TAGS="heat,keystone,neutron,nova"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
         SERVICE_TAGS+=",magnum,designate"
