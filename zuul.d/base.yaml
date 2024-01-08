@@ -65,6 +65,31 @@
       - zuul: zuul/zuul-jobs
       - zuul: openstack/kolla
 
+
+- job:
+    parent: kolla-ansible-base
+    name: kolla-ansible-ovs-base
+    files:
+      - ^requirements-core.yml
+      - ^tests/templates/(inventory|globals-default.j2)
+      - ^tests/(pre|run).yml
+    vars:
+      neutron_plugin_agent: "openvswitch"
+
+- job:
+    name: kolla-ansible-scenario-base
+    parent: kolla-ansible-base
+    files:
+      - ^requirements-core.yml
+      - ^ansible/roles/(neutron|octavia|openvswitch|ovn-controller|ovn-db)/
+      - ^tests/templates/(inventory|globals-default.j2)
+      - ^tests/(pre|run).yml
+      - ^tests/test-ovn.sh
+      - ^tests/test-core-openstack.sh
+      - ^tests/reconfigure.sh
+    vars:
+      scenario: ovn
+
 - job:
     parent: kolla-ansible-base
     name: kolla-ansible-scenario-base
@@ -88,7 +113,7 @@
 
 - job:
     name: kolla-ansible-ipv6-base
-    parent: kolla-ansible-base
+    parent: kolla-ansible-ovs-base
     voting: false
     vars:
       api_network_prefix: "fd::"
@@ -143,7 +168,7 @@
 
 - job:
     name: kolla-ansible-cephadm-base
-    parent: kolla-ansible-base
+    parent: kolla-ansible-scenario-base
     voting: false
     vars:
       scenario: cephadm
@@ -161,7 +186,7 @@
 
 - job:
     name: kolla-ansible-octavia-base
-    parent: kolla-ansible-scenario-base
+    parent: kolla-ansible-ovs-base
     voting: false
     files: !inherit
       - ^ansible/roles/(octavia|octavia-certificates)/
