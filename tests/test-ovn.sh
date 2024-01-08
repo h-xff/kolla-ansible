@@ -128,4 +128,9 @@ function test_ovn_setup {
 
 
 container_engine=${1:-docker}
+if $(which docker 2>/dev/null >/dev/null); then
+    container_engine=${1:-docker}
+else
+    container_engine=${1:-podman}
+fi
 test_ovn_setup
