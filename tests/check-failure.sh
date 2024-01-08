@@ -24,6 +24,11 @@ check_podman_failures() {
 check_podman_unhealthies() {
     unhealthy_containers=$(sudo podman ps -a --format "{{.Names}}" \
         --filter health=unhealthy)
+
+    for container in $unhealthy_containers; do
+        sudo podman inspect $container
+        sudo podman logs $container
+    done
 }
 
 
@@ -50,6 +55,11 @@ check_docker_failures() {
 check_docker_unhealthies() {
     unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
         --filter health=unhealthy)
+
+    for container in $unhealthy_containers; do
+        sudo docker inspect $container
+        sudo docker logs $container
+    done
 }
 
 
