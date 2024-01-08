@@ -131,10 +131,17 @@ function find_base_dir {
 function install_deps {
     echo "Installing Ansible Galaxy dependencies"
     if pip show ansible 2>/dev/null; then
-        ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force
+        for i in {1..5}; do
+            if ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force --timeout 120; then
+                exit 0
+            fi
+        done
     else
-        ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force
-        ansible-galaxy collection install -r ${BASEDIR}/requirements-core.yml --force
+        for i in {1..5}; do
+            if ansible-galaxy collection install -r ${BASEDIR}/requirements-core.yml --force --timeout 120; then
+                exit 0
+            fi
+        done
     fi
 
     if [[ $? -ne 0 ]]; then
