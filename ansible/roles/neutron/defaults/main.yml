@@ -4,6 +4,7 @@ neutron_services:
     container_name: "neutron_server"
     image: "{{ neutron_server_image_full }}"
     enabled: true
+    graceful_timeout: 600
     group: "neutron-server"
     host_in_groups: "{{ inventory_hostname in groups['neutron-server'] }}"
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
@@ -27,6 +28,7 @@ neutron_services:
     container_name: "neutron_openvswitch_agent"
     image: "{{ neutron_openvswitch_agent_image_full }}"
     enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
+    graceful_timeout: 600
     privileged: True
     environment:
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"

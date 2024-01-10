@@ -6,6 +6,7 @@
   kolla_container:
     action: "stop_container"
     common_options: "{{ docker_common_options }}"
+    graceful_timeout: "{{ service.graceful_timeout | default(omit) }}"
     name: "{{ service.container_name }}"
   when:
     - service.container_name not in skip_stop_containers
