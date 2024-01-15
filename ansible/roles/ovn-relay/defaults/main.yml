@@ -1,0 +1,45 @@
+---
+ovn_relay_services:
+  ovn-sb-db-relay:
+    container_name: "ovn_sb_db_relay"
+    image: "{{ ovn_sb_db_relay_image_full }}"
+    enabled: "{{ enable_ovn }}"
+    group: ovn-sb-db-relay
+    volumes: "{{ ovn_sb_db_relay_default_volumes + ovn_sb_db_relay_extra_volumes }}"
+    dimensions: "{{ ovn_sb_db_relay_dimensions }}"
+    healthcheck: "{{ ovn_sb_db_relay_healthcheck }}"
+
+####################
+# Docker
+####################
+ovn_sb_db_relay_install_type: "{{ kolla_install_type }}"
+
+ovn_sb_db_relay_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_openvswitch_db_base_distro | default(kolla_base_distro) }}-{{ ovn_sb_db_relay_install_type }}-openvswitch-db-server"
+ovn_sb_db_relay_tag: "{{ openvswitch_tag }}"
+ovn_sb_db_relay_image_full: "{{ ovn_sb_db_relay_image }}:{{ ovn_sb_db_relay_tag }}"
+
+ovn_sb_db_relay_dimensions: "{{ default_container_dimensions }}"
+
+ovn_sb_db_relay_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_sb_db_relay_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_sb_db_relay_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_sb_db_relay_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_sb_db_relay_healthcheck_test: ["CMD-SHELL", "ovsdb-client list-dbs && ss -lnp | grep -q {{ ovn_sb_db_relay_port }}"]
+ovn_sb_db_relay_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_sb_db_relay_healthcheck:
+  interval: "{{ ovn_sb_db_relay_healthcheck_interval }}"
+  retries: "{{ ovn_sb_db_relay_healthcheck_retries }}"
+  start_period: "{{ ovn_sb_db_relay_healthcheck_start_period }}"
+  test: "{% if ovn_sb_db_relay_enable_healthchecks | bool %}{{ ovn_sb_db_relay_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_sb_db_relay_healthcheck_timeout }}"
+
+ovn_sb_db_relay_default_volumes:
+  - "{{ node_config_directory }}/ovn-sb-db-relay/:{{ container_config_directory }}/"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "/lib/modules:/lib/modules:ro"
+  - "/run/openvswitch:/run/openvswitch:shared"
+  - "kolla_logs:/var/log/kolla/"
+  - "openvswitch_db:/var/lib/openvswitch/"
+
+ovn_sb_db_relay_extra_volumes: "{{ default_extra_volumes }}"

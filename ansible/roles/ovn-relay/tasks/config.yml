@@ -1,0 +1,52 @@
+---
+- name: Ensuring config directories exist
+  become: true
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ ovn_relay_services }}"
+
+- name: Copying over config.json files for services
+  become: true
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ ovn_relay_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying over start-ovsdb-server files
+  become: true
+  template:
+    src: "start-ovsdb-server.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/start-ovsdb-server"
+    mode: "0770"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ ovn_relay_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying over ovsdb-config-relay file
+  become: true
+  template:
+    src: "ovsdb-config-relay.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ovsdb-config-relay.json"
+    mode: "0660"
+  when:
+    - item.value.enabled | bool
+    - inventory_hostname in groups[item.value.group]
+  with_dict: "{{ ovn_relay_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
