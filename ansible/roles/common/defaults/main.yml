@@ -5,6 +5,8 @@ common_services:
     group: fluentd
     enabled: "{{ enable_fluentd | bool }}"
     image: "{{ fluentd_image_full }}"
+    cap_add:
+      - DAC_READ_SEARCH
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"

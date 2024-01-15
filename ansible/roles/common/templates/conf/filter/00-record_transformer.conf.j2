@@ -14,12 +14,20 @@
     </record>
 </filter>
 
-<filter infra.*>
+<filter infra.**>
     @type record_transformer
     <record>
         Hostname ${hostname}
         programname ${tag_parts[1]}
     </record>
+</filter>
+
+<filter infra.libvirt.domain>
+  @type record_transformer
+  enable_ruby
+  <record>
+    instance ${record["path"].match(/.*\/(?<instance>.*?).log$/)[:instance]}
+  </record>
 </filter>
 
 {% for item in syslog_facilities | selectattr('enabled') %}

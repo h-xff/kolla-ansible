@@ -11,3 +11,14 @@
     time_format %F %T.%L%z
   </parse>
 </source>
+
+<source>
+  @type tail
+  path /var/log/kolla/libvirt/qemu/*.log
+  pos_file /var/run/{{ fluentd_binary }}/libvirt-domain.pos
+  tag infra.libvirt.domain
+  format none
+  path_key path
+  keep_time_key false
+  enable_watch_timer false
+</source>

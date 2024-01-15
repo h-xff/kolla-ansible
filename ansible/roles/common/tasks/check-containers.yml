@@ -9,6 +9,7 @@
     volumes: "{{ item.value.volumes }}"
     dimensions: "{{ item.value.dimensions }}"
     privileged: "{{ item.value.privileged | default(False) }}"
+    cap_add: "{{ item.value.cap_add | default(omit) }}"
     environment: "{{ item.value.environment }}"
   when:
     - item.value | service_enabled_and_mapped_to_host
