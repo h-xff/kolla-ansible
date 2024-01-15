@@ -664,6 +664,16 @@
 # own playbook.
 - import_playbook: nova.yml
 
+- name: Apply role ovn-relay
+  gather_facts: false
+  hosts:
+    - ovn-sb-db-relay
+    - '&enable_ovn_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  roles:
+    - { role: ovn-relay,
+        tags: [ovn, ovn-relay] }
+
 - name: Apply role neutron
   gather_facts: false
   hosts:
