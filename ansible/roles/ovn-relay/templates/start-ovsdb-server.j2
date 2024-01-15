@@ -1,0 +1,3 @@
+#!/bin/bash
+touch /var/log/kolla/openvswitch/ovn-sb-db-relay.log && chmod 755 /var/log/kolla/openvswitch/ovn-sb-db-relay.log
+/usr/sbin/ovsdb-server -vconsole:emer -vsyslog:err -vfile:info --pidfile=/run/openvswitch/ovsdb-server.pid --unixctl=/run/openvswitch/ovsdb-server.ctl --remote=punix:/run/openvswitch/db.sock --remote=db:OVN_Southbound,SB_Global,connections relay:OVN_Southbound:{{ ovn_sb_connection_shuffled }} --log-file=/var/log/kolla/openvswitch/ovn-sb-db-relay.log --pidfile
