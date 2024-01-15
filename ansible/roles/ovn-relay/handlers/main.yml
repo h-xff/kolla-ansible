@@ -1,0 +1,27 @@
+---
+- name: Restart ovn-sb-db-relay container
+  vars:
+    service_name: "ovn-sb-db-relay"
+    service: "{{ ovn_relay_services[service_name] }}"
+  become: true
+  kolla_container:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes }}"
+    dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck }}"
+  when:
+    - kolla_action != "config"
+  notify:
+    - Waiting for ovn_sb_db_relay service to be ready
+
+- name: Waiting for ovn_sb_db_relay service to be ready
+  become: true
+  command: "{{ kolla_container_engine }} exec ovn_sb_db_relay ovsdb-client list-dbs"
+  register: check_result
+  until: check_result is success
+  changed_when: False
+  retries: 30
+  delay: 2
