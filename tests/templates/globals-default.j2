@@ -190,6 +190,9 @@ enable_prometheus_openstack_exporter: "no"
 
 {% if scenario == "magnum" %}
 enable_designate: "yes"
+designate_ns_record:
+  - "ns.example.org"
+neutron_dns_domain: "example.org."
 enable_magnum: "yes"
 enable_trove: "yes"
 {% endif %}
@@ -206,6 +209,10 @@ octavia_amp_flavor:
   disk: 5
 octavia_network_type: "tenant"
 enable_redis: "yes"
+# NOTE(kevko): We need to test neutron-dns-integration without designate
+# designate is tested in magnum scenario
+neutron_dns_integration: "yes"
+neutron_dns_domain: "example.org."
 {% endif %}
 
 {% if scenario == "venus" %}
