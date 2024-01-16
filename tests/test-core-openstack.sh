@@ -408,12 +408,73 @@ function test_instance_boot {
     fi
 }
 
+function test_internal_dns_integration {
+
+    if openstack network list | grep -q 'dns-test-network'; then
+        DNS_NAME="my-port"
+        DNS_DOMAIN=$(grep 'neutron_dns_domain:' /etc/kolla/globals.yml \
+                            | awk -F ':' '{print $2}' \
+                            | sed -e 's/"//g' -e "s/'//g" -e "s/\ *//g")
+
+        openstack network create dns-test-network
+        openstack subnet create --network dns-test-network --subnet-range 192.168.88.0/24 dns-test-subnet
+
+        if openstack extension list --network -f value -c Alias | grep -q dns-integration; then
+            openstack port create --network dns-test-network --dns-name ${DNS_NAME} ${DNS_NAME}
+            DNS_ASSIGNMENT=$(openstack port show ${DNS_NAME} -f json -c dns_assignment)
+            FQDN=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["fqdn"]);')
+            HOSTNAME=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["hostname"]);')
+
+            if [ "${DNS_NAME}.${DNS_DOMAIN}" == "${FQDN}" ]; then
+                echo "[i] Test neutron internal DNS integration FQDN check port - PASS"
+            else
+                echo "[e] Test neutron internal DNS integration FQDN check port - FAIL"
+                exit 1
+            fi
+
+            if [ "${DNS_NAME}" == "${HOSTNAME}" ]; then
+                echo "[i] Test neutron internal DNS integration HOSTNAME check port - PASS"
+            else
+                echo "[e] Test neutron internal DNS integration HOSTNAME check port - FAIL"
+                exit 1
+            fi
+
+            SERVER_NAME="my_vm"
+            SERVER_NAME_SANITIZED=$(echo ${SERVER_NAME} | sed -e 's/_/-/g')
+
+            openstack server create --image cirros --flavor m1.tiny --network dns-test-network ${SERVER_NAME}
+
+            SERVER_ID=$(openstack server show ${SERVER_NAME} -f value -c id)
+            PORT_ID=$(openstack port list --device-id ${SERVER_ID} -f value -c ID)
+
+            DNS_ASSIGNMENT=$(openstack port show ${PORT_ID} -f json -c dns_assignment)
+            FQDN=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["fqdn"]);')
+            HOSTNAME=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["hostname"]);')
+
+            if [ "${SERVER_NAME_SANITIZED}.${DNS_DOMAIN}" == "${FQDN}" ]; then
+                echo "[i] Test neutron internal DNS integration FQDN check instance create - PASS"
+            else
+                echo "[e] Test neutron internal DNS integration FQDN check instance create - FAIL"
+                exit 1
+            fi
+
+            if [ "${SERVER_NAME_SANITIZED}" == "${HOSTNAME}" ]; then
+                echo "[i] Test neutron internal DNS integration HOSTNAME check instance create - PASS"
+            else
+                echo "[e] Test neutron internal DNS integration HOSTNAME check instance create - FAIL"
+                exit 1
+            fi
+        fi
+    fi
+}
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
     test_neutron_modules
     test_instance_boot
+    test_internal_dns_integration
 
     # Check for x86_64 architecture to run q35 tests
     if [[ $(uname -m) == "x86_64" ]]; then
