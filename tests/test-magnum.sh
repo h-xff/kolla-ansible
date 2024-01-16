@@ -27,22 +27,27 @@ function test_designate {
     # Create a default zone for fixed and floating IPs, then reconfigure nova
     # and neutron to use it.
     openstack zone create --email admin@example.org example.org.
-    ZONE_ID=$(openstack zone show example.org. -f value -c id)
+    openstack network set --dns-domain example.org. demo-net
+    SUBNET_ID=$(openstack subnet list --network demo-net -f value -c ID)
+    openstack subnet set --dns-publish-fixed-ip ${SUBNET_ID}
 
-    mkdir -p /etc/kolla/config/designate/
-    cat << EOF > /etc/kolla/config/designate/designate-sink.conf
-[handler:nova_fixed]
-zone_id = ${ZONE_ID}
-[handler:neutron_floatingip]
-zone_id = ${ZONE_ID}
-EOF
 
-    RAW_INVENTORY=/etc/kolla/inventory
-    deactivate
-    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-    kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &> /tmp/logs/ansible/reconfigure-designate
-    deactivate
-    source ~/openstackclient-venv/bin/activate
+#    ZONE_ID=$(openstack zone show example.org. -f value -c id)
+#
+#    mkdir -p /etc/kolla/config/designate/
+#    cat << EOF > /etc/kolla/config/designate/designate-sink.conf
+#[handler:nova_fixed]
+#zone_id = ${ZONE_ID}
+#[handler:neutron_floatingip]
+#zone_id = ${ZONE_ID}
+#EOF
+
+    #RAW_INVENTORY=/etc/kolla/inventory
+    #deactivate
+    #source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    #kolla-ansible -i ${RAW_INVENTORY} --tags designate -vvv reconfigure &> /tmp/logs/ansible/reconfigure-designate
+    #deactivate
+    #source ~/openstackclient-venv/bin/activate
 
     # Create an instance, and check that its name resolves.
     openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net dns-test --wait
