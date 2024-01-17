@@ -497,3 +497,14 @@ class ContainerWorker(ABC):
     @abstractmethod
     def ensure_image(self):
         pass
+
+    @abstractmethod
+    def get_containers(self):
+        pass
+
+    def get_container_names(self):
+        names = []
+        for container in self.get_containers():
+            name = container.name()
+            names.append(name)
+        return names
