@@ -90,9 +90,12 @@ class DockerWorker(ContainerWorker):
             if vol['Name'] == self.params.get('name'):
                 return vol
 
+    def get_containers(self):
+        return self.dc.containers(all=True)
+
     def check_container(self):
         find_name = '/{}'.format(self.params.get('name'))
-        for cont in self.dc.containers(all=True):
+        for cont in self.get_containers():
             if find_name in cont['Names']:
                 return cont
 

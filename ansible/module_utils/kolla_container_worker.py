@@ -497,3 +497,20 @@ class ContainerWorker(ABC):
     @abstractmethod
     def ensure_image(self):
         pass
+
+    @abstractmethod
+    def get_containers(self):
+        pass
+
+    def get_container_names(self):
+        names = []
+        for container in self.get_containers():
+            if isinstance(container, dict):
+                name = container["Names"][0]
+                if name[0] == '/':
+                    name = name[1:]
+                names.append(name)
+            else:
+                names.append(container.name)
+        self.result['container_names'] = names
+        return names

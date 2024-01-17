@@ -44,6 +44,7 @@ class ModuleArgsTest(base.BaseTestCase):
                          'create_volume',
                          'ensure_image',
                          'get_container_env',
+                         'get_container_names',
                          'get_container_state',
                          'pull_image',
                          'recreate_or_restart_container',
