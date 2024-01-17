@@ -58,6 +58,7 @@ options:
       - start_container
       - stop_container
       - stop_container_and_remove_container
+      - get_container_names
   api_version:
     description:
       - The version of the api for docker-py to use when contacting docker
