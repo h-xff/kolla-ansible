@@ -265,3 +265,15 @@ kolla_admin_openrc_cacert: "{% raw %}{{ kolla_certificates_dir }}{% endraw %}/ca
 {% if scenario == "skyline" %}
 enable_skyline: "yes"
 {% endif %}
+
+{% if scenario == "skyline-sso" %}
+enable_skyline: "yes"
+keystone_identity_providers:
+   - name: "test"
+     openstack_domain: "test"
+     protocol: "openid"
+keystone_identity_mappings:
+   - name: "test"
+     file: "/etc/kolla/config/keystone/test/mapping"
+{% endif %}
+
