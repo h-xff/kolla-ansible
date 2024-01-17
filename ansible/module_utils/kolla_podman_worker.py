@@ -275,9 +275,12 @@ class PodmanWorker(ContainerWorker):
             if e.status_code == 404:
                 return {}
 
+    def get_containers(self):
+        return self.pc.containers.list(all=True)
+
     def check_container(self):
         name = self.params.get("name")
-        for cont in self.pc.containers.list(all=True):
+        for cont in self.get_containers():
             cont.reload()
             if name == cont.name:
                 return cont
