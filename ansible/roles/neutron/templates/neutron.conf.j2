@@ -61,10 +61,10 @@ transport_url = {{ rpc_transport_url }}
 router_distributed = True
 {% endif %}
 
-{% if enable_designate | bool %}
-{% if designate_ns_record is string %}
-dns_domain = {{ designate_ns_record }}.
+{% if neutron_dns_integration | bool and neutron_dns_domain != None and neutron_dns_domain | length != 0 and neutron_dns_domain[-1] == '.' %}
+dns_domain = {{ neutron_dns_domain }}
 {% endif %}
+{% if enable_designate | bool and neutron_dns_integration | bool %}
 external_dns_driver = designate
 {% if neutron_plugin_agent == 'vmware_nsxv' %}
 nsx_extension_drivers = vmware_nsxv_dns
