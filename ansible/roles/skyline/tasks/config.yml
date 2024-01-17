@@ -17,8 +17,12 @@
     - kolla_copy_ca_into_containers | bool or skyline_enable_tls_backend | bool
 
 - name: Copying over skyline.yaml files for services
-  template:
-    src: "skyline.yaml.j2"
+  merge_yaml:
+    sources:
+      - "{{ role_path }}/templates/skyline.yaml.j2"
+      - "{{ node_custom_config }}/skyline.yaml"
+      - "{{ node_custom_config }}/skyline/skyline.yaml"
+      - "{{ node_custom_config }}/skyline/{{ inventory_hostname }}/skyline.yaml"
     dest: "{{ node_config_directory }}/{{ item.key }}/skyline.yaml"
     mode: "0660"
   become: true
