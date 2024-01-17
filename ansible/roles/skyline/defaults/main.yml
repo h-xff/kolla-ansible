@@ -183,6 +183,11 @@ skyline_ks_users:
     role: "admin"
 
 ####################
+# SSO
+####################
+skyline_enable_sso: "{{ enable_keystone_federation | bool and keystone_identity_providers | selectattr('protocol', 'equalto', 'openid') | list | count > 0 }}"
+
+####################
 # TLS
 ####################
 skyline_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
