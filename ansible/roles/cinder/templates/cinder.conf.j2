@@ -1,5 +1,9 @@
 [DEFAULT]
 debug = {{ cinder_logging_debug }}
+{% if cinder_image_volume_cache_enabled | bool %}
+cinder_internal_tenant_project_id = {{ project_info.projects.0.id }}
+cinder_internal_tenant_user_id = {{ cinder_keystone_user }}
+{% endif %}
 
 log_dir = /var/log/kolla/cinder
 {% if service_name == "cinder-api" %}
@@ -143,6 +147,9 @@ volume_driver = cinder.volume.drivers.lvm.LVMVolumeDriver
 volume_backend_name = {{ cinder_backend_lvm_name }}
 target_helper = {{ cinder_target_helper }}
 target_protocol = iscsi
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if cinder_backend_ceph | bool %}
@@ -161,6 +168,9 @@ report_discard_supported = True
 {% if backend.availability_zone is defined %}
 backend_availability_zone = {{ backend.availability_zone }}
 {% endif %}
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endfor %}
 {% endif %}
 
@@ -172,6 +182,9 @@ nfs_shares_config = /etc/cinder/nfs_shares
 nfs_snapshot_support = True
 nas_secure_file_permissions = False
 nas_secure_file_operations = False
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_hnas_nfs | bool %}
@@ -195,6 +208,9 @@ vmware_host_username = {{ vmware_vcenter_host_username }}
 vmware_host_password = {{ vmware_vcenter_host_password }}
 vmware_cluster_name = {{ vmware_vcenter_cluster_name }}
 vmware_insecure = True
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if cinder_backend_vmware_vstorage_object | bool %}
@@ -205,12 +221,18 @@ vmware_host_username = {{ vmware_vcenter_host_username }}
 vmware_host_password = {{ vmware_vcenter_host_password }}
 vmware_cluster_name = {{ vmware_vcenter_cluster_name }}
 vmware_insecure = True
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_quobyte | bool %}
 [{{ cinder_backend_quobyte_name }}]
 volume_driver = cinder.volume.drivers.quobyte.QuobyteDriver
 quobyte_volume_url = quobyte://{{ quobyte_storage_host }}/{{ quobyte_storage_volume }}
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_pure_iscsi | bool %}
@@ -219,6 +241,9 @@ volume_backend_name = {{ pure_iscsi_backend }}
 volume_driver = cinder.volume.drivers.pure.PureISCSIDriver
 san_ip = {{ pure_san_ip }}
 pure_api_token = {{ pure_api_token }}
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_pure_fc | bool %}
@@ -227,6 +252,9 @@ volume_backend_name = {{ pure_fc_backend }}
 volume_driver = cinder.volume.drivers.pure.PureFCDriver
 san_ip = {{ pure_san_ip }}
 pure_api_token = {{ pure_api_token }}
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_pure_roce | bool %}
@@ -235,6 +263,9 @@ volume_backend_name = {{ pure_roce_backend }}
 volume_driver = cinder.volume.drivers.pure.PureNVMEDriver
 san_ip = {{ pure_san_ip }}
 pure_api_token = {{ pure_api_token }}
+{% if cinder_image_volume_cache_enabled | bool %}
+image_volume_cache_enabled = True
+{% endif %}
 {% endif %}
 
 [privsep_entrypoint]

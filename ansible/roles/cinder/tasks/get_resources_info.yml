@@ -1,0 +1,16 @@
+---
+- name: Get {{ cinder_service_auth_project }} project id
+  become: True
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: os_project_info
+    module_args:
+      auth: "{{ cinder_user_auth }}"
+      cacert: "{{ openstack_cacert }}"
+      endpoint_type: "{{ openstack_interface }}"
+      region_name: "{{ openstack_region_name }}"
+      name: "{{ cinder_service_auth_project }}"
+  run_once: True
+  delegate_to: "{{ groups['cinder-api'][0] }}"
+  check_mode: false
+  register: project_info
