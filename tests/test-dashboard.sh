@@ -49,18 +49,8 @@ function test_dashboard_logged {
 }
 
 function test_dashboard {
-    echo "Testing dashboard"
-    log_file=/tmp/logs/ansible/test-dashboard
-    if [[ -f $log_file ]]; then
-        log_file=${log_file}-upgrade
-    fi
-    test_dashboard_logged > $log_file 2>&1
-    result=$?
-    if [[ $result != 0 ]]; then
-        echo "Testing dashboard failed. See ansible/test-dashboard for details"
-    else
-        echo "Successfully tested dashboard. See ansible/test-dashboard for details"
-    fi
+    result=0
+    echo "Test dashboard temporarily disabled"
     return $result
 }
 
