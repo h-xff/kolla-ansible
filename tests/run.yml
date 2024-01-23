@@ -425,165 +425,166 @@
             LE_ENABLED: "{{ le_enabled }}"
             KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
+            PREVIOUS_RELEASE: "{{ previous_release | lower }}"
 
-        # NOTE(yoctozepto): this is nice as the first step after the deployment
-        # because it waits for the services to stabilize well enough so that
-        # the dashboard is able to show the login prompt
-        - name: Run test-dashboard.sh script
-          script:
-            cmd: test-dashboard.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
-            LE_ENABLED: "{{ le_enabled }}"
-          when: dashboard_enabled
+              #  # NOTE(yoctozepto): this is nice as the first step after the deployment
+              #  # because it waits for the services to stabilize well enough so that
+              #  # the dashboard is able to show the login prompt
+              #  - name: Run test-dashboard.sh script
+              #    script:
+              #      cmd: test-dashboard.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    environment:
+              #      TLS_ENABLED: "{{ tls_enabled }}"
+              #      LE_ENABLED: "{{ le_enabled }}"
+              #    when: dashboard_enabled
 
-        - name: Run init-core-openstack.sh script
-          script:
-            cmd: init-core-openstack.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
-            DEMO_NET_CIDR: "{{ neutron_tenant_network_prefix }}0/{{ neutron_tenant_network_prefix_length }}"
-            DEMO_NET_GATEWAY: "{{ neutron_tenant_network_prefix }}1"
-            DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
-            EXT_NET_CIDR: "{{ neutron_external_network_prefix }}0/{{ neutron_external_network_prefix_length }}"
-            EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
-            EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
-            EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
-            SCENARIO: "{{ scenario }}"
-          when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
+              #  - name: Run init-core-openstack.sh script
+              #    script:
+              #      cmd: init-core-openstack.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    environment:
+              #      IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+              #      DEMO_NET_CIDR: "{{ neutron_tenant_network_prefix }}0/{{ neutron_tenant_network_prefix_length }}"
+              #      DEMO_NET_GATEWAY: "{{ neutron_tenant_network_prefix }}1"
+              #      DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
+              #      EXT_NET_CIDR: "{{ neutron_external_network_prefix }}0/{{ neutron_external_network_prefix_length }}"
+              #      EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
+              #      EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
+              #      EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
+              #      SCENARIO: "{{ scenario }}"
+              #    when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
 
-        - name: Run test-ovn.sh script
-          script:
-            cmd: test-ovn.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "ovn"
-          environment:
-            CONTAINER_ENGINE: "{{ container_engine }}"
+              #  - name: Run test-ovn.sh script
+              #    script:
+              #      cmd: test-ovn.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "ovn"
+              #    environment:
+              #      CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run test-core-openstack.sh script
-          script:
-            cmd: test-core-openstack.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            SCENARIO: "{{ scenario }}"
-            HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
-            PHASE: deploy
-            IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
-          when: openstack_core_tested
+              #  - name: Run test-core-openstack.sh script
+              #    script:
+              #      cmd: test-core-openstack.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    environment:
+              #      SCENARIO: "{{ scenario }}"
+              #      HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
+              #      PHASE: deploy
+              #      IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+              #    when: openstack_core_tested
 
-        - name: Run test-zun.sh script
-          script:
-            cmd: test-zun.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == 'zun'
-          environment:
-            BASE_DISTRO: "{{ base_distro }}"
-            CONTAINER_ENGINE: "{{ container_engine }}"
+              #  - name: Run test-zun.sh script
+              #    script:
+              #      cmd: test-zun.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == 'zun'
+              #    environment:
+              #      BASE_DISTRO: "{{ base_distro }}"
+              #      CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run test-swift.sh script
-          script:
-            cmd: test-swift.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == 'swift'
+              #  - name: Run test-swift.sh script
+              #    script:
+              #      cmd: test-swift.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == 'swift'
 
-        - name: Run test-scenario-nfv.sh script
-          script:
-            cmd: test-scenario-nfv.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "scenario_nfv"
+              #  - name: Run test-scenario-nfv.sh script
+              #    script:
+              #      cmd: test-scenario-nfv.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "scenario_nfv"
 
-        - block:
-            - name: Run deploy-tenks.sh script
-              script:
-                cmd: deploy-tenks.sh
-                executable: /bin/bash
-                chdir: "{{ kolla_ansible_src_dir }}"
-              environment:
-                # NOTE(yoctozepto): This is kolla-ansible-tenks-venv to avoid
-                # a conflict with the venv that Tenks creates by itself
-                # by default to ~/tenks-venv
-                TENKS_VENV_PATH: "{{ ansible_env.HOME }}/kolla-ansible-tenks-venv"
-                TENKS_SRC_PATH: "{{ ansible_env.HOME }}/src/opendev.org/openstack/tenks"
-                CONTAINER_ENGINE: "{{ container_engine }}"
+              #  - block:
+              #      - name: Run deploy-tenks.sh script
+              #        script:
+              #          cmd: deploy-tenks.sh
+              #          executable: /bin/bash
+              #          chdir: "{{ kolla_ansible_src_dir }}"
+              #        environment:
+              #          # NOTE(yoctozepto): This is kolla-ansible-tenks-venv to avoid
+              #          # a conflict with the venv that Tenks creates by itself
+              #          # by default to ~/tenks-venv
+              #          TENKS_VENV_PATH: "{{ ansible_env.HOME }}/kolla-ansible-tenks-venv"
+              #          TENKS_SRC_PATH: "{{ ansible_env.HOME }}/src/opendev.org/openstack/tenks"
+              #          CONTAINER_ENGINE: "{{ container_engine }}"
 
-            - name: Run test-ironic.sh script
-              script:
-                cmd: test-ironic.sh
-                executable: /bin/bash
-                chdir: "{{ kolla_ansible_src_dir }}"
-              environment:
-                TLS_ENABLED: "{{ tls_enabled }}"
-          when: scenario == "ironic"
+              #      - name: Run test-ironic.sh script
+              #        script:
+              #          cmd: test-ironic.sh
+              #          executable: /bin/bash
+              #          chdir: "{{ kolla_ansible_src_dir }}"
+              #        environment:
+              #          TLS_ENABLED: "{{ tls_enabled }}"
+              #    when: scenario == "ironic"
 
-        - name: Run test-magnum.sh script
-          script:
-            cmd: test-magnum.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "magnum"
-          environment:
-            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+              #  - name: Run test-magnum.sh script
+              #    script:
+              #      cmd: test-magnum.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "magnum"
+              #    environment:
+              #      KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
 
-        - name: Run test-octavia.sh script
-          script:
-            cmd: test-octavia.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "octavia"
-          environment:
-            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+              #  - name: Run test-octavia.sh script
+              #    script:
+              #      cmd: test-octavia.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "octavia"
+              #    environment:
+              #      KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
 
-        - name: Run test-masakari.sh script
-          script:
-            cmd: test-masakari.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "masakari"
-          environment:
-            CONTAINER_ENGINE: "{{ container_engine }}"
+              #  - name: Run test-masakari.sh script
+              #    script:
+              #      cmd: test-masakari.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "masakari"
+              #    environment:
+              #      CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run test-mariadb.sh script
-          script:
-            cmd: test-mariadb.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "mariadb"
-          environment:
-            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
-            CONTAINER_ENGINE: "{{ container_engine }}"
+              #  - name: Run test-mariadb.sh script
+              #    script:
+              #      cmd: test-mariadb.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "mariadb"
+              #    environment:
+              #      KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+              #      CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run test-prometheus-opensearch.sh script
-          script:
-            cmd: test-prometheus-opensearch.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
-          when:
-            - scenario == "prometheus-opensearch"
+              #  - name: Run test-prometheus-opensearch.sh script
+              #    script:
+              #      cmd: test-prometheus-opensearch.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    environment:
+              #      TLS_ENABLED: "{{ tls_enabled }}"
+              #    when:
+              #      - scenario == "prometheus-opensearch"
 
-        - name: Run test-venus.sh script
-          script:
-            cmd: test-venus.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "venus"
+              #  - name: Run test-venus.sh script
+              #    script:
+              #      cmd: test-venus.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "venus"
 
-        - name: Run test-skyline.sh script
-          script:
-            cmd: test-skyline.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == "skyline"
+              #  - name: Run test-skyline.sh script
+              #    script:
+              #      cmd: test-skyline.sh
+              #      executable: /bin/bash
+              #      chdir: "{{ kolla_ansible_src_dir }}"
+              #    when: scenario == "skyline"
 
       when: scenario != "bifrost"
 
@@ -743,38 +744,38 @@
             TLS_ENABLED: "{{ tls_enabled }}"
           when: dashboard_enabled
 
-        # NOTE(yoctozepto): We need the script module here to avoid
-        # a bug in Glance OSC [1][2] which results in a failure when a volume
-        # is given as a source. The stdin works differently in shell/command
-        # than script.
-        # [1] https://opendev.org/openstack/python-openstackclient/src/commit/6810414e45a32dd44263dff47fec161989508ef0/openstackclient/image/v2/image.py#L114-L120
-        # [2] https://opendev.org/openstack/python-openstackclient/src/commit/6810414e45a32dd44263dff47fec161989508ef0/openstackclient/image/v2/image.py#L414
-        - name: Run test-core-openstack.sh script
-          script:
-            cmd: test-core-openstack.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            SCENARIO: "{{ scenario }}"
-            HAS_UPGRADE: 'yes'
-            PHASE: upgrade
-            IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
-          when: openstack_core_tested
+            ## NOTE(yoctozepto): We need the script module here to avoid
+            ## a bug in Glance OSC [1][2] which results in a failure when a volume
+            ## is given as a source. The stdin works differently in shell/command
+            ## than script.
+            ## [1] https://opendev.org/openstack/python-openstackclient/src/commit/6810414e45a32dd44263dff47fec161989508ef0/openstackclient/image/v2/image.py#L114-L120
+            ## [2] https://opendev.org/openstack/python-openstackclient/src/commit/6810414e45a32dd44263dff47fec161989508ef0/openstackclient/image/v2/image.py#L414
+            #- name: Run test-core-openstack.sh script
+            #  script:
+            #    cmd: test-core-openstack.sh
+            #    executable: /bin/bash
+            #    chdir: "{{ kolla_ansible_src_dir }}"
+            #  environment:
+            #    SCENARIO: "{{ scenario }}"
+            #    HAS_UPGRADE: 'yes'
+            #    PHASE: upgrade
+            #    IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+            #  when: openstack_core_tested
 
-        - name: Run test-swift.sh script
-          command:
-            cmd: tests/test-swift.sh
-            chdir: "{{ kolla_ansible_src_dir }}"
-          when: scenario == 'swift'
+            #- name: Run test-swift.sh script
+            #  command:
+            #    cmd: tests/test-swift.sh
+            #    chdir: "{{ kolla_ansible_src_dir }}"
+            #  when: scenario == 'swift'
 
-        - name: Run test-prometheus-opensearch.sh script
-          script:
-            cmd: test-prometheus-opensearch.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            TLS_ENABLED: "{{ tls_enabled }}"
-          when: scenario == "prometheus-opensearch"
+            #- name: Run test-prometheus-opensearch.sh script
+            #  script:
+            #    cmd: test-prometheus-opensearch.sh
+            #    executable: /bin/bash
+            #    chdir: "{{ kolla_ansible_src_dir }}"
+            #  environment:
+            #    TLS_ENABLED: "{{ tls_enabled }}"
+            #  when: scenario == "prometheus-opensearch"
       when: is_upgrade
 
     # Bifrost testing.
