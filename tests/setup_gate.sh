@@ -110,6 +110,10 @@ EOF
     fi
 
     deactivate
+
+    sudo touch /tmp/logs/build/IMAGES-built
+    sudo chmod 0666 /tmp/logs/build/IMAGES-built
+    sudo ${CONTAINER_ENGINE} image ls > /tmp/logs/build/IMAGES-built
 }
 
 

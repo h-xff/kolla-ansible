@@ -14,6 +14,8 @@ function upgrade {
 
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks --skip-tags rabbitmq-ha-precheck &> /tmp/logs/ansible/upgrade-prechecks
 
+    sudo ${CONTAINER_ENGINE} ps -a > /tmp/logs/ansible/upgrade-images-deployed-before-upgrade
+
     # NOTE(mattcrees): As om_enable_rabbitmq_quorum_queues now defaults to
     # true in Bobcat, we need to perform a migration to durable queues.
     SERVICE_TAGS="heat,keystone,neutron,nova"
@@ -42,6 +44,8 @@ function upgrade {
 
     kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull-upgrade
     kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade &> /tmp/logs/ansible/upgrade
+
+    sudo ${CONTAINER_ENGINE} ps -a > /tmp/logs/ansible/upgrade-images-deployed-after-upgrade
 
     # Check that all appropriate RabbitMQ queues are now quorum queues.
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks --tags rabbitmq-ha-precheck &> /tmp/logs/ansible/rabbitmq-ha-precheck
