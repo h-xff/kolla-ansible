@@ -110,6 +110,8 @@ EOF
     fi
 
     deactivate
+
+    sudo ${CONTAINER_ENGINE} image ls > /tmp/logs/build/IMAGES-built
 }
 
 
