@@ -63,16 +63,26 @@ function deploy {
 
     certificates
 
+    echo "previous_release: ${PREVIOUS_RELEASE}" >> /tmp/logs/ansible/kevko-debug
     # Actually do the deployment
-    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
+    #kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
     kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
-    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
-    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+    kolla-ansible -i ${RAW_INVENTORY} -vvv deploy -t memcached,loadbalancer,horizon &> /tmp/logs/ansible/deploy
+    #kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
 
-    if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
-    fi
+    #if [[ $HAS_UPGRADE == 'no' ]]; then
+    #    kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
+    #fi
+}
+
+function check_kevko {
+    cat /etc/kolla/inventory >> /tmp/logs/ansible/kevko-debug-deploy
+    sudo docker ps -a >> /tmp/logs/ansible/kevko-debug-deploy
+    sudo docker image ls >> /tmp/logs/ansible/kevko-debug-deploy
+    source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+    cat $(echo "$(python3 -c 'import kolla_ansible;import os;print(os.path.dirname(kolla_ansible.__file__))' | sed -e 's/\/kolla_ansible$//g')/ansible/roles/horizon/tasks/config.yml") >> /tmp/logs/ansible/kevko-debug-deploy
 }
 
 
 deploy
+check_kevko
