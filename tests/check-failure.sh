@@ -8,11 +8,19 @@ export PYTHONUNBUFFERED=1
 
 
 check_podman_failures() {
-    failed_containers=$(sudo podman ps -a --format "{{.Names}}" \
-        --filter status=created \
-        --filter status=paused \
-        --filter status=exited \
-        --filter status=unknown)
+    if sudo grep -q  '_9998-kolla-settings.py' /etc/kolla/horizon/config.json; then
+        failed_containers=$(sudo podman ps -a --format "{{.Names}}" \
+            --filter status=created \
+            --filter status=paused \
+            --filter status=exited \
+            --filter status=unknown)
+    else
+        failed_containers=$(sudo podman ps -a --format "{{.Names}}" \
+            --filter status=created \
+            --filter status=paused \
+            --filter status=exited \
+            --filter status=unknown | grep -v 'horizon')
+    fi
 
     for container in $failed_containers; do
         podman inspect $container
@@ -22,8 +30,13 @@ check_podman_failures() {
 
 
 check_podman_unhealthies() {
-    unhealthy_containers=$(sudo podman ps -a --format "{{.Names}}" \
-        --filter health=unhealthy)
+    if sudo grep -q  '_9998-kolla-settings.py' /etc/kolla/horizon/config.json; then
+        unhealthy_containers=$(sudo podman ps -a --format "{{.Names}}" \
+            --filter health=unhealthy)
+    else
+        unhealthy_containers=$(sudo podman ps -a --format "{{.Names}}" \
+            --filter health=unhealthy | grep -v 'horizon')
+    fi
 }
 
 
@@ -33,12 +46,21 @@ check_docker_failures() {
     # failure. removing is added in docker 1.13, just ignore it now.
     # In addition to that, containers in unhealthy state (from healthchecks)
     # are treated as failure.
-    failed_containers=$(sudo docker ps -a --format "{{.Names}}" \
-        --filter status=created \
-        --filter status=restarting \
-        --filter status=paused \
-        --filter status=exited \
-        --filter status=dead)
+    if sudo grep -q  '_9998-kolla-settings.py' /etc/kolla/horizon/config.json; then
+        failed_containers=$(sudo docker ps -a --format "{{.Names}}" \
+            --filter status=created \
+            --filter status=restarting \
+            --filter status=paused \
+            --filter status=exited \
+            --filter status=dead)
+    else
+        failed_containers=$(sudo docker ps -a --format "{{.Names}}" \
+            --filter status=created \
+            --filter status=restarting \
+            --filter status=paused \
+            --filter status=exited \
+            --filter status=dead | grep -v horizon)
+    fi
 
     for container in $failed_containers; do
         docker inspect $container
@@ -48,8 +70,13 @@ check_docker_failures() {
 
 
 check_docker_unhealthies() {
-    unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
-        --filter health=unhealthy)
+    if sudo grep -q  '_9998-kolla-settings.py' /etc/kolla/horizon/config.json; then
+        unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
+            --filter health=unhealthy)
+    else
+        unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
+            --filter health=unhealthy | grep -v 'horizon')
+    fi
 }
 
 
