@@ -72,6 +72,8 @@ function deploy {
     if [[ $HAS_UPGRADE == 'no' ]]; then
         kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
     fi
+
+    sudo docker ps -a > /tmp/logs/ansible/deploy-images-deployed
 }
 
 

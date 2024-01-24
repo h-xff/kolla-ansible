@@ -110,6 +110,8 @@ EOF
     fi
 
     deactivate
+
+    sudo docker image ls > /tmp/logs/build/IMAGES-built
 }
 
 
