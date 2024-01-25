@@ -23,6 +23,7 @@ instance_usage_audit_period = hour
 
 transport_url = {{ rpc_transport_url }}
 
+{% if service_name == "nova-scheduler" %}
 [filter_scheduler]
 {% if enable_blazar | bool %}
 available_filters = nova.scheduler.filters.all_filters
@@ -36,6 +37,7 @@ enabled_filters = ComputeFilter,ComputeCapabilitiesFilter,ImagePropertiesFilter
 # When in superconductor mode, nova-compute can't send instance
 # info updates to the scheduler, so just disable it.
 track_instance_changes = False
+{% endif %}
 {% endif %}
 
 [api]
