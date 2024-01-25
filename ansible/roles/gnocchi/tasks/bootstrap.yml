@@ -10,8 +10,6 @@
       login_user: "{{ gnocchi_database_shard_root_user }}"
       login_password: "{{ database_password }}"
       name: "{{ gnocchi_database_name }}"
-  run_once: True
-  delegate_to: "{{ groups['gnocchi-api'][0] }}"
   when:
     - not use_preconfigured_databases | bool
 
@@ -30,8 +28,6 @@
       host: "%"
       priv: "{{ gnocchi_database_name }}.*:ALL"
       append_privs: "yes"
-  run_once: True
-  delegate_to: "{{ groups['gnocchi-api'][0] }}"
   when:
     - not use_preconfigured_databases | bool
 
