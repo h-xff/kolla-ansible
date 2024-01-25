@@ -52,7 +52,7 @@ EOF
         -vvv \
         --inventory "${TENKS_SRC_PATH}/ansible/inventory" \
         --extra-vars=@"$HOME/tenks.yml" \
-        "${TENKS_SRC_PATH}/ansible/deploy.yml"
+        "${TENKS_SRC_PATH}/ansible/deploy.yml" | tee /tmp/logs/ansible/deploy-tenks-tee
 }
 
 function deploy_tenks {
