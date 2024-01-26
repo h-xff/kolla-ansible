@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "472558e0_8b3852a4",
+        "filename": "ansible/roles/loadbalancer/tasks/config-host.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-01-26T10:24:54Z",
+      "side": 1,
+      "message": "this is an okayish variant that works. However reading stuff directly from the procfs has it\u0027s own pitfalls: it might not be mounted all the time and it\u0027s rather slow, also meaning of stuff in procfs can change all the time, it\u0027s no stable kernel API afaik, because it exposes, by it\u0027s nature kernel internal data structures, which are subject to change.\n\nslightly more in line with what we do and with hopefully less maintenance , would be to just use sysctl to probe for ipv6 support, though, no?\n\nyou can do so by querying `sysctl -n net.ipv6.conf.all.disable_ipv6` with the output of `0` meaning IPv6 is enabled globally and with the output of `1` meaning IPv6 is disabled globally.\n\nIt\u0027s just a suggestion though, the current method probably works for 95% of usecases and it\u0027s maybe a good bet that the ipv6 stuff will not change that much in the future - I don\u0027t know. :)",
+      "range": {
+        "startLine": 22,
+        "startChar": 4,
+        "endLine": 22,
+        "endChar": 30
+      },
+      "revId": "ef57d63f9c4cf7b8206ad4a9d9a257709b78e1d6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
