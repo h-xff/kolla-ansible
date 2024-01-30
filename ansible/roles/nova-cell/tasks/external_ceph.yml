@@ -1,7 +1,7 @@
 ---
 - name: Check nova keyring file
   vars:
-    keyring: "{{ nova_ceph_cluster }}.{{ ceph_nova_keyring }}"
+    keyring: "{{ nova_ceph_cluster }}.client.{{ ceph_nova_user }}.keyring"
     paths:
       - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/{{ keyring }}"
       - "{{ node_custom_config }}/nova/{{ keyring }}"
@@ -16,7 +16,7 @@
 
 - name: Check cinder keyring file
   vars:
-    keyring: "{{ nova_ceph_cluster }}.{{ ceph_cinder_keyring }}"
+    keyring: "{{ cinder_ceph_cluster }}.client.{{ ceph_cinder_user }}.keyring"
     paths:
       - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/{{ keyring }}"
       - "{{ node_custom_config }}/nova/{{ keyring }}"
@@ -164,10 +164,10 @@
         - item.enabled | bool
       with_items:
         - uuid: "{{ rbd_secret_uuid }}"
-          name: "client.nova secret"
+          name: "client.{{ ceph_nova_user }} secret"
           enabled: "{{ nova_backend == 'rbd' }}"
         - uuid: "{{ cinder_rbd_secret_uuid }}"
-          name: "client.cinder secret"
+          name: "client.{{ ceph_cinder_user }} secret"
           enabled: "{{ cinder_backend_ceph }}"
       notify: "{{ libvirt_restart_handlers }}"
 
