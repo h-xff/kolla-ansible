@@ -52,7 +52,6 @@ for Ceph includes the following steps:
 
 * Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
 
-  * ``ceph_glance_keyring`` (default: ``client.glance.keyring``)
   * ``ceph_glance_user`` (default: ``glance``)
   * ``ceph_glance_pool_name`` (default: ``images``)
 
@@ -70,7 +69,7 @@ for Ceph includes the following steps:
      auth_service_required = cephx
      auth_client_required = cephx
 
-* Copy Ceph keyring to ``/etc/kolla/config/glance/ceph.<ceph_glance_keyring>``
+* Copy Ceph keyring to ``/etc/kolla/config/glance/ceph.<ceph_glance_user>.keyring``
 
 To configure multiple Ceph backends with Glance, which is useful
 for multistore:
@@ -114,14 +113,18 @@ for multistore:
        - name: "rbd"
          type: "rbd"
          cluster: "ceph"
+         user: "glance"
+         pool: "images"
          enabled: "{{ glance_backend_ceph | bool }}"
        - name: "another-rbd"
          type: "rbd"
          cluster: "rbd1"
+         user: "glance"
+         pool: "images"
          enabled: "{{ glance_backend_ceph | bool }}"
 
-* Copy Ceph keyring to ``/etc/kolla/config/glance/ceph.<ceph_glance_keyring>``
-  and analogously to ``/etc/kolla/config/glance/rbd1.<ceph_glance_keyring>``
+* Copy Ceph keyring to ``/etc/kolla/config/glance/ceph.<ceph_glance_user>.keyring``
+  and analogously to ``/etc/kolla/config/glance/rbd1.<ceph_glance_user>.keyring``
 
 * For copy-on-write set following in ``/etc/kolla/config/glance.conf``:
 
@@ -161,11 +164,8 @@ Cinder for Ceph includes following steps:
 
 * Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
 
-  * ``ceph_cinder_keyring`` (default: ``client.cinder.keyring``)
   * ``ceph_cinder_user`` (default: ``cinder``)
   * ``ceph_cinder_pool_name`` (default: ``volumes``)
-  * ``ceph_cinder_backup_keyring``
-    (default: ``client.cinder-backup.keyring``)
   * ``ceph_cinder_backup_user`` (default: ``cinder-backup``)
   * ``ceph_cinder_backup_pool_name`` (default: ``backups``)
 
@@ -179,10 +179,10 @@ Cinder for Ceph includes following steps:
 
 * Copy Ceph keyring files to:
 
-  * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_keyring>``
+  * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_user>.keyring``
+  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_user>.keyring``
   * ``/etc/kolla/config/cinder/cinder-backup/ceph.
-    <ceph_cinder_backup_keyring>``
+    <ceph_cinder_backup_user>.keyring``
 
 .. note::
 
@@ -228,22 +228,26 @@ the use with availability zones:
      cinder_ceph_backends:
        - name: "rbd-1"
          cluster: "ceph"
+         user: "cinder"
+         pool: "volumes"
          enabled: "{{ cinder_backend_ceph | bool }}"
        - name: "rbd-2"
          cluster: "rbd2"
+         user: "cinder"
+         pool: "volumes"
          availability_zone: "az2"
          enabled: "{{ cinder_backend_ceph | bool }}"
 
 * Copy Ceph keyring files for all Ceph backends:
 
-  * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_keyring>``
+  * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_user>.keyring``
+  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_user>.keyring``
   * ``/etc/kolla/config/cinder/cinder-backup/ceph.
-    <ceph_cinder_backup_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-volume/rbd2.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/rbd2.<ceph_cinder_keyring>``
+    <ceph_cinder_backup_user>.keyring``
+  * ``/etc/kolla/config/cinder/cinder-volume/rbd2.<ceph_cinder_user>.keyring``
+  * ``/etc/kolla/config/cinder/cinder-backup/rbd2.<ceph_cinder_user>.keyring``
   * ``/etc/kolla/config/cinder/cinder-backup/rbd2.
-    <ceph_cinder_backup_keyring>``
+    <ceph_cinder_backup_user>.keyring``
 
 .. note::
 
@@ -252,20 +256,16 @@ the use with availability zones:
 
 Nova must also be configured to allow access to Cinder volumes:
 
-* Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
-
-  * ``ceph_cinder_keyring`` (default: ``client.cinder.keyring``)
-
 * Copy Ceph keyring file(s) to:
 
-  * ``/etc/kolla/config/nova/ceph.<ceph_cinder_keyring>``
+  * ``/etc/kolla/config/nova/ceph.<ceph_cinder_user>.keyring``
 
 To configure ``different Ceph backend`` for nova-compute host, which
 is useful for the use with availability zones:
 
 * Copy Ceph keyring file to:
 
-  * ``/etc/kolla/config/nova/<hostname>/ceph.<ceph_cinder_keyring>``
+  * ``/etc/kolla/config/nova/<hostname>/ceph.<ceph_cinder_user>.keyring``
 
 If ``zun`` is enabled, and you wish to use cinder volumes with zun,
 it must also be configured to allow access to Cinder volumes:
@@ -282,7 +282,7 @@ it must also be configured to allow access to Cinder volumes:
 
 * Copy Ceph keyring file(s) to:
 
-  * ``/etc/kolla/config/zun/zun-compute/ceph.<ceph_cinder_keyring>``
+  * ``/etc/kolla/config/zun/zun-compute/ceph.<ceph_cinder_user>.keyring``
 
 
 Nova
@@ -303,21 +303,19 @@ Configuring Nova for Ceph includes following steps:
 
 * Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
 
-  * ``ceph_nova_keyring`` (by default it's the same as
-    ``ceph_cinder_keyring``)
   * ``ceph_nova_user`` (by default it's the same as ``ceph_cinder_user``)
   * ``ceph_nova_pool_name`` (default: ``vms``)
 
 * Copy Ceph configuration file to ``/etc/kolla/config/nova/ceph.conf``
 * Copy Ceph keyring file(s) to:
 
-  * ``/etc/kolla/config/nova/ceph.<ceph_nova_keyring>``
+  * ``/etc/kolla/config/nova/ceph.<ceph_nova_user>.keyring``
 
   .. note::
 
      If you are using a Ceph deployment tool that generates separate Ceph
      keys for Cinder and Nova, you will need to override
-     ``ceph_nova_keyring`` and ``ceph_nova_user`` to match.
+     ``ceph_nova_user`` to match.
 
 To configure ``different Ceph backend`` for nova-compute host, which
 is useful for the use with availability zones:
@@ -326,7 +324,7 @@ is useful for the use with availability zones:
   <hostname>/ceph.conf``
 * Copy Ceph keyring file(s) to:
 
-  * ``/etc/kolla/config/nova/<hostname>/ceph.<ceph_nova_keyring>``
+  * ``/etc/kolla/config/nova/<hostname>/ceph.<ceph_nova_user>.keyring``
 
 Gnocchi
 -------
@@ -342,8 +340,6 @@ Configuring Gnocchi for Ceph includes following steps:
 
 * Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
 
-  * ``ceph_gnocchi_keyring``
-    (default: ``client.gnocchi.keyring``)
   * ``ceph_gnocchi_user`` (default: ``gnocchi``)
   * ``ceph_gnocchi_pool_name`` (default: ``gnocchi``)
   * ``ceph_gnocchi_conf``
@@ -352,7 +348,7 @@ Configuring Gnocchi for Ceph includes following steps:
 * Copy Ceph configuration file to
   ``/etc/kolla/config/gnocchi/<ceph_gnocchi_conf>``
 * Copy Ceph keyring to
-  ``/etc/kolla/config/gnocchi/ceph.<ceph_gnocchi_keyring>``
+  ``/etc/kolla/config/gnocchi/ceph.<ceph_gnocchi_user>.keyring``
 
 Manila
 ------
@@ -368,7 +364,6 @@ for Ceph includes following steps:
 
 * Configure Ceph authentication details in ``/etc/kolla/globals.yml``:
 
-  * ``ceph_manila_keyring`` (default: ``client.manila.keyring``)
   * ``ceph_manila_user`` (default: ``manila``)
 
   .. note::
@@ -377,7 +372,7 @@ for Ceph includes following steps:
      :manila-doc:`CephFS Native driver <admin/cephfs_driver.html#authorizing-the-driver-to-communicate-with-ceph>`.
 
 * Copy Ceph configuration file to ``/etc/kolla/config/manila/ceph.conf``
-* Copy Ceph keyring to ``/etc/kolla/config/manila/ceph.<ceph_manila_keyring>``
+* Copy Ceph keyring to ``/etc/kolla/config/manila/ceph.<ceph_manila_user>.keyring``
 
 To configure ``multiple Ceph backends`` with Manila, which is useful for
 the use with availability zones:
@@ -449,8 +444,8 @@ the use with availability zones:
 
 * Copy Ceph keyring files for all Ceph backends:
 
-  * ``/etc/kolla/config/manila/manila-share/ceph.<ceph_manila_keyring>``
-  * ``/etc/kolla/config/manila/manila-share/rbd2.<ceph_manila_keyring>``
+  * ``/etc/kolla/config/manila/manila-share/ceph.<ceph_manila_user>.keyring``
+  * ``/etc/kolla/config/manila/manila-share/rbd2.<ceph_manila_user>.keyring``
 
 * If using multiple filesystems (Ceph Pacific+), set
   ``manila_cephfs_filesystem_name`` in ``/etc/kolla/globals.yml`` to the
