@@ -21,7 +21,9 @@ glance_num_retries = {{ groups['glance-api'] | length }}
 glance_ca_certificates_file = {{ openstack_cacert }}
 
 {% if cinder_enabled_backends %}
+{% if service_name == 'cinder-volume' %}
 enabled_backends = {{ cinder_enabled_backends|map(attribute='name')|join(',') }}
+{% endif %}
 {% endif %}
 
 {% if service_name == "cinder-backup" and enable_cinder_backup | bool %}
@@ -146,6 +148,7 @@ target_protocol = iscsi
 {% endif %}
 
 {% if cinder_backend_ceph | bool %}
+{% if service_name == 'cinder-volume' %}
 {% for backend in cinder_ceph_backends %}
 [{{ backend.name }}]
 volume_driver = cinder.volume.drivers.rbd.RBDDriver
@@ -162,6 +165,7 @@ report_discard_supported = True
 backend_availability_zone = {{ backend.availability_zone }}
 {% endif %}
 {% endfor %}
+{% endif %}
 {% endif %}
 
 {% if enable_cinder_backend_nfs | bool %}
