@@ -90,8 +90,8 @@ Install dependencies for the virtual environment
       pip install -U pip
 
 #. Install `Ansible <http://www.ansible.com>`__. Kolla Ansible requires at least
-   Ansible ``6`` (or ansible-core ``2.14``) and supports up to ``7`` (or
-   ansible-core ``2.15``).
+   Ansible ``|ANSIBLE_VERSION_MIN|`` (or ansible-core ``|ANSIBLE_CORE_VERSION_MIN|``) and supports up to ``|ANSIBLE_VERSION_MAX|`` (or
+   ansible-core ``|ANSIBLE_CORE_VERSION_MAX|``).
 
    .. code-block:: console
 
