@@ -261,9 +261,14 @@
 
     - name: Install kolla-ansible and dependencies
       vars:
+<<<<<<< PATCH SET (d2f1c2 Bump ansible-core versions to 2.15 and 2.16)
+        ansible_core_version_min: "==2.15.*"
+        ansible_core_version_max: "==2.16.*"
+=======
         ansible_core_version_slurp: "==2.13.*"
         ansible_core_version_min: "==2.14.*"
         ansible_core_version_max: "==2.15.*"
+>>>>>>> BASE      (63cf52 CI: Increase RADOS timeout for cephadm jobs)
         # Test latest ansible version on Ubuntu, minimum supported on others.
         ansible_core_version_constraint: >-
           {{ ansible_core_version_slurp if is_slurp else ansible_core_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_core_version_max }}
@@ -275,6 +280,8 @@
           - "ara[server]<1.7"
         virtualenv: "{{ kolla_ansible_venv_path }}"
 
+<<<<<<< PATCH SET (d2f1c2 Bump ansible-core versions to 2.15 and 2.16)
+=======
     # TODO(mnasiadka): Remove in D
     - name: Install Ansible on SLURP upgrade only
       vars:
@@ -290,6 +297,7 @@
         virtualenv: "{{ kolla_ansible_venv_path }}"
       when: is_slurp
 
+>>>>>>> BASE      (63cf52 CI: Increase RADOS timeout for cephadm jobs)
     - name: Install Ansible collections
       shell: |
         source {{ kolla_ansible_venv_path }}/bin/activate
