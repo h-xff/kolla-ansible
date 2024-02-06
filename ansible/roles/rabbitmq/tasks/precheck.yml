@@ -244,8 +244,6 @@
       loop: "{{ (rabbitmq_queues.stdout | from_json) if rabbitmq_queues is not skipped else [] }}"
       loop_control:
         label: "{{ item.name }}"
-      # TODO(mattcress): remove skipping reply and fanout once https://review.opendev.org/c/openstack/oslo.messaging/+/888479 is merged.
-      when: not (item.name is search('reply_') or item.name is search('_fanout_'))
 
   run_once: true
   when:
