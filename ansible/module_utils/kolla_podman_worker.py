@@ -58,7 +58,7 @@ CONTAINER_PARAMS = [
     'remove',           # bool
     'restart_tries',    # int doesnt matter done by systemd
     'stop_timeout',     # int
-    'tty'               # bool
+    'tty',               # bool
     # VOLUMES NOT WORKING HAS TO BE DONE WITH MOUNTS
     'volumes',          # array of dict
     'volumes_from',     # array of strings

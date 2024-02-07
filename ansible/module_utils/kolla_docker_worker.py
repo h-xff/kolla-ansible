@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import docker
-import json
 import os
 
 from ansible.module_utils.kolla_container_worker import COMPARE_CONFIG_CMD
@@ -21,9 +20,51 @@ from ansible.module_utils.kolla_container_worker import ContainerWorker
 
 from distutils.version import StrictVersion
 
+uri = 'http+unix:/var/run/docker.sock'
 
-def get_docker_client():
-    return docker.APIClient
+CONTAINER_PARAMS = [
+    'name',             # string
+    'cap_add',          # list
+    'cgroupns',         # 'str',choices=['private', 'host']
+    'command',          # arrray of strings  -- docker string
+
+    # this part is hidden inside dimensions
+    'cpu_period',       # int
+    'cpu_quota',        # int
+    'cpuset_cpus',      # str
+    'cpu_shares'        # int
+    'cpuset_mems',      # str
+    'kernel_memory',    # int or string
+    'mem_limit',        # (Union[int, str])
+    'mem_reservation',  # (Union[int, str]): Memory soft limit.
+    'memswap_limit'     # (Union[int, str]): Maximum amount of memory
+                        # + swap a container is allowed to consume.
+    'ulimits',          # List[Ulimit]
+    'blkio_weight',     # int between 10 and 1000
+
+
+    'detach',           # bool
+    'entrypoint',       # string
+    'environment',      # dict docker - environment - dictionary
+    'healthcheck',      # same schema as docker -- healthcheck
+    'image',            # string
+    'ipc_mode',         # string only option is host
+
+    'labels',           # dict
+    'netns',            # dict # TODO(i.halomi) - not sure how it works
+    'network_options',  # string - none,bridge,host,container:id,
+                        # missing in docker but needs to be host
+    'pid_mode',         # "string"  host, private or ''
+    'privileged',       # bool
+    'restart_policy',   # set to none, handled by systemd
+    'remove',           # bool
+    'restart_tries',    # int doesnt matter done by systemd
+    'stop_timeout',     # int
+    'tty',               # bool
+    # VOLUMES NOT WORKING HAS TO BE DONE WITH MOUNTS
+    'volumes',          # array of dict
+    'volumes_from',     # array of strings
+]
 
 
 class DockerWorker(ContainerWorker):
@@ -31,17 +72,18 @@ class DockerWorker(ContainerWorker):
     def __init__(self, module):
         super().__init__(module)
 
-        options = {
-            'version': self.params.get('api_version'),
-            'timeout': self.params.get('client_timeout'),
-        }
+        version = self.params.get('api_version')
+        timeout = self.params.get('client_timeout')
 
-        self.dc = get_docker_client()(**options)
+        self.dc = docker.DockerClient(base_url=uri,
+                                      version=version,
+                                      timeout=timeout)
 
+        _version = self.dc.version()['ApiVersion']
         self._cgroupns_mode_supported = (
-            StrictVersion(self.dc._version) >= StrictVersion('1.41'))
+            StrictVersion(_version) >= StrictVersion('1.41'))
         self._dimensions_kernel_memory_removed = (
-            StrictVersion(self.dc._version) >= StrictVersion('1.42'))
+            StrictVersion(_version) >= StrictVersion('1.42'))
 
         if self._dimensions_kernel_memory_removed:
             self.dimension_map.pop('kernel_memory', None)
@@ -76,31 +118,31 @@ class DockerWorker(ContainerWorker):
             )
 
     def check_image(self):
-        find_image = ':'.join(self.parse_image())
-        for image in self.dc.images():
-            repo_tags = image.get('RepoTags')
-            if not repo_tags:
-                continue
-            for image_name in repo_tags:
-                if image_name == find_image:
-                    return image
+        try:
+            image = self.dc.images.get(self.params.get('image'))
+            return image.attrs
+        except docker.errors.ImageNotFound:
+            return None
 
     def check_volume(self):
-        for vol in self.dc.volumes()['Volumes'] or list():
-            if vol['Name'] == self.params.get('name'):
-                return vol
+        try:
+            vol = self.dc.volumes.get(self.params.get('name'))
+            return vol
+        except docker.errors.NotFound:
+            return None
 
     def check_container(self):
-        find_name = '/{}'.format(self.params.get('name'))
-        for cont in self.dc.containers(all=True):
-            if find_name in cont['Names']:
-                return cont
+        try:
+            cont = self.dc.containers.get(self.params.get('name'))
+            return cont
+        except docker.errors.NotFound:
+            return None
 
     def get_container_info(self):
         container = self.check_container()
         if not container:
             return None
-        return self.dc.inspect_container(self.params.get('name'))
+        return container.attrs
 
     def compare_pid_mode(self, container_info):
         new_pid_mode = self.params.get('pid_mode')
@@ -152,46 +194,34 @@ class DockerWorker(ContainerWorker):
 
     def compare_config(self):
         try:
-            job = self.dc.exec_create(
-                self.params['name'],
-                COMPARE_CONFIG_CMD,
-                user='root',
-            )
-            output = self.dc.exec_start(job)
-            exec_inspect = self.dc.exec_inspect(job)
-        except docker.errors.APIError as e:
-            # NOTE(yoctozepto): If we have a client error, then the container
-            # cannot be used for config check (e.g., is restarting, or stopped
-            # in the mean time) - assume config is stale = return True.
-            # Else, propagate the server error back.
-            if e.is_client_error():
+            container = self.dc.containers.get(self.params['name'])
+            container.reload()
+            if container.status != 'running':
                 return True
-            else:
-                raise
+
+            rc, raw_output = container.exec_run(COMPARE_CONFIG_CMD,
+                                                user='root')
+        except docker.errors.APIError:
+            return True
+
         # Exit codes:
         # 0: not changed
         # 1: changed
-        # 137: abrupt exit -> changed
         # else: error
-        if exec_inspect['ExitCode'] == 0:
+        if rc == 0:
             return False
-        elif exec_inspect['ExitCode'] == 1:
-            return True
-        elif exec_inspect['ExitCode'] == 137:
-            # NOTE(yoctozepto): This is Docker's command exit due to container
-            # exit. It means the container is unstable so we are better off
-            # marking it as requiring a restart due to config update.
+        elif rc == 1:
             return True
         else:
             raise Exception('Failed to compare container configuration: '
                             'ExitCode: %s Message: %s' %
-                            (exec_inspect['ExitCode'], output))
+                            (rc, raw_output.decode('utf-8')))
 
     def get_image_id(self):
-        full_image = self.params.get('image')
-
-        image = self.dc.images(name=full_image, quiet=True)
-        return image[0] if len(image) == 1 else None
+        image = self.check_image()
+        if image:
+            return image['Id']
+        return None
 
     def pull_image(self):
         if self.params.get('auth_username'):
@@ -205,44 +235,30 @@ class DockerWorker(ContainerWorker):
         image, tag = self.parse_image()
         old_image_id = self.get_image_id()
 
-        statuses = [
-            json.loads(line.strip().decode('utf-8')) for line in self.dc.pull(
-                repository=image, tag=tag, stream=True
+        try:
+            image = self.dc.images.pull(repository=image, tag=tag)
+
+            if image.attrs == {}:
+                self.module.fail_json(
+                    msg="The requested image does not exist: {}".format(
+                        self.params['image']),
+                    failed=True
+                )
+            new_image_id = self.get_image_id()
+            self.changed = old_image_id != new_image_id
+        except docker.errors.APIError as e:
+            self.module.fail_json(
+                msg="Unknown error message: {}".format(
+                    str(e)),
+                failed=True
             )
-        ]
-
-        for status in reversed(statuses):
-            if 'error' in status:
-                if status['error'].endswith('not found'):
-                    self.module.fail_json(
-                        msg="The requested image does not exist: {}:{}".format(
-                            image, tag),
-                        failed=True
-                    )
-                else:
-                    self.module.fail_json(
-                        msg="Unknown error message: {}".format(
-                            status['error']),
-                        failed=True
-                    )
-
-        new_image_id = self.get_image_id()
-        self.changed = old_image_id != new_image_id
 
     def remove_container(self):
         self.changed |= self.systemd.remove_unit_file()
-        if self.check_container():
-            self.changed = True
-            # NOTE(jeffrey4l): in some case, docker failed to remove container
-            # filesystem and raise error.  But the container info is
-            # disappeared already. If this happens, assume the container is
-            # removed.
+        container = self.check_container()
+        if container:
             try:
-                self.dc.remove_container(
-                    container=self.params.get('name'),
-                    force=True
-                )
-                self.systemd.remove_unit_file()
+                container.remove(force=True)
             except docker.errors.APIError:
                 if self.check_container():
                     raise
@@ -281,43 +297,6 @@ class DockerWorker(ContainerWorker):
                                                    hard=hard))
         return ulimits_opt
 
-    def build_host_config(self, binds):
-        options = {
-            'network_mode': 'host',
-            'ipc_mode': self.params.get('ipc_mode'),
-            'cap_add': self.params.get('cap_add'),
-            'security_opt': self.params.get('security_opt'),
-            'pid_mode': self.params.get('pid_mode'),
-            'privileged': self.params.get('privileged'),
-            'tmpfs': self.generate_tmpfs(),
-            'volumes_from': self.params.get('volumes_from')
-        }
-
-        dimensions = self.params.get('dimensions')
-
-        if dimensions:
-            dimensions = self.parse_dimensions(dimensions)
-            options.update(dimensions)
-
-        if binds:
-            options['binds'] = binds
-
-        host_config = self.dc.create_host_config(**options)
-
-        if self._cgroupns_mode_supported:
-            # NOTE(yoctozepto): python-docker does not support CgroupnsMode
-            # natively so we stuff it in manually.
-            cgroupns_mode = self.params.get('cgroupns_mode')
-            if cgroupns_mode is not None:
-                host_config['CgroupnsMode'] = cgroupns_mode
-
-        # detached containers should only log to journald
-        if self.params.get('detach'):
-            options['log_config'] = docker.types.LogConfig(
-                type=docker.types.LogConfig.types.NONE)
-
-        return host_config
-
     def _inject_env_var(self, environment_info):
         newenv = {
             'KOLLA_SERVICE_NAME': self.params.get('name').replace('_', '-')
@@ -329,31 +308,44 @@ class DockerWorker(ContainerWorker):
         env = self._inject_env_var(self.params.get('environment'))
         return {k: "" if env[k] is None else env[k] for k in env}
 
-    def build_container_options(self):
-        volumes, binds = self.generate_volumes()
+    def prepare_container_args(self):
+        args = dict(
+            network_mode='host',
+            security_opt=self.params.get('security_opt', [])
+        )
+        for key, value in self.params.items():
+            if key in CONTAINER_PARAMS and value is not None:
+                args[key] = value
 
-        options = {
-            'command': self.params.get('command'),
-            'detach': self.params.get('detach'),
-            'environment': self._format_env_vars(),
-            'host_config': self.build_host_config(binds),
-            'labels': self.params.get('labels'),
-            'image': self.params.get('image'),
-            'name': self.params.get('name'),
-            'volumes': volumes,
-            'tty': self.params.get('tty'),
-        }
+        args['environment'] = self._format_env_vars()
 
-        healthcheck = self.parse_healthcheck(self.params.get('healthcheck'))
-        if healthcheck:
-            options.update(healthcheck)
+        dimensions = self.params.get('dimensions')
 
-        return options
+        if dimensions:
+            dimensions = self.parse_dimensions(dimensions)
+            args.update(dimensions)
+
+        if self.params.get('healthcheck'):
+            args['healthcheck'] = self.parse_healthcheck(
+                self.params.get('healthcheck', None))
+
+        filtered_volumes = []
+        for v in self.params.get('volumes', []):
+            if v != "":
+                filtered_volumes.append(v)
+        args['volumes'] = filtered_volumes
+
+        # can't be in args because of duplicity
+        args.pop('image', None)
+        args.pop('restart_policy', None)
+
+        return args
 
     def create_container(self):
         self.changed = True
-        options = self.build_container_options()
-        self.dc.create_container(**options)
+        args = self.prepare_container_args()
+
+        self.dc.containers.create(image=self.params.get('image'), **args)
         if self.params.get('restart_policy') != 'oneshot':
             self.changed |= self.systemd.create_unit_file()
 
@@ -395,10 +387,10 @@ class DockerWorker(ContainerWorker):
             self.create_container()
             container = self.check_container()
 
-        if not container['Status'].startswith('Up '):
+        if container.status != 'running':
             self.changed = True
             if self.params.get('restart_policy') == 'oneshot':
-                self.dc.start(container=self.params.get('name'))
+                container.start()
             else:
                 self.systemd.create_unit_file()
                 if not self.systemd.start():
@@ -409,22 +401,21 @@ class DockerWorker(ContainerWorker):
 
         # We do not want to detach so we wait around for container to exit
         if not self.params.get('detach'):
-            rc = self.dc.wait(self.params.get('name'))
-            # NOTE(jeffrey4l): since python docker package 3.0, wait return a
-            # dict all the time.
-            if isinstance(rc, dict):
-                rc = rc['StatusCode']
-            # Include container's return code, standard output and error in the
-            # result.
-            self.result['rc'] = rc
-            self.result['stdout'] = self.dc.logs(self.params.get('name'),
-                                                 stdout=True, stderr=False)
-            self.result['stderr'] = self.dc.logs(self.params.get('name'),
-                                                 stdout=False, stderr=True)
+            rc = container.wait()
+
+            stdout = [line.decode() for line in container.logs(stdout=True,
+                      stderr=False, stream=True)]
+            stderr = [line.decode() for line in container.logs(stdout=False,
+                      stderr=True, stream=True)]
+
+            self.result['rc'] = rc['StatusCode']
+            self.result['stdout'] = "\n".join(stdout) if len(stdout) else ""
+            self.result['stderr'] = "\n".join(stderr) if len(stderr) else ""
+
             if self.params.get('remove_on_exit'):
                 self.stop_container()
                 self.remove_container()
-            if rc != 0:
+            if rc['StatusCode'] != 0:
                 self.module.fail_json(
                     changed=True,
                     msg="Container exited with non-zero return code %s" % rc,
@@ -432,7 +423,6 @@ class DockerWorker(ContainerWorker):
                 )
 
     def stop_container(self):
-        name = self.params.get('name')
         graceful_timeout = self.params.get('graceful_timeout')
         if not graceful_timeout:
             graceful_timeout = 10
@@ -441,13 +431,18 @@ class DockerWorker(ContainerWorker):
             ignore_missing = self.params.get('ignore_missing')
             if not ignore_missing:
                 self.module.fail_json(
-                    msg="No such container: {} to stop".format(name))
-        elif not container['Status'].startswith('Exited '):
+                    msg="No such container: {} to stop".format(
+                        self.params.get('name')
+                    )
+                )
+        elif not (container.status == 'exited' or
+                  container.status == 'stopped'):
             self.changed = True
-            if not self.systemd.check_unit_file():
-                self.dc.stop(name, timeout=graceful_timeout)
-            else:
+            if self.params.get('restart_policy') != 'oneshot':
+                self.systemd.create_unit_file()
                 self.systemd.stop()
+            else:
+                container.stop(timeout=str(graceful_timeout))
 
     def stop_and_remove_container(self):
         container = self.check_container()
@@ -456,14 +451,10 @@ class DockerWorker(ContainerWorker):
             self.remove_container()
 
     def restart_container(self):
-        name = self.params.get('name')
-        graceful_timeout = self.params.get('graceful_timeout')
-        if not graceful_timeout:
-            graceful_timeout = 10
-        info = self.get_container_info()
-        if not info:
+        container = self.check_container()
+        if not container:
             self.module.fail_json(
-                msg="No such container: {}".format(name))
+                msg="No such container: {}".format(self.params.get('name')))
         else:
             self.changed = True
             if self.params.get('restart_policy') != 'oneshot':
@@ -474,19 +465,21 @@ class DockerWorker(ContainerWorker):
                         msg="Container timed out",
                         **self.check_container())
             else:
-                self.dc.stop(name, timeout=graceful_timeout)
-                self.dc.start(name)
+                container.stop()
+                container.start()
 
     def create_volume(self):
         if not self.check_volume():
             self.changed = True
-            self.dc.create_volume(name=self.params.get('name'), driver='local')
+            self.dc.volumes.create(name=self.params.get('name'),
+                                   driver='local')
 
     def remove_volume(self):
-        if self.check_volume():
+        volume = self.check_volume()
+        if volume:
             self.changed = True
             try:
-                self.dc.remove_volume(name=self.params.get('name'))
+                volume.remove()
             except docker.errors.APIError as e:
                 if e.response.status_code == 409:
                     self.module.fail_json(
@@ -498,10 +491,11 @@ class DockerWorker(ContainerWorker):
                 raise
 
     def remove_image(self):
-        if self.check_image():
+        image = self.check_image()
+        if image:
             self.changed = True
             try:
-                self.dc.remove_image(image=self.params.get('image'))
+                image.remove()
             except docker.errors.APIError as e:
                 if e.response.status_code == 409:
                     self.module.fail_json(
