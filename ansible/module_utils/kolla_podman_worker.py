@@ -58,7 +58,7 @@ CONTAINER_PARAMS = [
     'remove',           # bool
     'restart_tries',    # int doesnt matter done by systemd
     'stop_timeout',     # int
-    'tty'               # bool
+    'tty',               # bool
     # VOLUMES NOT WORKING HAS TO BE DONE WITH MOUNTS
     'volumes',          # array of dict
     'volumes_from',     # array of strings
@@ -254,7 +254,7 @@ class PodmanWorker(ContainerWorker):
     def check_image(self):
         try:
             image = self.pc.images.get(self.params.get('image'))
-            return image.attrs
+            return image
         except APIError as e:
             if e.status_code == 404:
                 return {}
@@ -462,7 +462,7 @@ class PodmanWorker(ContainerWorker):
                         self.params['image']),
                     failed=True
                 )
-            self.changed = old_image != image.attrs
+            self.changed = old_image != image
         except APIError as e:
             self.module.fail_json(
                 msg="Unknown error message: {}".format(
