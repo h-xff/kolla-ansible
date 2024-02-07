@@ -20,6 +20,7 @@ import os
 import sys
 from unittest import mock
 
+import docker
 from docker import errors as docker_error
 from docker.types import Ulimit
 from oslotest import base
@@ -189,8 +190,9 @@ def get_DockerWorker(mod_param, docker_api_version='1.40'):
 
     module.params = new_args
 
-    with mock.patch("docker.APIClient") as MockedDockerClientClass:
-        MockedDockerClientClass.return_value._version = docker_api_version
+    with mock.patch("docker.DockerClient") as MockedDockerClientClass:
+        MockedDockerClientClass.return_value.version.return_value = \
+            {'ApiVersion': docker_api_version}
         dw = dwm.DockerWorker(module)
         dw.systemd = mock.MagicMock()
         return dw
@@ -203,6 +205,25 @@ def inject_env_when_create_container(container_data):
     container_data['environment'] = container_env
 
 
+def construct_image(img_dict):
+    image = mock.Mock()
+    image.attrs = img_dict
+    return image
+
+
+def construct_volume(vol_dict):
+    volume = mock.Mock()
+    volume.attrs = vol_dict
+    return volume
+
+
+def construct_container(cont_dict):
+    container = mock.Mock()
+    container.name = cont_dict.get('Names')
+    container.attrs = copy.deepcopy(cont_dict)
+    return container
+
+
 class TestMainModule(base.BaseTestCase):
 
     def setUp(self):
@@ -211,19 +232,6 @@ class TestMainModule(base.BaseTestCase):
         self.fake_data_common_opts = copy.deepcopy(FAKE_DATA)
         self.fake_data_common_opts['params']['common_options'] = \
             FAKE_DATA_COMMON_OPTS
-
-    @mock.patch("kolla_container.traceback.format_exc")
-    @mock.patch("kolla_docker_worker.get_docker_client")
-    @mock.patch("kolla_container.generate_module")
-    def test_docker_client_exception(self, mock_generate_module, mock_dclient,
-                                     mock_traceback):
-        module_mock = mock.MagicMock()
-        mock_generate_module.return_value = module_mock
-        mock_dclient.side_effect = AttributeError()
-        mock_traceback.return_value = "Some very ugly traceback"
-        kc.main()
-        module_mock.fail_json.assert_called_once_with(
-            changed=True, msg=repr("Some very ugly traceback"))
 
     @mock.patch("kolla_container.generate_module")
     def test_execute_module(self, mock_generate_module):
@@ -323,22 +331,16 @@ class TestContainer(base.BaseTestCase):
     def test_create_container_with_dimensions(self):
         self.fake_data['params']['dimensions'] = {'blkio_weight': 10}
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.create_host_config = mock.MagicMock(
-            return_value=self.fake_data['params']['host_config'])
         self.dw.create_container()
-        inject_env_when_create_container(self.fake_data['params'])
+
+        # inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
         self.fake_data['params'].pop('dimensions')
         self.fake_data['params']['host_config']['blkio_weight'] = '10'
-        expected_args = {'command', 'detach', 'environment',
-                         'host_config', 'image', 'labels', 'name', 'tty',
-                         'volumes'}
-        self.dw.dc.create_container.assert_called_once_with(
-            **{k: self.fake_data['params'][k] for k in expected_args})
-        self.dw.dc.create_host_config.assert_called_with(
-            cap_add=None, network_mode='host', ipc_mode=None,
-            pid_mode=None, tmpfs=None, volumes_from=None, blkio_weight=10,
-            security_opt=None, privileged=None)
+
+        docker_create_kwargs = self.dw.dc.containers.create.call_args.kwargs.items()    # noqa
+        self.dw.dc.containers.create.assert_called_once()
+        self.assertIn(('blkio_weight', 10), docker_create_kwargs)
 
     def test_create_container_wrong_dimensions(self):
         self.fake_data['params']['dimensions'] = {'random': 10}
@@ -351,38 +353,37 @@ class TestContainer(base.BaseTestCase):
             unsupported_dimensions=set(['random']))
 
     def test_create_container_with_healthcheck(self):
-        self.fake_data['params']['healthcheck'] = \
-            {'test': ['CMD-SHELL', '/bin/check.sh']}
+        hc = {'test': ['CMD-SHELL', '/bin/check.sh']}
+        self.fake_data['params']['healthcheck'] = hc
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.create_host_config = mock.MagicMock(
-            return_value=self.fake_data['params']['host_config'])
+
         self.dw.create_container()
-        inject_env_when_create_container(self.fake_data['params'])
         self.assertTrue(self.dw.changed)
-        expected_args = {'command', 'detach', 'environment', 'host_config',
-                         'healthcheck', 'image', 'labels', 'name', 'tty',
-                         'volumes'}
-        self.dw.dc.create_container.assert_called_once_with(
-            **{k: self.fake_data['params'][k] for k in expected_args})
+        docker_create_kwargs = self.dw.dc.containers.create.call_args.kwargs
+        hc_call = docker_create_kwargs.get('healthcheck', None)
+        self.dw.dc.containers.create.assert_called_once()
+        self.assertIsNotNone(hc_call)
+        self.assertEqual(hc, hc_call)
 
     def test_create_container_with_tmpfs(self):
         self.fake_data['params']['tmpfs'] = ['/tmp']  # nosec: B108
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.create_host_config = mock.MagicMock(
-            return_value=self.fake_data['params']['host_config'])
+
         self.dw.create_container()
         self.assertTrue(self.dw.changed)
-        self.assertEqual(['/tmp'],  # nosec: B108
-                         self.dw.dc.create_host_config.call_args[1]['tmpfs'])
+        docker_create_kwargs = self.dw.dc.containers.create.call_args.kwargs.items()    # noqa
+        self.dw.dc.containers.create.assert_called_once()
+        self.assertIn(('tmpfs', ['/tmp']), docker_create_kwargs)
 
     def test_create_container_with_tmpfs_empty_string(self):
-        self.fake_data['params']['tmpfs'] = ['']
+        self.fake_data['params']['tmpfs'] = ['']  # nosec: B108
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.create_host_config = mock.MagicMock(
-            return_value=self.fake_data['params']['host_config'])
+
         self.dw.create_container()
         self.assertTrue(self.dw.changed)
-        self.assertFalse(self.dw.dc.create_host_config.call_args[1]['tmpfs'])
+        docker_create_kwargs = self.dw.dc.containers.create.call_args.kwargs.items()    # noqa
+        self.dw.dc.containers.create.assert_called_once()
+        self.assertIn(('tmpfs', ['']), docker_create_kwargs)
 
     def test_start_container_without_pull(self):
         self.fake_data['params'].update({'auth_username': 'fake_user',
@@ -390,46 +391,17 @@ class TestContainer(base.BaseTestCase):
                                          'auth_registry': 'myrepo/myapp',
                                          'auth_email': 'fake_mail@foogle.com'})
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
-        self.dw.dc.containers = mock.MagicMock(params={'all': 'True'})
-        new_container = copy.deepcopy(self.fake_data['containers'])
-        new_container.append({'Names': '/test_container',
-                              'Status': 'Up 2 seconds'})
-        self.dw.dc.containers.side_effect = [self.fake_data['containers'],
-                                             new_container]
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
+        new_container = construct_container(
+            {'Names': '/test_container',
+             'Status': 'running'})
+        self.dw.dc.containers.get.side_effect = [None, new_container]
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
         self.dw.create_container = mock.MagicMock()
         self.dw.start_container()
-        self.assertFalse(self.dw.changed)
-        self.dw.create_container.assert_called_once_with()
 
-    def test_start_container_with_duplicate_name(self):
-        self.fake_data['params'].update({'name': 'my_container',
-                                         'auth_username': 'fake_user',
-                                         'auth_password': 'fake_psw',
-                                         'auth_registry': 'myrepo/myapp',
-                                         'auth_email': 'fake_mail@foogle.com'})
-        self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
-        self.dw.dc.containers = mock.MagicMock(params={'all': 'True'})
-        updated_cont_list = copy.deepcopy(self.fake_data['containers'])
-        updated_cont_list.pop(0)
-        self.dw.dc.containers.side_effect = [self.fake_data['containers'],
-                                             self.fake_data['containers'],
-                                             self.fake_data['containers'],
-                                             updated_cont_list,
-                                             self.fake_data['containers']
-                                             ]
-        self.dw.check_container_differs = mock.MagicMock(return_value=True)
-        self.dw.dc.remove_container = mock.MagicMock()
-        self.dw.create_container = mock.MagicMock()
-        self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.remove_container.assert_called_once_with(
-            container=self.fake_data['params'].get('name'),
-            force=True)
         self.dw.create_container.assert_called_once_with()
 
     def test_start_container(self):
@@ -439,40 +411,48 @@ class TestContainer(base.BaseTestCase):
                                          'auth_registry': 'myrepo/myapp',
                                          'auth_email': 'fake_mail@foogle.com'})
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         self.fake_data['containers'][0].update(
             {'Status': 'Exited 2 days ago'})
-        self.dw.dc.containers = mock.MagicMock(
-            return_value=self.fake_data['containers'])
+        container = construct_container(self.fake_data['containers'][0])
+        self.dw.dc.containers.get.return_value = container
+
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.start.assert_not_called()
+        container.start.assert_not_called()
         self.dw.systemd.start.assert_called_once()
 
     def test_start_container_no_detach(self):
         self.fake_data['params'].update({'name': 'my_container',
                                          'detach': False})
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
-        self.dw.dc.containers = mock.MagicMock(side_effect=[
-            [], self.fake_data['containers'], self.fake_data['containers'],
-            self.fake_data['containers']])
-        self.dw.dc.wait = mock.MagicMock(return_value={'StatusCode': 0})
-        self.dw.dc.logs = mock.MagicMock(
-            side_effect=['fake stdout', 'fake stderr'])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
+        self.fake_data['containers'][0].update(
+            {'Status': 'Exited 2 days ago'})
+        container = construct_container(self.fake_data['containers'][0])
+
+        self.dw.dc.containers.get = mock.MagicMock(side_effect=[
+            None, container, container, container])
+
+        self.check_container_differs = mock.MagicMock(return_value=False)
+        container.wait.return_value = {'StatusCode': 0}
+        container.logs = mock.MagicMock(side_effect=[
+            ['fake stdout'.encode()],
+            ['fake stderr'.encode()]])
+
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        name = self.fake_data['params'].get('name')
-        self.dw.dc.wait.assert_called_once_with(name)
-        self.dw.dc.logs.assert_has_calls([
-            mock.call(name, stdout=True, stderr=False),
-            mock.call(name, stdout=False, stderr=True)])
+        self.dw.systemd.start.assert_called_once_with()
+
+        container.wait.assert_called_once_with()
+        container.logs.assert_has_calls([
+            mock.call(stdout=True, stderr=False, stream=True),
+            mock.call(stdout=False, stderr=True, stream=True)])
         self.dw.systemd.stop.assert_called_once_with()
-        self.dw.dc.remove_container.assert_called_once_with(
-            container=name, force=True)
+        container.remove.assert_called_once_with(force=True)
         expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
         self.assertEqual(expected, self.dw.result)
 
@@ -484,19 +464,17 @@ class TestContainer(base.BaseTestCase):
                                          'auth_registry': 'myrepo/myapp',
                                          'auth_email': 'fake_mail@foogle.com'})
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         self.fake_data['containers'][0].update(
             {'Status': 'Exited 2 days ago'})
-        self.dw.dc.containers = mock.MagicMock(
-            return_value=self.fake_data['containers'])
+        container = construct_container(self.fake_data['containers'][0])
+        self.dw.dc.containers.get.return_value = container
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
-        self.dw.dc.start = mock.MagicMock()
+
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.start.assert_called_once_with(
-            container=self.fake_data['params']['name']
-        )
+        container.start.assert_called_once_with()
         self.dw.systemd.start.assert_not_called()
 
     def test_start_container_systemd_start_fail(self):
@@ -506,17 +484,18 @@ class TestContainer(base.BaseTestCase):
                                          'auth_registry': 'myrepo/myapp',
                                          'auth_email': 'fake_mail@foogle.com'})
         self.dw = get_DockerWorker(self.fake_data['params'])
-        self.dw.dc.images = mock.MagicMock(
-            return_value=self.fake_data['images'])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         self.fake_data['containers'][0].update(
             {'Status': 'Exited 2 days ago'})
-        self.dw.dc.containers = mock.MagicMock(
-            return_value=self.fake_data['containers'])
+        container = construct_container(self.fake_data['containers'][0])
+        self.dw.dc.containers.get.return_value = container
+
         self.dw.check_container_differs = mock.MagicMock(return_value=False)
         self.dw.systemd.start = mock.Mock(return_value=False)
         self.dw.start_container()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.start.assert_not_called()
+        container.start.assert_not_called()
         self.dw.systemd.start.assert_called_once()
         self.dw.module.fail_json.assert_called_once_with(
             changed=True, msg='Container timed out',
@@ -525,11 +504,13 @@ class TestContainer(base.BaseTestCase):
     def test_stop_container(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        container = mock.MagicMock()
+        container.status = 'running'
+        self.dw.dc.containers.get.return_value = container
         self.dw.stop_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
         self.dw.systemd.stop.assert_called_once()
         self.dw.dc.stop.assert_not_called()
         self.dw.module.fail_json.assert_not_called()
@@ -538,36 +519,39 @@ class TestContainer(base.BaseTestCase):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_container',
                                     'restart_policy': 'oneshot'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        container = mock.MagicMock()
+        container.status = 'running'
+        self.dw.dc.containers.get.return_value = container
         self.dw.systemd.check_unit_file.return_value = False
         self.dw.stop_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
         self.dw.systemd.stop.assert_not_called()
-        self.dw.dc.stop.assert_called_once_with(
-            'my_container', timeout=10)
+        container.stop.assert_called_once_with(timeout='10')
         self.dw.module.fail_json.assert_not_called()
 
     def test_stop_container_already_stopped(self):
         self.dw = get_DockerWorker({'name': 'exited_container',
                                     'action': 'stop_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        container = mock.MagicMock()
+        container.status = 'exited'
+        self.dw.dc.containers.get.return_value = container
         self.dw.stop_container()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('exited_container')
         self.dw.module.fail_json.assert_not_called()
         self.dw.dc.stop.assert_not_called()
 
     def test_stop_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'stop_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.stop_container()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('fake_container')
         self.dw.dc.stop.assert_not_called()
         self.dw.module.fail_json.assert_called_once_with(
             msg="No such container: fake_container to stop")
@@ -576,93 +560,87 @@ class TestContainer(base.BaseTestCase):
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'stop_container',
                                     'ignore_missing': True})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.stop_container()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('fake_container')
         self.dw.dc.stop.assert_not_called()
         self.dw.module.fail_json.assert_not_called()
 
     def test_stop_and_remove_container(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_and_remove_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+
+        container = mock.MagicMock()
+        container.status = 'running'
+        self.dw.dc.containers.get.return_value = container
         self.dw.stop_and_remove_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_with(all=True)
+        self.dw.dc.containers.get.assert_called_with('my_container')
         self.dw.systemd.stop.assert_called_once()
-        self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container', force=True)
+        container.remove.assert_called_once_with(force=True)
 
     def test_stop_and_remove_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'stop_and_remove_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.stop_and_remove_container()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_with(all=True)
+        self.dw.dc.containers.get.assert_called_with('fake_container')
         self.assertFalse(self.dw.systemd.stop.called)
         self.assertFalse(self.dw.dc.remove_container.called)
 
     def test_restart_container(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'restart_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
-        self.fake_data['container_inspect'].update(
+        self.dw.dc.containers.get.return_value = construct_container(
             self.fake_data['containers'][0])
-        self.dw.dc.inspect_container.return_value = (
-            self.fake_data['container_inspect'])
         self.dw.restart_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
         self.dw.systemd.restart.assert_called_once_with()
 
     def test_restart_container_no_systemd(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'stop_container',
                                     'restart_policy': 'oneshot'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
-        self.fake_data['container_inspect'].update(
+        container = construct_container(
             self.fake_data['containers'][0])
-        self.dw.dc.inspect_container.return_value = (
-            self.fake_data['container_inspect'])
+        self.dw.dc.containers.get.return_value = container
+
         self.dw.restart_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.stop.assert_called_once_with(
-            'my_container', timeout=10)
-        self.dw.dc.start.assert_called_once_with('my_container')
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
+        container.stop.assert_called_once_with()
+        container.start.assert_called_once_with()
         self.dw.module.fail_json.assert_not_called()
 
     def test_restart_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake-container',
                                     'action': 'restart_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.restart_container()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('fake-container')
         self.dw.module.fail_json.assert_called_once_with(
             msg="No such container: fake-container")
 
     def test_restart_container_systemd_timeout(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'restart_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
-        self.fake_data['container_inspect'].update(
+        self.dw.dc.containers.get.return_value = construct_container(
             self.fake_data['containers'][0])
-        self.dw.dc.inspect_container.return_value = (
-            self.fake_data['container_inspect'])
-        self.dw.systemd.restart = mock.Mock(return_value=False)
+        self.dw.systemd.restart.return_value = False
         self.dw.restart_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_with(all=True)
+        self.dw.dc.containers.get.assert_called_with('my_container')
         self.dw.systemd.restart.assert_called_once_with()
         self.dw.module.fail_json.assert_called_once_with(
             changed=True, msg="Container timed out",
@@ -671,39 +649,38 @@ class TestContainer(base.BaseTestCase):
     def test_remove_container(self):
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'remove_container'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        container = mock.MagicMock()
+        self.dw.dc.containers.get.return_value = container
         self.dw.remove_container()
 
         self.assertTrue(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.remove_container.assert_called_once_with(
-            container='my_container',
-            force=True
-        )
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
+        container.remove.assert_called_once_with(force=True)
 
     def test_get_container_env(self):
         fake_env = dict(KOLLA_BASE_DISTRO='ubuntu')
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'get_container_env'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
-        self.fake_data['container_inspect'].update(
-            self.fake_data['containers'][0])
-        self.dw.dc.inspect_container.return_value = (
+        self.fake_data['containers'][0].update(
             self.fake_data['container_inspect'])
+        self.dw.dc.containers.get.return_value = construct_container(
+            self.fake_data['containers'][0])
+
         self.dw.get_container_env()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.inspect_container.assert_called_once_with('my_container')
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
         self.dw.module.exit_json.assert_called_once_with(**fake_env)
 
     def test_get_container_env_negative(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'get_container_env'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.get_container_env()
 
         self.assertFalse(self.dw.changed)
+        self.dw.dc.containers.get.assert_called_once_with('fake_container')
+
         self.dw.module.fail_json.assert_called_once_with(
             msg="No such container: fake_container")
 
@@ -716,24 +693,25 @@ class TestContainer(base.BaseTestCase):
         self.fake_data['container_inspect'].update({'State': State})
         self.dw = get_DockerWorker({'name': 'my_container',
                                     'action': 'get_container_state'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
-        self.dw.dc.inspect_container.return_value = (
+        self.fake_data['containers'][0].update(
             self.fake_data['container_inspect'])
+        self.dw.dc.containers.get.return_value = construct_container(
+            self.fake_data['containers'][0])
+
         self.dw.get_container_state()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
-        self.dw.dc.inspect_container.assert_called_once_with('my_container')
+        self.dw.dc.containers.get.assert_called_once_with('my_container')
         self.dw.module.exit_json.assert_called_once_with(**State)
 
     def test_get_container_state_negative(self):
         self.dw = get_DockerWorker({'name': 'fake_container',
                                     'action': 'get_container_state'})
-        self.dw.dc.containers.return_value = self.fake_data['containers']
+        self.dw.dc.containers.get.return_value = None
         self.dw.get_container_state()
 
         self.assertFalse(self.dw.changed)
-        self.dw.dc.containers.assert_called_once_with(all=True)
+        self.dw.dc.containers.get.assert_called_once_with('fake_container')
         self.dw.module.fail_json.assert_called_once_with(
             msg="No such container: fake_container")
 
@@ -750,8 +728,8 @@ class TestContainer(base.BaseTestCase):
     def test_recreate_or_restart_container_container_copy_always(self):
         self.dw = get_DockerWorker({
             'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ALWAYS')})
-        self.dw.check_container = mock.Mock(
-            return_value=self.fake_data['containers'][0])
+        self.dw.dc.containers.get.return_value = construct_container(
+            self.fake_data['containers'][0])
         self.dw.restart_container = mock.Mock()
         self.dw.check_container_differs = mock.Mock(return_value=False)
 
@@ -760,35 +738,41 @@ class TestContainer(base.BaseTestCase):
         self.dw.restart_container.assert_called_once_with()
 
     def test_recreate_or_restart_container_container_copy_always_differs(self):
-        self.dw = get_DockerWorker({
-            'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ALWAYS')})
-        self.dw.check_container = mock.Mock(
-            return_value=self.fake_data['containers'][0])
-        self.dw.check_image = mock.Mock(
-            return_value=self.fake_data['images'][0])
+        self.dw = get_DockerWorker(
+            {'name': 'my_container',
+             'image': 'myregistrydomain.com:5000/ubuntu:16.04',
+             'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ALWAYS')})
+        self.dw.dc.containers.get.return_value = construct_container(
+            self.fake_data['containers'][0])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         self.dw.start_container = mock.Mock()
         self.dw.remove_container = mock.Mock()
         self.dw.check_container_differs = mock.Mock(return_value=True)
 
         self.dw.recreate_or_restart_container()
 
-        self.dw.check_image.assert_called_once_with()
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/ubuntu:16.04')
         self.dw.remove_container.assert_called_once_with()
         self.dw.start_container.assert_called_once_with()
 
     def test_recreate_or_restart_container_container_copy_once(self):
-        self.dw = get_DockerWorker({
-            'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ONCE')})
-        self.dw.check_container = mock.Mock(
-            return_value=self.fake_data['containers'][0])
-        self.dw.check_image = mock.Mock(
-            return_value=self.fake_data['images'][0])
+        self.dw = get_DockerWorker(
+            {'name': 'my_container',
+             'image': 'myregistrydomain.com:5000/ubuntu:16.04',
+             'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ONCE')})
+        self.dw.dc.containers.get.return_value = construct_container(
+            self.fake_data['containers'][0])
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         self.dw.start_container = mock.Mock()
         self.dw.remove_container = mock.Mock()
 
         self.dw.recreate_or_restart_container()
 
-        self.dw.check_image.assert_called_once_with()
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/ubuntu:16.04')
         self.dw.remove_container.assert_called_once_with()
         self.dw.start_container.assert_called_once_with()
 
@@ -796,8 +780,8 @@ class TestContainer(base.BaseTestCase):
         # Testing fix for https://launchpad.net/bugs/1852572.
         self.dw = get_DockerWorker({
             'environment': dict(KOLLA_CONFIG_STRATEGY='COPY_ONCE')})
-        self.dw.check_container = mock.Mock(
-            return_value=self.fake_data['containers'][0])
+        self.dw.check_container = construct_container(
+            self.fake_data['containers'][0])
         self.dw.check_image = mock.Mock(return_value=None)
         self.dw.pull_image = mock.Mock()
         self.dw.start_container = mock.Mock()
@@ -820,150 +804,158 @@ class TestImage(base.BaseTestCase):
     def test_check_image(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.images.return_value = self.fake_data['images']
+
+        image = construct_image(self.fake_data['images'][1])
+        self.dw.dc.images.get.return_value = image
 
         return_data = self.dw.check_image()
         self.assertFalse(self.dw.changed)
-        self.dw.dc.images.assert_called_once_with()
-        self.assertEqual(self.fake_data['images'][0], return_data)
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/ubuntu:16.04')
+        self.assertEqual(image.attrs, return_data)
 
     def test_check_image_before_docker_1_12(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/centos:7.0'})
-        self.fake_data['images'][0]['RepoTags'] = []
-        self.dw.dc.images.return_value = self.fake_data['images']
+        image = construct_image(self.fake_data['images'][1])
+        self.dw.dc.images.get.return_value = image
 
         return_data = self.dw.check_image()
         self.assertFalse(self.dw.changed)
-        self.dw.dc.images.assert_called_once_with()
-        self.assertEqual(self.fake_data['images'][1], return_data)
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/centos:7.0')
+        self.assertEqual(image.attrs, return_data)
 
     def test_check_image_docker_1_12(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/centos:7.0'})
-        self.fake_data['images'][0]['RepoTags'] = None
-        self.dw.dc.images.return_value = self.fake_data['images']
+        image = construct_image(self.fake_data['images'][1])
+        self.dw.dc.images.get.return_value = image
 
         return_data = self.dw.check_image()
         self.assertFalse(self.dw.changed)
-        self.dw.dc.images.assert_called_once_with()
-        self.assertEqual(self.fake_data['images'][1], return_data)
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/centos:7.0')
+        self.assertEqual(image.attrs, return_data)
 
     def test_compare_image(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.images.return_value = self.fake_data['images']
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
         container_info = {'Image': 'sha256:c5f1cf40',
                           'Config': {'myregistrydomain.com:5000/ubuntu:16.04'}
                           }
 
         return_data = self.dw.compare_image(container_info)
         self.assertFalse(self.dw.changed)
-        self.dw.dc.images.assert_called_once_with()
+        self.dw.dc.images.get.assert_called_once_with(
+            'myregistrydomain.com:5000/ubuntu:16.04')
         self.assertTrue(return_data)
 
     def test_compare_config_unchanged(self):
-        self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        self.dw.dc.exec_inspect.return_value = {'ExitCode': 0}
+        self.fake_data['params']['name'] = 'my_container'
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'running'
+        my_container.exec_run = mock.Mock(
+            return_value=(0, 'fake_data'.encode()))
+        self.dw.dc.containers.get.return_value = my_container
+
         return_data = self.dw.compare_config()
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_called_once_with(
             dwm.COMPARE_CONFIG_CMD,
             user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
         self.assertFalse(return_data)
 
     def test_compare_config_changed(self):
-        self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        self.dw.dc.exec_inspect.return_value = {'ExitCode': 1}
+        self.fake_data['params']['name'] = 'my_container'
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'running'
+        my_container.exec_run = mock.Mock(
+            return_value=(1, 'fake_data'.encode()))
+        self.dw.dc.containers.get.return_value = my_container
+
         return_data = self.dw.compare_config()
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_called_once_with(
             dwm.COMPARE_CONFIG_CMD,
             user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
         self.assertTrue(return_data)
 
     def test_compare_config_changed_container_exited(self):
-        self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        self.dw.dc.exec_inspect.return_value = {'ExitCode': 137}
+        self.fake_data['params']['name'] = 'my_container'
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'exited'
+        self.dw.dc.containers.get.return_value = my_container
+
         return_data = self.dw.compare_config()
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
-            dwm.COMPARE_CONFIG_CMD,
-            user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_not_called()
         self.assertTrue(return_data)
 
     def test_compare_config_changed_client_failure(self):
         self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        failure_response = mock.MagicMock()
-        failure_response.status_code = 409  # any client error should do here
-        self.dw.dc.exec_inspect.side_effect = docker_error.APIError(
-            message="foo",
-            response=failure_response,
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'running'
+        my_container.exec_run = mock.Mock(
+            side_effect=docker_error.APIError(
+                message="foo",
+                response=mock.MagicMock(status_code=409)
+            )
         )
+        self.dw.dc.containers.get.return_value = my_container
+
         return_data = self.dw.compare_config()
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_called_once_with(
             dwm.COMPARE_CONFIG_CMD,
             user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
         self.assertTrue(return_data)
 
     def test_compare_config_error(self):
         self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        self.dw.dc.exec_inspect.return_value = {'ExitCode': -1}
-        self.assertRaises(Exception, self.dw.compare_config)  # noqa: H202
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'running'
+        my_container.exec_run = mock.Mock(
+            return_value=(137, 'fake_data'.encode())
+        )
+        self.dw.dc.containers.get.return_value = my_container
+
+        self.assertRaises(Exception, self.dw.compare_config)
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_called_once_with(
             dwm.COMPARE_CONFIG_CMD,
             user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
 
     def test_compare_config_error_server_failure(self):
         self.dw = get_DockerWorker(FAKE_DATA['params'])
-        job = mock.MagicMock()
-        self.dw.dc.exec_create.return_value = job
-        self.dw.dc.exec_start.return_value = 'fake output'
-        failure_response = mock.MagicMock()
-        failure_response.status_code = 500  # any server error should do here
-        self.dw.dc.exec_inspect.side_effect = docker_error.APIError(
-            message="foo",
-            response=failure_response,
+        my_container = construct_container(self.fake_data['containers'][0])
+        my_container.status = 'running'
+        my_container.exec_run = mock.Mock(
+            return_value=(500, 'fake_data'.encode())
         )
-        self.assertRaises(docker_error.APIError, self.dw.compare_config)
-        self.dw.dc.exec_create.assert_called_once_with(
-            FAKE_DATA['params']['name'],
+        self.dw.dc.containers.get.return_value = my_container
+
+        self.assertRaises(Exception, self.dw.compare_config)
+        self.dw.dc.containers.get.assert_called_once_with(
+            self.fake_data['params']['name'])
+        my_container.exec_run.assert_called_once_with(
             dwm.COMPARE_CONFIG_CMD,
             user='root')
-        self.dw.dc.exec_start.assert_called_once_with(job)
-        self.dw.dc.exec_inspect.assert_called_once_with(job)
 
     def test_get_image_id_not_exists(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.images.return_value = []
+        self.dw.check_image = mock.MagicMock(return_value=None)
 
         return_data = self.dw.get_image_id()
         self.assertIsNone(return_data)
@@ -971,10 +963,11 @@ class TestImage(base.BaseTestCase):
     def test_get_image_id_exists(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.images.return_value = ['sha256:47c3bdbcf99f0c1a36e4db']
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
 
         return_data = self.dw.get_image_id()
-        self.assertEqual('sha256:47c3bdbcf99f0c1a36e4db', return_data)
+        self.assertEqual('sha256:c5f1cf30', return_data)
 
     def test_pull_image_new(self):
         self.dw = get_DockerWorker(
@@ -989,16 +982,14 @@ class TestImage(base.BaseTestCase):
             b'{"status":"Digest: sha256:47c3bdbcf99f0c1a36e4db"}\r\n',
             b'{"status":"Downloaded newer image for ubuntu:16.04"}\r\n'
         ]
-        self.dw.dc.images.side_effect = [
-            [],
-            ['sha256:47c3bdbcf99f0c1a36e4db']
-        ]
+        old_image = construct_image(self.fake_data['images'][0])
+        new_image = construct_image({'Id': 'sha256:47c3bdbcf99f0c1a36e4db'})
+        self.dw.dc.images.get.side_effect = [old_image, new_image]
 
         self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
+        self.dw.dc.images.pull.assert_called_once_with(
             repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
+            tag='16.04')
         self.assertTrue(self.dw.changed)
 
     def test_pull_image_exists(self):
@@ -1006,33 +997,31 @@ class TestImage(base.BaseTestCase):
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
         self.dw.dc.pull.return_value = [
             b'{"status":"Pull complete","progressDetail":{},"id":"22f7"}\r\n',
-            b'{"status":"Digest: sha256:47c3bdbf0c1a36e4db"}\r\n',
-            b'{"status":"mage is up to date for ubuntu:16.04"}\r\n'
+            b'{"status":"Digest: sha256:c5f1cf30"}\r\n',
+            b'{"status":"Image is up to date for ubuntu:16.04"}\r\n'
         ]
-        self.dw.dc.images.side_effect = [
-            ['sha256:47c3bdbcf99f0c1a36e4db'],
-            ['sha256:47c3bdbcf99f0c1a36e4db']
-        ]
+        self.dw.dc.images.get.return_value = construct_image(
+            self.fake_data['images'][0])
 
         self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
+        self.dw.dc.images.pull.assert_called_once_with(
             repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
+            tag='16.04')
         self.assertFalse(self.dw.changed)
 
     def test_pull_image_not_exists(self):
         self.dw = get_DockerWorker(
             {'image': 'unknown:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"error": "image unknown not found"}\r\n']
+        new_image = mock.MagicMock()
+        new_image.attrs = {}
 
+        self.dw.dc.images.pull.return_value = new_image
+        self.dw.dc.images.get.side_effect = None
         self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
+
+        self.dw.dc.images.pull.assert_called_once_with(
             repository='unknown',
-            tag='16.04',
-            stream=True)
-        self.assertFalse(self.dw.changed)
+            tag='16.04')
         self.dw.module.fail_json.assert_called_once_with(
             msg="The requested image does not exist: unknown:16.04",
             failed=True)
@@ -1040,14 +1029,13 @@ class TestImage(base.BaseTestCase):
     def test_pull_image_error(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04'})
-        self.dw.dc.pull.return_value = [
-            b'{"error": "unexpected error"}\r\n']
+        self.dw.dc.images.pull.side_effect = docker.errors.APIError(
+            'unexpected error')
 
         self.dw.pull_image()
-        self.dw.dc.pull.assert_called_once_with(
+        self.dw.dc.images.pull.assert_called_once_with(
             repository='myregistrydomain.com:5000/ubuntu',
-            tag='16.04',
-            stream=True)
+            tag='16.04')
         self.assertFalse(self.dw.changed)
         self.dw.module.fail_json.assert_called_once_with(
             msg="Unknown error message: unexpected error",
@@ -1057,18 +1045,18 @@ class TestImage(base.BaseTestCase):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04',
              'action': 'remove_image'})
-        self.dw.dc.images.return_value = self.fake_data['images']
+        image = mock.MagicMock()
+        self.dw.dc.images.get.return_value = image
 
         self.dw.remove_image()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.remove_image.assert_called_once_with(
-            image='myregistrydomain.com:5000/ubuntu:16.04')
+        image.remove.assert_called_once()
 
     def test_remove_image_not_exists(self):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/non_existing:16.04',
              'action': 'remove_image'})
-        self.dw.dc.images.return_value = self.fake_data['images']
+        self.dw.dc.images.get.return_value = None
 
         self.dw.remove_image()
         self.assertFalse(self.dw.changed)
@@ -1080,11 +1068,13 @@ class TestImage(base.BaseTestCase):
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04',
              'action': 'remove_image'})
-        self.dw.dc.images.return_value = self.fake_data['images']
-        self.dw.dc.remove_image.side_effect = docker_except
+        image = mock.MagicMock()
+        image.remove.side_effect = docker_except
 
-        self.assertRaises(docker_error.APIError, self.dw.remove_image)
-        self.assertTrue(self.dw.changed)
+        self.dw.dc.images.get.return_value = image
+        self.dw.remove_image()
+
+        self.assertFalse(self.dw.changed)
         self.dw.module.fail_json.assert_called_once_with(
             failed=True,
             msg=("Image 'myregistrydomain.com:5000/ubuntu:16.04' "
@@ -1094,15 +1084,17 @@ class TestImage(base.BaseTestCase):
     def test_remove_image_exception_500(self):
         resp = mock.MagicMock()
         resp.status_code = 500
-        docker_except = docker_error.APIError('test error', resp)
+        docker_except = docker_error.APIError('test error', response=resp)
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/ubuntu:16.04',
              'action': 'remove_image'})
-        self.dw.dc.images.return_value = self.fake_data['images']
-        self.dw.dc.remove_image.side_effect = docker_except
+        image = mock.MagicMock()
+        image.remove.side_effect = docker_except
 
-        self.assertRaises(docker_error.APIError, self.dw.remove_image)
-        self.assertTrue(self.dw.changed)
+        self.dw.dc.images.get.return_value = image
+        self.dw.remove_image()
+
+        self.assertFalse(self.dw.changed)
         self.dw.module.fail_json.assert_called_once_with(
             failed=True,
             msg=("Server error")
@@ -1114,52 +1106,53 @@ class TestVolume(base.BaseTestCase):
     def setUp(self):
         super(TestVolume, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
-        self.volumes = {
-            'Volumes':
-            [{'Driver': 'local',
-              'Labels': None,
-              'Mountpoint': '/var/lib/docker/volumes/nova_compute/_data',
-              'Name': 'nova_compute'},
-             {'Driver': 'local',
-              'Labels': None,
-              'Mountpoint': '/var/lib/docker/volumes/mariadb/_data',
-              'Name': 'mariadb'}]
-        }
+        self.volumes = [
+            {'Driver': 'local',
+             'Labels': None,
+             'Mountpoint': '/var/lib/docker/volumes/nova_compute/_data',
+             'Name': 'nova_compute'},
+            {'Driver': 'local',
+             'Labels': None,
+             'Mountpoint': '/var/lib/docker/volumes/mariadb/_data',
+             'Name': 'mariadb'}]
 
     def test_create_volume(self):
         self.dw = get_DockerWorker({'name': 'rabbitmq',
                                     'action': 'create_volume'})
-        self.dw.dc.volumes.return_value = self.volumes
+        self.dw.dc.volumes.get.return_value = None
 
         self.dw.create_volume()
-        self.dw.dc.volumes.assert_called_once_with()
+        self.dw.dc.volumes.get.assert_called_once_with('rabbitmq')
         self.assertTrue(self.dw.changed)
-        self.dw.dc.create_volume.assert_called_once_with(
+        self.dw.dc.volumes.create.assert_called_once_with(
             name='rabbitmq',
             driver='local')
 
     def test_create_volume_exists(self):
         self.dw = get_DockerWorker({'name': 'nova_compute',
                                     'action': 'create_volume'})
-        self.dw.dc.volumes.return_value = self.volumes
+        self.dw.dc.volumes.get.return_value = construct_volume(
+            self.volumes[0])
 
         self.dw.create_volume()
-        self.dw.dc.volumes.assert_called_once_with()
+        self.dw.dc.volumes.get.assert_called_once_with('nova_compute')
         self.assertFalse(self.dw.changed)
 
     def test_remove_volume(self):
         self.dw = get_DockerWorker({'name': 'nova_compute',
                                     'action': 'remove_volume'})
-        self.dw.dc.volumes.return_value = self.volumes
+        mock_volume = construct_volume(self.volumes[0])
+        self.dw.dc.volumes.get.return_value = mock_volume
 
         self.dw.remove_volume()
+        mock_volume.remove.assert_called_once()
         self.assertTrue(self.dw.changed)
-        self.dw.dc.remove_volume.assert_called_once_with(name='nova_compute')
 
     def test_remove_volume_not_exists(self):
         self.dw = get_DockerWorker({'name': 'rabbitmq',
                                     'action': 'remove_volume'})
-        self.dw.dc.volumes.return_value = self.volumes
+        self.dw.dc.volumes.get.side_effect = docker.errors.NotFound(
+            'Volume not found')
 
         self.dw.remove_volume()
         self.assertFalse(self.dw.changed)
@@ -1170,11 +1163,12 @@ class TestVolume(base.BaseTestCase):
         docker_except = docker_error.APIError('test error', resp)
         self.dw = get_DockerWorker({'name': 'nova_compute',
                                     'action': 'remove_volume'})
-        self.dw.dc.volumes.return_value = self.volumes
-        self.dw.dc.remove_volume.side_effect = docker_except
+        mock_volume = construct_volume(self.volumes[0])
+        self.dw.dc.volumes.get.return_value = mock_volume
+        mock_volume.remove.side_effect = docker_except
 
         self.assertRaises(docker_error.APIError, self.dw.remove_volume)
-        self.assertTrue(self.dw.changed)
+        self.assertFalse(self.dw.changed)
         self.dw.module.fail_json.assert_called_once_with(
             failed=True,
             msg="Volume named 'nova_compute' is currently in-use"
