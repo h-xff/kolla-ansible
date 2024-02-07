@@ -9,6 +9,9 @@
 # NOTE(m.hiner): Podman considers non-existent mount directory
 # as a error, so it has to be created beforehand.
 # See: https://github.com/containers/podman/issues/14781
+# NOTE(i.halomi): In docker is the same problem, when using
+# mounts instead of volumes, which we do.
+# See: https://docs.docker.com/storage/bind-mounts/#differences-between--v-and---mount-behavior
 - name: Create /run/openvswitch directory on host
   become: True
   file:
@@ -17,4 +20,3 @@
     mode: "0770"
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
-  when: kolla_container_engine == 'podman'
