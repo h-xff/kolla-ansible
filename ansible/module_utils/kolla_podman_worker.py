@@ -16,53 +16,10 @@ from podman import PodmanClient
 import shlex
 
 from ansible.module_utils.kolla_container_worker import COMPARE_CONFIG_CMD
+from ansible.module_utils.kolla_container_worker import CONTAINER_PARAMS
 from ansible.module_utils.kolla_container_worker import ContainerWorker
 
 uri = "http+unix:/run/podman/podman.sock"
-
-CONTAINER_PARAMS = [
-    'name',             # string
-    'cap_add',          # list
-    'cgroupns',         # 'str',choices=['private', 'host']
-    'command',          # array of strings  -- docker string
-
-    # this part is hidden inside dimensions
-    'cpu_period',       # int
-    'cpu_quota',        # int
-    'cpuset_cpus',      # str
-    'cpu_shares',       # int
-    'cpuset_mems',      # str
-    'kernel_memory',    # int or string
-    'mem_limit',        # (Union[int, str])
-    'mem_reservation',  # (Union[int, str]): Memory soft limit.
-    'memswap_limit',    # (Union[int, str]): Maximum amount of memory
-                        # + swap a container is allowed to consume.
-    'ulimits',          # List[Ulimit]
-    'blkio_weight',     # int between 10 and 1000
-
-
-    'detach',           # bool
-    'entrypoint',       # string
-    'environment',      # dict docker - environment - dictionary
-    'healthcheck',      # same schema as docker -- healthcheck
-    'image',            # string
-    'ipc_mode',         # string only option is host
-
-    'labels',           # dict
-    'netns',            # dict
-    'network_options',  # string - none,bridge,host,container:id,
-                        # missing in docker but needs to be host
-    'pid_mode',         # "string"  host, private or ''
-    'privileged',       # bool
-    'restart_policy',   # set to none, handled by systemd
-    'remove',           # bool
-    'restart_tries',    # int doesn't matter done by systemd
-    'stop_timeout',     # int
-    'tty',              # bool
-    # volumes need to be parsed, see parse_volumes() for more info
-    'volumes',          # array of dict
-    'volumes_from',     # array of strings
-]
 
 
 class PodmanWorker(ContainerWorker):
