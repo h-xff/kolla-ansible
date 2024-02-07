@@ -18,6 +18,48 @@ import shlex
 from ansible.module_utils.kolla_systemd_worker import SystemdWorker
 
 COMPARE_CONFIG_CMD = ['/usr/local/bin/kolla_set_configs', '--check']
+CONTAINER_PARAMS = [
+    'name',             # string
+    'cap_add',          # list
+    'cgroupns',         # 'str',choices=['private', 'host']
+    'command',          # string
+
+    # host config
+    'cpu_period',       # int
+    'cpu_quota',        # int
+    'cpuset_cpus',      # str
+    'cpu_shares',       # int
+    'cpuset_mems',      # str
+    'kernel_memory',    # int or string
+    'mem_limit',        # (Union[int, str])
+    'mem_reservation',  # (Union[int, str]): Memory soft limit.
+    'memswap_limit',    # (Union[int, str]): Maximum amount of memory
+                        # + swap a container is allowed to consume.
+    'ulimits',          # List[Ulimit]
+    'blkio_weight',     # int between 10 and 1000
+
+
+    'detach',           # bool
+    'entrypoint',       # string
+    'environment',      # dict or array
+    'healthcheck',      # schema as docker healthcheck
+    'image',            # string
+    'ipc_mode',         # string only option is host
+
+    'labels',           # dict
+    'netns',            # dict
+    'network_options',  # string , choices=[None, 'bridge', 'host']
+    'pid_mode',         # string, choices=['host', 'private','']
+    'privileged',       # bool
+    'restart_policy',   # set to none, handled by systemd
+    'restart_tries',    # int doesn't matter done by systemd
+    'stop_timeout',     # int
+    'tmpfs',            # dict
+    'tty',              # bool
+    # volumes need to be parsed, see parse_volumes() for more info
+    'volumes',          # array of dict
+    'volumes_from',     # array of strings
+]
 LOG = logging.getLogger(__name__)
 
 
