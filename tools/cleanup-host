@@ -86,6 +86,13 @@ for dir in $FOLDER_PATH/*; do
         echo "Skipping:" $dir
     else
         rm -rfv $dir
+        for inventory in $kolla_ansible_inventories; do
+            if [ "$dir" == "$inventory" ]; then
+                echo "Skipping: $dir"
+            else
+                rm -rfv $dir
+            fi
+        done
     fi
 done
 
