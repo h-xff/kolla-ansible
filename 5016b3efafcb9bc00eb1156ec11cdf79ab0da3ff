@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d920966f_a411e585",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-08T09:25:00Z",
+      "side": 1,
+      "message": "Thanks for the excellent commit message giving background on the topic.\n\nWhat I don\u0027t see discussed though, is _why_ we are changing this to standalone.\n\nafaik this could result in traffic being send to instances who should no longer receive traffic, because they where reconfigured, but the ovs doesn\u0027t recognize this, because it has currently no connection to ovn.\n\nI think this is also why the other mode is labeled \"secure\"\n\nThe question thus is:\n\ndo we favor availability higher than security?\n\nI don\u0027t find any reasoning why we favor availability over security here, thus -1.\n\nTo be clear: I\u0027m not sure myself which one to favor here, but imho switching our default should warrant an explanation, and if it only is \"to align with upstream\".\n\nMaybe I\u0027m just misunderstanding the commit message though? It says:\n\n\"That is the ovs-vsctl default but Ansible module is failing in\nreconfigure step - and secure breaks external connectivity in\nOVN.\"\n\nI understand this to mean: \"the ovs-vsctl default is `standalone`, but this mode fails in the ansible mode during the reconfigure step\" \u003c- so why switch to it\n\n\"and secure breaks external connectivity in OVN\" \u003c- only if OVN is not reachable, is that the case in CI? Why? Can\u0027t we fix that? If not, why not?\n\nThese are the questions I\u0027d like to have answers to.\n\nIf there\u0027s no clear answer and this is a \"it depends on your usecase\" question I\u0027d vouch to stick with a secure default. People who need higher availability can reconfigure this value if they want to.\n\nThanks!",
+      "revId": "5016b3efafcb9bc00eb1156ec11cdf79ab0da3ff",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
