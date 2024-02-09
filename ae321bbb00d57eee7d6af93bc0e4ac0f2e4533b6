@@ -33,6 +33,24 @@
       "message": "To me this sounds like what the gnocchi bootstrap container does is different from what openstack services do for bootstrap. Very likely the correct solution is not what this patch does, but instead to move the tasks from bootstrap to startup or similar.",
       "revId": "ae321bbb00d57eee7d6af93bc0e4ac0f2e4533b6",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf52a322_008db3e0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-02-09T11:27:09Z",
+      "side": 1,
+      "message": "You are somewhat correct. gnocchi-upgrade does, aside from setting up db, indexer, archive policies, etc, more. It also creates some local configuration files. However, I am not sure startup would be a correct place for this command as this command needs to be ran once any major change to deployment is made. Other projects have already encountered this issue and solved with the following patch: https://review.opendev.org/c/starlingx/config/+/596915\nSo you\u0027re right, this needs to be implemented in the kolla container itself, but also kolla-ansible logic needs to be change a little bit.",
+      "parentUuid": "858abc02_69228801",
+      "revId": "ae321bbb00d57eee7d6af93bc0e4ac0f2e4533b6",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
