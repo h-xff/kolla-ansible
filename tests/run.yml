@@ -194,6 +194,10 @@
         - src: "tests/templates/tenks-deploy-config.yml.j2"
           dest: "{{ ansible_env.HOME }}/tenks.yml"
           when: "{{ scenario == 'ironic' }}"
+        # neutron policy.yaml for ironic test secure RBAC
+        - src: "tests/templates/neutron-policy.yaml.j2"
+          dest: /etc/kolla/config/neutron/policy.yaml
+          when: "{{ scenario == 'ironic' }}"
       when: item.when | default(true)
 
     - block:
