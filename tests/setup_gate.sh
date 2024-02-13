@@ -78,8 +78,6 @@ function prepare_images {
     fi
 
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
-[DEFAULT]
-engine = ${CONTAINER_ENGINE}
 
 [profiles]
 gate = ${GATE_IMAGES}
