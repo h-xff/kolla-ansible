@@ -48,3 +48,18 @@
   run_once: True
   when:
     - not use_preconfigured_databases | bool
+<<<<<<< HEAD   (c67aee Configure missing nova services to expose vendordata over co)
+=======
+
+# TODO(yoctozepto): Remove after Zed (in AA).
+# This is needed to update the admin endpoint as the port has
+# changed in the same release (Zed), i.e., the admin endpoint uses the
+# same port as the other ones (public, internal).
+- import_role:
+    name: service-ks-register
+  vars:
+    service_ks_register_auth: "{{ openstack_keystone_auth }}"
+    service_ks_register_services: "{{ keystone_ks_services }}"
+    service_ks_register_roles: "{{ keystone_ks_roles }}"
+  run_once: True
+>>>>>>> CHANGE (01c359 Keystone: Add service role)
