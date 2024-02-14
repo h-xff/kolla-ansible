@@ -50,6 +50,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "4c82d2c7_e02d9b14",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "98b9d098_e88b5f58",
+      "range": {
+        "startLine": 13,
+        "startChar": 7,
+        "endLine": 13,
+        "endChar": 14
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "14c463a1_5cf56522",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1
@@ -78,6 +102,24 @@
       "writtenOn": "2023-12-20T11:40:20Z",
       "side": 1,
       "message": "Thanks for your contribution!\n\nSo, I have mainly two questions and some opinions:\n\n1. Why not use redis via the established oslo_cache backend? It seems to support TLS as well, at least that is what I read from the oslo docs.\n\nIs oslo_cache somehow lacking in any regard?\n\nI would have expected this reasoning in the commit message or in updated documentation in the changeset to be honest.\n\n2. Why use a dedicated role for caching, that interacts with every other role?\n\nThis complicates things imho unnecessarily.\n\nI don\u0027t think it\u0027s idiomatic to directly reference a file inside role \"a\" from role \"b\". if they have some kind of dependency this should be clearly spelled out in the code, e.g. by including the role in the other role.\n\nI checked our codebase and we do not do this anywhere, afaik.\n\nHowever I think it is not necessary to introduce a new role here at all, the single file inside this role is the `cache.conf.j2` template, there are no tasks, nothing else.\n\nSo I think it would be better to adjust each individual service template with the necessary lines to adjust for the redis cache.\n\nThis has the advantage that the roles are as self contained as possible and dependencies are clearly spelled out in the code.\n\nAlso this cache role can\u0027t be triggered independently anyway, because it has no tasks or triggers/handlers associated with it. It doesn\u0027t do anything.\n\nSo, tl;dr:\n\n1. I think this does not need a separate role\n2. I think this should use oslo_cache for all backends and if this is not possible it needs to explain why.\n\nPS: This is also missing release notes and possibly updated documentation on how to configure caching in kolla-ansible.",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "af5bc183_e5d4072b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "ecd7ec43_25b63cb3",
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -153,6 +195,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9cfb8081_d9d12b42",
+        "filename": "ansible/roles/cache/templates/cache.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "ce74dc9c_c594339d",
+      "range": {
+        "startLine": 4,
+        "startChar": 10,
+        "endLine": 4,
+        "endChar": 29
+      },
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9805edfc_94299333",
@@ -184,6 +250,24 @@
       "side": 1,
       "message": "good point, i\u0027ve used this for single node just for testing and forgot to replace it with real connection string. I will update that, thank you.",
       "parentUuid": "9805edfc_94299333",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e4076a4_009ddc1d",
+        "filename": "ansible/roles/cache/templates/cache.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "28132c50_21bf4ce6",
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -294,6 +378,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1d5c050a_a225018d",
+        "filename": "ansible/roles/ceilometer/tasks/config.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "6ea575b8_13b01a91",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a1047708_19464ad4",
@@ -311,6 +413,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "094427e0_a953270a",
+        "filename": "ansible/roles/ceilometer/templates/ceilometer.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "a1047708_19464ad4",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "64815a26_532a3c65",
@@ -324,6 +444,24 @@
       "writtenOn": "2023-12-20T11:21:39Z",
       "side": 1,
       "message": "unrelated?",
+      "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f6858e4_c015e41c",
+        "filename": "ansible/roles/keystone/templates/keystone.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-02-14T08:58:42Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "64815a26_532a3c65",
       "revId": "f626c7e4b3d925289011c3a046369dbb6491293e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
