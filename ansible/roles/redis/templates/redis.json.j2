@@ -7,6 +7,27 @@
             "owner": "redis",
             "perm": "0600"
         }
+        {% if redis_enable_tls_backend | bool %},
+        {% if not redis_tls_use_openstack_ca | bool%}
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/etc/redis/certs/root.crt",
+            "owner": "redis",
+            "perm": "0600"
+        },
+        {% endif %}
+        {
+            "source": "{{ container_config_directory }}/redis-cert.pem",
+            "dest": "/etc/redis/certs/redis-cert.pem",
+            "owner": "redis",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/redis-key.pem",
+            "dest": "/etc/redis/certs/redis-key.pem",
+            "owner": "redis",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {

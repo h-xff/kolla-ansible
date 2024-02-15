@@ -4,3 +4,13 @@
     role: service-cert-copy
   vars:
     project_services: "{{ mistral_services }}"
+  when: kolla_copy_ca_into_containers | bool
+
+- name: "Copy certificates and keys for Redis"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services: "{{ mistral_services }}"
+    project_name: "redis"
+    kolla_copy_backend_tls_files: "yes"
+  when: redis_enable_tls_backend | bool
