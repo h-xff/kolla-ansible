@@ -27,3 +27,9 @@
     - container_facts['redis'] is not defined
     - inventory_hostname in groups[redis.group]
     - redis.enabled | bool
+
+- name: Check if cache backend is valid
+  assert:
+    that: cache_backend in ['redis','memcached']
+    fail_msg: "Invalid cache backend '{{ cache_backend}}' valid options are: redis, memcached"
+  when: cache_enabled | bool
