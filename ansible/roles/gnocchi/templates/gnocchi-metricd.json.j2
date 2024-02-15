@@ -25,6 +25,27 @@
             "owner": "root",
             "perm": "0600"
         }{% endif %}
+        {% if redis_enable_tls | bool %},
+        {% if not redis_tls_use_openstack_ca | bool%}
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/etc/redis/certs/ca-certificate.pem",
+            "owner": "gnocchi",
+            "perm": "0600"
+        },
+        {% endif %}
+        {
+            "source": "{{ container_config_directory }}/redis-cert.pem",
+            "dest": "/etc/redis/certs/redis-cert.pem",
+            "owner": "gnocchi",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/redis-key.pem",
+            "dest": "/etc/redis/certs/redis-key.pem",
+            "owner": "gnocchi",
+            "perm": "0600"
+        }{% endif %}
     ],
     "permissions": [
         {

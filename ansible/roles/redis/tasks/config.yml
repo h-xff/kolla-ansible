@@ -17,6 +17,10 @@
   become: true
   with_dict: "{{ redis_services | select_services_enabled_and_mapped_to_host }}"
 
+- include_tasks: copy-certs.yml
+  when:
+    - kolla_copy_ca_into_containers | bool or redis_enable_tls | bool
+
 - name: Copying over redis config files
   template:
     src: "{{ item.key }}.conf.j2"
