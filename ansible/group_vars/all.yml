@@ -677,8 +677,14 @@ rabbitmq_cluster_port: "25672"
 rabbitmq_epmd_port: "4369"
 rabbitmq_prometheus_port: "15692"
 
+redis_username: "default"
 redis_port: "6379"
 redis_sentinel_port: "26379"
+# Enabling TLS blocks non-TLS port
+redis_enable_tls: "{{ kolla_enable_tls_backend }}"
+redis_tls_port: "6378"
+redis_sentinel_tls_port: "26378"
+redis_tls_use_openstack_ca: "yes"
 
 skyline_apiserver_internal_fqdn: "{{ kolla_internal_fqdn }}"
 skyline_apiserver_external_fqdn: "{{ kolla_external_fqdn }}"
@@ -982,7 +988,8 @@ enable_opensearch_dashboards_external: "{{ enable_opensearch_dashboards | bool }
 ####################
 # Redis options
 ####################
-redis_connection_string: "redis://{% for host in groups['redis'] %}{% if host == groups['redis'][0] %}default:{{ redis_master_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_port }}?sentinel=kolla{% else %}&sentinel_fallback={{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_port }}{% endif %}{% endfor %}{{ redis_connection_string_extras }}"
+redis_tls_args: "&ssl=true&sentinel_ssl=true&ssl_ca_certs={{ openstack_cacert  if redis_tls_use_openstack_ca | bool else '/etc/redis/certs/ca-certificate.pem' }}&ssl_certfile=/etc/redis/certs/redis-cert.pem&ssl_keyfile=/etc/redis/certs/redis-key.pem"
+redis_connection_string: "redis://{% for host in groups['redis'] %}{% if host == groups['redis'][0] %}{{redis_username}}:{{ redis_master_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port }}?sentinel=kolla{% else %}&sentinel_fallback={{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port  }}{% endif %}{% endfor %}{{ redis_tls_args if redis_enable_tls | bool  }}{{ redis_connection_string_extras }}"
 redis_connection_string_extras: "&db=0&socket_timeout=60&retry_on_timeout=yes"
 
 ####################

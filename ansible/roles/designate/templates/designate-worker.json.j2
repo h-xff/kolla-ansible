@@ -33,11 +33,34 @@
             "owner": "designate",
             "perm": "0600",
             "optional": true
+<<<<<<< PATCH SET (94a48a Implement TLS for Redis)
+        }
+        {% if redis_enable_tls | bool %},
+        {% if not redis_tls_use_openstack_ca | bool%}
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/etc/redis/certs/ca-certificate.pem",
+            "owner": "designate",
+            "perm": "0600"
+        },
+        {% endif %}
+        {
+            "source": "{{ container_config_directory }}/redis-cert.pem",
+            "dest": "/etc/redis/certs/redis-cert.pem",
+            "owner": "designate",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/redis-key.pem",
+            "dest": "/etc/redis/certs/redis-key.pem",
+            "owner": "designate",
+=======
         }{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
             "dest": "/var/lib/kolla/share/ca-certificates",
             "owner": "root",
+>>>>>>> BASE      (b575c2 Merge "CI: zun - use alpine from quay.io")
             "perm": "0600"
         }{% endif %}
     ],

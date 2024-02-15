@@ -32,11 +32,34 @@
             "dest": "/etc/cinder/certs/cinder-key.pem",
             "owner": "cinder",
             "perm": "0600"
+<<<<<<< PATCH SET (94a48a Implement TLS for Redis)
+        }
+        {% if redis_enable_tls | bool %},
+        {% if not redis_tls_use_openstack_ca | bool%}
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/etc/redis/certs/ca-certificate.pem",
+            "owner": "cinder",
+            "perm": "0600"
+        },
+        {% endif %}
+        {
+            "source": "{{ container_config_directory }}/redis-cert.pem",
+            "dest": "/etc/redis/certs/redis-cert.pem",
+            "owner": "cinder",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/redis-key.pem",
+            "dest": "/etc/redis/certs/redis-key.pem",
+            "owner": "cinder",
+=======
         }{% if cinder_copy_certs | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
             "dest": "/var/lib/kolla/share/ca-certificates",
             "owner": "root",
+>>>>>>> BASE      (b575c2 Merge "CI: zun - use alpine from quay.io")
             "perm": "0600"
         }{% endif %}
     {% endif %}],
