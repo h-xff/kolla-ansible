@@ -4,3 +4,13 @@
     role: service-cert-copy
   vars:
     project_services: "{{ masakari_services }}"
+  when: kolla_copy_ca_into_containers | bool
+
+- name: "Copy certificates and keys for Redis"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services: "{{ masakari_services }}"
+    project_name: "redis"
+    use_haproxy: false
+  when: redis_enable_tls | bool
