@@ -18,6 +18,8 @@ my_ip = {{ api_interface_address }}
 notification_level = info
 {% endif %}
 
+rbac_service_role_elevated_access = True
+
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
 {% if ironic_enabled_notification_topics or enable_ironic_prometheus_exporter | bool %}
@@ -48,14 +50,8 @@ amqp_durable_queues = true
 rabbit_quorum_queue = true
 {% endif %}
 
-[oslo_policy]
-{% if openstack_release == 'master' %}
-# TODO(bbezak): Remove enforce_* once secure RBAC is supported
-# https://bugs.launchpad.net/kolla-ansible/+bug/2051837
-enforce_scope=False
-enforce_new_defaults=False
-{% endif %}
 {% if ironic_policy_file is defined %}
+[oslo_policy]
 policy_file = {{ ironic_policy_file }}
 {% endif %}
 
