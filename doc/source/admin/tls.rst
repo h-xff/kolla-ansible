@@ -363,3 +363,26 @@ options for TLS as is.
 
 If using this option, make sure that all certificates are present on the
 appropriate hosts in the appropriate location.
+
+Redis TLS Certificates
+~~~~~~~~~~~~~~~~~~~~~~
+
+Redis uses Redis-Sentinel for high availability, not HAProxy, that's why
+it has its own certificates. Note that when Redis TLS is enabled, the
+non-TLS ports for both Redis and Redis Sentinel are disabled. Instead,
+the following ports are used
+
+.. code:: yaml
+
+   redis_tls_port: "6378"
+   redis_sentinel_tls_port: "26378"
+
+Redis certificates should be located in ``/etc/kolla/certificates``
+
+.. code:: yaml
+
+   # Enables TLS for Redis, dependent on kolla_enable_tls_backend
+   redis_enable_tls: "{{ kolla_enable_tls_backend }}"
+
+   # If enabled Openstack root CA is used
+   redis_tls_use_openstack_ca: "yes"
