@@ -25,6 +25,13 @@
   notify:
     - Restart {{ item.key }} container
 
+- include_tasks: copy-certs.yml
+  vars:
+    project_services: "{{ redis_services }}"
+  when:
+    - enable_redis | bool
+    - redis_enable_tls | bool
+
 - name: Copying over redis config files
   template:
     src: "{{ item.key }}.conf.j2"
