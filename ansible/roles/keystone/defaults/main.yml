@@ -234,3 +234,19 @@ keystone_federation_oidc_scopes: "openid email profile"
 
 # OIDC caching
 keystone_oidc_enable_memcached: "{{ enable_memcached }}"
+
+####################
+# Cache
+####################
+keystone_cache_enabled: "yes"
+
+# The following have no effect if keystone_cache_enabled is false
+keystone_cache_enabled_identity: "yes"
+keystone_cache_enabled_token: "yes"
+keystone_cache_enabled_federation: "yes"
+keystone_cache_backend: "oslo_cache.memcache_pool"
+keystone_cache_memcache_servers: "{% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+keystone_cache_redis_port: "{{ redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port }}"
+keystone_cache_redis_sentinel_servers: "{% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') ~ ':' ~ keystone_cache_redis_port ~ ( ',' if  loop.revindex > 1  else  '' )  }}{% endfor %}"
+keystone_cache_redis_sentinel_service_name: "kolla"
+keystone_cache_additional_backend_arguments: {}
