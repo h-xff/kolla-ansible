@@ -4,3 +4,18 @@
     role: service-cert-copy
   vars:
     project_services: "{{ keystone_services }}"
+- name: "Copy Redis certificates for {{ project_name }}"
+  import_role:
+    role: redis
+    tasks_from: copy-certs
+  vars:
+    project_services: "{{ keystone_services }}"
+
+- name: "Copy certificates and keys for Redis"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services: "{{ keystone_services }}"
+    project_name: "redis"
+    use_haproxy: false
+  when: redis_enable_tls
