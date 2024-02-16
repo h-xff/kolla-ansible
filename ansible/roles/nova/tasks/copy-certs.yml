@@ -4,3 +4,12 @@
     role: service-cert-copy
   vars:
     project_services: "{{ nova_services }}"
+
+- name: "Copy certificates and keys for Redis"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services: "{{ nova_services }}"
+    project_name: "redis"
+    use_haproxy: false
+  when: redis_enable_tls_backend

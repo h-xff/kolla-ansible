@@ -103,12 +103,6 @@ connection_recycle_time = {{ database_connection_recycle_time }}
 max_pool_size = {{ database_max_pool_size }}
 max_retries = -1
 
-[cache]
-backend = oslo_cache.memcache_pool
-enabled = True
-memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
-
-
 [keystone_authtoken]
 service_type = compute
 www_authenticate_uri = {{ keystone_public_url }}
@@ -220,3 +214,25 @@ password = {{ nova_keystone_password }}
 cafile = {{ openstack_cacert }}
 region_name = {{ openstack_region_name }}
 valid_interfaces = internal
+
+[cache]
+enabled = "{{ nova_cache_enabled | bool }}"
+{% if nova_cache_backend == 'redis' %}
+backend = "dogpile.cache.redis_sentinel"
+redis_username = {{ redis_username }}
+redis_password = {{ redis_master_password }}
+redis_sentinels = {{ redis_cache_sentinel_servers }}
+redis_sentinel_service_name = kolla
+{% if redis_enable_tls_backend | bool %}
+tls_enabled = True
+tls_certfile = /etc/redis/certs/redis-cert.pem
+tls_keyfile = /etc/redis/certs/redis-key.pem
+tls_cafile = {{ openstack_cacert  if redis_tls_use_openstack_ca | bool else '/etc/redis/certs/ca-certificate.pem'}}
+{% endif %}
+{% elif nova_cache_backend == 'memcached' and memcache_servers | length %}
+backend = "oslo_cache.memcache_pool"
+memcache_servers = {{ memcache_servers }}
+{% endif %}
+{% for argument, value in cache_additional_backend_arguments.items() %}
+backend_argument = {{ argument ~':'~ value}}
+{% endfor %}
