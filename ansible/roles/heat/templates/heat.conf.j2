@@ -45,13 +45,6 @@ memcache_security_strategy = {{ memcache_security_strategy }}
 memcache_secret_key = {{ memcache_secret_key }}
 memcached_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
-
-[cache]
-backend = oslo_cache.memcache_pool
-enabled = True
-memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
-
-
 [trustee]
 auth_url = {{ keystone_internal_url }}
 auth_type = password
@@ -109,3 +102,24 @@ backups_enabled = {{ enable_cinder_backup | bool }}
 
 [oslo_concurrency]
 lock_path = /var/lib/heat/tmp
+[cache]
+enabled = "{{ heat_cache_enabled | bool }}"
+{% if heat_cache_backend == 'redis' %}
+backend = "dogpile.cache.redis_sentinel"
+redis_username = {{ redis_username }}
+redis_password = {{ redis_master_password }}
+redis_sentinels = {{ redis_cache_sentinel_servers }}
+redis_sentinel_service_name = kolla
+{% if redis_enable_tls_backend | bool %}
+tls_enabled = True
+tls_certfile = /etc/redis/certs/redis-cert.pem
+tls_keyfile = /etc/redis/certs/redis-key.pem
+tls_cafile = {{ openstack_cacert  if redis_tls_use_openstack_ca | bool else '/etc/redis/certs/ca-certificate.pem'}}
+{% endif %}
+{% elif heat_cache_backend == 'memcached' and memcache_servers | length %}
+backend = "oslo_cache.memcache_pool"
+memcache_servers = {{ memcache_servers }}
+{% endif %}
+{% for argument, value in cache_additional_backend_arguments.items() %}
+backend_argument = {{ argument ~':'~ value}}
+{% endfor %}
