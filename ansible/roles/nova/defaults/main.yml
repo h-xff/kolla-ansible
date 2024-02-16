@@ -272,3 +272,14 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# Cache
+####################
+nova_cache_enabled: "yes"
+nova_cache_backend: "oslo_cache.memcache_pool"
+nova_cache_memcache_servers: "{% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+nova_cache_redis_port: "{{ redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port }}"
+nova_cache_redis_sentinel_servers: "{% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') ~ ':' ~ nova_cache_redis_port ~ ( ',' if  loop.revindex > 1  else  '' )  }}{% endfor %}"
+nova_cache_redis_sentinel_service_name: "kolla"
+nova_cache_additional_backend_arguments: {}
