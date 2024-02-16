@@ -25,6 +25,7 @@ max_retries = -1
 [identity]
 domain_specific_drivers_enabled = true
 domain_config_dir = /etc/keystone/domains
+caching = {{  'True' if  keystone_cache_enabled_identity | bool else 'False'}}
 {% endif %}
 
 [token]
@@ -32,7 +33,7 @@ revoke_by_id = False
 provider = fernet
 expiration = {{ fernet_token_expiry }}
 allow_expired_window = {{ fernet_token_allow_expired_window }}
-
+caching = {{  'True' if  keystone_cache_enabled_token | bool else 'False'}}
 [fernet_tokens]
 # Keystone docs note:
 #   max_active_keys =
@@ -44,11 +45,6 @@ max_active_keys = {{ ((fernet_token_expiry | int +
                        fernet_token_allow_expired_window | int +
                        fernet_key_rotation_interval | int - 1) //
                       fernet_key_rotation_interval | int) + 2 }}
-
-[cache]
-backend = oslo_cache.memcache_pool
-enabled = True
-memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
 [oslo_messaging_notifications]
 transport_url = {{ notify_transport_url }}
@@ -68,6 +64,7 @@ ssl_ca_file = {{ om_rabbitmq_cacert }}
 {% if om_enable_rabbitmq_high_availability | bool %}
 amqp_durable_queues = true
 {% endif %}
+
 {% if om_enable_rabbitmq_quorum_queues | bool %}
 rabbit_quorum_queue = true
 {% endif %}
@@ -90,6 +87,7 @@ allowed_origin = {{ grafana_public_endpoint }}
 {% for dashboard in keystone_trusted_dashboards %}
 trusted_dashboard = {{ dashboard }}
 {% endfor %}
+caching = {{  'True' if  keystone_cache_enabled_federation | bool else 'False'}}
 
 sso_callback_template = /etc/keystone/sso_callback_template.html
 
@@ -102,3 +100,24 @@ methods = password,token,openid,application_credential
 
 [oslo_concurrency]
 lock_path = /var/lib/keystone/tmp
+[cache]
+enabled = "{{ keystone_cache_enabled | bool }}"
+{% if keystone_cache_backend == 'redis' %}
+backend = "dogpile.cache.redis_sentinel"
+redis_username = {{ redis_username }}
+redis_password = {{ redis_master_password }}
+redis_sentinels = {{ redis_cache_sentinel_servers }}
+redis_sentinel_service_name = kolla
+{% if redis_enable_tls_backend | bool %}
+tls_enabled = True
+tls_certfile = /etc/redis/certs/redis-cert.pem
+tls_keyfile = /etc/redis/certs/redis-key.pem
+tls_cafile = {{ openstack_cacert  if redis_tls_use_openstack_ca | bool else '/etc/redis/certs/ca-certificate.pem'}}
+{% endif %}
+{% elif keystone_cache_backend == 'memcached' and memcache_servers | length %}
+backend = "oslo_cache.memcache_pool"
+memcache_servers = {{ memcache_servers }}
+{% endif %}
+{% for argument, value in cache_additional_backend_arguments.items() %}
+backend_argument = {{ argument ~':'~ value}}
+{% endfor %}
