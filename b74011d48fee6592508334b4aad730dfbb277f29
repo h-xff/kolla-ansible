@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "632e90d2_6a9ffe60",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-19T14:42:03Z",
+      "side": 1,
+      "message": "it\u0027s debatable if we really want to disable non TLS ports when enabling TLS.\n\nI support this from a security POV, but I can understand users complaining about it, because it breaks existing flows when enabling TLS.\n\nThen again, the user needs to actively enable this, so all in all I\u0027m in favor of the change.\n\nBut we need to inform the user in the release note about this change.\n\nOtherwise LGTM.",
+      "revId": "b74011d48fee6592508334b4aad730dfbb277f29",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4dcc5e17_1aa75975",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 621,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-19T14:42:03Z",
+      "side": 1,
+      "message": "just for the record, in this config redis still listens on non encrypted ports, see the docs:\n\nhttps://redis.io/docs/management/security/encryption/\n\nif we want to be able to only listen on TLS encrypted ports we must, afaik, set `redis_port` to `0`.",
+      "range": {
+        "startLine": 621,
+        "startChar": 0,
+        "endLine": 621,
+        "endChar": 10
+      },
+      "revId": "b74011d48fee6592508334b4aad730dfbb277f29",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b56d2782_2d28d692",
+        "filename": "ansible/roles/redis/templates/redis.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-19T14:42:03Z",
+      "side": 1,
+      "message": "this does not honor the setting of redis_port.\n\nwe should make sure to at least mention this in the release notes, that when enabling redis_enable_tls access via the unencryped port will be blocked.",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 2,
+        "endChar": 2
+      },
+      "revId": "b74011d48fee6592508334b4aad730dfbb277f29",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38f9756b_d9722bca",
+        "filename": "releasenotes/notes/implement-redis-tls-11e470ced256611a.yaml",
+        "patchSetId": 3
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-19T14:42:03Z",
+      "side": 1,
+      "message": "this is missing an `upgrades` section, which mentions that if TLS support is enabled access via the non TLS port will stop working.",
+      "range": {
+        "startLine": 4,
+        "startChar": 4,
+        "endLine": 5,
+        "endChar": 124
+      },
+      "revId": "b74011d48fee6592508334b4aad730dfbb277f29",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
