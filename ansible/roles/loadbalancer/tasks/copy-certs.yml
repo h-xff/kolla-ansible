@@ -4,3 +4,10 @@
     role: service-cert-copy
   vars:
     project_services: "{{ loadbalancer_services }}"
+
+- name: "Copy MariaDB certificates for {{ project_name }}"
+  import_role:
+    role: mariadb
+    tasks_from: copy-certs
+  vars:
+    project_services: "{{ loadbalancer_services }}"

@@ -11,7 +11,11 @@ default-character-set=utf8
 basedir=/usr
 bind-address={{ api_interface_address }}
 port={{ mariadb_port }}
-
+{% if database_tls_backend_enable | bool %}
+ssl_ca={{ database_tls_backend_container_path ~ '/' ~ database_tls_backend_ca }}
+ssl_cert={{ database_tls_backend_container_path ~ '/' ~  database_tls_backend_cert }}
+ssl_key={{ database_tls_backend_container_path ~ '/' ~ database_tls_backend_key }}
+{% endif %}
 log_error=/var/log/kolla/mariadb/mariadb.log
 
 log_bin=mysql-bin
