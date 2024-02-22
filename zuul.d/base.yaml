@@ -211,6 +211,17 @@
       scenario: mariadb
 
 - job:
+    name: kolla-ansible-proxysql-base
+    parent: kolla-ansible-base
+    voting: false
+    files:
+      - ^requirements-core.yml
+      - ^ansible/roles/loadbalancer/
+      - ^ansible/roles/proxysql-config/
+      - ^tests/test-proxysql.sh
+    vars:
+      scenario: proxysql
+- job:
     name: kolla-ansible-scenario-nfv-base
     parent: kolla-ansible-base
     voting: false
