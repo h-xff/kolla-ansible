@@ -1,0 +1,46 @@
+---
+- name: Copying over extra CA certificates
+  become: true
+  with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
+  copy:
+    src: "{{ kolla_certificates_dir }}/ca/"
+    dest: "{{ node_config_directory }}/{{ item.key }}/ca-certificates"
+    mode: "0644"
+  when:
+    - kolla_copy_ca_into_containers | bool and database_tls_backend_enable |bool
+  notify:
+    - "Restart {{ item.key }} container"
+
+- name: Copying over TLS certificate
+  become: true
+  with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
+  copy:
+    src: "{{ backend_tls_cert }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ database_tls_backend_cert }}"
+    mode: "0644"
+  vars:
+    certs:
+      - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ database_tls_backend_cert }}"
+      - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}-cert.pem"
+      - "{{ kolla_certificates_dir }}/{{ database_tls_backend_cert }}"
+    backend_tls_cert: "{{ lookup('first_found', certs) }}"
+  notify:
+    - "Restart {{ item.key }} container"
+  when: database_tls_backend_enable | bool
+
+- name: Copying over TLS key
+  become: true
+  with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
+  copy:
+    src: "{{ backend_tls_key }}"
+    dest: "{{ node_config_directory }}/{{ item.key}}/{{ database_tls_backend_key }}"
+    mode: "0600"
+  vars:
+    keys:
+      - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ project_name }}-key.pem"
+      - "{{ kolla_certificates_dir }}/{{ inventory_hostname }}-key.pem"
+      - "{{ kolla_certificates_dir }}/{{ database_tls_backend_key }}"
+    backend_tls_key: "{{ lookup('first_found', keys) }}"
+  notify:
+    - "Restart {{ item.key }} container"
+  when: database_tls_backend_enable | bool
