@@ -25,5 +25,24 @@
             "owner": "proxysql",
             "perm": "0700"
         }
+        {% if database_tls_backend_enable | bool %},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/{{ database_tls_backend_ca }}",
+            "dest": "{{ database_tls_backend_container_path ~ '/' ~  database_tls_backend_ca }}",
+            "owner": "proxysql",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/{{ database_tls_backend_cert }}",
+            "dest": "{{ database_tls_backend_container_path ~ '/' ~ database_tls_backend_cert }}",
+            "owner": "proxysql",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/{{ database_tls_backend_key }}",
+            "dest": "{{ database_tls_backend_container_path ~ '/' ~ database_tls_backend_key }}",
+            "owner": "proxysql",
+            "perm": "0600"
+        }{% endif %}
     ]
 }
