@@ -141,6 +141,10 @@
   notify:
     - Restart haproxy container
 
+- name: DEBUG PROXYSQL CONFIG
+  debug:
+    msg: "{{lookup('template','proxysql/proxysql.yaml.j2')}}"
+
 - name: Copying over proxysql config
   vars:
     service: "{{ loadbalancer_services['proxysql'] }}"
