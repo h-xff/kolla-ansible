@@ -81,3 +81,8 @@
     - service.enabled | bool
   notify:
     - restart mariadb
+
+- include_tasks: copy-certs.yml
+  vars:
+    project_services: "{{ mariadb_services }}"
+  when: database_tls_backend_enable | bool
