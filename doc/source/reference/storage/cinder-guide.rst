@@ -7,14 +7,19 @@ Cinder - Block storage
 Overview
 ~~~~~~~~
 
-Cinder can be deployed using Kolla and supports the following storage
-backends:
+Cinder can be deployed using Kolla and for a list of supported backends
+see `Cinder driver support matrix <https://docs.openstack.org/cinder/|KOLLA_OPENSTACK_RELEASE|/reference/support-matrix.html#driver-support-matrix>`_
 
-* ceph
-* hnas_nfs
-* iscsi
-* lvm
-* nfs
+HA
+~~
+
+When using cinder-volume in an HA configuration (more than one host in
+cinder-volume/storage group):
+
+- Make sure that the driver you are using supports `Active/Active High Availability <https://docs.openstack.org/cinder/latest/reference/support-matrix.html#operation_active_active_ha>`
+  configuration
+- Add ``cinder_cluster: cluster_name`` to your ``globals.yml`` (or host_vars
+  for advanced multi-cluster configuration)
 
 LVM
 ~~~
