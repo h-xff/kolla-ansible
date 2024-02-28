@@ -50,6 +50,24 @@
       "message": "prometheus jobs are failing, which makes me suspicous. ;)\ninvestigating, if this is related.",
       "revId": "0d7a9cd2ebf5f1fa819958eb94388e81859c9d18",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e8d43f9_8a6902ee",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-02-28T17:14:46Z",
+      "side": 1,
+      "message": "this fails in `deploy.sh` on node primary with:\n\n```\nTASK [prometheus : Copying over prometheus config file] ************************\n\ntask path: /home/zuul/kolla-ansible-venv/share/kolla-ansible/ansible/roles/prometheus/tasks/config.yml:79\n[...]\n\u003c23.253.22.229\u003e (0, b\u0027\u0027, b\u0027\u0027)\n\nfatal: [primary]: FAILED! \u003d\u003e {\n\n    \"msg\": \"\u0027hostvars\u0027 variable is unavailable\"\n\n}\n```\n\nThe task in question is:\n\n```\n- name: Copying over prometheus config file\n  become: true\n  vars:\n    service: \"{{ prometheus_services[\u0027prometheus-server\u0027] }}\"\n    common_overrides: \"{{ prometheus_common_config_overrides_result.files | map(attribute\u003d\u0027path\u0027) | list }}\"\n    host_overrides: \"{{ prometheus_host_config_overrides_result.files | map(attribute\u003d\u0027path\u0027) | list }}\"\n  merge_yaml:\n    sources: \"{{ [item] + common_overrides + host_overrides }}\"\n    dest: \"{{ node_config_directory }}/prometheus-server/prometheus.yml\"\n    mode: \"0660\"\n    extend_lists: true\n  when:\n    - inventory_hostname in groups[service.group]\n    - service.enabled | bool\n  with_first_found:\n    - \"{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus.yml\"\n    - \"{{ node_custom_config }}/prometheus/prometheus.yml\"\n    - \"{{ role_path }}/templates/prometheus.yml.j2\"\n  notify:\n    - Restart prometheus-server container\n```\n\nI\u0027m not seeing the immediate error, but I think it\u0027s likely that this is caused by the change.",
+      "parentUuid": "251e98fd_d63c4b9d",
+      "revId": "0d7a9cd2ebf5f1fa819958eb94388e81859c9d18",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
