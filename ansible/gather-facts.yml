@@ -4,7 +4,14 @@
 # building their configurations.
 - name: Gather facts for all hosts
   hosts: all
+<<<<<<< HEAD   (4b6508 hardening horizon: don't mount hosts /tmp)
   any_errors_fatal: "{{ kolla_ansible_setup_any_errors_fatal | bool }}"
+=======
+  max_fail_percentage: >-
+    {{ gather_facts_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+>>>>>>> CHANGE (9cebdb Revert "Allow setting any_errors_fatal true for gather-facts)
   serial: '{{ kolla_serial|default("0") }}'
   gather_facts: false
   tasks:
@@ -36,7 +43,14 @@
 # the limit.
 - name: Gather facts for all hosts (if using --limit)
   hosts: all_using_limit_True
+<<<<<<< HEAD   (4b6508 hardening horizon: don't mount hosts /tmp)
   any_errors_fatal: "{{ kolla_ansible_setup_any_errors_fatal | bool }}"
+=======
+  max_fail_percentage: >-
+    {{ gather_facts_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+>>>>>>> CHANGE (9cebdb Revert "Allow setting any_errors_fatal true for gather-facts)
   serial: '{{ kolla_serial|default("0") }}'
   gather_facts: false
   vars:
