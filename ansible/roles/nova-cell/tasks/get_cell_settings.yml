@@ -2,6 +2,7 @@
 - name: Get a list of existing cells
   vars:
     nova_conductor: "{{ nova_cell_services['nova-conductor'] }}"
+    volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
   become: true
   kolla_container:
     action: "start_container"
@@ -13,7 +14,7 @@
       BOOTSTRAP:
     name: "nova_list_cells"
     restart_policy: oneshot
-    volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
+    volumes: "{{ volumes }}"
   register: existing_cells_list
   changed_when: false
   failed_when:
