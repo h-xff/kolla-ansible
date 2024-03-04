@@ -27,6 +27,30 @@ nova_cell_services:
     volumes: "{{ nova_novncproxy_default_volumes + nova_novncproxy_extra_volumes }}"
     dimensions: "{{ nova_novncproxy_dimensions }}"
     healthcheck: "{{ nova_novncproxy_healthcheck }}"
+  nova-novncproxy-tls-proxy:
+    container_name: "nova_novncproxy_tls_proxy"
+    group: "{{ nova_cell_novncproxy_group }}"
+    host_in_groups: "{{ inventory_hostname in groups[nova_cell_novncproxy_group] }}"
+    enabled: "{{ nova_console == 'novnc' }}"
+    image: "{{ nova_novncproxy_tls_proxy_image_full }}"
+    volumes: "{{ nova_novncproxy_tls_proxy_default_volumes + nova_novncproxy_tls_proxy_extra_volumes }}"
+    dimensions: "{{ nova_novncproxy_tls_proxy_dimensions }}"
+    healthcheck: "{{ nova_novncproxy_tls_proxy_healthcheck }}"
+    haproxy:
+      nova_novncproxy_tls_proxy:
+        enabled: "{{ nova_console == 'novnc' and nova_novncproxy_enable_tls_backend | bool }}"
+        mode: "http"
+        external: false
+        port: "{{ nova_novncproxy_port }}"
+        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
+        tls_backend: "yes"
+      nova_novncproxy_tls_proxy_external:
+        enabled: "{{ nova_console == 'novnc' and nova_novncproxy_enable_tls_backend | bool }}"
+        mode: "http"
+        external: true
+        port: "{{ nova_novncproxy_port }}"
+        custom_member_list: "{{ haproxy_tls_members.split(';') }}"
+        tls_backend: "yes"
   nova-spicehtml5proxy:
     container_name: "nova_spicehtml5proxy"
     group: "{{ nova_cell_spicehtml5proxy_group }}"
@@ -77,6 +101,11 @@ nova_cell_services:
 nova_cell_config_validation:
   - generator: "/nova/etc/nova/nova-config-generator.conf"
     config: "/etc/nova/nova.conf"
+
+####################
+# HAProxy
+####################
+haproxy_tls_members: "{% for host in groups[nova_cell_rpc_group_name] %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ nova_novncproxy_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
 
 ####################
 # Ceph options
@@ -236,6 +265,10 @@ nova_novncproxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{
 nova_novncproxy_tag: "{{ nova_tag }}"
 nova_novncproxy_image_full: "{{ nova_novncproxy_image }}:{{ nova_novncproxy_tag }}"
 
+nova_novncproxy_tls_proxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ kolla_base_distro }}-{{ nova_install_type }}-haproxy"
+nova_novncproxy_tls_proxy_tag: "{{ nova_novncproxy_tag }}"
+nova_novncproxy_tls_proxy_image_full: "{{ nova_novncproxy_tls_proxy_image }}:{{ nova_novncproxy_tls_proxy_tag }}"
+
 nova_spicehtml5proxy_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/nova-spicehtml5proxy"
 nova_spicehtml5proxy_tag: "{{ nova_tag }}"
 nova_spicehtml5proxy_image_full: "{{ nova_spicehtml5proxy_image }}:{{ nova_spicehtml5proxy_tag }}"
@@ -269,6 +302,7 @@ nova_libvirt_default_dimensions:
 nova_libvirt_dimensions: "{{ default_container_dimensions | combine(nova_libvirt_default_dimensions, recursive=True) }}"
 nova_ssh_dimensions: "{{ default_container_dimensions }}"
 nova_novncproxy_dimensions: "{{ default_container_dimensions }}"
+nova_novncproxy_tls_proxy_dimensions: "{{ default_container_dimensions }}"
 nova_spicehtml5proxy_dimensions: "{{ default_container_dimensions }}"
 nova_serialproxy_dimensions: "{{ default_container_dimensions }}"
 nova_conductor_dimensions: "{{ default_container_dimensions }}"
@@ -305,7 +339,7 @@ nova_novncproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_novncproxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_novncproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_novncproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
+nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{% if nova_novncproxy_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address |  put_address_in_context('url') }}{% endif %}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
 nova_novncproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_novncproxy_healthcheck:
   interval: "{{ nova_novncproxy_healthcheck_interval }}"
@@ -313,6 +347,19 @@ nova_novncproxy_healthcheck:
   start_period: "{{ nova_novncproxy_healthcheck_start_period }}"
   test: "{% if nova_novncproxy_enable_healthchecks | bool %}{{ nova_novncproxy_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ nova_novncproxy_healthcheck_timeout }}"
+
+nova_novncproxy_tls_proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
+nova_novncproxy_tls_proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+nova_novncproxy_tls_proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+nova_novncproxy_tls_proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+nova_novncproxy_tls_proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address |  put_address_in_context('url') }}:{{ haproxy_stats_port }}"]
+nova_novncproxy_tls_proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_novncproxy_tls_proxy_healthcheck:
+  interval: "{{ nova_novncproxy_tls_proxy_healthcheck_interval }}"
+  retries: "{{ nova_novncproxy_tls_proxy_healthcheck_retries }}"
+  start_period: "{{ nova_novncproxy_tls_proxy_healthcheck_start_period }}"
+  test: "{% if nova_novncproxy_tls_proxy_enable_healthchecks | bool %}{{ nova_novncproxy_tls_proxy_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ nova_novncproxy_tls_proxy_healthcheck_timeout }}"
 
 nova_spicehtml5proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_spicehtml5proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
@@ -396,6 +443,11 @@ nova_novncproxy_default_volumes:
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
   - "{{ kolla_dev_repos_directory ~ '/nova/nova:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/nova' if nova_dev_mode | bool else '' }}"
+nova_novncproxy_tls_proxy_default_volumes:
+  - "{{ node_config_directory }}/nova-novncproxy-tls-proxy/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "kolla_logs:/var/log/kolla/"
 nova_spicehtml5proxy_default_volumes:
   - "{{ node_config_directory }}/nova-spicehtml5proxy/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -446,6 +498,7 @@ nova_extra_volumes: "{{ default_extra_volumes }}"
 nova_libvirt_extra_volumes: "{{ nova_extra_volumes }}"
 nova_ssh_extra_volumes: "{{ nova_extra_volumes }}"
 nova_novncproxy_extra_volumes: "{{ nova_extra_volumes }}"
+nova_novncproxy_tls_proxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_spicehtml5proxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_serialproxy_extra_volumes: "{{ nova_extra_volumes }}"
 nova_conductor_extra_volumes: "{{ nova_extra_volumes }}"
@@ -482,6 +535,7 @@ nova_cell_services_require_nova_conf:
   - nova-compute
   - nova-compute-ironic
   - nova-novncproxy
+  - nova-novncproxy-tls-proxy
   - nova-serialproxy
   - nova-spicehtml5proxy
 
@@ -589,6 +643,28 @@ enable_shared_var_lib_nova_mnt: "{{ enable_cinder_backend_nfs | bool or enable_c
 ###################################
 
 nova_pci_passthrough_whitelist: "{{ enable_neutron_sriov | bool | ternary(neutron_sriov_physnet_mappings | dict2items(key_name='physical_network', value_name='devname'), []) }}"
+
+####################
+# NoVNCProxy Backend TLS proxy
+####################
+syslog_server: "{{ api_interface_address }}"
+syslog_nova_novncproxy_tls_proxy_facility: "local3"
+
+nova_novncproxy_tls_proxy_max_connections: 40000
+nova_novncproxy_tls_proxy_processes: 1
+nova_novncproxy_tls_proxy_process_cpu_map: "no"
+nova_novncproxy_tls_proxy_defaults_max_connections: 10000
+
+nova_novncproxy_tls_proxy_http_request_timeout: "10s"
+nova_novncproxy_tls_proxy_http_keep_alive_timeout: "10s"
+nova_novncproxy_tls_proxy_queue_timeout: "1m"
+nova_novncproxy_tls_proxy_connect_timeout: "10s"
+nova_novncproxy_tls_proxy_client_timeout: "1m"
+nova_novncproxy_tls_proxy_server_timeout: "1m"
+nova_novncproxy_tls_proxy_check_timeout: "10s"
+
+# Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
+nova_novncproxy_tls_proxy_defaults_balance: "roundrobin"
 
 ##################
 # Libvirt cleanup
