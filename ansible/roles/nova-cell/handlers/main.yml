@@ -228,3 +228,19 @@
     - Restart nova-compute container
     - Restart nova-compute-ironic container
     - Restart nova-compute-fake containers
+
+- name: Restart nova-novncproxy-tls-proxy container
+  vars:
+    service_name: "nova-novncproxy-tls-proxy"
+    service: "{{ nova_cell_services[service_name] }}"
+  become: true
+  kolla_container:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes|reject('equalto', '')|list }}"
+    dimensions: "{{ service.dimensions }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+  when:
+    - kolla_action != "config"
