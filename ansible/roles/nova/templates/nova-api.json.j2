@@ -20,7 +20,7 @@
             "dest": "/etc/nova/{{ nova_policy_file }}",
             "owner": "nova",
             "perm": "0600"
-        }{% endif %}{% if nova_enable_tls_backend | bool %},
+        }{% endif %}{% if nova_enable_tls_backend | bool or nova_novncproxy_enable_tls_backend | bool %},
         {
             "source": "{{ container_config_directory }}/nova-cert.pem",
             "dest": "/etc/nova/certs/nova-cert.pem",
