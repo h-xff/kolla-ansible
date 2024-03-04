@@ -49,9 +49,13 @@ workers = {{ nova_cell_conductor_workers }}
 {% if service_name == "nova-compute-ironic" %}
 enabled = false
 {% else %}
+{% if neutron_enable_tls_backend | bool %}
+novncproxy_host = 127.0.0.1
+{% else %}
 novncproxy_host = {{ api_interface_address }}
-novncproxy_port = {{ nova_novncproxy_listen_port }}
+{% endif %}
 server_listen = {{ api_interface_address }}
+novncproxy_port = {{ nova_novncproxy_listen_port }}
 server_proxyclient_address = {{ api_interface_address }}
 {% if inventory_hostname in groups[nova_cell_compute_group] %}
 novncproxy_base_url = {{ nova_novncproxy_fqdn | kolla_url(public_protocol,  nova_novncproxy_public_port, '/vnc_lite.html') }}
