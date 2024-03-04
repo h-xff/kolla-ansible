@@ -1,0 +1,17 @@
+{
+    "command": "/usr/sbin/haproxy -W -db -p /run/haproxy.pid -f /etc/nova/nova-novncproxy-tls-proxy.cfg",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/nova-novncproxy-tls-proxy.cfg",
+            "dest": "/etc/nova/nova-novncproxy-tls-proxy.cfg",
+            "owner": "nova",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/nova-cert-and-key.pem",
+            "dest": "/etc/nova/certs/nova-cert-and-key.pem",
+            "owner": "nova",
+            "perm": "0600"
+        }
+    ]
+}
