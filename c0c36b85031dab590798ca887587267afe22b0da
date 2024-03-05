@@ -16,6 +16,23 @@
       "message": "I\u0027m not sure yet how this is going to work. As you say in the doc, the value of the new var has to depend on which limit is getting applied, so how would you target the correct hosts depending on which limit you are using in your command?\n\nAlso, shouldn\u0027t larger installations be using https://docs.openstack.org/kolla-ansible/latest/user/ansible-tuning.html#fact-caching anyway, making this optimization kind of moot?",
       "revId": "c0c36b85031dab590798ca887587267afe22b0da",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8376f017_3e782708",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-05T10:10:25Z",
+      "side": 1,
+      "message": "just for reference of devs and users/operators who might not be aware:\n\nnotice that using the --limit option is currently somewhat broken (depending on the task it might or might not work), see e.g. this bug report: https://bugs.launchpad.net/kolla-ansible/+bug/2054348 for details.\n\ntl;dr: `register:` in combination with dedicated hosts and `--limit` do not play well together. We should probably rewrite all/most uses of `register:` to use `set_fact:` instead, where possible.",
+      "revId": "c0c36b85031dab590798ca887587267afe22b0da",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
