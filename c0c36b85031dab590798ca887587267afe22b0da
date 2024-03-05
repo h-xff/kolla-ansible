@@ -33,6 +33,24 @@
       "message": "just for reference of devs and users/operators who might not be aware:\n\nnotice that using the --limit option is currently somewhat broken (depending on the task it might or might not work), see e.g. this bug report: https://bugs.launchpad.net/kolla-ansible/+bug/2054348 for details.\n\ntl;dr: `register:` in combination with dedicated hosts and `--limit` do not play well together. We should probably rewrite all/most uses of `register:` to use `set_fact:` instead, where possible.",
       "revId": "c0c36b85031dab590798ca887587267afe22b0da",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7a3bbf5_f8bfbde5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14826
+      },
+      "writtenOn": "2024-03-05T11:43:48Z",
+      "side": 1,
+      "message": "For context, the main driver behind this change is being able to function with unreachable hosts in the inventory. Performance improvements will be a nice bonus.\n\nThe easiest way to make use of this is to target all hosts except for compute hosts. To make that work with prometheus you would need to define api_interface_address in the inventory for at least the compute hosts.\n\nre fact caching, I have mixed feelings about it. It\u0027s possible for the cache to get populated with facts gathered by a different user, which changes the user-related facts, producing strange issues. Also, the cache will expire at some point and you will need to gather facts again.",
+      "parentUuid": "2274bfc4_578290fa",
+      "revId": "c0c36b85031dab590798ca887587267afe22b0da",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
