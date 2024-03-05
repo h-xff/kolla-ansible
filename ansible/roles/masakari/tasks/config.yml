@@ -98,18 +98,6 @@
   become: true
   when: service | service_enabled_and_mapped_to_host
 
-- name: Copying over masakari-api-paste.ini
-  vars:
-    service: "{{ masakari_services['masakari-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/masakari-api-paste.ini.j2"
-      - "{{ node_custom_config }}/masakari/masakari-api/masakari-api-paste.ini"
-    dest: "{{ node_config_directory }}/masakari-api/masakari-api-paste.ini"
-    mode: "0660"
-  become: true
-  when: service | service_enabled_and_mapped_to_host
-
 - name: Copying over libvirt SASL configuration
   become: true
   vars:
