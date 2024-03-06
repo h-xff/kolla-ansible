@@ -31,10 +31,10 @@
 
 - name: Ensuring the containers up
   become: true
-  kolla_container:
-    common_options: "{{ docker_common_options }}"
+  kolla_container_facts:
     name: "{{ item.name }}"
     action: "get_container_state"
+    container_engine: "{{ kolla_container_engine }}"
   register: container_state
   failed_when: not container_state.Running
   when: inventory_hostname in groups[item.group]
@@ -58,10 +58,10 @@
 # just remove the container and start again
 - name: Containers config strategy
   become: true
-  kolla_container:
-    common_options: "{{ docker_common_options }}"
+  kolla_container_facts:
     name: "{{ item.name }}"
     action: "get_container_env"
+    container_engine: "{{ kolla_container_engine }}"
   register: container_envs
   when: inventory_hostname in groups[item.group]
   with_items:
