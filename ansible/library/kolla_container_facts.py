@@ -65,67 +65,114 @@ EXAMPLES = '''
 '''
 
 
-def get_docker_client():
+class ContainerWorker(ABC):
+    def __init__(self, module):
+      self.module = module
+      self.results = dict(changed=False, _containers=[])
+      self.params = module.params
+    
+    def get_container_info(self):
+        container = self.check_container()
+        if not container:
+            return None
+        return container.attrs
+    
+    def get_container_env(self):
+        name = self.params.get('name')
+        info = self.get_container_info()
+        if not info:
+            self.module.fail_json(msg="No such container: {}".format(name))
+        else:
+            envs = dict()
+            for env in info['Config']['Env']:
+                if '=' in env:
+                    key, value = env.split('=', 1)
+                else:
+                    key, value = env, ''
+                envs[key] = value
+
+              self.module.exit_json(**envs)
+
+    def get_container_state(self):
+        name = self.params.get('name')
+        info = self.get_container_info()
+        if not info:
+            self.module.fail_json(msg="No such container: {}".format(name))
+        else:
+            self.module.exit_json(**info['State'])
+    
+    def get_containers(self):
+        if self.params.name == []:
+          result.containers = self.cc.containers.list(all=True, ignore_removed=True)
+        else:
+          for container in self.params.name:
+            result.containers.append(self.cc.containers.list(all=True,
+              ignore_removed=True,
+              filters={'name': container}))
+    
+    def check_container(self):
+        try:
+            cont = self.cc.containers.get(self.params.get('name'))
+            return cont
+        except docker.errors.NotFound:
+            return None
+  
+
+class DockerWorker(ContainerWorker):
+  def __init__(self, module):
+    super().__init__(module)
+    uri = 'http+unix:/var/run/docker.sock'
+
     import docker
-    return docker.APIClient
+    import docker.errors as de
+    self.cc = docker.DockerClient(
+      base_url=uri,
+      version=module.params.get('api_version'))
+    self.errors = de
 
 
-def use_docker(module, results):
-    client = get_docker_client()(version=module.params.get('api_version'))
-
-    containers = client.containers()
-    names = module.params.get('name')
-    if names and not isinstance(names, list):
-        names = [names]
-    for container in containers:
-        for container_name in container['Names']:
-            # remove '/' prefix character
-            container_name = container_name[1:]
-            if names and container_name not in names:
-                continue
-            results['_containers'].append(container)
-            results[container_name] = container
-
-
-def use_podman(module, results):
-    import podman.errors as pe
+class PodmanWorker(ContainerWorker):
+  def __init__(self, module):
+    super().__init__(module)
     from podman import PodmanClient
-
-    client = PodmanClient(base_url="http+unix:/run/podman/podman.sock")
-
-    try:
-        containers = client.containers.list(all=True, ignore_removed=True)
-    except pe.APIError as e:
-        module.fail_json(failed=True, msg=f"Internal error: {e.explanation}")
-    names = module.params.get('name')
-    if names and not isinstance(names, list):
-        names = [names]
-
-    for container in containers:
-        container.reload()
-        container_name = container.attrs['Name']
-        if container_name not in names:
-            continue
-        results['_containers'].append(container.attrs)
-        results[container_name] = container.attrs
+    import podman.errors as pe
+    self.cc = PodmanClient(base_url="http+unix:/run/podman/podman.sock")
+    self.errors = pe
 
 
 def main():
     argument_spec = dict(
         name=dict(required=False, type='list', default=[]),
         api_version=dict(required=False, type='str', default='auto'),
-        container_engine=dict(required=True, type='str')
+        container_engine=dict(required=True, type='str'),
+         action=dict(required=True, type='str',
+                    choices=['get_containers',
+                             'get_container_env',
+                             'get_container_state']),
     )
 
-    module = AnsibleModule(argument_spec=argument_spec)
+    required_if =[
+      ['action', 'get_container_env', ['name']],
+      ['action', 'get_container_state', ['name']],
+    ]
+    module = AnsibleModule(
+      argument_spec=argument_spec,
+      required_if=required_if,
+      bypass_checks=False
+    )
 
-    results = dict(changed=False, _containers=[])
-    if module.params['container_engine'] == 'podman':
-        use_podman(module, results)
-    else:
-        use_docker(module, results)
+    cw: ContainerWorker = None
+    try:
+        if module.params.get('container_engine') == 'docker':
+            cw = DockerWorker(module)
+        else:
+            cw = PodmanWorker(module)
 
-    module.exit_json(**results)
+        result = bool(getattr(cw, module.params.get('action'))())
+        module.exit_json(result=result, **cw.results)
+    except Exception:
+        module.fail_json(changed=True, msg=repr(traceback.format_exc()),
+                         **getattr(cw, 'result', {}))
 
 
 if __name__ == "__main__":
