@@ -12,7 +12,7 @@
 - name: "{{ kolla_role_name | default(project_name) }} | Fail if containers are missing or not running"
   vars:
     missing_containers: >-
-      {{ service_check_enabled_container_names | difference(container_facts) | list }}
+      {{ service_check_enabled_container_names | difference(container_facts.containers) | list }}
   fail:
     msg: >
       The following {{ kolla_role_name | default(project_name) }} containers are missing or not running:
