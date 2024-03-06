@@ -2,7 +2,7 @@
 - name: Checking for any running keystone_fernet containers
   become: true
   kolla_container_facts:
-    action: get_containers
+    action: get_containers_state
     container_engine: "{{ kolla_container_engine }}"
     name:
       - keystone_fernet
@@ -15,7 +15,7 @@
 # Probably what we care about is the existence of Fernet key 0.
 - name: Group nodes where keystone_fernet is running
   group_by:
-    key: keystone_fernet_{{ container_facts['keystone_fernet'].State | default('bootstrap') }}
+    key: keystone_fernet_{{ container_facts.states['keystone_fernet'] | default('bootstrap') }}
   changed_when: false
 
 # NOTE(mgoddard): If we bootstrap Fernet keys on an existing cluster, this
