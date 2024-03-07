@@ -58,6 +58,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "afea9875_c9eb1c2b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-03-07T08:52:06Z",
+      "side": 1,
+      "message": "Thank you for your review. I will add your suggested changes later today.",
+      "revId": "321a4eeee9801b0f4be4aa0ad94ba929ca4bd9ff",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "db7365a2_91b23d1b",
@@ -100,6 +117,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f23a7bbe_4521d6fe",
+        "filename": "ansible/roles/certificates/tasks/generate-backend.yml",
+        "patchSetId": 12
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-03-07T08:52:06Z",
+      "side": 1,
+      "message": "I will remove the configuration, and keep it at redis-\u003ccert,key\u003e.pem\n\n I will leave CA configurable, beacause user can use his custom CA  for Redis, for example if he uses external Redis that\u0027s not managed by Kolla.",
+      "parentUuid": "755fc81a_0e021c5f",
+      "revId": "321a4eeee9801b0f4be4aa0ad94ba929ca4bd9ff",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f16c7128_6f3bbb6b",
         "filename": "ansible/roles/redis/tasks/config.yml",
         "patchSetId": 12
@@ -128,6 +163,24 @@
       "writtenOn": "2024-03-07T07:17:26Z",
       "side": 1,
       "message": "can you please move this line after the copy block?\n\nalso I don\u0027t see where \"project_services\" is getting defined, should this be \"redis_services\"?",
+      "revId": "321a4eeee9801b0f4be4aa0ad94ba929ca4bd9ff",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c611770_edfc6779",
+        "filename": "ansible/roles/redis/tasks/copy-certs.yml",
+        "patchSetId": 12
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-03-07T08:52:06Z",
+      "side": 1,
+      "message": "\"project_services\" can be passed as a variable when \"include_role\" or \"include_task\" is used. This way,the role can be reused to add certificates to other containers that are using redis. For examle, I use this at my upcomming [patch](https://review.opendev.org/c/openstack/kolla-ansible/+/909201/3/ansible/roles/keystone/tasks/copy-certs.yml) for Keystone Redis caching backend, where \"project_services\" is set to \"keystone_services\".\n\nI may move this task to \"service-cert-copy\" role, so that it\u0027s clear that it\u0027s to be used using \"include_role\" in other services.",
+      "parentUuid": "526fa619_7470766c",
       "revId": "321a4eeee9801b0f4be4aa0ad94ba929ca4bd9ff",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -248,6 +301,30 @@
       "writtenOn": "2024-03-07T07:17:26Z",
       "side": 1,
       "message": "this should be quoted in double backticks\n\nbut also I\u0027m not sure that this \"upgrade\" section is needed, since this only affects deployments that actively override the default and thus should know what they are doing",
+      "range": {
+        "startLine": 8,
+        "startChar": 29,
+        "endLine": 8,
+        "endChar": 48
+      },
+      "revId": "321a4eeee9801b0f4be4aa0ad94ba929ca4bd9ff",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8dd43584_13fd0bf9",
+        "filename": "releasenotes/notes/implement-redis-tls-11e470ced256611a.yaml",
+        "patchSetId": 12
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-03-07T08:52:06Z",
+      "side": 1,
+      "message": "I think the information is key, I will move it to features section",
+      "parentUuid": "923a5cca_4a1500cf",
       "range": {
         "startLine": 8,
         "startChar": 29,
