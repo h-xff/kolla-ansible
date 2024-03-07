@@ -20,6 +20,11 @@ from jinja2.runtime import Undefined
 from kolla_ansible.exception import FilterError
 from kolla_ansible.helpers import _call_bool_filter
 
+import time
+import traceback
+from ansible.utils.display import Display
+display = Display()
+
 
 @pass_context
 def kolla_address(context, network_name, hostname=None):
@@ -57,6 +62,16 @@ def kolla_address(context, network_name, hostname=None):
                           .format(hostname=hostname))
 
     del hostvars  # remove for clarity (no need for other hosts)
+
+    try:
+        t = time.time()
+        address = host.get(network_name + '_interface_address')
+        if address:
+            display.error(f"Success getting address for {network_name} for {hostname} in {time.time() - t}s")
+            return address
+    except FilterError as e:
+        display.error(f"Failed getting address for {network_name} for {hostname} in {time.time() - t}s: {type(e)}: {e}")
+        display.warning(f"{traceback.format_exc()}")
 
     # NOTE(yoctozepto): variable "host" will *not* return Undefined
     # same applies to all its children (act like plain dictionary)
