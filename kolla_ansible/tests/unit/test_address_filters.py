@@ -344,6 +344,14 @@ class TestKollaUrlFilter(unittest.TestCase):
         self.assertEqual("http://kolla.external/v2",
                          kolla_url(fqdn, protocol, port, path))
 
+    def test_http_string_port_80_path(self):
+        protocol = 'http'
+        fqdn = 'kolla.external'
+        port = "80"
+        path = '/v2'
+        self.assertEqual("http://kolla.external/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
     def test_https_8443_path(self):
         protocol = 'https'
         fqdn = 'kolla.external'
@@ -367,10 +375,24 @@ class TestKollaUrlFilter(unittest.TestCase):
         self.assertEqual("https://kolla.external",
                          kolla_url(fqdn, protocol, port))
 
+    def test_https_string_port_443_nopath(self):
+        protocol = 'https'
+        fqdn = 'kolla.external'
+        port = "443"
+        self.assertEqual("https://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
     def test_http_80_nopath(self):
         protocol = 'http'
         fqdn = 'kolla.external'
         port = 80
+        self.assertEqual("http://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_http_string_port_80_nopath(self):
+        protocol = 'http'
+        fqdn = 'kolla.external'
+        port = "80"
         self.assertEqual("http://kolla.external",
                          kolla_url(fqdn, protocol, port))
 
@@ -386,4 +408,86 @@ class TestKollaUrlFilter(unittest.TestCase):
         fqdn = 'kolla.external'
         port = 8080
         self.assertEqual("http://kolla.external:8080",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_wss_443_path(self):
+        protocol = 'wss'
+        fqdn = 'kolla.external'
+        port = 443
+        path = '/v2'
+        self.assertEqual("wss://kolla.external/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
+    def test_ws_80_path(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = 80
+        path = '/v2'
+        self.assertEqual("ws://kolla.external/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
+    def test_ws_string_port_80_path(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = "80"
+        path = '/v2'
+        self.assertEqual("ws://kolla.external/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
+    def test_wss_8443_path(self):
+        protocol = 'wss'
+        fqdn = 'kolla.external'
+        port = 8443
+        path = '/v2'
+        self.assertEqual("wss://kolla.external:8443/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
+    def test_ws_8080_path(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = 8080
+        path = '/v2'
+        self.assertEqual("ws://kolla.external:8080/v2",
+                         kolla_url(fqdn, protocol, port, path))
+
+    def test_wss_443_nopath(self):
+        protocol = 'wss'
+        fqdn = 'kolla.external'
+        port = 443
+        self.assertEqual("wss://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_wss_string_port_443_nopath(self):
+        protocol = 'wss'
+        fqdn = 'kolla.external'
+        port = "443"
+        self.assertEqual("wss://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_ws_80_nopath(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = 80
+        self.assertEqual("ws://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_ws_string_port_80_nopath(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = "80"
+        self.assertEqual("ws://kolla.external",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_wss_8443_nopath(self):
+        protocol = 'wss'
+        fqdn = 'kolla.external'
+        port = 8443
+        self.assertEqual("wss://kolla.external:8443",
+                         kolla_url(fqdn, protocol, port))
+
+    def test_ws_8080_nopath(self):
+        protocol = 'ws'
+        fqdn = 'kolla.external'
+        port = 8080
+        self.assertEqual("ws://kolla.external:8080",
                          kolla_url(fqdn, protocol, port))

@@ -29,6 +29,13 @@ def kolla_url(fqdn, protocol, port, path='', context='url'):
 
     fqdn = put_address_in_context(fqdn, context)
 
+    # Convert port to integer to handle both string and integer inputs
+    try:
+        port = int(port)
+    except ValueError:
+        raise ValueError("Port must be a valid integer or a string that represents an integer.")
+
+
     if ((protocol == 'http' and port == 80) or
        (protocol == 'https' and port == 443) or
        (protocol == 'ws' and port == 80) or
