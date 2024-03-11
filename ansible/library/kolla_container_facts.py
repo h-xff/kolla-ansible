@@ -64,13 +64,21 @@ EXAMPLES = '''
           - glance_registry
         container_engine: podman
         action: get_containers
+
+    - name: Gather glance volume facts
+      kolla_container_facts:
+        container_engine: docker
+        name:
+          - glance_api
+          - glance_registry
+        action: get_volumes
 '''
 
 
 class ContainerFactsWorker():
     def __init__(self, module):
         self.module = module
-        self.result = dict(changed=False, _containers=[])
+        self.result = dict(changed=False, _containers=[], _volumes=[])
         self.params = module.params
 
     def get_container_info(self):
@@ -104,14 +112,18 @@ class ContainerFactsWorker():
             self.module.exit_json(**info['State'])
 
     def get_containers(self):
-        if self.params.name == []:
+        if self.params.get('name', []) == []:
             self.result.containers = self.cc.containers.list(
                 all=True, ignore_removed=True)
+            for container in self.result.containers:
+                self.result._containers.append(container.attrs)
+                self.result[container.name] = container.attrs
         else:
-            for container in self.params.name:
-                self.result.containers.append(self.cc.containers.list(all=True,
-                                              ignore_removed=True,
-                                              filters={'name': container}))
+            for name in self.params.get('name'):
+                for container in self.cc.containers.list(
+                        filters={'name': container}):
+                    self.result._containers.append(container.attrs)
+                    self.result[container.name] = container.attrs
 
     def check_container(self):
         try:
@@ -119,6 +131,18 @@ class ContainerFactsWorker():
             return cont
         except self.errors.NotFound:
             return None
+
+    def get_volumes(self):
+        if self.params.get('name', []) == []:
+            volumes = self.cc.volumes.list()
+            for volume in volumes:
+                self.result['_volumes'].append(volume.attrs)
+                self.result[volume.name] = volume.attrs
+        else:
+            for name in self.params.get('name'):
+                for volume in self.cc.volumes.list(filters={'name': name}):
+                    self.result['_volumes'].append(volume.attrs)
+                    self.result[volume.name] = volume.attrs
 
 
 class DockerFactsWorker(ContainerFactsWorker):
@@ -151,7 +175,8 @@ def main():
         action=dict(required=True, type='str',
                     choices=['get_containers',
                              'get_container_env',
-                             'get_container_state']),
+                             'get_container_state',
+                             'get_volumes']),
     )
 
     required_if = [
