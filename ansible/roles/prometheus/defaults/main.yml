@@ -175,11 +175,28 @@ prometheus_alertmanager_active_passive: true
 # A list of endpoints to monitor. Each target is in the format:
 # 'service_name:blackbox_exporter_module:endpoint' for example:
 #
-# prometheus_blackbox_exporter_targets:
-#   - 'glance:os_endpoint:{{ external_protocol }}://{{ glance_external_fqdn | put_address_in_context('url') }}:{{ glance_api_port}}'
+# prometheus_blackbox_exporter_endpoints_custom:
+#   - 'custom_services:os_endpoint:{{ external_protocol }}://{{ glance_external_fqdn |
+#     put_address_in_context('url') }}:{{ custom_serivce_port }}'
 #
+# For a list of default endpoints see
+# prometheus_blackbox_exporter_endpoints_default.
 # For a list of modules see the alertmanager config.
-prometheus_blackbox_exporter_endpoints: []
+prometheus_blackbox_exporter_endpoints_custom: []
+prometheus_blackbox_exporter_endpoints_default:
+  - endpoints:
+    - "neutron:os_endpoint:{{ public_protocol }}://{{ neutron_external_fqdn | put_address_in_context('url') }}:{{ neutron_server_public_port }}"
+    - "neutron_internal:os_endpoint:{{ internal_protocol }}://{{ neutron_internal_fqdn | put_address_in_context('url') }}:{{ neutron_server_port }}"
+    enabled: "{{ enable_neutron }}"
+  - endpoints:
+    - "nova:os_endpoint:{{ public_protocol }}://{{ nova_external_fqdn | put_address_in_context('url') }}:{{ nova_api_public_port }}"
+    - "nova_internal:os_endpoint:{{ internal_protocol }}://{{ nova_internal_fqdn | put_address_in_context('url') }}:{{ nova_api_port }}"
+    enabled: "{{ enable_nova }}"
+  - endpoints: "{% for host in groups.get('etcd', []) %}etcd_{{ host }}:http_2xx:{{ etcd_protocol }}://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['etcd_client_port'] }}{% if not loop.last %},{% endif %}{% endfor %}"
+    enabled: "{{ enable_etcd }}"
+
+prometheus_blackbox_exporter_endpoints: "{{ prometheus_blackbox_exporter_endpoints_default | selectattr('enabled') | map(attribute='endpoints') | flatten | union(prometheus_blackbox_exporter_endpoints_custom) | unique }}"
+
 
 ####################
 # Docker
