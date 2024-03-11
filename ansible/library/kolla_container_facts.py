@@ -64,6 +64,14 @@ EXAMPLES = '''
           - glance_registry
         container_engine: podman
         action: get_containers
+
+    - name: Gather glance volume facts
+      kolla_container_facts:
+        container_engine: docker
+        name:
+          - glance_api
+          - glance_registry
+        action: get_volumes
 '''
 
 
@@ -126,6 +134,20 @@ class ContainerFactsWorker():
         except self.errors.NotFound:
             return None
 
+    def get_volumes(self):
+        self.result['_volumes'] = []
+
+        names = self.params.get('name', [])
+        if names and not isinstance(names, list):
+            names = [names]
+
+        volumes = self.client.volumes.list()
+        for volume in volumes:
+            if names and volume.name not in names:
+                continue
+            self.result['_volumes'].append(volume.attrs)
+            self.result[volume.name] = volume.attrs
+
 
 class DockerFactsWorker(ContainerFactsWorker):
     def __init__(self, module):
@@ -163,7 +185,8 @@ def main():
         action=dict(required=True, type='str',
                     choices=['get_containers',
                              'get_container_env',
-                             'get_container_state']),
+                             'get_container_state',
+                             'get_volumes']),
     )
 
     required_if = [
