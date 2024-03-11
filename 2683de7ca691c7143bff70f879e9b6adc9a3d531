@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c43d1bb_3e6c0ce6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-11T17:24:09Z",
+      "side": 1,
+      "message": "LGTM, just one suggestion to maybe reduce the number of tasks (untested, but should work)",
+      "revId": "2683de7ca691c7143bff70f879e9b6adc9a3d531",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf9c2336_e1105759",
+        "filename": "ansible/roles/loadbalancer/tasks/config-host.yml",
+        "patchSetId": 11
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-11T17:24:09Z",
+      "side": 1,
+      "message": "I guess we could omit the additional task for IPv6, if you introduce another when conditional, like this:\n\n```yaml\n  when:\n    - set_sysctl | bool\n    - item.value !\u003d \u0027KOLLA_SKIP\u0027\n    - item.name !\u003d \"net.ipv6.ip_nonlocal_bind\" or (item.name \u003d\u003d \"net.ipv6.ip_nonlocal_bind\" and not ipv6_disabled.stdout | bool)\n```\n\nWhat do you think?",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 2
+      },
+      "revId": "2683de7ca691c7143bff70f879e9b6adc9a3d531",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
