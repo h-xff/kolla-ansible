@@ -175,11 +175,186 @@ prometheus_alertmanager_active_passive: true
 # A list of endpoints to monitor. Each target is in the format:
 # 'service_name:blackbox_exporter_module:endpoint' for example:
 #
-# prometheus_blackbox_exporter_targets:
-#   - 'glance:os_endpoint:{{ external_protocol }}://{{ glance_external_fqdn | put_address_in_context('url') }}:{{ glance_api_port}}'
+# prometheus_blackbox_exporter_endpoints_custom:
+#   - 'custom_service:http_2xx:{{ external_protocol }}://{{ external_fqdn | put_address_in_context('url') }}:{{ custom_serivce_port }}'
 #
+# For a list of default endpoints see
+# prometheus_blackbox_exporter_endpoints_default.
 # For a list of modules see the alertmanager config.
-prometheus_blackbox_exporter_endpoints: []
+prometheus_blackbox_exporter_endpoints_custom: []
+prometheus_blackbox_exporter_endpoints_default:
+  # OpenStack endpoints
+  - endpoints:
+      - "aodh:os_endpoint:{{ aodh_public_endpoint }}"
+      - "{{ 'aodh_internal:os_endpoint:' + aodh_internal_endpoint if aodh_internal_endpoint != aodh_public_endpoint }}"
+    enabled: "{{ enable_aodh | bool }}"
+  - endpoints:
+      - "barbican:os_endpoint:{{ barbican_public_endpoint }}"
+      - "{{ 'barbican_internal:os_endpoint:' + barbican_internal_endpoint if barbican_internal_endpoint != barbican_public_endpoint }}"
+    enabled: "{{ enable_barbican | bool }}"
+  - endpoints:
+      - "blazar:os_endpoint:{{ blazar_public_endpoint }}"
+      - "{{ 'blazar_internal:os_endpoint:' + blazar_internal_endpoint if blazar_internal_endpoint != blazar_public_endpoint }}"
+    enabled: "{{ enable_blazar | bool }}"
+  - endpoints:
+      - "ceph_rgw:os_endpoint:{{ ceph_rgw_public_endpoint }}"
+      - "{{ 'ceph_rgw_internal:os_endpoint:' + ceph_rgw_internal_endpoint if ceph_rgw_internal_endpoint != ceph_rgw_public_endpoint }}"
+    enabled: "{{ enable_ceph_rgw | bool }}"
+  - endpoints:
+      - "cinder:os_endpoint:{{ cinder_public_endpoint }}"
+      - "{{ 'cinder_internal:os_endpoint:' + cinder_internal_endpoint if cinder_internal_endpoint != cinder_public_endpoint }}"
+    enabled: "{{ enable_cinder | bool }}"
+  - endpoints:
+      - "cloudkitty:os_endpoint:{{ cloudkitty_public_endpoint }}"
+      - "{{ 'cloudkitty_internal:os_endpoint:' + cloudkitty_internal_endpoint if cloudkitty_internal_endpoint != cloudkitty_public_endpoint }}"
+    enabled: "{{ enable_cloudkitty | bool }}"
+  - endpoints:
+      - "designate:os_endpoint:{{ designate_public_endpoint }}"
+      - "{{ 'designate_internal:os_endpoint:' + designate_internal_endpoint if designate_internal_endpoint != designate_public_endpoint }}"
+    enabled: "{{ enable_designate | bool }}"
+  - endpoints:
+      - "freezer:os_endpoint:{{ freezer_public_endpoint }}"
+      - "{{ 'freezer_internal:os_endpoint:' + freezer_internal_endpoint if freezer_internal_endpoint != freezer_public_endpoint }}"
+    enabled: "{{ enable_freezer | bool }}"
+  - endpoints:
+      - "glance:os_endpoint:{{ glance_public_endpoint }}"
+      - "{{ 'glance_internal:os_endpoint:' + glance_internal_endpoint if glance_internal_endpoint != glance_public_endpoint }}"
+    enabled: "{{ enable_glance | bool }}"
+  - endpoints:
+      - "gnocchi:os_endpoint:{{ gnocchi_public_endpoint }}"
+      - "{{ 'gnocchi_internal:os_endpoint:' + gnocchi_internal_endpoint if gnocchi_internal_endpoint != gnocchi_public_endpoint }}"
+    enabled: "{{ enable_gnocchi | bool }}"
+  - endpoints:
+      - "grafana:os_endpoint:{{ grafana_public_endpoint }}"
+      - "{{ 'grafana_internal:os_endpoint:' + grafana_internal_endpoint if grafana_internal_endpoint != grafana_public_endpoint }}"
+    enabled: "{{ enable_grafana | bool }}"
+  - endpoints:
+      - "heat:os_endpoint:{{ heat_public_endpoint }}"
+      - "{{ 'heat_internal:os_endpoint:' + heat_internal_endpoint if heat_internal_endpoint != heat_public_endpoint }}"
+      - "heat_cfn:os_endpoint:{{ heat_cfn_public_endpoint }}"
+      - "{{ 'heat_cfn_internal:os_endpoint:' + heat_cfn_internal_endpoint if heat_cfn_internal_endpoint != heat_cfn_public_endpoint }}"
+    enabled: "{{ enable_heat | bool }}"
+  - endpoints:
+      - "horizon:os_endpoint:{{ horizon_public_endpoint }}"
+      - "{{ 'horizon_internal:os_endpoint:' + horizon_internal_endpoint if horizon_internal_endpoint != horizon_public_endpoint }}"
+    enabled: "{{ enable_horizon | bool }}"
+  - endpoints:
+      - "ironic:os_endpoint:{{ ironic_public_endpoint }}"
+      - "{{ 'ironic_internal:os_endpoint:' + ironic_internal_endpoint if ironic_internal_endpoint != ironic_public_endpoint }}"
+      - "ironic_inspector:os_endpoint:{{ ironic_inspector_public_endpoint }}"
+      - "{{ 'ironic_inspector_internal:os_endpoint:' + ironic_inspector_internal_endpoint if ironic_inspector_internal_endpoint != ironic_inspector_public_endpoint }}"
+    enabled: "{{ enable_ironic | bool }}"
+  - endpoints:
+      - "magnum:os_endpoint:{{ magnum_public_endpoint }}"
+      - "{{ 'magnum_internal:os_endpoint:' + magnum_internal_endpoint if magnum_internal_endpoint != magnum_public_endpoint }}"
+    enabled: "{{ enable_magnum | bool }}"
+  - endpoints:
+      - "manila:os_endpoint:{{ manila_public_endpoint }}"
+      - "{{ 'manila_internal:os_endpoint:' + manila_internal_endpoint if manila_internal_endpoint != manila_public_endpoint }}"
+    enabled: "{{ enable_manila | bool }}"
+  - endpoints:
+      - "masakari:os_endpoint:{{ masakari_public_endpoint }}"
+      - "{{ 'masakari_internal:os_endpoint:' + masakari_internal_endpoint if masakari_internal_endpoint != masakari_public_endpoint }}"
+    enabled: "{{ enable_masakari | bool }}"
+  - endpoints:
+      - "mistral:os_endpoint:{{ mistral_public_endpoint }}"
+      - "{{ 'mistral_internal:os_endpoint:' + mistral_internal_endpoint if mistral_internal_endpoint != mistral_public_endpoint }}"
+    enabled: "{{ enable_mistral | bool }}"
+  - endpoints:
+      - "murano:os_endpoint:{{ murano_public_endpoint }}"
+      - "{{ 'murano_internal:os_endpoint:' + murano_internal_endpoint if murano_internal_endpoint != murano_public_endpoint }}"
+    enabled: "{{ enable_murano | bool }}"
+  - endpoints:
+      - "neutron:os_endpoint:{{ neutron_public_endpoint }}"
+      - "{{ 'neutron_internal:os_endpoint:' + neutron_internal_endpoint if neutron_internal_endpoint != neutron_public_endpoint }}"
+    enabled: "{{ enable_neutron | bool }}"
+  - endpoints:
+      - "nova:os_endpoint:{{ nova_public_endpoint }}"
+      - "{{ 'nova_internal:os_endpoint:' + nova_internal_endpoint if nova_internal_endpoint != nova_public_endpoint }}"
+    enabled: "{{ enable_nova | bool }}"
+  - endpoints:
+      - "octavia:os_endpoint:{{ octavia_public_endpoint }}"
+      - "{{ 'octavia_internal:os_endpoint:' + octavia_internal_endpoint if octavia_internal_endpoint != octavia_public_endpoint }}"
+    enabled: "{{ enable_octavia | bool }}"
+  - endpoints:
+      - "placement:os_endpoint:{{ placement_public_endpoint }}"
+      - "{{ 'placement_internal:os_endpoint:' + placement_internal_endpoint if placement_internal_endpoint != placement_public_endpoint }}"
+    enabled: "{{ enable_placement | bool }}"
+  - endpoints:
+      - "prometheus:os_endpoint:{{ prometheus_public_endpoint }}"
+      - "{{ 'prometheus_internal:os_endpoint:' + prometheus_internal_endpoint if prometheus_internal_endpoint != prometheus_public_endpoint }}"
+    enabled: "{{ enable_prometheus | bool }}"
+  - endpoints:
+      - "prometheus_alertmanager:os_endpoint:{{ prometheus_alertmanager_public_endpoint }}"
+      - "{{ 'prometheus_alertmanager_internal:os_endpoint:' + prometheus_alertmanager_internal_endpoint if prometheus_alertmanager_internal_endpoint != prometheus_alertmanager_public_endpoint }}"
+    enabled: "{{ enable_prometheus_alertmanager | bool }}"
+  - endpoints:
+      - "sahara:os_endpoint:{{ sahara_public_endpoint }}"
+      - "{{ 'sahara_internal:os_endpoint:' + sahara_internal_endpoint if sahara_internal_endpoint != sahara_public_endpoint }}"
+    enabled: "{{ enable_sahara | bool }}"
+  - endpoints:
+      - "senlin:os_endpoint:{{ senlin_public_endpoint }}"
+      - "{{ 'senlin_internal:os_endpoint:' + senlin_internal_endpoint if senlin_internal_endpoint != senlin_public_endpoint }}"
+    enabled: "{{ enable_senlin | bool }}"
+  - endpoints:
+      - "skyline_apiserver:os_endpoint:{{ skyline_apiserver_public_endpoint }}"
+      - "{{ 'skyline_apiserver_internal:os_endpoint:' + skyline_apiserver_internal_endpoint if skyline_apiserver_internal_endpoint != skyline_apiserver_public_endpoint }}"
+      - "skyline_console:os_endpoint:{{ skyline_console_public_endpoint }}"
+      - "{{ 'skyline_console_internal:os_endpoint:' + skyline_console_internal_endpoint if skyline_console_internal_endpoint != skyline_console_public_endpoint }}"
+    enabled: "{{ enable_skyline | bool }}"
+  - endpoints:
+      - "solum_application_deployment:os_endpoint:{{ solum_application_deployment_public_endpoint }}"
+      - "{{ 'solum_application_deployment_internal:os_endpoint:' + solum_application_deployment_internal_endpoint if solum_application_deployment_internal_endpoint != solum_application_deployment_public_endpoint }}"
+      - "solum_image_builder:os_endpoint:{{ solum_image_builder_public_endpoint }}"
+      - "{{ 'solum_image_builder_internal:os_endpoint:' + solum_image_builder_internal_endpoint if solum_image_builder_internal_endpoint != solum_image_builder_public_endpoint }}"
+    enabled: "{{ enable_solum | bool }}"
+  - endpoints:
+      - "swift:os_endpoint:{{ swift_public_endpoint }}"
+      - "{{ 'swift_internal:os_endpoint:' + swift_internal_endpoint if swift_internal_endpoint != swift_public_endpoint }}"
+    enabled: "{{ enable_swift | bool }}"
+  - endpoints:
+      - "tacker:os_endpoint:{{ tacker_public_endpoint }}"
+      - "{{ 'tacker_internal:os_endpoint:' + tacker_internal_endpoint if tacker_internal_endpoint != tacker_public_endpoint }}"
+    enabled: "{{ enable_tacker | bool }}"
+  - endpoints:
+      - "trove:os_endpoint:{{ trove_public_endpoint }}"
+      - "{{ 'trove_internal:os_endpoint:' + trove_internal_endpoint if trove_internal_endpoint != trove_public_endpoint }}"
+    enabled: "{{ enable_trove | bool }}"
+  - endpoints:
+      - "venus:os_endpoint:{{ venus_public_endpoint }}"
+      - "{{ 'venus_internal:os_endpoint:' + venus_internal_endpoint if venus_internal_endpoint != venus_public_endpoint }}"
+    enabled: "{{ enable_venus | bool }}"
+  - endpoints:
+      - "watcher:os_endpoint:{{ watcher_public_endpoint }}"
+      - "{{ 'watcher_internal:os_endpoint:' + watcher_internal_endpoint if watcher_internal_endpoint != watcher_public_endpoint }}"
+    enabled: "{{ enable_watcher | bool }}"
+  - endpoints:
+      - "zun:os_endpoint:{{ zun_public_endpoint }}"
+      - "{{ 'zun_internal:os_endpoint:' + zun_internal_endpoint if zun_internal_endpoint != zun_public_endpoint }}"
+    enabled: "{{ enable_zun | bool }}"
+  - endpoints:
+      - "vitrage:os_endpoint:{{ vitrage_public_endpoint }}"
+      - "{{ 'vitrage_internal:os_endpoint:' + vitrage_internal_endpoint if vitrage_internal_endpoint != vitrage_public_endpoint }}"
+    enabled: "{{ enable_vitrage | bool }}"
+  - endpoints:
+      - "keystone:os_endpoint:{{ keystone_public_url }}"
+      - "{{ 'keystone_internal:os_endpoint:' + keystone_internal_url if keystone_internal_url != keystone_public_url }}"
+    enabled: "{{ enable_keystone | bool }}"
+  - endpoints: "[{% for host in groups.get('etcd', []) %}'etcd_{{ host }}:http_2xx:{{ etcd_protocol }}://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['etcd_client_port'] }}'{% if not loop.last %},{% endif %}{% endfor %}]"
+    enabled: "{{ enable_etcd | bool }}"
+  - endpoints: "[{% for host in groups.get('redis', []) %}'redis_{{ host }}:http_2xx:{{ internal_protocol }}://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['redis_port'] }}'{% if not loop.last %},{% endif %}{% endfor %}]"
+    enabled: "{{ enable_redis | bool }}"
+  - endpoints: "[{% for host in groups.get('rabbitmq', []) %}'rabbitmq_{{ host }}:tls_connect:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['rabbitmq_port'] }}'{% if not loop.last %},{% endif %}{% endfor %}]"
+    enabled: "{{ enable_rabbitmq | bool and rabbitmq_enable_tls | bool }}"
+  - endpoints:
+      - "grafana:http_2xx:{{ grafana_internal_endpoint }}"
+    enabled: "{{ enable_grafana | bool }}"
+  - endpoints:
+      - "opensearch:http_2xx:{{ opensearch_internal_endpoint }}"
+    enabled: "{{ enable_opensearch | bool }}"
+
+prometheus_blackbox_exporter_endpoints: "{{ prometheus_blackbox_exporter_endpoints_default | selectattr('enabled', 'bool') | map(attribute='endpoints') | flatten | union(prometheus_blackbox_exporter_endpoints_custom) | unique | select }}"
+
 
 ####################
 # Docker
