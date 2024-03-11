@@ -78,6 +78,19 @@ EXAMPLES = '''
           - glance_api
           - glance_registry
         action: get_containers_env
+
+    - name: Gather glance volume facts
+      kolla_container_facts:
+        container_engine: docker
+        name:
+          - glance_api
+          - glance_registry
+        action: get_volumes
+
+    - name: Gather all volume facts
+      kolla_container_facts:
+        container_engine: docker
+        action: get_volumes
 '''
 
 
@@ -149,6 +162,17 @@ class ContainerFactsWorker():
                 envs = self._remap_envs(cont['Config']['Env'])
                 self.result['envs'][name] = envs
 
+    def get_volumes(self):
+        """Handles when module is called with action get_volumes."""
+        names = self.params.get('name')
+        self.result['volumes'] = dict()
+
+        volumes = self.client.volumes.list()
+        for volume in volumes:
+            if names and volume.name not in names:
+                continue
+            self.result['volumes'][volume.name] = volume.attrs
+
 
 class DockerFactsWorker(ContainerFactsWorker):
     def __init__(self, module):
@@ -187,7 +211,8 @@ def main():
         action=dict(required=True, type='str',
                     choices=['get_containers',
                              'get_containers_env',
-                             'get_containers_state']),
+                             'get_containers_state',
+                             'get_volumes']),
     )
 
     required_if = [
