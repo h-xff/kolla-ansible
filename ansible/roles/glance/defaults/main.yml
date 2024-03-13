@@ -6,7 +6,7 @@ glance_services:
     host_in_groups: "{{ inventory_hostname in glance_api_hosts }}"
     enabled: true
     image: "{{ glance_api_image_full }}"
-    environment: "{{ glance_api_container_proxy }}"
+    environment: "{{ glance_api_container_proxy | combine(glance_cadf_audit_environment) }}"
     privileged: "{{ enable_cinder | bool and (enable_cinder_backend_iscsi | bool or cinder_backend_ceph | bool) }}"
     volumes: "{{ glance_api_default_volumes + glance_api_extra_volumes }}"
     dimensions: "{{ glance_api_dimensions }}"
@@ -108,7 +108,7 @@ glance_ks_users:
 ####################
 glance_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or glance_enable_cadf_audit | bool }}"
 
 glance_enabled_notification_topics: "{{ glance_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
@@ -296,3 +296,9 @@ glance_tls_proxy_check_timeout: "10s"
 
 # Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
 glance_tls_proxy_defaults_balance: "roundrobin"
+
+glance_enable_cadf_audit: "{{ enable_cadf_audit }}"
+glance_cadf_ignore_req_list: []
+glance_cadf_audit_environment:
+  ENABLE_CADF: "{{ glance_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ glance_cadf_ignore_req_list | join(', ') if glance_cadf_ignore_req_list | length > 0 else '' }}"

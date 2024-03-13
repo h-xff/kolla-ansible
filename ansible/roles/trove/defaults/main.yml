@@ -5,6 +5,7 @@ trove_services:
     group: trove-api
     enabled: true
     image: "{{ trove_api_image_full }}"
+    environment: "{{ trove_cadf_audit_environment }}"
     volumes: "{{ trove_api_default_volumes + trove_api_extra_volumes }}"
     dimensions: "{{ trove_api_dimensions }}"
     healthcheck: "{{ trove_api_healthcheck }}"
@@ -208,3 +209,9 @@ trove_ks_users:
 # TLS
 ####################
 trove_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+trove_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+trove_cadf_ignore_req_list: []
+trove_cadf_audit_environment:
+  ENABLE_CADF: "{{ trove_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ trove_cadf_ignore_req_list | join(', ') if trove_cadf_ignore_req_list | length > 0 else '' }}"
