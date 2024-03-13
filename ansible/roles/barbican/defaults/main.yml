@@ -5,6 +5,7 @@ barbican_services:
     group: barbican-api
     enabled: true
     image: "{{ barbican_api_image_full }}"
+    environment: "{{ barbican_cadf_audit_environment }}"
     volumes: "{{ barbican_api_default_volumes + barbican_api_extra_volumes }}"
     dimensions: "{{ barbican_api_dimensions }}"
     healthcheck: "{{ barbican_api_healthcheck }}"
@@ -213,3 +214,9 @@ barbican_enabled_notification_topics: "{{ barbican_notification_topics | selecta
 # TLS
 ####################
 barbican_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+barbican_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+barbican_cadf_ignore_req_list: []
+barbican_cadf_audit_environment:
+  ENABLE_CADF: "{{ barbican_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ barbican_cadf_ignore_req_list | join(', ') if barbican_cadf_ignore_req_list | length > 0 else '' }}"

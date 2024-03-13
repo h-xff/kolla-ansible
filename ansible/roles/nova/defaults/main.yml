@@ -4,6 +4,7 @@ nova_services:
     container_name: "nova_api"
     group: "nova-api"
     image: "{{ nova_api_image_full }}"
+    environment: "{{ nova_cadf_audit_environment }}"
     enabled: True
     privileged: True
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
@@ -257,7 +258,7 @@ nova_ks_user_roles:
 ####################
 nova_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool or nova_enable_cadf_audit | bool }}"
   - name: "{{ designate_notifications_topic_name }}"
     enabled: "{{ designate_enable_notifications_sink | bool }}"
   - name: vitrage_notifications
@@ -277,3 +278,9 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+nova_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+nova_cadf_ignore_req_list: []
+nova_cadf_audit_environment:
+  ENABLE_CADF: "{{ nova_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ nova_cadf_ignore_req_list | join(', ') if nova_cadf_ignore_req_list | length > 0 else '' }}"

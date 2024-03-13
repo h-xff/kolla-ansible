@@ -522,7 +522,7 @@ nova_cell_conductor_workers: "{{ openstack_service_workers }}"
 ####################
 nova_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool or nova_enable_cadf_audit | bool }}"
   - name: "{{ designate_notifications_topic_name }}"
     enabled: "{{ designate_enable_notifications_sink | bool }}"
   - name: vitrage_notifications
@@ -600,3 +600,9 @@ nova_pci_passthrough_whitelist: "{{ enable_neutron_sriov | bool | ternary(neutro
 nova_libvirt_cleanup_running_vms_fatal: true
 # Whether to remove Docker volumes.
 nova_libvirt_cleanup_remove_volumes: false
+
+nova_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+nova_cadf_ignore_req_list: []
+nova_cadf_audit_environment:
+  ENABLE_CADF: "{{ nova_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ nova_cadf_ignore_req_list | join(', ') if nova_cadf_ignore_req_list | length > 0 else '' }}"
