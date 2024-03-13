@@ -6,6 +6,7 @@ neutron_services:
     enabled: true
     group: "neutron-server"
     host_in_groups: "{{ inventory_hostname in groups['neutron-server'] }}"
+    environment: "{{ neutron_cadf_audit_environment }}"
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
@@ -759,7 +760,7 @@ neutron_service_plugins: "{{ service_plugins | selectattr('enabled', 'equalto', 
 ####################
 neutron_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool }}"
+    enabled: "{{ enable_ceilometer | bool or enable_neutron_infoblox_ipam_agent | bool or neutron_enable_cadf_audit | bool }}"
   - name: "{{ designate_notifications_topic_name }}"
     enabled: "{{ designate_enable_notifications_sink | bool }}"
   - name: vitrage_notifications
@@ -931,3 +932,9 @@ neutron_tls_proxy_defaults_balance: "roundrobin"
 neutron_dns_integration: "{{ enable_designate | bool }}"
 # When overridden by the user, this value must end with a dot.
 neutron_dns_domain: "openstacklocal"
+
+neutron_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+neutron_cadf_ignore_req_list: []
+neutron_cadf_audit_environment:
+  ENABLE_CADF: "{{ neutron_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ neutron_cadf_ignore_req_list | join(', ') if neutron_cadf_ignore_req_list | length > 0 else '' }}"

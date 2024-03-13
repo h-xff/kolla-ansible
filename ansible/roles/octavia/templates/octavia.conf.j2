@@ -163,3 +163,10 @@ jobboard_backend_password = "{{ redis_master_password }}"
 jobboard_backend_port = "{{ redis_port }}"
 jobboard_backend_hosts = {% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
+
+{% if service_name == "octavia-api" and octavia_enable_cadf_audit | bool %}
+enabled = True
+{% if octavia_cadf_ignore_req_list is iterable and octavia_cadf_ignore_req_list | length > 0 %}"
+ignore_req_list = {{ octavia_cadf_ignore_req_list | join(', ') }}
+{% endif %}
+{% endif %}
