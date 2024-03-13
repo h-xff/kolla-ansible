@@ -5,6 +5,7 @@ cinder_services:
     group: cinder-api
     enabled: true
     image: "{{ cinder_api_image_full }}"
+    environment: "{{ cinder_cadf_audit_environment }}"
     volumes: "{{ cinder_api_default_volumes + cinder_api_extra_volumes }}"
     dimensions: "{{ cinder_api_dimensions }}"
     healthcheck: "{{ cinder_api_healthcheck }}"
@@ -282,7 +283,7 @@ cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', 
 ####################
 cinder_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or cinder_enable_cadf_audit | bool }}"
   - name: vitrage_notifications
     enabled: "{{ enable_vitrage | bool }}"
 
@@ -355,3 +356,9 @@ cinder_ks_user_roles:
 # TLS
 ####################
 cinder_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+cinder_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+cinder_cadf_ignore_req_list: []
+cinder_cadf_audit_environment:
+    ENABLE_CADF: "{{ cinder_enable_cadf_audit | bool }}"
+    CADF_IGNORE_REQ_LIST: "{{ cinder_cadf_ignore_req_list | join(', ') if cinder_cadf_ignore_req_list | length > 0 else '' }}"

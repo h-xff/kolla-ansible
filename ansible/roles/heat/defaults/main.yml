@@ -5,6 +5,7 @@ heat_services:
     group: heat-api
     enabled: true
     image: "{{ heat_api_image_full }}"
+    environment: "{{ heat_cadf_audit_environment }}"
     volumes: "{{ heat_api_default_volumes + heat_api_extra_volumes }}"
     dimensions: "{{ heat_api_dimensions }}"
     healthcheck: "{{ heat_api_healthcheck }}"
@@ -205,7 +206,7 @@ heat_source_version: "{{ kolla_source_version }}"
 ####################
 heat_notification_topics:
   - name: notifications
-    enabled: "{{ enable_ceilometer | bool }}"
+    enabled: "{{ enable_ceilometer | bool or heat_enable_cadf_audit | bool }}"
 
 heat_enabled_notification_topics: "{{ heat_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
@@ -245,3 +246,9 @@ heat_ks_user_roles:
 # TLS
 ####################
 heat_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+heat_enable_cadf_audit: "{{ enable_cadf_audit | bool }}"
+heat_cadf_ignore_req_list: []
+heat_cadf_audit_environment:
+  ENABLE_CADF: "{{ heat_enable_cadf_audit | bool }}"
+  CADF_IGNORE_REQ_LIST: "{{ heat_cadf_ignore_req_list | join(', ') if heat_cadf_ignore_req_list | length > 0 else '' }}"
