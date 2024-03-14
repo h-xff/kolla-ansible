@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1ac105b1_c6c40250",
+        "filename": "tests/upgrade.sh",
+        "patchSetId": 8
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-14T15:57:54Z",
+      "side": 1,
+      "message": "this is just wrong, we set `is_slurp` to \"yes\", e.g. in jobs.yaml\n\nwhat this then does, is, call in bash `if yes; then`\n\nnow if the binary \"yes\" is installed this get\u0027s executed forever, spilling \"y\" on the command line.\n\nbash is not python, please make a real test if the variable is set and to what value.\n\nThe default value we seem to set is `false` in base.yaml\n\nso e.g.:\n\n```\nif [[ \"$IS_SLURP\" \u003d\u003d \"yes\" ]]\n```\n\nwould fix this and also ensure proper quoting.",
+      "range": {
+        "startLine": 19,
+        "startChar": 8,
+        "endLine": 19,
+        "endChar": 16
+      },
+      "revId": "7282cb12f340619e1de1554e4089de82014da59e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
