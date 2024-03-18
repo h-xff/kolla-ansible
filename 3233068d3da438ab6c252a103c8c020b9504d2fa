@@ -46,6 +46,30 @@
       },
       "revId": "3233068d3da438ab6c252a103c8c020b9504d2fa",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a71a48d5_171cd501",
+        "filename": "tests/upgrade.sh",
+        "patchSetId": 10
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2024-03-18T10:58:53Z",
+      "side": 1,
+      "message": "So I tried setting ``if [[ \"$IS_SLURP\" \u003d\u003d \"yes\" ]]; then`` in patchset 9 and this was failing, we can see that the slurp code path was not executed: https://zuul.opendev.org/t/openstack/build/ea7f220e50b04a6fa087b678ad324c81/logs\n\nMax and I have tested the behaviour with the following scripts, and we are seeing that setting the ansible var ``is_slurp: yes`` will result in ``IS_SLURP\u003dTrue``:\n\n```\n---\n- hosts: localhost\n  gather_facts: no\n  vars:\n    is_slurp: yes\n  tasks:\n  - name: Run ifstatement.sh script\n    shell:\n      cmd: ./ifstatement.sh\n      executable: /bin/bash\n    environment:\n      IS_SLURP: \"{{ is_slurp }}\"\n    register: output\n\n  - name: Print\n    debug:\n      var: output\n```\n\n```\n#!/bin/bash\n\nprintf \"The value of IS_SLURP is: $IS_SLURP\"\n\nfunction upgrade {\n    if  [[ \"$IS_SLURP\" \u003d\u003d \"True\" ]]; then\n        printf \"Migrating RabbitMQ queues to durable\"\n    else\n        printf \"No need to upgrade\"\n        # printf \"kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks \u0026\u003e /tmp/logs/ansible/upgrade-prechecks\"\n    fi\n    }\n\n upgrade\n```\n\n```\nTASK [Print] ******\nok: [localhost] \u003d\u003e {\n    \"output.stdout\": \"The value of IS_SLURP is: TrueMigrating RabbitMQ queues to durable\"\n}\n```\n\nPerhaps as you say we should move to explicitly setting the environment variable ``IS_SLURP`` to 0/1 to avoid the confusion here at all.",
+      "parentUuid": "30bd8afb_7c838f65",
+      "range": {
+        "startLine": 19,
+        "startChar": 4,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "3233068d3da438ab6c252a103c8c020b9504d2fa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
