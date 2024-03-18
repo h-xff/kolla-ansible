@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc79cb25_f71508e1",
+        "filename": "tests/upgrade.sh",
+        "patchSetId": 10
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-18T10:35:25Z",
+      "side": 1,
+      "message": "I\u0027m very sorry to complain again, but I don\u0027t think this works!\n\ngrepping our codebase for `is_slurp` - the yaml variable we use to set the bash variable `IS_SLURP` here, I only find results in `zuul.d/base.yaml` and `zuul.d/jobs.yaml`\n\nin base.yaml it is set to `false` and in jobs.yaml it is always only set to `yes`.\n\nas I don\u0027t see any conversion taking place here or elsewhere in the code (so no casting from string to boolean or the like) I think these are just string values.\n\nAs a side note, bash has not really good boolean value support.\n\nso if you check the way you do this doesn\u0027t work:\n\n```\n bash --version\nGNU bash, Version 5.2.26(1)-release (x86_64-redhat-linux-gnu)\n[[ \"yes\" \u003d\u003d \"True\" ]] \u0026\u0026 echo \"yes equals true\" || echo \"this is not how bash works\";\nthis is not how bash works\n```\n\nso please just adjust this to - or adjust the variable in base.yaml and jobs.yaml to `true|false`:\n\n```\nif [[ \"$IS_SLURP\" \u003d\u003d \"yes\" ]]; then\n```\n\nalso please always quote bash variables.",
+      "range": {
+        "startLine": 19,
+        "startChar": 4,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "3233068d3da438ab6c252a103c8c020b9504d2fa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
