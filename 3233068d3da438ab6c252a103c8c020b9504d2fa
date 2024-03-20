@@ -70,6 +70,30 @@
       },
       "revId": "3233068d3da438ab6c252a103c8c020b9504d2fa",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7d322778_7d3f2e35",
+        "filename": "tests/upgrade.sh",
+        "patchSetId": 10
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-03-20T13:01:33Z",
+      "side": 1,
+      "message": "this is the case, because ansible automatically converts your environment variable `IS_SLURP: {{ is_slurp }}` (where is_slurp is set to yes) automatically to true during rendering, see e.g. here:\n\nhttps://github.com/ansible/ansible/issues/11905#issuecomment-130496173\n\nthe tl;dr is that ansible automatically converts all strings that it can identify as a boolean to true|false (see the linked comment for the list).\n\nStill these end up as strings in bash, not as boolean values.\n\nso imho it would be better to also fix the occasions where we set this to yes to explicitly set this to true instead and don\u0027t rely on ansibles auto conversion here (at least it makes the code harder to read/grep imho).\n\nI\u0027m also wondering why ansible-lint doesn\u0027t complain that we use \"yes\" instead of \"true\" at some occasions. I think this was a warning in the past at least.\n\nI don\u0027t think it is worth it to convert any string to a boolean value in bash, because the string comparison just works as well and the general \"data type\" support in bash is very poor, so most stuff ends up being a string in bash anyway.\n\nSo I would leave this as it is now, if you ask for my opinion.\n\nThanks for your investigation! I somehow forgot about the ansible automatic conversion (it\u0027s not really good documented tbh).",
+      "parentUuid": "a71a48d5_171cd501",
+      "range": {
+        "startLine": 19,
+        "startChar": 4,
+        "endLine": 19,
+        "endChar": 38
+      },
+      "revId": "3233068d3da438ab6c252a103c8c020b9504d2fa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
