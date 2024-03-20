@@ -7,6 +7,23 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+RALLY_VERSION=4.0.0
+RALLY_OPENSTACK_VERSION=2.3.0
+
+function test_tempest_smoke {
+    . /etc/kolla/admin-openrc.sh
+
+    python3 -m venv /tmp/rally
+    . /tmp/rally/bin/activate
+    pip3 install git+https://github.com/openstack/rally.git@${RALLY_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    pip3 install git+https://github.com/openstack/rally-openstack.git@${RALLY_OPENSTACK_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    rally db create
+    rally deployment create --fromenv --name existing
+    rally verify create-verifier --type tempest --name tempest-verifier
+    rally verify start --concurrency 2 --pattern set=smoke
+    rally verify report --type html --to /tmp/logs/ansible/tempest-test-core-openstack.html
+}
+
 function test_smoke {
     openstack --debug endpoint list
     openstack --debug compute service list
@@ -480,6 +497,7 @@ function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_tempest_smoke
     test_neutron_modules
     test_instance_boot
     test_internal_dns_integration
