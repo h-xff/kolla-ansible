@@ -7,6 +7,77 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+RALLY_VERSION=4.0.0
+RALLY_OPENSTACK_VERSION=2.3.0
+
+
+function configure_tempest_verifier {
+    local horizon_url=${1}
+
+    cat << EOF > /tmp/tempest-extend.log
+[DEFAULT]
+debug = True
+log_file = /tmp/logs/tempest/tempest.log
+
+[dashboard]
+dashboard_url = ${horizon_url}
+EOF
+
+}
+
+
+function test_tempest_smoke {
+    . /etc/kolla/admin-openrc.sh
+
+    mkdir -p /tmp/logs/tempest
+    mkdir -p /tmp/logs/tempest/reports
+
+    python3 -m venv /tmp/rally
+    . /tmp/rally/bin/activate
+    pip3 install git+https://github.com/openstack/rally.git@${RALLY_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    pip3 install git+https://github.com/openstack/rally-openstack.git@${RALLY_OPENSTACK_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    pip3 install fixtures -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    if [ ! -e /tmp/rally.sqlite ]; then
+        rally db create
+    fi
+    rally deployment create --fromenv --name existing
+    rally verify create-verifier --type tempest --name tempest-verifier
+
+    HORIZON_URL=$(openstack endpoint list -f value -c 'Service Name' -c 'Interface' -c 'URL' | grep 'keystone public' | awk -F ' ' '{print $3}' | sed 's/\(.*\):.*/\1/')
+    configure_tempest_verifier ${HORIZON_URL}
+    rally verify configure-verifier --extend /tmp/tempest-extend.log
+    if [ -e '/etc/kolla/certificates/ca/root.crt' ]; then
+        sudo mkdir -p /usr/local/share/ca-certificates/kolla
+        sudo cp /etc/kolla/certificates/ca/root.crt /usr/local/share/ca-certificates/kolla/
+        sudo update-ca-certificates
+    fi
+
+    set +o errexit
+    echo "Deployment config auth >>>" >> /tmp/logs/tempest/tempest.log
+    echo "" >> /tmp/logs/tempest/tempest.log
+    rally  deployment config >> /tmp/logs/tempest/tempest.log
+    echo "" >> /tmp/logs/tempest/tempest.log
+    echo "Deployment config available services >>>" >> /tmp/logs/tempest/tempest.log
+    echo "" >> /tmp/logs/tempest/tempest.log
+    rally deployment check >> /tmp/logs/tempest/tempest.log
+    echo "" >> /tmp/logs/tempest/tempest.log
+    rally verify start --pattern set=smoke
+    result=$?
+    if [ -z "$(find /tmp/logs/tempest/reports -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+        REPORT_FILE=/tmp/logs/tempest/reports/tempest-smoke.1.html
+    else
+        SEQ=$(($(ls -Art /tmp/logs/tempest/reports | tail -n 1 | awk -F '.' '{print $(NF-1)}')+1))
+        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke.${SEQ}.html"
+    fi
+    if [ $result -ne 0 ]; then
+        set -o errexit
+        rally verify report --type html --to ${REPORT_FILE}
+        exit $result
+    fi
+    set -o errexit
+    rally verify report --type html --to ${REPORT_FILE}
+}
+
 function test_smoke {
     openstack --debug endpoint list
     openstack --debug compute service list
@@ -480,6 +551,7 @@ function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_tempest_smoke
     test_neutron_modules
     test_instance_boot
     test_internal_dns_integration
