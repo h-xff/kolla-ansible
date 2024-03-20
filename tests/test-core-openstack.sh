@@ -1,11 +1,215 @@
 #!/bin/bash
 
+set -x
+
 set -o xtrace
 set -o errexit
 set -o pipefail
 
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
+
+RALLY_VERSION=4.0.0
+RALLY_OPENSTACK_VERSION=2.3.0
+RALLY_PROJECT_NAME="rally"
+RALLY_PROJECT_USER="rally"
+RALLY_PROJECT_PASS="rally"
+RALLY_PROJECT_USER_ROLE="member"
+RALLY_PROJECT_NETWORK="rally-net"
+RALLY_PROJECT_SUBNET="rally-subnet"
+RALLY_SUBNET_CREATE_EXTRA=""
+RALLY_PROJECT_ROUTER_NAME="rally-router"
+PUBLIC_NET="public1"
+
+function create_rally_resources {
+    if [[ "${IP_VERSION}" == "4" ]]; then
+        RALLY_PROJECT_SUBNET_RANGE="192.168.0.0/24"
+        RALLY_PROJECT_SUBNET_GATEWAY="192.168.0.1"
+        RALLY_PROJECT_SUBNET_DNS="8.8.8.8"
+    else
+        RALLY_PROJECT_SUBNET_RANGE="fd:f0:0:1::/64"
+        RALLY_PROJECT_SUBNET_GATEWAY="fd:f0:0:1::1"
+        RALLY_PROJECT_ROUTER_IP="fd:f0:0:1::10"
+        RALLY_PROJECT_SUBNET_DNS="2001:4860:4860::8888"
+        RALLY_SUBNET_CREATE_EXTRA="${RALLY_SUBNET_CREATE_EXTRA} --ipv6-ra-mode dhcpv6-stateful"
+        RALLY_SUBNET_CREATE_EXTRA="${RALLY_SUBNET_CREATE_EXTRA} --ipv6-address-mode dhcpv6-stateful"
+    fi
+
+    if [[ -e /tmp/logs/ansible/test-core-openstack && ! $(grep -q 'project create rally' /tmp/logs/ansible/test-core-openstack) ]]; then
+        openstack --debug network set --share ${PUBLIC_NET}
+
+        if ! openstack project list | grep -q "${RALLY_PROJECT_NAME}"; then
+            openstack --debug project create ${RALLY_PROJECT_NAME}
+            openstack --debug user create --password ${RALLY_PROJECT_PASS} ${RALLY_PROJECT_USER}
+            openstack --debug role add --project ${RALLY_PROJECT_NAME} --user ${RALLY_PROJECT_USER} ${RALLY_PROJECT_USER_ROLE}
+        fi
+
+        if ! openstack network list | grep -q "${RALLY_PROJECT_NETWORK}"; then
+            RALLY_PROJECT_NETWORK_MTU="$(openstack network show demo-net -f value -c mtu)"
+            openstack --debug network create --project ${RALLY_PROJECT_NAME} --mtu ${RALLY_PROJECT_NETWORK_MTU} ${RALLY_PROJECT_NETWORK}
+            RALLY_PROJECT_NETWORK_ID=$(openstack network show ${RALLY_PROJECT_NETWORK} -f value -c id)
+        fi
+
+        if ! openstack subnet list | grep -q "${RALLY_PROJECT_SUBNET}"; then
+            RALLY_PROJECT_SUBNET_IP_VERSION="$(openstack subnet show demo-subnet -f value -c ip_version)"
+            openstack --debug subnet create --project ${RALLY_PROJECT_NAME} --ip-version ${RALLY_PROJECT_SUBNET_IP_VERSION} \
+                --network ${RALLY_PROJECT_NETWORK}  --subnet-range ${RALLY_PROJECT_SUBNET_RANGE} \
+                --gateway ${RALLY_PROJECT_SUBNET_GATEWAY} --dns-nameserver ${RALLY_PROJECT_SUBNET_DNS} ${RALLY_SUBNET_CREATE_EXTRA} ${RALLY_PROJECT_SUBNET}
+        fi
+
+        if ! openstack router list | grep -q "${RALLY_PROJECT_ROUTER_NAME}"; then
+            openstack --debug router create --project ${RALLY_PROJECT_NAME} ${RALLY_PROJECT_ROUTER_NAME}
+            openstack --debug router add subnet ${RALLY_PROJECT_ROUTER_NAME} ${RALLY_PROJECT_SUBNET}
+            if [[ $IP_VERSION -eq 4 ]]; then
+                openstack --debug router set --external-gateway ${PUBLIC_NET} ${RALLY_PROJECT_ROUTER_NAME}
+            else
+                openstack --debug router set --external-gateway ${PUBLIC_NET} \
+                    --fixed-ip subnet=public1-subnet,ip-address=${RALLY_EXT_NET_RALLY_ROUTER_ADDR} ${RALLY_PROJECT_ROUTER_NAME}
+            fi
+        fi
+    fi
+}
+
+function configure_tempest_verifier {
+    local horizon_url="${1}"
+    local log="${2}"
+    local ip_version="${3}"
+    local admin_password="${4}"
+    local public_router="${5}"
+    local public_fixed_net="${6}"
+    local ssh_network_id="${7}"
+
+    cat << EOF > /tmp/accounts.yaml
+- username: 'rally'
+  tenant_name: 'rally'
+  password: 'rally'
+EOF
+
+    cat << EOF > /tmp/tempest-extend.log
+[DEFAULT]
+debug = True
+log_file = ${log}
+
+[auth]
+test_accounts_file = /tmp/accounts.yaml
+use_dynamic_credentials = False
+tempest_roles = member
+
+[dashboard]
+dashboard_url = ${horizon_url}
+
+[network]
+public_router_id = ${public_router}
+floating_network_name = public1
+public_network_id = ${public_fixed_net}
+
+[service_available]
+swift = False
+
+[compute]
+fixed_network_name = rally-net
+
+EOF
+    if [[ "${ip_version}" == "6" ]]; then
+        cat << EOF >> /tmp/tempest-extend.log
+[validation]
+connect_method = fixed
+ip_version_for_ssh = ${ip_version}
+network_for_ssh = rally-net
+
+[network-feature-enabled]
+floating_ips = False
+
+[compute-feature-enabled]
+config_drive = True
+EOF
+    fi
+}
+
+
+function test_tempest_smoke {
+
+    mkdir -p /tmp/logs/tempest
+    mkdir -p /tmp/logs/tempest/reports
+    mkdir -p /tmp/logs/tempest/config
+
+    create_rally_resources
+
+    TEMPEST_CONF_FILE="/tmp/logs/tempest/config/tempest.conf"
+    if [[ ! -e /tmp/logs/tempest/reports/tempest-smoke.html ]]; then
+        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke.html"
+        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest.log"
+    else
+        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke-upgrade.html"
+        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest-upgrade.log"
+    fi
+
+
+    if [[ ! -e /tmp/tempest-extend.log ]]; then
+        PUBLIC_ROUTER=$(openstack router show ${RALLY_PROJECT_ROUTER_NAME} -f value -c id)
+        HORIZON_URL=$(openstack endpoint list -f value -c 'Service Name' -c 'Interface' -c 'URL' | grep 'keystone public' | awk -F ' ' '{print $3}' | sed 's/\(.*\):.*/\1/')
+        ADMIN_PASSWORD=$(grep 'keystone_admin_password:' /etc/kolla/passwords.yml | awk -F ':' '{print $2}' | sed -e 's/^\ *//g')
+        PUBLIC_FIXED_NET=$(openstack network show public1 -f value -c id)
+
+        configure_tempest_verifier ${HORIZON_URL} ${TEMPEST_LOG_FILE} ${IP_VERSION} ${ADMIN_PASSWORD} ${PUBLIC_ROUTER} ${PUBLIC_FIXED_NET} ${RALLY_PROJECT_NETWORK_ID}
+    fi
+
+    if [[ ! -e /tmp/rally ]]; then
+        python3 -m venv /tmp/rally
+        . /tmp/rally/bin/activate
+        pip3 install git+https://github.com/openstack/rally.git@${RALLY_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+        pip3 install git+https://github.com/openstack/rally-openstack.git@${RALLY_OPENSTACK_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+        pip3 install fixtures -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+    fi
+    . /tmp/rally/bin/activate
+    . /etc/kolla/admin-openrc.sh
+
+    if [ ! -e /tmp/rally.sqlite ]; then
+        rally db create
+    fi
+
+    if ! rally deployment list | grep -q "existing"; then
+        rally deployment create --fromenv --name existing
+    fi
+
+    if ! rally verify list-verifiers | grep -q "tempest-verifier"; then
+        rally verify create-verifier --type tempest --name tempest-verifier
+    fi
+
+    rally verify configure-verifier --extend /tmp/tempest-extend.log
+    if [[ "$(ls -A /etc/kolla/certificates/ca)" ]]; then
+        if [[ -e "/etc/debian_version" ]]; then
+            sudo mkdir -p /usr/local/share/ca-certificates/kolla
+            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /usr/local/share/ca-certificates/kolla/ \;
+            sudo update-ca-certificates
+        elif [[ -e "/etc/redhat-release" || -e "/etc/openEuler-release" ]]; then
+            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /etc/pki/ca-trust/source/anchors/ \;
+            sudo update-ca-trust
+        fi
+    fi
+
+    set +o errexit
+    rally deployment config >> ${TEMPEST_LOG_FILE}
+    rally deployment check >> ${TEMPEST_LOG_FILE}
+    rally verify configure-verifier  --show >> ${TEMPEST_CONF_FILE}
+    if [[ -e /tmp/logs/ansible/test-core-openstack ]]; then
+        sleep 60
+    fi
+    rally verify start --concurrency 1 --pattern set=smoke --detailed
+    result=$?
+    if [ $result -ne 0 ]; then
+        set -o errexit
+        if ! rally verify list  2>&1 | grep -q 'There are no verifications.'; then
+            last_verify=$(rally verify list | grep -v '\-\-\-' | tail -n 1  | awk -F '|' '{print $2}' | sed -e 's/\ *//g')
+        else
+            echo "Something bad happened, verification didn't run."
+        fi
+        rally verify report --uuid ${last_verify} --type html --to ${REPORT_FILE}
+        exit $result
+    fi
+    set -o errexit
+    rally verify report --type html --to ${REPORT_FILE}
+}
 
 function test_smoke {
     openstack --debug endpoint list
@@ -480,6 +684,7 @@ function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_tempest_smoke
     test_neutron_modules
     test_instance_boot
     test_internal_dns_integration
