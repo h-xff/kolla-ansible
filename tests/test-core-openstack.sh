@@ -508,4 +508,19 @@ function test_openstack {
     return $result
 }
 
+function test_openstack_rally {
+    KOLLA_RC="/etc/kolla/admin-openrc.sh"
+
+    if ! sudo docker ps -a | grep rally; then
+        sudo docker run -d --name rally --net=host -v rally_volume:/home/rally/.rally --entrypoint sleep xrally/xrally-openstack:2.3.0 infinity
+        sudo docker cp ${KOLLA_RC} rally:/home/rally/kolla.rc
+        sudo docker exec -itu root rally bash -c 'chown rally:rally /home/rally/kolla.rc'
+    fi
+
+    sudo docker cp ${SRC_DIR}/tests/test-core-openstack-rally.sh rally:/rally-run.sh
+    sudo docker exec -itu rally rally /rally-run.sh
+    sudo docker cp rally:/home/rally/.rally/reports/tempest.html /tmp/logs/ansible/test-core-openstack-tempest.html
+}
+
 test_openstack
+test_openstack_rally
