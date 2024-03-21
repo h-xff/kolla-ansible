@@ -15,7 +15,7 @@
 
 
 import copy
-import imp
+import importlib.util
 import os
 import sys
 from unittest import mock
@@ -28,12 +28,19 @@ sys.modules['dbus'] = mock.MagicMock()
 
 this_dir = os.path.dirname(sys.modules[__name__].__file__)
 ansible_dir = os.path.join(this_dir, '..', '..', 'ansible')
-kolla_container_file = os.path.join(ansible_dir,
-                                    'library', 'kolla_container.py')
-docker_worker_file = os.path.join(ansible_dir,
-                                  'module_utils', 'kolla_docker_worker.py')
-kc = imp.load_source('kolla_container', kolla_container_file)
-dwm = imp.load_source('kolla_docker_worker', docker_worker_file)
+kolla_container_file = os.path.abspath(os.path.join(ansible_dir,
+                                    'library', 'kolla_container.py'))
+docker_worker_file = os.path.abspath(os.path.join(ansible_dir,
+                                  'module_utils', 'kolla_docker_worker.py'))
+kc_spec = importlib.util.spec_from_file_location('kolla_container', kolla_container_file)
+kc = importlib.util.module_from_spec(kc_spec)
+sys.modules['kolla_container'] = kc
+kc_spec.loader.exec_module(kc)
+
+dwm_spec = importlib.util.spec_from_file_location('kolla_docker_worker', docker_worker_file)
+dwm = importlib.util.module_from_spec(dwm_spec)
+sys.modules['kolla_docker_worker'] = dwm
+dwm_spec.loader.exec_module(dwm)
 
 
 FAKE_DATA = {
