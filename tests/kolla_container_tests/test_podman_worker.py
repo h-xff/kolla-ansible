@@ -14,7 +14,7 @@
 
 
 import copy
-import imp
+import importlib.util
 import os
 import sys
 import unittest
@@ -25,14 +25,20 @@ from podman import errors as podman_error
 
 sys.modules['dbus'] = mock.MagicMock()
 
+
 this_dir = os.path.dirname(sys.modules[__name__].__file__)
 ansible_dir = os.path.join(this_dir, '..', '..', 'ansible')
-kolla_container_file = os.path.join(ansible_dir,
-                                    'library', 'kolla_container.py')
-podman_worker_file = os.path.join(ansible_dir,
-                                  'module_utils', 'kolla_podman_worker.py')
-kc = imp.load_source('kolla_container', kolla_container_file)
-pwm = imp.load_source('kolla_podman_worker', podman_worker_file)
+kolla_container_file = os.path.abspath(os.path.join(ansible_dir,
+                                    'library', 'kolla_container.py'))
+podman_worker_file = os.path.abspath(os.path.join(ansible_dir,
+                                  'module_utils', 'kolla_podman_worker.py'))
+kolla_container_spec = importlib.util.spec_from_file_location('kolla_container', kolla_container_file)
+kc = importlib.util.module_from_spec(kolla_container_spec)
+kolla_container_spec.loader.exec_module(kc)
+
+kolla_podman_worker_spec = importlib.util.spec_from_file_location('kolla_podman_worker', podman_worker_file)
+pwm = importlib.util.module_from_spec(kolla_podman_worker_spec)
+kolla_podman_worker_spec.loader.exec_module(pwm)
 
 FAKE_DATA = {
     'params': {
