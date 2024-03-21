@@ -14,9 +14,16 @@ keystone_services:
         mode: "http"
         external: false
         tls_backend: "{{ keystone_enable_tls_backend }}"
+<<<<<<< HEAD   (f78dab Fix prechecks for interfaces with dashes)
         port: "{{ keystone_public_port }}"
         listen_port: "{{ keystone_public_listen_port }}"
         backend_http_extra: "{{ ['balance source'] if enable_keystone_federation | bool else [] }}"
+=======
+        port: "{{ keystone_internal_port }}"
+        listen_port: "{{ keystone_internal_listen_port }}"
+        backend_http_extra:
+          - balance "{{ 'source' if enable_keystone_federation | bool else 'roundrobin' }}"
+>>>>>>> CHANGE (33d03a Fix keystone configuration for haproxy.)
       keystone_external:
         enabled: "{{ enable_keystone }}"
         mode: "http"
@@ -24,6 +31,7 @@ keystone_services:
         tls_backend: "{{ keystone_enable_tls_backend }}"
         port: "{{ keystone_public_port }}"
         listen_port: "{{ keystone_public_listen_port }}"
+<<<<<<< HEAD   (f78dab Fix prechecks for interfaces with dashes)
         backend_http_extra: "{{ ['balance source'] if enable_keystone_federation | bool else [] }}"
       # NOTE(yoctozepto): Admin port settings are kept only for upgrade compatibility.
       # TODO(yoctozepto): Remove after Zed.
@@ -34,6 +42,10 @@ keystone_services:
         tls_backend: "{{ keystone_enable_tls_backend }}"
         port: "{{ keystone_admin_port }}"
         listen_port: "{{ keystone_admin_listen_port }}"
+=======
+        backend_http_extra:
+          - balance "{{ 'source' if enable_keystone_federation | bool else 'roundrobin' }}"
+>>>>>>> CHANGE (33d03a Fix keystone configuration for haproxy.)
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
