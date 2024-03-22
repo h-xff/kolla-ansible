@@ -19,6 +19,14 @@ elif [ $1 = 'swift' ]; then
     free_device=$(losetup -f)
     fallocate -l 5G /var/lib/swift_data.img
     losetup $free_device /var/lib/swift_data.img
+    lsblk $free_device
+    if [[ -e /etc/debian_version ]]; then
+        sudo apt-get update
+        sudo apt-get install -y lsof
+    elif [[ -e /etc/redhat-release ]]; then
+        sudo yum install -y lsof
+    fi
+    lsof $free_device
     parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1
     free_partition=${free_device}p1
     mkfs.xfs -L d0 $free_partition
