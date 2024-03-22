@@ -17,11 +17,33 @@ if [ $1 = 'zun' ]; then
 elif [ $1 = 'swift' ]; then
     # swift partition
     free_device=$(losetup -f)
-    fallocate -l 5G /var/lib/swift_data.img
-    losetup $free_device /var/lib/swift_data.img
-    parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1
-    free_partition=${free_device}p1
-    mkfs.xfs -L d0 $free_partition
+
+    set +o errexit
+    for i in $(seq 1 5); do
+        if [[ ! -e /var/lib/swift_data.img ]]; then
+            fallocate -l 5G /var/lib/swift_data.img
+        fi
+        losetup -P $free_device /var/lib/swift_data.img
+        parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1
+        result=$?
+        if [[ $result -ne 0 ]]; then
+            lsblk $free_device
+            losetup -d ${free_device}
+            sleep 60
+        else
+            lsblk $free_device
+            parted $free_device print || echo "parted not available"
+            free_partition=$(blkid | grep $free_device | grep KOLLA_SWIFT_DATA | awk -F ':' '{print $1}')
+           break
+        fi
+    done
+    if [[ $result -ne 0 ]]; then
+        echo "parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1   << FAILED"
+        exit 1
+    fi
+    set -o errexit
+
+    mkfs.xfs -f -L d0 $free_partition
 elif [ $1 = 'ceph-lvm' ]; then
     free_device=$(losetup -f)
     fallocate -l 5G /var/lib/ceph-osd1.img
