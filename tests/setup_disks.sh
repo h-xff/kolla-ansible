@@ -19,7 +19,19 @@ elif [ $1 = 'swift' ]; then
     free_device=$(losetup -f)
     fallocate -l 5G /var/lib/swift_data.img
     losetup $free_device /var/lib/swift_data.img
-    parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1
+    lsblk $free_device
+
+    set +o errexit
+    for i in $(seq 1 5); do
+        parted $free_device -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1 -1
+        if [[ $? -ne 0 ]]; then
+            sleep 60
+        else
+           break
+        fi
+    done
+    set -o errexit
+
     free_partition=${free_device}p1
     mkfs.xfs -L d0 $free_partition
 elif [ $1 = 'ceph-lvm' ]; then
