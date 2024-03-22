@@ -581,6 +581,11 @@ EOF
         ;;
 esac
 
+# If no inventory has been specified then use the default one
+if [ -z "${INVENTORIES}" ]; then
+    INVENTORIES="${INVENTORY}"
+fi
+
 GLOBALS_DIR="${CONFIG_DIR}/globals.d"
 EXTRA_GLOBALS=$([ -d "${GLOBALS_DIR}" ] && find ${GLOBALS_DIR} -maxdepth 1 -type f -name '*.yml' -printf ' -e @%p' || true 2>/dev/null)
 PASSWORDS_FILE="${PASSWORDS_FILE:-${CONFIG_DIR}/passwords.yml}"
