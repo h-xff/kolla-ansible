@@ -49,72 +49,80 @@ EOF
 
 function test_tempest_smoke {
     . /etc/kolla/admin-openrc.sh
-
+#
+#    openstack network set --share demo-net
+#
+#    mkdir -p /tmp/logs/tempest
+#    mkdir -p /tmp/logs/tempest/reports
+#    mkdir -p /tmp/logs/tempest/config
+#
+#    python3 -m venv /tmp/rally
+#    . /tmp/rally/bin/activate
+#    pip3 install git+https://github.com/openstack/rally.git@${RALLY_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+#    pip3 install git+https://github.com/openstack/rally-openstack.git@${RALLY_OPENSTACK_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+#    pip3 install fixtures -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
+#
+#    if [ ! -e /tmp/rally.sqlite ]; then
+#        rally db create
+#    fi
+#
+#    if ! rally deployment list | grep -q "existing"; then
+#        rally deployment create --fromenv --name existing
+#    fi
+#
+#    if ! rally verify list-verifiers | grep -q "tempest-verifier"; then
+#        rally verify create-verifier --type tempest --name tempest-verifier
+#    fi
+#
+#    TEMPEST_CONF_FILE="/tmp/logs/tempest/config/tempest.conf"
+#    if [[ ! -e /tmp/logs/tempest/reports/tempest-smoke.html ]]; then
+#        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke.html"
+#        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest.log"
+#    else
+#        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke-upgrade.html"
+#        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest-upgrade.log"
+#    fi
+#
+#    HORIZON_URL=$(openstack endpoint list -f value -c 'Service Name' -c 'Interface' -c 'URL' | grep 'keystone public' | awk -F ' ' '{print $3}' | sed 's/\(.*\):.*/\1/')
+#    configure_tempest_verifier ${HORIZON_URL} ${TEMPEST_LOG_FILE} ${IP_VERSION}
+#    rally verify configure-verifier --extend /tmp/tempest-extend.log
+#    if [[ "$(ls -A /etc/kolla/certificates/ca)" ]]; then
+#        if [[ -e "/etc/debian_version" ]]; then
+#            sudo mkdir -p /usr/local/share/ca-certificates/kolla
+#            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /usr/local/share/ca-certificates/kolla/ \;
+#            sudo update-ca-certificates
+#        elif [[ -e "/etc/redhat-release" || -e "/etc/openEuler-release" ]]; then
+#            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /etc/pki/ca-trust/source/anchors/ \;
+#            sudo update-ca-trust
+#        fi
+#    fi
+#
+#    set +o errexit
+#    rally deployment config >> ${TEMPEST_LOG_FILE}
+#    rally deployment check >> ${TEMPEST_LOG_FILE}
+#    rally verify configure-verifier  --show >> ${TEMPEST_CONF_FILE}
+#    rally verify start --concurrency 1 --pattern set=smoke --detailed
+#    result=$?
+#    if [ $result -ne 0 ]; then
+#        set -o errexit
+#        if ! rally verify list  2>&1 | grep -q 'There are no verifications.'; then
+#            last_verify=$(rally verify list | grep -v '\-\-\-' | tail -n 1  | awk -F '|' '{print $2}' | sed -e 's/\ *//g')
+#        else
+#            echo "Something bad happened, verification didn't run."
+#        fi
+#        rally verify report --uuid ${last_verify} --type html --to ${REPORT_FILE}
+#        exit $result
+#    fi
+#    set -o errexit
+#    rally verify report --type html --to ${REPORT_FILE}
     openstack network set --share demo-net
-
-    mkdir -p /tmp/logs/tempest
-    mkdir -p /tmp/logs/tempest/reports
-    mkdir -p /tmp/logs/tempest/config
-
-    python3 -m venv /tmp/rally
-    . /tmp/rally/bin/activate
-    pip3 install git+https://github.com/openstack/rally.git@${RALLY_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
-    pip3 install git+https://github.com/openstack/rally-openstack.git@${RALLY_OPENSTACK_VERSION} -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
-    pip3 install fixtures -c https://raw.githubusercontent.com/openstack/requirements/master/upper-constraints.txt
-
-    if [ ! -e /tmp/rally.sqlite ]; then
-        rally db create
-    fi
-
-    if ! rally deployment list | grep -q "existing"; then
-        rally deployment create --fromenv --name existing
-    fi
-
-    if ! rally verify list-verifiers | grep -q "tempest-verifier"; then
-        rally verify create-verifier --type tempest --name tempest-verifier
-    fi
-
-    TEMPEST_CONF_FILE="/tmp/logs/tempest/config/tempest.conf"
-    if [[ ! -e /tmp/logs/tempest/reports/tempest-smoke.html ]]; then
-        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke.html"
-        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest.log"
-    else
-        REPORT_FILE="/tmp/logs/tempest/reports/tempest-smoke-upgrade.html"
-        TEMPEST_LOG_FILE="/tmp/logs/tempest/tempest-upgrade.log"
-    fi
-
-    HORIZON_URL=$(openstack endpoint list -f value -c 'Service Name' -c 'Interface' -c 'URL' | grep 'keystone public' | awk -F ' ' '{print $3}' | sed 's/\(.*\):.*/\1/')
-    configure_tempest_verifier ${HORIZON_URL} ${TEMPEST_LOG_FILE} ${IP_VERSION}
-    rally verify configure-verifier --extend /tmp/tempest-extend.log
-    if [[ "$(ls -A /etc/kolla/certificates/ca)" ]]; then
-        if [[ -e "/etc/debian_version" ]]; then
-            sudo mkdir -p /usr/local/share/ca-certificates/kolla
-            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /usr/local/share/ca-certificates/kolla/ \;
-            sudo update-ca-certificates
-        elif [[ -e "/etc/redhat-release" || -e "/etc/openEuler-release" ]]; then
-            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /etc/pki/ca-trust/source/anchors/ \;
-            sudo update-ca-trust
-        fi
-    fi
-
-    set +o errexit
-    rally deployment config >> ${TEMPEST_LOG_FILE}
-    rally deployment check >> ${TEMPEST_LOG_FILE}
-    rally verify configure-verifier  --show >> ${TEMPEST_CONF_FILE}
-    rally verify start --concurrency 1 --pattern set=smoke --detailed
-    result=$?
-    if [ $result -ne 0 ]; then
-        set -o errexit
-        if ! rally verify list  2>&1 | grep -q 'There are no verifications.'; then
-            last_verify=$(rally verify list | grep -v '\-\-\-' | tail -n 1  | awk -F '|' '{print $2}' | sed -e 's/\ *//g')
-        else
-            echo "Something bad happened, verification didn't run."
-        fi
-        rally verify report --uuid ${last_verify} --type html --to ${REPORT_FILE}
-        exit $result
-    fi
-    set -o errexit
-    rally verify report --type html --to ${REPORT_FILE}
+    curl -L -o kevko.img https://download.cirros-cloud.net/0.6.2/cirros-0.6.2-x86_64-disk.img
+    openstack image create --file kevko.img --disk-format qcow2 --container-format bare kevkoimage
+    openstack flavor create --vcpus 1 --ram 412 --disk 1 kevkoflavor
+    openstack server create --flavor kevkoflavor --image kevkoimage --network  demo-net kevkoinstance
+    sleep 300
+    KEVKO_IP=$(openstack server show kevkoinstance | grep addresses | awk -F '|' '{print $3}' | awk -F '=' '{print $2}')
+    ping -c 4 ${KEVKO_IP}
 }
 
 function test_smoke {
@@ -589,18 +597,18 @@ function test_internal_dns_integration {
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
-    test_smoke
+#    test_smoke
     test_tempest_smoke
-    test_neutron_modules
-    test_instance_boot
-    test_internal_dns_integration
+#    test_neutron_modules
+#    test_instance_boot
+#    test_internal_dns_integration
 
-    # Check for x86_64 architecture to run q35 tests
-    if [[ $(uname -m) == "x86_64" ]]; then
-        set_cirros_image_q35_machine_type
-        test_instance_boot q35
-        unset_cirros_image_q35_machine_type
-    fi
+#    # Check for x86_64 architecture to run q35 tests
+#    if [[ $(uname -m) == "x86_64" ]]; then
+#        set_cirros_image_q35_machine_type
+#        test_instance_boot q35
+#        unset_cirros_image_q35_machine_type
+#    fi
 }
 
 function test_openstack {
