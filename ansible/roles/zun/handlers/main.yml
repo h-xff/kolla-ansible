@@ -75,6 +75,14 @@
   when:
     - kolla_action != "config"
 
+- name: Create
+  file:
+    path: /opt/cni/bin
+    state: directory
+  become: true
+  listen:
+    - zun-cni-daemon container changed
+
 - name: Copy loopback binary from zun-cni-daemon container to host
   vars:
     service_name: "zun-cni-daemon"
