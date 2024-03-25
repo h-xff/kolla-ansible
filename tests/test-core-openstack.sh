@@ -35,6 +35,11 @@ function create_rally_resources {
         RALLY_SUBNET_CREATE_EXTRA="${RALLY_SUBNET_CREATE_EXTRA} --ipv6-address-mode dhcpv6-stateful"
     fi
 
+    openstack --debug project list 2>&1 >> /tmp/logs/ansible/kevko-debug
+    openstack --debug network list 2>&1 >> /tmp/logs/ansible/kevko-debug
+    openstack --debug subnet list 2>&1 >> /tmp/logs/ansible/kevko-debug
+    openstack --debug router list 2>&1 >> /tmp/logs/ansible/kevko-debug
+
     if [[ -e /tmp/logs/ansible/test-core-openstack && ! $(grep -q 'project create rally' /tmp/logs/ansible/test-core-openstack) ]]; then
         openstack --debug network set --share ${PUBLIC_NET}
 
