@@ -37,18 +37,21 @@ function create_rally_resources {
 
     openstack --debug network set --share ${PUBLIC_NET}
 
+    openstack --debug project list 2>&1 >> /tmp/logs/ansible/kevko-debug
     if ! openstack project list | grep -q "${RALLY_PROJECT_NAME}"; then
         openstack --debug project create ${RALLY_PROJECT_NAME}
         openstack --debug user create --password ${RALLY_PROJECT_PASS} ${RALLY_PROJECT_USER}
         openstack --debug role add --project ${RALLY_PROJECT_NAME} --user ${RALLY_PROJECT_USER} ${RALLY_PROJECT_USER_ROLE}
     fi
 
+    openstack --debug network list 2>&1 >> /tmp/logs/ansible/kevko-debug
     if ! openstack network list | grep -q "${RALLY_PROJECT_NETWORK}"; then
         RALLY_PROJECT_NETWORK_MTU="$(openstack network show demo-net -f value -c mtu)"
         openstack --debug network create --project ${RALLY_PROJECT_NAME} --mtu ${RALLY_PROJECT_NETWORK_MTU} ${RALLY_PROJECT_NETWORK}
         RALLY_PROJECT_NETWORK_ID=$(openstack network show ${RALLY_PROJECT_NETWORK} -f value -c id)
     fi
 
+    openstack --debug subnet list 2>&1 >> /tmp/logs/ansible/kevko-debug
     if ! openstack subnet list | grep -q "${RALLY_PROJECT_SUBNET}"; then
         RALLY_PROJECT_SUBNET_IP_VERSION="$(openstack subnet show demo-subnet -f value -c ip_version)"
         openstack --debug subnet create --project ${RALLY_PROJECT_NAME} --ip-version ${RALLY_PROJECT_SUBNET_IP_VERSION} \
@@ -56,6 +59,7 @@ function create_rally_resources {
             --gateway ${RALLY_PROJECT_SUBNET_GATEWAY} --dns-nameserver ${RALLY_PROJECT_SUBNET_DNS} ${RALLY_SUBNET_CREATE_EXTRA} ${RALLY_PROJECT_SUBNET}
     fi
 
+    openstack --debug router list 2>&1 >> /tmp/logs/ansible/kevko-debug
     if ! openstack router list | grep -q "${RALLY_PROJECT_ROUTER_NAME}"; then
         openstack --debug router create --project ${RALLY_PROJECT_NAME} ${RALLY_PROJECT_ROUTER_NAME}
         openstack --debug router add subnet ${RALLY_PROJECT_ROUTER_NAME} ${RALLY_PROJECT_SUBNET}
