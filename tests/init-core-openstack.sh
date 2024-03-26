@@ -18,6 +18,7 @@ function init_runonce {
         # NOTE(yoctozepto): In case of IPv6 there is no NAT support in Neutron,
         # so we have to set up native routing. Static routes are the simplest.
         sudo ip route add ${DEMO_NET_CIDR} via ${EXT_NET_DEMO_ROUTER_ADDR}
+        sudo ip route add ${RALLY_NET_CIDR} via ${EXT_NET_RALLY_ROUTER_ADDR}
     fi
 }
 
