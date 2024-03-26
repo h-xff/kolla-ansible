@@ -113,6 +113,42 @@
               git log --pretty=oneline  -1
             chdir: "{{ kolla_ansible_src_dir }}"
 
+        # Kevko's hack for now :)
+        # ! THIS IS ONLY TEMPORARY !
+        # ! THIS WILL BE REMOVED AFTER MERGE INTO STABLE/*
+        # ! :) !
+        - name: Download init-runonce
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/stable/{{ previous_release | lower }}/tools/init-runonce"
+            dest: "{{ kolla_ansible_src_dir }}/tools/init-runonce"
+
+        - name: Download init-core-openstack
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/stable/{{ previous_release | lower }}/tests/init-core-openstack.sh"
+            dest: "{{ kolla_ansible_src_dir }}/tests/init-core-openstack.sh"
+
+        - name: Download run.yml
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/stable/{{ previous_release | lower }}/tests/run.yml"
+            dest: "{{ kolla_ansible_src_dir }}/tests/run.yml"
+
+        - name: Download base.yaml
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/stable/{{ previous_release | lower }}/zuul.d/base.yaml"
+            dest: "{{ kolla_ansible_src_dir }}/zuul.d/base.yaml"
+
+        - name: Change the working directory and git commit my changes
+          ansible.builtin.shell: |
+            git config --global user.name "Kevko"
+            git config user.email "kevko@debian.org"
+            git add tools/init-runonce
+            git add tests/init-core-openstack.sh
+            git add tests/run.yml
+            git add zuul.d/base.yaml
+            git commit -m "Kevko's hack :)"
+          args:
+            chdir: "{{ kolla_ansible_src_dir }}"
+
         - name: Checkout the previous requirements branch
           shell:
             cmd: |
@@ -441,11 +477,16 @@
             DEMO_NET_CIDR: "{{ neutron_tenant_network_prefix }}0/{{ neutron_tenant_network_prefix_length }}"
             DEMO_NET_GATEWAY: "{{ neutron_tenant_network_prefix }}1"
             DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
+            KOLLA_PROJECT_NET_CIDR: "{{ neutron_kolla_project_network_prefix }}0/{{ neutron_kolla_project_network_prefix_length }}"
+            KOLLA_PROJECT_NET_GATEWAY: "{{ neutron_kolla_project_network_prefix }}1"
+            KOLLA_PROJECT_NET_DNS: "{{ neutron_kolla_project_network_dns_server }}"
             EXT_NET_CIDR: "{{ neutron_external_network_prefix }}0/{{ neutron_external_network_prefix_length }}"
             EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
             EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
             EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
+            EXT_NET_KOLLA_PROJECT_ROUTER_ADDR: "{{ neutron_external_network_prefix }}20"
             SCENARIO: "{{ scenario }}"
+            RUN_ONCE_PARAMS: "--project rally --user rally --pass rally --roles member"
           when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
 
         - name: Run test-ovn.sh script
