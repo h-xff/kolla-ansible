@@ -52,9 +52,6 @@ public_router_id = ${public_router}
 floating_network_name = public1
 public_network_id = ${public_fixed_net}
 
-[service_available]
-swift = False
-
 [compute]
 fixed_network_name = rally-net
 
@@ -87,9 +84,6 @@ dashboard_url = ${horizon_url}
 public_router_id = ${public_router}
 floating_network_name = public1
 public_network_id = ${public_fixed_net}
-
-[service_available]
-swift = False
 
 [compute]
 fixed_network_name = rally-net
