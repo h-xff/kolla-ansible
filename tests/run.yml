@@ -306,6 +306,8 @@
       command: "{{ kolla_ansible_venv_path }}/bin/kolla-genpwd"
 
     - name: Record the running state of the environment as seen by the setup module
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
       shell:
         cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -m setup > /tmp/logs/ansible/initial-setup"
 
