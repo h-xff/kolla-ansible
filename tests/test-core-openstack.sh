@@ -26,6 +26,7 @@ function configure_tempest_verifier {
   domain_name: Default
   roles:
     - member
+    - ResellerAdmin
 - username: admin
   password: ${admin_password}
   tenant_name: admin
@@ -52,9 +53,6 @@ public_router_id = ${public_router}
 floating_network_name = public1
 public_network_id = ${public_fixed_net}
 
-[service_available]
-swift = False
-
 [compute]
 fixed_network_name = rally-net
 
@@ -68,6 +66,10 @@ floating_ips = True
 [compute-feature-enabled]
 disk_config = True
 metadata_service = True
+
+[object-storage]
+operator_role = member
+reseller_admin_role = ResellerAdmin
 EOF
     else
         cat << EOF > /tmp/tempest-extend.log
@@ -88,9 +90,6 @@ public_router_id = ${public_router}
 floating_network_name = public1
 public_network_id = ${public_fixed_net}
 
-[service_available]
-swift = False
-
 [compute]
 fixed_network_name = rally-net
 
@@ -105,6 +104,10 @@ floating_ips = False
 [compute-feature-enabled]
 disk_config = True
 metadata_service = False
+
+[object-storage]
+operator_role = member
+reseller_admin_role = ResellerAdmin
 EOF
     fi
 }
@@ -131,6 +134,8 @@ function test_tempest_smoke {
         HORIZON_URL=$(openstack endpoint list -f value -c 'Service Name' -c 'Interface' -c 'URL' | grep 'keystone public' | awk -F ' ' '{print $3}' | sed 's/\(.*\):.*/\1/')
         ADMIN_PASSWORD=$(grep 'keystone_admin_password:' /etc/kolla/passwords.yml | awk -F ':' '{print $2}' | sed -e 's/^\ *//g')
         PUBLIC_FIXED_NET=$(openstack network show public1 -f value -c id)
+
+        openstack role add --user rally --project rally ResellerAdmin
 
         configure_tempest_verifier ${HORIZON_URL} ${TEMPEST_LOG_FILE} ${IP_VERSION} ${ADMIN_PASSWORD} ${PUBLIC_ROUTER} ${PUBLIC_FIXED_NET} ${RALLY_PROJECT_NETWORK_ID}
     fi
