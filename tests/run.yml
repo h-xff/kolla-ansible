@@ -113,6 +113,39 @@
               git log --pretty=oneline  -1
             chdir: "{{ kolla_ansible_src_dir }}"
 
+        # Kevko's hack for now :)
+        - name: Download init-runonce
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/{{ previous_release | lower }}/tools/init-runonce"
+            dest: "{{ kolla_ansible_src_dir }}/tools/init-runonce"
+
+        - name: Download init-core-openstack
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/{{ previous_release | lower }}/tests/init-core-openstack.sh"
+            dest: "{{ kolla_ansible_src_dir }}/tests/init-core-openstack.sh"
+
+        - name: Download run.yml
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/{{ previous_release | lower }}/tests/run.yml"
+            dest: "{{ kolla_ansible_src_dir }}/tests/run.yml"
+
+        - name: Download base.yaml
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/keuko/kolla-ansible/{{ previous_release | lower }}/zuul.d/base.yaml"
+            dest: "{{ kolla_ansible_src_dir }}/zuul.d/base.yaml"
+
+        - name: Change the working directory and git commit my changes
+          ansible.builtin.shell: |
+            git config --global user.name "Kevko"
+            git config user.email "kevko@debian.org"
+            git add tools/init-runonce
+            git add tests/init-core-openstack.sh
+            git add tests/run.yml
+            git add zuul.d/base.yaml
+            git commit -m "Kevko's hack :)"
+          args:
+            chdir: "{{ kolla_ansible_src_dir }}"
+
         - name: Checkout the previous requirements branch
           shell:
             cmd: |
