@@ -1,4 +1,11 @@
 ---
+- name: Check current RabbitMQ version
+  become: true
+  command: "{{ kolla_container_engine }} exec rabbitmq rabbitmqctl version"
+  register: rabbitmq_current_version
+  changed_when: false
+  check_mode: false
+
 - name: Enable feature flags
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
@@ -7,4 +14,4 @@
       name: "{{ item }}"
     user: root
   become: true
-  loop: "{{ rabbitmq_feature_flags }}"
+  loop: "{{ rabbitmq_feature_flags.supported_3_11 + (rabbitmq_feature_flags.supported_3_12 if rabbitmq_current_version.stdout | regex_replace('.[^.]+$', '') | float >= 3.12 else []) }}"
