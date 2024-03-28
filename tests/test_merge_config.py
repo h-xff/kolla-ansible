@@ -13,9 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import imp
 import os
 
+from importlib.machinery import SourceFileLoader
 from io import StringIO
 from oslotest import base
 
@@ -25,7 +25,7 @@ MERGE_CONFIG_FILE = os.path.join(PROJECT_DIR,
                                  'ansible/action_plugins/merge_configs.py')
 
 
-merge_configs = imp.load_source('merge_configs', MERGE_CONFIG_FILE)
+merge_configs = SourceFileLoader('merge_configs', MERGE_CONFIG_FILE).load_module()
 
 TESTA = '''[DEFAULT]
 key1 = b
