@@ -7,10 +7,7 @@
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
-  when:
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
-  with_dict: "{{ keystone_services }}"
+  with_dict: "{{ keystone_services | select_services_enabled_and_mapped_to_host }}"
 
 - name: Check if policies shall be overwritten
   stat:
@@ -48,10 +45,7 @@
     dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
     mode: "0660"
   become: true
-  with_dict: "{{ keystone_services }}"
-  when:
-    - inventory_hostname in groups[item.value.group]
-    - item.value.enabled | bool
+  with_dict: "{{ keystone_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - Restart {{ item.key }} container
 
@@ -68,11 +62,9 @@
     dest: "{{ node_config_directory }}/{{ item.key }}/keystone.conf"
     mode: "0660"
   become: true
-  with_dict: "{{ keystone_services }}"
+  with_dict: "{{ keystone_services | select_services_enabled_and_mapped_to_host }}"
   when:
-    - inventory_hostname in groups[item.value.group]
     - item.key in [ "keystone", "keystone-fernet" ]
-    - item.value.enabled | bool
   notify:
     - Restart {{ item.key }} container
 
@@ -136,11 +128,9 @@
     mode: "0660"
   become: true
   when:
-    - inventory_hostname in groups[item.value.group]
     - item.key in [ "keystone", "keystone-fernet" ]
-    - item.value.enabled | bool
     - keystone_policy_file is defined
-  with_dict: "{{ keystone_services }}"
+  with_dict: "{{ keystone_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - Restart {{ item.key }} container
 
