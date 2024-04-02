@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "900ff83f_01183568",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "758e7719_53dece21",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 8
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "44c6fa44_7a9859d1",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 7
@@ -37,6 +61,23 @@
       "writtenOn": "2024-03-28T11:15:36Z",
       "side": 1,
       "message": "-1 because I\u0027m not sure if we really want to basically duplicate the service-cert-copy role into it\u0027s own mariadb task. At least I want to have some more opinions on this topic.",
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a93b53dc_e0e85e3e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "thanks for the review",
       "revId": "0439ac5656a10d602731020a45042a0992977135",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -54,6 +95,30 @@
       "writtenOn": "2024-03-28T11:15:36Z",
       "side": 1,
       "message": "are we certain that we don\u0027t need `mode: \"0660\"` here?",
+      "range": {
+        "startLine": 85,
+        "startChar": 4,
+        "endLine": 85,
+        "endChar": 20
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffd259b9_0bbd5991",
+        "filename": "ansible/roles/certificates/tasks/generate-backend.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "c3b2e296_b066194b",
       "range": {
         "startLine": 85,
         "startChar": 4,
@@ -89,6 +154,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cae72765_33ba9c3e",
+        "filename": "ansible/roles/mariadb/tasks/copy-certs.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "The original `service-cert-copy` role is unusable for that. It skips copying certificates because it requires haproxy for the service which Proxysql obviously does not have\n```\n  when:\n    - item.value.haproxy is defined\n    - item.value.haproxy.values() | selectattr(\u0027enabled\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027enabled\u0027) | map(\u0027bool\u0027) | select | list | length \u003e 0\n    - item.value.haproxy.values() | selectattr(\u0027tls_backend\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027tls_backend\u0027) | map(\u0027bool\u0027) | select | list | length \u003e 0\n    - not kolla_externally_managed_cert | bool\n```\n\nThe solution would be write another role for non-haproxy services, basically copy this role without the conditions or change the condition to something like. \n```\nwhen:\n- \u003chaproxy_condition\u003e OR service_does_not_have_haproxy\n```\n\nThere\u0027s already a copy of this role for [RabbitMQ](https://github.com/openstack/kolla-ansible/blob/master/ansible/roles/rabbitmq/tasks/copy-certs.yml), that\u0027s why I originally made a copy of the role.",
+      "parentUuid": "2da918f8_2a5d1097",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 46,
+        "endChar": 42
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "561018c0_a5497094",
         "filename": "releasenotes/notes/mariadb-proxysql-ssl-support-dd0b264212655424.yaml",
         "patchSetId": 7
@@ -100,6 +189,30 @@
       "writtenOn": "2024-03-28T11:15:36Z",
       "side": 1,
       "message": "should or must?",
+      "range": {
+        "startLine": 5,
+        "startChar": 13,
+        "endLine": 5,
+        "endChar": 19
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "35b84b81_e1186521",
+        "filename": "releasenotes/notes/mariadb-proxysql-ssl-support-dd0b264212655424.yaml",
+        "patchSetId": 7
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "561018c0_a5497094",
       "range": {
         "startLine": 5,
         "startChar": 13,
@@ -133,6 +246,30 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2763501_c7c1f22d",
+        "filename": "tests/test-proxysql.sh",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "2518c75e_cb8962b5",
+      "range": {
+        "startLine": 21,
+        "startChar": 4,
+        "endLine": 21,
+        "endChar": 10
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "666e976d_aa2f247b",
@@ -146,6 +283,30 @@
       "writtenOn": "2024-03-28T11:15:36Z",
       "side": 1,
       "message": "nit: query",
+      "range": {
+        "startLine": 22,
+        "startChar": 89,
+        "endLine": 22,
+        "endChar": 95
+      },
+      "revId": "0439ac5656a10d602731020a45042a0992977135",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b623c56d_f1b8aff4",
+        "filename": "tests/test-proxysql.sh",
+        "patchSetId": 7
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-02T10:16:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "666e976d_aa2f247b",
       "range": {
         "startLine": 22,
         "startChar": 89,
