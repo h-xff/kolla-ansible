@@ -28,4 +28,4 @@ function test_bifrost {
 }
 
 
-test_bifrost $1
+test_bifrost $CONTAINER_ENGINE

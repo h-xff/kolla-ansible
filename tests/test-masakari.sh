@@ -93,4 +93,4 @@ function test_masakari {
     return $result
 }
 
-test_masakari $1
+test_masakari $CONTAINER_ENGINE

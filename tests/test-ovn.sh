@@ -127,5 +127,5 @@ function test_ovn_setup {
 }
 
 
-container_engine=${1:-docker}
+container_engine=${CONTAINER_ENGINE:-docker}
 test_ovn_setup

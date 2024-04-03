@@ -166,4 +166,4 @@ function test_zun {
     return $result
 }
 
-test_zun $1
+test_zun $CONTAINER_ENGINE

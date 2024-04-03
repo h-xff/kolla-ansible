@@ -48,5 +48,5 @@ function test_mariadb {
     return $result
 }
 
-container_engine="${1:-docker}"
+container_engine="${CONTAINER_ENGINE:-docker}"
 test_mariadb
