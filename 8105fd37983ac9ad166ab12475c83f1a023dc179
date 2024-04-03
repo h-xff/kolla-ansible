@@ -114,6 +114,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "13c18b8c_878d461f",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 12
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 36701
+      },
+      "writtenOn": "2024-04-03T22:55:08Z",
+      "side": 1,
+      "message": "From my point of view this array of containers is completely useless and I didn\u0027t find any usage of it. Everywhere in code we get container facts and then just check by this condition in the next task\n\n when: container_facts[service.container_name] is defined\n    \nOther problem is that I think you misunderstood how is container_name used. It is used in condition mentioned earlier and it is not a string but container object and key is not \"container_name\" but actual container name which is later used in condition to check if this container exists so it can\u0027t be defined before.\n\nSince this is just refactor I kept not used _containers dictionary but I think we can just remove it.",
+      "parentUuid": "3f14b23c_fc4a1213",
+      "range": {
+        "startLine": 105,
+        "startChar": 0,
+        "endLine": 105,
+        "endChar": 2
+      },
+      "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e4f2cad0_fa5381c6",
         "filename": "ansible/library/kolla_container_facts.py",
         "patchSetId": 12
@@ -125,6 +149,30 @@
       "writtenOn": "2024-04-03T15:24:00Z",
       "side": 1,
       "message": "my local linter is yelling at me that you can\u0027t use get method on a stringly typed object",
+      "range": {
+        "startLine": 155,
+        "startChar": 24,
+        "endLine": 155,
+        "endChar": 28
+      },
+      "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1bba6bc9_af8ea965",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 12
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 36701
+      },
+      "writtenOn": "2024-04-03T22:55:08Z",
+      "side": 1,
+      "message": "This was just copypase from kolla_container module and it\u0027s probably linters problem because that object is not stringly typed but python dictionary as you can see here https://github.com/ansible/ansible/blob/devel/lib/ansible/module_utils/basic.py#L330",
+      "parentUuid": "e4f2cad0_fa5381c6",
       "range": {
         "startLine": 155,
         "startChar": 24,
