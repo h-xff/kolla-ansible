@@ -87,6 +87,75 @@
       },
       "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f14b23c_fc4a1213",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 12
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-04-03T15:24:00Z",
+      "side": 1,
+      "message": "Take this with a grain of salt, but I\u0027m a huge fan of using typecheckers on python code, I know it\u0027s not in our CI, so feel free to ignore the following :)\n\nself.results is of type dict (see line 75 in this change), the dict type has no append method. To make it clear that the append method is used on the container list inside the dict I added a small class of Type TypedDict, see the code below.\n\nHowever, you also set `self.results[container_name]` but this element never got introduced before, which also is not that clean.\n\nHere\u0027s some code to fix the pylance/pyright errors this produces (uninitialized variables and so on):\n\n```\nfrom typing import TypedDict\n\n#new class to be explicit about our Result Type\nclass Results(TypedDict):\n    changed: bool\n    _containers: list[dict]\n    container_name: str\n\n# just slightly adjusted the self.results variable here\nclass ContainerFactsWorker(ABC):\n    def __init__(self, module):\n        self.module \u003d module\n        self.results: Results \u003d {\n            \"changed\": False,\n            \"_containers\": [],\n            \"container_name\": \"\",\n        }\n```\n\nI hope this is helpful (I also wish our CI would yell at this, to be honest, I guess I will look into that).",
+      "range": {
+        "startLine": 105,
+        "startChar": 0,
+        "endLine": 105,
+        "endChar": 2
+      },
+      "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4f2cad0_fa5381c6",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 12
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-04-03T15:24:00Z",
+      "side": 1,
+      "message": "my local linter is yelling at me that you can\u0027t use get method on a stringly typed object",
+      "range": {
+        "startLine": 155,
+        "startChar": 24,
+        "endLine": 155,
+        "endChar": 28
+      },
+      "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af11c82d_7a78401a",
+        "filename": "ansible/library/kolla_container_facts.py",
+        "patchSetId": 12
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-04-03T15:24:00Z",
+      "side": 1,
+      "message": "see above",
+      "range": {
+        "startLine": 160,
+        "startChar": 47,
+        "endLine": 160,
+        "endChar": 51
+      },
+      "revId": "8105fd37983ac9ad166ab12475c83f1a023dc179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
