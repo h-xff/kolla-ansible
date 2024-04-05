@@ -18,12 +18,13 @@ opensearch_services:
         port: "{{ opensearch_port }}"
         frontend_http_extra:
           - "option dontlog-normal"
+        tls_backend: "{{ opensearch_enable_tls_backend }}"
   opensearch-dashboards:
     container_name: opensearch_dashboards
     group: opensearch-dashboards
     enabled: "{{ enable_opensearch_dashboards }}"
     environment:
-      OPENSEARCH_DASHBOARDS_SECURITY_PLUGIN: "False"
+      OPENSEARCH_DASHBOARDS_SECURITY_PLUGIN: "{{ 'True' if opensearch_enable_tls_backend | bool else 'False' }}"
     image: "{{ opensearch_dashboards_image_full }}"
     volumes: "{{ opensearch_dashboards_default_volumes + opensearch_dashboards_extra_volumes }}"
     dimensions: "{{ opensearch_dashboards_dimensions }}"
@@ -36,6 +37,7 @@ opensearch_services:
         port: "{{ opensearch_dashboards_port }}"
         auth_user: "{{ opensearch_dashboards_user }}"
         auth_pass: "{{ opensearch_dashboards_password }}"
+        tls_backend: "{{ opensearch_enable_tls_backend }}"
       opensearch_dashboards_external:
         enabled: "{{ enable_opensearch_dashboards_external | bool }}"
         mode: "http"
