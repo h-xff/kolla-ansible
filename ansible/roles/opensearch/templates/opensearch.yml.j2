@@ -1,6 +1,16 @@
 {% set num_nodes = groups['opensearch'] | length %}
 {% set recover_after_nodes = (num_nodes * 2 / 3) | round(0, 'floor') | int if num_nodes > 1 else 1 %}
+{% if not opensearch_enable_tls_backend | bool %}
 plugins.security.disabled: "true"
+{% else %}
+plugins.security.ssl.transport.pemcert_filepath: "certs/opensearch-cert.pem"
+plugins.security.ssl.transport.pemkey_filepath: "certs/opensearch-key.pem"
+plugins.security.ssl.transport.pemtrustedcas_filepath: "certs/ca-cert.crt"
+plugins.security.ssl.http.enabled: "true"
+plugins.security.ssl.http.pemcert_filepath: "certs/opensearch-cert.pem"
+plugins.security.ssl.http.pemkey_filepath: "certs/opensearch-key.pem"
+plugins.security.ssl.http.pemtrustedcas_filepath: "certs/ca-cert.crt"
+{% endif %}
 
 node.name: "{{ 'api' | kolla_address | put_address_in_context('url') }}"
 network.host: "{{ 'api' | kolla_address | put_address_in_context('url') }}"
