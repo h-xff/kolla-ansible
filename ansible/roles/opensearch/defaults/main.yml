@@ -23,7 +23,7 @@ opensearch_services:
     group: opensearch-dashboards
     enabled: "{{ enable_opensearch_dashboards }}"
     environment:
-      OPENSEARCH_DASHBOARDS_SECURITY_PLUGIN: "False"
+      OPENSEARCH_DASHBOARDS_SECURITY_PLUGIN: "{{ 'True' if opensearch_enable_tls_backend | bool else 'False' }}"
     image: "{{ opensearch_dashboards_image_full }}"
     volumes: "{{ opensearch_dashboards_default_volumes + opensearch_dashboards_extra_volumes }}"
     dimensions: "{{ opensearch_dashboards_dimensions }}"
