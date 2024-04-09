@@ -1,0 +1,29 @@
+---
+- import_role:
+    name: service-precheck
+  vars:
+    service_precheck_services: "{{ scaphandre_services }}"
+    service_name: "{{ project_name }}"
+
+- name: Get container facts
+  become: true
+  kolla_container_facts:
+    container_engine: "{{ kolla_container_engine }}"
+    name:
+      - scaphandre
+  check_mode: false
+  register: container_facts
+
+- name: Checking free port for scaphandre
+  vars:
+    scaphandre: "{{ scaphandre_services['scaphandre'] }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ scaphandre_port }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['scaphandre'] is not defined
+    - inventory_hostname in groups[scaphandre.group]
+    - scaphandre.enabled | bool

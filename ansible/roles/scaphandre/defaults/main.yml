@@ -1,0 +1,48 @@
+---
+scaphandre_services:
+  scaphandre:
+    container_name: scaphandre
+    group: scaphandre
+    enabled: true
+    image: "{{ scaphandre_image_full }}"
+    volumes: "{{ scaphandre_default_volumes + scaphandre_extra_volumes }}"
+    dimensions: "{{ default_container_dimensions }}"
+    healthcheck: "{{ scaphandre_healthcheck }}"
+    privileged: True
+
+####################
+# Docker
+####################
+scaphandre_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/scaphandre"
+scaphandre_tag: "{{ openstack_tag }}"
+#scaphandre_image_full: "{{ scaphandre_image }}:{{ scaphandre_tag }}"
+scaphandre_image_full: kolla/scaphandre:17.1.0
+
+
+scaphandre_enable_healthchecks: "{{ enable_container_healthchecks }}"
+scaphandre_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+scaphandre_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+scaphandre_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+scaphandre_healthcheck_test: ["CMD-SHELL", "healthcheck_listen scaphandre {{ 8080 }}"]
+scaphandre_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+scaphandre_healthcheck:
+  interval: "{{ scaphandre_healthcheck_interval }}"
+  retries: "{{ scaphandre_healthcheck_retries }}"
+  start_period: "{{ scaphandre_healthcheck_start_period }}"
+  test: "{% if scaphandre_enable_healthchecks | bool %}{{ scaphandre_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ scaphandre_healthcheck_timeout }}"
+
+scaphandre_default_volumes:
+  - "{{ node_config_directory }}/scaphandre/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "{{ project_name }}:/var/lib/scaphandre/"
+  - "kolla_logs:/var/log/kolla/"
+  - "/proc:/proc"
+  - "/sys/class/powercap:/sys/class/powercap:rw"
+  - "/sys/devices/virtual/powercap:/sys/devices/virtual/powercap:rw"
+
+scaphandre_extra_volumes: "{{ default_extra_volumes }}"
+
+scaphandre_conf_path: "/etc/scaphandre/scaphandre.conf"
+scaphandre_generated_conf_path: "/etc/scaphandre/scaphandre-regenerated-by-config-rewrite.conf"

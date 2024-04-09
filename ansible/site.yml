@@ -68,6 +68,7 @@
         - enable_rabbitmq_{{ enable_rabbitmq | bool }}
         - enable_redis_{{ enable_redis | bool }}
         - enable_sahara_{{ enable_sahara | bool }}
+        - enable_scaphandre_{{ enable_scaphandre | bool }}
         - enable_senlin_{{ enable_senlin | bool }}
         - enable_skyline_{{ enable_skyline | bool }}
         - enable_solum_{{ enable_solum | bool }}
@@ -1204,3 +1205,17 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role scaphandre
+  gather_facts: false
+  hosts:
+    - scaphandre
+    - '&enable_scaphandre_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ scaphandre_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: scaphandre,
+        tags: scaphandre }
