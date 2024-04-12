@@ -120,6 +120,7 @@
   retries: 10
 
 # The SASL user needs to exist in order for nova-compute to start successfully.
+# Lets create user for plain hostname and fqdn too if host provide it.
 - name: Create libvirt SASL user
   become: true
   shell:
@@ -127,7 +128,10 @@
       set -o pipefail &&
       echo {{ libvirt_sasl_password }} |
       {{ kolla_container_engine }} exec -i nova_libvirt
-      saslpasswd2 -c -p -a libvirt {{ libvirt_sasl_authname }}
+      saslpasswd2 -c -p -u $(hostname -s) -a libvirt {{ libvirt_sasl_authname }} &&
+      echo {{ libvirt_sasl_password }} |
+      {{ kolla_container_engine }} exec -i nova_libvirt
+      saslpasswd2 -c -p -u $(hostname -f) -a libvirt {{ libvirt_sasl_authname }}
     executable: /bin/bash
   changed_when: true
   no_log: true
