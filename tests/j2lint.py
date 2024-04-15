@@ -44,7 +44,8 @@ class AbsolutePathLoader(BaseLoader):
             source = file.read()
         return source, template, lambda: mtime == os.path.getmtime(template)
 
-
+def fake_ipwrap(x):
+    return x
 def check(template, out, err, env=Environment(loader=AbsolutePathLoader(),
           autoescape=True)):
     try:
@@ -57,6 +58,7 @@ def check(template, out, err, env=Environment(loader=AbsolutePathLoader(),
         env.filters['password_hash'] = get_encrypted_password
         env.filters['kolla_address'] = kolla_address
         env.filters['put_address_in_context'] = put_address_in_context
+        env.filters['ipwrap'] = fake_ipwrap
         env.get_template(template)
         out.write("%s: Syntax OK\n" % template)
         return 0
