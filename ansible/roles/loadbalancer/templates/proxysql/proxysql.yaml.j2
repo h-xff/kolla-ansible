@@ -10,15 +10,25 @@ errorlog: "/var/log/kolla/proxysql/proxysql.log"
 
 admin_variables:
    admin_credentials: "{{ proxysql_admin_user }}:{{ proxysql_admin_password }}"
-   mysql_ifaces: "{{ api_interface_address }}:{{ proxysql_admin_port }};{{ kolla_internal_vip_address }}:{{ proxysql_admin_port }};/var/lib/kolla/proxysql/admin.sock"
+   mysql_ifaces: "{{ api_interface_address | ipwrap }}:{{ proxysql_admin_port }};{{ kolla_internal_vip_address | ipwrap }}:{{ proxysql_admin_port }};/var/lib/kolla/proxysql/admin.sock"
    stats_credentials: "{{ proxysql_stats_user }}:{{ proxysql_stats_password }}"
 
 mysql_variables:
    threads: {{ proxysql_workers }}
    max_connections: {{ proxysql_max_connections }}
-   interfaces: "{{ kolla_internal_vip_address }}:{{ database_port }}"
+   interfaces: "{{ kolla_internal_vip_address | ipwrap }}:{{ database_port }}"
    monitor_username: "{{ mariadb_monitor_user }}"
    monitor_password: "{{ mariadb_monitor_password }}"
+   monitor_connect_timeout: 6000
+   connect_timeout_client: 100000
+   connect_timeout_server: 30000
+   connect_timeout_server_max: 100000
+{% if database_enable_tls_backend | bool %}
+   ssl_p2s_ca: "/etc/proxysql/certs/root.crt"
+   ssl_p2s_cert: "/etc/proxysql/certs/mariadb-cert.pem"
+   ssl_p2s_key: "/etc/proxysql/certs/mariadb-key.pem"
+   have_ssl: true
+{% endif %}
 
 mysql_servers:
 {% for shard_id, shard in mariadb_shards_info.shards.items() %}
@@ -36,6 +46,9 @@ mysql_servers:
     max_replication_lag: {{ proxysql_backend_max_replication_lag }}
     weight :  {{ WEIGHT }}
     comment :  "Writer {{ host }}"
+{% if database_enable_tls_backend | bool %}
+    use_ssl: 1
+{% endif %}
 {% endfor %}
 {% endfor %}
 
