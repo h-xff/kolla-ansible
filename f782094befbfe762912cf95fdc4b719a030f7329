@@ -18,6 +18,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ede78c63_5b783bdd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 15
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-15T11:38:31Z",
+      "side": 1,
+      "message": "Thanks, for review I\u0027ll fix the conditions later.",
+      "revId": "f782094befbfe762912cf95fdc4b719a030f7329",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "92fc522a_29bd30a8",
@@ -65,6 +82,24 @@
       "writtenOn": "2024-04-15T11:03:29Z",
       "side": 1,
       "message": "what\u0027s wrong with service-cert-copy role?",
+      "revId": "f782094befbfe762912cf95fdc4b719a030f7329",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6838cc90_e5126dbd",
+        "filename": "ansible/roles/redis/tasks/copy-certs.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-04-15T11:38:31Z",
+      "side": 1,
+      "message": "There\u0027s this condition, that implies HAProxy is used. I assume this is why [rabbitmq](https://opendev.org/openstack/kolla-ansible/src/branch/master/ansible/roles/rabbitmq/tasks/copy-certs.yml) has a copy of the role.\n```yaml\n  when:\n    - item.value.haproxy is defined\n    - item.value.haproxy.values() | selectattr(\u0027enabled\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027enabled\u0027) | map(\u0027bool\u0027) | select | list | length \u003e 0\n    - item.value.haproxy.values() | selectattr(\u0027tls_backend\u0027, \u0027defined\u0027) | map(attribute\u003d\u0027tls_backend\u0027) | map(\u0027bool\u0027) | select | list | length \u003e 0\n    - not kolla_externally_managed_cert | bool\n```\nI had already got this proposed in a different patch for [proxysql](https://review.opendev.org/c/openstack/kolla-ansible/+/9099120, where I changed the condition in service-cert-copy. So we can wait until proxysql patch getes merged and then we can use it.",
+      "parentUuid": "db31d2ba_a904d24e",
       "revId": "f782094befbfe762912cf95fdc4b719a030f7329",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
