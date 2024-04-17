@@ -76,7 +76,7 @@ function test_octavia {
     done
 
     # Clean up.
-    openstack loadbalancer delete lb --cascade --wait
+    openstack loadbalancer delete lb --cascade --wait --debug
     openstack floating ip delete ${lb_fip}
 
     openstack server remove floating ip lb_member ${member_fip}
