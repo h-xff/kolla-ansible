@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "445f60f0_6ce5ccff",
+        "filename": "ansible/roles/nova-cell/handlers/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-04-18T15:27:48Z",
+      "side": 1,
+      "message": "for the record: I don\u0027t like this task (even the old iteration of it) for these reasons:\n- it\u0027s very racy (needs to exec in a container, which might or might not run/be restarted during the tasks runtime)\n- echoes a password via shell (insecure)\n\na few ideas how to maybe do this better:\n\n- first idea: at least don\u0027t pipe from host to container, the libvirt sasl password should already be available inside the container, no? so move the whole generation inside the container.\n- I\u0027m not sure this even belongs in a handler.\n\nAnyway, assuming we don\u0027t rewrite the whole logic in this changeset this does look okayish.",
+      "range": {
+        "startLine": 132,
+        "startChar": 0,
+        "endLine": 145,
+        "endChar": 14
+      },
+      "revId": "cfb25d7746be4d039aad26d1a01ccaba7d53c3c5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
