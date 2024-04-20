@@ -7,5 +7,7 @@ frontend external_frontend
     {{ http_option }}
 {% endfor %}
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
-    bind {{ kolla_external_vip_address }}:{{ haproxy_external_single_frontend_public_port }} {{ external_tls_bind_info }}
+{% for bind_address in haproxy_external_bind_addresses %}
+    bind {{ bind_address }}:{{ haproxy_external_single_frontend_public_port }} {{ external_tls_bind_info }}
+{% endfor %}
     use_backend %[req.hdr(host),lower,map_dom(/etc/haproxy/external-frontend-map,{{ haproxy_external_single_frontend_default_backend }})]
