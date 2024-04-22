@@ -38,3 +38,9 @@
     service: "{{ rabbitmq_services[service_name] }}"
   become: true
   command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl wait --timeout 60 {{ rabbitmq_pid_file }}"
+
+- name: Configure RabbitMQ for Kolla-Toolbox
+  include_role:
+    name: common
+    tasks_from: config-rabbitmq
+  when: not rabbitmq_configured_toolbox | default(False)
