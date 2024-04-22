@@ -19,6 +19,12 @@
   notify:
     - Restart rabbitmq container
 
+- name: Retrieve ERL SSL path from Kolla toolbox
+  become: true
+  command: "{{ kolla_container_engine }} exec kolla_toolbox erl -noinput -eval 'io:format([filename:dirname(code:which(inet_tls_dist))])' -s init stop"
+  register: erl_ssl_command_result
+  when: rabbitmq_enable_internode_tls | bool
+
 - name: Copying over rabbitmq-env.conf
   become: true
   vars:
@@ -116,4 +122,3 @@
     - Restart rabbitmq container
 
 - include_tasks: copy-certs.yml
-  when: rabbitmq_enable_tls | bool
