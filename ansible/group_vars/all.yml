@@ -907,6 +907,27 @@ rabbitmq_enable_tls: "no"
 # CA certificate bundle in RabbitMQ container.
 rabbitmq_cacert: "/etc/ssl/certs/{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
 rabbitmq_datadir_volume: "rabbitmq"
+# Whether to enable TLS encryption for RabbitMQ node-to-node communication.
+rabbitmq_enable_internode_tls: "no"
+
+rabbitmq_internode_tls_server_args: >
+  -pa $ERL_SSL_PATH
+  -proto_dist inet_tls
+  -ssl_dist_opt server_certfile /etc/rabbitmq/certs/rabbitmq-internode-cert.pem
+  -ssl_dist_opt server_keyfile /etc/rabbitmq/certs/rabbitmq-internode-key.pem
+  -ssl_dist_opt server_cacertfile /etc/rabbitmq/certs/ca-certificates.pem
+  -ssl_dist_opt server_verify verify_peer
+  -ssl_dist_opt server_secure_renegotiate true client_secure_renegotiate true
+
+rabbitmq_internode_tls_cli_args: >
+  -pa $ERL_SSL_PATH
+  -proto_dist inet_tls
+  -ssl_dist_opt client_certfile /etc/rabbitmq/certs/rabbitmq-internode-cert.pem
+  -ssl_dist_opt client_keyfile /etc/rabbitmq/certs/rabbitmq-internode-key.pem
+  -ssl_dist_opt client_cacertfile /etc/rabbitmq/certs/ca-certificates.pem
+  -ssl_dist_opt server_cacertfile /etc/rabbitmq/certs/ca-certificates.pem
+  -ssl_dist_opt client_verify verify_peer
+  -ssl_dist_opt server_secure_renegotiate true client_secure_renegotiate true
 
 ####################
 # HAProxy options
