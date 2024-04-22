@@ -39,6 +39,24 @@
   command: systemd-tmpfiles --create
   when: kolla_container_engine == 'podman'
 
+- name: Get info on RabbitMQ container
+  become: True
+  kolla_container_facts:
+    action: get_containers
+    container_engine: "{{ kolla_container_engine }}"
+    name: "rabbitmq"
+  register: rabbitmq_info
+
+- debug:
+    msg:  "{{rabbitmq_info}}"
+
+- name: Check if running RabbitMQ container has internode TLS enabled
+  shell: "{{ kolla_container_engine }} exec -u root rabbitmq cat /etc/rabbitmq/certs/rabbitmq-internode-cert.pem"
+  become: true
+  register: rabbitmq_has_internode_tls
+  failed_when: rabbitmq_has_internode_tls.rc > 1
+  when: rabbitmq_info.containers | length > 0
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -239,30 +257,20 @@
     - item.key != "kolla-toolbox"
   with_dict: "{{ common_services | select_services_enabled_and_mapped_to_host }}"
 
-- name: Copy rabbitmq-env.conf to kolla toolbox
+- name: Copy Advanced rabbitmq config for kolla-toolbox
   template:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/kolla-toolbox/rabbitmq-env.conf"
+    dest: "{{ node_config_directory }}/kolla-toolbox/advanced.config"
     mode: "0600"
   with_first_found:
-    - "{{ node_custom_config }}/kolla-toolbox/{{ inventory_hostname }}/rabbitmq-env.conf"
-    - "{{ node_custom_config }}/kolla-toolbox/rabbitmq-env.conf"
-    - "rabbitmq-env.conf.j2"
+    - "{{ node_custom_config }}/kolla-toolbox/{{ inventory_hostname }}/advanced.config"
+    - "{{ node_custom_config }}/kolla-toolbox/advanced.config"
+    - "advanced.config.j2"
   become: true
   when:
     - common_services['kolla-toolbox'] | service_enabled_and_mapped_to_host
     - enable_rabbitmq | bool
 
-- name: Copy rabbitmq erl_inetrc to kolla toolbox
-  template:
-    src: "{{ item }}"
-    dest: "{{ node_config_directory }}/kolla-toolbox/erl_inetrc"
-    mode: "0600"
-  become: true
-  with_first_found:
-    - "{{ node_custom_config }}/kolla-toolbox/{{ inventory_hostname }}/erl_inetrc"
-    - "{{ node_custom_config }}/kolla-toolbox/erl_inetrc"
-    - "erl_inetrc.j2"
-  when:
-    - common_services['kolla-toolbox'] | service_enabled_and_mapped_to_host
-    - enable_rabbitmq | bool
+- name: Configure RabbitMQ for Kolla-Toolbox
+  include_tasks: config-rabbitmq.yml
+  when: rabbitmq_info.containers | length == 0

@@ -25,6 +25,32 @@
             "owner": "root",
             "perm": "0600"
         }{% endif %}
+        {% if rabbitmq_enable_internode_tls | bool or ( rabbitmq_has_internode_tls.rc is defined  and rabbitmq_has_internode_tls.rc == 0)%},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
+            "dest": "/etc/rabbitmq/certs/ca-certificates.pem",
+            "owner": "rabbitmq",
+            "perm": "0644"
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq-internode-cert.pem",
+            "dest": "/etc/rabbitmq/certs/rabbitmq-internode-cert.pem",
+            "owner": "rabbitmq",
+            "perm": "0644"
+        },
+        {
+            "source": "{{ container_config_directory }}/rabbitmq-internode-key.pem",
+            "dest": "/etc/rabbitmq/certs/rabbitmq-internode-key.pem",
+            "owner": "rabbitmq",
+            "perm": "0644"
+        },
+        {
+            "source": "{{ container_config_directory }}/advanced.config",
+            "dest": "/etc/rabbitmq/advanced.config",
+            "owner": "rabbitmq",
+            "perm": "0600"
+        }
+        {% endif %}
     ],
     "permissions": [
         {
