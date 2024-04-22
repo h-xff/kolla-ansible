@@ -7,13 +7,10 @@
   register: container_info
 
 - name: Put RabbitMQ node into maintenance mode
-  kolla_toolbox:
-    container_engine: "{{ kolla_container_engine }}"
-    module_name: "community.rabbitmq.rabbitmq_upgrade"
-    module_args:
-      action: "drain"
-    user: root
   become: true
+  shell: |
+    {{ kolla_container_engine }} exec rabbitmq rabbitmqctl enable_feature_flag maintenance_mode_status
+    {{ kolla_container_engine }} exec rabbitmq rabbitmq-upgrade drain
   when: container_info._containers | length > 0
 
 - name: Restart rabbitmq container
