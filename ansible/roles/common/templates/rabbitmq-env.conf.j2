@@ -1,2 +1,5 @@
-RABBITMQ_CTL_ERL_ARGS="{% if api_address_family == 'ipv6' %}-proto_dist inet6_tcp {% endif %}"
+{% if rabbitmq_enable_internode_tls | bool %}
+export ERL_SSL_PATH="$(erl -noinput -eval 'io:format([filename:dirname(code:which(inet_tls_dist))])' -s init stop)"
+{% endif %}
+RABBITMQ_CTL_ERL_ARGS="{% if api_address_family == 'ipv6' %}-proto_dist inet6_tcp {% endif %} {{ rabbitmq_internode_tls_cli_args if rabbitmq_enable_internode_tls | bool else '' }}"
 export ERL_INETRC=/etc/rabbitmq/erl_inetrc
