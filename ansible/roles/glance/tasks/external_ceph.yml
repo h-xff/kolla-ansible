@@ -45,3 +45,50 @@
     group: "{{ config_owner_group }}"
   become: true
   when: inventory_hostname in groups['glance-api']
+
+- name: Ensuring glance service ceph config subdir exists for public-api
+  vars:
+    service: "{{ glance_services['glance-public-api'] }}"
+  file:
+    path: "{{ node_config_directory }}/glance-public-api/ceph"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Copy over multiple ceph configs for Glance public-api
+  merge_configs:
+    sources:
+      - "{{ node_custom_config }}/glance/{{ item.cluster }}.conf"
+      - "{{ node_custom_config }}/glance/glance-public-api/{{ item.cluster }}.conf"
+    dest: "{{ node_config_directory }}/glance-public-api/ceph/{{ item.cluster }}.conf"
+    mode: "0660"
+  become: true
+  when: inventory_hostname in groups['glance-public-api']
+  with_items: "{{ glance_ceph_backends }}"
+  notify:
+    - Restart glance-public-api container
+
+- name: Copy over ceph Glance keyrings for public-api
+  template:
+    src: "{{ node_custom_config }}/glance/{{ item.cluster }}.{{ ceph_glance_keyring }}"
+    dest: "{{ node_config_directory }}/glance-public-api/ceph/{{ item.cluster }}.{{ ceph_glance_keyring }}"
+    mode: "0660"
+  become: true
+  with_items: "{{ glance_ceph_backends }}"
+  when: inventory_hostname in groups['glance-public-api']
+  notify:
+    - Restart glance-public-api container
+
+- name: Ensuring config directory has correct owner and permission for public-api
+  file:
+    path: "{{ node_config_directory }}/glance-public-api"
+    recurse: yes
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+  become: true
+  when: inventory_hostname in groups['glance-public-api']

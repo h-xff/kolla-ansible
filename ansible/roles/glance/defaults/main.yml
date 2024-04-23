@@ -23,7 +23,7 @@ glance_services:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
         custom_member_list: "{{ haproxy_members.split(';') }}"
       glance_api_external:
-        enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool }}"
+        enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool and not glance_split_public_api | bool }}"
         mode: "http"
         external: true
         external_fqdn: "{{ glance_external_fqdn }}"
@@ -33,6 +33,29 @@ glance_services:
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
         custom_member_list: "{{ haproxy_members.split(';') }}"
+  glance-public-api:
+    container_name: glance_public_api
+    group: glance-public-api
+    host_in_groups: "{{ inventory_hostname in glance_api_hosts }}"
+    enabled: "{{ glance_split_public_api | bool }}"
+    image: "{{ glance_api_image_full }}"
+    environment: "{{ glance_api_container_proxy }}"
+    privileged: "{{ enable_cinder | bool and (enable_cinder_backend_iscsi | bool or cinder_backend_ceph | bool) }}"
+    volumes: "{{ glance_public_api_default_volumes + glance_public_api_extra_volumes }}"
+    dimensions: "{{ glance_api_dimensions }}"
+    healthcheck: "{{ glance_api_healthcheck }}"
+    haproxy:
+      glance_api_public:
+        enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool and glance_split_public_api | bool }}"
+        mode: "http"
+        external: true
+        external_fqdn: "{{ glance_external_fqdn }}"
+        port: "{{ glance_api_public_port }}"
+        frontend_http_extra:
+          - "timeout client {{ haproxy_glance_api_client_timeout }}"
+        backend_http_extra:
+          - "timeout server {{ haproxy_glance_api_server_timeout }}"
+        custom_member_list: "{{ haproxy_public_members.split(';') }}"
   glance-tls-proxy:
     container_name: glance_tls_proxy
     group: glance-api
@@ -84,6 +107,7 @@ glance_config_validation:
 # HAProxy
 ####################
 haproxy_members: "{% for host in glance_api_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_public_members: "{% for host in glance_api_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ glance_api_split_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
 haproxy_tls_members: "{% for host in glance_api_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ glance_api_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
 
 ####################
@@ -192,6 +216,16 @@ glance_tls_proxy_healthcheck:
 
 glance_api_default_volumes:
   - "{{ node_config_directory }}/glance-api/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "{{ glance_file_datadir_volume }}:/var/lib/glance/"
+  - "{{ kolla_dev_repos_directory ~ '/glance/glance:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/glance' if glance_dev_mode | bool else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  # NOTE(yoctozepto): below to support Cinder iSCSI backends
+  - "{% if enable_cinder | bool and enable_cinder_backend_iscsi | bool %}iscsi_info:/etc/iscsi{% endif %}"
+  - "{% if enable_cinder | bool and enable_cinder_backend_iscsi | bool %}/dev:/dev{% endif %}"
+glance_public_api_default_volumes:
+  - "{{ node_config_directory }}/glance-public-api/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ glance_file_datadir_volume }}:/var/lib/glance/"
