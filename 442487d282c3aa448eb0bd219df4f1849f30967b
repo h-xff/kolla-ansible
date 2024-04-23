@@ -159,6 +159,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2a72fe19_d7ed203c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 35
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-04-23T19:02:35Z",
+      "side": 1,
+      "message": "above error I posted should be unrelated(TM). The real culprit for this error:\n\n```\n2024-04-22T16:42:55.171097254Z + CMD\u003d\u0027/opt/ovn-exporter -web.listen-address 192.0.2.1:9476  [\u0027\\\u0027\u0027-database.northbound.socket.remote tcp:192.0.2.1:6641,tcp:192.0.2.2:6641,tcp:192.0.2.3:6641\u0027\\\u0027\u0027,\n \u0027\\\u0027\u0027-database.southbound.socket.remote tcp:192.0.2.1:6642,tcp:192.0.2.2:6642,tcp:192.0.2.3:6642\u0027\\\u0027\u0027]  [\u0027\\\u0027\u0027-database.northbound.socket.remote tcp:192.0.2.1:6641,tcp:192.0.2.2:6641,tcp:192.0.2.3:6641\u0027\\\u0027\u0027,\n  \u0027\\\u0027\u0027-database.southbound.socket.remote tcp:192.0.2.1:6642,tcp:192.0.2.2:6642,tcp:192.0.2.3:6642\u0027\\\u0027\u0027]  [\u0027\\\u0027\u0027-database.northbound.socket.remote tcp:192.0.2.1:6641,tcp:192.0.2.2:6641,tcp:192.0.2.3:6641\u0027\\\u0027\u0027,\n   \u0027\\\u0027\u0027-database.southbound.socket.remote tcp:192.0.2.1:6642,tcp:192.0.2.2:6642,tcp:192.0.2.3:6642\u0027\\\u0027\u0027]  -database.vswitch.socket.remote 127.0.0.1:6640 \u0027\\\u0027\u0027\u0027\n2024-04-22T16:42:55.195166358Z ts\u003d2024-04-22T16:42:55.194Z caller\u003dmain.go:177 level\u003derror msg\u003d\"failed to finalize exporter calls properly\" exporter_name\u003dovn-exporter\n error\u003d\"[failed connecting to Open_vSwitch via unix:/var/run/openvswitch/db.sock: dial unix /var/run/openvswitch/db.sock: connect: no such file or directory failed connecting to OVN_Northbound\n  via unix:/run/openvswitch/ovnnb_db.sock: dial unix /run/openvswitch/ovnnb_db.sock: connect: no such file or directory failed connecting to OVN_Southbound\n   via   unix:/run/openvswitch/ovnsb_db.sock: dial unix /run/openvswitch/ovnsb_db.sock: connect: no such file or directory]\"\n```\n\nis of course this code: https://review.opendev.org/c/openstack/kolla-ansible/+/855498/36/ansible/roles/prometheus/templates/prometheus-ovn-exporter.json.j2\n\nit returns a list of `prometheus_ovn_exporter_enabled_items` which must be converted to a string, delimited by \",\". This was not done, but the whole list was appended, which resulted in the options being ignored instead of passed on to the exporter.\n\nI hope this was the only bug, thanks for catching it! Let\u0027s see what CI has to say about it.\n\nAt least I\u0027m now way more familiar with the innards of both ovn and even the ovn-exporter\u0027s go code.",
+      "parentUuid": "ee940334_6fcad947",
+      "revId": "442487d282c3aa448eb0bd219df4f1849f30967b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "92b6d9cb_264eeed6",
         "filename": "ansible/roles/prometheus/defaults/main.yml",
         "patchSetId": 35
