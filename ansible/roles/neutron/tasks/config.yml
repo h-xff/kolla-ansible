@@ -136,6 +136,7 @@
     dest: "{{ node_config_directory }}/{{ item.key }}/neutron_vpnaas.conf"
     mode: "0660"
   when:
+    - enable_neutron_vpnaas | bool
     - item.value.enabled | bool
     - item.value.host_in_groups | bool
     - item.key in services_need_neutron_vpnaas_conf
