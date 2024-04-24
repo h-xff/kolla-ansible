@@ -269,10 +269,13 @@ notify_transport_url: "{{ om_notify_transport }}://{% for host in groups[om_noti
 om_enable_rabbitmq_tls: "{{ rabbitmq_enable_tls | bool }}"
 # CA certificate bundle in containers using oslo.messaging with RabbitMQ TLS.
 om_rabbitmq_cacert: "{{ rabbitmq_cacert }}"
+om_rabbitmq_qos_prefetch_count: "10"
 
 om_enable_rabbitmq_high_availability: false
 # Only enable quorum queues if you disable om_enable_rabbitmq_high_availability
 om_enable_rabbitmq_quorum_queues: true
+# Only enable fanout as streams if you enable quorum queues
+om_enable_rabbitmq_stream_fanout: "{{ om_enable_rabbitmq_quorum_queues }}"
 
 ####################
 # Networking options
