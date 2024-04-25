@@ -331,7 +331,7 @@ class TestKollaUrlFilter(unittest.TestCase):
     def test_https_443_path(self):
         protocol = 'https'
         fqdn = 'kolla.external'
-        port = 443
+        port = '443'
         path = '/v2'
         self.assertEqual("https://kolla.external/v2",
                          kolla_url(fqdn, protocol, port, path))
@@ -347,7 +347,7 @@ class TestKollaUrlFilter(unittest.TestCase):
     def test_https_8443_path(self):
         protocol = 'https'
         fqdn = 'kolla.external'
-        port = 8443
+        port = '8443'
         path = '/v2'
         self.assertEqual("https://kolla.external:8443/v2",
                          kolla_url(fqdn, protocol, port, path))
@@ -355,7 +355,7 @@ class TestKollaUrlFilter(unittest.TestCase):
     def test_http_8080_path(self):
         protocol = 'http'
         fqdn = 'kolla.external'
-        port = 8080
+        port = '8080'
         path = '/v2'
         self.assertEqual("http://kolla.external:8080/v2",
                          kolla_url(fqdn, protocol, port, path))
@@ -363,27 +363,27 @@ class TestKollaUrlFilter(unittest.TestCase):
     def test_https_443_nopath(self):
         protocol = 'https'
         fqdn = 'kolla.external'
-        port = 443
+        port = '443'
         self.assertEqual("https://kolla.external",
                          kolla_url(fqdn, protocol, port))
 
     def test_http_80_nopath(self):
         protocol = 'http'
         fqdn = 'kolla.external'
-        port = 80
+        port = '80'
         self.assertEqual("http://kolla.external",
                          kolla_url(fqdn, protocol, port))
 
     def test_https_8443_nopath(self):
         protocol = 'https'
         fqdn = 'kolla.external'
-        port = 8443
+        port = '8443'
         self.assertEqual("https://kolla.external:8443",
                          kolla_url(fqdn, protocol, port))
 
     def test_http_8080_nopath(self):
         protocol = 'http'
         fqdn = 'kolla.external'
-        port = 8080
+        port = '8080'
         self.assertEqual("http://kolla.external:8080",
                          kolla_url(fqdn, protocol, port))
