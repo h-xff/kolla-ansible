@@ -29,10 +29,10 @@ def kolla_url(fqdn, protocol, port, path='', context='url'):
 
     fqdn = put_address_in_context(fqdn, context)
 
-    if ((protocol == 'http' and port == 80) or
-       (protocol == 'https' and port == 443) or
-       (protocol == 'ws' and port == 80) or
-       (protocol == 'wss' and port == 443)):
+    if ((protocol == 'http' and port == '80') or
+       (protocol == 'https' and port == '443') or
+       (protocol == 'ws' and port == '80') or
+       (protocol == 'wss' and port == '443')):
         address = f"{protocol}://{fqdn}{path}"
     else:
         address = f"{protocol}://{fqdn}:{port}{path}"
