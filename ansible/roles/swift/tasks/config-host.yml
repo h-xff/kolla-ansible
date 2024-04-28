@@ -1,0 +1,24 @@
+---
+- block:
+    - name: Looking up disks for Swift
+      become: true
+      kolla_toolbox:
+        container_engine: "{{ kolla_container_engine }}"
+        module_name: find_disks
+        module_args:
+          name: "{{ swift_devices_name }}"
+          match_mode: "{{ swift_devices_match_mode }}"
+      register: swift_disks
+
+    - name: Mounting Swift disks
+      become: true
+      mount:
+        src: "UUID={{ item.fs_uuid }}"
+        fstype: xfs
+        opts: "noatime,nodiratime,logbufs=8"
+        state: mounted
+        name: "{{ swift_devices_mount_point }}/{{ item['fs_label'] }}"
+      loop: "{{ swift_disks.disks }}"
+  when: inventory_hostname in groups['swift-account-server'] or
+        inventory_hostname in groups['swift-container-server'] or
+        inventory_hostname in groups['swift-object-server']
