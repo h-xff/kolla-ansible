@@ -1,32 +1,18 @@
 ---
 - name: Ensuring config directories exist
   file:
-    path: "{{ node_config_directory }}/{{ item }}"
+    path: "{{ node_config_directory }}/{{ item.key }}"
     state: "directory"
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
-  with_items:
-    - "swift"
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
-    - "swift-rsyncd"
+  when:
+    - item.value.host_in_groups | bool
+    - item.value.enabled | bool
+  with_dict:
+    - "{{ swift_services }}"
+    - { "swift": {"enabled": true, "host_in_groups": true }}
 
 - include_tasks: copy-certs.yml
   when:
@@ -34,151 +20,158 @@
 
 - name: Copying over config.json files for services
   template:
-    src: "{{ item }}.json.j2"
-    dest: "{{ node_config_directory }}/{{ item }}/config.json"
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
     mode: "0660"
   become: true
-  with_items:
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
-    - "swift-rsyncd"
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+  with_dict: "{{ swift_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over swift.conf
   vars:
-    service_name: "swift-{{ item }}"
+    service_name: "{{ item.key }}"
+    service_short: "{{ item.key.split('swift-')[1] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/swift.conf.j2"
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/swift.conf"
-      - "{{ node_custom_config }}/swift/{{ item }}/swift.conf"
-      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}/swift.conf"
-    dest: "{{ node_config_directory }}/swift-{{ item }}/swift.conf"
+      - "{{ node_custom_config }}/swift/{{ service_short }}/swift.conf"
+      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ service_short }}/swift.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/swift.conf"
     mode: "0660"
   become: true
-  with_items:
-    - "account-auditor"
-    - "account-reaper"
-    - "account-replication-server"
-    - "account-replicator"
-    - "account-server"
-    - "container-auditor"
-    - "container-replication-server"
-    - "container-replicator"
-    - "container-server"
-    - "container-updater"
-    - "object-auditor"
-    - "object-expirer"
-    - "object-replication-server"
-    - "object-replicator"
-    - "object-server"
-    - "object-updater"
-    - "proxy-server"
+  when:
+    - item.value.enabled | bool
+    - item.value.host_in_groups | bool
+    - item.key != 'swift-rsyncd'
+  with_dict: "{{ swift_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
 
 - name: Copying over account-*.conf
   vars:
-    service_name: "swift-{{ item }}"
+    service_name: "{{ item }}"
+    service: "{{ swift_services[service_name] }}"
+    service_short: "{{ item.split('swift-')[1] }}"
+    services_need_account_conf:
+      - "swift-account-auditor"
+      - "swift-account-reaper"
+      - "swift-account-replication-server"
+      - "swift-account-replicator"
+      - "swift-account-server"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/account.conf.j2"
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/swift/account.conf"
-      - "{{ node_custom_config }}/swift/{{ item }}.conf"
-      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
-    dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
+      - "{{ node_custom_config }}/swift/{{ service_short }}.conf"
+      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ service_short }}.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_short }}.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['swift-account-server']
-  with_items:
-    - "account-auditor"
-    - "account-reaper"
-    - "account-replication-server"
-    - "account-replicator"
-    - "account-server"
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  loop: "{{ services_need_account_conf }}"
+  notify:
+    - "Restart {{ service_name }} container"
+
 
 - name: Copying over container-*.conf
   vars:
-    service_name: "swift-{{ item }}"
+    service_name: "{{ item }}"
+    service: "{{ swift_services[service_name] }}"
+    service_short: "{{ item.split('swift-')[1] }}"
+    services_need_container_conf:
+      - "swift-container-auditor"
+      - "swift-container-replication-server"
+      - "swift-container-replicator"
+      - "swift-container-server"
+      - "swift-container-updater"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/container.conf.j2"
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/swift/container.conf"
-      - "{{ node_custom_config }}/swift/{{ item }}.conf"
-      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
-    dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
+      - "{{ node_custom_config }}/swift/{{ service_short }}.conf"
+      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ service_short }}.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_short }}.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['swift-container-server']
-  with_items:
-    - "container-auditor"
-    - "container-replication-server"
-    - "container-replicator"
-    - "container-server"
-    - "container-updater"
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  loop: "{{ services_need_container_conf }}"
+  notify:
+    - "Restart {{ service_name }} container"
 
 - name: Copying over object-*.conf
   vars:
-    service_name: "swift-{{ item }}"
+    service_name: "{{ item }}"
+    service: "{{ swift_services[service_name] }}"
+    service_short: "{{ item.split('swift-')[1] }}"
+    services_need_object_conf:
+      - "swift-object-auditor"
+      - "swift-object-expirer"
+      - "swift-object-replication-server"
+      - "swift-object-replicator"
+      - "swift-object-server"
+      - "swift-object-updater"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/object.conf.j2"
       - "{{ node_custom_config }}/global.conf"
       - "{{ node_custom_config }}/swift/object.conf"
-      - "{{ node_custom_config }}/swift/{{ item }}.conf"
-      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
-    dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
+      - "{{ node_custom_config }}/swift/{{ service_short }}.conf"
+      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ service_short }}.conf"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_short }}.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['swift-object-server']
-  with_items:
-    - "object-auditor"
-    - "object-expirer"
-    - "object-replication-server"
-    - "object-replicator"
-    - "object-server"
-    - "object-updater"
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  loop: "{{ services_need_object_conf }}"
+  notify:
+    - "Restart {{ service_name }} container"
+
 
 - name: Copying over proxy-server.conf
   vars:
-    service_name: "swift-{{ item }}"
+    service_name: "swift-proxy-server"
+    service: "{{ swift_services[service_name] }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/proxy-server.conf.j2"
       - "{{ node_custom_config }}/global.conf"
-      - "{{ node_custom_config }}/swift/{{ item }}.conf"
-      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/{{ item }}.conf"
-    dest: "{{ node_config_directory }}/swift-{{ item }}/{{ item }}.conf"
+      - "{{ node_custom_config }}/swift/proxy-server.conf"
+      - "{{ node_custom_config }}/swift/{{ inventory_hostname }}/proxy-server.conf"
+    dest: "{{ node_config_directory }}/swift-proxy-server/proxy-server.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['swift-proxy-server']
-  with_items:
-    - "proxy-server"
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  notify:
+    - "Restart swift-proxy-server container"
 
 - name: Copying over rsyncd.conf
+  vars:
+    service: "{{ swift_services['swift-rsyncd'] }}"
   template:
     src: "rsyncd.conf.j2"
     dest: "{{ node_config_directory }}/swift-rsyncd/rsyncd.conf"
     mode: "0660"
   become: true
-  when: inventory_hostname in groups['swift-account-server'] or
-        inventory_hostname in groups['swift-container-server'] or
-        inventory_hostname in groups['swift-object-server']
+  when:
+    - service.enabled | bool
+    - service.host_in_groups | bool
+  notify:
+    - "Restart swift-rsyncd container"
 
 - name: Copying over Swift ring files
   copy:
@@ -198,33 +191,34 @@
 
 - name: Check if policies shall be overwritten
   stat:
-    path: "{{ node_custom_config }}/swift/policy.json"
-  delegate_to: localhost
+    path: "{{ item }}"
   run_once: True
+  delegate_to: localhost
   register: swift_policy
+  with_first_found:
+    - files: "{{ supported_policy_format_list }}"
+      paths:
+        - "{{ node_custom_config }}/swift/"
+      skip: true
 
-- name: Copying over existing policy.json
-  template:
-    src: "{{ node_custom_config }}/swift/policy.json"
-    dest: "{{ node_config_directory }}/{{ item }}/policy.json"
-    mode: "0660"
-  with_items:
-    - "swift-account-auditor"
-    - "swift-account-reaper"
-    - "swift-account-replication-server"
-    - "swift-account-replicator"
-    - "swift-account-server"
-    - "swift-container-auditor"
-    - "swift-container-replication-server"
-    - "swift-container-replicator"
-    - "swift-container-server"
-    - "swift-container-updater"
-    - "swift-object-auditor"
-    - "swift-object-expirer"
-    - "swift-object-replication-server"
-    - "swift-object-replicator"
-    - "swift-object-server"
-    - "swift-object-updater"
-    - "swift-proxy-server"
+- name: Set swift policy file
+  set_fact:
+    swift_policy_file: "{{ swift_policy.results.0.stat.path | basename }}"
+    swift_policy_file_path: "{{ swift_policy.results.0.stat.path }}"
   when:
-    swift_policy.stat.exists
+    - swift_policy.results
+
+- name: Copying over existing policy file
+  template:
+    src: "{{ swift_policy_file_path }}"
+    dest: "{{ node_config_directory }}/{{ item.key }}/{{ swift_policy_file }}"
+    mode: "0660"
+  become: true
+  when:
+    - swift_policy_file is defined
+    - item.value.host_in_groups | bool
+    - item.value.enabled | bool
+    - item.key != 'swift-rsyncd'
+  with_dict: "{{ swift_services }}"
+  notify:
+    - "Restart {{ item.key }} container"
