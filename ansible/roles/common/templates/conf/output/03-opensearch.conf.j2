@@ -1,4 +1,5 @@
-<match **>
+{% for match_pattern in ['retry_os', '**',] %}
+<match {{ match_pattern }} >
     @type copy
     <store>
        @type opensearch
@@ -22,12 +23,20 @@
        logstash_format true
        logstash_prefix {{ opensearch_log_index_prefix }}
        reconnect_on_error true
+{% if match_pattern != 'retry_os' %}
+       retry_tag retry_os
+{% endif %}
        request_timeout {{ fluentd_opensearch_request_timeout }}
        suppress_type_name true
        <buffer>
          @type file
+{% if match_pattern == 'retry_os' %}
+         path /var/lib/fluentd/data/opensearch.buffer/openstack_retry.*
+{% else %}
          path /var/lib/fluentd/data/opensearch.buffer/openstack.*
+{% endif %}
          flush_interval 15s
        </buffer>
     </store>
 </match>
+{% endfor %}
