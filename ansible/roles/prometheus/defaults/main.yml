@@ -51,6 +51,7 @@ prometheus_services:
     image: "{{ prometheus_cadvisor_image_full }}"
     volumes: "{{ prometheus_cadvisor_default_volumes + prometheus_cadvisor_extra_volumes }}"
     dimensions: "{{ prometheus_cadvisor_dimensions }}"
+    privileged: true
   prometheus-alertmanager:
     container_name: "prometheus_alertmanager"
     group: "prometheus-alertmanager"
@@ -276,7 +277,8 @@ prometheus_cadvisor_default_volumes:
   - "/:/rootfs:ro"
   - "/var/run:/var/run:rw"
   - "/sys:/sys:ro"
-  - "/var/lib/docker/:/var/lib/docker:ro"
+  - "/sys/fs/cgroup:/sys/fs/cgroup:ro"
+  - "{{ '/var/lib/docker/:/var/lib/docker:ro' if kolla_container_engine == 'docker' else '/var/lib/containers:/var/lib/containers:ro' }}"
   - "/dev/disk/:/dev/disk:ro"
 prometheus_alertmanager_default_volumes:
   - "{{ node_config_directory }}/prometheus-alertmanager/:{{ container_config_directory }}/:ro"
@@ -338,7 +340,7 @@ prometheus_server_command: >-
   --storage.tsdb.path /var/lib/prometheus{% if prometheus_cmdline_extras %} {{ prometheus_cmdline_extras }}{% endif %}
 
 prometheus_blackbox_exporter_cmdline_extras: ""
-prometheus_cadvisor_cmdline_extras: "--docker_only --store_container_labels=false --disable_metrics=percpu,referenced_memory,cpu_topology,resctrl,udp,advtcp,sched,hugetlb,memory_numa,tcp,process --housekeeping_interval={{ prometheus_scrape_interval }}"
+prometheus_cadvisor_cmdline_extras: "{% if kolla_container_engine == 'docker' %}--docker_only{% else %}--raw_cgroup_prefix_whitelist=/machine.slice/{% endif %} --store_container_labels=false --disable_metrics=percpu,referenced_memory,cpu_topology,resctrl,udp,advtcp,sched,hugetlb,memory_numa,tcp,process --housekeeping_interval={{ prometheus_scrape_interval }}"
 prometheus_elasticsearch_exporter_cmdline_extras: ""
 prometheus_memcached_exporter_cmdline_extras: ""
 prometheus_mysqld_exporter_cmdline_extras: ""
