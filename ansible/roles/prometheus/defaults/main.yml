@@ -276,7 +276,7 @@ prometheus_cadvisor_default_volumes:
   - "/:/rootfs:ro"
   - "/var/run:/var/run:rw"
   - "/sys:/sys:ro"
-  - "/var/lib/docker/:/var/lib/docker:ro"
+  - "{{ '/var/lib/docker/:/var/lib/docker:ro' if kolla_container_engine == 'docker' else '/var/run/podman:/var/run/podman:ro' }}"
   - "/dev/disk/:/dev/disk:ro"
 prometheus_alertmanager_default_volumes:
   - "{{ node_config_directory }}/prometheus-alertmanager/:{{ container_config_directory }}/:ro"
