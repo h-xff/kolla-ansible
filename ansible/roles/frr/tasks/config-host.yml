@@ -1,0 +1,17 @@
+---
+- name: Setting sysctl values
+  become: true
+  vars:
+    should_set: "{{ item.value != 'KOLLA_UNSET' }}"
+  sysctl:
+    name: "{{ item.name }}"
+    state: "{{ should_set | ternary('present', 'absent') }}"
+    value: "{{ should_set | ternary(item.value, omit) }}"
+    sysctl_set: "{{ should_set }}"
+    sysctl_file: "{{ kolla_sysctl_conf_path }}"
+  with_items:
+    - { name: "net.ipv4.ip_forward", value: "1"}
+    - { name: "net.ipv6.conf.all.forwarding", value: "1"}
+  when:
+    - set_sysctl | bool
+    - item.value != 'KOLLA_SKIP'
