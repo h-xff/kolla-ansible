@@ -8,7 +8,9 @@ haproxy_frontend_http_extra:
 haproxy_frontend_redirect_extra: []
 haproxy_frontend_tcp_extra:
   - "option tcplog"
-haproxy_backend_http_extra: []
+haproxy_backend_http_extra:
+  - "option httpchk"
+  - "http-check expect ! rstatus ^5(?!01)"
 haproxy_backend_tcp_extra: []
 
 haproxy_health_check: "check inter 2000 rise 2 fall 5"
