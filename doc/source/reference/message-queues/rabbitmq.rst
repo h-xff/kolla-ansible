@@ -128,7 +128,8 @@ additional steps needed to migrate from transient to durable queues.
 .. warning::
 
    Since the default changed from non-HA to Quorum queues in Bobcat release,
-   following procedure is required to be carried out before an upgrade.
+   following procedure is required to be carried out before a SLURP upgrade to
+   Caracal.
 
 1. Stop all OpenStack services which use RabbitMQ, so that they will not
    attempt to recreate any queues yet.
@@ -163,3 +164,24 @@ additional steps needed to migrate from transient to durable queues.
    .. code-block:: console
 
       kolla-ansible deploy --tags <service-tags>
+
+SLURP
+~~~~~
+
+In Antelope, Kolla ships RabbitMQ version 3.11. In Caracal, Kolla ships
+RabbitMQ version 3.13. So if you want to perform a skip-level upgrade from
+Antelope to Caracal, you should first upgrade RabbitMQ to version 3.12, as
+RabbitMQ does not support jumping two versions in one upgrade. To do this,
+Kolla provides an Antelope RabbitMQ release with version 3.12. You can upgrade
+to this with the following command:
+
+.. warning::
+
+   This command should be run from the Antelope release.
+
+.. code-block:: console
+
+   kolla-ansible rabbitmq-upgrade 3.12
+
+Alternatively, you can set ``rabbitmq_image`` in your configuration
+``globals.yml`` for idempotence in deployments. See below for more details.
