@@ -1,0 +1,25 @@
+---
+- name: " {{ (kolla_role_name | default(project_name)) }} | Gather container facts"
+  become: true
+  kolla_container_facts:
+    container_engine: "{{ kolla_container_engine }}"
+    name: "{{ services_enabled_container_names }}"
+  register: container_facts
+
+- name: "{{ (kolla_role_name | default(project_name)) }} | Save image IDs from before upgrade"
+  set_fact:
+    preupgrade_image_ids: "{{ container_facts | dict2items | selectattr('value.ImageID', 'defined') | map(attribute='value.ImageID') }}"
+  when: service_action == "preupgrade"
+
+- name: "{{ (kolla_role_name | default(project_name)) }} | Remove unused images after upgrade"
+  become: true
+  vars:
+    postupgrade_image_ids: "{{ container_facts | dict2items | selectattr('value.ImageID', 'defined') | map(attribute='value.ImageID') }}"
+    images_to_remove: "{{ preupgrade_image_ids | difference(postupgrade_image_ids) }}"
+  kolla_container:
+    action: "remove_image"
+    image: "{{ item }}"
+  loop: "{{ images_to_remove }}"
+  when:
+    - service_action == "postupgrade"
+    - preupgrade_image_ids is defined

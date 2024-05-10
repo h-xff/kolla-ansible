@@ -1065,12 +1065,16 @@ class TestImage(base.BaseTestCase):
             image='myregistrydomain.com:5000/ubuntu:16.04')
 
     def test_remove_image_not_exists(self):
+        resp = mock.MagicMock()
+        resp.status_code = 404
+        docker_except = docker_error.APIError('test error', resp)
         self.dw = get_DockerWorker(
             {'image': 'myregistrydomain.com:5000/non_existing:16.04',
              'action': 'remove_image'})
         self.dw.dc.images.return_value = self.fake_data['images']
+        self.dw.dc.remove_image.side_effect = docker_except
 
-        self.dw.remove_image()
+        self.assertRaises(docker_error.APIError, self.dw.remove_image)
         self.assertFalse(self.dw.changed)
 
     def test_remove_image_exception_409(self):
