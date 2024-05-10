@@ -48,6 +48,18 @@
             "dest": "/etc/rabbitmq/certs/{{ project_name }}-key.pem",
             "owner": "rabbitmq",
             "perm": "0600"
+        }{% endif %}{% if rabbitmq_enable_tls_backend | bool %},
+        {
+            "source": "{{ container_config_directory }}/{{ project_name }}-backend-cert.pem",
+            "dest": "/etc/rabbitmq/certs/{{ project_name }}-backend-cert.pem",
+            "owner": "rabbitmq",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/{{ project_name }}-backend-key.pem",
+            "dest": "/etc/rabbitmq/certs/{{ project_name }}-backend-key.pem",
+            "owner": "rabbitmq",
+            "perm": "0600"
         }{% endif %}
     ],
     "permissions": [
