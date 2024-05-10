@@ -18,12 +18,12 @@ following:
 * client-server traffic, typically between OpenStack services using the
   :oslo.messaging-doc:`oslo.messaging </>` library and RabbitMQ
 * RabbitMQ Management API and UI (frontend connection to HAProxy only)
+* RabbitMQ Management API and UI (backend connection from HAProxy to RabbitMQ)
 
 Encryption of the following channels is not currently supported:
 
 * RabbitMQ cluster traffic between RabbitMQ server nodes
 * RabbitMQ CLI communication with RabbitMQ server nodes
-* RabbitMQ Management API and UI (backend connection from HAProxy to RabbitMQ)
 
 Client-server
 -------------
@@ -82,6 +82,33 @@ Management API and UI
 The management API and UI are accessed via HAProxy, exposed only on the
 internal VIP. As such, traffic to this endpoint is encrypted when
 ``kolla_enable_tls_internal`` is ``true``. See :ref:`tls-configuration`.
+
+Backend traffic between HAProxy and management API and UI is enabled by setting
+``rabbitmq_enable_tls_backend`` to ``true``, which is by default set from
+``kolla_enable_tls_backend``. Additionally, certificates and keys must
+be available in the following subpaths of ``{{ kolla_certificates_dir }}/``
+(in priority order):
+
+Certificates:
+
+* ``"{{ inventory_hostname }}/rabbitmq-backend-cert.pem"``
+* ``"{{ inventory_hostname }}/rabbitmq-cert.pem"``
+* ``"{{ inventory_hostname }}-cert.pem"``
+* ``"rabbitmq-backend-cert.pem"``
+* ``"rabbitmq-cert.pem"``
+
+Keys:
+
+* ``"{{ inventory_hostname }}/rabbitmq-backend-key.pem"``
+* ``"{{ inventory_hostname }}/rabbitmq-key.pem"``
+* ``"{{ inventory_hostname }}-key.pem"``
+* ``"rabbitmq-backend-key.pem"``
+* ``"rabbitmq-key.pem"``
+
+The default for ``kolla_certificates_dir`` is ``/etc/kolla/certificates``.
+
+The certificates must be valid for the IP address of the host running RabbitMQ
+on the API network.
 
 Passing arguments to RabbitMQ server's Erlang VM
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
