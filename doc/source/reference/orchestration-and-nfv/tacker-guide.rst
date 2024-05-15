@@ -84,6 +84,11 @@ create a very basic VNF from a cirros image in ``demo-net`` network.
 
 Install python-tackerclient.
 
+.. note::
+
+   Barbican and heat python clients are in tacker's
+   requirements and will be installed as dependency.
+
 .. code-block:: console
 
    $ pip install python-tackerclient
