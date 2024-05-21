@@ -498,24 +498,25 @@ class DockerWorker(ContainerWorker):
                 raise
 
     def remove_image(self):
-        if self.check_image():
-            self.changed = True
-            try:
-                self.dc.remove_image(image=self.params.get('image'))
-            except docker.errors.APIError as e:
-                if e.response.status_code == 409:
-                    self.module.fail_json(
-                        failed=True,
-                        msg="Image '{}' is currently in-use".format(
-                            self.params.get('image')
-                        )
+        self.changed = True
+        try:
+            self.dc.remove_image(image=self.params.get('image'))
+        except docker.errors.APIError as e:
+            if e.response.status_code == 404:
+                self.changed = False
+            elif e.response.status_code == 409:
+                self.module.fail_json(
+                    failed=True,
+                    msg="Image '{}' is currently in-use".format(
+                        self.params.get('image')
                     )
-                elif e.response.status_code == 500:
-                    self.module.fail_json(
-                        failed=True,
-                        msg="Server error"
-                    )
-                raise
+                )
+            elif e.response.status_code == 500:
+                self.module.fail_json(
+                    failed=True,
+                    msg="Server error"
+                )
+            raise
 
     def ensure_image(self):
         if not self.check_image():

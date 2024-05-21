@@ -1,0 +1,10 @@
+---
+- import_tasks: before_destroy.yml
+
+- import_tasks: cleanup_containers.yml
+
+- include_tasks: cleanup_host.yml
+  when: not destroy_called_with_tags | bool
+
+- include_tasks: cleanup_images.yml
+  when: destroy_include_images | bool

@@ -1,0 +1,43 @@
+---
+- name: Find running QEMU processes
+  shell: "pgrep -l qemu | awk '!/qemu-ga/ && !/qemu-img/ {print $1}'"
+  changed_when: false
+  register: qemu_pids
+
+- name: Fail if nova-libvirt is used and processes are running
+  fail:
+    msg: |-
+      Some qemu processes were detected.
+      Container engine {{ kolla_container_engine }} will not be able to stop the nova_libvirt container with those running.
+      Please clean them up before rerunning this script.
+  when: "(qemu_pids.stdout_lines | length) > 0 and 'nova_libvirt' in service_destroy_containers"
+
+- name: Stopping and removing containers
+  become: true
+  kolla_container:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  loop: "{{ service_destroy_containers }}"
+
+# note(r-krcek): When destroy is called with --tags, some of the volumes
+# might be shared with other containers that are not removed, so we
+# ignore errors (eg. kolla_logs volume)
+- name: Removing volumes
+  become: true
+  kolla_container:
+    action: "remove_volume"
+    name: "{{ item }}"
+    common_options: "{{ docker_common_options }}"
+  loop: "{{ service_destroy_volumes | unique }}"
+  ignore_errors: "{{ destroy_called_with_tags | bool }}"
+
+- name: Removing unit files
+  file:
+    path: "/etc/systemd/system/kolla-{{ item }}-container.service"
+    state: absent
+  loop: "{{ service_destroy_containers }}"
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
