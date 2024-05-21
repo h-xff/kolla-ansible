@@ -1,0 +1,30 @@
+---
+- name: "Gather all container facts"
+  become: true
+  kolla_container_facts:
+    action: get_containers
+    container_engine: "{{ kolla_container_engine }}"
+    args:
+      get_all_containers: true
+  register: container_facts
+
+- name: Create list of all running containers and their volumes
+  set_fact:
+    service_destroy_containers: >-
+      {{ container_facts.containers.keys() }}
+    service_destroy_volumes: >-
+      {{ container_facts.containers |
+        dict2items |
+        selectattr('value.Mounts', 'defined') |
+        map(attribute='value.Mounts') |
+        sum(start=[]) |
+        selectattr('Name', 'defined') |
+        map(attribute='Name') |
+        unique }}
+    service_destroy_images: >-
+      {{ container_facts.containers |
+        dict2items |
+        selectattr('value.Image', 'defined') |
+        map(attribute='value.Image') |
+        list |
+        unique }}

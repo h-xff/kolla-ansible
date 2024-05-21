@@ -1,0 +1,12 @@
+---
+# note(r-krcek): When destroy is called with --tags, some of the images
+# might be shared with other containers that are not removed, so we
+# ignore errors (eg. haproxy image)
+- name: Remove images
+  become: true
+  kolla_container:
+    action: "remove_image"
+    image: "{{ item }}"
+    common_options: "{{ docker_common_options }}"
+  loop: "{{ service_destroy_images }}"
+  ignore_errors: "{{ destroy_called_with_tags | bool }}"

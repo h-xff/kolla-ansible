@@ -1,0 +1,35 @@
+---
+- name: "{{ service_name }} | Gather container facts"
+  become: true
+  kolla_container_facts:
+    action: get_containers
+    container_engine: "{{ kolla_container_engine }}"
+    name: "{{ services_enabled_container_names }}"
+    args:
+      get_all_containers: true
+  register: container_facts
+
+- name: "{{ service_name }} | Add to the list of containers, volumes and images to destroy"
+  vars:
+    destroy_containers: >-
+      {{ container_facts.containers.keys() }}
+    destroy_volumes: >-
+      {{ container_facts.containers |
+        dict2items |
+        selectattr('value.Mounts', 'defined') |
+        map(attribute='value.Mounts') |
+        sum(start=[]) |
+        selectattr('Name', 'defined') |
+        map(attribute='Name') |
+        unique }}
+    destroy_images: >-
+      {{ container_facts.containers |
+        dict2items |
+        selectattr('value.Image', 'defined') |
+        map(attribute='value.Image') |
+        list |
+        unique }}
+  set_fact:
+    service_destroy_containers: "{{ service_destroy_containers | default([]) | union(destroy_containers) }}"
+    service_destroy_volumes: "{{ service_destroy_volumes | default([]) | union(destroy_volumes) }}"
+    service_destroy_images: "{{ service_destroy_images | default([]) | union(destroy_images) }}"

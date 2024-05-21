@@ -281,21 +281,22 @@ To read passwords from Hashicorp Vault and generate a passwords.yml:
    --vault-addr <VAULT_ADDRESS> \
    --vault-token <VAULT_TOKEN>
 
-Tools
------
+Removing already deployed service
+---------------------------------
 
-Kolla ships with several utilities intended to facilitate ease of operation.
+To remove already deployed service, you can use the destroy command in
+combination with ``--tags <service>``. It will co through all hosts,
+or subset specified by ``--limit``, and remove containers, volumes and
+images, if ``--include-images`` is specified, associated with that service.
+It is a good idea to reconfigure the control plane to make sure
+the control hosts are working with up-to-date information using
+``deploy --limit control``
 
-``tools/cleanup-containers`` is used to remove deployed containers from the
-system. This can be useful when you want to do a new clean deployment. It will
-preserve the registry and the locally built images in the registry, but will
-remove all running Kolla containers from the local Docker daemon. It also
-removes the named volumes.
+.. code-block:: console
 
-``tools/cleanup-host`` is used to remove remnants of network changes
-triggered on the Docker host when the neutron-agents containers are launched.
-This can be useful when you want to do a new clean deployment, particularly one
-changing the network topology.
+   kolla-ansible destroy --tags prometheus --yes-i-really-really-mean-it
+   kolla-ansible deploy --limit control
 
-``tools/cleanup-images --all`` is used to remove all Docker images built by
-Kolla from the local Docker cache.
+.. note::
+
+   Configuration files for that service will NOT be cleaned up.
