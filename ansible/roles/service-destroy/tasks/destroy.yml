@@ -1,0 +1,16 @@
+---
+- include_tasks: discover_all_containers.yml
+  when: destroy_all_containers | bool
+
+- import_tasks: before_destroy.yml
+
+- import_tasks: cleanup_containers.yml
+
+- include_tasks: cleanup_images.yml
+  when: destroy_include_images | bool
+
+- include_tasks: cleanup_host.yml
+  when: not destroy_called_with_tags | bool
+
+- name: Flush handlers
+  meta: flush_handlers

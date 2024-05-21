@@ -1,0 +1,32 @@
+---
+- name: Removing containers
+  become: true
+  kolla_container:
+    action: "remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item }}"
+  loop: "{{ service_destroy_containers }}"
+
+# note(r-krcek): When destroy is called with --tags, some of the volumes
+# might be shared with other containers that are not removed, so we
+# ignore errors (eg. kolla_logs volume)
+- name: Removing volumes
+  become: true
+  kolla_container:
+    action: "remove_volume"
+    name: "{{ item }}"
+    common_options: "{{ docker_common_options }}"
+  loop: "{{ service_destroy_volumes }}"
+  ignore_errors: "{{ destroy_called_with_tags | bool }}"
+
+- name: Removing unit files
+  file:
+    path: "/etc/systemd/system/kolla-{{ item }}-container.service"
+    state: absent
+  loop: "{{ service_destroy_containers }}"
+  register: remove_unit_files
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+  when: remove_unit_files.changed
