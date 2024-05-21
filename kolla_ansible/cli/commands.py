@@ -316,6 +316,12 @@ class Destroy(KollaAnsibleMixin, Command):
             action="store_true",
             help="Remove leftover container images",
         )
+        group.add_argument(
+            "--include-all-containers",
+            action="store_true",
+            help="Destroy all containers and volumes, "
+                 "regardless if they were deployed by k-a or not"
+        )
         return parser
 
     def take_action(self, parsed_args):
@@ -326,14 +332,16 @@ class Destroy(KollaAnsibleMixin, Command):
 
         extra_vars = {}
         extra_vars["kolla_action"] = "destroy"
-        extra_vars["destroy_include_dev"] = (
-            "yes" if parsed_args.include_dev else "no"
-        )
-        extra_vars["destroy_include_images"] = (
-            "yes" if parsed_args.include_images else "no"
-        )
+        extra_vars["destroy_include_dev"] = \
+            parsed_args.include_dev
+        extra_vars["destroy_include_images"] = \
+            parsed_args.include_images
+        extra_vars["destroy_all_containers"] = \
+            parsed_args.include_all_containers
+        extra_vars["destroy_called_with_tags"] = \
+            bool(parsed_args.tags or parsed_args.skip_tags)
 
-        playbooks = _choose_playbooks(parsed_args, "destroy")
+        playbooks = _choose_playbooks(parsed_args)
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
 
