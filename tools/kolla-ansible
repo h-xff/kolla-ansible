@@ -455,12 +455,15 @@ case "$1" in
         ;;
 (destroy)
         ACTION="Destroy Kolla containers, volumes and host configuration"
-        PLAYBOOK="${BASEDIR}/ansible/destroy.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=destroy"
         if [[ "${INCLUDE_IMAGES}" == "--include-images" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_images=yes"
         fi
         if [[ "${INCLUDE_DEV}" == "--include-dev" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_dev=yes"
+        fi
+        if [[ "${EXTRA_OPTS}" =~ "--tags" || "${EXTRA_OPTS}" =~ "--skip-tags" ]]; then
+            EXTRA_OPTS="$EXTRA_OPTS -e destroy_called_with_tags=yes"
         fi
         if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
             cat << EOF

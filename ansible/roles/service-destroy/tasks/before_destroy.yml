@@ -1,0 +1,30 @@
+---
+# This file contains all destroy tasks that need to be run before the containers are stopped.
+
+# Remove neutron bridges
+- block:
+    - name: Run neutron OVS cleanup
+      become: true
+      command: >-
+        {{ kolla_container_engine }} exec -t neutron_openvswitch_agent neutron-ovs-cleanup
+        --config-file /etc/neutron/neutron.conf
+        --config-file /etc/neutron/plugins/ml2/openvswitch_agent.ini
+        --ovs_all_ports
+
+    - name: List OVS bridges
+      become: true
+      command: "{{ kolla_container_engine }} exec -t openvswitch_vswitchd ovs-vsctl list-br"
+      register: ovs_bridges
+
+    - name: Remove OVS bridges
+      become: true
+      kolla_toolbox:
+        container_engine: "{{ kolla_container_engine }}"
+        user: root
+        module_name: openvswitch_bridge
+        module_args:
+          bridge: "{{ item }}"
+          state: absent
+      loop: "{{ ovs_bridges.stdout_lines }}"
+
+  when: "'openvswitch_vswitchd' in service_destroy_containers"
