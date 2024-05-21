@@ -191,6 +191,8 @@ Commands:
     destroy              Destroy Kolla containers, volumes and host configuration
                              --include-images to also destroy Kolla images
                              --include-dev to also destroy dev mode repos
+                             --cleanup-all-containers to destroy all containers and volumes 
+                                                      regardless if they were deployed by k-a
     deploy               Deploy and start all kolla containers
     deploy-bifrost       Deploy and start bifrost container
     deploy-servers       Enroll and deploy servers with bifrost
@@ -270,7 +272,7 @@ function version {
 check_environment_coherence
 
 SHORT_OPTS="hi:p:t:k:e:CD:v"
-LONG_OPTS="help,version,inventory:,playbook:,skip-tags:,tags:,key:,extra:,check,diff,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental,check-expiry:"
+LONG_OPTS="help,version,inventory:,playbook:,skip-tags:,tags:,key:,extra:,check,diff,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental,check-expiry:,cleanup-all-containers"
 
 RAW_ARGS="$*"
 ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
@@ -411,6 +413,11 @@ while [ "$#" -gt 0 ]; do
             shift 2
             ;;
 
+    (--cleanup-all-containers)
+            CLEANUP_ALL_CONTAINERS="$1"
+            shift 1
+            ;;
+
     (--version)
             version
             exit 0
@@ -455,12 +462,18 @@ case "$1" in
         ;;
 (destroy)
         ACTION="Destroy Kolla containers, volumes and host configuration"
-        PLAYBOOK="${BASEDIR}/ansible/destroy.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=destroy"
         if [[ "${INCLUDE_IMAGES}" == "--include-images" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_images=yes"
         fi
         if [[ "${INCLUDE_DEV}" == "--include-dev" ]]; then
             EXTRA_OPTS="$EXTRA_OPTS -e destroy_include_dev=yes"
+        fi
+        if [[ "${EXTRA_OPTS}" =~ "--tags" || "${EXTRA_OPTS}" =~ "--skip-tags" ]]; then
+            EXTRA_OPTS="$EXTRA_OPTS -e destroy_called_with_tags=yes"
+        fi
+        if [[ "${CLEANUP_ALL_CONTAINERS}" =~ "--cleanup-all-containers" ]]; then
+            EXTRA_OPTS="$EXTRA_OPTS -e cleanup_all_containers=yes"
         fi
         if [[ "${DANGER_CONFIRM}" != "--yes-i-really-really-mean-it" ]]; then
             cat << EOF

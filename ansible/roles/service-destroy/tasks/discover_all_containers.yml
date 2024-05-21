@@ -1,0 +1,27 @@
+---
+- name: "Gather all container facts"
+  become: true
+  kolla_container_facts:
+    container_engine: "{{ kolla_container_engine }}"
+  register: container_facts
+
+- name: Create list of all running containers and their volumes
+  set_fact:
+    # NOTE(r-krcek): kolla_container_facts returns the names of the containers
+    # with leading slash which needs to be removed
+    service_destroy_containers: >
+      {{ container_facts._containers |
+         map(attribute='Names') |
+         flatten |
+         map('regex_replace', '^/', '')}}
+    service_destroy_volumes: >
+      {{ container_facts._containers |
+         map(attribute='Mounts') |
+         sum(start=[]) |
+         selectattr('Type', 'equalto', 'volume') |
+         map(attribute='Name') |
+         unique }}
+    service_destroy_images: >
+      {{ container_facts._containers |
+         map(attribute='Image') |
+         unique }}
