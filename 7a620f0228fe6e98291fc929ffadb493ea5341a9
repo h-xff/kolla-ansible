@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0bc01c7_612b7fb2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36045
+      },
+      "writtenOn": "2024-05-21T13:58:21Z",
+      "side": 1,
+      "message": "After enabling the cluster config, all existing volumes cluster_name column updated on database. If user want to remove the cluster config, db records not updated and this cause troubles like deleting existing volumes.\n\nEven removing the cluster config, cluster definitions still exist and cinder-manage command can not remove them, it says backend hosts exist.\n\nWe have found a hack way like below to undo cluster config. Should kolla-ansible consider this scenario? Do you know any method to undo cluster config?\n\n1. remove the cluster config from cinder.conf and reconfigure\n2. disable and remove the all volume backends like below!\n\nopenstack volume service set --disable \u003call_volume_services\u003e\ncinder-manage service remove cinder-volume \u003call_volume_services\u003e (run from any cinder container)\n\n3. remove the cluster defination via cinder-manage (run from any cinder container)\n\ncinder-manage cluster list\ncinder-manage cluster remove\n\n4. connect to the DB and update the existing volume records\n\n\"select id,cluster_name  from cinder.volumes where cluster_name is not NULL;\"\n\n\"update cinder.volumes set cluster_name\u003dNULL where cluster_name is not NULL;\"\n\nafter these we are able to undo cluster configuration.",
+      "revId": "7a620f0228fe6e98291fc929ffadb493ea5341a9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "eb2428c7_ad76e54e",
