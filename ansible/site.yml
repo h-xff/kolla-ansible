@@ -1068,3 +1068,20 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role destroy
+  gather_facts: false
+  become: true
+  hosts: baremetal
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ destroy_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  tags: always
+  any_errors_fatal: true
+  tasks:
+    - include_role:
+        name: service-destroy
+        tasks_from: destroy.yml
+      when: kolla_action == "destroy"
