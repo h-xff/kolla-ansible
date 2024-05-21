@@ -1,0 +1,8 @@
+---
+service_name: "{{ kolla_role_name | default(project_name) }}"
+services_enabled_container_names: >-
+  {{ lookup('vars', service_name + '_services') |
+    select_services_enabled_and_mapped_to_host |
+    dict2items |
+    map(attribute='value.container_name') |
+    list }}
