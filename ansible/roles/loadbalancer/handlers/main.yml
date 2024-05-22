@@ -36,11 +36,11 @@
 - name: Stop backup keepalived container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     # NOTE(yoctozepto): backup node might not have keepalived yet - ignore
     ignore_missing: true
     common_options: "{{ docker_common_options }}"
-    name: "keepalived"
+    name: keepalived
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -54,11 +54,11 @@
 - name: Stop backup haproxy container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     # NOTE(kevko): backup node might not have haproxy yet - ignore
     ignore_missing: true
     common_options: "{{ docker_common_options }}"
-    name: "haproxy"
+    name: haproxy
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -70,11 +70,11 @@
 - name: Stop backup proxysql container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     # NOTE(kevko): backup node might not have proxysql yet - ignore
     ignore_missing: true
     common_options: "{{ docker_common_options }}"
-    name: "proxysql"
+    name: proxysql
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -89,11 +89,11 @@
 
 - name: Start backup haproxy container
   vars:
-    service_name: "haproxy"
+    service_name: haproxy
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -120,11 +120,11 @@
 
 - name: Start backup proxysql container
   vars:
-    service_name: "proxysql"
+    service_name: proxysql
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -155,11 +155,11 @@
 
 - name: Start backup keepalived container
   vars:
-    service_name: "keepalived"
+    service_name: keepalived
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -181,11 +181,11 @@
 - name: Stop master haproxy container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     # NOTE(yoctozepto): master node might not have haproxy yet - ignore
     ignore_missing: true
     common_options: "{{ docker_common_options }}"
-    name: "haproxy"
+    name: haproxy
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
@@ -197,9 +197,9 @@
 - name: Stop master proxysql container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     common_options: "{{ docker_common_options }}"
-    name: "proxysql"
+    name: proxysql
     ignore_missing: true
   when:
     - kolla_action != "config"
@@ -212,9 +212,9 @@
 - name: Stop master keepalived container
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     common_options: "{{ docker_common_options }}"
-    name: "keepalived"
+    name: keepalived
     ignore_missing: true
   when:
     - kolla_action != "config"
@@ -225,11 +225,11 @@
 
 - name: Start master haproxy container
   vars:
-    service_name: "haproxy"
+    service_name: haproxy
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -255,11 +255,11 @@
 
 - name: Start master proxysql container
   vars:
-    service_name: "proxysql"
+    service_name: proxysql
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -285,11 +285,11 @@
 
 - name: Start master keepalived container
   vars:
-    service_name: "keepalived"
+    service_name: keepalived
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -308,7 +308,7 @@
 
 - name: Wait for haproxy to listen on VIP
   vars:
-    service_name: "haproxy"
+    service_name: haproxy
     service: "{{ loadbalancer_services[service_name] }}"
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
@@ -320,7 +320,7 @@
 
 - name: Wait for proxysql to listen on VIP
   vars:
-    service_name: "proxysql"
+    service_name: proxysql
     service: "{{ loadbalancer_services[service_name] }}"
   wait_for:
     host: "{{ kolla_internal_vip_address }}"
@@ -332,11 +332,11 @@
 
 - name: Restart haproxy-ssh container
   vars:
-    service_name: "haproxy-ssh"
+    service_name: haproxy-ssh
     service: "{{ loadbalancer_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"

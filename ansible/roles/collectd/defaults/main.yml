@@ -5,7 +5,7 @@ collectd_services:
     group: collectd
     enabled: true
     image: "{{ collectd_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ collectd_default_volumes + collectd_extra_volumes }}"
     dimensions: "{{ collectd_dimensions }}"
 
@@ -21,11 +21,11 @@ collectd_dimensions: "{{ default_container_dimensions }}"
 collectd_default_volumes:
   - "{{ node_config_directory }}/collectd/:{{ container_config_directory }}/:ro"
   - "{{ node_config_directory }}/collectd/collectd.conf.d/:/etc/collectd/collectd.conf.d/"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
-  - "/sys/:/sys/:ro"
-  - "/dev/:/dev/:ro"
+  - kolla_logs:/var/log/kolla/
+  - /sys/:/sys/:ro
+  - /dev/:/dev/:ro
 collectd_extra_volumes: "{{ default_extra_volumes }}"
 
 ####################

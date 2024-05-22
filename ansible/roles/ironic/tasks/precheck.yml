@@ -67,24 +67,23 @@
   stat:
     path: "{{ ironic_agent_files_directory }}/ironic/{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: result
   failed_when: not result.stat.exists
   when:
     # Only required when Ironic inspector is in use.
     - groups['ironic-inspector'] | length > 0
-    - (not ironic_dnsmasq_serve_ipxe | bool and inventory_hostname in groups['ironic-tftp']) or
-        (ironic_dnsmasq_serve_ipxe | bool and inventory_hostname in groups['ironic-http'])
+    - (not ironic_dnsmasq_serve_ipxe | bool and inventory_hostname in groups['ironic-tftp']) or (ironic_dnsmasq_serve_ipxe | bool and inventory_hostname in groups['ironic-http'])
   with_items:
-    - "ironic-agent.kernel"
-    - "ironic-agent.initramfs"
+    - ironic-agent.kernel
+    - ironic-agent.initramfs
 
 - name: Ensure ironic_dnsmasq_dhcp_ranges is configured
   fail:
     msg: >
       ironic_dnsmasq_dhcp_ranges must be a list
   connection: local
-  run_once: True
+  run_once: true
   when:
     - enable_ironic_dnsmasq | bool
     - not ironic_dnsmasq_dhcp_ranges is sequence

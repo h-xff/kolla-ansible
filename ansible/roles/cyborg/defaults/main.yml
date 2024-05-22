@@ -11,13 +11,13 @@ cyborg_services:
     haproxy:
       cyborg_api:
         enabled: "{{ enable_cyborg }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ cyborg_api_port }}"
         listen_port: "{{ cyborg_api_listen_port }}"
       cyborg_api_external:
         enabled: "{{ enable_cyborg }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ cyborg_external_fqdn }}"
         port: "{{ cyborg_api_public_port }}"
@@ -44,13 +44,13 @@ cyborg_services:
 # Config Validate
 ####################
 cyborg_config_validation:
-  - generator: "/cyborg/tools/config/cyborg-config-generator.conf"
-    config: "/etc/cyborg/cyborg.conf"
+  - generator: /cyborg/tools/config/cyborg-config-generator.conf
+    config: /etc/cyborg/cyborg.conf
 
 ####################
 # Database
 ####################
-cyborg_database_name: "cyborg"
+cyborg_database_name: cyborg
 cyborg_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}cyborg{% endif %}"
 cyborg_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -66,7 +66,6 @@ cyborg_database_shard:
   rules:
     - schema: "{{ cyborg_database_name }}"
       shard_id: "{{ cyborg_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -93,7 +92,7 @@ cyborg_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cyborg_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cyborg_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cyborg_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cyborg_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ cyborg_api_port }}"]
+cyborg_api_healthcheck_test: [CMD-SHELL, "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ cyborg_api_port }}"]
 cyborg_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cyborg_api_healthcheck:
   interval: "{{ cyborg_api_healthcheck_interval }}"
@@ -106,7 +105,7 @@ cyborg_agent_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cyborg_agent_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cyborg_agent_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cyborg_agent_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cyborg_agent_healthcheck_test: ["CMD-SHELL", "healthcheck_port cyborg-agent {{ om_rpc_port }}"]
+cyborg_agent_healthcheck_test: [CMD-SHELL, "healthcheck_port cyborg-agent {{ om_rpc_port }}"]
 cyborg_agent_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cyborg_agent_healthcheck:
   interval: "{{ cyborg_agent_healthcheck_interval }}"
@@ -119,7 +118,7 @@ cyborg_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cyborg_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cyborg_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cyborg_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cyborg_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port cyborg-conductor {{ om_rpc_port }}"]
+cyborg_conductor_healthcheck_test: [CMD-SHELL, "healthcheck_port cyborg-conductor {{ om_rpc_port }}"]
 cyborg_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cyborg_conductor_healthcheck:
   interval: "{{ cyborg_conductor_healthcheck_interval }}"
@@ -130,24 +129,24 @@ cyborg_conductor_healthcheck:
 
 cyborg_api_default_volumes:
   - "{{ node_config_directory }}/cyborg-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "cyborg:/var/lib/cyborg/"
-  - "kolla_logs:/var/log/kolla/"
+  - cyborg:/var/lib/cyborg/
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 
 cyborg_agent_default_volumes:
   - "{{ node_config_directory }}/cyborg-agent/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 
 cyborg_conductor_default_volumes:
   - "{{ node_config_directory }}/cyborg-conductor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 
 cyborg_extra_volumes: "{{ default_extra_volumes }}"
@@ -163,10 +162,9 @@ cyborg_public_endpoint: "{{ cyborg_external_fqdn | kolla_url(public_protocol, cy
 
 cyborg_logging_debug: "{{ openstack_logging_debug }}"
 
-cyborg_keystone_user: "cyborg"
+cyborg_keystone_user: cyborg
 
 openstack_cyborg_auth: "{{ openstack_auth }}"
-
 
 ####################
 # Notifications
@@ -181,15 +179,15 @@ cyborg_enabled_notification_topics: "{{ cyborg_notification_topics | selectattr(
 # Keystone
 ####################
 cyborg_ks_services:
-  - name: "cyborg"
-    type: "accelerator"
-    description: "Acceleration Service"
+  - name: cyborg
+    type: accelerator
+    description: Acceleration Service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ cyborg_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ cyborg_public_endpoint }}'}
+      - { interface: internal, url: "{{ cyborg_internal_endpoint }}" }
+      - { interface: public, url: "{{ cyborg_public_endpoint }}" }
 
 cyborg_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ cyborg_keystone_user }}"
     password: "{{ cyborg_keystone_password }}"
-    role: "admin"
+    role: admin

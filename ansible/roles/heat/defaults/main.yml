@@ -11,23 +11,23 @@ heat_services:
     haproxy:
       heat_api:
         enabled: "{{ enable_heat }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ heat_api_port }}"
         listen_port: "{{ heat_api_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       heat_api_external:
         enabled: "{{ enable_heat }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ heat_external_fqdn }}"
         port: "{{ heat_api_public_port }}"
         listen_port: "{{ heat_api_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   heat-api-cfn:
     container_name: heat_api_cfn
     group: heat-api-cfn
@@ -39,23 +39,23 @@ heat_services:
     haproxy:
       heat_api_cfn:
         enabled: "{{ enable_heat }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ heat_api_cfn_port }}"
         listen_port: "{{ heat_api_cfn_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       heat_api_cfn_external:
         enabled: "{{ enable_heat }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ heat_cfn_external_fqdn }}"
         port: "{{ heat_api_cfn_public_port }}"
         listen_port: "{{ heat_api_cfn_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   heat-engine:
     container_name: heat_engine
     group: heat-engine
@@ -69,13 +69,13 @@ heat_services:
 # Config Validate
 ####################
 heat_config_validation:
-  - generator: "/heat/config-generator.conf"
-    config: "/etc/heat/heat.conf"
+  - generator: /heat/config-generator.conf
+    config: /etc/heat/heat.conf
 
 ####################
 # Database
 ####################
-heat_database_name: "heat"
+heat_database_name: heat
 heat_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}heat{% endif %}"
 heat_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -91,7 +91,6 @@ heat_database_shard:
   rules:
     - schema: "{{ heat_database_name }}"
       shard_id: "{{ heat_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -118,7 +117,10 @@ heat_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 heat_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 heat_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-heat_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ heat_api_listen_port }}"]
+heat_api_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ heat_api_listen_port
+    }}
 heat_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 heat_api_healthcheck:
   interval: "{{ heat_api_healthcheck_interval }}"
@@ -131,7 +133,10 @@ heat_api_cfn_enable_healthchecks: "{{ enable_container_healthchecks }}"
 heat_api_cfn_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 heat_api_cfn_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_api_cfn_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-heat_api_cfn_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ heat_api_cfn_listen_port }}"]
+heat_api_cfn_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl {{ 'https' if heat_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ heat_api_cfn_listen_port
+    }}
 heat_api_cfn_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 heat_api_cfn_healthcheck:
   interval: "{{ heat_api_cfn_healthcheck_interval }}"
@@ -144,7 +149,7 @@ heat_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
 heat_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 heat_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 heat_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-heat_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port heat-engine {{ om_rpc_port }}"]
+heat_engine_healthcheck_test: [CMD-SHELL, "healthcheck_port heat-engine {{ om_rpc_port }}"]
 heat_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 heat_engine_healthcheck:
   interval: "{{ heat_engine_healthcheck_interval }}"
@@ -155,24 +160,24 @@ heat_engine_healthcheck:
 
 heat_api_default_volumes:
   - "{{ node_config_directory }}/heat-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/heat:/dev-mode/heat' if heat_dev_mode | bool else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 heat_api_cfn_default_volumes:
   - "{{ node_config_directory }}/heat-api-cfn/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/heat:/dev-mode/heat' if heat_dev_mode | bool else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 heat_engine_default_volumes:
   - "{{ node_config_directory }}/heat-engine/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/heat:/dev-mode/heat' if heat_dev_mode | bool else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
 
 heat_extra_volumes: "{{ default_extra_volumes }}"
@@ -191,9 +196,9 @@ heat_cfn_public_endpoint: "{{ heat_cfn_public_base_endpoint }}/v1"
 
 heat_logging_debug: "{{ openstack_logging_debug }}"
 
-heat_keystone_user: "heat"
-heat_stack_user_role: "heat_stack_user"
-heat_stack_owner_role: "heat_stack_owner"
+heat_keystone_user: heat
+heat_stack_user_role: heat_stack_user
+heat_stack_owner_role: heat_stack_owner
 
 openstack_heat_auth: "{{ openstack_auth }}"
 
@@ -222,24 +227,24 @@ heat_enabled_notification_topics: "{{ heat_notification_topics | selectattr('ena
 # Keystone
 ####################
 heat_ks_services:
-  - name: "heat"
-    type: "orchestration"
-    description: "Orchestration"
+  - name: heat
+    type: orchestration
+    description: Orchestration
     endpoints:
-      - {'interface': 'internal', 'url': '{{ heat_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ heat_public_endpoint }}'}
-  - name: "heat-cfn"
-    type: "cloudformation"
-    description: "Orchestration"
+      - { interface: internal, url: "{{ heat_internal_endpoint }}" }
+      - { interface: public, url: "{{ heat_public_endpoint }}" }
+  - name: heat-cfn
+    type: cloudformation
+    description: Orchestration
     endpoints:
-      - {'interface': 'internal', 'url': '{{ heat_cfn_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ heat_cfn_public_endpoint }}'}
+      - { interface: internal, url: "{{ heat_cfn_internal_endpoint }}" }
+      - { interface: public, url: "{{ heat_cfn_public_endpoint }}" }
 
 heat_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ heat_keystone_user }}"
     password: "{{ heat_keystone_password }}"
-    role: "admin"
+    role: admin
 
 heat_ks_roles:
   - "{{ heat_stack_owner_role }}"

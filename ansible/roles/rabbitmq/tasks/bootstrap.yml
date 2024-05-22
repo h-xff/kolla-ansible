@@ -2,20 +2,20 @@
 - name: Creating rabbitmq volume
   become: true
   kolla_container:
-    action: "create_volume"
+    action: create_volume
     common_options: "{{ docker_common_options }}"
     name: "{{ project_name }}"
   register: rabbitmq_volume
 
-- name: Running RabbitMQ bootstrap container
+- name: Running RabbitMQ bootstrap container  # noqa no-handler
   vars:
-    service_name: "rabbitmq"
+    service_name: rabbitmq
     service: "{{ rabbitmq_services[service_name] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment: "{{ service.bootstrap_environment }}"
     image: "{{ service.image }}"
     labels:

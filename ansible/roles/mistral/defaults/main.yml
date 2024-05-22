@@ -11,21 +11,21 @@ mistral_services:
     haproxy:
       mistral_api:
         enabled: "{{ enable_mistral }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ mistral_api_port }}"
         listen_port: "{{ mistral_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       mistral_api_external:
         enabled: "{{ enable_mistral }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ mistral_external_fqdn }}"
         port: "{{ mistral_api_public_port }}"
         listen_port: "{{ mistral_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   mistral-engine:
     container_name: mistral_engine
     group: mistral-engine
@@ -55,13 +55,13 @@ mistral_services:
 # Config Validate
 ####################
 mistral_config_validation:
-  - generator: "/mistral/tools/config/config-generator.mistral.conf"
-    config: "/etc/mistral/mistral.conf"
+  - generator: /mistral/tools/config/config-generator.mistral.conf
+    config: /etc/mistral/mistral.conf
 
 ####################
 # Database
 ####################
-mistral_database_name: "mistral"
+mistral_database_name: mistral
 mistral_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}mistral{% endif %}"
 mistral_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -77,7 +77,6 @@ mistral_database_shard:
   rules:
     - schema: "{{ mistral_database_name }}"
       shard_id: "{{ mistral_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -109,7 +108,7 @@ mistral_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 mistral_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 mistral_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 mistral_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-mistral_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ mistral_api_port }}"]
+mistral_api_healthcheck_test: [CMD-SHELL, "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ mistral_api_port }}"]
 mistral_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 mistral_api_healthcheck:
   interval: "{{ mistral_api_healthcheck_interval }}"
@@ -122,7 +121,7 @@ mistral_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
 mistral_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 mistral_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 mistral_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-mistral_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port mistral-server {{ om_rpc_port }}"]
+mistral_engine_healthcheck_test: [CMD-SHELL, "healthcheck_port mistral-server {{ om_rpc_port }}"]
 mistral_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 mistral_engine_healthcheck:
   interval: "{{ mistral_engine_healthcheck_interval }}"
@@ -135,7 +134,7 @@ mistral_event_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
 mistral_event_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 mistral_event_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 mistral_event_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-mistral_event_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port mistral-server {{ om_rpc_port }}"]
+mistral_event_engine_healthcheck_test: [CMD-SHELL, "healthcheck_port mistral-server {{ om_rpc_port }}"]
 mistral_event_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 mistral_event_engine_healthcheck:
   interval: "{{ mistral_event_engine_healthcheck_interval }}"
@@ -148,7 +147,7 @@ mistral_executor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 mistral_executor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 mistral_executor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 mistral_executor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-mistral_executor_healthcheck_test: ["CMD-SHELL", "healthcheck_port mistral-server {{ om_rpc_port }}"]
+mistral_executor_healthcheck_test: [CMD-SHELL, "healthcheck_port mistral-server {{ om_rpc_port }}"]
 mistral_executor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 mistral_executor_healthcheck:
   interval: "{{ mistral_executor_healthcheck_interval }}"
@@ -159,30 +158,30 @@ mistral_executor_healthcheck:
 
 mistral_engine_default_volumes:
   - "{{ node_config_directory }}/mistral-engine/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/mistral:/dev-mode/mistral' if mistral_dev_mode | bool else '' }}"
 mistral_event_engine_default_volumes:
   - "{{ node_config_directory }}/mistral-event-engine/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/mistral:/dev-mode/mistral' if mistral_dev_mode | bool else '' }}"
 mistral_executor_default_volumes:
   - "{{ node_config_directory }}/mistral-executor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/mistral:/dev-mode/mistral' if mistral_dev_mode | bool else '' }}"
 mistral_api_default_volumes:
   - "{{ node_config_directory }}/mistral-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/mistral:/dev-mode/mistral' if mistral_dev_mode | bool else '' }}"
 
@@ -200,7 +199,7 @@ mistral_public_endpoint: "{{ mistral_public_base_endpoint }}/v2"
 
 mistral_logging_debug: "{{ openstack_logging_debug }}"
 
-mistral_keystone_user: "mistral"
+mistral_keystone_user: mistral
 
 openstack_mistral_auth: "{{ openstack_auth }}"
 
@@ -213,7 +212,6 @@ mistral_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 mistral_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 mistral_dev_mode: "{{ kolla_dev_mode }}"
 mistral_source_version: "{{ kolla_source_version }}"
-
 
 ####################
 # Notifications
@@ -228,15 +226,15 @@ mistral_enabled_notification_topics: "{{ mistral_notification_topics | selectatt
 # Keystone
 ####################
 mistral_ks_services:
-  - name: "mistral"
-    type: "workflowv2"
-    description: "Openstack Workflow"
+  - name: mistral
+    type: workflowv2
+    description: Openstack Workflow
     endpoints:
-      - {'interface': 'internal', 'url': '{{ mistral_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ mistral_public_endpoint }}'}
+      - { interface: internal, url: "{{ mistral_internal_endpoint }}" }
+      - { interface: public, url: "{{ mistral_public_endpoint }}" }
 
 mistral_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ mistral_keystone_user }}"
     password: "{{ mistral_keystone_password }}"
-    role: "admin"
+    role: admin

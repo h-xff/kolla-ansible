@@ -23,12 +23,14 @@
     managed_network_broadcast_address: "{{ managed_network_cidr | ipaddr('broadcast') }}"
   command: ip address add {{ managed_network_cidr }} broadcast {{ managed_network_broadcast_address }} dev {{ managed_interface_name }}
   when: managed_network_address_family == 'ipv4'
+  changed_when: true
 
 # NOTE(yoctozepto): IPv6 has no broadcast address, let's not create confusion by setting it
 - name: Add IPv6 address for managed network
   become: true
   command: ip address add {{ managed_interface_address }}/{{ managed_network_prefix_length }} dev {{ managed_interface_name }}
   when: managed_network_address_family == 'ipv6'
+  changed_when: true
 
 - name: Accept traffic on the managed network (IN)
   become: true
@@ -64,6 +66,7 @@
   delay: 2
   when:
     - managed_network_address_family == 'ipv6'
+  changed_when: true
 
 - name: Ping across the managed network
   become: true
@@ -71,3 +74,4 @@
     ping_command: "{{ 'ping' if managed_network_address_family == 'ipv4' else 'ping6' }}"
   command: "{{ ping_command }} -c1 {{ hostvars[item].managed_interface_address }}"
   with_inventory_hostnames: all
+  changed_when: false

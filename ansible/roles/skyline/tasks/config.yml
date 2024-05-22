@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -34,7 +34,7 @@
   when: service | service_enabled_and_mapped_to_host
   with_first_found:
     - "{{ node_custom_config }}/skyline/gunicorn.py"
-    - "gunicorn.py.j2"
+    - gunicorn.py.j2
 
 - name: Copying over nginx.conf files for services
   vars:
@@ -47,7 +47,7 @@
   when: service | service_enabled_and_mapped_to_host
   with_first_found:
     - "{{ node_custom_config }}/skyline/nginx.conf"
-    - "nginx.conf.j2"
+    - nginx.conf.j2
 
 - name: Copying over config.json files for services
   template:
@@ -64,7 +64,7 @@
   copy:
     src: "{{ node_custom_config }}/skyline/logos/{{ item }}"
     dest: "{{ node_config_directory }}/skyline-console/logos/"
-    mode: 0660
+    mode: "0660"
   when:
     - service | service_enabled_and_mapped_to_host
     - skyline_custom_logos | length > 0

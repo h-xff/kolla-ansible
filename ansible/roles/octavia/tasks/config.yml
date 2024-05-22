@@ -5,7 +5,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -16,7 +16,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: octavia_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -64,7 +64,7 @@
   with_first_found:
     - "{{ node_custom_config }}/octavia/{{ inventory_hostname }}/octavia-wsgi.conf"
     - "{{ node_custom_config }}/octavia/octavia-wsgi.conf"
-    - "octavia-wsgi.conf.j2"
+    - octavia-wsgi.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over octavia.conf
@@ -82,16 +82,22 @@
   become: true
   with_dict: "{{ octavia_services | select_services_enabled_and_mapped_to_host }}"
 
-- block:
-
+- when: "'amphora' in octavia_provider_drivers"
+  vars:
+    octavia_amphora_keys:
+      - client.cert-and-key.pem
+      - client_ca.cert.pem
+      - server_ca.cert.pem
+      - server_ca.key.pem
+  block:
     - name: Copying over Octavia SSH key
       template:
-        src: "octavia-ssh-key.j2"
+        src: octavia-ssh-key.j2
         dest: "{{ node_config_directory }}/octavia-worker/{{ octavia_amp_ssh_key_name }}"
         owner: "{{ config_owner_user }}"
         group: "{{ config_owner_group }}"
         mode: "0400"
-      become: True
+      become: true
       when:
         - inventory_hostname in groups[octavia_services['octavia-worker']['group']]
         - octavia_auto_configure | bool
@@ -128,11 +134,3 @@
       become: true
       when: service | service_enabled_and_mapped_to_host
       with_items: "{{ octavia_amphora_keys }}"
-
-  when: "'amphora' in octavia_provider_drivers"
-  vars:
-    octavia_amphora_keys:
-      - client.cert-and-key.pem
-      - client_ca.cert.pem
-      - server_ca.cert.pem
-      - server_ca.key.pem

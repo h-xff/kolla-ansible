@@ -1,9 +1,10 @@
 ---
 - name: Add new member to etcd cluster
   vars:
-    service_name: "etcd"
+    service_name: etcd
     service: "{{ etcd_services[service_name] }}"
   become: true
+  changed_when: true
   command: >-
     {{ kolla_container_engine }} exec {{ service.container_name }}
     etcdctl member add {{ ansible_facts.hostname }}
@@ -12,11 +13,11 @@
 
 - name: Bootstrapping etcd containers
   vars:
-    service_name: "etcd"
+    service_name: etcd
     service: "{{ etcd_services[service_name] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
     environment: "{{ etcd_base_environment | combine(etcd_bootstrap_service_environment) }}"
     image: "{{ service.image }}"

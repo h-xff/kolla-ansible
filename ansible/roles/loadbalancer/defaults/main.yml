@@ -5,7 +5,7 @@ loadbalancer_services:
     group: loadbalancer
     enabled: true
     image: "{{ haproxy_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ haproxy_default_volumes + haproxy_extra_volumes }}"
     dimensions: "{{ haproxy_dimensions }}"
     healthcheck: "{{ haproxy_healthcheck }}"
@@ -14,7 +14,7 @@ loadbalancer_services:
     group: loadbalancer
     enabled: "{{ enable_proxysql | bool }}"
     image: "{{ proxysql_image_full }}"
-    privileged: False
+    privileged: false
     volumes: "{{ proxysql_default_volumes + proxysql_extra_volumes }}"
     dimensions: "{{ proxysql_dimensions }}"
     healthcheck: "{{ proxysql_healthcheck }}"
@@ -23,18 +23,17 @@ loadbalancer_services:
     group: loadbalancer
     enabled: "{{ enable_keepalived | bool }}"
     image: "{{ keepalived_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ keepalived_default_volumes + keepalived_extra_volumes }}"
     dimensions: "{{ keepalived_dimensions }}"
   haproxy-ssh:
-    container_name: "haproxy_ssh"
+    container_name: haproxy_ssh
     group: loadbalancer
     enabled: "{{ enable_letsencrypt | bool }}"
     image: "{{ haproxy_ssh_image_full }}"
     volumes: "{{ haproxy_ssh_default_volumes }}"
     dimensions: "{{ haproxy_ssh_dimensions }}"
     healthcheck: "{{ haproxy_ssh_healthcheck }}"
-
 
 ####################
 # Docker
@@ -56,10 +55,10 @@ haproxy_ssh_tag: "{{ haproxy_tag }}"
 haproxy_ssh_image_full: "{{ haproxy_ssh_image }}:{{ haproxy_ssh_tag }}"
 
 syslog_server: "{{ api_interface_address }}"
-syslog_haproxy_facility: "local1"
+syslog_haproxy_facility: local1
 
 # Traffic mode. Valid options are [ multicast, unicast ]
-keepalived_traffic_mode: "multicast"
+keepalived_traffic_mode: multicast
 
 # Extended global configuration, optimization options.
 haproxy_max_connections: 40000
@@ -77,7 +76,7 @@ haproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 haproxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 haproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 haproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-haproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ haproxy_monitor_port }}"]
+haproxy_healthcheck_test: [CMD-SHELL, "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ haproxy_monitor_port }}"]
 haproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 haproxy_healthcheck:
   interval: "{{ haproxy_healthcheck_interval }}"
@@ -90,7 +89,7 @@ proxysql_enable_healthchecks: "{{ enable_container_healthchecks }}"
 proxysql_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 proxysql_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 proxysql_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-proxysql_healthcheck_test: ["CMD-SHELL", "healthcheck_listen proxysql {{ proxysql_admin_port }}"]
+proxysql_healthcheck_test: [CMD-SHELL, "healthcheck_listen proxysql {{ proxysql_admin_port }}"]
 proxysql_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 proxysql_healthcheck:
   interval: "{{ proxysql_healthcheck_interval }}"
@@ -103,7 +102,7 @@ haproxy_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
 haproxy_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 haproxy_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 haproxy_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-haproxy_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ haproxy_ssh_port }}"]
+haproxy_ssh_healthcheck_test: [CMD-SHELL, "healthcheck_listen sshd {{ haproxy_ssh_port }}"]
 haproxy_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 haproxy_ssh_healthcheck:
   interval: "{{ haproxy_ssh_healthcheck_interval }}"
@@ -112,33 +111,32 @@ haproxy_ssh_healthcheck:
   test: "{% if haproxy_ssh_enable_healthchecks | bool %}{{ haproxy_ssh_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ haproxy_ssh_healthcheck_timeout }}"
 
-
 haproxy_default_volumes:
   - "{{ node_config_directory }}/haproxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "haproxy_socket:/var/lib/kolla/haproxy/"
-  - "letsencrypt_certificates:/etc/haproxy/certificates"
+  - haproxy_socket:/var/lib/kolla/haproxy/
+  - letsencrypt_certificates:/etc/haproxy/certificates
 
 proxysql_default_volumes:
   - "{{ node_config_directory }}/proxysql/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
-  - "proxysql:/var/lib/proxysql/"
-  - "proxysql_socket:/var/lib/kolla/proxysql/"
+  - kolla_logs:/var/log/kolla/
+  - proxysql:/var/lib/proxysql/
+  - proxysql_socket:/var/lib/kolla/proxysql/
 keepalived_default_volumes:
   - "{{ node_config_directory }}/keepalived/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
+  - /lib/modules:/lib/modules:ro
   - "{{ 'haproxy_socket:/var/lib/kolla/haproxy/' if enable_haproxy | bool else '' }}"
   - "{{ 'proxysql_socket:/var/lib/kolla/proxysql/' if enable_proxysql | bool else '' }}"
 haproxy_ssh_default_volumes:
   - "{{ node_config_directory }}/haproxy-ssh/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "haproxy_socket:/var/lib/kolla/haproxy/"
+  - haproxy_socket:/var/lib/kolla/haproxy/
   - "{{ 'letsencrypt:/etc/letsencrypt' if enable_letsencrypt | bool else omit }}"
   - "{{ 'letsencrypt_certificates:/etc/haproxy/certificates' if enable_letsencrypt | bool else omit }}"
 
@@ -159,48 +157,49 @@ proxysql_max_connections: 40000
 # The maximum number of connections to mariadb backends.
 proxysql_backend_max_connections: 10000
 proxysql_backend_max_replication_lag: "0"
-proxysql_admin_user: "kolla-admin"
-proxysql_stats_user: "kolla-stats"
+proxysql_admin_user: kolla-admin
+proxysql_stats_user: kolla-stats
 
 # Proxysql prometheus exporter
 proxysql_prometheus_exporter_memory_metrics_interval: "60"
 
 # Default timeout values
-haproxy_http_request_timeout: "10s"
-haproxy_http_keep_alive_timeout: "10s"
-haproxy_queue_timeout: "1m"
-haproxy_connect_timeout: "10s"
-haproxy_client_timeout: "1m"
-haproxy_server_timeout: "1m"
-haproxy_check_timeout: "10s"
+haproxy_http_request_timeout: 10s
+haproxy_http_keep_alive_timeout: 10s
+haproxy_queue_timeout: 1m
+haproxy_connect_timeout: 10s
+haproxy_client_timeout: 1m
+haproxy_server_timeout: 1m
+haproxy_check_timeout: 10s
 
 # Check http://www.haproxy.org/download/1.5/doc/configuration.txt for available options
-haproxy_defaults_balance: "roundrobin"
+haproxy_defaults_balance: roundrobin
 
 # Avoid TCP connections refusing to die after VIP switch
 # https://bugs.launchpad.net/kolla-ansible/+bug/1917068
-haproxy_host_ipv4_tcp_retries2: "KOLLA_UNSET"
+haproxy_host_ipv4_tcp_retries2: KOLLA_UNSET
 
 # HAProxy socket admin permissions enable
 haproxy_socket_level_admin: "{{ enable_letsencrypt | bool }}"
-kolla_externally_managed_cert: False
+kolla_externally_managed_cert: false
 
 # Allow to disable keepalived tracking script (e.g. for single node environments
 # where this proves problematic in some cases)
-keepalived_track_script_enabled: True
+keepalived_track_script_enabled: true
 
 # Default backend for single external frontend (for missing mappings)
-haproxy_external_single_frontend_default_backend: "horizon_external_back"
+haproxy_external_single_frontend_default_backend: horizon_external_back
 
 haproxy_external_single_frontend_public_port: "443"
 
 haproxy_external_single_frontend_options:
   - option httplog
   - option forwardfor
-  - "timeout client {{ haproxy_glance_api_client_timeout }}"
+  - timeout client {{ haproxy_glance_api_client_timeout }}
 
-haproxy_glance_api_client_timeout: "6h"
-loadbalancer_copy_certs: "{{ kolla_copy_ca_into_containers | bool or kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool or kolla_enable_tls_backend | bool or database_enable_tls_internal | bool or database_enable_tls_backend | bool }}"
+haproxy_glance_api_client_timeout: 6h
+loadbalancer_copy_certs: "{{ kolla_copy_ca_into_containers | bool or kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool or kolla_enable_tls_backend
+  | bool or database_enable_tls_internal | bool or database_enable_tls_backend | bool }}"
 
 ################
 # ProxySQL

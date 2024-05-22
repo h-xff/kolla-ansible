@@ -62,7 +62,7 @@
 - name: Check if all rabbit hostnames are resolvable
   vars:
     nss_database: "{{ 'ahostsv4' if api_address_family == 'ipv4' else 'ahostsv6' }}"
-  command: "getent {{ nss_database }} {{ hostvars[item].ansible_facts.hostname }}"
+  command: getent {{ nss_database }} {{ hostvars[item].ansible_facts.hostname }}
   changed_when: false
   check_mode: false
   register: rabbitmq_hostnames
@@ -105,7 +105,12 @@
     - not kolla_externally_managed_cert | bool
     - rabbitmq_enable_tls | bool
 
-- block:
+- run_once: true
+  when:
+    - container_facts.containers['rabbitmq'] is defined
+    - om_enable_rabbitmq_high_availability | bool
+  tags: rabbitmq-ha-precheck
+  block:
     - name: List RabbitMQ policies
       become: true
       command: "{{ kolla_container_engine }} exec rabbitmq rabbitmqctl list_policies --silent"
@@ -123,13 +128,11 @@
           Note that this process may take several hours on larger systems, and may cause a degradation in performance at large scale.
           If you do not wish to enable this feature, set om_enable_rabbitmq_high_availability to False.
 
-  run_once: true
+- run_once: true
   when:
     - container_facts.containers['rabbitmq'] is defined
-    - om_enable_rabbitmq_high_availability | bool
-  tags: rabbitmq-ha-precheck
-
-- block:
+    - om_enable_rabbitmq_quorum_queues | bool
+  block:
     - name: List RabbitMQ queues
       become: true
       command: "{{ kolla_container_engine }} exec rabbitmq rabbitmqctl list_queues --silent name type --formatter json"
@@ -151,9 +154,3 @@
         label: "{{ item.name }}"
       # TODO(mattcress): remove skipping reply and fanout once https://review.opendev.org/c/openstack/oslo.messaging/+/888479 is merged.
       when: not (item.name is search('reply_') or item.name is search('_fanout_'))
-
-  run_once: true
-  when:
-    - container_facts.containers['rabbitmq'] is defined
-    - om_enable_rabbitmq_quorum_queues | bool
-  tags: rabbitmq-ha-precheck

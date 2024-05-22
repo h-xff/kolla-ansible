@@ -1,5 +1,5 @@
 ---
-libnetwork_project_name: "kuryr-libnetwork"
+libnetwork_project_name: kuryr-libnetwork
 
 # NOTE(huikang, apuimedo): when you request a driver in a docker operation, such
 # as docker network create, docker searches /usr/lib/docker or /etc/docker
@@ -11,9 +11,9 @@ kuryr_services:
   kuryr:
     container_name: kuryr
     group: compute
-    enabled: True
+    enabled: true
     image: "{{ kuryr_image_full }}"
-    privileged: True
+    privileged: true
     cap_add:
       - NET_ADMIN
     volumes: "{{ kuryr_default_volumes + kuryr_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
@@ -24,8 +24,8 @@ kuryr_services:
 # Config Validate
 ####################
 kuryr_config_validation:
-  - generator: "/kuryr/etc/kuryr-config-generator.conf"
-    config: "/etc/kuryr/kuryr.conf"
+  - generator: /kuryr/etc/kuryr-config-generator.conf
+    config: /etc/kuryr/kuryr.conf
 
 ####################
 # Docker
@@ -38,7 +38,7 @@ kuryr_enable_healthchecks: "{{ enable_container_healthchecks }}"
 kuryr_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 kuryr_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 kuryr_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-kuryr_healthcheck_test: ["CMD-SHELL", "healthcheck_listen kuryr-server {{ kuryr_port }}"]
+kuryr_healthcheck_test: [CMD-SHELL, "healthcheck_listen kuryr-server {{ kuryr_port }}"]
 kuryr_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 kuryr_healthcheck:
   interval: "{{ kuryr_healthcheck_interval }}"
@@ -49,14 +49,14 @@ kuryr_healthcheck:
 
 kuryr_default_volumes:
   - "{{ node_config_directory }}/kuryr/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}"
-  - "/usr/lib/docker:/usr/lib/docker"
+  - /lib/modules:/lib/modules:ro
+  - /run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}
+  - /usr/lib/docker:/usr/lib/docker
   - "{{ kolla_dev_repos_directory ~ '/kuryr:/dev-mode/kuryr' if kuryr_dev_mode | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/kuryr-libnetwork:/dev-mode/kuryr-libnetwork' if kuryr_dev_mode | bool else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 
 kuryr_extra_volumes: "{{ default_extra_volumes }}"
 
@@ -65,10 +65,9 @@ kuryr_extra_volumes: "{{ default_extra_volumes }}"
 ####################
 kuryr_logging_debug: "{{ openstack_logging_debug }}"
 
-kuryr_keystone_user: "kuryr"
+kuryr_keystone_user: kuryr
 
 openstack_kuryr_auth: "{{ openstack_auth }}"
-
 
 ####################
 # Kolla
@@ -84,10 +83,10 @@ kuryr_source_version: "{{ kolla_source_version }}"
 # Keystone
 ####################
 kuryr_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ kuryr_keystone_user }}"
     password: "{{ kuryr_keystone_password }}"
-    role: "admin"
+    role: admin
 
 ###########
 # Endpoints
