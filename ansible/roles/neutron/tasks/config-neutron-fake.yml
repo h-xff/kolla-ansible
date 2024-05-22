@@ -3,8 +3,8 @@
   become: true
   file:
     path: "{{ node_config_directory }}/neutron-openvswitch-agent-fake-{{ item }}"
-    state: "directory"
-    recurse: yes
+    state: directory
+    recurse: true
     mode: "0770"
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
   when: inventory_hostname in groups['compute']
@@ -12,7 +12,7 @@
 - name: Copying over config.json files for services
   become: true
   template:
-    src: "neutron-openvswitch-agent.json.j2"
+    src: neutron-openvswitch-agent.json.j2
     dest: "{{ node_config_directory }}/neutron-openvswitch-agent-fake-{{ item }}/config.json"
     mode: "0660"
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
@@ -65,7 +65,7 @@
     neutron_openvswitch_agent: "{{ neutron_services['neutron-openvswitch-agent'] }}"
   become: true
   kolla_container:
-    action: "compare_container"
+    action: compare_container
     common_options: "{{ docker_common_options }}"
     name: "{{ neutron_openvswitch_agent.container_name }}"
     image: "{{ neutron_openvswitch_agent.image }}"
@@ -76,7 +76,7 @@
     - enable_nova_fake | bool
     - neutron_plugin_agent == "openvswitch"
     - inventory_hostname in groups["compute"]
-  with_sequence: "start=1 end={{ num_nova_fake_per_node }}"
+  with_sequence: start=1 end={{ num_nova_fake_per_node }}
   notify:
     - Restart fake neutron-openvswitch-agent container
 
@@ -84,7 +84,7 @@
   become: true
   file:
     path: "{{ node_config_directory }}/neutron-openvswitch-agent-fake-{{ item }}"
-    recurse: yes
+    recurse: true
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
   when: inventory_hostname in groups['compute']

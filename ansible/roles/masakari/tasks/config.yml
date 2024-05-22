@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -13,7 +13,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: masakari_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -92,7 +92,7 @@
   vars:
     service: "{{ masakari_services['masakari-api'] }}"
   template:
-    src: "wsgi-masakari.conf.j2"
+    src: wsgi-masakari.conf.j2
     dest: "{{ node_config_directory }}/masakari-api/wsgi-masakari.conf"
     mode: "0660"
   become: true
@@ -123,4 +123,4 @@
     - libvirt_enable_sasl | bool
     - service | service_enabled_and_mapped_to_host
   with_items:
-    - { src: "auth.conf.j2", dest: "auth.conf", service: "masakari-instancemonitor" }
+    - { src: auth.conf.j2, dest: auth.conf, service: masakari-instancemonitor }

@@ -14,13 +14,13 @@
       value: "{{ item.value }}"
       state: "{{ item.state | default('present') }}"
   loop:
-    - { col: "external_ids", name: "system-id", value: "{{ openvswitch_system_id }}" }
-    - { col: "external_ids", name: "hostname", value: "{{ openvswitch_hostname }}" }
-    - { col: "other_config", name: "hw-offload", value: true, state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}" }
+    - { col: external_ids, name: system-id, value: "{{ openvswitch_system_id }}" }
+    - { col: external_ids, name: hostname, value: "{{ openvswitch_hostname }}" }
+    - { col: other_config, name: hw-offload, value: true, state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}" }
   when:
     - openvswitch_services['openvswitch-vswitchd'].host_in_groups | bool
   notify:
-    - "Restart openvswitch-vswitchd container"
+    - Restart openvswitch-vswitchd container
 
 - name: Ensuring OVS bridge is properly setup
   become: true
@@ -33,8 +33,7 @@
       fail_mode: standalone
   loop: "{{ neutron_bridge_name.split(',') }}"
   when:
-    - inventory_hostname in groups["network"]
-      or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
+    - inventory_hostname in groups["network"] or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
 
 - name: Ensuring OVS ports are properly setup
   become: true
@@ -49,5 +48,4 @@
     - "{{ neutron_bridge_name.split(',') }}"
     - "{{ neutron_external_interface.split(',') }}"
   when:
-    - inventory_hostname in groups["network"]
-      or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )
+    - inventory_hostname in groups["network"] or (inventory_hostname in groups["compute"] and computes_need_external_bridge | bool )

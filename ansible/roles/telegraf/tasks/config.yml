@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}/config"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -15,7 +15,7 @@
 
 - name: Copying over default config.json files
   template:
-    src: "telegraf.json.j2"
+    src: telegraf.json.j2
     dest: "{{ node_config_directory }}/telegraf/config.json"
     mode: "0660"
   become: true
@@ -33,7 +33,7 @@
   with_first_found:
     - "{{ node_custom_config }}/telegraf/{{ inventory_hostname }}/telegraf.conf"
     - "{{ node_custom_config }}/telegraf/telegraf.conf"
-    - "telegraf.conf.j2"
+    - telegraf.conf.j2
 
 - name: Copying over telegraf plugin files
   vars:

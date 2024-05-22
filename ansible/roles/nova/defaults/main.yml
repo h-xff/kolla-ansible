@@ -1,75 +1,75 @@
 ---
 nova_services:
   nova-api:
-    container_name: "nova_api"
-    group: "nova-api"
+    container_name: nova_api
+    group: nova-api
     image: "{{ nova_api_image_full }}"
-    enabled: True
-    privileged: True
+    enabled: true
+    privileged: true
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
-    wsgi: "nova.wsgi.osapi_compute:application"
+    wsgi: nova.wsgi.osapi_compute:application
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ nova_api_port }}"
         listen_port: "{{ nova_api_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       nova_api_external:
         enabled: "{{ enable_nova }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ nova_external_fqdn }}"
         port: "{{ nova_api_public_port }}"
         listen_port: "{{ nova_api_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   nova-metadata:
-    container_name: "nova_metadata"
-    group: "nova-metadata"
+    container_name: nova_metadata
+    group: nova-metadata
     image: "{{ nova_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ nova_metadata_default_volumes + nova_metadata_extra_volumes }}"
     dimensions: "{{ nova_metadata_dimensions }}"
     healthcheck: "{{ nova_metadata_healthcheck }}"
-    wsgi: "nova.wsgi.metadata:application"
+    wsgi: nova.wsgi.metadata:application
     haproxy:
       nova_metadata:
         enabled: "{{ enable_nova }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ nova_metadata_port }}"
         listen_port: "{{ nova_metadata_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       nova_metadata_external:
         enabled: "{{ nova_enable_external_metadata }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ nova_metadata_external_fqdn }}"
         port: "{{ nova_metadata_port }}"
         listen_port: "{{ nova_metadata_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   nova-scheduler:
-    container_name: "nova_scheduler"
-    group: "nova-scheduler"
+    container_name: nova_scheduler
+    group: nova-scheduler
     image: "{{ nova_scheduler_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ nova_scheduler_default_volumes + nova_scheduler_extra_volumes }}"
     dimensions: "{{ nova_scheduler_dimensions }}"
     healthcheck: "{{ nova_scheduler_healthcheck }}"
   nova-super-conductor:
-    container_name: "nova_super_conductor"
-    group: "nova-super-conductor"
+    container_name: nova_super_conductor
+    group: nova-super-conductor
     enabled: "{{ enable_cells }}"
     image: "{{ nova_super_conductor_image_full }}"
     volumes: "{{ nova_super_conductor_default_volumes + nova_super_conductor_extra_volumes }}"
@@ -80,14 +80,14 @@ nova_services:
 # Config Validate
 ####################
 nova_config_validation:
-  - generator: "/nova/etc/nova/nova-config-generator.conf"
-    config: "/etc/nova/nova.conf"
+  - generator: /nova/etc/nova/nova-config-generator.conf
+    config: /etc/nova/nova.conf
 
 ####################
 # Database
 ####################
 # These are kept for backwards compatibility, as cell0 references them.
-nova_database_name: "nova"
+nova_database_name: nova
 nova_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
 nova_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -96,7 +96,7 @@ nova_cell0_database_user: "{{ nova_database_user }}"
 nova_cell0_database_address: "{{ nova_database_address }}"
 nova_cell0_database_password: "{{ nova_database_password }}"
 
-nova_api_database_name: "nova_api"
+nova_api_database_name: nova_api
 nova_api_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova_api{% endif %}"
 nova_api_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -117,7 +117,6 @@ nova_database_shard:
       shard_id: "{{ nova_database_shard_id }}"
     - schema: "{{ nova_api_database_name }}"
       shard_id: "{{ nova_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -145,7 +144,10 @@ nova_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_api_listen_port }} "]
+nova_api_healthcheck_test:
+  - CMD-SHELL
+  - "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_api_listen_port
+    }} "
 nova_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_api_healthcheck:
   interval: "{{ nova_api_healthcheck_interval }}"
@@ -158,7 +160,10 @@ nova_metadata_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_metadata_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_metadata_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_metadata_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_metadata_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port }} "]
+nova_metadata_healthcheck_test:
+  - CMD-SHELL
+  - "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port
+    }} "
 nova_metadata_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_metadata_healthcheck:
   interval: "{{ nova_metadata_healthcheck_interval }}"
@@ -171,7 +176,7 @@ nova_scheduler_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_scheduler_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_scheduler_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_scheduler_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_scheduler_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-scheduler {{ om_rpc_port }}"]
+nova_scheduler_healthcheck_test: [CMD-SHELL, "healthcheck_port nova-scheduler {{ om_rpc_port }}"]
 nova_scheduler_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_scheduler_healthcheck:
   interval: "{{ nova_scheduler_healthcheck_interval }}"
@@ -184,7 +189,7 @@ nova_super_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_super_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_super_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_super_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_super_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
+nova_super_conductor_healthcheck_test: [CMD-SHELL, "healthcheck_port nova-conductor {{ om_rpc_port }}"]
 nova_super_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_super_conductor_healthcheck:
   interval: "{{ nova_super_conductor_healthcheck_interval }}"
@@ -195,38 +200,38 @@ nova_super_conductor_healthcheck:
 
 nova_api_default_volumes:
   - "{{ node_config_directory }}/nova-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
-  - "kolla_logs:/var/log/kolla/"
+  - /lib/modules:/lib/modules:ro
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_metadata_default_volumes:
   - "{{ node_config_directory }}/nova-metadata/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_scheduler_default_volumes:
   - "{{ node_config_directory }}/nova-scheduler/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_super_conductor_default_volumes:
   - "{{ node_config_directory }}/nova-super-conductor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 # Used by bootstrapping containers.
 nova_api_bootstrap_default_volumes:
   - "{{ node_config_directory }}/nova-api-bootstrap/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 
 nova_extra_volumes: "{{ default_extra_volumes }}"
@@ -236,7 +241,6 @@ nova_scheduler_extra_volumes: "{{ nova_extra_volumes }}"
 nova_super_conductor_extra_volumes: "{{ nova_extra_volumes }}"
 # Used by bootstrapping containers.
 nova_api_bootstrap_extra_volumes: "{{ nova_extra_volumes }}"
-
 
 ####################
 # OpenStack
@@ -267,30 +271,30 @@ nova_enable_nova_legacy_service: false
 # Keystone
 ####################
 nova_ks_services:
-  - name: "nova_legacy"
-    type: "compute_legacy"
-    description: "OpenStack Compute Service (Legacy 2.0)"
+  - name: nova_legacy
+    type: compute_legacy
+    description: OpenStack Compute Service (Legacy 2.0)
     endpoints:
-      - {'interface': 'internal', 'url': '{{ nova_legacy_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ nova_legacy_public_endpoint }}'}
+      - { interface: internal, url: "{{ nova_legacy_internal_endpoint }}" }
+      - { interface: public, url: "{{ nova_legacy_public_endpoint }}" }
     enabled: "{{ nova_enable_nova_legacy_service | bool }}"
-  - name: "nova"
-    type: "compute"
-    description: "OpenStack Compute Service"
+  - name: nova
+    type: compute
+    description: OpenStack Compute Service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ nova_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ nova_public_endpoint }}'}
+      - { interface: internal, url: "{{ nova_internal_endpoint }}" }
+      - { interface: public, url: "{{ nova_public_endpoint }}" }
 
 nova_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ nova_keystone_user }}"
     password: "{{ nova_keystone_password }}"
-    role: "admin"
+    role: admin
 
 nova_ks_user_roles:
-  - project: "service"
+  - project: service
     user: "{{ nova_keystone_user }}"
-    role: "service"
+    role: service
 
 ####################
 # Notification
@@ -320,4 +324,4 @@ nova_copy_certs: "{{ kolla_copy_ca_into_containers | bool or nova_enable_tls_bac
 ####################
 # WSGI
 ####################
-nova_wsgi_provider: "uwsgi"
+nova_wsgi_provider: uwsgi

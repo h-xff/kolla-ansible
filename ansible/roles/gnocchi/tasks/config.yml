@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -17,7 +17,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: gnocchi_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -63,13 +63,13 @@
   vars:
     service: "{{ gnocchi_services['gnocchi-api'] }}"
   template:
-    src: "wsgi-gnocchi.conf.j2"
+    src: wsgi-gnocchi.conf.j2
     dest: "{{ node_config_directory }}/{{ item }}/wsgi-gnocchi.conf"
     mode: "0660"
   become: true
   when: service | service_enabled_and_mapped_to_host
   with_items:
-    - "gnocchi-api"
+    - gnocchi-api
 
 - name: Copying over existing policy file
   template:

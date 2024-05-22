@@ -2,7 +2,7 @@
 - name: Ensuring gnocchi service ceph config subdir exists
   file:
     path: "{{ node_config_directory }}/{{ item.key }}/ceph"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -31,7 +31,7 @@
   become: true
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    recurse: yes
+    recurse: true
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
   with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"

@@ -1,11 +1,11 @@
 ---
 - name: Restart nova-conductor container
   vars:
-    service_name: "nova-conductor"
+    service_name: nova-conductor
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -18,11 +18,11 @@
 
 - name: Restart nova-novncproxy container
   vars:
-    service_name: "nova-novncproxy"
+    service_name: nova-novncproxy
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -35,11 +35,11 @@
 
 - name: Restart nova-spicehtml5proxy container
   vars:
-    service_name: "nova-spicehtml5proxy"
+    service_name: nova-spicehtml5proxy
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -52,11 +52,11 @@
 
 - name: Restart nova-serialproxy container
   vars:
-    service_name: "nova-serialproxy"
+    service_name: nova-serialproxy
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -69,11 +69,11 @@
 
 - name: Restart nova-ssh container
   vars:
-    service_name: "nova-ssh"
+    service_name: nova-ssh
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -85,12 +85,12 @@
 
 - name: Restart nova-libvirt container
   vars:
-    service_name: "nova-libvirt"
+    service_name: nova-libvirt
     service: "{{ nova_cell_services[service_name] }}"
     nova_libvirt_notify: "{{ ['Checking libvirt container is ready', 'Create libvirt SASL user'] if libvirt_enable_sasl | bool else [] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -107,9 +107,10 @@
   until: restart_nova_libvirt is success
   notify: "{{ nova_libvirt_notify }}"
 
-  # need to wait kolla_set_configs script to overwrite sasl config file
+# need to wait kolla_set_configs script to overwrite sasl config file
 - name: Checking libvirt container is ready
   become: true
+  changed_when: false
   shell:
     cmd: >
       set -o pipefail &&
@@ -142,11 +143,11 @@
 
 - name: Restart nova-compute container
   vars:
-    service_name: "nova-compute"
+    service_name: nova-compute
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     environment: "{{ service.environment }}"
@@ -159,11 +160,11 @@
 
 - name: Restart nova-compute-ironic container
   vars:
-    service_name: "nova-compute-ironic"
+    service_name: nova-compute-ironic
     service: "{{ nova_cell_services[service_name] }}"
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
@@ -177,22 +178,22 @@
 - name: Restart nova-compute-fake containers
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
-    name: "nova_compute_fake_{{ item }}"
+    name: nova_compute_fake_{{ item }}
     image: "{{ nova_compute_image_full }}"
-    privileged: True
+    privileged: true
     volumes:
       - "{{ node_config_directory }}/nova-compute-fake-{{ item }}/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "/lib/modules:/lib/modules:ro"
-      - "/run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}"
-      - "/run/netns:/run/netns:shared"
-      - "/run/lock/nova:/run/lock/nova:shared"
-      - "/run/libvirt:/run/libvirt:shared"
-      - "/run/nova:/run/nova:shared"
-      - "/run/openvswitch:/run/openvswitch:shared"
-      - "kolla_logs:/var/log/kolla/"
+      - /etc/localtime:/etc/localtime:ro
+      - /lib/modules:/lib/modules:ro
+      - /run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}
+      - /run/netns:/run/netns:shared
+      - /run/lock/nova:/run/lock/nova:shared
+      - /run/libvirt:/run/libvirt:shared
+      - /run/nova:/run/nova:shared
+      - /run/openvswitch:/run/openvswitch:shared
+      - kolla_logs:/var/log/kolla/
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
 
 # NOTE(mgoddard): After upgrading nova-compute, services will have an RPC

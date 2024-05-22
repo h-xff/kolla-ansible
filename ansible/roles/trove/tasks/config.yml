@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -12,7 +12,7 @@
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
-  run_once: True
+  run_once: true
   delegate_to: localhost
   register: trove_policy
   with_first_found:
@@ -51,7 +51,7 @@
   with_first_found:
     - "{{ node_custom_config }}/trove/{{ inventory_hostname }}/trove-wsgi.conf"
     - "{{ node_custom_config }}/trove/trove-wsgi.conf"
-    - "trove-wsgi.conf.j2"
+    - trove-wsgi.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over trove-guestagent.conf

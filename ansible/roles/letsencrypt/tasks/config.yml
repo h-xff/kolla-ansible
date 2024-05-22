@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -28,7 +28,7 @@
   with_first_found:
     - "{{ node_custom_config }}/letsencrypt/{{ inventory_hostname }}/letsencrypt-webserver.conf"
     - "{{ node_custom_config }}/letsencrypt/letsencrypt-webserver.conf"
-    - "letsencrypt-webserver.conf.j2"
+    - letsencrypt-webserver.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying files for letsencrypt-lego
@@ -40,9 +40,9 @@
     mode: "0660"
   become: true
   with_items:
-    - { src: "crontab.j2", dest: "crontab" }
-    - { src: "id_rsa.j2", dest: "id_rsa" }
-    - { src: "letsencrypt-lego-run.sh.j2", dest: "letsencrypt-lego-run.sh" }
+    - { src: crontab.j2, dest: crontab }
+    - { src: id_rsa.j2, dest: id_rsa }
+    - { src: letsencrypt-lego-run.sh.j2, dest: letsencrypt-lego-run.sh }
   when: service | service_enabled_and_mapped_to_host
 
 - include_tasks: copy-certs.yml

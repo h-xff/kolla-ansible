@@ -10,7 +10,7 @@ influxdb_services:
     haproxy:
       influxdb_http:
         enabled: "{{ enable_influxdb }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ influxdb_http_port }}"
 
@@ -21,7 +21,7 @@ influxdb_services:
 # Enable the disk based time series index (recommended for all users). For
 # more information see here:
 # https://docs.influxdata.com/influxdb/v1.7/concepts/time-series-index/
-influxdb_enable_tsi: True
+influxdb_enable_tsi: true
 
 ####################
 # Docker
@@ -33,8 +33,8 @@ influxdb_dimensions: "{{ default_container_dimensions }}"
 
 influxdb_default_volumes:
   - "{{ node_config_directory }}/influxdb/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ influxdb_datadir_volume }}:/var/lib/influxdb"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 influxdb_extra_volumes: "{{ default_extra_volumes }}"

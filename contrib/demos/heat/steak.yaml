@@ -20,7 +20,7 @@ parameters:
 
 resources:
   steak_node:
-    type: "OS::Nova::Server"
+    type: OS::Nova::Server
     properties:
       key_name: mykey
       image: cirros
@@ -31,7 +31,7 @@ resources:
             get_resource: steak_node_eth0
 
   steak_node_eth0:
-    type: "OS::Neutron::Port"
+    type: OS::Neutron::Port
     properties:
       network_id:
         get_param: demo_net_id
@@ -40,7 +40,7 @@ resources:
             get_param: demo_subnet_id
 
   steak_node_floating:
-    type: "OS::Neutron::FloatingIP"
+    type: OS::Neutron::FloatingIP
     properties:
       floating_network_id:
         get_param: public_net_id
@@ -49,7 +49,6 @@ resources:
 
 outputs:
   eth0:
-    value: {get_attr: [steak_node_eth0, fixed_ips, 0, ip_address]}
-
+    value: { get_attr: [steak_node_eth0, fixed_ips, 0, ip_address] }
   float:
-    value: {get_attr: [steak_node_floating, floating_ip_address]}
+    value: { get_attr: [steak_node_floating, floating_ip_address] }

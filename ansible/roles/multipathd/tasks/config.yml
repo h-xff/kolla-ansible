@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -28,5 +28,5 @@
   with_first_found:
     - "{{ node_custom_config }}/multipath/{{ inventory_hostname }}/multipath.conf"
     - "{{ node_custom_config }}/multipath.conf"
-    - "multipath.conf.j2"
+    - multipath.conf.j2
   when: service | service_enabled_and_mapped_to_host

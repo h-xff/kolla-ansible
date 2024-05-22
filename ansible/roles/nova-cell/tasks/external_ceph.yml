@@ -31,8 +31,8 @@
 
 - name: Extract nova key from file
   set_fact:
-    nova_cephx_raw_key:
-      "{{ lookup('template', nova_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
+    nova_cephx_raw_key: "{{ lookup('template', nova_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\\
+      s*', '\\1') }}"
   changed_when: false
   when:
     - nova_backend == "rbd"
@@ -40,8 +40,8 @@
 
 - name: Extract cinder key from file
   set_fact:
-    cinder_cephx_raw_key:
-      "{{ lookup('template', cinder_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
+    cinder_cephx_raw_key: "{{ lookup('template', cinder_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\\
+      s*', '\\1') }}"
   changed_when: false
   when:
     - cinder_backend_ceph | bool
@@ -97,17 +97,21 @@
     - service | service_enabled_and_mapped_to_host
     - nova_backend == "rbd"
 
-- block:
+- when:
+    - not enable_nova_libvirt_container | bool
+    - inventory_hostname in groups[nova_cell_compute_group]
+    - nova_backend == "rbd"
+  block:
     - name: Ensure /etc/ceph directory exists (host libvirt)
       vars:
         paths:
           - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/{{ nova_cell_ceph_backend['cluster'] }}.conf"
           - "{{ node_custom_config }}/nova/{{ nova_cell_ceph_backend['cluster'] }}.conf"
       file:
-        path: "/etc/ceph/"
-        state: "directory"
-        owner: "root"
-        group: "root"
+        path: /etc/ceph/
+        state: directory
+        owner: root
+        group: root
         mode: "0755"
       become: true
 
@@ -118,23 +122,32 @@
           - "{{ node_custom_config }}/nova/{{ nova_cell_ceph_backend['cluster'] }}.conf"
       template:
         src: "{{ lookup('first_found', paths) }}"
-        dest: "/etc/ceph/{{ nova_cell_ceph_backend['cluster'] }}.conf"
-        owner: "root"
-        group: "root"
+        dest: /etc/ceph/{{ nova_cell_ceph_backend['cluster'] }}.conf
+        owner: root
+        group: root
         mode: "0644"
       become: true
-  when:
-    - not enable_nova_libvirt_container | bool
-    - inventory_hostname in groups[nova_cell_compute_group]
-    - nova_backend == "rbd"
 
-- block:
+- vars:
+    libvirt_secrets_dir: >-
+      {{ (node_config_directory ~ '/nova-libvirt/secrets')
+         if enable_nova_libvirt_container | bool
+         else '/etc/libvirt/secrets' }}
+    # NOTE(mgoddard): When running libvirt as a host daemon, on CentOS it
+    # appears to pick up secrets automatically, while on Ubuntu it requires a
+    # reload. This may be due to differences in tested versions of libvirt
+    # (8.0.0 vs 6.0.0). Reload should be low overhead, so do it always.
+    libvirt_restart_handlers: >-
+      {{ ['Restart nova-libvirt container']
+         if enable_nova_libvirt_container | bool else
+         ['Reload libvirtd'] }}
+  block:
     - name: Ensuring libvirt secrets directory exists
       vars:
         service: "{{ nova_cell_services['nova-libvirt'] }}"
       file:
         path: "{{ libvirt_secrets_dir }}"
-        state: "directory"
+        state: directory
         owner: "{{ config_owner_user }}"
         group: "{{ config_owner_group }}"
         mode: "0770"
@@ -145,7 +158,7 @@
       vars:
         service: "{{ nova_cell_services['nova-libvirt'] }}"
       template:
-        src: "secret.xml.j2"
+        src: secret.xml.j2
         dest: "{{ libvirt_secrets_dir }}/{{ item.uuid }}.xml"
         owner: "{{ config_owner_user }}"
         group: "{{ config_owner_group }}"
@@ -154,12 +167,12 @@
       when: service | service_enabled_and_mapped_to_host
       with_items:
         - uuid: "{{ rbd_secret_uuid }}"
-          name: "ceph-ephemeral-nova"
-          desc: "Ceph Client Secret for Ephemeral Storage (Nova)"
+          name: ceph-ephemeral-nova
+          desc: Ceph Client Secret for Ephemeral Storage (Nova)
           enabled: "{{ nova_backend == 'rbd' }}"
         - uuid: "{{ cinder_rbd_secret_uuid }}"
-          name: "ceph-persistent-cinder"
-          desc: "Ceph Client Secret for Persistent Storage (Cinder)"
+          name: ceph-persistent-cinder
+          desc: Ceph Client Secret for Persistent Storage (Cinder)
           enabled: "{{ cinder_backend_ceph }}"
       notify: "{{ libvirt_restart_handlers }}"
 
@@ -167,7 +180,7 @@
       vars:
         service: "{{ nova_cell_services['nova-libvirt'] }}"
       template:
-        src: "libvirt-secret.j2"
+        src: libvirt-secret.j2
         dest: "{{ libvirt_secrets_dir }}/{{ item.uuid }}.base64"
         owner: "{{ config_owner_user }}"
         group: "{{ config_owner_group }}"
@@ -187,17 +200,4 @@
           result: "{{ cinder_cephx_raw_key | default }}"
           enabled: "{{ cinder_backend_ceph }}"
       notify: "{{ libvirt_restart_handlers }}"
-      no_log: True
-  vars:
-    libvirt_secrets_dir: >-
-      {{ (node_config_directory ~ '/nova-libvirt/secrets')
-         if enable_nova_libvirt_container | bool
-         else '/etc/libvirt/secrets' }}
-    # NOTE(mgoddard): When running libvirt as a host daemon, on CentOS it
-    # appears to pick up secrets automatically, while on Ubuntu it requires a
-    # reload. This may be due to differences in tested versions of libvirt
-    # (8.0.0 vs 6.0.0). Reload should be low overhead, so do it always.
-    libvirt_restart_handlers: >-
-      {{ ['Restart nova-libvirt container']
-         if enable_nova_libvirt_container | bool else
-         ['Reload libvirtd'] }}
+      no_log: true

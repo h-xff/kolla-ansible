@@ -1,5 +1,11 @@
 ---
-- block:
+- become: true
+  when: service_rabbitmq_when | bool
+  delegate_to: "{{ service_rabbitmq_delegate_host }}"
+  run_once: "{{ service_rabbitmq_run_once }}"
+  tags:
+    - service-rabbitmq
+  block:
     - name: "{{ project_name }} | Ensure RabbitMQ vhosts exist"
       kolla_toolbox:
         container_engine: "{{ kolla_container_engine }}"
@@ -20,13 +26,13 @@
         module_args:
           user: "{{ item.user }}"
           password: "{{ item.password }}"
-          node: "rabbit@{{ hostvars[service_rabbitmq_delegate_host]['ansible_facts']['hostname'] }}"
+          node: rabbit@{{ hostvars[service_rabbitmq_delegate_host]['ansible_facts']['hostname'] }}
           update_password: always
           vhost: "{{ item.vhost }}"
-          configure_priv: ".*"
-          read_priv: ".*"
+          configure_priv: .*
+          read_priv: .*
           tags: "{{ item.tags | default([]) | join(',') }}"
-          write_priv: ".*"
+          write_priv: .*
         user: rabbitmq
       loop: "{{ service_rabbitmq_users }}"
       loop_control:
@@ -35,11 +41,4 @@
       until: service_rabbitmq_result is success
       retries: "{{ service_rabbitmq_retries }}"
       delay: "{{ service_rabbitmq_delay }}"
-      no_log: True
-
-  become: true
-  when: service_rabbitmq_when | bool
-  delegate_to: "{{ service_rabbitmq_delegate_host }}"
-  run_once: "{{ service_rabbitmq_run_once }}"
-  tags:
-    - service-rabbitmq
+      no_log: true

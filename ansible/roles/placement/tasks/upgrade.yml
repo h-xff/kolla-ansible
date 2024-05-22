@@ -18,17 +18,17 @@
     placement_api: "{{ placement_services['placement-api'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_OSM:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     image: "{{ placement_api.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_placement"
+    name: bootstrap_placement
     restart_policy: oneshot
     volumes: "{{ placement_api.volumes }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[placement_api.group][0] }}"

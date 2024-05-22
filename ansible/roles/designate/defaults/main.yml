@@ -11,21 +11,21 @@ designate_services:
     haproxy:
       designate_api:
         enabled: "{{ enable_designate }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ designate_api_port }}"
         listen_port: "{{ designate_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       designate_api_external:
         enabled: "{{ enable_designate }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ designate_external_fqdn }}"
         port: "{{ designate_api_public_port }}"
         listen_port: "{{ designate_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   designate-backend-bind9:
     container_name: designate_backend_bind9
     group: designate-backend-bind9
@@ -79,13 +79,13 @@ designate_services:
 # Config Validate
 ####################
 designate_config_validation:
-  - generator: "/designate/etc/designate/designate-config-generator.conf"
-    config: "/etc/designate/designate.conf"
+  - generator: /designate/etc/designate/designate-config-generator.conf
+    config: /etc/designate/designate.conf
 
 ####################
 # Database
 ####################
-designate_database_name: "designate"
+designate_database_name: designate
 designate_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}designate{% endif %}"
 designate_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -101,7 +101,6 @@ designate_database_shard:
   rules:
     - schema: "{{ designate_database_name }}"
       shard_id: "{{ designate_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -148,7 +147,9 @@ designate_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}"]
+designate_api_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}
 designate_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_api_healthcheck:
   interval: "{{ designate_api_healthcheck_interval }}"
@@ -161,7 +162,7 @@ designate_backend_bind9_enable_healthchecks: "{{ enable_container_healthchecks }
 designate_backend_bind9_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_backend_bind9_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_backend_bind9_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_backend_bind9_healthcheck_test: ["CMD-SHELL", "healthcheck_listen named {{ designate_bind_port }}"]
+designate_backend_bind9_healthcheck_test: [CMD-SHELL, "healthcheck_listen named {{ designate_bind_port }}"]
 designate_backend_bind9_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_backend_bind9_healthcheck:
   interval: "{{ designate_backend_bind9_healthcheck_interval }}"
@@ -174,7 +175,7 @@ designate_central_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_central_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_central_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_central_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_central_healthcheck_test: ["CMD-SHELL", "healthcheck_port designate-central {{ om_rpc_port }}"]
+designate_central_healthcheck_test: [CMD-SHELL, "healthcheck_port designate-central {{ om_rpc_port }}"]
 designate_central_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_central_healthcheck:
   interval: "{{ designate_central_healthcheck_interval }}"
@@ -187,7 +188,7 @@ designate_mdns_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_mdns_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_mdns_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_mdns_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_mdns_healthcheck_test: ["CMD-SHELL", "healthcheck_port designate-mdns {{ om_rpc_port }}"]
+designate_mdns_healthcheck_test: [CMD-SHELL, "healthcheck_port designate-mdns {{ om_rpc_port }}"]
 designate_mdns_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_mdns_healthcheck:
   interval: "{{ designate_mdns_healthcheck_interval }}"
@@ -200,7 +201,7 @@ designate_producer_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_producer_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_producer_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_producer_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_producer_healthcheck_test: ["CMD-SHELL", "healthcheck_port designate-producer {{ om_rpc_port }}"]
+designate_producer_healthcheck_test: [CMD-SHELL, "healthcheck_port designate-producer {{ om_rpc_port }}"]
 designate_producer_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_producer_healthcheck:
   interval: "{{ designate_producer_healthcheck_interval }}"
@@ -213,7 +214,7 @@ designate_worker_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_worker_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_worker_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_worker_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_worker_healthcheck_test: ["CMD-SHELL", "healthcheck_port designate-worker {{ om_rpc_port }}"]
+designate_worker_healthcheck_test: [CMD-SHELL, "healthcheck_port designate-worker {{ om_rpc_port }}"]
 designate_worker_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_worker_healthcheck:
   interval: "{{ designate_worker_healthcheck_interval }}"
@@ -226,7 +227,7 @@ designate_sink_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_sink_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_sink_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_sink_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_sink_healthcheck_test: ["CMD-SHELL", "healthcheck_port designate-sink {{ om_rpc_port }}"]
+designate_sink_healthcheck_test: [CMD-SHELL, "healthcheck_port designate-sink {{ om_rpc_port }}"]
 designate_sink_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_sink_healthcheck:
   interval: "{{ designate_sink_healthcheck_interval }}"
@@ -237,51 +238,51 @@ designate_sink_healthcheck:
 
 designate_api_default_volumes:
   - "{{ node_config_directory }}/designate-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 designate_backend_bind9_default_volumes:
   - "{{ node_config_directory }}/designate-backend-bind9/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
-  - "designate_backend_bind9:/var/lib/named/"
+  - designate_backend_bind9:/var/lib/named/
 designate_central_default_volumes:
   - "{{ node_config_directory }}/designate-central/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 designate_mdns_default_volumes:
   - "{{ node_config_directory }}/designate-mdns/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 designate_producer_default_volumes:
   - "{{ node_config_directory }}/designate-producer/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 designate_worker_default_volumes:
   - "{{ node_config_directory }}/designate-worker/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 designate_sink_default_volumes:
   - "{{ node_config_directory }}/designate-sink/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/designate:/dev-mode/designate' if designate_dev_mode | bool else '' }}"
 
@@ -324,7 +325,7 @@ designate_dnssec_validation: "yes"
 designate_recursion: "no"
 ## Example for designate_forwarders_addresses: "10.199.200.1; 10.199.100.1"
 designate_forwarders_addresses: ""
-designate_backend_bind9_cmdline_extras: "-U {{ designate_backend_bind9_workers }} -g"
+designate_backend_bind9_cmdline_extras: -U {{ designate_backend_bind9_workers }} -g
 
 ####################
 # Infoblox
@@ -337,7 +338,6 @@ designate_infoblox_auth_username: ""
 designate_infoblox_auth_password: ""
 designate_infoblox_multi_tenant: "false"
 designate_infoblox_ns_group: ""
-
 
 ####################
 # Notifications
@@ -352,15 +352,15 @@ designate_enabled_notification_topics: "{{ designate_notification_topics | selec
 # Keystone
 ####################
 designate_ks_services:
-  - name: "designate"
-    type: "dns"
-    description: "Designate DNS Service"
+  - name: designate
+    type: dns
+    description: Designate DNS Service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ designate_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ designate_public_endpoint }}'}
+      - { interface: internal, url: "{{ designate_internal_endpoint }}" }
+      - { interface: public, url: "{{ designate_public_endpoint }}" }
 
 designate_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ designate_keystone_user }}"
     password: "{{ designate_keystone_password }}"
-    role: "admin"
+    role: admin

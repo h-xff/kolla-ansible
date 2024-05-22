@@ -15,10 +15,12 @@
       - nova_libvirt
   register: container_facts
 
-- block:
+- when: container_facts.containers['nova_libvirt'] is defined
+  block:
     # NOTE(mgoddard): pgrep exit status 1 means no match.
     - name: Check if there are any running VMs
       become: true
+      changed_when: false
       shell:
         cmd: >
           set -o pipefail &&
@@ -39,15 +41,14 @@
       become: true
       kolla_container:
         common_options: "{{ docker_common_options }}"
-        action: "stop_and_remove_container"
+        action: stop_and_remove_container
         name: nova_libvirt
-  when: container_facts.containers['nova_libvirt'] is defined
 
 - name: Remove nova_libvirt Docker volumes
   become: true
   kolla_container:
     common_options: "{{ docker_common_options }}"
-    action: "remove_volume"
+    action: remove_volume
     name: "{{ item }}"
   loop:
     - libvirtd
@@ -59,14 +60,16 @@
   become: true
   file:
     path: "{{ node_config_directory }}/nova-libvirt"
-    state: "absent"
+    state: absent
 
 # Revert the changes applied in config-host.yml.
-- block:
+- when:
+    - nova_compute_virt_type == 'kvm'
+  block:
     - name: Remove udev kolla kvm rules
       become: true
       file:
-        path: "/etc/udev/rules.d/99-kolla-kvm.rules"
+        path: /etc/udev/rules.d/99-kolla-kvm.rules
         state: absent
 
     - name: Reset /dev/kvm ownership
@@ -82,5 +85,3 @@
         masked: false
       when:
         - ansible_facts.distribution == 'Ubuntu'
-  when:
-    - nova_compute_virt_type == 'kvm'

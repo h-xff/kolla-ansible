@@ -15,9 +15,9 @@
     neutron_server: "{{ neutron_services['neutron-server'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_UPGRADE:
       NEUTRON_DB_EXPAND:
@@ -26,10 +26,10 @@
     image: "{{ neutron_server.image }}"
     labels:
       UPGRADE:
-    name: "bootstrap_neutron"
+    name: bootstrap_neutron
     restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups['neutron-server'][0] }}"
 
 - name: Flush Handlers
@@ -37,9 +37,10 @@
 
 - name: Checking neutron pending contract scripts
   become: true
+  changed_when: false
   command: "{{ kolla_container_engine }} exec -t neutron_server neutron-db-manage --subproject {{ item }} has_offline_migrations"
   register: neutron_check_contract_db_stdout
-  ignore_errors: yes
+  ignore_errors: true
   with_items: "{{ neutron_rolling_upgrade_services }}"
   when: inventory_hostname == groups['neutron-server'][0]
 
@@ -49,27 +50,27 @@
     first_neutron_server_host: "{{ groups[service.group][0] }}"
     results_of_check_pending_contract_scripts: "{{ hostvars[first_neutron_server_host]['neutron_check_contract_db_stdout'] }}"
     # NOTE(hrw): no idea
-    filter_rc: "results[?rc!=`0`]"
+    filter_rc: results[?rc!=`0`]
     is_stop_neutron_server: "{{ results_of_check_pending_contract_scripts | json_query(filter_rc) }}"
   become: true
   kolla_container:
-    action: "stop_container"
+    action: stop_container
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
   when:
     - service.host_in_groups | bool
     - is_stop_neutron_server | length > 0
   notify:
-    - "Restart neutron-server container"
+    - Restart neutron-server container
 
 - name: Running Neutron database contract container
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_UPGRADE:
       NEUTRON_DB_CONTRACT:
@@ -78,10 +79,10 @@
     image: "{{ neutron_server.image }}"
     labels:
       UPGRADE:
-    name: "bootstrap_neutron"
+    name: bootstrap_neutron
     restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups['neutron-server'][0] }}"
 
 # Flush handlers here to ensure neutron-server containers are started

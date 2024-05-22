@@ -4,7 +4,7 @@
     service: "{{ manila_services['manila-share'] }}"
   file:
     path: "{{ node_config_directory }}/manila-share/ceph"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -39,9 +39,9 @@
   become: true
   file:
     path: "{{ node_config_directory }}/{{ item }}"
-    recurse: yes
+    recurse: true
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
   when: inventory_hostname in groups[item]
   with_items:
-    - "manila-share"
+    - manila-share
