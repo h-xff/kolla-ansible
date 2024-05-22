@@ -1,5 +1,5 @@
 ---
-project_name: "nova"
+project_name: nova
 
 nova_cell_services:
   nova-libvirt:
@@ -7,14 +7,14 @@ nova_cell_services:
     group: "{{ nova_cell_compute_group }}"
     enabled: "{{ enable_nova_libvirt_container }}"
     image: "{{ nova_libvirt_image_full }}"
-    pid_mode: "host"
-    cgroupns_mode: "host"
-    privileged: True
+    pid_mode: host
+    cgroupns_mode: host
+    privileged: true
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
     healthcheck: "{{ nova_libvirt_healthcheck }}"
   nova-ssh:
-    container_name: "nova_ssh"
+    container_name: nova_ssh
     group: "{{ nova_cell_compute_group }}"
     image: "{{ nova_ssh_image_full }}"
     enabled: "{{ enable_nova_ssh | bool }}"
@@ -22,7 +22,7 @@ nova_cell_services:
     dimensions: "{{ nova_ssh_dimensions }}"
     healthcheck: "{{ nova_ssh_healthcheck }}"
   nova-novncproxy:
-    container_name: "nova_novncproxy"
+    container_name: nova_novncproxy
     group: "{{ nova_cell_novncproxy_group }}"
     image: "{{ nova_novncproxy_image_full }}"
     enabled: "{{ nova_console == 'novnc' }}"
@@ -30,7 +30,7 @@ nova_cell_services:
     dimensions: "{{ nova_novncproxy_dimensions }}"
     healthcheck: "{{ nova_novncproxy_healthcheck }}"
   nova-spicehtml5proxy:
-    container_name: "nova_spicehtml5proxy"
+    container_name: nova_spicehtml5proxy
     group: "{{ nova_cell_spicehtml5proxy_group }}"
     image: "{{ nova_spicehtml5proxy_image_full }}"
     enabled: "{{ nova_console == 'spice' }}"
@@ -38,34 +38,34 @@ nova_cell_services:
     dimensions: "{{ nova_spicehtml5proxy_dimensions }}"
     healthcheck: "{{ nova_spicehtml5proxy_healthcheck }}"
   nova-serialproxy:
-    container_name: "nova_serialproxy"
+    container_name: nova_serialproxy
     group: "{{ nova_cell_serialproxy_group }}"
     image: "{{ nova_serialproxy_image_full }}"
     enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
     volumes: "{{ nova_serialproxy_default_volumes + nova_serialproxy_extra_volumes }}"
     dimensions: "{{ nova_serialproxy_dimensions }}"
   nova-conductor:
-    container_name: "nova_conductor"
+    container_name: nova_conductor
     group: "{{ nova_cell_conductor_group }}"
-    enabled: True
+    enabled: true
     image: "{{ nova_conductor_image_full }}"
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
     healthcheck: "{{ nova_conductor_healthcheck }}"
   nova-compute:
-    container_name: "nova_compute"
+    container_name: nova_compute
     group: "{{ nova_cell_compute_group }}"
     image: "{{ nova_compute_image_full }}"
     environment:
-      LIBGUESTFS_BACKEND: "direct"
-    privileged: True
+      LIBGUESTFS_BACKEND: direct
+    privileged: true
     enabled: "{{ not enable_nova_fake | bool }}"
-    ipc_mode: "host"
+    ipc_mode: host
     volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ nova_compute_dimensions }}"
     healthcheck: "{{ nova_compute_healthcheck }}"
   nova-compute-ironic:
-    container_name: "nova_compute_ironic"
+    container_name: nova_compute_ironic
     group: "{{ nova_cell_compute_ironic_group }}"
     image: "{{ nova_compute_ironic_image_full }}"
     enabled: "{{ enable_ironic | bool and nova_cell_name == nova_cell_ironic_cell_name }}"
@@ -77,15 +77,15 @@ nova_cell_services:
 # Config Validate
 ####################
 nova_cell_config_validation:
-  - generator: "/nova/etc/nova/nova-config-generator.conf"
-    config: "/etc/nova/nova.conf"
+  - generator: /nova/etc/nova/nova-config-generator.conf
+    config: /etc/nova/nova.conf
 
 ####################
 # Ceph options
 ####################
 # Discard option for nova managed disks. Requires libvirt (1, 0, 6) or later and
 # qemu (1, 6, 0) or later. Set to "" to disable.
-nova_hw_disk_discard: "unmap"
+nova_hw_disk_discard: unmap
 
 nova_cell_ceph_backend:
   cluster: "{{ ceph_cluster }}"
@@ -103,53 +103,53 @@ nova_cell_ceph_backend:
 # Name of the cell. For backwards compatibility this defaults to an empty name,
 # since the cell created by kolla-ansible prior to the Train release had no
 # name.
-nova_cell_name: ''
+nova_cell_name: ""
 
 # Name of the cell in which nova-compute-ironic will be deployed. For backwards
 # compatibility this defaults to an empty name, since the cell created by
 # kolla-ansible prior to the Train release had no name.
-nova_cell_ironic_cell_name: ''
+nova_cell_ironic_cell_name: ""
 
 # Name of the Ansible group containing compute hosts. For backwards
 # compatibility this is 'compute'. For a multi-cell deployment, this should be
 # set to the name of a group containing only the compute hosts in this cell.
 # Note that all compute hosts should also be in the 'compute' group.
-nova_cell_compute_group: 'compute'
+nova_cell_compute_group: compute
 
 # Name of the Ansible group containing nova-compute-ironic hosts. For backwards
 # compatibility this is 'nova-compute-ironic'. For a multi-cell deployment,
 # this should be set to the name of a group containing only the compute hosts #
 # in this cell.  Note that all nova-compute-ironic hosts should also be in the
 # 'nova-compute-ironic' group.
-nova_cell_compute_ironic_group: 'nova-compute-ironic'
+nova_cell_compute_ironic_group: nova-compute-ironic
 
 # Name of the Ansible group containing nova-conductor hosts. For backwards
 # compatibility this is 'nova-conductor'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-conductor hosts
 # in this cell.  Note that all nova-conductor hosts should also be in the
 # 'nova-conductor' group.
-nova_cell_conductor_group: 'nova-conductor'
+nova_cell_conductor_group: nova-conductor
 
 # Name of the Ansible group containing nova-novncproxy hosts. For backwards
 # compatibility this is 'nova-novncproxy'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-novncproxy
 # hosts in this cell.  Note that all nova-novncproxy hosts should also be in
 # the 'nova-novncproxy' group.
-nova_cell_novncproxy_group: 'nova-novncproxy'
+nova_cell_novncproxy_group: nova-novncproxy
 
 # Name of the Ansible group containing nova-spicehtml5proxy hosts. For
 # backwards compatibility this is 'nova-spicehtml5proxy'. For a multi-cell
 # deployment, this should be set to the name of a group containing only the
 # nova-spicehtml5proxy hosts in this cell.  Note that all nova-spicehtml5proxy
 # hosts should also be in the 'nova-spicehtml5proxy' group.
-nova_cell_spicehtml5proxy_group: 'nova-spicehtml5proxy'
+nova_cell_spicehtml5proxy_group: nova-spicehtml5proxy
 
 # Name of the Ansible group containing nova-serialproxy hosts. For backwards
 # compatibility this is 'nova-serialproxy'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-serialproxy
 # hosts in this cell.  Note that all nova-serialproxy hosts should also be in
 # the 'nova-serialproxy' group.
-nova_cell_serialproxy_group: 'nova-serialproxy'
+nova_cell_serialproxy_group: nova-serialproxy
 
 ####################
 # Database
@@ -159,15 +159,16 @@ nova_cell_database_admin_password: "{{ database_password }}"
 
 nova_cell_database_name: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else 'nova' }}"
 nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
-nova_cell_database_password: '{{ nova_database_password }}'
-nova_cell_database_address: "{% if nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address }}{% endif %}"
-nova_cell_database_port: '{{ database_port }}'
+nova_cell_database_password: "{{ nova_database_password }}"
+nova_cell_database_address: "{% if nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address
+  }}{% endif %}"
+nova_cell_database_port: "{{ database_port }}"
 
 # Ideally, the cell conductors would not have access to the API database.
 # However, certain features require it (see
 # https://docs.openstack.org/nova/latest/user/cellsv2-layout.html#operations-requiring-upcalls).
 # Also, it is necessary for executing nova-manage cell_v2 create_cell.
-nova_api_database_name: "nova_api"
+nova_api_database_name: nova_api
 nova_api_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova_api{% endif %}"
 nova_api_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -184,12 +185,15 @@ nova_api_database_address: "{{ database_address | put_address_in_context('url') 
 # If nova-cell is not used and DBs are proxied
 # through proxysql shards are same:
 #  - nova_cell_database_shard_id = nova_database_shard_id
-nova_cell_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_cell_database_shard_id | default(nova_database_shard_id) }}{% else %}{{ database_user }}{% endif %}"
+nova_cell_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_cell_database_shard_id | default(nova_database_shard_id) }}{% else %}{{ database_user
+  }}{% endif %}"
 nova_cell_database_shard:
   users:
     - user: "{{ nova_cell_database_user }}"
       password: "{{ nova_cell_database_password }}"
-  rules: "{% set rules = [] %}{% for host in groups['nova-conductor'] %}{{ rules.append({'schema': 'nova_' ~ hostvars[host]['nova_cell_name'] if hostvars[host]['nova_cell_name'] is defined else 'nova', 'shard_id': hostvars[host]['nova_cell_database_shard_id'] if (hostvars[host]['nova_cell_name'] is defined and hostvars[host]['nova_cell_database_shard_id'] is defined ) else nova_database_shard_id}) }}{% endfor %}{{ rules }}"
+  rules: "{% set rules = [] %}{% for host in groups['nova-conductor'] %}{{ rules.append({'schema': 'nova_' ~ hostvars[host]['nova_cell_name'] if hostvars[host]['nova_cell_name']
+    is defined else 'nova', 'shard_id': hostvars[host]['nova_cell_database_shard_id'] if (hostvars[host]['nova_cell_name'] is defined and hostvars[host]['nova_cell_database_shard_id']
+    is defined ) else nova_database_shard_id}) }}{% endfor %}{{ rules }}"
 
 ####################
 # RabbitMQ
@@ -203,7 +207,7 @@ nova_cell_rpc_group_name: "{{ om_rpc_group }}"
 nova_cell_rpc_transport: "{{ om_rpc_transport }}"
 nova_cell_rpc_vhost: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else om_rpc_vhost }}"
 nova_cell_rpc_tags:
-  - "administrator"
+  - administrator
 
 nova_cell_notify_user: "{{ nova_cell_rpc_user }}"
 nova_cell_notify_password: "{{ nova_cell_rpc_password }}"
@@ -214,8 +218,12 @@ nova_cell_notify_vhost: "{{ nova_cell_rpc_vhost }}"
 nova_cell_notify_tags: "{{ nova_cell_rpc_tags }}"
 
 # External Rabbit users should override these
-nova_cell_rpc_transport_url: "{{ nova_cell_rpc_transport }}://{% for host in groups[nova_cell_rpc_group_name] %}{{ nova_cell_rpc_user }}:{{ nova_cell_rpc_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ nova_cell_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ nova_cell_rpc_vhost }}"
-nova_cell_notify_transport_url: "{{ nova_cell_notify_transport }}://{% for host in groups[nova_cell_notify_group_name] %}{{ nova_cell_notify_user }}:{{ nova_cell_notify_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ nova_cell_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ nova_cell_notify_vhost }}"
+nova_cell_rpc_transport_url: "{{ nova_cell_rpc_transport }}://{% for host in groups[nova_cell_rpc_group_name] %}{{ nova_cell_rpc_user }}:{{ nova_cell_rpc_password
+  }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ nova_cell_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ nova_cell_rpc_vhost
+  }}"
+nova_cell_notify_transport_url: "{{ nova_cell_notify_transport }}://{% for host in groups[nova_cell_notify_group_name] %}{{ nova_cell_notify_user }}:{{ nova_cell_notify_password
+  }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ nova_cell_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ nova_cell_notify_vhost
+  }}"
 
 # These vhosts and users will be created.
 nova_cell_rpc_rabbitmq_users:
@@ -290,7 +298,7 @@ nova_libvirt_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_libvirt_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_libvirt_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_libvirt_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_libvirt_healthcheck_test: ["CMD-SHELL", "virsh version --daemon"]
+nova_libvirt_healthcheck_test: [CMD-SHELL, virsh version --daemon]
 nova_libvirt_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_libvirt_healthcheck:
   interval: "{{ nova_libvirt_healthcheck_interval }}"
@@ -303,7 +311,7 @@ nova_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ nova_ssh_port }}"]
+nova_ssh_healthcheck_test: [CMD-SHELL, "healthcheck_listen sshd {{ nova_ssh_port }}"]
 nova_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_ssh_healthcheck:
   interval: "{{ nova_ssh_healthcheck_interval }}"
@@ -316,7 +324,9 @@ nova_novncproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_novncproxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_novncproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_novncproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
+nova_novncproxy_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html
 nova_novncproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_novncproxy_healthcheck:
   interval: "{{ nova_novncproxy_healthcheck_interval }}"
@@ -329,7 +339,9 @@ nova_spicehtml5proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_spicehtml5proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_spicehtml5proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_spicehtml5proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_spicehtml5proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html"]
+nova_spicehtml5proxy_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html
 nova_spicehtml5proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_spicehtml5proxy_healthcheck:
   interval: "{{ nova_spicehtml5proxy_healthcheck_interval }}"
@@ -342,7 +354,7 @@ nova_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
+nova_conductor_healthcheck_test: [CMD-SHELL, "healthcheck_port nova-conductor {{ om_rpc_port }}"]
 nova_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_conductor_healthcheck:
   interval: "{{ nova_conductor_healthcheck_interval }}"
@@ -355,7 +367,7 @@ nova_compute_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_compute_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_compute_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
+nova_compute_healthcheck_test: [CMD-SHELL, "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_compute_healthcheck:
   interval: "{{ nova_compute_healthcheck_interval }}"
@@ -368,7 +380,7 @@ nova_compute_ironic_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_compute_ironic_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_compute_ironic_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_ironic_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_ironic_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
+nova_compute_ironic_healthcheck_test: [CMD-SHELL, "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_ironic_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_compute_ironic_healthcheck:
   interval: "{{ nova_compute_ironic_healthcheck_interval }}"
@@ -379,63 +391,63 @@ nova_compute_ironic_healthcheck:
 
 nova_libvirt_default_volumes:
   - "{{ node_config_directory }}/nova-libvirt/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}"
-  - "/dev:/dev"
+  - /lib/modules:/lib/modules:ro
+  - /run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}
+  - /dev:/dev
   - "{{ 'devpts:/dev/pts' if kolla_container_engine == 'podman' else '' }}"
-  - "/sys/fs/cgroup:/sys/fs/cgroup"
-  - "kolla_logs:/var/log/kolla/"
-  - "libvirtd:/var/lib/libvirt"
+  - /sys/fs/cgroup:/sys/fs/cgroup
+  - kolla_logs:/var/log/kolla/
+  - libvirtd:/var/lib/libvirt
   - "{{ nova_instance_datadir_volume }}:/var/lib/nova/"
   - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
-  - "nova_libvirt_qemu:/etc/libvirt/qemu"
+  - nova_libvirt_qemu:/etc/libvirt/qemu
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_ssh_default_volumes:
   - "{{ node_config_directory }}/nova-ssh/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla"
+  - kolla_logs:/var/log/kolla
   - "{{ nova_instance_datadir_volume }}:/var/lib/nova"
   - "{% if enable_shared_var_lib_nova_mnt | bool %}/var/lib/nova/mnt:/var/lib/nova/mnt:shared{% endif %}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_novncproxy_default_volumes:
   - "{{ node_config_directory }}/nova-novncproxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_spicehtml5proxy_default_volumes:
   - "{{ node_config_directory }}/nova-spicehtml5proxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_serialproxy_default_volumes:
   - "{{ node_config_directory }}/nova-serialproxy/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_conductor_default_volumes:
   - "{{ node_config_directory }}/nova-conductor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_compute_default_volumes:
   - "{{ node_config_directory }}/nova-compute/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}"
-  - "/dev:/dev"
-  - "kolla_logs:/var/log/kolla/"
+  - /lib/modules:/lib/modules:ro
+  - /run:/run{{ ':shared' if kolla_container_engine == 'docker' else '' }}
+  - /dev:/dev
+  - kolla_logs:/var/log/kolla/
   - "{% if enable_iscsid | bool %}iscsi_info:/etc/iscsi{% endif %}"
   - "{{ nova_libvirt_volume }}:/var/lib/libvirt"
   - "{{ nova_instance_datadir_volume }}:/var/lib/nova/"
@@ -443,17 +455,17 @@ nova_compute_default_volumes:
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 nova_compute_ironic_default_volumes:
   - "{{ node_config_directory }}/nova-compute-ironic/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
 # Used by bootstrapping containers.
 nova_cell_bootstrap_default_volumes:
   - "{{ node_config_directory }}/nova-cell-bootstrap/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ kolla_dev_repos_directory ~ '/nova:/dev-mode/nova' if nova_dev_mode | bool else '' }}"
   - "{{ 'nova-cell:/var/lib/script/' if kolla_container_engine == 'podman' else '' }}"
 
@@ -475,8 +487,8 @@ nova_libvirt_volume: "{{ 'libvirtd' if enable_nova_libvirt_container | bool else
 ####################
 # HAProxy
 ####################
-haproxy_nova_serialconsole_proxy_tunnel_timeout: "10m"
-haproxy_nova_spicehtml5_proxy_tunnel_timeout: "1h"
+haproxy_nova_serialconsole_proxy_tunnel_timeout: 10m
+haproxy_nova_spicehtml5_proxy_tunnel_timeout: 1h
 
 ####################
 # OpenStack
@@ -547,8 +559,8 @@ nova_enabled_notification_topics: "{{ nova_notification_topics | selectattr('ena
 ####################
 # VMware
 ####################
-vmware_vcenter_datastore_regex: ".*"
-ovs_bridge: "nsx-managed"
+vmware_vcenter_datastore_regex: .*
+ovs_bridge: nsx-managed
 
 ####################
 # Libvirt/qemu
@@ -577,7 +589,7 @@ qemu_user_gid: 42427
 # Whether to enable libvirt SASL authentication.
 libvirt_enable_sasl: true
 # Username for libvirt SASL.
-libvirt_sasl_authname: "nova"
+libvirt_sasl_authname: nova
 # List of enabled libvirt SASL authentication mechanisms.
 libvirt_sasl_mech_list:
   - "{{ 'SCRAM-SHA-256' if libvirt_tls | bool else 'DIGEST-MD5' }}"
@@ -600,7 +612,8 @@ enable_shared_var_lib_nova_mnt: "{{ enable_cinder_backend_nfs | bool or enable_c
 # PCI passthrough whitelist
 ###################################
 
-nova_pci_passthrough_whitelist: "{{ enable_neutron_sriov | bool | ternary(neutron_sriov_physnet_mappings | dict2items(key_name='physical_network', value_name='devname'), []) }}"
+nova_pci_passthrough_whitelist: "{{ enable_neutron_sriov | bool | ternary(neutron_sriov_physnet_mappings | dict2items(key_name='physical_network', value_name='devname'),
+  []) }}"
 
 ##################
 # Libvirt cleanup

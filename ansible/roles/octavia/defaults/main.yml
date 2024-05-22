@@ -11,14 +11,14 @@ octavia_services:
     haproxy:
       octavia_api:
         enabled: "{{ enable_octavia }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ octavia_api_port }}"
         listen_port: "{{ octavia_api_listen_port }}"
         tls_backend: "{{ octavia_enable_tls_backend }}"
       octavia_api_external:
         enabled: "{{ enable_octavia }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ octavia_external_fqdn }}"
         port: "{{ octavia_api_public_port }}"
@@ -67,18 +67,19 @@ octavia_required_roles:
 # Config Validate
 ####################
 octavia_config_validation:
-  - generator: "/octavia/etc/config/octavia-config-generator.conf"
-    config: "/etc/octavia/octavia.conf"
+  - generator: /octavia/etc/config/octavia-config-generator.conf
+    config: /etc/octavia/octavia.conf
 
 ####################
 # Database
 ####################
-octavia_database_name: "octavia"
+octavia_database_name: octavia
 octavia_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}octavia{% endif %}"
 octavia_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
-octavia_persistence_database_name: "octavia_persistence"
-octavia_persistence_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}octavia_persistence{% endif %}"
+octavia_persistence_database_name: octavia_persistence
+octavia_persistence_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}octavia_persistence{%
+  endif %}"
 octavia_persistence_database_address: "{{ octavia_database_address }}"
 
 ####################
@@ -86,7 +87,8 @@ octavia_persistence_database_address: "{{ octavia_database_address }}"
 ####################
 octavia_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ octavia_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
 octavia_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
-octavia_persistence_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ octavia_persistence_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+octavia_persistence_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ octavia_persistence_database_shard_id }}{% else %}{{ database_user }}{%
+  endif %}"
 octavia_persistence_database_shard_id: "{{ octavia_database_shard_id | int }}"
 octavia_database_shard:
   users:
@@ -99,7 +101,6 @@ octavia_database_shard:
       shard_id: "{{ octavia_database_shard_id }}"
     - schema: "{{ octavia_persistence_database_name }}"
       shard_id: "{{ octavia_persistence_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -136,7 +137,10 @@ octavia_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 octavia_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 octavia_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 octavia_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-octavia_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if octavia_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ octavia_api_listen_port }}"]
+octavia_api_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl {{ 'https' if octavia_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ octavia_api_listen_port
+    }}
 octavia_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 octavia_api_healthcheck:
   interval: "{{ octavia_api_healthcheck_interval }}"
@@ -149,7 +153,7 @@ octavia_health_manager_enable_healthchecks: "{{ enable_container_healthchecks }}
 octavia_health_manager_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 octavia_health_manager_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 octavia_health_manager_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-octavia_health_manager_healthcheck_test: ["CMD-SHELL", "healthcheck_port octavia-health-manager {{ database_port }}"]
+octavia_health_manager_healthcheck_test: [CMD-SHELL, "healthcheck_port octavia-health-manager {{ database_port }}"]
 octavia_health_manager_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 octavia_health_manager_healthcheck:
   interval: "{{ octavia_health_manager_healthcheck_interval }}"
@@ -162,7 +166,7 @@ octavia_housekeeping_enable_healthchecks: "{{ enable_container_healthchecks }}"
 octavia_housekeeping_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 octavia_housekeeping_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 octavia_housekeeping_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-octavia_housekeeping_healthcheck_test: ["CMD-SHELL", "healthcheck_port octavia-housekeeping {{ database_port }}"]
+octavia_housekeeping_healthcheck_test: [CMD-SHELL, "healthcheck_port octavia-housekeeping {{ database_port }}"]
 octavia_housekeeping_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 octavia_housekeeping_healthcheck:
   interval: "{{ octavia_housekeeping_healthcheck_interval }}"
@@ -175,7 +179,7 @@ octavia_worker_enable_healthchecks: "{{ enable_container_healthchecks }}"
 octavia_worker_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 octavia_worker_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 octavia_worker_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-octavia_worker_healthcheck_test: ["CMD-SHELL", "healthcheck_port octavia-worker {{ om_rpc_port }}"]
+octavia_worker_healthcheck_test: [CMD-SHELL, "healthcheck_port octavia-worker {{ om_rpc_port }}"]
 octavia_worker_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 octavia_worker_healthcheck:
   interval: "{{ octavia_worker_healthcheck_interval }}"
@@ -186,39 +190,39 @@ octavia_worker_healthcheck:
 
 octavia_api_default_volumes:
   - "{{ node_config_directory }}/octavia-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/octavia:/dev-mode/octavia' if octavia_dev_mode | bool else '' }}"
-  - "octavia_driver_agent:/var/run/octavia/"
+  - octavia_driver_agent:/var/run/octavia/
 octavia_health_manager_default_volumes:
   - "{{ node_config_directory }}/octavia-health-manager/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/octavia:/dev-mode/octavia' if octavia_dev_mode | bool else '' }}"
 octavia_driver_agent_default_volumes:
   - "{{ node_config_directory }}/octavia-driver-agent/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/octavia:/dev-mode/octavia' if octavia_dev_mode | bool else '' }}"
-  - "octavia_driver_agent:/var/run/octavia/"
+  - octavia_driver_agent:/var/run/octavia/
 octavia_housekeeping_default_volumes:
   - "{{ node_config_directory }}/octavia-housekeeping/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/octavia:/dev-mode/octavia' if octavia_dev_mode | bool else '' }}"
 octavia_worker_default_volumes:
   - "{{ node_config_directory }}/octavia-worker/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/octavia:/dev-mode/octavia' if octavia_dev_mode | bool else '' }}"
 
@@ -234,11 +238,11 @@ octavia_worker_extra_volumes: "{{ octavia_extra_volumes }}"
 ####################
 octavia_logging_debug: "{{ openstack_logging_debug }}"
 
-octavia_keystone_user: "octavia"
+octavia_keystone_user: octavia
 
 # Project that Octavia will use to interact with other services.  Note that in
 # Train and earlier releases this was "admin".
-octavia_service_auth_project: "service"
+octavia_service_auth_project: service
 
 openstack_octavia_auth: "{{ openstack_auth }}"
 
@@ -250,25 +254,25 @@ octavia_healthmanager_stats_workers: "{{ openstack_service_workers }}"
 # Keystone
 ####################
 octavia_ks_services:
-  - name: "octavia"
-    type: "load-balancer"
-    description: "Octavia Load Balancing Service"
+  - name: octavia
+    type: load-balancer
+    description: Octavia Load Balancing Service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ octavia_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ octavia_public_endpoint }}'}
+      - { interface: internal, url: "{{ octavia_internal_endpoint }}" }
+      - { interface: public, url: "{{ octavia_public_endpoint }}" }
 
 octavia_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ octavia_keystone_user }}"
     password: "{{ octavia_keystone_password }}"
-    role: "admin"
+    role: admin
   # NOTE(mgoddard): The default for the service auth project is service, but
   # may be customised. Ensure the project exists, and assign the octavia user
   # the admin role in it.
   - project: "{{ octavia_service_auth_project }}"
     user: "{{ octavia_keystone_user }}"
     password: "{{ octavia_keystone_password }}"
-    role: "admin"
+    role: admin
 
 ####################
 # Kolla
@@ -281,17 +285,17 @@ octavia_source_version: "{{ kolla_source_version }}"
 #####################
 # Integration Options
 #####################
-octavia_amp_ssh_key_name: "octavia_ssh_key"
+octavia_amp_ssh_key_name: octavia_ssh_key
 octavia_amp_listen_port: "9443"
-octavia_amp_image_tag: "amphora"
+octavia_amp_image_tag: amphora
 
 # Load balancer topology options are [ SINGLE, ACTIVE_STANDBY ]
-octavia_loadbalancer_topology: "SINGLE"
+octavia_loadbalancer_topology: SINGLE
 
 # OpenStack auth used when registering resources for Octavia.
 octavia_user_auth:
   auth_url: "{{ keystone_internal_url }}"
-  username: "octavia"
+  username: octavia
   password: "{{ octavia_keystone_password }}"
   project_name: "{{ octavia_service_auth_project }}"
   domain_name: "{{ default_project_domain_name }}"
@@ -308,8 +312,8 @@ octavia_user_auth:
 # - swap (optional)
 # - vcpus
 octavia_amp_flavor:
-  name: "amphora"
-  is_public: no
+  name: amphora
+  is_public: false
   vcpus: 1
   ram: 1024
   disk: 5
@@ -318,7 +322,7 @@ octavia_amp_flavor:
 # lb-health-mgr-sec-grp is used for health manager ports.
 octavia_amp_security_groups:
   mgmt-sec-grp:
-    name: "lb-mgmt-sec-grp"
+    name: lb-mgmt-sec-grp
     enabled: true
     rules:
       - protocol: "{{ 'ipv6-icmp' if octavia_network_address_family == 'ipv6' else 'icmp' }}"
@@ -329,7 +333,7 @@ octavia_amp_security_groups:
         src_port: "{{ octavia_amp_listen_port }}"
         dst_port: "{{ octavia_amp_listen_port }}"
   health-mgr-sec-grp:
-    name: "lb-health-mgr-sec-grp"
+    name: lb-health-mgr-sec-grp
     enabled: "{{ true if octavia_network_type == 'tenant' else false }}"
     rules:
       - protocol: udp
@@ -363,8 +367,8 @@ octavia_amp_network:
   subnet:
     name: lb-mgmt-subnet
     cidr: "{{ octavia_amp_network_cidr }}"
-    no_gateway_ip: yes
-    enable_dhcp: yes
+    no_gateway_ip: true
+    enable_dhcp: true
 
 # Octavia management network subnet CIDR.
 octavia_amp_network_cidr: 10.1.0.0/24
@@ -374,8 +378,8 @@ octavia_amp_router:
   subnet: "{{ octavia_amp_network['subnet']['name'] }}"
 
 # Octavia provider drivers
-octavia_provider_drivers: "amphora:Amphora provider{% if neutron_plugin_agent == 'ovn' %}, ovn:OVN provider{% endif %}"
-octavia_provider_agents: "amphora_agent{% if neutron_plugin_agent == 'ovn' %}, ovn{% endif %}"
+octavia_provider_drivers: amphora:Amphora provider{% if neutron_plugin_agent == 'ovn' %}, ovn:OVN provider{% endif %}
+octavia_provider_agents: amphora_agent{% if neutron_plugin_agent == 'ovn' %}, ovn{% endif %}
 
 ####################
 # TLS

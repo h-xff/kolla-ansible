@@ -10,26 +10,26 @@ grafana_services:
     haproxy:
       grafana_server:
         enabled: "{{ enable_grafana }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ grafana_server_port }}"
         listen_port: "{{ grafana_server_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       grafana_server_external:
         enabled: "{{ enable_grafana_external | bool }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ grafana_external_fqdn }}"
         port: "{{ grafana_server_public_port }}"
         listen_port: "{{ grafana_server_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
 
 ####################
 # Database
 ####################
-grafana_database_name: "grafana"
+grafana_database_name: grafana
 grafana_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}grafana{% endif %}"
 grafana_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -46,7 +46,6 @@ grafana_database_shard:
     - schema: "{{ grafana_database_name }}"
       shard_id: "{{ grafana_database_shard_id }}"
 
-
 ####################
 # Datasource
 ####################
@@ -54,26 +53,26 @@ grafana_data_sources:
   influxdb:
     enabled: "{{ enable_influxdb | bool }}"
     data:
-      isDefault: yes
-      database: "telegraf"
-      name: "telegraf"
-      type: "influxdb"
+      isDefault: true
+      database: telegraf
+      name: telegraf
+      type: influxdb
       url: "{{ influxdb_internal_endpoint }}"
-      access: "proxy"
+      access: proxy
       basicAuth: false
   opensearch:
     enabled: "{{ enable_opensearch | bool }}"
     data:
-      name: "opensearch"
-      type: "grafana-opensearch-datasource"
-      access: "proxy"
+      name: opensearch
+      type: grafana-opensearch-datasource
+      access: proxy
       url: "{{ opensearch_internal_endpoint }}"
       jsonData:
-        flavor: "OpenSearch"
+        flavor: OpenSearch
         database: "{{ opensearch_log_index_prefix }}-*"
-        version: "2.11.1"
+        version: 2.11.1
         timeField: "@timestamp"
-        logLevelField: "log_level"
+        logLevelField: log_level
 
 ##########
 # Grafana
@@ -81,14 +80,14 @@ grafana_data_sources:
 grafana_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ docker_image_name_prefix }}grafana"
 grafana_tag: "{{ openstack_tag }}"
 grafana_image_full: "{{ grafana_image }}:{{ grafana_tag }}"
-grafana_admin_username: "admin"
+grafana_admin_username: admin
 
 grafana_dimensions: "{{ default_container_dimensions }}"
 grafana_default_volumes:
   - "{{ node_config_directory }}/grafana/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 grafana_extra_volumes: "{{ default_extra_volumes }}"
 
 grafana_start_first_node_delay: 10

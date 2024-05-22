@@ -3,7 +3,7 @@
   become: true
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -30,7 +30,7 @@
   with_first_found:
     - "{{ node_custom_config }}/hacluster-corosync/{{ inventory_hostname }}/corosync.conf"
     - "{{ node_custom_config }}/hacluster-corosync/corosync.conf"
-    - "hacluster_corosync.conf.j2"
+    - hacluster_corosync.conf.j2
 
 - name: Copying over Corosync authkey file
   vars:

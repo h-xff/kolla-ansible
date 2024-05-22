@@ -10,24 +10,24 @@
 
 - name: Stop and remove extra tacker-conductor containers
   vars:
-    service_name: "tacker-conductor"
+    service_name: tacker-conductor
     service: "{{ tacker_services[service_name] }}"
   become: true
   kolla_container:
     common_options: "{{ docker_common_options }}"
-    action: "stop_and_remove_container"
+    action: stop_and_remove_container
     name: "{{ service.container_name }}"
   when:
     - inventory_hostname not in tacker_hosts
 
 - name: Stop and remove extra tacker-server containers
   vars:
-    service_name: "tacker-server"
+    service_name: tacker-server
     service: "{{ tacker_services[service_name] }}"
   become: true
   kolla_container:
     common_options: "{{ docker_common_options }}"
-    action: "stop_and_remove_container"
+    action: stop_and_remove_container
     name: "{{ service.container_name }}"
   when:
     - inventory_hostname not in tacker_hosts

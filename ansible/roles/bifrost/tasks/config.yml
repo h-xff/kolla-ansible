@@ -2,13 +2,13 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
   with_items:
-    - "bifrost"
+    - bifrost
 
 - name: Generate bifrost configs
   merge_yaml:
@@ -21,9 +21,9 @@
     mode: "0660"
   become: true
   with_items:
-    - "bifrost"
-    - "dib"
-    - "servers"
+    - bifrost
+    - dib
+    - servers
 
 - name: Template ssh keys
   template:
@@ -32,6 +32,6 @@
     mode: "0660"
   become: true
   with_items:
-    - { src: "id_rsa", dest: "id_rsa" }
-    - { src: "id_rsa.pub", dest: "id_rsa.pub" }
-    - { src: "ssh_config", dest: "ssh_config" }
+    - { src: id_rsa, dest: id_rsa }
+    - { src: id_rsa.pub, dest: id_rsa.pub }
+    - { src: ssh_config, dest: ssh_config }

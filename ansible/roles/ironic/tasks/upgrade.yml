@@ -19,11 +19,7 @@
   delay: 30
   until:
     - ironic_nodes is success
-    - (ironic_nodes.stdout |
-       from_json |
-       map(attribute='Provisioning State') |
-       select('search', '\\bwait\\b') |
-       length) == 0
+    - (ironic_nodes.stdout | from_json | map(attribute='Provisioning State') | select('search', '\\bwait\\b') | length) == 0
   run_once: true
   when: not ironic_upgrade_skip_wait_check | bool
 

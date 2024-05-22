@@ -6,7 +6,8 @@
     {{ kolla_container_engine }} exec -i {{ service.container_name }} bash -c
     "/opt/prometheus/promtool check config /etc/prometheus/prometheus.yml;
     /opt/prometheus/promtool check web-config /etc/prometheus/web.yml"
-  register: "prometheus_config_validation_results"
+  register: prometheus_config_validation_results
+  changed_when: false
   check_mode: false
   become: true
   when:
@@ -17,7 +18,7 @@
   vars:
     service: "{{ prometheus_services['prometheus-server'] }}"
   assert:
-    that: "prometheus_config_validation_results.rc == 0"
+    that: prometheus_config_validation_results.rc == 0
     fail_msg: >-
       "{{ service.container_name }} config files are invalid, the output was:
        {{ prometheus_config_validation_results.stdout }}"

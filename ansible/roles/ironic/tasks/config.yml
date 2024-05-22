@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -13,7 +13,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: ironic_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -25,7 +25,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: ironic_inspector_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -51,7 +51,7 @@
   stat:
     path: "{{ node_custom_config }}/ironic-inspector/known_devices.yaml"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: ironic_inspector_known_devices
 
 - name: Set known_devices file path
@@ -128,7 +128,7 @@
   with_first_found:
     - "{{ node_custom_config }}/ironic/ironic-dnsmasq.conf"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/ironic-dnsmasq.conf"
-    - "ironic-dnsmasq.conf.j2"
+    - ironic-dnsmasq.conf.j2
 
 - name: Copying pxelinux.cfg default
   vars:
@@ -141,7 +141,7 @@
   with_first_found:
     - "{{ node_custom_config }}/ironic/pxelinux.default"
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/pxelinux.default"
-    - "pxelinux.default.j2"
+    - pxelinux.default.j2
   when:
     # Only required when Ironic inspector is in use.
     - groups['ironic-inspector'] | length > 0
@@ -157,8 +157,8 @@
     mode: "0660"
   become: true
   with_items:
-    - "ironic-agent.kernel"
-    - "ironic-agent.initramfs"
+    - ironic-agent.kernel
+    - ironic-agent.initramfs
   when:
     # Only required when Ironic inspector is in use.
     - groups['ironic-inspector'] | length > 0
@@ -174,8 +174,8 @@
     mode: "0660"
   become: true
   with_items:
-    - "ironic-agent.kernel"
-    - "ironic-agent.initramfs"
+    - ironic-agent.kernel
+    - ironic-agent.initramfs
   when:
     # Only required when Ironic inspector is in use.
     - groups['ironic-inspector'] | length > 0
@@ -192,7 +192,7 @@
   with_first_found:
     - "{{ node_custom_config }}/ironic/{{ inventory_hostname }}/inspector.ipxe"
     - "{{ node_custom_config }}/ironic/inspector.ipxe"
-    - "inspector.ipxe.j2"
+    - inspector.ipxe.j2
   when:
     # Only required when Ironic inspector is in use.
     - groups['ironic-inspector'] | length > 0
@@ -208,7 +208,7 @@
   become: true
   with_first_found:
     - "{{ node_custom_config }}/ironic/ironic-http-httpd.conf"
-    - "ironic-http-httpd.conf.j2"
+    - ironic-http-httpd.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over ironic-prometheus-exporter-wsgi.conf
@@ -222,7 +222,7 @@
   with_first_found:
     - "{{ node_config_directory }}/ironic/{{ inventory_hostname }}/ironic-prometheus-exporter-wsgi.conf"
     - "{{ node_config_directory }}/ironic/ironic-prometheus-exporter-wsgi.conf"
-    - "ironic-prometheus-exporter-wsgi.conf.j2"
+    - ironic-prometheus-exporter-wsgi.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over existing Ironic policy file
@@ -258,7 +258,7 @@
   vars:
     service: "{{ ironic_services['ironic-api'] }}"
   template:
-    src: "ironic-api-wsgi.conf.j2"
+    src: ironic-api-wsgi.conf.j2
     dest: "{{ node_config_directory }}/ironic-api/ironic-api-wsgi.conf"
     mode: "0660"
   become: true

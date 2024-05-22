@@ -2,9 +2,9 @@
 - name: Create MariaDB volume
   become: true
   kolla_container:
-    action: "create_volume"
+    action: create_volume
     common_options: "{{ docker_common_options }}"
-    name: "mariadb"
+    name: mariadb
   register: mariadb_volume
 
 - name: Divide hosts by their MariaDB volume availability
@@ -16,16 +16,17 @@
   set_fact:
     mariadb_cluster_exists: "{{ groups[mariadb_shard_group + '_had_volume_True'] is defined }}"
 
-- block:
+- when: not mariadb_recover | default(False)
+  block:
     - name: Check MariaDB service port liveness
       wait_for:
         host: "{{ api_interface_address }}"
         port: "{{ mariadb_port }}"
         connect_timeout: 1
         timeout: 10
-        search_regex: "MariaDB"
+        search_regex: MariaDB
       register: check_mariadb_port_liveness
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Divide hosts by their MariaDB service port liveness
       group_by:
@@ -41,7 +42,11 @@
         - mariadb_cluster_exists
         - groups[mariadb_shard_group + '_port_alive_True'] is not defined
 
-    - block:
+    - when:
+        - groups[mariadb_shard_group + '_port_alive_True'] is defined
+        - inventory_hostname in groups[mariadb_shard_group + '_port_alive_True']
+
+      block:
         - name: Check MariaDB service WSREP sync status
           become: true
           command: >-
@@ -60,10 +65,6 @@
         - name: Extract MariaDB service WSREP sync status
           set_fact:
             mariadb_sync_status: "{{ check_mariadb_sync_status.stdout.split('\t')[1] }}"
-      when:
-        - groups[mariadb_shard_group + '_port_alive_True'] is defined
-        - inventory_hostname in groups[mariadb_shard_group + '_port_alive_True']
-
     - name: Divide hosts by their MariaDB service WSREP sync status
       group_by:
         key: "{{ mariadb_shard_group }}_sync_status_{{ mariadb_sync_status | default('NA') }}"
@@ -74,7 +75,5 @@
         msg: MariaDB cluster is not synced. Please wait for WSREP sync before proceeding.
       when:
         - groups[mariadb_shard_group + '_port_alive_True'] is defined
-        - groups[mariadb_shard_group + '_sync_status_Synced'] is not defined or
-          groups[mariadb_shard_group + '_port_alive_True'] | sort != groups[mariadb_shard_group + '_sync_status_Synced'] | sort
-
-  when: not mariadb_recover | default(False)
+        - groups[mariadb_shard_group + '_sync_status_Synced'] is not defined or groups[mariadb_shard_group + '_port_alive_True'] | sort != groups[mariadb_shard_group
+          + '_sync_status_Synced'] | sort

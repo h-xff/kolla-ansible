@@ -37,7 +37,7 @@ redis_enable_healthchecks: "{{ enable_container_healthchecks }}"
 redis_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 redis_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 redis_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-redis_healthcheck_test: ["CMD-SHELL", "healthcheck_listen redis-server {{ redis_port }}"]
+redis_healthcheck_test: [CMD-SHELL, "healthcheck_listen redis-server {{ redis_port }}"]
 redis_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 redis_healthcheck:
   interval: "{{ redis_healthcheck_interval }}"
@@ -50,7 +50,7 @@ redis_sentinel_enable_healthchecks: "{{ enable_container_healthchecks }}"
 redis_sentinel_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 redis_sentinel_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 redis_sentinel_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-redis_sentinel_healthcheck_test: ["CMD-SHELL", "healthcheck_listen redis-sentinel {{ redis_sentinel_port }}"]
+redis_sentinel_healthcheck_test: [CMD-SHELL, "healthcheck_listen redis-sentinel {{ redis_sentinel_port }}"]
 redis_sentinel_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 redis_sentinel_healthcheck:
   interval: "{{ redis_sentinel_healthcheck_interval }}"
@@ -61,18 +61,18 @@ redis_sentinel_healthcheck:
 
 redis_default_volumes:
   - "{{ node_config_directory }}/redis/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ project_name }}:/var/lib/redis/"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 redis_sentinel_default_volumes:
   - "{{ node_config_directory }}/redis-sentinel/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 
 redis_extra_volumes: "{{ default_extra_volumes }}"
 redis_sentinel_extra_volumes: "{{ default_extra_volumes }}"
 
-redis_conf_path: "/etc/redis/redis.conf"
-redis_generated_conf_path: "/etc/redis/redis-regenerated-by-config-rewrite.conf"
+redis_conf_path: /etc/redis/redis.conf
+redis_generated_conf_path: /etc/redis/redis-regenerated-by-config-rewrite.conf

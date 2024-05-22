@@ -4,9 +4,9 @@
     neutron_server: "{{ neutron_services['neutron-server'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
@@ -14,8 +14,8 @@
     image: "{{ neutron_server.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_neutron"
+    name: bootstrap_neutron
     restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[neutron_server.group][0] }}"

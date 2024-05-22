@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -13,7 +13,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: keystone_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -32,7 +32,7 @@
   stat:
     path: "{{ node_custom_config }}/keystone/domains"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: keystone_domain_directory
 
 - include_tasks: copy-certs.yml
@@ -68,7 +68,7 @@
   vars:
     service: "{{ keystone_services['keystone'] }}"
   template:
-    src: "keystone-startup.sh.j2"
+    src: keystone-startup.sh.j2
     dest: "{{ node_config_directory }}/keystone/keystone-startup.sh"
     mode: "0660"
   become: true
@@ -79,7 +79,7 @@
     service: "{{ keystone_services['keystone'] }}"
   file:
     dest: "{{ node_config_directory }}/keystone/domains/"
-    state: "directory"
+    state: directory
     mode: "0770"
   become: true
   when:
@@ -89,7 +89,7 @@
 - name: Get file list in custom domains folder
   find:
     path: "{{ node_custom_config }}/keystone/domains"
-    recurse: no
+    recurse: false
     file_type: file
   delegate_to: localhost
   register: keystone_domains
@@ -136,7 +136,7 @@
   with_first_found:
     - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/wsgi-keystone.conf"
     - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
-    - "wsgi-keystone.conf.j2"
+    - wsgi-keystone.conf.j2
 
 - name: Checking whether keystone-paste.ini file exists
   vars:
@@ -144,7 +144,7 @@
   stat:
     path: "{{ node_custom_config }}/keystone/keystone-paste.ini"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: check_keystone_paste_ini
   when: service | service_enabled_and_mapped_to_host
 
@@ -187,13 +187,13 @@
   become: true
   ignore_errors: "{{ ansible_check_mode }}"
   with_items:
-    - { src: "crontab.j2", dest: "crontab" }
-    - { src: "fernet-rotate.sh.j2", dest: "fernet-rotate.sh" }
-    - { src: "fernet-node-sync.sh.j2", dest: "fernet-node-sync.sh" }
-    - { src: "fernet-push.sh.j2", dest: "fernet-push.sh" }
-    - { src: "fernet-healthcheck.sh.j2", dest: "fernet-healthcheck.sh" }
-    - { src: "id_rsa", dest: "id_rsa" }
-    - { src: "ssh_config.j2", dest: "ssh_config" }
+    - { src: crontab.j2, dest: crontab }
+    - { src: fernet-rotate.sh.j2, dest: fernet-rotate.sh }
+    - { src: fernet-node-sync.sh.j2, dest: fernet-node-sync.sh }
+    - { src: fernet-push.sh.j2, dest: fernet-push.sh }
+    - { src: fernet-healthcheck.sh.j2, dest: fernet-healthcheck.sh }
+    - { src: id_rsa, dest: id_rsa }
+    - { src: ssh_config.j2, dest: ssh_config }
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying files for keystone-ssh
@@ -205,6 +205,6 @@
     mode: "0660"
   become: true
   with_items:
-    - { src: "sshd_config.j2", dest: "sshd_config" }
-    - { src: "id_rsa.pub", dest: "id_rsa.pub" }
+    - { src: sshd_config.j2, dest: sshd_config }
+    - { src: id_rsa.pub, dest: id_rsa.pub }
   when: service | service_enabled_and_mapped_to_host

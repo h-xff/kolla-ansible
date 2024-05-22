@@ -2,13 +2,13 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
   with_items:
-    - "memcached"
+    - memcached
 
 - name: Copying over config.json files for services
   vars:
@@ -19,5 +19,5 @@
     mode: "0660"
   become: true
   with_items:
-    - "memcached"
+    - memcached
   when: service | service_enabled_and_mapped_to_host

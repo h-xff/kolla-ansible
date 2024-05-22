@@ -33,7 +33,7 @@
   become: true
   kolla_container_facts:
     name: "{{ item.name }}"
-    action: "get_containers_state"
+    action: get_containers_state
     container_engine: "{{ kolla_container_engine }}"
   register: container_state
   failed_when: container_state.states[item.name] != "running"
@@ -60,7 +60,7 @@
   become: true
   kolla_container_facts:
     name: "{{ item.name }}"
-    action: "get_containers_env"
+    action: get_containers_env
     container_engine: "{{ kolla_container_engine }}"
   register: container_envs
   when: inventory_hostname in groups[item.group]
@@ -75,7 +75,7 @@
   kolla_container:
     common_options: "{{ docker_common_options }}"
     name: "{{ container_name }}"
-    action: "remove_container"
+    action: remove_container
   register: remove_containers
   when:
     - inventory_hostname in groups[item[0]['group']]
@@ -86,7 +86,7 @@
     - "{{ container_envs.results }}"
     - "{{ check_results.results }}"
 
-- include_tasks: start.yml
+- include_tasks: start.yml  # noqa no-handler
   vars:
     run_start_swift_proxy_server: "yes"
   when: remove_containers.changed
@@ -99,7 +99,7 @@
   kolla_container:
     common_options: "{{ docker_common_options }}"
     name: "{{ container_name }}"
-    action: "restart_container"
+    action: restart_container
   when:
     - inventory_hostname in groups[item[0]['group']]
     - config_strategy == 'COPY_ALWAYS'
