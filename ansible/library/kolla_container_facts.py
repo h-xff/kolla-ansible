@@ -65,13 +65,11 @@ EXAMPLES = '''
 '''
 
 
-def get_docker_client():
-    import docker
-    return docker.APIClient
-
-
 def use_docker(module, results):
-    client = get_docker_client()(version=module.params.get('api_version'))
+    from docker import APIClient
+    
+    client = APIClient(base_url='http+unix://var/run/docker.sock', 
+                       version=module.params.get('api_version'))
 
     containers = client.containers()
     names = module.params.get('name')
