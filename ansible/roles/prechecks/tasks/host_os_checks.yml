@@ -9,9 +9,8 @@
 - name: Checking host OS release or version
   assert:
     that:
-      - ansible_facts.distribution_release in host_os_distributions[ansible_facts.distribution] or
-        ansible_facts.distribution_version in host_os_distributions[ansible_facts.distribution] or
-        ansible_facts.distribution_major_version in host_os_distributions[ansible_facts.distribution]
+      - ansible_facts.distribution_release in host_os_distributions[ansible_facts.distribution] or ansible_facts.distribution_version in host_os_distributions[ansible_facts.distribution]
+        or ansible_facts.distribution_major_version in host_os_distributions[ansible_facts.distribution]
     fail_msg: >-
       {{ ansible_facts.distribution }} release {{ ansible_facts.distribution_release }}
       version {{ ansible_facts.distribution_version }} is not supported.

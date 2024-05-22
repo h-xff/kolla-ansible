@@ -27,9 +27,9 @@
     - inventory_hostname in groups['cinder-api']
 
 - name: Checking at least one valid backend is enabled for Cinder
-  run_once: True
+  run_once: true
   fail:
-    msg: "Please enable at least one backend when enabling Cinder"
+    msg: Please enable at least one backend when enabling Cinder
   when:
     - not skip_cinder_backend_check | bool
     - not enable_cinder_backend_iscsi | bool
@@ -47,7 +47,7 @@
 
 - name: Checking LVM volume group exists for Cinder
   become: true
-  command: "vgs {{ cinder_volume_group }}"
+  command: vgs {{ cinder_volume_group }}
   register: result
   changed_when: false
   failed_when: result is failed
@@ -71,7 +71,7 @@
   assert:
     that:
       - vars[item] is defined
-    msg: "Cinder backup S3 backend is enabled, either the {{ item }} or {{ item | replace('cinder_backup_', '') }} variable must be defined."
+    msg: Cinder backup S3 backend is enabled, either the {{ item }} or {{ item | replace('cinder_backup_', '') }} variable must be defined.
   with_items:
     - cinder_backup_s3_url
     - cinder_backup_s3_bucket

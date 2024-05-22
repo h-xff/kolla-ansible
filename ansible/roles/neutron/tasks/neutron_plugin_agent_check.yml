@@ -24,14 +24,20 @@
 - name: Check for ML2/OVN presence
   assert:
     that: neutron_plugin_agent == 'ovn'
-    fail_msg: "ML2/OVN agent detected, neutron_plugin_agent is not set to 'ovn', Kolla-Ansible does not support this migration operation."
+    fail_msg: ML2/OVN agent detected, neutron_plugin_agent is not set to 'ovn', Kolla-Ansible does not support this migration operation.
   when: (container_facts.containers['ovn_controller'] is defined) or (container_volume_facts['ovn_nb_db'] is defined) or (container_volume_facts['ovn_sb_db'] is defined)
 
 - name: Check for ML2/OVS presence
   assert:
     that:
       - neutron_plugin_agent == 'openvswitch'
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+      - container_volume_facts['ovn_nb_db'] is not defined
+      - container_volume_facts['ovn_sb_db'] is not defined
+    fail_msg: ML2/OVS agent detected, neutron_plugin_agent is not set to 'openvswitch', Kolla-Ansible does not support this migration operation.
+=======
       - container_volume_facts.volumes['ovn_nb_db'] is not defined
       - container_volume_facts.volumes['ovn_sb_db'] is not defined
     fail_msg: "ML2/OVS agent detected, neutron_plugin_agent is not set to 'openvswitch', Kolla-Ansible does not support this migration operation."
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
   when: container_facts.containers['neutron_openvswitch_agent'] is defined

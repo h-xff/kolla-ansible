@@ -1,13 +1,13 @@
 ---
 - name: Running MariaDB bootstrap container
   vars:
-    service_name: "mariadb"
+    service_name: mariadb
     service: "{{ mariadb_services[service_name] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
@@ -16,7 +16,7 @@
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_mariadb"
+    name: bootstrap_mariadb
     restart_policy: oneshot
     volumes: "{{ service.volumes }}"
   notify:

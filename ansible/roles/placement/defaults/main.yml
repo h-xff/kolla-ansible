@@ -1,46 +1,46 @@
 ---
 placement_services:
   placement-api:
-    container_name: "placement_api"
-    group: "placement-api"
+    container_name: placement_api
+    group: placement-api
     image: "{{ placement_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ placement_api_default_volumes + placement_api_extra_volumes }}"
     dimensions: "{{ placement_api_dimensions }}"
     healthcheck: "{{ placement_api_healthcheck }}"
-    wsgi: "placement.wsgi.api:application"
+    wsgi: placement.wsgi.api:application
     haproxy:
       placement_api:
         enabled: "{{ enable_placement }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ placement_api_port }}"
         listen_port: "{{ placement_api_listen_port }}"
         tls_backend: "{{ placement_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk GET /"
+          - option httpchk GET /
       placement_api_external:
         enabled: "{{ enable_placement }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ placement_external_fqdn }}"
         port: "{{ placement_api_public_port }}"
         listen_port: "{{ placement_api_listen_port }}"
         tls_backend: "{{ placement_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk GET /"
+          - option httpchk GET /
 
 ####################
 # Config Validate
 ####################
 placement_config_validation:
-  - generator: "/placement/etc/placement/config-generator.conf"
-    config: "/etc/placement/placement.conf"
+  - generator: /placement/etc/placement/config-generator.conf
+    config: /etc/placement/placement.conf
 
 ####################
 # Database
 ####################
-placement_database_name: "placement"
+placement_database_name: placement
 placement_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}placement{% endif %}"
 placement_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -57,7 +57,6 @@ placement_database_shard:
     - schema: "{{ placement_database_name }}"
       shard_id: "{{ placement_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -73,7 +72,10 @@ placement_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 placement_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 placement_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 placement_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-placement_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port }}"]
+placement_api_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port
+    }}
 placement_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 placement_api_healthcheck:
   interval: "{{ placement_api_healthcheck_interval }}"
@@ -84,9 +86,9 @@ placement_api_healthcheck:
 
 placement_api_default_volumes:
   - "{{ node_config_directory }}/placement-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
   - "{{ kolla_dev_repos_directory ~ '/placement:/dev-mode/placement' if placement_dev_mode | bool else '' }}"
 
 placement_api_extra_volumes: "{{ default_extra_volumes }}"
@@ -109,7 +111,6 @@ placement_notification_topics:
 
 placement_enabled_notification_topics: "{{ placement_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
-
 ####################
 # Kolla
 ####################
@@ -121,7 +122,7 @@ placement_source_version: "{{ kolla_source_version }}"
 ####################
 # Upgrade
 ####################
-nova_api_database_name: "nova_api"
+nova_api_database_name: nova_api
 nova_api_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova_api{% endif %}"
 nova_api_database_host: "{{ database_address }}"
 placement_database_host: "{{ database_address }}"
@@ -130,18 +131,18 @@ placement_database_host: "{{ database_address }}"
 # Keystone
 ####################
 placement_ks_services:
-  - name: "placement"
-    type: "placement"
-    description: "Placement Service"
+  - name: placement
+    type: placement
+    description: Placement Service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ placement_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ placement_public_endpoint }}'}
+      - { interface: internal, url: "{{ placement_internal_endpoint }}" }
+      - { interface: public, url: "{{ placement_public_endpoint }}" }
 
 placement_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ placement_keystone_user }}"
     password: "{{ placement_keystone_password }}"
-    role: "admin"
+    role: admin
 
 ####################
 # TLS
@@ -153,4 +154,4 @@ placement_copy_certs: "{{ kolla_copy_ca_into_containers | bool or placement_enab
 ####################
 # WSGI
 ####################
-placement_wsgi_provider: "uwsgi"
+placement_wsgi_provider: uwsgi

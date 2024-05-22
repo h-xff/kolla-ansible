@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ project_name }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -28,7 +28,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq-env.conf"
     - "{{ node_custom_config }}/rabbitmq/rabbitmq-env.conf"
-    - "rabbitmq-env.conf.j2"
+    - rabbitmq-env.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over rabbitmq.conf
@@ -42,7 +42,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/rabbitmq.conf"
     - "{{ node_custom_config }}/rabbitmq/rabbitmq.conf"
-    - "rabbitmq.conf.j2"
+    - rabbitmq.conf.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over erl_inetrc
@@ -56,7 +56,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/erl_inetrc"
     - "{{ node_custom_config }}/rabbitmq/erl_inetrc"
-    - "erl_inetrc.j2"
+    - erl_inetrc.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over advanced.config
@@ -70,7 +70,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/advanced.config"
     - "{{ node_custom_config }}/rabbitmq/advanced.config"
-    - "advanced.config.j2"
+    - advanced.config.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over definitions.json
@@ -84,7 +84,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/definitions.json"
     - "{{ node_custom_config }}/rabbitmq/definitions.json"
-    - "definitions.json.j2"
+    - definitions.json.j2
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over enabled_plugins
@@ -98,7 +98,7 @@
   with_first_found:
     - "{{ node_custom_config }}/rabbitmq/{{ inventory_hostname }}/enabled_plugins"
     - "{{ node_custom_config }}/rabbitmq/enabled_plugins"
-    - "enabled_plugins.j2"
+    - enabled_plugins.j2
   when: service | service_enabled_and_mapped_to_host
 
 - include_tasks: copy-certs.yml

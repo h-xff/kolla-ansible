@@ -4,7 +4,7 @@
 # The "temp" files that are created before merge need to stay persistent due
 # to the fact that ansible will register a "change" if it has to create them
 # again. Persistent files allow for idempotency
-container_config_directory: "/var/lib/kolla/config_files"
+container_config_directory: /var/lib/kolla/config_files
 
 # The directory on the deploy host containing globals.yml.
 node_config: "{{ CONFIG_DIR | default('/etc/kolla') }}"
@@ -13,12 +13,12 @@ node_config: "{{ CONFIG_DIR | default('/etc/kolla') }}"
 node_custom_config: "{{ node_config }}/config"
 
 # The directory to store the config files on the destination node
-node_config_directory: "/etc/kolla"
+node_config_directory: /etc/kolla
 
 # The group which own node_config_directory, you can use a non-root
 # user to deploy kolla
-config_owner_user: "root"
-config_owner_group: "root"
+config_owner_user: root
+config_owner_group: root
 
 ###################
 # Ansible options
@@ -46,19 +46,20 @@ kolla_ansible_delegate_facts_hosts: "{{ groups['all'] }}"
 # Kolla options
 ###################
 # Valid options are [ COPY_ONCE, COPY_ALWAYS ]
-config_strategy: "COPY_ALWAYS"
+config_strategy: COPY_ALWAYS
 
 # Valid options are ['centos', 'debian', 'rocky', 'ubuntu']
-kolla_base_distro: "rocky"
+kolla_base_distro: rocky
 
 kolla_internal_vip_address: "{{ kolla_internal_address | default('') }}"
 kolla_internal_fqdn: "{{ kolla_internal_vip_address }}"
 kolla_external_vip_address: "{{ kolla_internal_vip_address }}"
-kolla_same_external_internal_vip: "{{ kolla_external_vip_address | ansible.utils.ipaddr('address') == kolla_internal_vip_address | ansible.utils.ipaddr('address') }}"
+kolla_same_external_internal_vip: "{{ kolla_external_vip_address | ansible.utils.ipaddr('address') == kolla_internal_vip_address | ansible.utils.ipaddr('address')
+  }}"
 kolla_external_fqdn: "{{ kolla_internal_fqdn if kolla_same_external_internal_vip | bool else kolla_external_vip_address }}"
 
-kolla_dev_repos_directory: "/opt/stack/"
-kolla_dev_repos_git: "https://opendev.org/openstack"
+kolla_dev_repos_directory: /opt/stack/
+kolla_dev_repos_git: https://opendev.org/openstack
 kolla_dev_repos_pull: "no"
 kolla_dev_mode: "no"
 kolla_source_version: "{% if openstack_release == 'master' %}master{% else %}stable/{{ openstack_release }}{% endif %}"
@@ -66,7 +67,7 @@ kolla_source_version: "{% if openstack_release == 'master' %}master{% else %}sta
 # Proxy settings for containers such as magnum that need internet access
 container_http_proxy: ""
 container_https_proxy: ""
-container_no_proxy: "localhost,127.0.0.1"
+container_no_proxy: localhost,127.0.0.1
 
 container_proxy_no_proxy_entries:
   - "{{ container_no_proxy }}"
@@ -82,29 +83,28 @@ container_proxy:
 # to the api_interface.  Allow the bind address to be an override.
 api_interface_address: "{{ 'api' | kolla_address }}"
 
-
 ####################
 # Database options
 ####################
 database_address: "{{ kolla_internal_fqdn }}"
-database_user: "root"
+database_user: root
 database_port: "3306"
 database_connection_recycle_time: 10
 database_max_pool_size: 1
-database_enable_tls_backend: "{{ 'yes' if ((kolla_enable_tls_backend | bool ) and ( enable_proxysql | bool)) else 'no' }}"
-database_enable_tls_internal: "{{ 'yes' if ((kolla_enable_tls_internal | bool ) and ( enable_proxysql | bool)) else 'no' }}"
+database_enable_tls_backend: " {{ 'yes' if ((kolla_enable_tls_backend | bool) and (enable_proxysql | bool)) else 'no' }}"
+database_enable_tls_internal: "{{ 'yes' if ((kolla_enable_tls_internal | bool) and (enable_proxysql | bool)) else 'no' }}"
 
 ####################
 # Container engine options
 ####################
-kolla_container_engine: "docker"
+kolla_container_engine: docker
 
 ####################
 # Docker options
 ####################
 docker_registry_email:
-docker_registry: "quay.io"
-docker_namespace: "openstack.kolla"
+docker_registry: quay.io
+docker_namespace: openstack.kolla
 docker_image_name_prefix: ""
 docker_registry_username:
 # Please read the docs carefully before applying docker_registry_insecure.
@@ -120,10 +120,10 @@ docker_disable_ip_forward: "{{ docker_disable_default_iptables_rules }}"
 
 # Retention settings for Docker logs
 docker_log_max_file: "5"
-docker_log_max_size: "50m"
+docker_log_max_size: 50m
 
 # Valid options are [ no, on-failure, always, unless-stopped ]
-docker_restart_policy: "unless-stopped"
+docker_restart_policy: unless-stopped
 
 # '0' means unlimited retries (applies only to 'on-failure' policy)
 docker_restart_policy_retry: "10"
@@ -132,7 +132,6 @@ docker_restart_policy_retry: "10"
 docker_configure_for_zun: "no"
 docker_zun_options: -H tcp://{{ api_interface_address | put_address_in_context('url') }}:2375
 docker_zun_config: {}
-
 # Extra containerd options for Zun
 containerd_configure_for_zun: "no"
 
@@ -172,20 +171,19 @@ container_engine_volumes_path: "{{ docker_volumes_path if kolla_container_engine
 # Podman has problem with mounting whole /run directory
 # described here: https://github.com/containers/podman/issues/16305
 run_default_volumes_podman:
-  - '/run/netns:/run/netns:shared'
-  - '/run/lock/nova:/run/lock/nova:shared'
-  - "/run/libvirt:/run/libvirt:shared"
-  - "/run/nova:/run/nova:shared"
-  - "/run/openvswitch:/run/openvswitch:shared"
+  - /run/netns:/run/netns:shared
+  - /run/lock/nova:/run/lock/nova:shared
+  - /run/libvirt:/run/libvirt:shared
+  - /run/nova:/run/nova:shared
+  - /run/openvswitch:/run/openvswitch:shared
 
 run_default_volumes_docker: []
-
 run_default_subdirectories:
-  - '/run/netns'
-  - '/run/lock/nova'
-  - "/run/libvirt"
-  - "/run/nova"
-  - "/run/openvswitch"
+  - /run/netns
+  - /run/lock/nova
+  - /run/libvirt
+  - /run/nova
+  - /run/openvswitch
 
 ####################
 # Dimensions options
@@ -225,49 +223,49 @@ default_container_healthcheck_start_period: 5
 #######################
 # Extra volumes for Docker Containers
 default_extra_volumes: []
-
 ####################
 # keepalived options
 ####################
 # Arbitrary unique number from 0..255
 keepalived_virtual_router_id: "51"
 
-
 #######################
 ## Opensearch Options
 ########################
-opensearch_datadir_volume: "opensearch"
+opensearch_datadir_volume: opensearch
 
 opensearch_internal_endpoint: "{{ opensearch_address | kolla_url(internal_protocol, opensearch_port) }}"
 opensearch_dashboards_internal_fqdn: "{{ kolla_internal_fqdn }}"
 opensearch_dashboards_external_fqdn: "{{ kolla_external_fqdn }}"
 opensearch_dashboards_internal_endpoint: "{{ opensearch_dashboards_internal_fqdn | kolla_url(internal_protocol, opensearch_dashboards_port) }}"
 opensearch_dashboards_external_endpoint: "{{ opensearch_dashboards_external_fqdn | kolla_url(public_protocol, opensearch_dashboards_port_external) }}"
-opensearch_dashboards_user: "opensearch"
+opensearch_dashboards_user: opensearch
 opensearch_log_index_prefix: "{{ kibana_log_prefix if kibana_log_prefix is defined else 'flog' }}"
 
 ###################
 # Messaging options
 ###################
 # oslo.messaging rpc transport valid options are [ rabbit, amqp ]
-om_rpc_transport: "rabbit"
+om_rpc_transport: rabbit
 om_rpc_user: "{{ rabbitmq_user }}"
 om_rpc_password: "{{ rabbitmq_password }}"
 om_rpc_port: "{{ rabbitmq_port }}"
-om_rpc_group: "rabbitmq"
-om_rpc_vhost: "/"
+om_rpc_group: rabbitmq
+om_rpc_vhost: /
 
-rpc_transport_url: "{{ om_rpc_transport }}://{% for host in groups[om_rpc_group] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ om_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ om_rpc_vhost }}"
+rpc_transport_url: "{{ om_rpc_transport }}://{% for host in groups[om_rpc_group] %}{{ om_rpc_user }}:{{ om_rpc_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url')
+  }}:{{ om_rpc_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ om_rpc_vhost }}"
 
 # oslo.messaging notify transport valid options are [ rabbit ]
-om_notify_transport: "rabbit"
+om_notify_transport: rabbit
 om_notify_user: "{{ rabbitmq_user }}"
 om_notify_password: "{{ rabbitmq_password }}"
 om_notify_port: "{{ rabbitmq_port }}"
-om_notify_group: "rabbitmq"
-om_notify_vhost: "/"
+om_notify_group: rabbitmq
+om_notify_vhost: /
 
-notify_transport_url: "{{ om_notify_transport }}://{% for host in groups[om_notify_group] %}{{ om_notify_user }}:{{ om_notify_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ om_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ om_notify_vhost }}"
+notify_transport_url: "{{ om_notify_transport }}://{% for host in groups[om_notify_group] %}{{ om_notify_user }}:{{ om_notify_password }}@{{ 'api' | kolla_address(host)
+  | put_address_in_context('url') }}:{{ om_notify_port }}{% if not loop.last %},{% endif %}{% endfor %}/{{ om_notify_vhost }}"
 
 # Whether to enable TLS for oslo.messaging communication with RabbitMQ.
 om_enable_rabbitmq_tls: "{{ rabbitmq_enable_tls | bool }}"
@@ -280,8 +278,8 @@ om_enable_rabbitmq_stream_fanout: true
 ####################
 # Networking options
 ####################
-network_interface: "eth0"
-neutron_external_interface: "eth1"
+network_interface: eth0
+neutron_external_interface: eth1
 kolla_external_vip_interface: "{{ network_interface }}"
 api_interface: "{{ network_interface }}"
 migration_interface: "{{ api_interface }}"
@@ -295,7 +293,7 @@ ironic_tftp_interface: "{{ api_interface }}"
 
 # Configure the address family (AF) per network.
 # Valid options are [ ipv4, ipv6 ]
-network_address_family: "ipv4"
+network_address_family: ipv4
 api_address_family: "{{ network_address_family }}"
 storage_address_family: "{{ network_address_family }}"
 migration_address_family: "{{ api_address_family }}"
@@ -317,10 +315,10 @@ ironic_tftp_interface_address: "{{ 'ironic_tftp' | kolla_address }}"
 # Valid options are [ openvswitch, ovn, linuxbridge, vmware_nsxv, vmware_nsxv3, vmware_nsxp, vmware_dvs ]
 # Do note linuxbridge is *EXPERIMENTAL* in Neutron since Zed and it requires extra tweaks to config to be usable.
 # For details, see: https://docs.openstack.org/neutron/latest/admin/config-experimental-framework.html
-neutron_plugin_agent: "openvswitch"
+neutron_plugin_agent: openvswitch
 
 # Valid options are [ internal, infoblox ]
-neutron_ipam_driver: "internal"
+neutron_ipam_driver: internal
 
 # The default ports used by each service.
 # The list should be in alphabetical order
@@ -426,27 +424,28 @@ haproxy_stats_port: "1984"
 haproxy_monitor_port: "61313"
 haproxy_ssh_port: "2985"
 # configure SSL/TLS settings for haproxy config, one of [modern, intermediate, legacy]:
-kolla_haproxy_ssl_settings: "modern"
+kolla_haproxy_ssl_settings: modern
 
-haproxy_ssl_settings: "{{ ssl_legacy_settings if kolla_haproxy_ssl_settings == 'legacy' else ssl_intermediate_settings if kolla_haproxy_ssl_settings == 'intermediate' else ssl_modern_settings | default(ssl_modern_settings) }}"
+haproxy_ssl_settings: "{{ ssl_legacy_settings if kolla_haproxy_ssl_settings == 'legacy' else ssl_intermediate_settings if kolla_haproxy_ssl_settings == 'intermediate'
+  else ssl_modern_settings | default(ssl_modern_settings) }}"
 
 ssl_legacy_settings: |
-    ssl-default-bind-ciphers DEFAULT:!MEDIUM:!3DES
-    ssl-default-bind-options no-sslv3 no-tlsv10 no-tlsv11
+  ssl-default-bind-ciphers DEFAULT:!MEDIUM:!3DES
+  ssl-default-bind-options no-sslv3 no-tlsv10 no-tlsv11
 
 ssl_intermediate_settings: |
-    ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305
-    ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
-    ssl-default-bind-options prefer-client-ciphers no-sslv3 no-tlsv10 no-tlsv11 no-tls-tickets
-    ssl-default-server-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305
-    ssl-default-server-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
-    ssl-default-server-options no-sslv3 no-tlsv10 no-tlsv11 no-tls-tickets
+  ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305
+  ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+  ssl-default-bind-options prefer-client-ciphers no-sslv3 no-tlsv10 no-tlsv11 no-tls-tickets
+  ssl-default-server-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305
+  ssl-default-server-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+  ssl-default-server-options no-sslv3 no-tlsv10 no-tlsv11 no-tls-tickets
 
 ssl_modern_settings: |
-    ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
-    ssl-default-bind-options prefer-client-ciphers no-sslv3 no-tlsv10 no-tlsv11 no-tlsv12 no-tls-tickets
-    ssl-default-server-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
-    ssl-default-server-options no-sslv3 no-tlsv10 no-tlsv11 no-tlsv12 no-tls-tickets
+  ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+  ssl-default-bind-options prefer-client-ciphers no-sslv3 no-tlsv10 no-tlsv11 no-tlsv12 no-tls-tickets
+  ssl-default-server-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+  ssl-default-server-options no-sslv3 no-tlsv10 no-tlsv11 no-tlsv12 no-tls-tickets
 
 heat_internal_fqdn: "{{ kolla_internal_fqdn }}"
 heat_external_fqdn: "{{ kolla_external_fqdn }}"
@@ -502,7 +501,9 @@ keystone_ssh_port: "8023"
 kuryr_port: "23750"
 
 letsencrypt_webserver_port: "8081"
-letsencrypt_managed_certs: "{{ '' if not enable_letsencrypt | bool else ('internal' if letsencrypt_internal_cert_server != '' and kolla_same_external_internal_vip | bool else ('internal,external' if letsencrypt_internal_cert_server != '' and letsencrypt_external_cert_server != '' else ('internal' if letsencrypt_internal_cert_server != '' else ('external' if letsencrypt_external_cert_server != '' and not kolla_same_external_internal_vip | bool else '')))) }}"
+letsencrypt_managed_certs: "{{ '' if not enable_letsencrypt | bool else ('internal' if letsencrypt_internal_cert_server != '' and kolla_same_external_internal_vip
+  | bool else ('internal,external' if letsencrypt_internal_cert_server != '' and letsencrypt_external_cert_server != '' else ('internal' if letsencrypt_internal_cert_server
+  != '' else ('external' if letsencrypt_external_cert_server != '' and not kolla_same_external_internal_vip | bool else '')))) }}"
 letsencrypt_external_cert_server: ""
 letsencrypt_internal_cert_server: ""
 
@@ -531,17 +532,18 @@ mariadb_enable_tls_backend: "{{ database_enable_tls_backend }}"
 
 mariadb_monitor_user: "{{ 'monitor' if enable_proxysql | bool else 'haproxy' }}"
 
-mariadb_datadir_volume: "mariadb"
+mariadb_datadir_volume: mariadb
 
 mariadb_default_database_shard_id: 0
-mariadb_default_database_shard_hosts: "{% set default_shard = [] %}{% for host in groups['mariadb'] %}{% if hostvars[host]['mariadb_shard_id'] is not defined or hostvars[host]['mariadb_shard_id'] == mariadb_default_database_shard_id %}{{ default_shard.append(host) }}{% endif %}{% endfor %}{{ default_shard }}"
+mariadb_default_database_shard_hosts: "{% set default_shard = [] %}{% for host in groups['mariadb'] %}{% if hostvars[host]['mariadb_shard_id'] is not defined or hostvars[host]['mariadb_shard_id']
+  == mariadb_default_database_shard_id %}{{ default_shard.append(host) }}{% endif %}{% endfor %}{{ default_shard }}"
 mariadb_shard_id: "{{ mariadb_default_database_shard_id }}"
-mariadb_shard_name: "shard_{{ mariadb_shard_id }}"
-mariadb_shard_group: "mariadb_{{ mariadb_shard_name }}"
+mariadb_shard_name: shard_{{ mariadb_shard_id }}
+mariadb_shard_group: mariadb_{{ mariadb_shard_name }}
 mariadb_loadbalancer: "{{ 'proxysql' if enable_proxysql | bool else 'haproxy' }}"
 mariadb_backup_target: "{{ 'active' if mariadb_loadbalancer == 'haproxy' else 'replica' }}"
-mariadb_shard_root_user_prefix: "root_shard_"
-mariadb_shard_backup_user_prefix: "backup_shard_"
+mariadb_shard_root_user_prefix: root_shard_
+mariadb_shard_backup_user_prefix: backup_shard_
 mariadb_shards_info: "{{ groups['mariadb'] | database_shards_info() }}"
 
 masakari_internal_fqdn: "{{ kolla_internal_fqdn }}"
@@ -554,7 +556,7 @@ masakari_api_listen_port: "{{ masakari_api_port }}"
 masakari_coordination_backend: "{{ 'redis' if enable_redis | bool else 'etcd' if enable_etcd | bool else '' }}"
 
 memcached_port: "11211"
-memcache_security_strategy: "ENCRYPT"
+memcache_security_strategy: ENCRYPT
 
 mistral_internal_fqdn: "{{ kolla_internal_fqdn }}"
 mistral_external_fqdn: "{{ kolla_external_fqdn }}"
@@ -617,6 +619,12 @@ opensearch_dashboards_listen_port: "{{ opensearch_dashboards_port }}"
 
 ovn_nb_db_port: "6641"
 ovn_sb_db_port: "6642"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+ovn_nb_connection: "{% for host in groups['ovn-nb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_nb_db_port }}{% if not loop.last
+  %},{% endif %}{% endfor %}"
+ovn_sb_connection: "{% for host in groups['ovn-sb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_sb_db_port }}{% if not loop.last
+  %},{% endif %}{% endfor %}"
+=======
 # OVN SB Relay related variables
 ovn_sb_db_relay_count: "{{ ((groups['ovn-controller'] | length) / ovn_sb_db_relay_compute_per_relay | int) | round(0, 'ceil') | int }}"
 ovn_sb_db_relay_compute_per_relay: "50"
@@ -627,6 +635,7 @@ ovn_nb_connection: "{% for host in groups['ovn-nb-db'] %}tcp:{{ 'api' | kolla_ad
 ovn_sb_connection: "{{ ovn_sb_connection_relay if enable_ovn_sb_db_relay | bool else ovn_sb_connection_no_relay }}"
 ovn_sb_connection_no_relay: "{% for host in groups['ovn-sb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_sb_db_port }}{% if not loop.last %},{% endif %}{% endfor %}"
 ovn_sb_connection_relay: "{% for host in groups['ovn-sb-db-relay'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_sb_db_relay_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 
 ovsdb_port: "6640"
 
@@ -665,7 +674,8 @@ prometheus_alertmanager_internal_endpoint: "{{ prometheus_alertmanager_internal_
 prometheus_alertmanager_public_endpoint: "{{ prometheus_alertmanager_external_fqdn | kolla_url(public_protocol, prometheus_alertmanager_public_port) }}"
 prometheus_alertmanager_port: "9093"
 prometheus_alertmanager_cluster_port: "9094"
-prometheus_alertmanager_public_port: "{{ haproxy_single_external_frontend_public_port if haproxy_single_external_frontend | bool else prometheus_alertmanager_port }}"
+prometheus_alertmanager_public_port: "{{ haproxy_single_external_frontend_public_port if haproxy_single_external_frontend | bool else prometheus_alertmanager_port
+  }}"
 prometheus_alertmanager_listen_port: "{{ prometheus_alertmanager_port }}"
 
 # Prometheus openstack-exporter ports
@@ -677,7 +687,6 @@ prometheus_blackbox_exporter_port: "9115"
 
 # Prometheus instance label to use for metrics
 prometheus_instance_label:
-
 proxysql_admin_port: "6032"
 
 rabbitmq_port: "{{ '5671' if rabbitmq_enable_tls | bool else '5672' }}"
@@ -759,18 +768,18 @@ internal_protocol: "{{ 'https' if kolla_enable_tls_internal | bool else 'http' }
 # Firewall options
 ##################
 enable_external_api_firewalld: "false"
-external_api_firewalld_zone: "public"
+external_api_firewalld_zone: public
 
 ####################
 # OpenStack options
 ####################
-openstack_release: "master"
+openstack_release: master
 # Docker image tag used by default.
 openstack_tag: "{{ openstack_release }}-{{ kolla_base_distro }}-{{ kolla_base_distro_version }}{{ openstack_tag_suffix }}"
 openstack_tag_suffix: ""
 openstack_logging_debug: "False"
 
-openstack_region_name: "RegionOne"
+openstack_region_name: RegionOne
 
 # A list of policy file formats that are supported by Oslo.policy
 supported_policy_format_list:
@@ -792,7 +801,7 @@ kolla_sysctl_conf_path: /etc/sysctl.conf
 
 # Endpoint type used to connect with OpenStack services with ansible modules.
 # Valid options are [ public, internal ]
-openstack_interface: "internal"
+openstack_interface: internal
 
 # Openstack CA certificate bundle file
 # CA bundle file must be added to both the Horizon and Kolla Toolbox containers
@@ -939,13 +948,13 @@ enable_watcher: "no"
 enable_zun: "no"
 
 ovs_datapath: "{{ 'netdev' if enable_ovs_dpdk | bool else 'system' }}"
-designate_keystone_user: "designate"
-ironic_keystone_user: "ironic"
-neutron_keystone_user: "neutron"
-nova_keystone_user: "nova"
-placement_keystone_user: "placement"
-cinder_keystone_user: "cinder"
-glance_keystone_user: "glance"
+designate_keystone_user: designate
+ironic_keystone_user: ironic
+neutron_keystone_user: neutron
+nova_keystone_user: nova
+placement_keystone_user: placement
+cinder_keystone_user: cinder
+glance_keystone_user: glance
 
 # Nova fake driver and the number of fake driver per compute node
 enable_nova_fake: "no"
@@ -962,7 +971,6 @@ enable_destroy_images: "no"
 #   - container1
 #   - container2
 skip_stop_containers: []
-
 ####################
 # Logging options
 ####################
@@ -978,35 +986,37 @@ enable_opensearch_dashboards_external: "{{ enable_opensearch_dashboards | bool }
 ####################
 # Redis options
 ####################
-redis_connection_string: "redis://{% for host in groups['redis'] %}{% if host == groups['redis'][0] %}default:{{ redis_master_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_port }}?sentinel=kolla{% else %}&sentinel_fallback={{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ redis_sentinel_port }}{% endif %}{% endfor %}{{ redis_connection_string_extras }}"
+redis_connection_string: redis://{% for host in groups['redis'] %}{% if host == groups['redis'][0] %}default:{{ redis_master_password }}@{{ 'api' | kolla_address(host)
+  | put_address_in_context('url') }}:{{ redis_sentinel_port }}?sentinel=kolla{% else %}&sentinel_fallback={{ 'api' | kolla_address(host) | put_address_in_context('url')
+  }}:{{ redis_sentinel_port }}{% endif %}{% endfor %}{{ redis_connection_string_extras }}
 redis_connection_string_extras: "&db=0&socket_timeout=60&retry_on_timeout=yes"
 
 ####################
 # Osprofiler options
 ####################
 # valid values: ["elasticsearch", "redis"]
-osprofiler_backend: "elasticsearch"
-opensearch_connection_string: "elasticsearch://{{ opensearch_address | put_address_in_context('url') }}:{{ opensearch_port }}"
+osprofiler_backend: elasticsearch
+opensearch_connection_string: elasticsearch://{{ opensearch_address | put_address_in_context('url') }}:{{ opensearch_port }}
 osprofiler_backend_connection_string: "{{ redis_connection_string if osprofiler_backend == 'redis' else opensearch_connection_string }}"
 
 ####################
 # RabbitMQ options
 ####################
-rabbitmq_user: "openstack"
+rabbitmq_user: openstack
 rabbitmq_monitoring_user: ""
 # Whether to enable TLS encryption for RabbitMQ client-server communication.
 rabbitmq_enable_tls: "no"
 # CA certificate bundle in RabbitMQ container.
-rabbitmq_cacert: "/etc/ssl/certs/{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
-rabbitmq_datadir_volume: "rabbitmq"
+rabbitmq_cacert: /etc/ssl/certs/{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}
+rabbitmq_datadir_volume: rabbitmq
 
 ####################
 # HAProxy options
 ####################
-haproxy_user: "openstack"
+haproxy_user: openstack
 haproxy_enable_external_vip: "{{ 'no' if kolla_same_external_internal_vip | bool else 'yes' }}"
 haproxy_enable_http2: "yes"
-haproxy_http2_protocol: "alpn h2,http/1.1"
+haproxy_http2_protocol: alpn h2,http/1.1
 kolla_enable_tls_internal: "no"
 kolla_enable_tls_external: "{{ kolla_enable_tls_internal if kolla_same_external_internal_vip | bool else 'no' }}"
 kolla_certificates_dir: "{{ node_config }}/certificates"
@@ -1015,7 +1025,7 @@ kolla_internal_fqdn_cert: "{{ kolla_certificates_dir }}/haproxy-internal.pem"
 kolla_admin_openrc_cacert: ""
 kolla_copy_ca_into_containers: "no"
 haproxy_backend_cacert: "{{ 'ca-certificates.crt' if kolla_base_distro in ['debian', 'ubuntu'] else 'ca-bundle.trust.crt' }}"
-haproxy_backend_cacert_dir: "/etc/ssl/certs"
+haproxy_backend_cacert_dir: /etc/ssl/certs
 haproxy_single_external_frontend: false
 haproxy_single_external_frontend_public_port: "{{ '443' if kolla_enable_tls_external | bool else '80' }}"
 
@@ -1036,7 +1046,7 @@ kolla_tls_backend_key: "{{ kolla_certificates_dir }}/backend-key.pem"
 #####################
 # ACME client options
 #####################
-acme_client_lego: "server lego {{ api_interface_address }}:{{ letsencrypt_webserver_port }}"
+acme_client_lego: server lego {{ api_interface_address }}:{{ letsencrypt_webserver_port }}
 acme_client_servers: "{% set arr = [] %}{% if enable_letsencrypt | bool %}{{ arr.append(acme_client_lego) }}{% endif %}{{ arr }}"
 
 ####################
@@ -1048,18 +1058,18 @@ keystone_external_fqdn: "{{ kolla_external_fqdn }}"
 keystone_internal_url: "{{ keystone_internal_fqdn | kolla_url(internal_protocol, keystone_internal_port) }}"
 keystone_public_url: "{{ keystone_external_fqdn | kolla_url(public_protocol, keystone_public_port) }}"
 
-keystone_admin_user: "admin"
-keystone_admin_project: "admin"
+keystone_admin_user: admin
+keystone_admin_project: admin
 
 # Whether or not to apply changes to service user passwords when services are
 # reconfigured
 update_keystone_service_user_passwords: true
 
-default_project_domain_name: "Default"
-default_project_domain_id: "default"
+default_project_domain_name: Default
+default_project_domain_id: default
 
-default_user_domain_name: "Default"
-default_user_domain_id: "default"
+default_user_domain_name: Default
+default_user_domain_id: default
 
 # Keystone fernet token expiry in seconds. Default is 1 day.
 fernet_token_expiry: 86400
@@ -1071,7 +1081,7 @@ fernet_token_allow_expired_window: 172800
 # expiry and allow expired window, multiple active keys will be necessary.
 fernet_key_rotation_interval: "{{ fernet_token_expiry + fernet_token_allow_expired_window }}"
 
-keystone_default_user_role: "member"
+keystone_default_user_role: member
 
 # OpenStack authentication string. You should only need to override these if you
 # are changing the admin tenant/project or user.
@@ -1080,8 +1090,8 @@ openstack_auth:
   username: "{{ keystone_admin_user }}"
   password: "{{ keystone_admin_password }}"
   project_name: "{{ keystone_admin_project }}"
-  domain_name: "default"
-  user_domain_name: "default"
+  domain_name: default
+  user_domain_name: default
 
 #######################
 # Glance options
@@ -1091,7 +1101,12 @@ glance_backend_ceph: "no"
 glance_backend_vmware: "no"
 glance_backend_s3: "no"
 enable_glance_image_cache: "no"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+glance_backend_swift: "{{ enable_swift | bool }}"
+glance_file_datadir_volume: glance
+=======
 glance_file_datadir_volume: "glance"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 glance_enable_rolling_upgrade: "no"
 glance_enable_property_protection: "no"
 glance_enable_interoperable_image_import: "no"
@@ -1103,8 +1118,8 @@ glance_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 # Barbican options
 #######################
 # Valid options are [ simple_crypto, p11_crypto ]
-barbican_crypto_plugin: "simple_crypto"
-barbican_library_path: "/usr/lib/libCryptoki2_64.so"
+barbican_crypto_plugin: simple_crypto
+barbican_library_path: /usr/lib/libCryptoki2_64.so
 
 #################
 # Gnocchi options
@@ -1114,7 +1129,7 @@ gnocchi_backend_storage: "file"
 
 # Valid options are [redis, '']
 gnocchi_incoming_storage: "{{ 'redis' if enable_redis | bool else '' }}"
-gnocchi_metric_datadir_volume: "gnocchi"
+gnocchi_metric_datadir_volume: gnocchi
 
 #################################
 # Cinder options
@@ -1124,13 +1139,18 @@ cinder_backend_huawei: "no"
 cinder_backend_huawei_xml_files: []
 cinder_backend_vmwarevc_vmdk: "no"
 cinder_backend_vmware_vstorage_object: "no"
-cinder_volume_group: "cinder-volumes"
+cinder_volume_group: cinder-volumes
 cinder_target_helper: "{{ 'lioadm' if ansible_facts.os_family == 'RedHat' else 'tgtadm' }}"
 # Valid options are [ '', redis, etcd ]
 cinder_coordination_backend: "{{ 'redis' if enable_redis | bool else 'etcd' if enable_etcd | bool else '' }}"
 
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+# Valid options are [ nfs, swift, ceph, s3 ]
+cinder_backup_driver: ceph
+=======
 # Valid options are [ nfs, ceph, s3 ]
 cinder_backup_driver: "ceph"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 cinder_backup_share: ""
 cinder_backup_mount_options_nfs: ""
 
@@ -1142,41 +1162,42 @@ cinder_backup_mount_options_nfs: ""
 # When the backend is "influxdb", we also enable Influxdb.
 # Also, when using 'influxdb' as the backend, we trigger the configuration/use
 # of Cloudkitty storage backend version 2.
-cloudkitty_storage_backend: "influxdb"
+cloudkitty_storage_backend: influxdb
 
 #######################
 # Designate options
 #######################
 # Valid options are [ bind9, infoblox ]
-designate_backend: "bind9"
+designate_backend: bind9
 designate_ns_record:
-  - "ns1.example.org"
+  - ns1.example.org
 designate_backend_external: "no"
 designate_backend_external_bind9_nameservers: ""
 # Valid options are [ '', redis ]
 designate_coordination_backend: "{{ 'redis' if enable_redis | bool else '' }}"
 
 designate_enable_notifications_sink: "no"
-designate_notifications_topic_name: "notifications_designate"
+designate_notifications_topic_name: notifications_designate
 
 #######################
 # Neutron options
 #######################
-neutron_bgp_router_id: "1.1.1.1"
+neutron_bgp_router_id: 1.1.1.1
 neutron_bridge_name: "{{ 'br-dvs' if neutron_plugin_agent == 'vmware_dvs' else 'br_dpdk' if enable_ovs_dpdk | bool else 'br-ex' }}"
 neutron_physical_networks: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index }}{% if not loop.last %},{% endif %}{% endfor %}"
 # Comma-separated type of enabled ml2 type drivers
-neutron_type_drivers: "flat,vlan,vxlan{% if neutron_plugin_agent == 'ovn' %},geneve{% endif %}"
+neutron_type_drivers: flat,vlan,vxlan{% if neutron_plugin_agent == 'ovn' %},geneve{% endif %}
 # Comma-separated types of tenant networks (should be listed in 'neutron_type_drivers')
 # NOTE: for ironic this list should also contain 'flat'
 neutron_tenant_network_types: "{% if neutron_plugin_agent == 'ovn' %}geneve{% else %}vxlan{% endif %}"
 
 # valid values: ["dvr", "dvr_no_external"]
-neutron_compute_dvr_mode: "dvr"
-computes_need_external_bridge: "{{ (enable_neutron_dvr | bool and neutron_compute_dvr_mode == 'dvr') or enable_neutron_provider_networks | bool or neutron_ovn_distributed_fip | bool }}"
+neutron_compute_dvr_mode: dvr
+computes_need_external_bridge: "{{ (enable_neutron_dvr | bool and neutron_compute_dvr_mode == 'dvr') or enable_neutron_provider_networks | bool or neutron_ovn_distributed_fip
+  | bool }}"
 
 # Default DNS resolvers for virtual networks
-neutron_dnsmasq_dns_servers: "1.1.1.1,8.8.8.8,8.8.4.4"
+neutron_dnsmasq_dns_servers: 1.1.1.1,8.8.8.8,8.8.4.4
 
 # Set legacy iptables to allow kernels not supporting iptables-nft
 neutron_legacy_iptables: "no"
@@ -1192,7 +1213,6 @@ neutron_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 
 # Set OVN network availability zones
 neutron_ovn_availability_zones: []
-
 # Enable OVN agent
 neutron_enable_ovn_agent: "no"
 
@@ -1202,11 +1222,11 @@ neutron_enable_ovn_agent: "no"
 nova_backend_ceph: "no"
 nova_backend: "{{ 'rbd' if nova_backend_ceph | bool else 'default' }}"
 # Valid options are [ kvm, qemu, vmware ]
-nova_compute_virt_type: "kvm"
+nova_compute_virt_type: kvm
 nova_instance_datadir_volume: "{{ 'nova_compute' if enable_nova_libvirt_container | bool else '/var/lib/nova' }}"
 nova_safety_upgrade: "no"
 # Valid options are [ none, novnc, spice ]
-nova_console: "novnc"
+nova_console: novnc
 
 #######################
 # Nova Database
@@ -1217,7 +1237,7 @@ nova_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
 # Horizon options
 #######################
 horizon_backend_database: false
-horizon_keystone_multidomain: False
+horizon_keystone_multidomain: false
 
 # Enable deploying custom horizon policy files for services that don't have a
 # horizon plugin but have a policy file. Override these when you have services
@@ -1239,28 +1259,28 @@ horizon_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 # External Ceph - cephx auth enabled (this is the standard nowadays, defaults to yes)
 external_ceph_cephx_enabled: "yes"
 
-ceph_cluster: "ceph"
+ceph_cluster: ceph
 
 # External Ceph pool names
-ceph_cinder_pool_name: "volumes"
-ceph_cinder_backup_pool_name: "backups"
-ceph_glance_pool_name: "images"
-ceph_gnocchi_pool_name: "gnocchi"
-ceph_nova_pool_name: "vms"
+ceph_cinder_pool_name: volumes
+ceph_cinder_backup_pool_name: backups
+ceph_glance_pool_name: images
+ceph_gnocchi_pool_name: gnocchi
+ceph_nova_pool_name: vms
 
-ceph_cinder_backup_user: "cinder-backup"
-ceph_cinder_user: "cinder"
-ceph_glance_user: "glance"
-ceph_gnocchi_user: "gnocchi"
-ceph_manila_user: "manila"
+ceph_cinder_backup_user: cinder-backup
+ceph_cinder_user: cinder
+ceph_glance_user: glance
+ceph_gnocchi_user: gnocchi
+ceph_manila_user: manila
 ceph_nova_user: "{{ ceph_cinder_user }}"
 
 #####################
 # VMware support
 ######################
-vmware_vcenter_host_ip: "127.0.0.1"
-vmware_vcenter_host_username: "username"
-vmware_vcenter_cluster_name: "cluster-1"
+vmware_vcenter_host_ip: 127.0.0.1
+vmware_vcenter_host_username: username
+vmware_vcenter_cluster_name: cluster-1
 vmware_vcenter_insecure: "True"
 
 #############################################
@@ -1297,40 +1317,33 @@ enable_prometheus_libvirt_exporter: "{{ enable_prometheus | bool and enable_nova
 enable_prometheus_etcd_integration: "{{ enable_prometheus | bool and enable_etcd | bool }}"
 enable_prometheus_proxysql_exporter: "{{ enable_prometheus | bool and enable_proxysql | bool }}"
 
-prometheus_alertmanager_user: "admin"
+prometheus_alertmanager_user: admin
 prometheus_ceph_exporter_interval: "{{ prometheus_scrape_interval }}"
-prometheus_grafana_user: "grafana"
-prometheus_haproxy_user: "haproxy"
-prometheus_skyline_user: "skyline"
-prometheus_scrape_interval: "60s"
+prometheus_grafana_user: grafana
+prometheus_haproxy_user: haproxy
+prometheus_skyline_user: skyline
+prometheus_scrape_interval: 60s
 prometheus_openstack_exporter_interval: "{{ prometheus_scrape_interval }}"
-prometheus_openstack_exporter_timeout: "45s"
+prometheus_openstack_exporter_timeout: 45s
 prometheus_elasticsearch_exporter_interval: "{{ prometheus_scrape_interval }}"
 prometheus_cmdline_extras:
 prometheus_ceph_mgr_exporter_endpoints: []
-prometheus_openstack_exporter_endpoint_type: "internal"
-prometheus_openstack_exporter_compute_api_version: "latest"
-prometheus_libvirt_exporter_interval: "60s"
-
+prometheus_openstack_exporter_endpoint_type: internal
+prometheus_openstack_exporter_compute_api_version: latest
+prometheus_libvirt_exporter_interval: 60s
 
 ####################
 # InfluxDB options
 ####################
 influxdb_address: "{{ kolla_internal_fqdn }}"
-influxdb_datadir_volume: "influxdb"
+influxdb_datadir_volume: influxdb
 
 influxdb_internal_endpoint: "{{ kolla_internal_fqdn | kolla_url(internal_protocol, influxdb_http_port) }}"
 
 #########################
 # Internal Image options
 #########################
-kolla_base_distro_version_default_map: {
-  "centos": "stream9",
-  "debian": "bookworm",
-  "rocky": "9",
-  "ubuntu": "noble",
-}
-
+kolla_base_distro_version_default_map: { centos: stream9, debian: bookworm, rocky: "9", ubuntu: noble }
 distro_python_version: "3"
 
 kolla_base_distro_version: "{{ kolla_base_distro_version_default_map[kolla_base_distro] }}"
@@ -1343,7 +1356,6 @@ s3_url:
 s3_bucket:
 s3_access_key:
 s3_secret_key:
-
 ##########
 # Telegraf
 ##########
@@ -1368,7 +1380,7 @@ octavia_auto_configure: "{{ 'amphora' in octavia_provider_drivers }}"
 # * provider indicates that we will create a flat or vlan provider network.
 #   In this case octavia_network_interface should be set to a network interface
 #   on the Octavia worker nodes on the same provider network.
-octavia_network_type: "provider"
+octavia_network_type: provider
 
 ###################################
 # Identity federation configuration
@@ -1411,7 +1423,6 @@ octavia_network_type: "provider"
 #     file: "/full/qualified/path/to/mapping/json/file/to/mappingId3"
 keystone_identity_providers: []
 keystone_identity_mappings: []
-
 ####################
 # Corosync options
 ####################

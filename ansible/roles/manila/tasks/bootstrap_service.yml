@@ -4,17 +4,17 @@
     manila_api: "{{ manila_services['manila-api'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     image: "{{ manila_api.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_manila"
+    name: bootstrap_manila
     restart_policy: oneshot
     volumes: "{{ manila_api.volumes | reject('equalto', '') | list }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[manila_api.group][0] }}"

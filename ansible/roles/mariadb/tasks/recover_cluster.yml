@@ -1,7 +1,7 @@
 ---
 - name: Checking for mariadb cluster
   fail:
-    msg: "MariaDB cluster was not found. Is your inventory correct?"
+    msg: MariaDB cluster was not found. Is your inventory correct?
   when: not mariadb_cluster_exists
 
 - name: Cleaning up temp file on localhost
@@ -11,16 +11,18 @@
   delegate_to: localhost
   connection: local
   changed_when: false
-  check_mode: no
+  check_mode: false
   run_once: true
-  with_fileglob: "/tmp/kolla_mariadb_recover_inventory_name_*"
+  with_fileglob: /tmp/kolla_mariadb_recover_inventory_name_*
 
-- block:
+- when:
+    - mariadb_recover_inventory_name is not defined
+  block:
     - name: Stop MariaDB containers
       become: true
       kolla_container:
         name: "{{ mariadb_service.container_name }}"
-        action: "stop_container"
+        action: stop_container
         common_options: "{{ docker_common_options }}"
         ignore_missing: true
 
@@ -29,12 +31,12 @@
     - name: Run MariaDB wsrep recovery
       become: true
       kolla_container:
-        action: "start_container"
+        action: start_container
         common_options: "{{ docker_common_options }}"
         detach: false
         environment:
           KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-          BOOTSTRAP_ARGS: "--wsrep-recover"
+          BOOTSTRAP_ARGS: --wsrep-recover
         image: "{{ mariadb_service.image }}"
         labels:
           BOOTSTRAP:
@@ -44,12 +46,14 @@
 
     - name: Copying MariaDB log file to /tmp
       become: true
-      command: "cp {{ container_engine_volumes_path }}/kolla_logs/_data/mariadb/mariadb.log /tmp/mariadb_tmp.log"
+      changed_when: true
+      command: cp {{ container_engine_volumes_path }}/kolla_logs/_data/mariadb/mariadb.log /tmp/mariadb_tmp.log
 
     # Look for sequence number in logs. Format is:
     # WSREP: Recovered position: <UUID>:<seqno>.
     - name: Get MariaDB wsrep recovery seqno
       become: true
+      changed_when: false
       shell: awk -F" " '/Recovered position/{seqno=$NF} END{split(seqno, a, ":"); print a[2]}' /tmp/mariadb_tmp.log
       register: wsrep_recovery_seqno
 
@@ -59,7 +63,7 @@
         path: /tmp/mariadb_tmp.log
         state: absent
       changed_when: false
-      check_mode: no
+      check_mode: false
 
     - name: Registering MariaDB seqno variable
       set_fact:
@@ -80,9 +84,9 @@
 
     - name: Writing hostname of host with the largest seqno to temp file
       template:
-        src: "hostname.j2"
+        src: hostname.j2
         dest: "{{ mariadb_recover_tmp_file_path }}"
-        mode: 0644
+        mode: "0644"
       delegate_to: localhost
       connection: local
       changed_when: false
@@ -92,8 +96,6 @@
       connection: local
       set_fact:
         mariadb_recover_inventory_name: "{{ lookup('file', mariadb_recover_tmp_file_path) }}"
-  when:
-    - mariadb_recover_inventory_name is not defined
 
 - name: Store bootstrap and master hostnames into facts
   set_fact:
@@ -102,10 +104,10 @@
 - name: Set grastate.dat file from MariaDB container in bootstrap host
   become: true
   lineinfile:
-    create: yes
+    create: true
     dest: "{{ container_engine_volumes_path }}/mariadb/_data/grastate.dat"
-    regexp: 'safe_to_bootstrap:(.*)$'
-    line: 'safe_to_bootstrap: 1'
+    regexp: safe_to_bootstrap:(.*)$
+    line: "safe_to_bootstrap: 1"
     state: present
   when:
     - bootstrap_host is defined
@@ -114,11 +116,11 @@
 - name: Starting first MariaDB container
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
     environment:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+      BOOTSTRAP_ARGS: --wsrep-new-cluster
     image: "{{ mariadb_service.image }}"
     labels:
       BOOTSTRAP:
@@ -135,7 +137,7 @@
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
-    search_regex: "MariaDB"
+    search_regex: MariaDB
   register: check_mariadb_port
   until: check_mariadb_port is success
   retries: 10
@@ -146,8 +148,9 @@
 
 - name: Set first MariaDB container as primary
   become: true
+  changed_when: true
   shell: "{{ kolla_container_engine }} exec {{ mariadb_service.container_name }} mariadb -uroot -p{{ database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
-  no_log: True
+  no_log: true
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
@@ -175,7 +178,7 @@
 - name: Restart slave MariaDB container(s)
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
     name: "{{ item.value.container_name }}"
     image: "{{ item.value.image }}"
@@ -194,7 +197,7 @@
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
-    search_regex: "MariaDB"
+    search_regex: MariaDB
   register: check_mariadb_port
   until: check_mariadb_port is success
   retries: 10
@@ -206,7 +209,7 @@
 - name: Restart master MariaDB container(s)
   become: true
   kolla_container:
-    action: "recreate_or_restart_container"
+    action: recreate_or_restart_container
     common_options: "{{ docker_common_options }}"
     name: "{{ item.value.container_name }}"
     image: "{{ item.value.image }}"
@@ -225,7 +228,7 @@
     port: "{{ mariadb_port }}"
     connect_timeout: 1
     timeout: 60
-    search_regex: "MariaDB"
+    search_regex: MariaDB
   register: check_mariadb_port
   until: check_mariadb_port is success
   retries: 10

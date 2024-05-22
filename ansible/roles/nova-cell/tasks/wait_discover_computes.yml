@@ -4,7 +4,23 @@
 # ironic compute services.
 # Work with --limit by including only hosts in ansible_play_batch.
 
-- block:
+- vars:
+    # For virt, use ansible_facts.nodename rather than inventory_hostname, since this
+    # is similar to what nova uses internally as its default for the
+    # [DEFAULT] host config option.
+    virt_compute_service_hosts: >-
+      {{ virt_computes_in_batch |
+         map('extract', hostvars, ['ansible_facts', 'nodename']) |
+         list }}
+    # For ironic, use {{ansible_facts.hostname}}-ironic since this is what we
+    # configure for [DEFAULT] host in nova.conf.
+    ironic_compute_service_hosts: >-
+      {{ ironic_computes_in_batch |
+         map('extract', hostvars) | json_query('[].nova_compute_ironic_custom_host || [].ansible_facts.hostname') |
+         map('regex_replace', '^(.*)$', '\1-ironic') |
+         list }}
+    expected_compute_service_hosts: "{{ virt_compute_service_hosts + ironic_compute_service_hosts }}"
+  block:
     - name: Waiting for nova-compute services to register themselves
       become: true
       command: >
@@ -33,11 +49,7 @@
         # since these could have been explicitly disabled by the operator. While we
         # could exclude services that are down, the nova-manage cell_v2
         # discover_hosts does not do this so let's not block on it here.
-        - (nova_compute_services.stdout |
-           from_json |
-           map(attribute='Host') |
-           list)
-          is superset(expected_compute_service_hosts)
+        - (nova_compute_services.stdout | from_json | map(attribute='Host') | list) is superset(expected_compute_service_hosts)
       # Execute on one compute per cell, and delegate to a cell conductor.
       when: inventory_hostname == all_computes_in_batch[0]
       delegate_to: "{{ groups[nova_cell_conductor_group][0] }}"
@@ -67,22 +79,6 @@
         any_failed_services or
         (nova_compute_registration_fatal | bool and
          failed_compute_service_hosts | length > 0)
-  vars:
-    # For virt, use ansible_facts.nodename rather than inventory_hostname, since this
-    # is similar to what nova uses internally as its default for the
-    # [DEFAULT] host config option.
-    virt_compute_service_hosts: >-
-      {{ virt_computes_in_batch |
-         map('extract', hostvars, ['ansible_facts', 'nodename']) |
-         list }}
-    # For ironic, use {{ansible_facts.hostname}}-ironic since this is what we
-    # configure for [DEFAULT] host in nova.conf.
-    ironic_compute_service_hosts: >-
-      {{ ironic_computes_in_batch |
-         map('extract', hostvars) | json_query('[].nova_compute_ironic_custom_host || [].ansible_facts.hostname') |
-         map('regex_replace', '^(.*)$', '\1-ironic') |
-         list }}
-    expected_compute_service_hosts: "{{ virt_compute_service_hosts + ironic_compute_service_hosts }}"
 
 - name: Include discover_computes.yml
   include_tasks: discover_computes.yml

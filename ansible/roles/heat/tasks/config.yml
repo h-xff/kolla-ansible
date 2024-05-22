@@ -3,7 +3,7 @@
   become: true
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -13,7 +13,7 @@
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: heat_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"

@@ -11,21 +11,21 @@ watcher_services:
     haproxy:
       watcher_api:
         enabled: "{{ enable_watcher }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ watcher_api_port }}"
         listen_port: "{{ watcher_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk GET /"
+          - option httpchk GET /
       watcher_api_external:
         enabled: "{{ enable_watcher }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ watcher_external_fqdn }}"
         port: "{{ watcher_api_public_port }}"
         listen_port: "{{ watcher_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk GET /"
+          - option httpchk GET /
   watcher-applier:
     container_name: watcher_applier
     group: watcher-applier
@@ -47,13 +47,13 @@ watcher_services:
 # Config Validate
 ####################
 watcher_config_validation:
-  - generator: "/watcher/etc/watcher/oslo-config-generator/watcher.conf"
-    config: "/etc/watcher/watcher.conf"
+  - generator: /watcher/etc/watcher/oslo-config-generator/watcher.conf
+    config: /etc/watcher/watcher.conf
 
 ####################
 # Database
 ####################
-watcher_database_name: "watcher"
+watcher_database_name: watcher
 watcher_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}watcher{% endif %}"
 watcher_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -69,7 +69,6 @@ watcher_database_shard:
   rules:
     - schema: "{{ watcher_database_name }}"
       shard_id: "{{ watcher_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -96,7 +95,7 @@ watcher_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 watcher_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 watcher_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 watcher_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-watcher_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ watcher_api_port }}"]
+watcher_api_healthcheck_test: [CMD-SHELL, "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ watcher_api_port }}"]
 watcher_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 watcher_api_healthcheck:
   interval: "{{ watcher_api_healthcheck_interval }}"
@@ -109,7 +108,7 @@ watcher_applier_enable_healthchecks: "{{ enable_container_healthchecks }}"
 watcher_applier_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 watcher_applier_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 watcher_applier_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-watcher_applier_healthcheck_test: ["CMD-SHELL", "healthcheck_port watcher-applier {{ om_rpc_port }}"]
+watcher_applier_healthcheck_test: [CMD-SHELL, "healthcheck_port watcher-applier {{ om_rpc_port }}"]
 watcher_applier_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 watcher_applier_healthcheck:
   interval: "{{ watcher_applier_healthcheck_interval }}"
@@ -122,7 +121,7 @@ watcher_engine_enable_healthchecks: "{{ enable_container_healthchecks }}"
 watcher_engine_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 watcher_engine_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 watcher_engine_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-watcher_engine_healthcheck_test: ["CMD-SHELL", "healthcheck_port watcher-decision-engine {{ om_rpc_port }}"]
+watcher_engine_healthcheck_test: [CMD-SHELL, "healthcheck_port watcher-decision-engine {{ om_rpc_port }}"]
 watcher_engine_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 watcher_engine_healthcheck:
   interval: "{{ watcher_engine_healthcheck_interval }}"
@@ -133,25 +132,40 @@ watcher_engine_healthcheck:
 
 watcher_api_default_volumes:
   - "{{ node_config_directory }}/watcher-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/watcher:/dev-mode/watcher' if watcher_dev_mode | bool else '' }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - kolla_logs:/var/log/kolla/
+  - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
+=======
   - "kolla_logs:/var/log/kolla/"
   - "{{ '/dev/shm:/dev/shm' }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 watcher_applier_default_volumes:
   - "{{ node_config_directory }}/watcher-applier/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/watcher:/dev-mode/watcher' if watcher_dev_mode | bool else '' }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - kolla_logs:/var/log/kolla/
+  - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
+=======
   - "kolla_logs:/var/log/kolla/"
   - "{{ '/dev/shm:/dev/shm' }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 watcher_engine_default_volumes:
   - "{{ node_config_directory }}/watcher-engine/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "{{ kolla_dev_repos_directory ~ '/watcher:/dev-mode/watcher' if watcher_dev_mode | bool else '' }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - kolla_logs:/var/log/kolla/
+  - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
+=======
   - "kolla_logs:/var/log/kolla/"
   - "{{ '/dev/shm:/dev/shm' }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 
 watcher_extra_volumes: "{{ default_extra_volumes }}"
 watcher_api_extra_volumes: "{{ watcher_extra_volumes }}"
@@ -163,7 +177,7 @@ watcher_engine_extra_volumes: "{{ watcher_extra_volumes }}"
 ####################
 watcher_logging_debug: "{{ openstack_logging_debug }}"
 
-watcher_keystone_user: "watcher"
+watcher_keystone_user: watcher
 
 openstack_watcher_auth: "{{ openstack_auth }}"
 
@@ -176,7 +190,6 @@ watcher_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 watcher_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 watcher_dev_mode: "{{ kolla_dev_mode }}"
 watcher_source_version: "{{ kolla_source_version }}"
-
 
 ####################
 # Notifications
@@ -191,15 +204,15 @@ watcher_enabled_notification_topics: "{{ watcher_notification_topics | selectatt
 # Keystone
 ####################
 watcher_ks_services:
-  - name: "watcher"
-    type: "infra-optim"
-    description: "Infrastructure Optimization service"
+  - name: watcher
+    type: infra-optim
+    description: Infrastructure Optimization service
     endpoints:
-      - {'interface': 'internal', 'url': '{{ watcher_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ watcher_public_endpoint }}'}
+      - { interface: internal, url: "{{ watcher_internal_endpoint }}" }
+      - { interface: public, url: "{{ watcher_public_endpoint }}" }
 
 watcher_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ watcher_keystone_user }}"
     password: "{{ watcher_keystone_password }}"
-    role: "admin"
+    role: admin

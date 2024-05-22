@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -12,7 +12,7 @@
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
-  run_once: True
+  run_once: true
   delegate_to: localhost
   register: blazar_policy
   with_first_found:

@@ -11,12 +11,20 @@
 
 - name: Divide hosts by their OVN NB volume availability
   group_by:
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+    key: ovn-nb-db_had_volume_{{ ovn_db_container_volume_facts['ovn_nb_db'] is defined }}
+=======
     key: "ovn-nb-db_had_volume_{{ ovn_db_container_volume_facts.volumes['ovn_nb_db'] is defined }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
   changed_when: false
 
 - name: Divide hosts by their OVN SB volume availability
   group_by:
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+    key: ovn-sb-db_had_volume_{{ ovn_db_container_volume_facts['ovn_sb_db'] is defined }}
+=======
     key: "ovn-sb-db_had_volume_{{ ovn_db_container_volume_facts.volumes['ovn_sb_db'] is defined }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
   changed_when: false
 
 - name: Establish whether the OVN NB cluster has already existed
@@ -28,8 +36,9 @@
     ovn_sb_db_cluster_exists: "{{ groups['ovn-sb-db' + '_had_volume_True'] is defined }}"
 
 - name: OVN NB checks
+  any_errors_fatal: true
+  when: inventory_hostname in groups.get('ovn-nb-db_had_volume_True', '')
   block:
-
     - name: Check if running on all OVN NB DB hosts
       fail:
         msg: >
@@ -49,11 +58,11 @@
         connect_timeout: 1
         timeout: 10
       register: check_ovn_nb_db_port_liveness
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Divide hosts by their OVN NB service port liveness
       group_by:
-        key: "ovn-nb-db_port_alive_{{ check_ovn_nb_db_port_liveness is success }}"
+        key: ovn-nb-db_port_alive_{{ check_ovn_nb_db_port_liveness is success }}
       changed_when: false
 
     - name: Get OVN NB database information
@@ -67,7 +76,7 @@
 
     - name: Divide hosts by their OVN NB leader/follower role
       group_by:
-        key: "ovn-nb-db_{{ 'leader' if (ovn_nb_db_info.stdout | from_json).0.rows.0.leader else 'follower' }}"
+        key: ovn-nb-db_{{ 'leader' if (ovn_nb_db_info.stdout | from_json).0.rows.0.leader else 'follower' }}
       when: check_ovn_nb_db_port_liveness is success
       changed_when: false
 
@@ -77,12 +86,10 @@
       when:
         - groups['ovn-nb-db_leader'] is not defined and groups['ovn-nb-db_follower'] is defined
 
-  any_errors_fatal: true
-  when: inventory_hostname in groups.get('ovn-nb-db_had_volume_True', '')
-
 - name: OVN SB checks
+  any_errors_fatal: true
+  when: inventory_hostname in groups.get('ovn-sb-db_had_volume_True', '')
   block:
-
     - name: Check if running on all OVN SB DB hosts
       fail:
         msg: >
@@ -102,11 +109,11 @@
         connect_timeout: 1
         timeout: 10
       register: check_ovn_sb_db_port_liveness
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Divide hosts by their OVN SB service port liveness
       group_by:
-        key: "ovn-sb-db_port_alive_{{ check_ovn_sb_db_port_liveness is success }}"
+        key: ovn-sb-db_port_alive_{{ check_ovn_sb_db_port_liveness is success }}
       changed_when: false
 
     - name: Get OVN SB database information
@@ -120,7 +127,7 @@
 
     - name: Divide hosts by their OVN SB leader/follower role
       group_by:
-        key: "ovn-sb-db_{{ 'leader' if (ovn_sb_db_info.stdout | from_json).0.rows.0.leader else 'follower' }}"
+        key: ovn-sb-db_{{ 'leader' if (ovn_sb_db_info.stdout | from_json).0.rows.0.leader else 'follower' }}
       when: check_ovn_sb_db_port_liveness is success
       changed_when: false
 
@@ -129,6 +136,3 @@
         msg: OVN SB cluster exists but there is no leader - please check cluster status.
       when:
         - groups['ovn-sb-db_leader'] is not defined and groups['ovn-sb-db_follower'] is defined
-
-  any_errors_fatal: true
-  when: inventory_hostname in groups.get('ovn-sb-db_had_volume_True', '')

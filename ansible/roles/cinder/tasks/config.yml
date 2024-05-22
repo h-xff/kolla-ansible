@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -18,14 +18,13 @@
 - include_tasks: external_ceph.yml
   when:
     - cinder_backend_ceph | bool
-    - inventory_hostname in groups['cinder-volume'] or
-      inventory_hostname in groups['cinder-backup']
+    - inventory_hostname in groups['cinder-volume'] or inventory_hostname in groups['cinder-backup']
 
 - name: Check if policies shall be overwritten
   stat:
     path: "{{ item }}"
   delegate_to: localhost
-  run_once: True
+  run_once: true
   register: cinder_policy
   with_first_found:
     - files: "{{ supported_policy_format_list }}"
@@ -63,6 +62,10 @@
   with_first_found:
     - "{{ node_custom_config }}/cinder/{{ inventory_hostname }}/cinder-wsgi.conf"
     - "{{ node_custom_config }}/cinder/cinder-wsgi.conf"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+    - cinder-wsgi.conf.j2
+  when: service | service_enabled_and_mapped_to_host
+=======
     - "cinder-wsgi.conf.j2"
   when:
     - service | service_enabled_and_mapped_to_host
@@ -85,6 +88,7 @@
   when:
     - service | service_enabled_and_mapped_to_host
     - cinder_wsgi_provider == "uwsgi"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 
 - name: Copying over cinder.conf
   vars:
@@ -104,9 +108,9 @@
 - name: Generating 'hostnqn' file for cinder_volume
   vars:
     service: "{{ cinder_services['cinder-volume'] }}"
-    hostnqn: "nqn.2014-08.org.nvmexpress:uuid:{{ ansible_facts.hostname | to_uuid }}"
+    hostnqn: nqn.2014-08.org.nvmexpress:uuid:{{ ansible_facts.hostname | to_uuid }}
   template:
-    src: "templates/hostnqn.j2"
+    src: templates/hostnqn.j2
     dest: "{{ node_config_directory }}/cinder-volume/hostnqn"
     mode: "0660"
   become: true

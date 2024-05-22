@@ -1,10 +1,14 @@
 ---
-- include_tasks: pkg_{{ ansible_os_family | lower }}.yml
+- name: Run package installations
+  include_tasks: pkg_{{ ansible_os_family | lower }}.yml
 
 - name: Ensure /etc/ceph exists
   file:
     path: /etc/ceph
     state: directory
+    owner: root
+    group: root
+    mode: "0o755"
   become: True
 
 - name: Generate ssh key for cephadm
@@ -19,6 +23,9 @@
   copy:
     content: "{{ cephadm_ssh_key.public_key }}"
     dest: /etc/ceph/cephadm.pub
+    owner: root
+    group: root
+    mode: "0o644"
   become: True
 
 - name: Copy cephadm public key to all hosts
@@ -47,6 +54,7 @@
          --log-to-file
          --mon-ip {{ mon_ip }}
   become: True
+  changed_when: true
   register: cephadm_bootstrap_output
 
 - name: Get ceph fsid
@@ -59,12 +67,18 @@
   template:
     src: templates/cephadm.yml.j2
     dest: "/var/run/ceph/{{ ceph_fsid }}/cluster.yml"
+    owner: root
+    group: root
+    mode: "0o644"
   become: True
 
 - name: Template out command spec
   template:
     src: templates/commands.sh.j2
     dest: "/var/run/ceph/{{ ceph_fsid }}/commands.sh"
+    owner: root
+    group: root
+    mode: "0o644"
   become: True
 
 - name: Run commands
@@ -73,6 +87,7 @@
          cephadm shell --
          bash -x /var/run/ceph/commands.sh
   become: True
+  changed_when: true
 
 # TODO(mnasiadka): Fix merge_configs to support tabs
 - name: Generate ceph.conf without tabs
@@ -84,4 +99,7 @@
   copy:
     content: "{{ ceph_conf_fixed }}"
     dest: "/etc/ceph/ceph.conf.fixed"
+    owner: root
+    group: root
+    mode: "0o644"
   become: True

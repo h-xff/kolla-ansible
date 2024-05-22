@@ -1,36 +1,36 @@
 ---
 cloudkitty_services:
   cloudkitty-api:
-    container_name: "cloudkitty_api"
-    group: "cloudkitty-api"
+    container_name: cloudkitty_api
+    group: cloudkitty-api
     image: "{{ cloudkitty_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ cloudkitty_api_default_volumes + cloudkitty_api_extra_volumes }}"
     dimensions: "{{ cloudkitty_api_dimensions }}"
     healthcheck: "{{ cloudkitty_api_healthcheck }}"
     haproxy:
       cloudkitty_api:
         enabled: "{{ enable_cloudkitty }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{{ cloudkitty_api_port }}"
         listen_port: "{{ cloudkitty_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
       cloudkitty_api_external:
         enabled: "{{ enable_cloudkitty }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ cloudkitty_external_fqdn }}"
         port: "{{ cloudkitty_api_public_port }}"
         listen_port: "{{ cloudkitty_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - option httpchk
   cloudkitty-processor:
-    container_name: "cloudkitty_processor"
-    group: "cloudkitty-processor"
+    container_name: cloudkitty_processor
+    group: cloudkitty-processor
     image: "{{ cloudkitty_processor_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ cloudkitty_processor_default_volumes + cloudkitty_processor_extra_volumes }}"
     dimensions: "{{ cloudkitty_processor_dimensions }}"
     healthcheck: "{{ cloudkitty_processor_healthcheck }}"
@@ -39,13 +39,13 @@ cloudkitty_services:
 # Config Validate
 ####################
 cloudkitty_config_validation:
-  - generator: "/cloudkitty/etc/oslo-config-generator/cloudkitty.conf"
-    config: "/etc/cloudkitty/cloudkitty.conf"
+  - generator: /cloudkitty/etc/oslo-config-generator/cloudkitty.conf
+    config: /etc/cloudkitty/cloudkitty.conf
 
 ####################
 # Database
 ####################
-cloudkitty_database_name: "cloudkitty"
+cloudkitty_database_name: cloudkitty
 cloudkitty_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}cloudkitty{% endif %}"
 cloudkitty_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -61,7 +61,6 @@ cloudkitty_database_shard:
   rules:
     - schema: "{{ cloudkitty_database_name }}"
       shard_id: "{{ cloudkitty_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -81,24 +80,34 @@ cloudkitty_api_dimensions: "{{ default_container_dimensions }}"
 
 cloudkitty_api_default_volumes:
   - "{{ node_config_directory }}/cloudkitty-api/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - kolla_logs:/var/log/kolla/
+  - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
+=======
   - "kolla_logs:/var/log/kolla/"
   - "{{ '/dev/shm:/dev/shm' }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
   - "{{ kolla_dev_repos_directory ~ '/cloudkitty:/dev-mode/cloudkitty' if cloudkitty_dev_mode | bool else '' }}"
 cloudkitty_processor_default_volumes:
   - "{{ node_config_directory }}/cloudkitty-processor/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - kolla_logs:/var/log/kolla/
+  - "{{ '/dev/shm:/dev/shm' if om_enable_queue_manager | bool else '' }}"
+=======
   - "kolla_logs:/var/log/kolla/"
   - "{{ '/dev/shm:/dev/shm' }}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
   - "{{ kolla_dev_repos_directory ~ '/cloudkitty:/dev-mode/cloudkitty' if cloudkitty_dev_mode | bool else '' }}"
 
 cloudkitty_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cloudkitty_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cloudkitty_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cloudkitty_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cloudkitty_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"]
+cloudkitty_api_healthcheck_test: [CMD-SHELL, "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ cloudkitty_api_port }}"]
 cloudkitty_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cloudkitty_api_healthcheck:
   interval: "{{ cloudkitty_api_healthcheck_interval }}"
@@ -111,7 +120,7 @@ cloudkitty_processor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cloudkitty_processor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cloudkitty_processor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cloudkitty_processor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cloudkitty_processor_healthcheck_test: ["CMD-SHELL", "healthcheck_port cloudkitty-processor {{ om_rpc_port }}"]
+cloudkitty_processor_healthcheck_test: [CMD-SHELL, "healthcheck_port cloudkitty-processor {{ om_rpc_port }}"]
 cloudkitty_processor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cloudkitty_processor_healthcheck:
   interval: "{{ cloudkitty_processor_healthcheck_interval }}"
@@ -129,7 +138,7 @@ cloudkitty_api_extra_volumes: "{{ cloudkitty_extra_volumes }}"
 ####################
 cloudkitty_logging_debug: "{{ openstack_logging_debug }}"
 
-cloudkitty_keystone_user: "cloudkitty"
+cloudkitty_keystone_user: cloudkitty
 
 openstack_cloudkitty_auth: "{{ openstack_auth }}"
 
@@ -139,7 +148,7 @@ cloudkitty_processor_workers: "{{ openstack_service_workers }}"
 ####################
 # Cloudkitty
 ####################
-cloudkitty_openstack_keystone_default_role: "rating"
+cloudkitty_openstack_keystone_default_role: rating
 
 ####################
 # Kolla
@@ -148,7 +157,7 @@ cloudkitty_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 cloudkitty_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 cloudkitty_dev_mode: "{{ kolla_dev_mode }}"
 cloudkitty_source_version: "{{ kolla_source_version }}"
-cloudkitty_custom_metrics_yaml_file: "metrics.yml"
+cloudkitty_custom_metrics_yaml_file: metrics.yml
 
 ####################
 # Storage backend
@@ -166,10 +175,10 @@ cloudkitty_influxdb_cafile: "{{ openstack_cacert }}"
 # This means, HTTPS connections without validating the certificate used by InfluxDB
 # cloudkitty_influxdb_insecure_connections: false
 
-cloudkitty_influxdb_name: "cloudkitty"
+cloudkitty_influxdb_name: cloudkitty
 
 # Set the elasticsearch/opensearch index name.
-cloudkitty_elasticsearch_index_name: "cloudkitty"
+cloudkitty_elasticsearch_index_name: cloudkitty
 cloudkitty_opensearch_index_name: "{{ cloudkitty_elasticsearch_index_name }}"
 
 # Set the elasticsearch/opensearch host URL.
@@ -196,7 +205,7 @@ cloudkitty_opensearch_insecure_connections: false
 ####################
 # Valid options are 'gnocchi' or 'prometheus'. The default value is
 # 'gnocchi', which matches the default in Cloudkitty.
-cloudkitty_collector_backend: "gnocchi"
+cloudkitty_collector_backend: gnocchi
 
 # Set prometheus collector URL.
 cloudkitty_prometheus_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_port }}/api/v1"
@@ -213,24 +222,24 @@ cloudkitty_prometheus_insecure_connections: false
 ####################
 # Valid options are 'keystone', 'source', 'gnocchi' or 'prometheus'.
 # The default value is 'keystone', which matches the default in CloudKitty.
-cloudkitty_fetcher_backend: "keystone"
+cloudkitty_fetcher_backend: keystone
 
 ####################
 # Keystone
 ####################
 cloudkitty_ks_services:
-  - name: "cloudkitty"
-    type: "rating"
-    description: "OpenStack Rating"
+  - name: cloudkitty
+    type: rating
+    description: OpenStack Rating
     endpoints:
-      - {'interface': 'internal', 'url': '{{ cloudkitty_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ cloudkitty_public_endpoint }}'}
+      - { interface: internal, url: "{{ cloudkitty_internal_endpoint }}" }
+      - { interface: public, url: "{{ cloudkitty_public_endpoint }}" }
 
 cloudkitty_ks_users:
-  - project: "service"
+  - project: service
     user: "{{ cloudkitty_keystone_user }}"
     password: "{{ cloudkitty_keystone_password }}"
-    role: "admin"
+    role: admin
 
 cloudkitty_ks_roles:
   - "{{ cloudkitty_openstack_keystone_default_role }}"

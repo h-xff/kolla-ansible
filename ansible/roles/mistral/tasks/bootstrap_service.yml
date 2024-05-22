@@ -4,17 +4,17 @@
     mistral_api: "{{ mistral_services['mistral-api'] }}"
   become: true
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     image: "{{ mistral_api.image }}"
     labels:
       BOOTSTRAP:
-    name: "bootstrap_mistral"
+    name: bootstrap_mistral
     restart_policy: oneshot
     volumes: "{{ mistral_api.volumes | reject('equalto', '') | list }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[mistral_api.group][0] }}"

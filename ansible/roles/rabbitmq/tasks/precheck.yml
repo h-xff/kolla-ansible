@@ -62,7 +62,7 @@
 - name: Check if all rabbit hostnames are resolvable
   vars:
     nss_database: "{{ 'ahostsv4' if api_address_family == 'ipv4' else 'ahostsv6' }}"
-  command: "getent {{ nss_database }} {{ hostvars[item].ansible_facts.hostname }}"
+  command: getent {{ nss_database }} {{ hostvars[item].ansible_facts.hostname }}
   changed_when: false
   check_mode: false
   register: rabbitmq_hostnames
@@ -105,7 +105,38 @@
     - not kolla_externally_managed_cert | bool
     - rabbitmq_enable_tls | bool
 
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+- run_once: true
+  when:
+    - container_facts.containers['rabbitmq'] is defined
+    - om_enable_rabbitmq_high_availability | bool
+  tags: rabbitmq-ha-precheck
+  block:
+    - name: List RabbitMQ policies
+      become: true
+      command: "{{ kolla_container_engine }} exec rabbitmq rabbitmqctl list_policies --silent"
+      register: rabbitmq_policies
+      changed_when: false
+      check_mode: false
+
+    - name: Check if RabbitMQ HA needs to be configured
+      assert:
+        that: "'ha-all' in rabbitmq_policies.stdout"
+        fail_msg: >
+          om_enable_rabbitmq_high_availability is True but no mirroring policy has been found.
+          Currently the procedure to migrate from transient non-mirrored queues to durable mirrored queues is manual.
+          Please follow the process described here: https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#high-availability.
+          Note that this process may take several hours on larger systems, and may cause a degradation in performance at large scale.
+          If you do not wish to enable this feature, set om_enable_rabbitmq_high_availability to False.
+
+- run_once: true
+  when:
+    - container_facts.containers['rabbitmq'] is defined
+    - om_enable_rabbitmq_quorum_queues | bool
+  block:
+=======
 - block:
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
     - name: List RabbitMQ queues
       become: true
       command: "{{ kolla_container_engine }} exec rabbitmq rabbitmqctl list_queues --silent name type --formatter json"
@@ -124,6 +155,10 @@
       loop: "{{ (rabbitmq_queues.stdout | from_json) if rabbitmq_queues is not skipped else [] }}"
       loop_control:
         label: "{{ item.name }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+      # TODO(mattcress): remove skipping reply and fanout once https://review.opendev.org/c/openstack/oslo.messaging/+/888479 is merged.
+      when: not (item.name is search('reply_') or item.name is search('_fanout_'))
+=======
       when: not (item.name is search('reply_') or item.name is search('_fanout'))
 
     - name: Check if RabbitMQ quorum queues for transient queues need to be configured
@@ -160,3 +195,4 @@
   when:
     - container_facts.containers['rabbitmq'] is defined
   tags: rabbitmq-ha-precheck
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)

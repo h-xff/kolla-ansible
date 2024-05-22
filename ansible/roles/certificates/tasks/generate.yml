@@ -2,23 +2,27 @@
 - name: Ensuring private internal directory exist
   file:
     path: "{{ internal_dir }}"
-    state: "directory"
+    state: directory
     mode: "0770"
 
 - name: Ensuring private external directory exist
   file:
     path: "{{ external_dir }}"
-    state: "directory"
+    state: directory
     mode: "0770"
 
-- block:
+- when:
+    - letsencrypt_managed_certs == 'internal' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
+    - kolla_enable_tls_external | bool or database_enable_tls_internal | bool
+
+  block:
     - name: Creating external SSL configuration file
       template:
         src: "{{ item }}.j2"
         dest: "{{ kolla_certificates_dir }}/{{ item }}"
         mode: "0660"
       with_items:
-        - "openssl-kolla.cnf"
+        - openssl-kolla.cnf
 
     - name: Creating external Server Certificate key
       command: >
@@ -59,10 +63,6 @@
         path: "{{ external_dir }}/external.key"
         mode: "0660"
         state: file
-  when:
-    - letsencrypt_managed_certs == 'internal' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
-    - kolla_enable_tls_external | bool or database_enable_tls_internal | bool
-
 - name: Creating external Server PEM File
   assemble:
     regexp: \.(crt|key)$
@@ -73,7 +73,11 @@
     - letsencrypt_managed_certs == 'internal' or letsencrypt_managed_certs == ''
     - kolla_enable_tls_external | bool
 
-- block:
+- when:
+    - database_enable_tls_internal | bool
+    - kolla_same_external_internal_vip | bool
+
+  block:
     - name: Copy Certificate for ProxySQL
       copy:
         src: "{{ external_dir }}/external.crt"
@@ -85,31 +89,32 @@
         src: "{{ external_dir }}/external.key"
         dest: "{{ kolla_certificates_dir }}/proxysql-key.pem"
         mode: "0660"
-  when:
-    - database_enable_tls_internal | bool
-    - kolla_same_external_internal_vip | bool
-
-- block:
-    - name: Copy the external PEM file to be the internal when internal + external are same network
-      copy:
-        src: "{{ kolla_external_fqdn_cert }}"
-        dest: "{{ kolla_internal_fqdn_cert }}"
-        remote_src: yes
-        mode: "0660"
-  when:
+- when:
     - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == ''
     - kolla_enable_tls_external | bool
     - kolla_enable_tls_internal | bool
     - kolla_same_external_internal_vip | bool
 
-- block:
+  block:
+    - name: Copy the external PEM file to be the internal when internal + external are same network
+      copy:
+        src: "{{ kolla_external_fqdn_cert }}"
+        dest: "{{ kolla_internal_fqdn_cert }}"
+        remote_src: true
+        mode: "0660"
+- when:
+    - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
+    - kolla_enable_tls_internal | bool or database_enable_tls_internal | bool
+    - not kolla_same_external_internal_vip | bool
+
+  block:
     - name: Creating internal SSL configuration file
       template:
         src: "{{ item }}.j2"
         dest: "{{ kolla_certificates_dir }}/{{ item }}"
         mode: "0660"
       with_items:
-        - "openssl-kolla-internal.cnf"
+        - openssl-kolla-internal.cnf
 
     - name: Creating internal Server Certificate key
       command: >
@@ -150,11 +155,6 @@
         path: "{{ internal_dir }}/internal.key"
         mode: "0660"
         state: file
-  when:
-    - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
-    - kolla_enable_tls_internal | bool or database_enable_tls_internal | bool
-    - not kolla_same_external_internal_vip | bool
-
 - name: Creating internal Server PEM File
   assemble:
     regexp: \.(crt|key)$
@@ -166,7 +166,10 @@
     - kolla_enable_tls_internal | bool
     - not kolla_same_external_internal_vip | bool
 
-- block:
+- when:
+    - database_enable_tls_internal | bool
+    - not kolla_same_external_internal_vip | bool
+  block:
     - name: Copy Certificate for ProxySQL
       copy:
         src: "{{ internal_dir }}/internal.crt"
@@ -178,6 +181,3 @@
         src: "{{ internal_dir }}/internal.key"
         dest: "{{ kolla_certificates_dir }}/proxysql-key.pem"
         mode: "0660"
-  when:
-    - database_enable_tls_internal | bool
-    - not kolla_same_external_internal_vip | bool

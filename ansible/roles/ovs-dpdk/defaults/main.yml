@@ -5,7 +5,7 @@
 
 ovsdpdk_services:
   ovsdpdk-db:
-    container_name: "ovsdpdk_db"
+    container_name: ovsdpdk_db
     image: "{{ ovsdpdk_db_image_full }}"
     enabled: "{{ neutron_plugin_agent in ['openvswitch'] }}"
     host_in_groups: >-
@@ -19,10 +19,10 @@ ovsdpdk_services:
     volumes: "{{ ovsdpdk_db_default_volumes + ovsdpdk_db_extra_volumes }}"
     dimensions: "{{ ovsdpdk_db_dimensions }}"
   ovsdpdk-vswitchd:
-    container_name: "ovsdpdk_vswitchd"
+    container_name: ovsdpdk_vswitchd
     image: "{{ ovsdpdk_vswitchd_image_full }}"
     enabled: "{{ neutron_plugin_agent in ['openvswitch'] }}"
-    privileged: True
+    privileged: true
     host_in_groups: >-
       {{
       inventory_hostname in groups['compute']
@@ -41,9 +41,17 @@ ovsdpdk_services:
 ovs_bridge_mappings: "{{ neutron_physical_networks.split(',') | zip(neutron_bridge_name.split(',')) | map('join', ':') | join(',') }}"
 # Format: eth1:br1,eth2:br2
 ovs_port_mappings: "{{ neutron_external_interface.split(',') | zip(neutron_bridge_name.split(',')) | map('join', ':') | join(',') }}"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+tunnel_interface_network: "{{ hostvars[inventory_hostname].ansible_facts[dpdk_tunnel_interface]['ipv4']['network'] }}/{{ hostvars[inventory_hostname].ansible_facts[dpdk_tunnel_interface]['ipv4']['netmask']
+  }}"
+tunnel_interface_cidr: "{{ dpdk_tunnel_interface_address }}/{{ tunnel_interface_network | ipaddr('prefix') }}"
+ovs_cidr_mappings: "{% if neutron_bridge_name.split(',') | length != 1 %} {neutron_bridge_name.split(',')[0]}:{{ tunnel_interface_cidr }} {% else %} {{ neutron_bridge_name
+  }}:{{ tunnel_interface_cidr }} {% endif %}"
+=======
 tunnel_interface_network: "{{ hostvars[inventory_hostname].ansible_facts[dpdk_tunnel_interface]['ipv4']['network'] }}/{{ hostvars[inventory_hostname].ansible_facts[dpdk_tunnel_interface]['ipv4']['netmask'] }}"
 tunnel_interface_cidr: "{{ dpdk_tunnel_interface_address }}/{{ tunnel_interface_network | ansible.utils.ipaddr('prefix') }}"
 ovs_cidr_mappings: "{% if neutron_bridge_name.split(',') | length != 1 %} {neutron_bridge_name.split(',')[0]}:{{ tunnel_interface_cidr }} {% else %} {{ neutron_bridge_name }}:{{ tunnel_interface_cidr }} {% endif %}"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 ovs_mem_channels: 4
 ovs_socket_mem: 1024
 ovs_hugepage_mountpoint: /dev/hugepages
@@ -72,19 +80,19 @@ ovsdpdk_vswitchd_dimensions: "{{ default_container_dimensions }}"
 
 ovsdpdk_db_default_volumes:
   - "{{ node_config_directory }}/ovsdpdk-db/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/run/openvswitch:/run/openvswitch:shared"
-  - "kolla_logs:/var/log/kolla/"
-  - "ovsdpdk_db:/var/lib/openvswitch/"
+  - /run/openvswitch:/run/openvswitch:shared
+  - kolla_logs:/var/log/kolla/
+  - ovsdpdk_db:/var/lib/openvswitch/
 ovsdpdk_vswitchd_default_volumes:
   - "{{ node_config_directory }}/ovsdpdk-vswitchd/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "/lib/modules:/lib/modules:ro"
-  - "/run/openvswitch:/run/openvswitch:shared"
-  - "/dev:/dev:shared"
-  - "kolla_logs:/var/log/kolla/"
+  - /lib/modules:/lib/modules:ro
+  - /run/openvswitch:/run/openvswitch:shared
+  - /dev:/dev:shared
+  - kolla_logs:/var/log/kolla/
 
 ovsdpdk_extra_volumes: "{{ default_extra_volumes }}"
 ovsdpdk_db_extra_volumes: "{{ ovsdpdk_extra_volumes }}"

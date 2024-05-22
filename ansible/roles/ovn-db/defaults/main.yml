@@ -31,7 +31,6 @@ ovn_db_services:
     volumes: "{{ ovn_sb_db_relay_default_volumes + ovn_sb_db_relay_extra_volumes }}"
     dimensions: "{{ ovn_sb_db_relay_dimensions }}"
 
-
 ####################
 # Docker
 ####################
@@ -60,15 +59,20 @@ ovn_sb_db_relay_dimensions: "{{ default_container_dimensions }}"
 
 ovn_northd_default_volumes:
   - "{{ node_config_directory }}/ovn-northd/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "kolla_logs:/var/log/kolla/"
+  - /etc/localtime:/etc/localtime:ro
+  - kolla_logs:/var/log/kolla/
 ovn_nb_db_default_volumes:
   - "{{ node_config_directory }}/ovn-nb-db/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "ovn_nb_db:/var/lib/openvswitch/ovn-nb/"
-  - "kolla_logs:/var/log/kolla/"
+  - /etc/localtime:/etc/localtime:ro
+  - ovn_nb_db:/var/lib/openvswitch/ovn-nb/
+  - kolla_logs:/var/log/kolla/
 ovn_sb_db_default_volumes:
   - "{{ node_config_directory }}/ovn-sb-db/:{{ container_config_directory }}/:ro"
+<<<<<<< PATCH SET (aec3c7 ansible-lint: Make roles passable with shared profile)
+  - /etc/localtime:/etc/localtime:ro
+  - ovn_sb_db:/var/lib/openvswitch/ovn-sb/
+  - kolla_logs:/var/log/kolla/
+=======
   - "/etc/localtime:/etc/localtime:ro"
   - "ovn_sb_db:/var/lib/openvswitch/ovn-sb/"
   - "kolla_logs:/var/log/kolla/"
@@ -76,6 +80,7 @@ ovn_sb_db_relay_default_volumes:
   - "{{ node_config_directory }}/ovn-sb-db-relay{{ ('-' + item | string) if item is defined }}/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "kolla_logs:/var/log/kolla/"
+>>>>>>> BASE      (e5adff [CI] Set previous_release to 2025.1)
 
 ovn_db_extra_volumes: "{{ default_extra_volumes }}"
 ovn_northd_extra_volumes: "{{ ovn_db_extra_volumes }}"

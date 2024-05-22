@@ -30,46 +30,46 @@ horizon_services:
     haproxy:
       horizon:
         enabled: "{{ enable_horizon }}"
-        mode: "http"
+        mode: http
         external: false
         port: "{% if kolla_enable_tls_internal | bool %}{{ horizon_tls_port }}{% else %}{{ horizon_port }}{% endif %}"
         listen_port: "{{ horizon_listen_port }}"
         frontend_http_extra:
-          - "use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }"
+          - use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }
         backend_http_extra:
-          - "balance {{ 'roundrobin' if enable_memcached | bool or horizon_backend_database | bool else 'source' }}"
-          - "option httpchk"
+          - balance {{ 'roundrobin' if enable_memcached | bool or horizon_backend_database | bool else 'source' }}
+          - option httpchk
         tls_backend: "{{ horizon_enable_tls_backend }}"
       horizon_redirect:
         enabled: "{{ enable_horizon | bool and kolla_enable_tls_internal | bool }}"
-        mode: "redirect"
+        mode: redirect
         external: false
         port: "{{ horizon_port }}"
         listen_port: "{{ horizon_listen_port }}"
         frontend_redirect_extra:
-          - "use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }"
+          - use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }
       horizon_external:
         enabled: "{{ enable_horizon }}"
-        mode: "http"
+        mode: http
         external: true
         external_fqdn: "{{ horizon_external_fqdn }}"
         port: "{% if kolla_enable_tls_external | bool %}{{ horizon_tls_port }}{% else %}{{ horizon_port }}{% endif %}"
         listen_port: "{{ horizon_listen_port }}"
         frontend_http_extra:
-          - "use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }"
+          - use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }
         backend_http_extra:
-          - "balance {{ 'roundrobin' if enable_memcached | bool or horizon_backend_database | bool else 'source' }}"
-          - "option httpchk"
+          - balance {{ 'roundrobin' if enable_memcached | bool or horizon_backend_database | bool else 'source' }}
+          - option httpchk
         tls_backend: "{{ horizon_enable_tls_backend }}"
       horizon_external_redirect:
         enabled: "{{ enable_horizon | bool and kolla_enable_tls_external | bool }}"
-        mode: "redirect"
+        mode: redirect
         external: true
         external_fqdn: "{{ horizon_external_fqdn }}"
         port: "{{ horizon_port }}"
         listen_port: "{{ horizon_listen_port }}"
         frontend_redirect_extra:
-          - "use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }"
+          - use_backend acme_client_back if { path_reg ^/.well-known/acme-challenge/.+ }
       acme_client:
         enabled: "{{ enable_horizon }}"
         with_frontend: false
@@ -79,11 +79,10 @@ horizon_keystone_domain_choices:
   Default: default
 
 horizon_custom_themes: []
-
 ####################
 # Database
 ####################
-horizon_database_name: "horizon"
+horizon_database_name: horizon
 horizon_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}horizon{% endif %}"
 horizon_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
 
@@ -100,7 +99,6 @@ horizon_database_shard:
     - schema: "{{ horizon_database_name }}"
       shard_id: "{{ horizon_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -114,7 +112,10 @@ horizon_enable_healthchecks: "{{ enable_container_healthchecks }}"
 horizon_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 horizon_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 horizon_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-horizon_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ horizon_listen_port }}"]
+horizon_healthcheck_test:
+  - CMD-SHELL
+  - healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ horizon_listen_port
+    }}
 horizon_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 horizon_healthcheck:
   interval: "{{ horizon_healthcheck_interval }}"
@@ -126,9 +127,9 @@ horizon_healthcheck:
 horizon_default_volumes:
   - "{{ node_config_directory }}/horizon/:{{ container_config_directory }}/:ro"
   - "{{ kolla_dev_repos_directory ~ '/horizon:/dev-mode/horizon' if horizon_dev_mode | bool else '' }}"
-  - "/etc/localtime:/etc/localtime:ro"
+  - /etc/localtime:/etc/localtime:ro
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
+  - kolla_logs:/var/log/kolla/
 
 horizon_extra_volumes: "{{ default_extra_volumes }}"
 
@@ -138,13 +139,11 @@ horizon_extra_volumes: "{{ default_extra_volumes }}"
 horizon_logging_debug: "{{ openstack_logging_debug }}"
 horizon_keystone_url: "{{ keystone_public_url if horizon_use_keystone_public_url | bool else keystone_internal_url }}"
 
-
 ####################
 # Apache
 ####################
 horizon_wsgi_processes: "{{ openstack_service_workers }}"
 horizon_wsgi_threads: 1
-
 
 ####################
 # Kolla
@@ -159,7 +158,7 @@ horizon_source_version: "{{ kolla_source_version }}"
 # In some cases, such as when using OIDC, horizon will need to be configured with Keystone's public URL.
 # Therefore, instead of overriding the whole "horizon_keystone_url", this change allows an easier integration because
 # the Keystone public URL is already defined with variable "keystone_public_url".
-horizon_use_keystone_public_url: False
+horizon_use_keystone_public_url: false
 
 ###################
 # Copy certificates

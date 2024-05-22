@@ -4,16 +4,16 @@
   vars:
     nova_api: "{{ nova_services['nova-api'] }}"
   kolla_container:
-    action: "start_container"
+    action: start_container
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     image: "{{ nova_api.image }}"
     labels:
       BOOTSTRAP:
-    name: "nova_api_bootstrap"
+    name: nova_api_bootstrap
     restart_policy: oneshot
     volumes: "{{ nova_api_bootstrap_default_volumes + nova_api_bootstrap_extra_volumes }}"
   register: bootstrap_result

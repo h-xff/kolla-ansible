@@ -1,5 +1,6 @@
 ---
-- block:
+- when: prechecks_enable_host_ntp_checks | bool
+  block:
     - name: Check for a running host NTP daemon  # noqa command-instead-of-module
       vars:
         prechecks_host_ntp_daemons:
@@ -10,7 +11,7 @@
           - systemd-timesyncd
       become: true
       command:
-        cmd: "systemctl is-active {{ prechecks_host_ntp_daemons | join(' ') }}"
+        cmd: systemctl is-active {{ prechecks_host_ntp_daemons | join(' ') }}
       register: systemctl_is_active
       changed_when: false
       failed_when: false
@@ -44,4 +45,3 @@
           'timedatectl status'.
       when:
         - "'synchronized: yes' not in timedatectl_status.stdout"
-  when: prechecks_enable_host_ntp_checks | bool

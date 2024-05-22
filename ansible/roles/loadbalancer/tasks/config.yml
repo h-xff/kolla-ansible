@@ -2,7 +2,7 @@
 - name: Ensuring config directories exist
   file:
     path: "{{ node_config_directory }}/{{ item.key }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -14,7 +14,7 @@
     service: "{{ loadbalancer_services['haproxy'] }}"
   file:
     path: "{{ node_config_directory }}/haproxy/services.d"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -26,14 +26,14 @@
     service: "{{ loadbalancer_services['proxysql'] }}"
   file:
     path: "{{ node_config_directory }}/proxysql/{{ item }}"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
   become: true
   with_items:
-    - "users"
-    - "rules"
+    - users
+    - rules
   when: service | service_enabled_and_mapped_to_host
 
 - name: Ensuring keepalived checks subdir exists
@@ -41,7 +41,7 @@
     service: "{{ loadbalancer_services['keepalived'] }}"
   file:
     path: "{{ node_config_directory }}/keepalived/checks"
-    state: "directory"
+    state: directory
     owner: "{{ config_owner_user }}"
     group: "{{ config_owner_group }}"
     mode: "0770"
@@ -71,15 +71,14 @@
     - keepalived_track_script_enabled | bool
     - item.key != 'keepalived'
     - item.key != 'haproxy-ssh'
-    - not item.value.enabled | bool
-      or not inventory_hostname in groups[item.value.group]
+    - not item.value.enabled | bool or not inventory_hostname in groups[item.value.group]
     - service | service_enabled_and_mapped_to_host
 
 - name: Copying checks for services which are enabled
   vars:
     service: "{{ loadbalancer_services['keepalived'] }}"
   template:
-    src: "keepalived/check_alive_{{ item.key }}.sh.j2"
+    src: keepalived/check_alive_{{ item.key }}.sh.j2
     dest: "{{ node_config_directory }}/keepalived/checks/check_alive_{{ item.key }}.sh"
     mode: "0770"
   become: true
@@ -112,7 +111,7 @@
   with_first_found:
     - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_main.cfg"
     - "{{ node_custom_config }}/haproxy/haproxy_main.cfg"
-    - "haproxy/haproxy_main.cfg.j2"
+    - haproxy/haproxy_main.cfg.j2
 
 - name: Copying over proxysql config
   vars:
@@ -126,13 +125,13 @@
   with_first_found:
     - "{{ node_custom_config }}/proxysql/{{ inventory_hostname }}/proxysql.yaml"
     - "{{ node_custom_config }}/proxysql/proxysql.yaml"
-    - "proxysql/proxysql.yaml.j2"
+    - proxysql/proxysql.yaml.j2
 
 - name: Copying over haproxy single external frontend config
   vars:
     service: "{{ loadbalancer_services['haproxy'] }}"
   template:
-    src: "haproxy/haproxy_external_frontend.cfg.j2"
+    src: haproxy/haproxy_external_frontend.cfg.j2
     dest: "{{ node_config_directory }}/haproxy/services.d/external-frontend.cfg"
     mode: "0660"
   become: true
@@ -164,7 +163,7 @@
   with_first_found:
     - "{{ node_custom_config }}/keepalived/{{ inventory_hostname }}/keepalived.conf"
     - "{{ node_custom_config }}/keepalived/keepalived.conf"
-    - "keepalived/keepalived.conf.j2"
+    - keepalived/keepalived.conf.j2
 
 - include_tasks: copy-certs.yml
   when:
@@ -182,7 +181,7 @@
   with_first_found:
     - "{{ node_custom_config }}/haproxy/{{ inventory_hostname }}/haproxy_run.sh"
     - "{{ node_custom_config }}/haproxy/haproxy_run.sh"
-    - "haproxy/haproxy_run.sh.j2"
+    - haproxy/haproxy_run.sh.j2
 
 - name: Copying over proxysql start script
   vars:
@@ -196,7 +195,7 @@
   with_first_found:
     - "{{ node_custom_config }}/proxysql/{{ inventory_hostname }}/proxysql_run.sh"
     - "{{ node_custom_config }}/proxysql/proxysql_run.sh"
-    - "proxysql/proxysql_run.sh.j2"
+    - proxysql/proxysql_run.sh.j2
 
 - name: Copying files for haproxy-ssh
   vars:
@@ -207,6 +206,6 @@
     mode: "0600"
   become: true
   with_items:
-    - { src: "haproxy-ssh/sshd_config.j2", dest: "sshd_config" }
-    - { src: "haproxy-ssh/id_rsa.pub", dest: "id_rsa.pub" }
+    - { src: haproxy-ssh/sshd_config.j2, dest: sshd_config }
+    - { src: haproxy-ssh/id_rsa.pub, dest: id_rsa.pub }
   when: service | service_enabled_and_mapped_to_host
