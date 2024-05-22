@@ -124,6 +124,7 @@ EOF
     sudo $CONTAINER_ENGINE run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
 
+<<<<<<< HEAD   (ce1a1d ironic: mount metrics in conductor only when exporter is ena)
     python3 -m venv ~/kolla-venv
     source ~/kolla-venv/bin/activate
     if [[ "$CONTAINER_ENGINE" == "docker" ]]; then
@@ -131,6 +132,9 @@ EOF
     else
         pip install "${KOLLA_SRC_DIR}" "podman"
     fi
+=======
+    pip install "${KOLLA_SRC_DIR}" "requests<2.32"
+>>>>>>> CHANGE (160a81 CI: Pin requests to <2.32 for docker sdk)
 
     sudo ~/kolla-venv/bin/kolla-build
 
