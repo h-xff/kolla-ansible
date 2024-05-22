@@ -112,9 +112,18 @@ EOF
     sudo $CONTAINER_ENGINE run -d --net=host -e REGISTRY_HTTP_ADDR=0.0.0.0:4000 --restart=always -v /opt/kolla_registry/:/var/lib/registry --name registry registry:2
 
     python3 -m venv ~/kolla-venv
+<<<<<<< HEAD   (0631cd Cinder and Nova: add service role)
     . ~/kolla-venv/bin/activate
 
     pip install "${KOLLA_SRC_DIR}"
+=======
+    source ~/kolla-venv/bin/activate
+    if [[ "$CONTAINER_ENGINE" == "docker" ]]; then
+        pip install "${KOLLA_SRC_DIR}" "docker<7" "requests<2.32"
+    else
+        pip install "${KOLLA_SRC_DIR}" "podman"
+    fi
+>>>>>>> CHANGE (901df1 CI: Pin requests to <2.32 for docker sdk)
 
     sudo ~/kolla-venv/bin/kolla-build
 
