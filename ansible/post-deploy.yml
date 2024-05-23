@@ -1,4 +1,16 @@
 ---
+- name: Determining whether we need become=true
+  hosts: localhost
+  tasks:
+    - name: Get stats of {{ node_config }}
+      stat:
+        path: "{{ node_config }}"
+      register: st
+
+    - name: Register become fact
+      set_fact:
+        needs_root: "{{ st.stat.pw_name == 'root' | bool }}"
+
 - name: Creating clouds.yaml file on the deploy node
   hosts: localhost
   tasks:
@@ -10,9 +22,10 @@
         owner: "{{ ansible_facts.user_uid }}"
         group: "{{ ansible_facts.user_gid }}"
         mode: 0700
+      when: "{{ needs_root }}"
 
     - name: Template out clouds.yaml
-      become: true
+      become: "{{ needs_root }}"
       template:
         src: "roles/common/templates/clouds.yaml.j2"
         dest: "{{ node_config }}/clouds.yaml"
@@ -24,7 +37,7 @@
   hosts: localhost
   tasks:
     - name: Template out admin-openrc.sh
-      become: true
+      become: "{{ needs_root }}"
       template:
         src: "roles/common/templates/admin-openrc.sh.j2"
         dest: "{{ node_config }}/admin-openrc.sh"
@@ -33,7 +46,7 @@
         mode: 0600
 
     - name: Template out admin-openrc-system.sh
-      become: true
+      become: "{{ needs_root }}"
       template:
         src: "roles/common/templates/admin-openrc-system.sh.j2"
         dest: "{{ node_config }}/admin-openrc-system.sh"
@@ -42,7 +55,7 @@
         mode: 0600
 
     - name: Template out public-openrc.sh
-      become: true
+      become: "{{ needs_root }}"
       template:
         src: "roles/common/templates/public-openrc.sh.j2"
         dest: "{{ node_config }}/public-openrc.sh"
