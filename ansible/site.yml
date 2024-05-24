@@ -71,6 +71,7 @@
         - enable_trove_{{ enable_trove | bool }}
         - enable_venus_{{ enable_venus | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
+        - enable_zookeeper_{{ enable_zookeeper | bool }}
         - enable_zun_{{ enable_zun | bool }}
   tags: always
 
@@ -348,6 +349,20 @@
   roles:
     - { role: collectd,
         tags: collectd }
+
+- name: Apply role zookeeper
+  gather_facts: false
+  hosts:
+    - zookeeper
+    - '&enable_zookeeper_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ zookeeper_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: zookeeper,
+        tags: zookeeper }
 
 - name: Apply role influxdb
   gather_facts: false

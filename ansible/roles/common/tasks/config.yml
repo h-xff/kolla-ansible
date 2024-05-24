@@ -159,6 +159,8 @@
         enabled: true
       - name: "conf/input/05-libvirt.conf.j2"
         enabled: "{{ enable_nova | bool and enable_nova_libvirt_container | bool }}"
+      - name: "conf/input/06-zookeeper.conf.j2"
+        enabled: true
       - name: "conf/input/08-prometheus.conf.j2"
         enabled: "{{ enable_prometheus_fluentd_integration | bool }}"
       - name: "conf/input/10-openvswitch.conf.j2"
@@ -257,6 +259,7 @@
       - { name: "trove", enabled: "{{ enable_trove | bool }}" }
       - { name: "venus", enabled: "{{ enable_venus | bool }}" }
       - { name: "watcher", enabled: "{{ enable_watcher | bool }}" }
+      - { name: "zookeeper", enabled: "{{ enable_zookeeper | bool }}" }
       - { name: "zun", enabled: "{{ enable_zun | bool }}" }
   template:
     src: "cron-logrotate-global.conf.j2"
