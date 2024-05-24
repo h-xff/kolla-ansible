@@ -7,6 +7,7 @@ After=docker.service
 Type=oneshot
 User=root
 Group=root
+TimeoutStartSec=1800
 RemainAfterExit=true
 ExecStartPre=/sbin/ip link set dev {{ octavia_network_interface }} address {{ port_info.port.mac_address }}
 ExecStart=/sbin/dhclient -v {{ octavia_network_interface }} -cf /etc/dhcp/octavia-dhclient.conf
