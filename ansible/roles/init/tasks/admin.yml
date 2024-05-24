@@ -1,0 +1,63 @@
+---
+- name: Check for locally available cirros image
+  stat:
+    path: "{{ kolla_init_cache_path }}/{{ kolla_init_image_cirros_filename }}"
+  register: local_image
+
+- name: Download cirros image if not found locally
+  get_url:
+    url: "{{ kolla_init_image_cirros_url }}"
+    dest: "{{ kolla_init_cache_path }}/{{ kolla_init_image_cirros_filename }}"
+  when: not local_image.stat.exists
+
+- name: Upload an cirros image from a local file
+  openstack.cloud.image:
+    cloud: kolla-admin
+    name: "{{ kolla_init_image_cirros_name }}"
+    container_format: bare
+    is_public: true
+    disk_format: qcow2
+    state: present
+    filename: "{{ kolla_init_cache_path }}/{{ kolla_init_image_cirros_filename }}"
+    properties:
+      os_type: "{{ kolla_init_image_cirros_type }}"
+
+- block:
+  - name: "Create external {{ kolla_init_external_net_provider_type }} network {{ kolla_init_external_net_name }} on physical network {{ kolla_init_external_net_provider_physnet }}"
+    openstack.cloud.network:
+      cloud: kolla-admin
+      state: present
+      shared: true
+      name: "{{ kolla_init_external_net_name }}"
+      external: true
+      provider_network_type: "{{ kolla_init_external_net_provider_type }}"
+      provider_physical_network: "{{ kolla_init_external_net_provider_physnet }}"
+    when: kolla_init_external_enable | bool
+  
+  - name: "Create external subnet {{ kolla_init_external_subnet_name }} in {{ kolla_init_external_net_name }} network"
+    vars:
+      allocation_start: "{{ EXT_NET_RANGE.split(',')[0].split('=')[1] }}"
+      allocation_end: "{{ EXT_NET_RANGE.split(',')[1].split('=')[1] }}"
+    openstack.cloud.subnet:
+      cloud: kolla-admin
+      state: present
+      is_dhcp_enabled: false
+      allocation_pool_start: "{{ kolla_init_external_subnet_allocation_start }}"
+      allocation_pool_end: "{{ kolla_init_external_subnet_allocation_end }}"
+      network: "{{ kolla_init_external_net_name }}"
+      cidr: "{{ kolla_init_external_subnet_cidr }}"
+      gateway_ip: "{{ kolla_init_external_subnet_gateway }}"
+      name: "{{ kolla_init_external_subnet_name }}"
+  when:
+    - kolla_init_external_enable | bool
+
+- name: Create flavors
+  openstack.cloud.compute_flavor:
+    cloud: kolla-admin
+    state: present
+    name: "{{ item.name }}"
+    id: "{{ item.id }}"
+    ram: "{{ item.ram }}"
+    vcpus: "{{ item.vcpus }}"
+    disk: "{{ item.disk }}"
+  with_items: "{{ kolla_init_flavors }}"
