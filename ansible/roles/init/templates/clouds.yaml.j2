@@ -1,0 +1,24 @@
+clouds:
+{% for project in init.auth.projects %}
+{% for endpoint, v in init.auth.endpoints.items() %}
+{% if endpoint == 'internal' %}
+  kolla-{{ project.project_name }}-{{ endpoint }}:
+{% else %}
+  kolla-{{ project.project_name }}:
+{% endif %}
+    auth:
+      auth_url: {{ v.url }}
+      project_domain_name: {{ project.project_domain_name }}
+      user_domain_name: {{ project.user_domain_name }}
+      project_name: {{ project.project_name }}
+      username: {{ project.username }}
+      password: {{ project.password }}
+    region_name: {{ project.region }}
+{% if endpoint == 'internal' %}
+    interface: {{ endpoint }}
+{% endif %}
+{% if init.auth.cacert is not none and init.auth.cacert | length > 0 %}
+    cacert: {{ init.auth.cacert }}
+{% endif %}
+{% endfor %}
+{% endfor %}
