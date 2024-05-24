@@ -1,0 +1,25 @@
+# {{ ansible_managed }}
+
+# Clear any old environment that may conflict.
+for key in $( set | awk '{FS="="}  /^OS_/ {print $1}' ); do unset $key ; done
+export OS_PROJECT_DOMAIN_NAME='{{ item.project_domain_name }}'
+export OS_USER_DOMAIN_NAME='{{ item.user_domain_name }}'
+export OS_PROJECT_NAME='{{ item.project_name }}'
+export OS_TENANT_NAME='{{ item.project_name }}'
+export OS_USERNAME='{{ item.username }}'
+export OS_PASSWORD='{{ item.password }}'
+export OS_AUTH_URL='{{ init.auth.endpoints.internal.url }}'
+export OS_INTERFACE='internal'
+export OS_ENDPOINT_TYPE='internalURL'
+{% if enable_manila | bool %}
+export OS_MANILA_ENDPOINT_TYPE='internalURL'
+{% endif %}
+{% if enable_mistral | bool %}
+export OS_MISTRAL_ENDPOINT_TYPE='internalURL'
+{% endif %}
+export OS_IDENTITY_API_VERSION='3'
+export OS_REGION_NAME='{{ item.region }}'
+export OS_AUTH_PLUGIN='password'
+{% if init.auth.cacert is not none and init.auth.cacert | length > 0 %}
+export OS_CACERT='{{ init.cacert }}'
+{% endif %}
