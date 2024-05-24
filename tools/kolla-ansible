@@ -129,12 +129,29 @@ function find_base_dir {
 }
 
 function install_deps {
+    attempts=10
+    interval=5
     echo "Installing Ansible Galaxy dependencies"
     if pip show ansible 2>/dev/null; then
-        ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force
+        for i in $(seq 1 $attempts); do
+            if ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force; then
+                success=1
+                break
+            fi
+            echo "Galaxy collection download failed, retrying"
+            sleep $interval
+        done
     else
-        ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force
-        ansible-galaxy collection install -r ${BASEDIR}/requirements-core.yml --force
+        for i in $(seq 1 $attempts); do
+            if ansible-galaxy collection install -r ${BASEDIR}/requirements.yml --force; then
+                success=1
+            if ansible-galaxy collection install -r ${BASEDIR}/requirements-core.yml --force; then
+                success=1
+                break
+            fi
+            echo "Galaxy collection download failed, retrying"
+            sleep $interval
+        done
     fi
 
     if [[ $? -ne 0 ]]; then
