@@ -1,0 +1,67 @@
+---
+- name: Create /etc/openstack directory
+  become: true
+  file:
+    state: directory
+    dest: "/etc/openstack"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0700
+
+- name: Template out clouds.yaml
+  become: true
+  template:
+    src: "clouds.yaml.j2"
+    dest: "{{ node_config }}/clouds.yaml"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+
+- name: Template out admin-openrc.sh
+  become: true
+  template:
+    src: "admin-openrc.sh.j2"
+    dest: "{{ node_config }}/admin-openrc.sh"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+
+- name: "Create project"
+  openstack.cloud.project:
+    cloud: kolla-admin
+    description: "Project {{ item.project_name }} created by kolla."
+    domain: "{{ item.project_domain_name }}"
+    is_enabled: True
+    name: "{{ item.project_name }}"
+    state: present
+  with_items: "{{ init_auth_projects }}"
+
+- name: "Create user"
+  openstack.cloud.identity_user:
+    cloud: kolla-admin
+    state: present
+    name: "{{ item.username }}"
+    password: "{{ item.password }}"
+    domain: "{{ item.user_domain_name }}"
+    default_project: "{{ item.project_name }}"
+  with_items: "{{ init_auth_projects }}"
+
+- name: Assign roles to user
+  vars:
+    project: "{{ item.0.project_name }}"
+    domain: "{{ item.0.project_domain_name }}"
+    user: "{{ item.0.username }}"
+    role: "{{ item.1 }}"
+  openstack.cloud.role_assignment:
+    cloud: kolla-admin
+    state: present
+    project: "{{ project }}"
+    user: "{{ user }}"
+    role: "{{ role }}"
+    domain: "{{ domain }}"
+  loop: "{{ init_auth_projects | selectattr('roles', 'defined') | subelements('roles') }}"
+
+- import_role:
+    name: octavia
+    tasks_from: openrc.yml
+  when: enable_octavia | bool

@@ -1,0 +1,46 @@
+---
+kolla_init_cache_path: "/opt/cache/files"
+
+kolla_init_external_enable: "yes"
+kolla_init_external_net_name: "public1"
+kolla_init_external_net_provider_type: "flat"
+kolla_init_external_net_provider_physnet: "physnet1"
+
+kolla_init_external_subnet_name: "public1-subnet"
+kolla_init_external_subnet_cidr: "10.0.2.0/24"
+kolla_init_external_subnet_allocation_start: "10.0.2.150"
+kolla_init_external_subnet_allocation_end: "10.0.2.199"
+kolla_init_external_subnet_gateway: "10.0.2.1"
+
+kolla_init_net: "{{ init_project.project_name }}-net"
+
+kolla_init_subnet_name: "{{ init_project.project_name }}-subnet"
+kolla_init_subnet_cidr: "10.0.0.0/24"
+kolla_init_subnet_dns: "8.8.8.8"
+
+kolla_init_router_name: "{{ init_project.project_name }}-router"
+
+kolla_init_security_group_rules:
+  - { protocol: icmp, direction: ingress, ip_version: IPv4, desc: "Rule for ICMP." }
+  - { protocol: tcp, direction: ingress, port: 22, ip_version: IPv4, desc: "Rule for SSH." }
+  - { protocol: tcp, direction: ingress, port: 8000, ip_version: IPv4, desc: "Rule for heat-cfn." }
+  - { protocol: tcp, direction: ingress, port: 8080, ip_version: IPv4, desc: "Rule for swift-proxy." }
+
+kolla_init_quotas:
+  instances: 40
+  cores: 40
+  ram: 96000
+
+kolla_init_flavors:
+  - { name: m1.tiny, id: 1, ram: 512, disk: 1, vcpus: 1 }
+  - { name: m1.small, id: 2, ram: 2048, disk: 20, vcpus: 1 }
+  - { name: m1.medium, id: 3, ram: 4096, disk: 40, vcpus: 20 }
+  - { name: m1.large, id: 4, ram: 8192, disk: 80, vcpus: 4 }
+  - { name: m1.xlarge, id: 5, ram: 16384, disk: 160, vcpus: 8 }
+  - { name: m2.tiny, id: 6, ram: 512, disk: 1, vcpus: 2 }
+
+kolla_init_image_cirros_name: "cirros" 
+kolla_init_image_cirros_type: "linux" 
+kolla_init_image_cirros_release: "0.6.0" 
+kolla_init_image_cirros_filename: "{{ kolla_init_image_cirros_name }}-{{ kolla_init_image_cirros_release }}-{{ ansible_facts.architecture }}-disk.img" 
+kolla_init_image_cirros_url: "https://github.com/cirros-dev/cirros/releases/download/{{ kolla_init_image_cirros_release }}/{{ kolla_init_image_cirros_filename }}"

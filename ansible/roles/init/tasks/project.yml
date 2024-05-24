@@ -1,0 +1,57 @@
+---
+- name: "Create {{ kolla_init_net }} network"
+  openstack.cloud.network:
+    cloud: "kolla-{{ init_project.project_name }}"
+    state: present
+    name: "{{ kolla_init_net }}"
+
+- name: "Create {{ kolla_init_subnet_name }} subnet"
+  openstack.cloud.subnet:
+    cloud: "kolla-{{ init_project.project_name }}"
+    state: present
+    network: "{{ kolla_init_net }}"
+    cidr: "{{ kolla_init_subnet_cidr }}"
+    gateway_ip: "{{ kolla_init_external_subnet_gateway }}"
+    name: "{{ kolla_init_subnet_name }}"
+    dns_nameservers:
+      - "{{ kolla_init_subnet_dns }}"
+
+- name: "Create {{ kolla_init_router_name }} router"
+  openstack.cloud.router:
+    cloud: "kolla-{{ init_project.project_name }}"
+    name: "{{ kolla_init_router_name }}"
+    network: "{{ kolla_init_external_net_name if kolla_init_external_enable | bool else omit }}"
+
+- name: "Create a security group rule"
+  openstack.cloud.security_group_rule:
+    cloud: kolla-admin
+    security_group: default
+    project: "{{ init_project.project_name }}"
+    port_range_min: "{{ item.port | default(omit) }}"
+    port_range_max: "{{ item.port | default(omit) }}"
+    protocol: "{{ item.protocol }}"
+    direction: "{{ item.direction }}"
+    ether_type: "{{ item.ip_version }}"
+    description: "{{ item.desc }}"
+  with_items: "{{ kolla_init_security_group_rules }}"
+
+- name: "Generate {{ init_project.project_name }} SSH key"
+  openssh_keypair:
+    path: "{{ lookup('env', 'HOME') }}/.ssh/id_ecdsa_{{ init_project.project_name}}"
+    type: ecdsa
+
+- name: "Create {{ init_project.project_name }} ssh keypair"
+  openstack.cloud.keypair:
+    cloud: "kolla-{{ init_project.project_name }}"
+    state: present
+    name: "{{ init_project.project_name }}-key"
+    public_key_file: "{{ lookup('env', 'HOME') }}/.ssh/id_ecdsa_{{ init_project.project_name }}.pub"
+
+- name: "Set {{ init_project.project_name }} quotas"
+  openstack.cloud.quota:
+    cloud: kolla-admin
+    name: "{{ init_project.project_name }}"
+    instances: "{{ kolla_init_quotas.instances }}"
+    cores: "{{ kolla_init_quotas.cores }}"
+    ram: "{{ kolla_init_quotas.ram }}"
+
