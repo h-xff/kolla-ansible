@@ -38,7 +38,7 @@ UUID for :command:`openstack server create` command.
 .. code-block:: console
 
    $ openstack --os-profile <OSPROFILER_SECRET> server create \
-     --image cirros --flavor m1.tiny --key-name mykey \
+     --image cirros --flavor m1.tiny --key-name admin-key \
      --nic net-id=${NETWORK_ID} demo
 
 The previous command will output the command to retrieve OSprofiler trace.
