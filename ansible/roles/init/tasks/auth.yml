@@ -1,0 +1,63 @@
+---
+- name: Check if username and password were provided
+  assert:
+    that:
+      - init_project_username != ''
+      - init_project_password != ''
+    msg: "Please specify init_project_username and init_project_password."
+  when: init_project != keystone_admin_project | bool
+
+- name: Create /etc/openstack directory
+  become: true
+  file:
+    state: directory
+    dest: "/etc/openstack"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0700
+
+- name: "Check if {{ node_config }}/clouds.yaml exists"
+  stat:
+    path: "{{ node_config }}/clouds.yaml"
+  register: clouds_yaml
+
+- name: "Load {{ node_config }}/clouds.yaml to variable"
+  include_vars:
+    file: "{{ node_config }}/clouds.yaml"
+    name: clouds_dict
+  when: clouds_yaml.stat.exists
+
+- name: Convert clouds dictionary to list of items to preserve order
+  set_fact:
+    clouds_list: "{{ clouds_dict.clouds | dict2items }}"
+  when: clouds_yaml.stat.exists
+
+- name: Template out clouds.yaml
+  become: true
+  template:
+    src: "clouds.yaml.j2"
+    dest: "{{ node_config }}/clouds.yaml"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+
+- name: "Template out {{ init_project_name }}-openrc.sh"
+  become: true
+  vars:
+    openrc_suffix: "{{ '' if item == 'project' else '-system' }}"
+    scope: "{{ item }}"
+  template:
+    src: "openrc.sh.j2"
+    dest: "{{ node_config }}/{{ init_project_name }}-openrc{{ openrc_suffix }}.sh"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+  with_items:
+    - 'project'
+    - 'system'
+  when: "(init_project_name == keystone_admin_project) or (init_project_name != keystone_admin_project and item == 'project')"
+
+- import_role:
+    name: octavia
+    tasks_from: openrc.yml
+  when: enable_octavia | bool

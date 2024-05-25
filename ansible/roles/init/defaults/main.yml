@@ -1,0 +1,80 @@
+---
+# Defaults
+
+init_project: "{{ keystone_admin_project }}"
+init_project_name: "{{ init_project }}"
+init_project_project_domain_name: "{{ default_project_domain_name }}"
+init_project_user_domain_name: "{{ default_user_domain_name }}"
+init_project_username: "{{ '' if init_project != keystone_admin_project else keystone_admin_user }}"
+init_project_password: "{{ '' if init_project != keystone_admin_project else keystone_admin_password }}"
+init_project_region: "{{ openstack_region_name }}"
+init_project_roles: "member"
+
+init_clouds: "{{ clouds_list if clouds_list is defined else [] }}"
+
+# Default image
+
+init_image_cirros_name: "cirros"
+init_image_cirros_type: "linux"
+init_image_cirros_release: "0.6.2"
+init_image_cirros_filename: "{{ init_image_cirros_name }}-{{ init_image_cirros_release }}-{{ ansible_facts.architecture }}-disk.img"
+init_image_cirros_url: "https://github.com/cirros-dev/cirros/releases/download/{{ init_image_cirros_release }}/{{ init_image_cirros_filename }}"
+
+# Default key
+
+init_project_ssh_key_filename: "id_ecdsa_{{ init_project_name }}"
+init_project_ssh_key_name: "{{ init_project_name }}-key"
+
+# Default flavors
+
+init_flavors:
+  - { name: m1.tiny, id: 1, ram: 512, disk: 1, vcpus: 1 }
+  - { name: m1.small, id: 2, ram: 2048, disk: 20, vcpus: 1 }
+  - { name: m1.medium, id: 3, ram: 4096, disk: 40, vcpus: 20 }
+  - { name: m1.large, id: 4, ram: 8192, disk: 80, vcpus: 4 }
+  - { name: m1.xlarge, id: 5, ram: 16384, disk: 160, vcpus: 8 }
+  - { name: m2.tiny, id: 6, ram: 512, disk: 1, vcpus: 2 }
+
+# Default quotas
+
+init_quotas:
+  instances: 40
+  cores: 40
+  ram: 96000
+
+# Default networking
+
+init_ip_version: "4"
+init_external_enable: "yes"
+init_external_net_name: "public1"
+init_external_net_provider_type: "flat"
+init_external_net_provider_physnet: "physnet1"
+
+init_external_subnet_name: "public1-subnet"
+init_external_subnet_cidr: "10.0.2.0/24"
+init_external_subnet_allocation_start: "10.0.2.150"
+init_external_subnet_allocation_end: "10.0.2.199"
+init_external_subnet_gateway: "10.0.2.1"
+init_external_router_ip_address: "10.0.2.10"
+
+init_project_net: "{{ init_project_name }}-net"
+
+init_project_subnet_cidr: "10.0.0.0/24"
+init_project_subnet_dns: "8.8.8.8"
+init_project_subnet_gateway: "10.0.0.1"
+
+init_project_router_name: "{{ init_project_name }}-router"
+init_project_subnet_name: "{{ init_project_name }}-subnet"
+
+init_project_router_address: "10.0.2.10"
+init_project_router_gateway_info:
+  - subnet: "{{ init_external_subnet_name }}"
+    ip_address: "{{ init_project_router_address }}"
+
+init_project_security_group_rules:
+  - { protocol: "{{ 'ipv6-' if init_ip_version == '6' else '' }}icmp", direction: ingress, ip_version: "IPv{{ init_ip_version }}", desc: "Rule for ICMP." }
+  - { protocol: tcp, direction: ingress, port: 22, ip_version: "IPv{{ init_ip_version }}", desc: "Rule for SSH." }
+  - { protocol: tcp, direction: ingress, port: 8000, ip_version: "IPv{{ init_ip_version }}", desc: "Rule for heat-cfn." }
+  - { protocol: tcp, direction: ingress, port: 8080, ip_version: "IPv{{ init_ip_version }}", desc: "Rule for swift-proxy." }
+
+init_cache_path: "/var/cache/kolla"

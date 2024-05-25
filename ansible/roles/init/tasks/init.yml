@@ -1,0 +1,12 @@
+---
+- name: Ensure cache directory exists
+  file:
+    path: "{{ init_cache_path }}"
+    mode: 0777
+    state: directory
+  become: yes
+
+- include_tasks: admin.yml
+  when: init_project == keystone_admin_user
+
+- include_tasks: project.yml
