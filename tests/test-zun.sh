@@ -14,10 +14,10 @@ function test_zun_logged {
     echo "TESTING: Zun"
     openstack appcontainer service list
     openstack appcontainer host list
-    openstack subnet set --no-dhcp demo-subnet
+    openstack subnet set --no-dhcp admin-subnet
     sudo ${container_engine} pull alpine
     sudo ${container_engine} save alpine | openstack image create alpine --public --container-format docker --disk-format raw
-    openstack appcontainer run --net network=demo-net --name test alpine sleep 1000
+    openstack appcontainer run --net network=admin-net --name test alpine sleep 1000
     attempt=1
     while [[ $(openstack appcontainer show test -f value -c status) != "Running" ]]; do
         echo "Container not running yet"
@@ -63,7 +63,7 @@ function test_zun_logged {
         fi
         sleep 10
     done
-    openstack appcontainer run --net network=demo-net --name test2 --mount source=zun_test_volume,destination=/data alpine sleep 1000
+    openstack appcontainer run --net network=admin-net --name test2 --mount source=zun_test_volume,destination=/data alpine sleep 1000
     attempt=1
     while [[ $(openstack volume show zun_test_volume -f value -c status) != "in-use" ]]; do
         echo "Volume not attached yet"
@@ -112,7 +112,7 @@ metadata:
 # The choice for CI is worked around by ensuring the networks are created
 # in the desired order in init-runonce.
 #nets:
-#  - network: demo-net
+#  - network: admin-net
 spec:
   containers:
   - image: alpine

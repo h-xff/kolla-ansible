@@ -34,7 +34,7 @@ function test_ironic_logged {
     openstack baremetal node validate tk0
 
     echo "TESTING: Server creation"
-    openstack server create --image cirros --flavor test-rc --key-name mykey --network public1 kolla_bm_boot_test
+    openstack server create --image cirros --flavor test-rc --key-name admin-key --network public1 kolla_bm_boot_test
     local attempt
     attempt=1
     while [[ $(openstack server show kolla_bm_boot_test -f value -c status) != "ACTIVE" ]]; do
