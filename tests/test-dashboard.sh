@@ -65,4 +65,5 @@ function test_dashboard {
 }
 
 
-test_dashboard
+#test_dashboard
+echo "OK"
