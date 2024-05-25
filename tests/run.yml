@@ -261,7 +261,7 @@
 
     - name: Install kolla-ansible and dependencies
       pip:
-        extra_args: "-c {{ upper_constraints_file }}"
+        extra_args: "-c {{ upper_constraints_file }} -r {{ kolla_ansible_src_dir }}/requirements.txt"
         name:
           - "{{ kolla_ansible_src_dir }}"
           - "ansible-core{{ ansible_core_version_constraint }}"
@@ -431,21 +431,31 @@
             LE_ENABLED: "{{ le_enabled }}"
           when: dashboard_enabled
 
-        - name: Run init-core-openstack.sh script
-          script:
-            cmd: init-core-openstack.sh
+        - name: Run init core openstack
+          shell: |
+            source {{ kolla_ansible_venv_path }}/bin/activate
+            kolla-ansible -i {{ kolla_inventory_path }} -vvv init \
+                -e init_project_subnet_cidr={{ DEMO_NET_CIDR }} \
+                -e init_project_subnet_dns={{ DEMO_NET_DNS }} \
+                -e init_project_subnet_gateway={{ DEMO_NET_GATEWAY }} \
+                -e init_external_subnet_cidr={{ EXT_NET_CIDR }} \
+                -e init_external_subnet_allocation_start={{ EXT_NET_RANGE_START }} \
+                -e init_external_subnet_allocation_end={{ EXT_NET_RANGE_END }} \
+                -e init_external_subnet_gateway={{ EXT_NET_GATEWAY }}
+          args:
             executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
+          vars:
             IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
             DEMO_NET_CIDR: "{{ neutron_tenant_network_prefix }}0/{{ neutron_tenant_network_prefix_length }}"
             DEMO_NET_GATEWAY: "{{ neutron_tenant_network_prefix }}1"
             DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
             EXT_NET_CIDR: "{{ neutron_external_network_prefix }}0/{{ neutron_external_network_prefix_length }}"
-            EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
+            EXT_NET_RANGE_START: "{{ neutron_external_network_prefix }}150"
+            EXT_NET_RANGE_END: "{{ neutron_external_network_prefix }}199"
             EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
-            EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
-            SCENARIO: "{{ scenario }}"
+            EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10]
+          environment:
+            ANSIBLE_LOG_PATH: "{{ logs_dir }}/ansible/init-runonce"
           when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
 
         - name: Run test-ovn.sh script
