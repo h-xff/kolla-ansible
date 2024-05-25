@@ -1,0 +1,60 @@
+---
+- name: Check for locally available cirros image
+  stat:
+    path: "{{ init_cache_path }}/{{ init_image_cirros_filename }}"
+  register: local_image
+
+- name: "Download {{ init_image_cirros_name }} {{ init_image_cirros_release }} image from {{ init_image_cirros_url }}"
+  get_url:
+    url: "{{ init_image_cirros_url }}"
+    dest: "{{ init_cache_path }}/{{ init_image_cirros_filename }}"
+  when: not local_image.stat.exists
+
+- name: Upload an cirros image from a local file
+  openstack.cloud.image:
+    cloud: kolla-admin
+    name: "{{ init_image_cirros_name }}"
+    container_format: bare
+    is_public: true
+    disk_format: qcow2
+    state: present
+    filename: "{{ init_cache_path }}/{{ init_image_cirros_filename }}"
+    properties:
+      os_type: "{{ init_image_cirros_type }}"
+
+- name: "Create external {{ init_external_net_provider_type }} network {{ init_external_net_name }} on physical network {{ init_external_net_provider_physnet }}"
+  openstack.cloud.network:
+    cloud: kolla-admin
+    state: present
+    shared: true
+    name: "{{ init_external_net_name }}"
+    external: true
+    provider_network_type: "{{ init_external_net_provider_type }}"
+    provider_physical_network: "{{ init_external_net_provider_physnet }}"
+  when: init_external_enable | bool
+
+- name: "Create external subnet {{ init_external_subnet_name }} in {{ init_external_net_name }} network"
+  openstack.cloud.subnet:
+    cloud: kolla-admin
+    state: present
+    is_dhcp_enabled: false
+    ip_version: "{{ init_ip_version }}"
+    allocation_pool_start: "{{ init_external_subnet_allocation_start }}"
+    allocation_pool_end: "{{ init_external_subnet_allocation_end }}"
+    network: "{{ init_external_net_name }}"
+    cidr: "{{ init_external_subnet_cidr }}"
+    gateway_ip: "{{ init_external_subnet_gateway }}"
+    name: "{{ init_external_subnet_name }}"
+  when:
+    - init_external_enable | bool
+
+- name: Create flavors
+  openstack.cloud.compute_flavor:
+    cloud: kolla-admin
+    state: present
+    name: "{{ item.name }}"
+    id: "{{ item.id }}"
+    ram: "{{ item.ram }}"
+    vcpus: "{{ item.vcpus }}"
+    disk: "{{ item.disk }}"
+  with_items: "{{ init_flavors }}"

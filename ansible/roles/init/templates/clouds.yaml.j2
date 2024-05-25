@@ -1,0 +1,53 @@
+clouds:
+{% for item in init_clouds %}
+  {{ item.key }}:
+    auth:
+      auth_url: {{ item.value.auth.auth_url }}
+{% if item.value.auth.system_scope is defined %}
+      system_scope: all
+{% endif %}
+{% if item.value.auth.project_domain_name is defined %}
+      project_domain_name: {{ item.value.auth.project_domain_name }}
+{% endif %}
+{% if item.value.auth.project_name is defined %}
+      project_name: {{ item.value.auth.project_name }}
+{% endif %}
+      user_domain_name: {{ item.value.auth.user_domain_name }}
+      username: {{ item.value.auth.username }}
+      password: {{ item.value.auth.password }}
+    region_name: {{ item.value.region_name }}
+{% if item.value.interface is defined %}
+    interface: {{ item.value.interface }}
+{% endif %}
+{% if kolla_admin_openrc_cacert is not none and kolla_admin_openrc_cacert | length > 0 %}
+    cacert: {{ kolla_admin_openrc_cacert }}
+{% endif %}
+{% endfor %}
+{% if init_clouds is defined and not init_clouds | selectattr("key", "equalto", 'kolla-' + init_project) | list %}
+{% set scopes = [init_project, init_project + '-system'] if init_project == keystone_admin_user else [init_project] %}
+{% set interfaces = ['', 'internal'] %}
+{% for scope in scopes %}
+{% for interface in interfaces %}
+{% set auth_url = keystone_internal_url if interface else keystone_public_url %}
+  kolla-{{ scope }}{% if interface %}-{{ interface }}{% endif %}:
+    auth:
+      auth_url: {{ auth_url }}
+{% if scope == init_project + '-system' %}
+      system_scope: all
+{% else %}
+      project_domain_name: {{ init_project_project_domain_name }}
+      project_name: {{ scope }}
+{% endif %}
+      user_domain_name: {{ init_project_user_domain_name }}
+      username: {{ init_project_username }}
+      password: {{ init_project_password }}
+    region_name: {{ init_project_region }}
+{% if kolla_admin_openrc_cacert is not none and kolla_admin_openrc_cacert | length > 0 %}
+    cacert: {{ kolla_admin_openrc_cacert }}
+{% endif %}
+{% if interface %}
+    interface: {{ interface }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% endif %}

@@ -1,0 +1,100 @@
+---
+- name: Check if username and password were provided
+  assert:
+    that:
+      - init_project_username != ''
+      - init_project_password != ''
+    msg: "Please specify init_project_username and init_project_password."
+  when: init_project != keystone_admin_project | bool
+
+- block:
+    - name: "Create project {{ init_project_name }}"
+      openstack.cloud.project:
+        cloud: kolla-admin
+        description: "Project {{ init_project_name }} created by kolla."
+        domain: "{{ init_project_project_domain_name }}"
+        is_enabled: True
+        name: "{{ init_project_name }}"
+        state: present
+
+    - name: "Create user {{ init_project_username }}"
+      openstack.cloud.identity_user:
+        cloud: kolla-admin
+        state: present
+        name: "{{ init_project_username }}"
+        password: "{{ init_project_password }}"
+        domain: "{{ init_project_user_domain_name }}"
+        default_project: "{{ init_project_name }}"
+
+    - name: Assign roles to user
+      openstack.cloud.role_assignment:
+        cloud: kolla-admin
+        state: present
+        project: "{{ init_project_name }}"
+        user: "{{ init_project_username }}"
+        role: "{{ item }}"
+        domain: "{{ init_project_user_domain_name }}"
+      with_items: "{{ init_project_roles | regex_replace('\\s*,\\s*', ',') | split(',') }}"
+  when: init_project != keystone_admin_project
+
+- name: "Create {{ init_project_net }} network"
+  openstack.cloud.network:
+    cloud: "kolla-{{ init_project_name }}"
+    state: present
+    name: "{{ init_project_net }}"
+
+- name: "Create {{ init_project_subnet_name }} subnet"
+  openstack.cloud.subnet:
+    cloud: kolla-admin
+    state: present
+    project: "{{ init_project_name }}"
+    ip_version: "{{ init_ip_version }}"
+    network: "{{ init_project_net }}"
+    cidr: "{{ init_project_subnet_cidr }}"
+    name: "{{ init_project_subnet_name }}"
+    dns_nameservers: "{{ [init_project_subnet_dns] }}"
+    ipv6_ra_mode: "{{ 'dhcpv6-stateful' if init_ip_version == '6' else omit }}"
+    ipv6_address_mode: "{{ 'dhcpv6-stateful' if init_ip_version == '6' else omit }}"
+
+- name: "Create {{ init_project_router_name }} router"
+  openstack.cloud.router:
+    cloud: "kolla-{{ init_project_name }}"
+    name: "{{ init_project_router_name }}"
+    network: "{{ init_external_net_name if init_external_enable | bool else omit }}"
+    external_fixed_ips: "{{ init_project_router_gateway_info if init_ip_version == '6' else omit }}"
+    interfaces:
+      - "{{ init_project_subnet_name }}"
+
+- name: "Create a security group rule for {{ init_project_name }}"
+  openstack.cloud.security_group_rule:
+    cloud: kolla-admin
+    security_group: default
+    project: "{{ init_project_name }}"
+    port_range_min: "{{ item.port | default(omit) }}"
+    port_range_max: "{{ item.port | default(omit) }}"
+    protocol: "{{ item.protocol }}"
+    direction: "{{ item.direction }}"
+    ether_type: "{{ item.ip_version }}"
+    description: "{{ item.desc }}"
+  with_items: "{{ init_project_security_group_rules }}"
+
+- name: "Generate {{ init_project_name }} SSH key"
+  openssh_keypair:
+    path: "{{ lookup('env', 'HOME') }}/.ssh/{{ init_project_ssh_key_filename }}"
+    type: ecdsa
+
+- name: "Create {{ init_project_name }} ssh keypair"
+  openstack.cloud.keypair:
+    cloud: "kolla-{{ init_project_name }}"
+    state: present
+    name: "{{ init_project_ssh_key_name }}"
+    public_key_file: "{{ lookup('env', 'HOME') }}/.ssh/{{ init_project_ssh_key_filename }}.pub"
+
+
+- name: "Set {{ init_project_name }} quotas"
+  openstack.cloud.quota:
+    cloud: kolla-admin
+    name: "{{ init_project_name }}"
+    instances: "{{ init_quotas.instances }}"
+    cores: "{{ init_quotas.cores }}"
+    ram: "{{ init_quotas.ram }}"

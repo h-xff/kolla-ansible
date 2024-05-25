@@ -2,12 +2,18 @@
 
 # Clear any old environment that may conflict.
 for key in $( set | awk '{FS="="}  /^OS_/ {print $1}' ); do unset $key ; done
-export OS_PROJECT_DOMAIN_NAME='Default'
-export OS_USER_DOMAIN_NAME='Default'
-export OS_PROJECT_NAME='{{ keystone_admin_project }}'
-export OS_TENANT_NAME='{{ keystone_admin_project }}'
-export OS_USERNAME='{{ keystone_admin_user }}'
-export OS_PASSWORD='{{ keystone_admin_password }}'
+{% if scope == 'project' %}
+export OS_PROJECT_DOMAIN_NAME='{{ init_project_project_domain_name }}'
+{% endif %}
+export OS_USER_DOMAIN_NAME='{{ init_project_user_domain_name }}'
+{% if scope == 'project' %}
+export OS_PROJECT_NAME='{{ init_project_name }}'
+export OS_TENANT_NAME='{{ init_project_name }}'
+{% else %}
+export OS_SYSTEM_SCOPE=all
+{% endif %}
+export OS_USERNAME='{{ init_project_username }}'
+export OS_PASSWORD='{{ init_project_password }}'
 export OS_AUTH_URL='{{ keystone_internal_url }}'
 export OS_INTERFACE='internal'
 export OS_ENDPOINT_TYPE='internalURL'
@@ -18,7 +24,7 @@ export OS_MANILA_ENDPOINT_TYPE='internalURL'
 export OS_MISTRAL_ENDPOINT_TYPE='internalURL'
 {% endif %}
 export OS_IDENTITY_API_VERSION='3'
-export OS_REGION_NAME='{{ openstack_region_name }}'
+export OS_REGION_NAME='{{ init_project_region }}'
 export OS_AUTH_PLUGIN='password'
 {% if kolla_admin_openrc_cacert is not none and kolla_admin_openrc_cacert | length > 0 %}
 export OS_CACERT='{{ kolla_admin_openrc_cacert }}'
