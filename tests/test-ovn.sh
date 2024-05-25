@@ -44,7 +44,7 @@ function test_octavia {
     openstack loadbalancer list
 
     # Create a server to act as a backend
-    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net lb_member --wait
+    openstack server create --wait --image cirros --flavor m1.tiny --key-name admin-key --network admin-net lb_member --wait
     member_fip=$(openstack floating ip create public1 -f value -c floating_ip_address)
     openstack server add floating ip lb_member ${member_fip}
     member_ip=$(openstack floating ip show ${member_fip} -f value -c fixed_ip_address)
@@ -52,7 +52,7 @@ function test_octavia {
     # Dummy HTTP server.
     attempts=12
     for i in $(seq 1 ${attempts}); do
-        if ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${member_fip} 'nohup sh -c "while true; do echo -e \"HTTP/1.1 200 OK\n\n $(date)\" | sudo nc -l -p 8000; done &"'; then
+        if ssh -v -i ~/.ssh/id_ecdsa_admin -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${member_fip} 'nohup sh -c "while true; do echo -e \"HTTP/1.1 200 OK\n\n $(date)\" | sudo nc -l -p 8000; done &"'; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access server via SSH after ${attempts} attempts"
@@ -66,10 +66,10 @@ function test_octavia {
     done
 
     echo "Creating Octavia OVN LB:"
-    openstack loadbalancer create --vip-network-id demo-net --provider ovn --name test_ovn_lb --wait
+    openstack loadbalancer create --vip-network-id admin-net --provider ovn --name test_ovn_lb --wait
     openstack loadbalancer listener create --protocol TCP --protocol-port 8000 --name test_ovn_lb_listener --wait test_ovn_lb
     openstack loadbalancer pool create --protocol TCP --lb-algorithm SOURCE_IP_PORT --listener test_ovn_lb_listener --name test_ovn_lb_pool --wait
-    subnet_id=$(openstack subnet list -c ID -f value --name demo-subnet)
+    subnet_id=$(openstack subnet list -c ID -f value --name admin-subnet)
     openstack loadbalancer member create --address ${member_ip} --subnet-id ${subnet_id} --protocol-port 8000 --wait test_ovn_lb_pool
     echo "Add a floating IP to the load balancer."
     lb_fip=$(openstack floating ip create public1 -f value -c name)

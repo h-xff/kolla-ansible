@@ -261,7 +261,7 @@
 
     - name: Install kolla-ansible and dependencies
       pip:
-        extra_args: "-c {{ upper_constraints_file }}"
+        extra_args: "-c {{ upper_constraints_file }} -r {{ kolla_ansible_src_dir }}/requirements.txt"
         name:
           - "{{ kolla_ansible_src_dir }}"
           - "ansible-core{{ ansible_core_version_constraint }}"
@@ -431,21 +431,40 @@
             LE_ENABLED: "{{ le_enabled }}"
           when: dashboard_enabled
 
-        - name: Run init-core-openstack.sh script
-          script:
-            cmd: init-core-openstack.sh
+        - name: Run init core openstack
+          shell: |
+            source {{ kolla_ansible_venv_path }}/bin/activate
+            kolla-ansible -i {{ kolla_inventory_path }} -vvv init \
+                -e init_ip_version={{ ip_version }} \
+                -e init_project_subnet_cidr={{ demo_net_cidr }} \
+                -e init_project_subnet_dns={{ demo_net_dns }} \
+                -e init_project_subnet_gateway={{ demo_net_gateway }} \
+                -e init_external_subnet_cidr={{ ext_net_cidr }} \
+                -e init_external_subnet_allocation_start={{ ext_net_range_start }} \
+                -e init_external_subnet_allocation_end={{ ext_net_range_end }} \
+                -e init_external_subnet_gateway={{ ext_net_gateway }} \
+                -e init_project_router_address={{ ext_net_router_address }}
+
+            if [[ $IP_VERSION -eq 6 ]]; then
+                # NOTE(yoctozepto): In case of IPv6 there is no NAT support in Neutron,
+                # so we have to set up native routing. Static routes are the simplest.
+                sudo ip route add {{ demo_net_cidr }} via {{ ext_net_router_address }}
+            fi
+          args:
             executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+          vars:
+            ip_version: "{{ '6' if address_family == 'ipv6' else '4' }}"
+            demo_net_cidr: "{{ neutron_tenant_network_prefix }}{{ '0' if ip_version == '4' else '' }}/{{ neutron_tenant_network_prefix_length }}"
+            demo_net_gateway: "{{ neutron_tenant_network_prefix }}1"
+            demo_net_dns: "{{ neutron_tenant_network_dns_server }}"
+            ext_net_cidr: "{{ neutron_external_network_prefix }}{{ '0' if ip_version == '4' else '' }}/{{ neutron_external_network_prefix_length }}"
+            ext_net_range_start: "{{ neutron_external_network_prefix }}150"
+            ext_net_range_end: "{{ neutron_external_network_prefix }}199"
+            ext_net_gateway: "{{ neutron_external_network_prefix }}1"
+            ext_net_router_address: "{{ neutron_external_network_prefix }}10"
           environment:
+            ANSIBLE_LOG_PATH: "{{ logs_dir }}/ansible/init-runonce"
             IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
-            DEMO_NET_CIDR: "{{ neutron_tenant_network_prefix }}0/{{ neutron_tenant_network_prefix_length }}"
-            DEMO_NET_GATEWAY: "{{ neutron_tenant_network_prefix }}1"
-            DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
-            EXT_NET_CIDR: "{{ neutron_external_network_prefix }}0/{{ neutron_external_network_prefix_length }}"
-            EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
-            EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
-            EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
-            SCENARIO: "{{ scenario }}"
           when: openstack_core_tested or scenario in ['ironic', 'magnum', 'scenario_nfv', 'zun', 'octavia']
 
         - name: Run test-ovn.sh script
@@ -691,7 +710,7 @@
             ansible_version_constraint: >-
               {{ ansible_version_min if is_upgrade or base_distro != 'ubuntu' else ansible_version_max }}
           pip:
-            extra_args: "-c {{ upper_constraints_file }}"
+            extra_args: "-c {{ upper_constraints_file }} -r {{ kolla_ansible_src_dir }}/requirements.txt"
             name:
               - "{{ kolla_ansible_src_dir }}"
               - "ansible-core{{ ansible_core_version_constraint }}"
@@ -702,7 +721,7 @@
 
         - name: Upgrade kolla-ansible
           pip:
-            extra_args: "-c {{ upper_constraints_file }}"
+            extra_args: "-c {{ upper_constraints_file }} -r {{ kolla_ansible_src_dir }}/requirements.txt"
             name:
               - "{{ kolla_ansible_src_dir }}"
             virtualenv: "{{ kolla_ansible_venv_path }}"
