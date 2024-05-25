@@ -1,0 +1,35 @@
+clouds:
+{% for item in init_clouds %}
+  {{ item.key }}:
+    auth:
+      auth_url: {{ item.value.auth.auth_url }}
+      project_domain_name: {{ item.value.auth.project_domain_name }}
+      user_domain_name: {{ item.value.auth.user_domain_name }}
+      project_name: {{ item.value.auth.project_name }}
+      username: {{ item.value.auth.username }}
+      password: {{ item.value.auth.password }}
+{% if item.value.interface is defined %}
+    interface: {{ item.value.interface }}
+{% endif %}
+    region_name: {{ item.value.region_name }}
+{% endfor %}
+{% if init_clouds is defined and not init_clouds | selectattr("key", "equalto", init_project_key) | list %}
+{% for endpoint in ['public', 'internal'] %}
+{% if endpoint == 'public' %}
+  {{ init_project_key }}:
+{% else %}
+  {{ init_project_key }}-internal:
+{% endif %}
+    auth:
+      auth_url: {{ keystone_public_url }}
+      project_domain_name: {{ init_project_project_domain_name }}
+      user_domain_name: {{ init_project_user_domain_name }}
+      project_name: {{ init_project_name }}
+      username: {{ init_project_username }}
+      password: {{ init_project_password }}
+{% if endpoint != 'public' %}
+    interface: {{ endpoint }}
+{% endif %}
+    region_name: {{ init_project_region }}
+{% endfor %}
+{% endif %}
