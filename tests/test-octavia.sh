@@ -28,9 +28,9 @@ function test_octavia {
     openstack loadbalancer list
 
     # Create a Loadblanacer
-    openstack loadbalancer create --name lb --vip-subnet-id demo-subnet --wait
+    openstack loadbalancer create --name lb --vip-subnet-id admin-subnet --wait
     # Create a server to act as a backend.
-    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net lb_member --wait
+    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network admin-net lb_member --wait
     member_fip=$(openstack floating ip create public1 -f value -c floating_ip_address)
     openstack server add floating ip lb_member ${member_fip}
     member_ip=$(openstack floating ip show ${member_fip} -f value -c fixed_ip_address)
@@ -53,7 +53,7 @@ function test_octavia {
 
     openstack loadbalancer listener create --name listener --protocol HTTP --protocol-port 8000 --wait lb
     openstack loadbalancer pool create --name pool --lb-algorithm ROUND_ROBIN --listener listener --protocol HTTP --wait
-    openstack loadbalancer member create --subnet-id demo-subnet --address ${member_ip} --protocol-port 8000 pool --wait
+    openstack loadbalancer member create --subnet-id admin-subnet --address ${member_ip} --protocol-port 8000 pool --wait
 
     # Add a floating IP to the load balancer.
     lb_fip=$(openstack floating ip create public1 -f value -c name)
