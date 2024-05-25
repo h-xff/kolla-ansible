@@ -167,7 +167,7 @@ function create_instance {
         server_create_extra="${server_create_extra} --config-drive True"
     fi
 
-    openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net ${server_create_extra} ${name}
+    openstack server create --wait --image cirros --flavor m1.tiny --key-name admin-key --network admin-net ${server_create_extra} ${name}
     # If the status is not ACTIVE, print info and exit 1
     if [[ $(openstack server show ${name} -f value -c status) != "ACTIVE" ]]; then
         echo "FAILED: Instance is not active"
@@ -269,7 +269,7 @@ function test_ssh {
     local attempts
     attempts=12
     for i in $(seq 1 ${attempts}); do
-        if ping -c1 -W1 ${fip_addr} && ssh -v -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} hostname; then
+        if ping -c1 -W1 ${fip_addr} && ssh -v -i ~/.ssh/id_ecdsa_admin -o BatchMode=yes -o StrictHostKeyChecking=no cirros@${fip_addr} hostname; then
             break
         elif [[ $i -eq ${attempts} ]]; then
             echo "Failed to access server via SSH after ${attempts} attempts"
