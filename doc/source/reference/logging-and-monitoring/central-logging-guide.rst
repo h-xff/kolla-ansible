@@ -151,7 +151,7 @@ First, re-run the server creation with ``--debug``:
 .. code-block:: console
 
    openstack --debug server create --image cirros --flavor m1.tiny \
-   --key-name mykey --nic net-id=00af016f-dffe-4e3c-a9b8-ec52ccd8ea65 \
+   --key-name admin-key --nic net-id=00af016f-dffe-4e3c-a9b8-ec52ccd8ea65 \
    demo1
 
 In this output, look for the key ``X-Compute-Request-Id``. This is a unique

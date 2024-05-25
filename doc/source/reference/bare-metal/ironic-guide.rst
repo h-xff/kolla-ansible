@@ -229,7 +229,7 @@ example command to boot the baremetal instance:
 .. code-block:: console
 
   openstack server create --image cirros --flavor my-baremetal-flavor \
-    --key-name mykey --network public1 demo1
+    --key-name admin-key --network public1 demo1
 
 In other cases you will need to adapt the command to match your environment.
 
