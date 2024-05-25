@@ -1,0 +1,79 @@
+---
+- name: Create /etc/openstack directory
+  become: true
+  file:
+    state: directory
+    dest: "/etc/openstack"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0700
+
+- name: Check if /etc/kolla/clouds.yaml exists
+  stat:
+    path: "{{ node_config }}/clouds.yaml"
+  register: clouds_yaml
+
+- name: Load clouds.yaml to variable
+  include_vars:
+    file: /etc/kolla/clouds.yaml
+    name: clouds_dict
+  when: clouds_yaml.stat.exists
+
+- name: Convert clouds dictionary to list of items to preserve order
+  set_fact:
+    clouds_list: "{{ clouds_dict.clouds | dict2items }}"
+  when: clouds_yaml.stat.exists
+
+- name: Template out clouds.yaml
+  become: true
+  template:
+    src: "clouds.yaml.j2"
+    dest: "{{ node_config }}/clouds.yaml"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+
+- name: "Template out {{ init_project_name }}-openrc.sh"
+  become: true
+  template:
+    src: "openrc.sh.j2"
+    dest: "{{ node_config }}/{{ init_project_name }}-openrc.sh"
+    owner: "{{ ansible_facts.user_uid }}"
+    group: "{{ ansible_facts.user_gid }}"
+    mode: 0600
+
+- name: "Create project {{ init_project_name }}"
+  openstack.cloud.project:
+    cloud: kolla-admin
+    description: "Project {{ init_project_name }} created by kolla."
+    domain: "{{ init_project_project_domain_name }}"
+    is_enabled: True
+    name: "{{ init_project_name }}"
+    state: present
+  when: init_project != 'admin'
+
+- name: "Create user {{ init_project_username }}"
+  openstack.cloud.identity_user:
+    cloud: kolla-admin
+    state: present
+    name: "{{ init_project_username }}"
+    password: "{{ init_project_password }}"
+    domain: "{{ init_project_user_domain_name }}"
+    default_project: "{{ init_project_name }}"
+  when: init_project != 'admin'
+
+- name: Assign roles to user
+  openstack.cloud.role_assignment:
+    cloud: kolla-admin
+    state: present
+    project: "{{ init_project_name }}"
+    user: "{{ init_project_username }}"
+    role: "{{ item }}"
+    domain: "{{ init_project_user_domain_name }}"
+  with_items: "{{ init_project_roles | regex_replace('\\s*,\\s*', ',') | split(',') }}"
+  when: init_project != 'admin'
+
+- import_role:
+    name: octavia
+    tasks_from: openrc.yml
+  when: enable_octavia | bool
