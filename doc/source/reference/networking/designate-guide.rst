@@ -159,7 +159,7 @@ Start an instance:
    openstack server create \
      --image cirros \
      --flavor m1.tiny \
-     --key-name mykey \
+     --key-name admin-key \
      --nic net-id=${NETWORK_ID} \
      my-vm
 
