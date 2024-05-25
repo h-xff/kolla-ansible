@@ -116,8 +116,10 @@ function find_base_dir {
             if test -f ${VIRTUAL_ENV}/lib/${python_dir}/site-packages/kolla-ansible.egg-link; then
                 # Editable install.
                 BASEDIR="$(head -n1 ${VIRTUAL_ENV}/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                ANSIBLE_PYTHON_INTERPRETER="${VIRTUAL_ENV}/bin/python3"
             else
                 BASEDIR="${VIRTUAL_ENV}/share/kolla-ansible"
+                ANSIBLE_PYTHON_INTERPRETER="${VIRTUAL_ENV}/bin/python3"
             fi
         else
             # Running from sources (repo).
@@ -197,6 +199,7 @@ Commands:
     deploy-containers    Only deploy and start containers (no config updates or bootstrapping)
     gather-facts         Gather Ansible facts
     post-deploy          Do post deploy on deploy node
+    init                 Create some basic resources
     pull                 Pull all images for containers (only pulls, no running container changes)
     rabbitmq-reset-state Force reset the state of RabbitMQ
     reconfigure          Reconfigure OpenStack service
@@ -245,6 +248,7 @@ deploy-containers
 deploy-servers
 gather-facts
 post-deploy
+init
 pull
 rabbitmq-reset-state
 reconfigure
@@ -501,7 +505,13 @@ EOF
         ;;
 (post-deploy)
         ACTION="Post-Deploying Playbooks"
-        PLAYBOOK="${BASEDIR}/ansible/post-deploy.yml"
+        PLAYBOOK="${BASEDIR}/ansible/init.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=auth"
+        ;;
+(init)
+        ACTION="Init Playbooks"
+        PLAYBOOK="${BASEDIR}/ansible/init.yml"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=init"
         ;;
 (pull)
         ACTION="Pulling Docker images"
@@ -585,7 +595,11 @@ GLOBALS_DIR="${CONFIG_DIR}/globals.d"
 EXTRA_GLOBALS=$([ -d "${GLOBALS_DIR}" ] && find ${GLOBALS_DIR} -maxdepth 1 -type f -name '*.yml' -printf ' -e @%p' || true 2>/dev/null)
 PASSWORDS_FILE="${PASSWORDS_FILE:-${CONFIG_DIR}/passwords.yml}"
 CONFIG_OPTS="-e @${CONFIG_DIR}/globals.yml ${EXTRA_GLOBALS} -e @${PASSWORDS_FILE} -e CONFIG_DIR=${CONFIG_DIR}"
-CMD="ansible-playbook $CONFIG_OPTS $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
+if [[ -n "$ANSIBLE_PYTHON_INTERPRETER" ]]; then
+    CMD="ansible-playbook $CONFIG_OPTS -e ansible_python_interpreter=$ANSIBLE_PYTHON_INTERPRETER $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
+else
+    CMD="ansible-playbook $CONFIG_OPTS $EXTRA_OPTS $PLAYBOOK $VERBOSITY"
+fi
 for INVENTORY in ${INVENTORIES[@]}; do
     CMD="${CMD} --inventory $INVENTORY"
 done
