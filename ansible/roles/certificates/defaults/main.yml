@@ -4,8 +4,10 @@ external_dir: "{{ kolla_certificates_dir }}/private/external"
 internal_dir: "{{ kolla_certificates_dir }}/private/internal"
 backend_dir: "{{ kolla_certificates_dir }}/private/backend"
 libvirt_dir: "{{ kolla_certificates_dir }}/private/libvirt"
-
+rabbitmq_dir: "{{ kolla_certificates_dir }}/private/rabbitmq"
+rabbitmq_internode_cert_expiry_days: 365
 # Whether to generate certificates for libvirt TLS.
 certificates_generate_libvirt: "{{ libvirt_tls | default(false) | bool }}"
+certificates_generate_rabbitmq: "{{ rabbitmq_enable_internode_tls | default(false) | bool }}"
 # Directory into which to copy generated certificates and keys for libvirt TLS.
 certificates_libvirt_output_dir: "{{ node_custom_config }}/nova/nova-libvirt"

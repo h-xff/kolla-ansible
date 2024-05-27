@@ -404,3 +404,29 @@ for more information on exact supported client versions.
 
 The ``kolla_haproxy_ssl_settings`` setting also affects the glance and
 neutron haproxy TLS settings, if these proxy services are enabled.
+
+Renewing certificates for RabbitMQ internode TLS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RabbitMQ nodes need to be manually restarted after their
+certificates are updated. The following actions need to be performed:
+
+1. Obtain new certificates. You can delete the old certificates from
+deploy node rerun `kolla-ansible certificates` role, or you can
+generate certificates manually.
+2. Copy all certificates to the RabbitMQ nodes.
+.. code-block:: console
+
+  scp /etc/kolla/certificates/rabbitmq-internode-cert.pem  <NODE_ADDRESS>:new-rabbitmq-internode-cert.pem
+  scp /etc/kolla/certificates/rabbitmq-internode-key.pem   <NODE_ADDRESS>:new-rabbitmq-internode-key.pem
+
+3. Access all RabbitMQ nodes via SSH and execute
+the following commands:
+.. code-block:: console
+
+  sudo cp new-rabbitmq-certificate.pem /etc/kolla/rabbitmq/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-key.pem /etc/kolla/rabbitmq/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-certificate.pem /etc/kolla/kolla-toolbox/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-key.pem /etc/kolla/kolla-toolbox/rabbitmq-internode-key.pem
+  sudo docker restart rabbitmq
+  sudo docker restart kolla_toolbox

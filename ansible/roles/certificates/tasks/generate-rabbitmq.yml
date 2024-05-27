@@ -1,0 +1,66 @@
+---
+- name: Ensuring private RabbitMQ internode directory exist
+  file:
+    path: "{{ rabbitmq_dir }}"
+    state: "directory"
+    mode: "0770"
+
+- name: Creating RabbitMQ internode SSL configuration file
+  template:
+    src: "{{ item }}.j2"
+    dest: "{{ kolla_certificates_dir }}/{{ item }}"
+    mode: "0660"
+  with_items:
+    - "openssl-kolla-rabbitmq.cnf"
+
+- name: Creating RabbitMQ internode certificate key
+  command: >
+    openssl genrsa
+    -out "{{ rabbitmq_dir }}/rabbitmq-internode.key" 2048
+  args:
+    creates: "{{ rabbitmq_dir }}/rabbitmq-internode.key"
+
+- name: Creating  certificate signing request
+  command: >
+    openssl req
+    -new
+    -key "{{ rabbitmq_dir }}/rabbitmq-internode.key"
+    -out "{{ rabbitmq_dir }}/rabbitmq.csr"
+    -config "{{ kolla_certificates_dir }}/openssl-kolla-rabbitmq.cnf"
+    -sha256
+  args:
+    creates: "{{ rabbitmq_dir }}/rabbitmq.csr"
+
+- name: Creating RabbitMQ internode certificate
+  command: >
+    openssl x509
+    -req
+    -in "{{ rabbitmq_dir }}/rabbitmq.csr"
+    -CA "{{ root_dir }}/root.crt"
+    -CAkey "{{ root_dir }}/root.key"
+    -CAcreateserial
+    -extensions v3_req
+    -extfile "{{ kolla_certificates_dir }}/openssl-kolla-rabbitmq.cnf"
+    -out "{{ rabbitmq_dir }}/rabbitmq-internode.crt"
+    -days {{ rabbitmq_internode_cert_expiry_days }}
+    -sha256
+  args:
+    creates: "{{ rabbitmq_dir }}/rabbitmq-internode.crt"
+
+- name: Setting permissions on RabbitMQ internode key
+  file:
+    path: "{{ rabbitmq_dir }}/rabbitmq-internode.key"
+    mode: "0660"
+    state: file
+
+- name: Copy RabbitMQ internode cert to default configuration locations
+  copy:
+    src: "{{ rabbitmq_dir }}/rabbitmq-internode.crt"
+    dest: "{{ kolla_certificates_dir }}/rabbitmq-internode-cert.pem"
+    mode: "0660"
+
+- name: Copy RabbitMQ internode to default configuration locations
+  copy:
+    src: "{{ rabbitmq_dir }}/rabbitmq-internode.key"
+    dest: "{{ kolla_certificates_dir }}/rabbitmq-internode-key.pem"
+    mode: "0660"
