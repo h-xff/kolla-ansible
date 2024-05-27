@@ -363,3 +363,16 @@ options for TLS as is.
 
 If using this option, make sure that all certificates are present on the
 appropriate hosts in the appropriate location.
+
+Renewing certificates for RabbitMQ internode TLS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RabbitMQ nodes need to be manually restarted after their certificates are updated.
+The following commands need to be run on every node.
+.. code-block:: console
+
+  sudo cp new-rabbitmq-certificate.pem /etc/kolla/rabbitmq/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-key.pem /etc/kolla/rabbitmq/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-certificate.pem /etc/kolla/kolla-toolbox/rabbitmq-internode-cert.pem
+  sudo cp new-rabbitmq-key.pem /etc/kolla/kolla-toolbox/rabbitmq-internode-key.pem
+  sudo docker restart rabbitmq
+  sudo docker restart kolla_toolbox
