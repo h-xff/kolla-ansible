@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f17b34c2_cad46423",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-05-28T09:29:52Z",
+      "side": 1,
+      "message": "This is a new feature, we should imho first merge the fix for the broken balancer config for keystone and depend on that here:\n\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/913908\n\nso I overall like this patch, but it should be refactored on top of the above and we should merge the above asap imho.",
+      "revId": "af9b610754ad39cc49757ba702273cf9b5614ea8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2abb8da2_cfb58d71",
         "filename": "ansible/roles/keystone/defaults/main.yml",
         "patchSetId": 8
@@ -31,6 +48,30 @@
       "writtenOn": "2024-05-14T10:03:16Z",
       "side": 1,
       "message": "not sure if this works this way, there was a recent bug in this area so imho need to double check that this is correct.",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 2
+      },
+      "revId": "af9b610754ad39cc49757ba702273cf9b5614ea8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d90d8182_150f17eb",
+        "filename": "ansible/roles/keystone/defaults/main.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-05-28T09:29:52Z",
+      "side": 1,
+      "message": "I\u0027m talking about this:\n\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/913908\n\nBut you actually incorporated that fix here, we may want to merge the fix itself before, so we can backport it.",
+      "parentUuid": "2abb8da2_cfb58d71",
       "range": {
         "startLine": 21,
         "startChar": 0,
@@ -101,6 +142,30 @@
       "side": 1,
       "message": "Skyline API required authentication on /, so I used docs coz that returned a 200, but maybe its not a good idea huh?",
       "parentUuid": "aa9a849f_12484ac8",
+      "range": {
+        "startLine": 20,
+        "startChar": 33,
+        "endLine": 20,
+        "endChar": 37
+      },
+      "revId": "af9b610754ad39cc49757ba702273cf9b5614ea8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bdaef708_e9db1ddd",
+        "filename": "ansible/roles/skyline/defaults/main.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-05-28T09:29:52Z",
+      "side": 1,
+      "message": "I think it\u0027s a decent workaround. We could also construct an authorization header, which imho is also only a workaround.\n\nA healthcheck should really be unauthenticated imho, because if it\u0027s behind auth it really is not only testing the HTTP connection but rather the auth working, which is a different thing.\n\nmarking as resolved.",
+      "parentUuid": "0629a254_d5871db5",
       "range": {
         "startLine": 20,
         "startChar": 33,
