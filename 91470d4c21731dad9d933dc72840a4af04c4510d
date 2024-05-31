@@ -35,6 +35,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9b30cb8_a1de20a7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 23
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-05-31T15:31:45Z",
+      "side": 1,
+      "message": "Thanks for updating Alex. This works for me, but I have a suggestion.\n\nPlease could we investigate using the file based service discovery [1]? It has a number of advantages which I think are worth the effort:\n\n- The Blackbox exporter scrape job is simplified. It doesn\u0027t need to know about each of the services, or be updated each time you enable/disable a service.\n\n- Each Kolla Ansible service role can be responsible for writing out a service  discovery file. This keeps all the service specific logic in the respective service role, and means that if you enable a new service you don\u0027t need to reconfigure Prometheus Server. It will automatically discover the service. The same approach can be used for disabling services.\n\n- We can avoid all the refactoring in this change, moving variables out of service roles, specifically for Prometheus.\n\nThere is an example on the mailing list [2].\n\n[1] https://prometheus.io/docs/prometheus/latest/configuration/configuration/#file_sd_config\n[2] https://groups.google.com/g/prometheus-users/c/Keu2N66FOoQ?pli\u003d1",
+      "revId": "91470d4c21731dad9d933dc72840a4af04c4510d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1c51c31d_96fffbe9",
@@ -48,6 +65,30 @@
       "writtenOn": "2024-05-28T10:21:58Z",
       "side": 1,
       "message": "shouldn\u0027t this endpoint be also defined in globals, to stay consistent?\n\nBut I honestly don\u0027t currently understand why we even shuffle every endpoint definition from the respective service into the globals.yml instead. Could you explain that a little bit? thanks!",
+      "range": {
+        "startLine": 181,
+        "startChar": 2,
+        "endLine": 181,
+        "endChar": 47
+      },
+      "revId": "91470d4c21731dad9d933dc72840a4af04c4510d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "75666fb5_7884b27e",
+        "filename": "ansible/roles/prometheus/defaults/main.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-05-31T15:31:45Z",
+      "side": 1,
+      "message": "The shuffling is used to change the variable scope so that the Prometheus role can see them. Eg. `cinder_internal_base_endpoint` defined in the Cinder role is not defined in the Prometheus role, so it\u0027s been promoted out of the Cinder role.",
+      "parentUuid": "1c51c31d_96fffbe9",
       "range": {
         "startLine": 181,
         "startChar": 2,
