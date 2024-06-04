@@ -194,6 +194,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "dc79e10a_e7971a85",
+        "filename": "ansible/roles/cinder/tasks/config.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-04T12:40:53Z",
+      "side": 1,
+      "message": "rereading everything let me retract this a bit, and sorry for the confusion this may have caused.\n\nso the original point was to not do special checks for haproxy, and that was agreed upon in the kolla meeting.\n\nbut we should still check if TLS is enabled for the service (doesn\u0027t really make sense to copy certs without TLS being enabled), and we should also check for `kolla_copy_ca_into_containers`, if users have some kind of custom CA.\n\nSo I think e.g. this code is fine: https://opendev.org/openstack/kolla-ansible/src/commit/5109ca657d763c323b0606e1b06482bfe2e8fc3b/ansible/roles/cinder/tasks/copy-certs.yml#L7\n\nto quote it:\n\n`when: kolla_copy_ca_into_containers | bool or cinder_enable_tls_backend | bool`",
+      "parentUuid": "f3597d77_61af20ad",
+      "range": {
+        "startLine": 42,
+        "startChar": 79,
+        "endLine": 42,
+        "endChar": 105
+      },
+      "revId": "97da8e3e48cde5e98434cf2aa3a7aed0936f78e5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "cd9bcad1_32b58c8b",
         "filename": "ansible/roles/designate/tasks/config.yml",
         "patchSetId": 23
