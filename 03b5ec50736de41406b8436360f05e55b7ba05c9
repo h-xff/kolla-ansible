@@ -16,6 +16,29 @@
       "message": "so we talked about this via IRC (mainly me and frickler I guess).\n\nThere is a fear of regressions being introduced and this might very well be possible but I still think it should be spelled out exactly which parts are the most likely to cause regressions and what should be done about them.\n\nOne solution might be to split this into smaller independent changes, which always reduces risk and allows for easier reverts, if necessary. But then we need an assessment first what should be split out.\n\nif we want to test this in production before we can maybe stand up a test cluster to test this internally beforehand.\n\nat least CI is super green, which is not always the case in other patchsets, which personally inspires at least a little confidence in myself.\n\nThanks.",
       "revId": "03b5ec50736de41406b8436360f05e55b7ba05c9",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23ec9fb7_832ab1ed",
+        "filename": "ansible/roles/rabbitmq/defaults/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-11T08:19:01Z",
+      "side": 1,
+      "message": "I don\u0027t think we can\u0027t currently set this to 10 seconds, see e.g. this recent CI run:\n\nhttps://zuul.opendev.org/t/openstack/build/bf1f23474aa74ef89bd2ab68b2cdf29b/log/primary/logs/kolla/rabbitmq/rabbit@primary.txt#182\n\n2024-06-07 15:11:17.519055+00:00 [info] \u003c0.9.0\u003e Time to start RabbitMQ: 19026 ms\n\nI think we need either more CI resources/discover why starting rmq takes so long in CI.\n\nIn fact I\u0027m investigating there, because the rmq healthcheck frequently times out / the 60 seconds in this change seem to be not enough, currently:\n\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/921381",
+      "range": {
+        "startLine": 123,
+        "startChar": 0,
+        "endLine": 123,
+        "endChar": 2
+      },
+      "revId": "03b5ec50736de41406b8436360f05e55b7ba05c9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
