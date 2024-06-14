@@ -16,6 +16,24 @@
       "message": "That does not close the bug - what about service endpoints?\nI\u0027m also a bit worried, that we\u0027re not enforcing that we support just one ipv4 and one ipv6 address - so it\u0027s a place where people might misunderstand the variable name.\nIt\u0027s also missing some addition to the docs.",
       "revId": "3a264dd653d1d4fb6cdd26a1afbdbd3aa122c00e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e447756_e4232be6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36319
+      },
+      "writtenOn": "2024-06-14T09:52:22Z",
+      "side": 1,
+      "message": "I specifically made those variables to allow for any amount of bind addresses. My use-case described in the bug is to listen on IPv4/IPv6.\n\nkolla_external_vip_address doesn\u0027t specify an address family, so to me it doesn\u0027t make sense to add something like a `kolla_external_vip6_address` or similar.\n\nMaybe we can have a variable `kolla_external_vip_addresses` which defaults to `[kolla_external_vip_address]`? This would need to be updated in a lot of places though.\n\n\nRegarding service endpoints, I think they are covered by haproxy_single_service_split.cfg.j2 - at least I don\u0027t see anywhere in my config that listens otherwise (other than the single-external frontend)",
+      "parentUuid": "401c4c92_8cf6374e",
+      "revId": "3a264dd653d1d4fb6cdd26a1afbdbd3aa122c00e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
