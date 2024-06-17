@@ -425,9 +425,7 @@ Development or Testing
 Kolla Ansible provides a simple way to setup Octavia networking for
 development or testing, when using the Neutron Open vSwitch ML2 mechanism
 driver. In this case, Kolla Ansible will create a tenant
-network and configure Octavia control services to access it. Please do not
-use this option in production, the network may not be reliable enough for
-production.
+network and configure Octavia control services to access it.
 
 Add ``octavia_network_type`` to ``globals.yml`` and set the value to ``tenant``
 
