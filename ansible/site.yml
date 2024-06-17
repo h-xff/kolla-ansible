@@ -102,6 +102,10 @@
   roles:
     - role: common
 
+# MariaDB deployment is more complicated than other services, so is covered in
+# its own playbook.
+- import_playbook: mariadb.yml
+
 - name: Apply role loadbalancer
   gather_facts: false
   hosts:
@@ -390,10 +394,6 @@
   roles:
     - { role: redis,
         tags: redis }
-
-# MariaDB deployment is more complicated than other services, so is covered in
-# its own playbook.
-- import_playbook: mariadb.yml
 
 - name: Apply role memcached
   gather_facts: false
