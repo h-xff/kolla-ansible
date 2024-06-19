@@ -33,6 +33,24 @@
       "message": "This line causes problems with healthcheck and generally slowing things down, because it\u0027s executed every time RabbitMQ CLI is run. \n\nIt also creates a chicken and egg problem, because you need `ERL_SSL_PATH` to configure the container but you need the container running to get  `ERL_SSL_PATH`. We found 3 possible solutions:\n\n1. Using an if statement in bash to run the erl command only if `ERL_SSL_PATH` is undefined\n2. Run the erl commant using a modified docker entrypoint. I don\u0027t know if it\u0027s possible to modify entrypoint using kolla-ansible\n3. Define the variable in Dockerfile, as it does not change unless the container is rebuild. Me and @kieske@osism.tech think this is the best solution, but we decided to move the discussion here.",
       "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "709b54e8_c9378c39",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq-env.conf.j2",
+        "patchSetId": 5
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-19T07:40:53Z",
+      "side": 1,
+      "message": "to add some context, this is documented upstream here:\nhttps://www.rabbitmq.com/docs/clustering-ssl#strategy-one-flags\n\nsome of the examples there even hardcode this value as:\n`ERL_SSL_PATH\u003d\"/usr/lib64/erlang/lib/ssl-9.4/ebin\"`\n\nwhich currently would be my favorite solution, to put this env var directly into the dockerfile.",
+      "parentUuid": "56b11f74_f98925e8",
+      "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
