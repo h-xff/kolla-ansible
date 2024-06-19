@@ -51,6 +51,24 @@
       "parentUuid": "56b11f74_f98925e8",
       "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92202261_0804a5f6",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq-env.conf.j2",
+        "patchSetId": 5
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-19T09:43:48Z",
+      "side": 1,
+      "message": "You can of course hardcode it in `rabbitmq-env.conf.j2` template like this `ERL_SSL_PATH\u003d\"/usr/lib64/erlang/lib/ssl-9.4/ebin\"` however the problem is with `9.4` the version number may differ. I think putting \n`ERL_SSL_PATH\u003d\"$(erl -noinput -eval \u0027io:format([filename:dirname(code:which(inet_tls_dist))])\u0027 -s init stop)\"` into Dockerfile so the version/path is retrieved upon image build is the best solution.",
+      "parentUuid": "709b54e8_c9378c39",
+      "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
