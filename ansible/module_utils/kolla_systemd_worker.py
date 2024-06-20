@@ -23,6 +23,11 @@ TEMPLATE = '''# ${service_name}
 [Unit]
 Description=${engine} ${service_name}
 After=${deps}
+<<<<<<< PATCH SET (c4418c systemd: Add kolla.target)
+PartOf=kolla.target
+Requires=${deps}
+=======
+>>>>>>> BASE      (3b948e Merge "Enhanced explanation of volume handling with podman")
 StartLimitInterval=${restart_timeout}
 StartLimitBurst=${restart_retries}
 
