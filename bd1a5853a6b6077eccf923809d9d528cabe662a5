@@ -102,6 +102,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7a6fced5_16851a45",
+        "filename": "ansible/post-deploy.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-20T16:54:22Z",
+      "side": 1,
+      "message": "\"root\" is just a - albeit common - alias for \"EUID \u003d 0\". Please do an appropriate test. This is already imho a niche usecase patch, so it at least should do the correct check.\n\nSo what is the correct check here? For normal file system permissions it might be sufficient to detect if we can write, like frickler said, e.g.:\n\n```suggestion\n        needs_root: \"{{ not (st.stat.writeable | bool) }}\"\n```",
+      "parentUuid": "2cf01876_bad43895",
+      "revId": "bd1a5853a6b6077eccf923809d9d528cabe662a5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "aa58b81a_3090e37f",
         "filename": "releasenotes/notes/post-deploy-without-privilege-escalation-9427cb91d32fbd8d.yaml",
         "patchSetId": 3
