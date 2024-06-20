@@ -87,6 +87,24 @@
       "parentUuid": "eb54206e_3dd5d162",
       "revId": "557b15a8f64841fadeec6f6dfb488bcfc8d65a24",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b1b97e3_ae1c943f",
+        "filename": "ansible/roles/cinder/tasks/external_ceph.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 13252
+      },
+      "writtenOn": "2024-06-20T17:55:50Z",
+      "side": 1,
+      "message": "IIUC the idea is to copy the list concatenation from L40. Looking at the ansible docs, this is valid, but not actually necessary, since `with_items` does flatten the first level of it\u0027s arguments. So\n\n```\n  with_items:\n    - [ a, b, c ]\n    - [ d ]\n```\n\nis the same as\n\n```\n  with_items:\n    - [ a, b, c ]\n    - d\n```\n\nis the same as\n\n```\n  with_items:\n    - a\n    - b\n    - c\n    - d\n```\n\nI\u0027m not sure which of the first two options is less confusing though. The most clear variant would probably be to setfact a new variable with the concatenated list first and use that in both places.",
+      "parentUuid": "c2b37e2f_18defdda",
+      "revId": "557b15a8f64841fadeec6f6dfb488bcfc8d65a24",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
