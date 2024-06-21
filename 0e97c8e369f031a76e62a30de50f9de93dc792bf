@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d35380ba_bb10520f",
+        "filename": "ansible/certificates.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 37013
+      },
+      "writtenOn": "2024-06-21T14:11:04Z",
+      "side": 1,
+      "message": "It seems to be more complex then only this conditional. There is one similar in the `ansible/roles/certificates/tasks/main.yml` which then generates backend certificates only if these conditions are met. In both places the condition is bound only to the general `kolla_enable_tls_backend` value or specific toggles for rabbitmq, but almost all services (keystone, nova, horizon,...) have such specific toggle (\u003c\u003cservice\u003e\u003e_enable_tls_backend), none of them are included in these two conditionals meaning that setting `kolla_enable_tls_backend: \"no\"` and only turning some of the service specific backend tls on will not trigger the certificates role to generate the backend certificates.\nThis probably wasn\u0027t a real issue as the certificates role is only meant to be used in development and testing and also there is probably little incentive to separately toggle only some services backend TLS instead of the general `kolla_enable_tls_backend`. Yet I think this should be handled in some consistent way. \nMaybe replace it with checking of the length of groups[\u0027tls-backend\u0027]?",
+      "parentUuid": "665ace81_536bc7ec",
+      "range": {
+        "startLine": 6,
+        "startChar": 4,
+        "endLine": 6,
+        "endChar": 31
+      },
+      "revId": "0e97c8e369f031a76e62a30de50f9de93dc792bf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "296aa7d7_406e36c5",
         "filename": "doc/source/reference/message-queues/rabbitmq.rst",
         "patchSetId": 6
@@ -37,6 +61,30 @@
       "writtenOn": "2024-06-17T08:28:47Z",
       "side": 1,
       "message": "should we add an example on how to generate such a certificate?",
+      "range": {
+        "startLine": 111,
+        "startChar": 4,
+        "endLine": 112,
+        "endChar": 31
+      },
+      "revId": "0e97c8e369f031a76e62a30de50f9de93dc792bf",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aba8893b_c09eb0fd",
+        "filename": "doc/source/reference/message-queues/rabbitmq.rst",
+        "patchSetId": 6
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 37013
+      },
+      "writtenOn": "2024-06-21T14:11:04Z",
+      "side": 1,
+      "message": "I think that the process of certificates generation/deployment has/should have its own section in the TLS chapter as it is the same for all backend services. I only now realized that I did copy this remark from the previous section about the Client-server communication encryption and this rabbit specific chapter should handle this information consistently, maybe a link to the TLS chapter?",
+      "parentUuid": "296aa7d7_406e36c5",
       "range": {
         "startLine": 111,
         "startChar": 4,
