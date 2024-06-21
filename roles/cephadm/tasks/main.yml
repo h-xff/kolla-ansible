@@ -33,7 +33,11 @@
 
 - name: Bootstrap cephadm
   vars:
+<<<<<<< HEAD   (2a5b07 Merge "Fix the docker container dimensions comparison for sh)
     mon_ip: "{{ hostvars[inventory_hostname]['ansible_'+api_interface_name].ipv4.address }}"
+=======
+    mon_ip: "{{ hostvars[inventory_hostname]['ansible_' + api_interface_name | replace('-','_')].ipv4.address }}"
+>>>>>>> CHANGE (a535e6 Fix prechecks for interfaces with dashes)
   command:
     cmd: >
          cephadm
@@ -80,7 +84,11 @@
     ceph_conf_fixed: |
       [global]
       fsid = {{ ceph_fsid }}
+<<<<<<< HEAD   (2a5b07 Merge "Fix the docker container dimensions comparison for sh)
       mon_host = {% for host in groups['all'] %} {{ hostvars[host]['ansible_'+api_interface_name].ipv4.address }} {% if not loop.last %},{% endif %} {% endfor %}
+=======
+      mon_host = {% for host in groups['all'] %} {{ hostvars[host]['ansible_' + api_interface_name | replace('-','_')].ipv4.address }} {% if not loop.last %},{% endif %} {% endfor %}
+>>>>>>> CHANGE (a535e6 Fix prechecks for interfaces with dashes)
   copy:
     content: "{{ ceph_conf_fixed }}"
     dest: "/etc/ceph/ceph.conf.fixed"
