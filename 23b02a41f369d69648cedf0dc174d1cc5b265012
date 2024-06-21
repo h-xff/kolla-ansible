@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0e052b7_baa6af0a",
+        "filename": "tests/deploy.sh",
+        "patchSetId": 69
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-21T07:42:09Z",
+      "side": 1,
+      "message": "this can be simplified to:\n\n\n```suggestion\n        kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy \u0026\u003e /tmp/logs/ansible/post-deploy\n    if [[ ! $HAS_UPGRADE \u003d\u003d \u0027yes\u0027 ]]; then\n        # Additional testing project\n        kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy -e init_project\u003d\"${TEST_PROJECT_NAME}\" -e init_project_username\u003d\"${TEST_PROJECT_USER}\" -e init_project_password\u003d\"${TEST_PROJECT_PASS}\" -e init_project_roles\u003d\"${TEST_PROJECT_ROLES}\" \u0026\u003e\u003e /tmp/logs/ansible/post-deploy\n    fi\n```\n\nnotice that you also overwrote the logs with the deployment of the testing project (usage of `\u0026\u003e` instead of `\u0026\u003e\u003e`)",
+      "range": {
+        "startLine": 70,
+        "startChar": 1,
+        "endLine": 78,
+        "endChar": 1
+      },
+      "revId": "23b02a41f369d69648cedf0dc174d1cc5b265012",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
