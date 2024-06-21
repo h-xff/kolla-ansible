@@ -75,7 +75,22 @@ function deploy {
     kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/deploy-prechecks
     kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull
     kolla-ansible -i ${RAW_INVENTORY} -vvv deploy &> /tmp/logs/ansible/deploy
-    kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+    if [[ $HAS_UPGRADE == 'yes' ]]; then
+        kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+        cp /etc/kolla/admin-openrc.sh /etc/kolla/${TEST_PROJECT_NAME}-openrc.sh
+        sed -i "s/export OS_PROJECT_NAME='admin'/export OS_PROJECT_NAME='${TEST_PROJECT_NAME}'/g" /etc/kolla/${TEST_PROJECT_NAME}-openrc.sh
+        sed -i "s/export OS_TENANT_NAME='admin'/export OS_TENANT_NAME='${TEST_PROJECT_NAME}'/g" /etc/kolla/${TEST_PROJECT_NAME}-openrc.sh
+        sed -i "s/export OS_USERNAME='admin'/export OS_USERNAME='${TEST_PROJECT_NAME}'/g" /etc/kolla/${TEST_PROJECT_NAME}-openrc.sh
+        sed -i "s/\(export OS_PASSWORD=\)\(.*\)/\1'${TEST_PROJECT_PASS}'/g" /etc/kolla/${TEST_PROJECT_NAME}-openrc.sh
+    else
+        # Admin project
+        kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy &> /tmp/logs/ansible/post-deploy
+
+        . /etc/kolla/admin-openrc.sh
+
+        # Additional testing project
+        kolla-ansible -i ${RAW_INVENTORY} -vvv post-deploy -e init_project="${TEST_PROJECT_NAME}" -e init_project_username="${TEST_PROJECT_USER}" -e init_project_password="${TEST_PROJECT_PASS}" -e init_project_roles="${TEST_PROJECT_ROLES}" &>> /tmp/logs/ansible/post-deploy
+    fi
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
         kolla-ansible -i ${RAW_INVENTORY} -vvv validate-config &> /tmp/logs/ansible/validate-config
