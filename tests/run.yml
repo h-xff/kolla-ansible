@@ -409,6 +409,10 @@
             LE_ENABLED: "{{ le_enabled }}"
             KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
+            TEST_PROJECT_NAME: "rally"
+            TEST_PROJECT_USER: "rally"
+            TEST_PROJECT_PASS: "rally"
+            TEST_PROJECT_ROLES: "member"
 
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
@@ -438,12 +442,17 @@
             DEMO_NET_DNS: "{{ neutron_tenant_network_dns_server }}"
             DEMO_KEY_FILENAME: "id_ecdsa"
             DEMO_KEY_NAME: "mykey"
+            TEST_PROJECT: "rally"
+            TEST_NET_CIDR: "{{ neutron_kolla_project_network_prefix }}0/{{ neutron_kolla_project_network_prefix_length }}"
+            TEST_NET_GATEWAY: "{{ neutron_kolla_project_network_prefix }}1"
+            TEST_NET_DNS: "{{ neutron_kolla_project_network_dns_server }}"
             EXT_NET_CIDR: "{{ neutron_external_network_prefix }}{{ '' if address_family == 'ipv6' else '0' }}/{{ neutron_external_network_prefix_length }}"
             EXT_NET_RANGE: "start={{ neutron_external_network_prefix }}150,end={{ neutron_external_network_prefix }}199"
             EXT_NET_RANGE_START: "{{ neutron_external_network_prefix }}150"
             EXT_NET_RANGE_END: "{{ neutron_external_network_prefix }}199"
             EXT_NET_GATEWAY: "{{ neutron_external_network_prefix }}1"
             EXT_NET_DEMO_ROUTER_ADDR: "{{ neutron_external_network_prefix }}10"
+            EXT_NET_TEST_ROUTER_ADDR: "{{ neutron_external_network_prefix }}20"
             SCENARIO: "{{ scenario }}"
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
             KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
