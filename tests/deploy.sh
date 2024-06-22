@@ -42,6 +42,19 @@ function certificates {
     # generate self-signed certificates for the optional internal TLS tests
     if [[ "$TLS_ENABLED" = "True" ]]; then
         kolla-ansible -i ${RAW_INVENTORY} -vvv certificates > /tmp/logs/ansible/certificates
+        if [[ -e "/etc/debian_version" ]]; then
+            echo "[i] /etc/debian_version exists" >> /tmp/logs/ansible/certificates 2>&1
+            sudo mkdir -p /usr/local/share/ca-certificates/kolla
+            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /usr/local/share/ca-certificates/kolla/ \;
+            sudo update-ca-certificates >> /tmp/logs/ansible/certificates 2>&1
+        elif [[ -e "/etc/redhat-release" || -e "/etc/openEuler-release" ]]; then
+            echo "[i] /etc/redhat-release or /etc/openEuler-release exists" >> /tmp/logs/ansible/certificates
+            sudo find /etc/kolla/certificates/ca/ -type f -exec cp {} /etc/pki/ca-trust/source/anchors/ \;
+            sudo update-ca-trust >> /tmp/logs/ansible/certificates 2>&1
+        else
+            echo "[i] Something other" >> /tmp/logs/ansible/certificates
+            ls -la /etc/ >> /tmp/logs/ansible/certificates
+        fi
     fi
     if [[ "$LE_ENABLED" = "True" ]]; then
         init_pebble
