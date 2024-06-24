@@ -141,6 +141,24 @@
       "parentUuid": "91b7c180_6bee9289",
       "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c139599f_9893967f",
+        "filename": "ansible/roles/rabbitmq/templates/rabbitmq-env.conf.j2",
+        "patchSetId": 5
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-24T12:44:00Z",
+      "side": 1,
+      "message": "I investigated why the upgrade pipelines are failing today. I didn\u0027t manage to reproduce upgrade failure on my system, however I discovered that turning internode TLS on or off and then upgrade/deploy creates a problem. The problem are\nthese lines:\n```yaml\n- name: Put RabbitMQ node into maintenance mode\n  kolla_toolbox:\n    container_engine: \"{{ kolla_container_engine }}\"\n    module_name: \"community.rabbitmq.rabbitmq_upgrade\"\n    module_args:\n      action: \"drain\"\n    user: root\n  become: true\n  when: container_info._containers | length \u003e 0\n```\nKolla toolbox container has already updated TLS, but rabbitmq container doesn\u0027t, and that\u0027s why this step fails.",
+      "parentUuid": "9866d2f7_7c24678c",
+      "revId": "e860546a15cf8224a6f98b50f52cd1266d6ebec7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
