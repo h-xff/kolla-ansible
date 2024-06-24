@@ -197,6 +197,26 @@ scrape_configs:
         replacement: '{{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_blackbox_exporter_port }}'
 {% endif %}
 
+{% if enable_prometheus_bmc_exporter | bool and groups["prometheus-bmc-exporter"] | length > 0 | bool %}
+  - job_name: bmc_exporter
+    metrics_path: /bmc
+    honor_labels: true
+    scrape_interval: {{ prometheus_bmc_exporter_interval }}
+    scrape_timeout: {{ prometheus_bmc_exporter_timeout }}
+    static_configs:
+      - targets:
+{% for host in groups["prometheus-bmc-exporter"] %}
+        - '{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['prometheus_bmc_exporter_port'] }}'
+{% endfor %}
+    relabel_configs:
+    - source_labels: [__address__]
+      target_label: __param_target
+    - source_labels: [__param_target]
+      target_label: instance
+    - target_label: __address__
+      replacement: '{{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_bmc_exporter_port }}'
+{% endif %}
+
 {% if enable_prometheus_libvirt_exporter | bool %}
   - job_name: libvirt_exporter
     scrape_interval: {{ prometheus_libvirt_exporter_interval }}
