@@ -97,6 +97,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7c8cbc8a_47b7db14",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 18
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-25T07:44:06Z",
+      "side": 1,
+      "message": "does this work now? how?",
+      "range": {
+        "startLine": 65,
+        "startChar": 0,
+        "endLine": 65,
+        "endChar": 2
+      },
+      "revId": "f0532f55df054f081d279fe08e81e558265bd48b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3356eb7b_6adcc132",
         "filename": "ansible/module_utils/kolla_docker_worker.py",
         "patchSetId": 18
@@ -144,6 +167,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "44e5dc48_d1b427a3",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 18
+      },
+      "lineNbr": 206,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-25T07:44:06Z",
+      "side": 1,
+      "message": "yes, at least add the comment also here if this is copy and paste code, the comments need to go with it, because this is really hard to track down using git history only, if code is copied.\n\nThanks",
+      "parentUuid": "11bcda1a_033ffa52",
+      "range": {
+        "startLine": 206,
+        "startChar": 19,
+        "endLine": 206,
+        "endChar": 23
+      },
+      "revId": "f0532f55df054f081d279fe08e81e558265bd48b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8b7b19ee_da157b2b",
         "filename": "ansible/module_utils/kolla_docker_worker.py",
         "patchSetId": 18
@@ -179,6 +226,30 @@
       "side": 1,
       "message": "the problem is that we send empty string as a value ( https://github.com/openstack/kolla-ansible/blob/master/ansible/roles/cinder/defaults/main.yml#L205) so array looks like [ \"\"] which is True in python. So we need to remove empty strings from array and then check if array contains something afterwards",
       "parentUuid": "8b7b19ee_da157b2b",
+      "range": {
+        "startLine": 396,
+        "startChar": 7,
+        "endLine": 402,
+        "endChar": 39
+      },
+      "revId": "f0532f55df054f081d279fe08e81e558265bd48b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "baba5e8a_2b601d64",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 18
+      },
+      "lineNbr": 402,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-25T07:44:06Z",
+      "side": 1,
+      "message": "Okay, I can at least understand that. I think that would be a good comment directly in the code, please add something like this (could be worded better maybe):\n\n\n```suggestion\n        # cinder by default sets this to an empty string inside an array\n        # which results in it always returning True in python.\n        # So we need to remove empty string from the array\n        # and check afterwards if it contains something.\n        tmpfs \u003d self.params.get(\u0027tmpfs\u0027)\n        if tmpfs:\n            tmpfs \u003d [t for t in tmpfs if t]\n            if tmpfs:\n                args[\u0027tmpfs\u0027] \u003d tmpfs\n            else:\n                args.pop(\u0027tmpfs\u0027, None)\n```",
+      "parentUuid": "91fefe0b_9921a8b3",
       "range": {
         "startLine": 396,
         "startChar": 7,
