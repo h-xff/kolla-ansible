@@ -106,6 +106,24 @@
       "parentUuid": "b4c77882_5185a80b",
       "revId": "a22347fb78679e4f144f856461dccb4e907628c5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd1e6c09_a804afb2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 76
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-06-26T12:14:44Z",
+      "side": 1,
+      "message": "1, Okay, I didn\u0027t know that post-deploy is called by kayobe. But this is cosmetic change .. I will rework and preserve post-deploy.yaml as it was before...\n\n2. No I didn\u0027t, because kolla-ansible post-deploy just generating openrc and clouds, nothing more (for current review there is also project creation for non-admin.. but this i will probably delete), then there is kolla-ansible init - which creating basic resources : \n\n- public flat network\n- router\n- tenant network\n- flavors\n- images\n- keypair\n\nEverything above is configurable via extra_vars, so if user want to use this simple setup he can. If his setup is more complicated, okay, he won\u0027t use it.\n\nWhat kolla-ansible init does is the same as tools/init-runonce does ... but there was an agreement to replace bash code by ansible code (my original patchset was tools/init-runonce edit.. but Sven gave me -1 because his argument was ..we agreed to remove bash and replace ansible...)\n\n3. Yeah, you are right ..i need to change the commit message, but i am still writing all those stuff around ...\n\n4. Basically I am ok to just move from ansible/roles to roles/ ... main point is bash vs ansible replacement....",
+      "parentUuid": "3eacfa43_fc87d180",
+      "revId": "a22347fb78679e4f144f856461dccb4e907628c5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
