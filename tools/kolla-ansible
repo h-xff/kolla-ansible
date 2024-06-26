@@ -116,8 +116,10 @@ function find_base_dir {
             if test -f ${VIRTUAL_ENV}/lib/${python_dir}/site-packages/kolla-ansible.egg-link; then
                 # Editable install.
                 BASEDIR="$(head -n1 ${VIRTUAL_ENV}/lib/${python_dir}/*-packages/kolla-ansible.egg-link)"
+                ANSIBLE_PYTHON_INTERPRETER="${VIRTUAL_ENV}/bin/python3"
             else
                 BASEDIR="${VIRTUAL_ENV}/share/kolla-ansible"
+                ANSIBLE_PYTHON_INTERPRETER="${VIRTUAL_ENV}/bin/python3"
             fi
         else
             # Running from sources (repo).
@@ -164,6 +166,7 @@ Can be specified multiple times to pass multiple inventories.
     --key -k <key_path>                Specify path to ansible vault keyfile
     --help, -h                         Show this usage information
     --tags, -t <tags>                  Only run plays and tasks tagged with these values
+    --reportsdir, -t <DIR>             Reports dir
     --skip-tags <tags>                 Only run plays and tasks whose tags do not match these values
     --extra, -e <ansible variables>    Set additional variables as key=value or YAML/JSON passed to ansible-playbook
     --passwords <passwords_path>       Specify path to the passwords file
@@ -197,6 +200,7 @@ Commands:
     deploy-containers    Only deploy and start containers (no config updates or bootstrapping)
     gather-facts         Gather Ansible facts
     post-deploy          Do post deploy on deploy node
+    test-smoke           Run test smoke
     pull                 Pull all images for containers (only pulls, no running container changes)
     rabbitmq-reset-state Force reset the state of RabbitMQ
     reconfigure          Reconfigure OpenStack service
@@ -222,6 +226,7 @@ cat <<EOF
 --help -h
 --skip-tags
 --tags -t
+--reportsdir -r
 --extra -e
 --passwords
 --limit
@@ -245,6 +250,7 @@ deploy-containers
 deploy-servers
 gather-facts
 post-deploy
+test
 pull
 rabbitmq-reset-state
 reconfigure
@@ -269,8 +275,8 @@ function version {
 
 check_environment_coherence
 
-SHORT_OPTS="hi:p:t:k:e:CD:v"
-LONG_OPTS="help,version,inventory:,playbook:,skip-tags:,tags:,key:,extra:,check,diff,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental,check-expiry:"
+SHORT_OPTS="hi:p:t:r:k:e:CD:v"
+LONG_OPTS="help,version,inventory:,playbook:,skip-tags:,tags:,reportsdir:,key:,extra:,check,diff,verbose,configdir:,passwords:,limit:,forks:,vault-id:,ask-vault-pass,vault-password-file:,yes-i-really-really-mean-it,include-images,include-dev:,full,incremental,check-expiry:"
 
 RAW_ARGS="$*"
 ARGS=$(getopt -o "${SHORT_OPTS}" -l "${LONG_OPTS}" --name "$0" -- "$@") || { usage >&2; exit 2; }
@@ -314,6 +320,11 @@ while [ "$#" -gt 0 ]; do
 
     (--tags|-t)
             EXTRA_OPTS="$EXTRA_OPTS --tags $2"
+            shift 2
+            ;;
+
+    (--reportsdir|-r)
+            EXTRA_OPTS="$EXTRA_OPTS -e rally_reports_dir=$2"
             shift 2
             ;;
 
@@ -502,6 +513,14 @@ EOF
 (post-deploy)
         ACTION="Post-Deploying Playbooks"
         PLAYBOOK="${BASEDIR}/ansible/post-deploy.yml"
+        ;;
+(test-smoke)
+        ACTION="Running tempest smoke tests"
+        PLAYBOOK="${BASEDIR}/ansible/test.yml"
+        if [[ -n "$VIRTUAL_ENV" ]]; then
+            EXTRA_OPTS="$EXTRA_OPTS -e ansible_python_interpreter=${ANSIBLE_PYTHON_INTERPRETER}"
+        fi
+	EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=test_smoke"
         ;;
 (pull)
         ACTION="Pulling Docker images"
