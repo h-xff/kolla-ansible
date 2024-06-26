@@ -1,0 +1,48 @@
+{
+    "command": "sleep infinity",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/rally.conf",
+            "dest": "/etc/rally/rally.conf",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/deployment.yaml",
+            "dest": "/etc/rally/deployment.yaml",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/accounts.yaml",
+            "dest": "/etc/rally/accounts.yaml",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa",
+            "dest": "/var/lib/rally/.ssh/id_rsa",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/tempest-verifier.conf",
+            "dest": "/etc/rally/tempest-verifier.conf",
+            "owner": "rally",
+            "perm": "0600"
+        }
+
+    ],
+    "permissions": [
+        {
+            "path": "/var/lib/rally",
+            "owner": "rally:rally",
+            "recurse": true
+        },
+        {
+            "path": "/var/log/kolla/rally",
+            "owner": "rally:rally",
+            "recurse": true
+        }
+    ]
+}
