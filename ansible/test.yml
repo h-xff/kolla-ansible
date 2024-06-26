@@ -1,0 +1,11 @@
+---
+- name: Test smoke tests
+  hosts: rally
+  max_fail_percentage: >-
+    {{ rally_backup_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: rally,
+        tags: rally,
+        when: enable_rally | bool }
