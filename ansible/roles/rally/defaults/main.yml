@@ -1,0 +1,170 @@
+---
+rally_services:
+  rally:
+    container_name: rally
+    group: rally
+    enabled: "{{ enable_rally | bool }}"
+    image: "{{ rally_image_full }}"
+    volumes: "{{ rally_default_volumes + rally_extra_volumes }}"
+    dimensions: "{{ rally_dimensions }}"
+    healthcheck: "{{ rally_healthcheck }}"
+    environment:
+      KOLLA_INTERNAL_VIP: "{{ kolla_internal_vip_address }}"
+      KOLLA_EXTERNAL_VIP: "{{ kolla_external_vip_address }}"
+      RALLY_SSH_PORT: "{{ rally_ssh_port }}"
+      RALLY_SSH_HOSTS: "{{ rally_host_ips }}"
+      RALLY_HOSTS: "{{ groups['rally'] | length }}"
+      RALLY_REPORTS_ADMIN: "{{ rally_reports_admin }}"
+      RALLY_REPORTS_PASS: "{{ rally_reports_password }}"
+    haproxy:
+      rally:
+        enabled: "{{ enable_rally | bool }}"
+        mode: "http"
+        external: false
+        port: "{{ rally_webserver_port }}"
+        listen_port: "{{ rally_listen_port }}"
+      rally_external:
+        enabled: "{{ enable_rally | bool }}"
+        mode: "http"
+        external: true
+        external_fqdn: "{{ rally_external_fqdn }}"
+        port: "{{ rally_public_port }}"
+        listen_port: "{{ rally_listen_port }}"
+  rally-ssh:
+    container_name: "rally_ssh"
+    group: rally
+    enabled: "{{ enable_rally | bool and groups['rally'] | length > 1  }}"
+    image: "{{ rally_ssh_image_full }}"
+    volumes: "{{ rally_ssh_default_volumes }}"
+    dimensions: "{{ rally_ssh_dimensions }}"
+    healthcheck: "{{ rally_ssh_healthcheck }}"
+
+####################
+# HAProxy
+####################
+haproxy_members: "{% for host in rally_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ rally_listen_port }} check inter 2000 rise 2 fall 5;{% endfor %}"
+haproxy_tls_members: "{% for host in rally_hosts %}server {{ hostvars[host].ansible_facts.hostname }} {{ 'api' | kolla_address(host) }}:{{ rally_listen_port }} check inter 2000 rise 2 fall 5 ssl verify required ca-file {{ haproxy_backend_cacert }};{% endfor %}"
+
+####################
+# Database
+####################
+rally_database_name: "rally"
+rally_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}rally{% endif %}"
+rally_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+####################
+# Database sharding
+####################
+rally_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ rally_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+rally_database_shard_id: "{{ mariadb_default_database_shard_id | int }}"
+rally_database_shard:
+  users:
+    - user: "{{ rally_database_user }}"
+      password: "{{ rally_database_password }}"
+  rules:
+    - schema: "{{ rally_database_name }}"
+      shard_id: "{{ rally_database_shard_id }}"
+
+
+####################
+# HAProxy
+####################
+haproxy_rally_client_timeout: "6h"
+haproxy_rally_server_timeout: "6h"
+
+####################
+# OpenStack
+####################
+
+rally_logging_debug: "{{ openstack_logging_debug }}"
+rally_host_ips: "{% for host in groups['rally'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}{% if not loop.last %} {% endif %}{% endfor %}"
+rally_project: "rally"
+rally_subnet: "rally-subnet"
+rally_network: "rally-net"
+rally_ip_version: "4"
+rally_router: "rally-router"
+rally_test_concurrency: "1"
+rally_test_projects: "{{ range(1, (rally_test_concurrency | int) * 2 + 1) | map('int') | map('string') | map('regex_replace', '^', rally_project + '-') | list }}"
+
+rally_provider_network_name: "public1"
+rally_project_network_name: "demo-net"
+rally_project_router_name: "demo-router"
+rally_admin_creds: "no"
+
+####################
+# Docker
+####################
+rally_tag: "{{ openstack_tag }}"
+
+rally_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rally"
+rally_image_full: "{{ rally_image }}:{{ rally_tag }}"
+
+rally_ssh_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rally-ssh"
+rally_ssh_tag: "{{ rally_tag }}"
+rally_ssh_image_full: "{{ rally_ssh_image }}:{{ rally_ssh_tag }}"
+
+rally_dimensions: "{{ default_container_dimensions }}"
+rally_ssh_dimensions: "{{ default_container_dimensions }}"
+
+rally_enable_healthchecks: "{{ enable_container_healthchecks }}"
+rally_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+rally_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+rally_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+rally_healthcheck_test: ["CMD-SHELL", "rally_healthcheck"]
+rally_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+rally_healthcheck:
+  interval: "{{ rally_healthcheck_interval }}"
+  retries: "{{ rally_healthcheck_retries }}"
+  start_period: "{{ rally_healthcheck_start_period }}"
+  test: "{% if rally_enable_healthchecks | bool %}{{ rally_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ rally_healthcheck_timeout }}"
+
+rally_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
+rally_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+rally_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+rally_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+rally_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ rally_ssh_port }}"]
+rally_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+rally_ssh_healthcheck:
+  interval: "{{ rally_ssh_healthcheck_interval }}"
+  retries: "{{ rally_ssh_healthcheck_retries }}"
+  start_period: "{{ rally_ssh_healthcheck_start_period }}"
+  test: "{% if rally_ssh_enable_healthchecks | bool %}{{ rally_ssh_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ rally_ssh_healthcheck_timeout }}"
+
+rally_default_volumes:
+  - "{{ node_config_directory }}/rally/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "rally:/var/lib/rally"
+  - "{{ kolla_dev_repos_directory ~ '/rally/rally:/var/lib/kolla/venv/lib/python' ~ distro_python_version ~ '/site-packages/rally' if rally_dev_mode | bool else '' }}"
+  - "kolla_logs:/var/log/kolla/"
+  - "rally_reports:/var/www/html/reports"
+rally_ssh_default_volumes:
+  - "{{ node_config_directory }}/rally-ssh/:{{ container_config_directory }}/:ro"
+  - "/etc/localtime:/etc/localtime:ro"
+  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+  - "rally:/var/lib/rally"
+  - "rally_reports:/var/www/html/reports"
+
+rally_extra_volumes: "{{ default_extra_volumes }}"
+
+
+###################
+# Kolla
+###################
+rally_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
+rally_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
+rally_dev_mode: "{{ kolla_dev_mode }}"
+rally_source_version: "{{ kolla_source_version }}"
+
+rally_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+rally_admin_auth:
+  auth_url: "{{ keystone_internal_url }}"
+  username: "{{ keystone_admin_user }}"
+  password: "{{ keystone_admin_password }}"
+  project_name: "{{ keystone_admin_project }}"
+  user_domain_name: "{{ default_user_domain_name }}"
+  project_domain_name: "{{ default_project_domain_name }}"
+rally_reports_admin: "kolla-admin"
