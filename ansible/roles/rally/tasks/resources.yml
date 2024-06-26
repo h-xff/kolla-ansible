@@ -1,0 +1,75 @@
+---
+- name: Check if /etc/kolla/clouds.yml exist
+  stat:
+    path: "{{ os_client_config_file }}"
+  connection: local
+  delegate_to: localhost
+  register: clouds_yaml
+
+- name: Fail if /etc/kolla/clouds.yml is missing
+  fail:
+    msg: "Before you can test openstack, you need to run post-deploy."
+  when: not clouds_yaml.stat.exists
+
+- name: "Check if {{ rally_project_network_name }} exists"
+  openstack.cloud.networks_info:
+    cloud: kolla-admin
+    filters:
+      name: "{{ rally_project_network_name }}"
+  delegate_to: localhost
+  connection: local
+  register: rally_network_list
+
+- name: "Fail if {{ rally_project_network_name }} don't exist"
+  fail:
+    msg: "Before you can test openstack, you need to run init-runonce."
+  when: not rally_network_list.networks | length > 0
+
+- name: Gather information about provider network
+  openstack.cloud.networks_info:
+    cloud: kolla-admin
+    name: "{{ rally_provider_network_name }}"
+  register: rally_network_info
+  delegate_to: localhost
+  connection: local
+
+- name: Set rally_network_id fact
+  set_fact:
+    rally_network_id: "{{ rally_network_info.networks[0].id }}"
+
+- name: Create testing projects based on concurrency
+  openstack.cloud.project:
+    cloud: kolla-admin
+    description: "Project for testing"
+    domain: "{{ default_project_domain_name }}"
+    is_enabled: True
+    name: "{{ item }}"
+    state: present
+  delegate_to: localhost
+  run_once: True
+  connection: local
+  with_items: "{{ rally_test_projects }}"
+
+- name: Create a user
+  openstack.cloud.identity_user:
+    cloud: kolla-admin
+    state: present
+    name: "{{ item }}"
+    password: "{{ rally_password }}"
+    domain: "{{ default_user_domain_name }}"
+    default_project: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  connection: local
+  with_items: "{{ rally_test_projects }}"
+
+- name: Grant roles
+  openstack.cloud.role_assignment:
+    cloud: kolla-admin
+    user: "{{ item }}"
+    role: "{{ keystone_default_user_role }}"
+    project: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  connection: local
+  with_items: "{{ rally_test_projects }}"
