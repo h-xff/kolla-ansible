@@ -1,0 +1,21 @@
+---
+openstack:
+  auth_url: '{{ keystone_public_url }}/v3/'
+  region_name: '{{ openstack_region_name }}'
+  endpoint_type: public
+  https_insecure: false
+  https_cacert: '{{ openstack_cacert }}'
+  admin:
+    username: '{{ keystone_admin_user }}'
+    password: '{{ keystone_admin_password }}'
+    user_domain_name: '{{ default_user_domain_name }}'
+    project_name: '{{ keystone_admin_project }}'
+    project_domain_name: '{{ default_project_domain_name }}'
+  users:
+{% for project in rally_test_projects %}
+    - username: {{ project }}
+      password: {{ rally_password }}
+      user_domain_name: '{{ default_user_domain_name }}'
+      project_name: '{{ project }}'
+      project_domain_name: '{{ default_project_domain_name }}'
+{% endfor %}
