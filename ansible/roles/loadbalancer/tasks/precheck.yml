@@ -749,3 +749,26 @@
         - firewalld_is_active.rc != 0
   when:
     - enable_external_api_firewalld | bool
+
+- name: Validating haproxy config files
+  become: true
+  shell: |
+    {{ kolla_container_engine }} exec -i haproxy haproxy -c -f /etc/haproxy/haproxy.cfg -f /etc/haproxy/services.d/
+  register: haproxy_config_validation_result
+  check_mode: false
+  when:
+    - container_facts['haproxy'] is defined
+    - inventory_hostname in groups[loadbalancer_services['haproxy'].group]
+    - loadbalancer_services['haproxy'].enabled | bool
+
+- name: Assert haproxy config is valid
+  assert:
+    that:
+      - haproxy_config_validation_result.rc == 0
+    fail_msg: >-
+      haproxy config is invalid or
+      validation could not be performed.
+    success_msg: "haproxy config is valid"
+  when:
+    - inventory_hostname in groups[loadbalancer_services['haproxy'].group]
+    - loadbalancer_services['haproxy'].enabled | bool
