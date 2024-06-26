@@ -1,0 +1,76 @@
+---
+- import_tasks: resources.yml
+
+- name: Ensure rally_reports_dir is defined
+  assert:
+    that: rally_reports_dir is defined
+    fail_msg: "The required variable rally_reports_dir is not defined. Please pass it via --reportsdir {DIR}."
+
+- name: Create reports dir
+  file:
+    state: directory
+    mode: 0777
+    path: "{{ rally_reports_dir }}"
+  become: True
+  connection: local
+  delegate_to: localhost
+
+- name: Copying over tempest-verifier-network.conf
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/tempest-verifier-network.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/tempest-verifier-network.conf"
+      - "{{ node_custom_config }}/rally/tempest-verifier-network.conf"
+      - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/tempest-verifier-network.conf"
+    dest: "{{ node_config_directory }}/rally/tempest-verifier-network.conf"
+    mode: "0660"
+  become: true
+  when:
+    - service.enabled | bool
+  notify:
+    - Restart rally container
+
+- name: Flush handlers
+  meta: flush_handlers
+
+- name: Wait for Rally service port liveness
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ rally_webserver_port }}"
+    connect_timeout: 10
+    timeout: 60
+  register: check_rally_webserver_port
+  check_mode: false
+  until: check_rally_webserver_port is success
+  retries: 10
+  delay: 6
+
+- name: Run tempest smoke
+  command: >
+    {{ kolla_container_engine }} exec rally bash -c 'kolla-rally-verify-start-and-report-html verify start --concurrency 1 --pattern set=smoke  --detailed 2>/tmp/uuid'
+
+  run_once: True  # noqa: run-once
+  become: True
+  register: test_result
+  failed_when: false
+
+- name: "Save HTML report to {{ rally_reports_dir }}/report.html"
+  copy:
+    content: "{{ test_result.stdout_lines | join('\n') }}"
+    dest: "{{ rally_reports_dir }}/report.html"
+  delegate_to: localhost
+  connection: local
+  run_once: True
+
+- name: Success
+  debug:
+    msg: "Tempest smoke tests completed successfully. Report is saved in {{ rally_reports_dir }}/report.html"
+  when: test_result.rc == 0
+
+- name: Fail the playbook
+  fail:
+    msg: "Tempest smoke test failed with return code {{ test_result.rc }}. Report is saved in {{ rally_reports_dir }}/report.html"
+  when: test_result.rc != 0

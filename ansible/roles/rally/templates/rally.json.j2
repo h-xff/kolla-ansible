@@ -1,0 +1,58 @@
+{% set rally_apache_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+
+{
+    "command": "/usr/sbin/{{ apache_binary }} -DFOREGROUND",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/rally.conf",
+            "dest": "/etc/rally/rally.conf",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/deployment.yaml",
+            "dest": "/etc/rally/deployment.yaml",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/accounts.yaml",
+            "dest": "/etc/rally/accounts.yaml",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa",
+            "dest": "/var/lib/rally/.ssh/id_rsa",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/tempest-verifier.conf",
+            "dest": "/etc/rally/tempest-verifier.conf",
+            "owner": "rally",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/tempest-verifier-network.conf",
+            "dest": "/etc/rally/tempest-verifier-network.conf",
+            "owner": "rally",
+            "perm": "0600",
+            "optional": true
+        },
+        {
+            "source": "{{ container_config_directory }}/rally-webserver.conf",
+            "dest": "/etc/{{ rally_apache_dir }}/rally-webserver.conf",
+            "owner": "rally",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/rally",
+            "owner": "rally:rally",
+            "recurse": true
+        }
+    ]
+}

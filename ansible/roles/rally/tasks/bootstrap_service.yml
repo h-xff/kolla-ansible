@@ -1,0 +1,20 @@
+---
+- name: Running Rally bootstrap container
+  vars:
+    rally: "{{ rally_services['rally'] }}"
+  become: true
+  kolla_container:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ rally.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_rally"
+    restart_policy: oneshot
+    volumes: "{{ rally.volumes | reject('equalto', '') | list }}"
+  run_once: True
+  delegate_to: "{{ groups[rally.group][0] }}"

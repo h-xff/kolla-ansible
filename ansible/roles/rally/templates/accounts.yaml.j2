@@ -1,0 +1,22 @@
+{% for project in rally_test_projects %}
+- username: {{ project }}
+  tenant_name: {{ project }}
+  password: {{ rally_password }}
+  domain_name: {{ default_project_domain_name }} 
+  roles:
+    - {{ keystone_default_user_role }}
+  resources:
+    network: '{{ rally_project_network_name }}'
+    router: '{{ rally_project_router_name }}'
+{% endfor %}
+{% if rally_admin_creds | bool %}
+- username: {{ keystone_admin_user }}
+  password: {{ keystone_admin_password }} 
+  tenant_name: {{ keystone_admin_user }}
+  domain_name: {{ default_project_domain_name }} 
+  roles:
+    - admin
+  resources:
+    network: '{{ rally_project_network_name }}'
+    router: '{{ rally_project_router_name }}'
+{% endif %}
