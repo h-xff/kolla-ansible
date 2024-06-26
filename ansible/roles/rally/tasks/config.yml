@@ -1,0 +1,150 @@
+---
+- name: Ensuring config directories exist
+  file:
+    path: "{{ node_config_directory }}/{{ item.key }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - item.value.enabled | bool
+  with_dict: "{{ rally_services }}"
+
+- include_tasks: copy-certs.yml
+  when:
+    - kolla_copy_ca_into_containers | bool
+
+- name: Copying over config.json files for services
+  template:
+    src: "{{ item.key }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ item.key }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - item.value.enabled | bool
+  with_dict: "{{ rally_services }}"
+  notify:
+    - Restart {{ item.key }} container
+
+- name: Copying over rally.conf
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/rally.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/rally.conf"
+      - "{{ node_custom_config }}/rally/rally.conf"
+      - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/rally.conf"
+    dest: "{{ node_config_directory }}/rally/rally.conf"
+    mode: "0660"
+  become: true
+  when:
+    - service.enabled | bool
+  notify:
+    - Restart rally container
+
+- name: Copying over deployment config
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/rally/deployment.yaml"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/deployment.yaml"
+    - "{{ node_custom_config }}/rally/deployment.yaml"
+    - "deployment.yaml.j2"
+  notify:
+    - Restart rally container
+
+- name: Copying over accounts config
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/rally/accounts.yaml"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/accounts.yaml"
+    - "{{ node_custom_config }}/rally/accounts.yaml"
+    - "accounts.yaml.j2"
+  notify:
+    - Restart rally container
+
+- name: Copying files for rally
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  template:
+    src: "id_rsa.j2"
+    dest: "{{ node_config_directory }}/rally/id_rsa"
+    mode: "0600"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart rally container
+
+- name: Copying files for rally-ssh
+  vars:
+    service: "{{ rally_services['rally-ssh'] }}"
+  template:
+    src: "{{ item.src }}"
+    dest: "{{ node_config_directory }}/rally-ssh/{{ item.dest }}"
+    mode: "0600"
+  become: true
+  with_items:
+    - { src: "sshd_config.j2", dest: "sshd_config" }
+    - { src: "id_rsa.pub", dest: "id_rsa.pub" }
+    - { src: "id_rsa.j2", dest: "id_rsa" }
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  notify:
+    - Restart rally-ssh container
+
+- name: Copying over tempest-verifier.conf
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/tempest-verifier.conf.j2"
+      - "{{ node_custom_config }}/global.conf"
+      - "{{ node_custom_config }}/tempest-verifier.conf"
+      - "{{ node_custom_config }}/rally/tempest-verifier.conf"
+      - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/tempest-verifier.conf"
+    dest: "{{ node_config_directory }}/rally/tempest-verifier.conf"
+    mode: "0660"
+  become: true
+  when:
+    - service.enabled | bool
+  notify:
+    - Restart rally container
+
+- name: Copying over rally-webserver.conf
+  vars:
+    service: "{{ rally_services['rally'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/rally/rally-webserver.conf"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/rally/{{ inventory_hostname }}/rally-webserver.conf"
+    - "{{ node_custom_config }}/rally/rally-webserver.conf"
+    - "rally-webserver.conf.j2"
+  notify:
+    - Restart rally container

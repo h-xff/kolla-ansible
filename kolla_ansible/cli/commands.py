@@ -483,3 +483,29 @@ class Check(KollaAnsibleMixin, Command):
         playbooks = _choose_playbooks(parsed_args)
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
+
+
+class TestSmoke(KollaAnsibleMixin, Command):
+    """Run tempest smoke tests"""
+
+    def get_parser(self, prog_name):
+        parser = super().get_parser(prog_name)
+        group = parser.add_argument_group("Test smoke action")
+        group.add_argument(
+            "--reportsdir",
+            metavar="<DIR>",
+            required=True,
+            help="Directory to store the tempest reports (required)"
+        )
+        return parser
+
+    def take_action(self, parsed_args):
+        self.app.LOG.info("Running tempest smoke tests")
+
+        extra_vars = {}
+        extra_vars["kolla_action"] = "test_smoke"
+        extra_vars["rally_reports_dir"] = parsed_args.reportsdir
+
+        playbooks = _choose_playbooks(parsed_args, "test")
+
+        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
