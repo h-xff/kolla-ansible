@@ -1,0 +1,86 @@
+---
+- name: "Check if {{ rally_project_network_name }} exists"
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.networks_info
+    module_args:
+      auth: "{{ '{{ auth }}' }}"
+      filters: "{{ '{{ filters }}' }}"
+    module_extra_vars:
+      auth: "{{ rally_admin_auth }}"
+      filters:
+        name: "{{ rally_project_network_name }}"
+  run_once: True
+  register: rally_network_list
+
+- name: "Fail if {{ rally_project_network_name }} don't exist"
+  fail:
+    msg: "Before you can test openstack, you need to run init-runonce."
+  when: not rally_network_list.networks | length > 0
+
+- name: Gather information about provider network
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.networks_info
+    module_args:
+      auth: "{{ '{{ auth }}' }}"
+      name: "{{ rally_provider_network_name }}"
+    module_extra_vars:
+      auth: "{{ rally_admin_auth }}"
+  run_once: True
+  register: rally_network_info
+
+- name: Set rally_network_id fact
+  set_fact:
+    rally_network_id: "{{ rally_network_info.networks[0].id }}"
+
+- name: Create testing projects based on concurrency
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.project
+    module_args:
+      auth: "{{ '{{ auth }}' }}"
+      description: "Project for testing"
+      domain: "{{ default_project_domain_name }}"
+      is_enabled: True
+      name: "{{ item }}"
+      state: present
+    module_extra_vars:
+      auth: "{{ rally_admin_auth }}"
+  run_once: True
+  with_items: "{{ rally_test_projects }}"
+
+- name: Create a user
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.identity_user
+    module_args:
+      auth: "{{ '{{ auth }}' }}"
+      state: present
+      name: "{{ item }}"
+      password: "{{ rally_password }}"
+      domain: "{{ default_user_domain_name }}"
+      default_project: "{{ item }}"
+    module_extra_vars:
+      auth: "{{ rally_admin_auth }}"
+  run_once: True
+  with_items: "{{ rally_test_projects }}"
+
+- name: Grant roles
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: openstack.cloud.role_assignment
+    module_args:
+      auth: "{{ '{{ auth }}' }}"
+      user: "{{ item }}"
+      role: "{{ keystone_default_user_role }}"
+      project: "{{ item }}"
+    module_extra_vars:
+      auth: "{{ rally_admin_auth }}"
+  run_once: True
+  with_items: "{{ rally_test_projects }}"
