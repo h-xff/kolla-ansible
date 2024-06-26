@@ -1,0 +1,24 @@
+Listen {{ api_interface_address }}:{{ rally_listen_port }}
+
+ServerSignature Off
+ServerTokens Prod
+TraceEnable off
+KeepAliveTimeout 60
+
+<VirtualHost {{ api_interface_address }}:{{ rally_listen_port }}>
+    DocumentRoot /var/www/html/reports
+    ErrorLog "/var/log/kolla/rally/rally-webserver-error.log"
+    CustomLog "/var/log/kolla/rally/rally-webserver-access.log" common
+
+    <Directory "/var/www/html/reports/">
+        Options Indexes
+        IndexOptions FancyIndexing NameWidth=* DescriptionWidth=*
+        IndexStyleSheet /css/custom-index-style.css
+        AllowOverride None
+        AuthType Basic
+        AuthName "Restricted Access"
+        AuthUserFile /etc/{% if kolla_base_distro in ['ubuntu', 'debian'] %}apache2{% else %}httpd{% endif %}/.htpasswd
+        Require valid-user
+    </Directory>
+
+</VirtualHost>
