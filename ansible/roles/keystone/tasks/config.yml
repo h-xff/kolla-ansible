@@ -124,6 +124,26 @@
   when:
     - keystone_enable_federation_openid | bool
 
+- name: Copying modOIDC error page template
+  vars:
+    keystone: "{{ keystone_services.keystone }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone/modoidc-error-page.html"
+    mode: "0660"
+  become: true
+  when:
+    - inventory_hostname in groups[keystone.group]
+    - keystone.enabled | bool
+    - keystone_enable_federation_openid | bool
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/keystone/modoidc-error-page.html"
+        - "modoidc-error-page.html.j2"
+      skip: true
+  notify:
+    - Restart keystone container
+
 - name: Copying over wsgi-keystone.conf
   vars:
     service: "{{ keystone_services['keystone'] }}"
