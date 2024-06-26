@@ -1,0 +1,48 @@
+---
+- name: Test
+  hosts: rally
+  tasks:
+
+    - name: Ensure rally_reports_dir is defined
+      assert:
+        that: rally_reports_dir is defined
+        fail_msg: "The required variable rally_reports_dir is not defined. Please pass it via --reportsdir {DIR}."
+
+    - name: Create reports dir
+      file:
+        state: directory
+        mode: 0777
+        path: "{{ rally_reports_dir }}"
+      become: True
+      connection: local
+      delegate_to: localhost
+
+    - name: Run tempest smoke
+      shell: docker exec -t rally bash -c 'kolla-rally-verify-start-and-report-html verify start --concurrency 1 --pattern tempest.api.compute.servers.test_create_server.ServersTestBootFromVolume.test_verify_server_details --detailed 2>/tmp/uuid;'
+      args:
+        executable: /bin/bash
+      run_once: True
+      become: True
+      register: test_result
+      failed_when: false
+
+    - name: "Save HTML report to {{ rally_reports_dir }}/report.html" 
+      copy:
+        content: "{{ test_result.stdout_lines | join('\n') }}"
+        dest: "{{ rally_reports_dir }}/report.html"
+      delegate_to: localhost
+      connection: local
+
+    - name: Check test result and handle accordingly
+      block:
+        - name: Success
+          debug:
+            msg: "Tempest smoke tests completed successfully. Report is saved in {{ rally_reports_dir }}/report.html"
+      when: test_result.rc == 0
+
+    - name: Handle failure if tests failed
+      block:
+        - name: Fail the playbook
+          fail:
+            msg: "Tempest smoke test failed with return code {{ test_result.rc }}. Report is saved in {{ rally_reports_dir }}/report.html"
+      when: test_result.rc != 0
