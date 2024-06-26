@@ -72,6 +72,7 @@
         - enable_venus_{{ enable_venus | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
         - enable_zun_{{ enable_zun | bool }}
+        - enable_rally_{{ enable_rally | bool }}
   tags: always
 
 - name: Apply role prechecks
@@ -170,6 +171,11 @@
             tasks_from: loadbalancer
           tags: glance
           when: enable_glance | bool
+        - include_role:
+            name: rally
+            tasks_from: loadbalancer
+          tags: rally
+          when: enable_rally | bool
         - include_role:
             name: gnocchi
             tasks_from: loadbalancer
@@ -1068,3 +1074,17 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role rally
+  gather_facts: false
+  hosts:
+    - rally
+    - '&enable_rally_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ rally_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: rally,
+        tags: rally }
