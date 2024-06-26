@@ -107,7 +107,7 @@ if [[ $IP_VERSION -eq 6 ]]; then
     SUBNET_CREATE_EXTRA="${SUBNET_CREATE_EXTRA} --ipv6-address-mode dhcpv6-stateful"
 fi
 
-$KOLLA_OPENSTACK_COMMAND network create demo-net
+$KOLLA_OPENSTACK_COMMAND network create --share demo-net
 $KOLLA_OPENSTACK_COMMAND subnet create --ip-version ${IP_VERSION} \
     --subnet-range ${DEMO_NET_CIDR} --network demo-net \
     --gateway ${DEMO_NET_GATEWAY} --dns-nameserver ${DEMO_NET_DNS} \
