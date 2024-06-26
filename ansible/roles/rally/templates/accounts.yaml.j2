@@ -1,0 +1,20 @@
+{% for project in rally_test_projects %}
+- username: {{ project }}
+  tenant_name: {{ project }}
+  password: {{ rally_password }}
+  domain_name: {{ default_project_domain_name }} 
+  roles:
+    - {{ keystone_default_user_role }}
+  resources:
+    network: '{{ project }}-net'
+    router: '{{ project }}-router'
+{% endfor %}
+- username: {{ keystone_admin_user }}
+  password: {{ keystone_admin_password }} 
+  tenant_name: {{ keystone_admin_user }}
+  domain_name: {{ default_project_domain_name }} 
+  roles:
+    - admin
+  resources:
+    network: 'admin-net'
+    router: 'admin-router'
