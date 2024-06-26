@@ -104,6 +104,14 @@ Example for Keycloak shown below:
     keystone_federation_oidc_additional_options:
       OIDCTokenBindingPolicy: disabled
 
+When using OIDC, operators can also use
+``keystone_federation_oidc_error_page_retry_login_delay_milliseconds``
+variable to customize the delay to retry authenticating in the IdP if
+the authentication has timeout. Moreover, it is also possible to
+override the ``OIDCHTMLErrorTemplate`` via the configuration of a
+file at ``{{ node_custom_config }}/keystone/modoidc-error-page.html``.
+
+
 Identity providers configurations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
