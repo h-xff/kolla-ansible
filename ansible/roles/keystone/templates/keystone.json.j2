@@ -67,7 +67,14 @@
             "owner": "{{ apache_user }}:{{ apache_user }}",
             "perm": "0600",
             "merge": true
-        }{% endif %}{% if keystone_copy_certs | bool %},
+        },
+        {
+            "source": "{{ container_config_directory }}/federation/modoidc-error-page.html",
+            "dest": "/var/www/html/modoidc-error-page.html",
+            "owner": "{{ apache_user }}:{{ apache_user }}",
+            "perm": "0600"
+        }
+        {% endif %}{% if keystone_copy_certs | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
             "dest": "/var/lib/kolla/share/ca-certificates",
