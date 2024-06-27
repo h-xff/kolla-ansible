@@ -1,5 +1,8 @@
+{% set rally_apache_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+
 {
-    "command": "sleep infinity",
+    "command": "/usr/sbin/{{ apache_binary }} -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/rally.conf",
@@ -37,6 +40,12 @@
             "owner": "rally",
             "perm": "0600",
             "optional": true
+        },
+        {
+            "source": "{{ container_config_directory }}/rally-webserver.conf",
+            "dest": "/etc/{{ rally_apache_dir }}/rally-webserver.conf",
+            "owner": "rally",
+            "perm": "0600"
         }
     ],
     "permissions": [

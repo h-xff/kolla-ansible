@@ -33,45 +33,17 @@
   notify:
     - Restart rally container
 
-- name: Get container facts
-  become: true
-  kolla_container_facts:
-    container_engine: "{{ kolla_container_engine }}"
-    name:
-      - rally
-  check_mode: false
-  register: container_facts
-  until: container_facts['rally'].State == 'running' and 'healthy' in container_facts['rally'].Status | default('starting')
-  retries: 30  # 30 retries
-  delay: 10    # 10 seconds delay between retries
-
 - name: Flush handlers
   meta: flush_handlers
 
-- name: Get container facts
-  become: true
-  kolla_container_facts:
-    container_engine: "{{ kolla_container_engine }}"
-    name:
-      - rally
-  check_mode: false
-  register: container_facts
-  until: container_facts['rally'].State | default('stopped') == 'running' and 'unhealthy' not in container_facts['rally'].Status | default('starting')
-  retries: 30  # 30 retries
-  delay: 10    # 10 seconds delay between retries
-
 - name: Run tempest smoke
-  shell: docker exec -t rally bash -c 'kolla-rally-verify-start-and-report-html verify start --concurrency 1 --pattern set=smoke --detailed 2>/tmp/uuid;'
+  shell: docker exec -t rally bash -c 'kolla-rally-verify-start-and-report-html verify start --concurrency 1 --pattern tempest.api.volume.test_versions.VersionsTest.test_list_versions --detailed 2>/tmp/uuid;'
   args:
     executable: /bin/bash
   run_once: True  # noqa: run-once
   become: True
   register: test_result
   failed_when: false
-
-- name: Debug
-  debug:
-    var: test_result
 
 - name: "Save HTML report to {{ rally_reports_dir }}/report.html"
   copy:

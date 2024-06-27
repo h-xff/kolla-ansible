@@ -133,10 +133,10 @@
 
 - name: Copying over rally-webserver.conf
   vars:
-    service: "{{ rally_services['rally-webserver'] }}"
+    service: "{{ rally_services['rally'] }}"
   template:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/rally-webserver/rally-webserver.conf"
+    dest: "{{ node_config_directory }}/rally/rally-webserver.conf"
     mode: "0660"
   become: true
   when:
@@ -147,4 +147,4 @@
     - "{{ node_custom_config }}/rally/rally-webserver.conf"
     - "rally-webserver.conf.j2"
   notify:
-    - Restart rally-webserver container
+    - Restart rally container

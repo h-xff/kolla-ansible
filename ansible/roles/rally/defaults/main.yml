@@ -14,6 +14,8 @@ rally_services:
       RALLY_SSH_PORT: "{{ rally_ssh_port }}"
       RALLY_SSH_HOSTS: "{{ rally_host_ips }}"
       RALLY_HOSTS: "{{ groups['rally'] | length }}"
+      RALLY_REPORTS_ADMIN: "{{ rally_reports_admin }}"
+      RALLY_REPORTS_PASS: "{{ rally_reports_password }}"
     haproxy:
       rally:
         enabled: "{{ enable_rally | bool }}"
@@ -36,17 +38,6 @@ rally_services:
     volumes: "{{ rally_ssh_default_volumes }}"
     dimensions: "{{ rally_ssh_dimensions }}"
     healthcheck: "{{ rally_ssh_healthcheck }}"
-  rally-webserver:
-    environment:
-      RALLY_REPORTS_ADMIN: "{{ rally_reports_admin }}"
-      RALLY_REPORTS_PASS: "{{ rally_reports_password }}"
-    container_name: "rally_webserver"
-    group: rally
-    enabled: "{{ enable_rally | bool  }}"
-    image: "{{ rally_webserver_image_full }}"
-    volumes: "{{ rally_webserver_default_volumes }}"
-    dimensions: "{{ rally_webserver_dimensions }}"
-    healthcheck: "{{ rally_webserver_healthcheck }}"
 
 ####################
 # HAProxy
@@ -112,13 +103,8 @@ rally_ssh_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 rally_ssh_tag: "{{ rally_tag }}"
 rally_ssh_image_full: "{{ rally_ssh_image }}:{{ rally_ssh_tag }}"
 
-rally_webserver_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rally-webserver"
-rally_webserver_tag: "{{ rally_tag }}"
-rally_webserver_image_full: "{{ rally_webserver_image }}:{{ rally_webserver_tag }}"
-
 rally_dimensions: "{{ default_container_dimensions }}"
 rally_ssh_dimensions: "{{ default_container_dimensions }}"
-rally_webserver_dimensions: "{{ default_container_dimensions }}"
 
 rally_enable_healthchecks: "{{ enable_container_healthchecks }}"
 rally_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
@@ -132,19 +118,6 @@ rally_healthcheck:
   start_period: "{{ rally_healthcheck_start_period }}"
   test: "{% if rally_enable_healthchecks | bool %}{{ rally_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ rally_healthcheck_timeout }}"
-
-rally_webserver_enable_healthchecks: "{{ enable_container_healthchecks }}"
-rally_webserver_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-rally_webserver_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-rally_webserver_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-rally_webserver_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ rally_reports_admin }}:{{ rally_reports_password }} http://{{ api_interface_address | put_address_in_context('url') }}:{{ rally_listen_port }}"]
-rally_webserver_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
-rally_webserver_healthcheck:
-  interval: "{{ rally_webserver_healthcheck_interval }}"
-  retries: "{{ rally_webserver_healthcheck_retries }}"
-  start_period: "{{ rally_webserver_healthcheck_start_period }}"
-  test: "{% if rally_webserver_enable_healthchecks | bool %}{{ rally_webserver_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ rally_webserver_healthcheck_timeout }}"
 
 rally_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
 rally_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
@@ -172,12 +145,6 @@ rally_ssh_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "rally:/var/lib/rally"
-  - "rally_reports:/var/www/html/reports"
-
-rally_webserver_default_volumes:
-  - "{{ node_config_directory }}/rally-webserver/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "rally_reports:/var/www/html/reports"
 
 rally_extra_volumes: "{{ default_extra_volumes }}"
