@@ -18,6 +18,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a71d5f2_d640219b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-27T10:06:25Z",
+      "side": 1,
+      "message": "Thanks for the review.\nI will implement your comments latter today",
+      "revId": "0cdfd3e5870d35bb4b7daead88c1f37452ed7c8b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e21bf977_5717e48e",
@@ -31,6 +48,30 @@
       "writtenOn": "2024-06-27T08:39:26Z",
       "side": 1,
       "message": "Here I don\u0027t have strong opinion but maybe it can be \"oslo_cache.memcache_pool\" by default and dogpile.cache.redis_sentinel if redis enabled ... But let others also comment.\n\nAlso, i think user should override heat_cache_backend in globals with values \u0027memcached\u0027 and \u0027redis\u0027, template dogpile.cache...or oslo.cache in template.",
+      "range": {
+        "startLine": 253,
+        "startChar": 0,
+        "endLine": 253,
+        "endChar": 46
+      },
+      "revId": "0cdfd3e5870d35bb4b7daead88c1f37452ed7c8b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c013d579_1ddaae87",
+        "filename": "ansible/roles/heat/defaults/main.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-27T10:06:25Z",
+      "side": 1,
+      "message": "I don\u0027t think that\u0027s a good idea. The operator may want to use Redis only for coordination, and for cache use memcached.",
+      "parentUuid": "e21bf977_5717e48e",
       "range": {
         "startLine": 253,
         "startChar": 0,
@@ -77,6 +118,30 @@
       "writtenOn": "2024-06-27T08:39:26Z",
       "side": 1,
       "message": "Is it needed in heat role ? maybe this should go to group_vars/all.yml so it will be usable as redis_port: or similar ?",
+      "range": {
+        "startLine": 255,
+        "startChar": 0,
+        "endLine": 255,
+        "endChar": 106
+      },
+      "revId": "0cdfd3e5870d35bb4b7daead88c1f37452ed7c8b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "323ac0e3_0567cd33",
+        "filename": "ansible/roles/heat/defaults/main.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 255,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-27T10:06:25Z",
+      "side": 1,
+      "message": "I agree we should use generic variables, such as `redis_port`and \u0027redis_sentinel_servers\u0027 in all.yaml. There\u0027s no reason to have these variables per role, as there is only one Redis for all services.",
+      "parentUuid": "9400ce25_f5fcb4a6",
       "range": {
         "startLine": 255,
         "startChar": 0,
@@ -169,6 +234,30 @@
       "writtenOn": "2024-06-27T08:39:26Z",
       "side": 1,
       "message": "check above comment with heat_cache_backend and also heat_cache_memcache_servers can be one common variable with redis ...check above comment also.",
+      "range": {
+        "startLine": 114,
+        "startChar": 0,
+        "endLine": 114,
+        "endChar": 100
+      },
+      "revId": "0cdfd3e5870d35bb4b7daead88c1f37452ed7c8b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8481299d_8f1f20cd",
+        "filename": "ansible/roles/heat/templates/heat.conf.j2",
+        "patchSetId": 6
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-06-27T10:06:25Z",
+      "side": 1,
+      "message": "We should  change `heat_cache_backend` to be something like `kolla_cahce_backend` which would be global for all services, so user may globally set backend for all services. This variable should be introduced in a different patch, because it will be used by other roles as well.\n \nAs for `heat_cache_enabled` we may use similar approach, question is whether we want user to turn cache on/off per service or just globally.",
+      "parentUuid": "c47d56c5_ba4963c5",
       "range": {
         "startLine": 114,
         "startChar": 0,
