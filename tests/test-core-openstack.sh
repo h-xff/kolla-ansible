@@ -470,10 +470,25 @@ function test_internal_dns_integration {
     fi
 }
 
+function test_smoke_rally {
+    . ${KOLLA_ANSIBLE_VENV_PATH}
+    if [[ $HAS_UPGRADE == 'yes' ]]; then
+        if [[ $PHASE == 'deploy' ]]; then
+            # previous, rally don't exist
+            echo "[i] Rally not available in previous release, it will be run in upgrade phase."
+        elif [[ $PHASE == 'upgrade' ]]; then
+            # master, rally exists
+            kolla-ansible -i /etc/kolla/inventory test-smoke --reportsdir /tmp/logs/tempest
+        fi
+    fi
+}
+
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_smoke_rally
     test_neutron_modules
     test_instance_boot
     test_internal_dns_integration
