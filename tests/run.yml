@@ -269,6 +269,7 @@
           - "{{ kolla_ansible_src_dir }}"
           - "ansible-core{{ ansible_core_version_constraint }}"
           - "ara[server]<1.7"
+          - "openstacksdk>=3.0.0"
         virtualenv: "{{ kolla_ansible_venv_path }}"
 
     - name: Install Ansible collections
@@ -441,6 +442,7 @@
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
             PHASE: deploy
             IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
           when: openstack_core_tested
 
         - name: Run test-zun.sh script
@@ -672,6 +674,7 @@
               - "{{ kolla_ansible_src_dir }}"
               - "ansible-core{{ ansible_core_version_constraint }}"
               - "ara<1.0.0"
+              - "openstacksdk>=3.0.0"
             virtualenv: "{{ kolla_ansible_venv_path }}"
           when: is_slurp
 
@@ -749,6 +752,7 @@
             HAS_UPGRADE: 'yes'
             PHASE: upgrade
             IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
           when: openstack_core_tested
 
         - name: Run test-prometheus-opensearch.sh script (post-upgrade)
