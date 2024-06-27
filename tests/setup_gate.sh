@@ -102,9 +102,9 @@ EOF
     python3 -m venv ~/kolla-venv
     source ~/kolla-venv/bin/activate
     if [[ "$CONTAINER_ENGINE" == "docker" ]]; then
-        pip install "${KOLLA_SRC_DIR}" "docker"
+        pip install "${KOLLA_SRC_DIR}" "docker" "openstacksdk>=3.0.0"
     else
-        pip install "${KOLLA_SRC_DIR}" "podman"
+        pip install "${KOLLA_SRC_DIR}" "podman" "openstacksdk>=3.0.0"
     fi
 
     sudo ~/kolla-venv/bin/kolla-build
