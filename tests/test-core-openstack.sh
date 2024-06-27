@@ -470,10 +470,27 @@ function test_internal_dns_integration {
     fi
 }
 
+function test_smoke_rally {
+    if [[ $HAS_UPGRADE == "yes" ]]; then
+        . $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+        kolla-ansible -i /etc/kolla/inventory deploy -t rally -e enable_rally=yes
+        kolla-ansible -i /etc/kolla/inventory test-smoke --reportsdir /tmp/logs/tempest
+        if [[ $PHASE == 'deploy' ]]; then
+            return
+        elif [[ $PHASE == 'upgrade' ]]; then
+            . $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+            kolla-ansible -i /etc/kolla/inventory deploy -t rally -e enable_rally=yes
+            kolla-ansible -i /etc/kolla/inventory test-smoke --reportsdir /tmp/logs/tempest
+        fi
+    fi
+}
+
+
 function test_openstack_logged {
     . /etc/kolla/admin-openrc.sh
     . ~/openstackclient-venv/bin/activate
     test_smoke
+    test_smoke_rally
     test_neutron_modules
     test_instance_boot
     test_internal_dns_integration
