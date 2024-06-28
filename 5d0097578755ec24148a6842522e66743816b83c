@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5936eecd_a6f768b7",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 136,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-06-28T07:40:34Z",
+      "side": 1,
+      "message": "So I guess the reasoning here is that proxysql does it\u0027s own healthcheck of the sql backends[1], so we don\u0027t need this clustercheck, which is currently only used for haproxy backend health monitoring.\n\nHowever, the data from the proxysql backendcheck is only stored in sql itself it seems, while our haproxy backend checks are monitored via prometheus.\n\nFurthermore, by default the integrated prometheus-exporter for proxysql is disabled[2] and I didn\u0027t find any code that enables it in kolla{-ansible}.\n\nSo, I would just like to raise the question if we should maybe enable the prometheus proxysql exporter mechanism in proxysql to not lose the monitoring data about the sql backends.\n\nWhat\u0027s your opinion?\n\n[1]: https://proxysql.com/documentation/backend-monitoring/\n[2]: https://proxysql.com/documentation/prometheus-exporter/",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 136,
+        "endChar": 2
+      },
+      "revId": "5d0097578755ec24148a6842522e66743816b83c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e96ca3fe_246e3e78",
         "filename": "releasenotes/notes/switch-to-proxysql-907c2bc2f2c04de4.yaml",
         "patchSetId": 1
