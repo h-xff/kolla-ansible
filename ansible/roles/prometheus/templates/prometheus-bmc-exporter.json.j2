@@ -1,0 +1,18 @@
+{
+    "command": "/opt/bmc-exporter/bmc_exporter --secrets.static=/etc/prometheus/secrets.yml --web.listen-address={{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_bmc_exporter_port }} {% if prometheus_bmc_exporter_cmdline_extras %} {{ prometheus_bmc_exporter_cmdline_extras }}{% endif %}",
+    "config_files": [
+        {
+            "source": "{{ container_config_directory }}/prometheus-bmc-exporter-secrets.yml",
+            "dest": "/etc/prometheus/secrets.yml",
+            "owner": "prometheus",
+            "perm": "0600"
+        }
+    ],
+    "permissions": [
+        {
+            "path": "/var/log/kolla/prometheus",
+            "owner": "prometheus:kolla",
+            "recurse": true
+        }
+    ]
+}

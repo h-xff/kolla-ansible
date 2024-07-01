@@ -19,6 +19,7 @@
       - prometheus_openstack_exporter
       - prometheus_elasticsearch_exporter
       - prometheus_blackbox_exporter
+      - prometheus_bmc_exporter
       - prometheus_libvirt_exporter
       - prometheus_msteams
   check_mode: false
@@ -170,6 +171,20 @@
     - enable_prometheus_blackbox_exporter | bool
   with_items:
     - "{{ prometheus_blackbox_exporter_port }}"
+
+- name: Checking free ports for Prometheus bmc-exporter
+  wait_for:
+    host: "{{ 'api' | kolla_address }}"
+    port: "{{ item }}"
+    connect_timeout: 1
+    timeout: 1
+    state: stopped
+  when:
+    - container_facts['prometheus_bmc_exporter'] is not defined
+    - inventory_hostname in groups['prometheus-bmc-exporter']
+    - enable_prometheus_bmc_exporter | bool
+  with_items:
+    - "{{ prometheus_bmc_exporter_port }}"
 
 - name: Checking free ports for Prometheus libvirt-exporter
   wait_for:

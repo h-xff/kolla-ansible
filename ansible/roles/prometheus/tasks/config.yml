@@ -212,6 +212,24 @@
   notify:
     - Restart prometheus-blackbox-exporter container
 
+- name: Copying config file for bmc exporter
+  become: true
+  vars:
+    service: "{{ prometheus_services['prometheus-bmc-exporter'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/prometheus-bmc-exporter/secrets.yml"
+    mode: "0660"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/secrets.yml"
+    - "{{ node_custom_config }}/prometheus/secrets.yml"
+    - "{{ role_path }}/templates/secrets.yml.j2"
+  notify:
+    - Restart prometheus-bmc-exporter container
+
 - block:
     - name: Find extra prometheus server config files
       find:
