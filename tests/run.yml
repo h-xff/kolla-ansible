@@ -156,6 +156,7 @@
         - nova
         - bifrost
         - swift
+        - horizon
 
     - name: Generate configuration files
       template:
@@ -198,6 +199,8 @@
         - src: "tests/templates/tenks-deploy-config.yml.j2"
           dest: "{{ ansible_env.HOME }}/tenks.yml"
           when: "{{ scenario == 'ironic' }}"
+        - src: "tests/templates/custom_local_settings"
+          dest: /etc/kolla/config/horizon/custom_local_settings
       when: item.when | default(true)
 
     - block:
