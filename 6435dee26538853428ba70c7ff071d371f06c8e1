@@ -86,6 +86,24 @@
       "message": "And where is that file run? missing import_* in some other playbooks?",
       "revId": "6435dee26538853428ba70c7ff071d371f06c8e1",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3775d49b_b2c2b83d",
+        "filename": "ansible/roles/loadbalancer/tasks/config_validate.yml",
+        "patchSetId": 7
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-10T07:32:12Z",
+      "side": 1,
+      "message": "currently all `config_validate` tasks are only run as a special kolla-ansible command \"validate-config\" (so the naming is reversed which makes searching for it harder).\n\nThis is currently executed in `tests/deploy.sh` line 73:\n\nhttps://opendev.org/openstack/kolla-ansible/src/branch/master/tests/deploy.sh#L73\n\nYou can see the result from this e.g. here:\n\nhttps://zuul.opendev.org/t/openstack/build/d8b62e20fb2f451aa4075bad02a26a72/log/primary/logs/ansible/validate-config\n\nCTRL-F for \"Validating haproxy config files\", we get:\n\n```\nTASK [loadbalancer : Validating haproxy config files] **************************\n[...]\n    \"start\": \"2024-06-27 11:26:15.414573\",\n\n    \"stderr\": \"[WARNING]  (232) : parsing [/etc/haproxy/services.d//horizon.cfg:7] : a \u0027http-request\u0027 rule placed after a \u0027use_backend\u0027 rule will still be processed before.\",\n\n    \"stderr_lines\": [\n\n        \"[WARNING]  (232) : parsing [/etc/haproxy/services.d//horizon.cfg:7] : a \u0027http-request\u0027 rule placed after a \u0027use_backend\u0027 rule will still be processed before.\"\n\n    ],\n\n    \"stdout\": \"Warnings were found.\\nConfiguration file is valid\",\n\n    \"stdout_lines\": [\n\n        \"Warnings were found.\",\n\n        \"Configuration file is valid\"\n\n    ]\n```\n\nNotice, that the check succeeds, even if we have warnings, it only fails when hard errors are present, which is exactly what we want imho.\n\nI agree it would be nicer to use standard ansible mechanics for this task (so call it via an explicit task instead of arcane bash commands, but I wanted to keep it in line with current config_validate tasks of other plays.\n\nAlso it\u0027s necessary to call this relatively late, because all configs need to be finally rendered before validation can take place.\n\nIn an ideal world, I would like to have a separate CI job that doesn\u0027t need to spin up a complete openstack env, just to validate the configuration, but I guess that is outside the scope of this change.\n\nMarking this as resolved for now.\n\nHTH",
+      "parentUuid": "76d6bfa3_ea6b4b33",
+      "revId": "6435dee26538853428ba70c7ff071d371f06c8e1",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
