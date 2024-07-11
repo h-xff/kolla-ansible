@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b869d53_fb110d38",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 23
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-11T08:25:54Z",
+      "side": 1,
+      "message": "needs some work on the logic around service-cert-copy, see my comment for details where it fails.",
+      "revId": "21de08733a93ad85b18abf3652fa170f718635dd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6bed2130_7c7347f6",
+        "filename": "ansible/roles/loadbalancer/tasks/copy-certs.yml",
+        "patchSetId": 23
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-11T08:25:54Z",
+      "side": 1,
+      "message": "this fails in job kolla-ansible-ubuntu-cells (non-voting) with a POST_FAILURE: https://zuul.opendev.org/t/openstack/build/df8c4a59eb1f42cbbce65ad7a4330a8e/log/primary/logs/ansible/deploy\n\nwith:\n\n```\n\nTASK [service-cert-copy : loadbalancer | Copying over backend internal TLS certificate] ***\n\ntask path: /home/zuul/kolla-ansible-venv/share/kolla-ansible/ansible/roles/service-cert-copy/tasks/main.yml:14\n\nWednesday 10 July 2024  12:52:34 +0000 (0:00:00.257)       0:00:46.307 ******** \n\nfatal: [primary]: FAILED! \u003d\u003e {\n\n    \"msg\": \"An unhandled exception occurred while templating \u0027{{ lookup(\u0027first_found\u0027, certs) }}\u0027. Error was a \u003cclass \u0027ansible.errors.AnsibleLookupError\u0027\u003e, original message: No file was found when using first_found.\"\n\n}\n\nfatal: [secondary1]: FAILED! \u003d\u003e {\n\n    \"msg\": \"An unhandled exception occurred while templating \u0027{{ lookup(\u0027first_found\u0027, certs) }}\u0027. Error was a \u003cclass \u0027ansible.errors.AnsibleLookupError\u0027\u003e, original message: No file was found when using first_found.\"\n\n}\n\nfatal: [secondary2]: FAILED! \u003d\u003e {\n\n    \"msg\": \"An unhandled exception occurred while templating \u0027{{ lookup(\u0027first_found\u0027, certs) }}\u0027. Error was a \u003cclass \u0027ansible.errors.AnsibleLookupError\u0027\u003e, original message: No file was found when using first_found.\"\n\n}\n```\n\nthe corresponding code from the service-cert-copy role is:\n\n```\n- name: \"{{ project_name }} | Copying over backend internal TLS certificate\"\n  vars:\n    certs:\n      - \"{{ kolla_certificates_dir }}/{{ inventory_hostname }}/{{ project_name }}-cert.pem\"\n      - \"{{ kolla_certificates_dir }}/{{ inventory_hostname }}-cert.pem\"\n      - \"{{ kolla_certificates_dir }}/{{ project_name }}-cert.pem\"\n      - \"{{ kolla_tls_backend_cert }}\"\n    backend_tls_cert: \"{{ lookup(\u0027first_found\u0027, certs) }}\"\n  copy:\n    src: \"{{ backend_tls_cert }}\"\n    dest: \"{{ node_config_directory }}/{{ item.key }}/{{ project_name }}-cert.pem\"\n    mode: \"0644\"\n  become: true\n  with_dict: \"{{ project_services | select_services_enabled_and_mapped_to_host }}\"\n  notify:\n    - \"Restart {{ item.key }} container\"\n```",
+      "range": {
+        "startLine": 8,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 1
+      },
+      "revId": "21de08733a93ad85b18abf3652fa170f718635dd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
