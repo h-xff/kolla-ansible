@@ -33,6 +33,110 @@
       "message": "Well it looks like the code-part of this is ready for review. However, I am failing linter tests because bandit is not happy. Not sure how to approach that. As advised, I took inspiration from kayobe and they use `subprocess`, which bandit seems to not like.\n\nkolla-ansible-rocky9-magnum keeps failing, but there hasn\u0027t been a successful run since 2024/07/03 so I am not sure if this is a me problem.\n\nARM64 pipeline keeps failing because of OSError, but there I am not sure why, but it also look unrelated.",
       "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29ba23d8_5e3702ec",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-15T12:20:39Z",
+      "side": 1,
+      "message": "regarding the bandit warning I\u0027m currently unhappy with how the helper functions work, I _think_ this could be fixed, given the code description. I\u0027ll comment specifics on the actual code.",
+      "parentUuid": "16836fba_9158be85",
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a25000e_e4001c13",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-15T12:20:39Z",
+      "side": 1,
+      "message": "I\u0027m still looking into the code, but there are some things that can already get fixed I think, so I wanted to publish some comments now.",
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4740c0d_d3cfc8d7",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-15T12:20:39Z",
+      "side": 1,
+      "message": "this is contradicting itself - which also results in the bandit complaints:\n\nthe function name and the docstring imply, that only a single command is run, however what actually happens is that we run arbitrary lists of strings.\n\nI need to review the code more to get a grasp of the intent, so if we really want to run an arbitrary number of chained commands at the same time via a single function call or if we only use this to pass arbitrary arguments to one command.\n\nif we want to do the latter I would suggest that we should split the variables at least up into `cmd: str` and `args: list`.",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 165,
+        "endChar": 34
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c94caf8_86b4ba2b",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-15T12:20:39Z",
+      "side": 1,
+      "message": "this is not necessary, there is already a `subprocess` builtin for this, see:\n\nhttps://docs.python.org/3/library/subprocess.html#subprocess.DEVNULL\n\nit\u0027s even suggested in the `check_call` documentation to just use that: https://docs.python.org/3/library/subprocess.html#subprocess.check_call\n\n\u003e To suppress stdout or stderr, supply a value of DEVNULL.",
+      "range": {
+        "startLine": 168,
+        "startChar": 8,
+        "endLine": 170,
+        "endChar": 38
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a945fb42_eaeefa66",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-15T12:20:39Z",
+      "side": 1,
+      "message": "This function does not do what the docstring says it will do.\n\nWhy do we return the value if value is not of type string? shouldn\u0027t we throw an error instead? The caller will assume they get an escaped string, but we don\u0027t return an escaped string for some cases. This is dangerous.\n\nAlso, the replace function does not seem correct to me, tested locally:\n\n```\n\u003e\u003e\u003e my_string\u003d\"T\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\"\n\u003e\u003e\u003e print(my_string)\nT\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\n\u003e\u003e\u003e print(\"\u0027\" + my_string.replace(\"\u0027\", \"\u0027\\\\\u0027\u0027\") + \"\u0027\")\n\u0027T\u0027\\\u0027\u0027is is my \u0027\\\u0027\u0027\u0027\\\u0027\u0027awful\u0027\\\u0027\u0027\u0027\\\u0027\u0027 teststring\u0027\n```\n\nI\u0027d suggest the following instead:\n\n\n```suggestion\ndef quote_and_escape(value):\n    \"\"\"Quote and escape a string.\n\n    Adds enclosing single quotes to the string passed, and escapes single\n    quotes within the string using backslashes. This is useful for passing\n    \u0027extra vars\u0027 to Ansible. Without this, Ansible only uses the part of the\n    string up to the first whitespace.\n\n    :param value: the string to quote and escape.\n    :returns: the quoted and escaped string.\n    \"\"\"\n    if not isinstance(value, str):\n        return value\n    escaped_input \u003d value.replace(\"\u0027\", \"\\\\\u0027\")\n    quoted_and_escaped_input \u003d f\"\u0027{escaped_input}\u0027\"\n    return quoted_and_escaped_input\n```\n\nThis seems to be more correct in my short local testing:\n\n```\n\u003e\u003e\u003e my_string\u003d\"T\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\"\n\u003e\u003e\u003e print(my_string)\nT\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\n\u003e\u003e\u003e escaped_input \u003d my_string.replace(\"\u0027\", \"\\\\\u0027\")\n\u003e\u003e\u003e quoted_and_escaped_input \u003d f\"\u0027{escaped_input}\u0027\"\n\u003e\u003e\u003e print(quoted_and_escaped_input)\n\u0027T\\\u0027is is my \\\u0027\\\u0027awful\\\u0027\\\u0027 teststring\u0027\n```\n\nYou can of course reduce the number of helper variables, I just used these for better readability.",
+      "range": {
+        "startLine": 178,
+        "startChar": 0,
+        "endLine": 191,
+        "endChar": 50
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
