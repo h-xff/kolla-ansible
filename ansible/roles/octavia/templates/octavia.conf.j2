@@ -123,6 +123,9 @@ rpc_thread_pool_size = 2
 transport_url = {{ notify_transport_url }}
 
 [oslo_messaging_rabbit]
+{% if om_enable_queue_manager | bool %}
+use_queue_manager = True
+{% endif %}
 heartbeat_in_pthread = {{ service_name == 'octavia-api' }}
 {% if om_enable_rabbitmq_tls | bool %}
 ssl = true
@@ -164,5 +167,7 @@ jobboard_backend_port = "{{ redis_port }}"
 jobboard_backend_hosts = {% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}{% if not loop.last %},{% endif %}{% endfor %}
 {% endif %}
 
+{% if om_enable_queue_manager | bool %}
 [oslo_concurrency]
 lock_path = /var/lib/octavia/tmp
+{% endif %}

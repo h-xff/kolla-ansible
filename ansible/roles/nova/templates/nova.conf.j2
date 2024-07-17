@@ -54,8 +54,10 @@ workers = {{ nova_superconductor_workers }}
 [oslo_middleware]
 enable_proxy_headers_parsing = True
 
+{% if om_enable_queue_manager | bool %}
 [oslo_concurrency]
 lock_path = /var/lib/nova/tmp
+{% endif %}
 
 [glance]
 cafile = {{ openstack_cacert }}
@@ -141,6 +143,9 @@ driver = noop
 {% endif %}
 
 [oslo_messaging_rabbit]
+{% if om_enable_queue_manager | bool %}
+use_queue_manager = True
+{% endif %}
 heartbeat_in_pthread = {{ service_name == 'nova-api' }}
 {% if om_enable_rabbitmq_tls | bool %}
 ssl = true
