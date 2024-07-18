@@ -16,6 +16,46 @@
       "message": "wow, actually managed to review all this in detail for now.\n\nI have some comments, see below, because I guess search and replace was a little overeager, as I think there are some special cases where we might want to not start certain tasks when config action runs. But please see the specific comments.\n\nThanks",
       "revId": "0ce9da2f00f763ca603928f7fdcb605eaa05264f",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1bd150f_1040fa15",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T06:55:10Z",
+      "side": 1,
+      "message": "If kolla_copy_ca_into_containers is enabled, k-a uses service-cert-copy which notifies handlers to restart the containers and since this patch removes the when statement from handlers, the handleres are actually called.\n\nThis is why tests are currectly failing. \n\nHowever, since the folder containing extra CA certificates is not part of any services\u0027 config.json check-containers can\u0027t detect if files in the fodler changes.",
+      "revId": "0ce9da2f00f763ca603928f7fdcb605eaa05264f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9f4f265_ac5963aa",
+        "filename": "ansible/roles/etcd/tasks/config.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T06:55:10Z",
+      "side": 1,
+      "message": "There is a problem with the role service-cert-copy. When `kolla_copy_ca_into_containers:` is enabled, it copies files into the container to install in a trust store. Since these files are not present inside config.json´ of a service, check-containers won\u0027t be able to detect this change and won\u0027t restart the container when CA files are updated. \n\nThis is why Zuul is failing right now.\n\nSee https://docs.openstack.org/kolla-ansible/latest/admin/tls.html#adding-ca-certificates-to-the-service-containers",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 28,
+        "endChar": 28
+      },
+      "revId": "0ce9da2f00f763ca603928f7fdcb605eaa05264f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
