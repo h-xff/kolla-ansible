@@ -45,7 +45,7 @@ options:
       - The action to perform
     required: True
     type: str
-author: Jeffrey Zhang
+author: Jeffrey Zhang and Ivan Halomi
 '''
 
 EXAMPLES = '''
@@ -72,6 +72,11 @@ EXAMPLES = '''
           - glance_api
           - glance_registry
         action: get_volumes
+
+    - name: Get container names
+      kolla_container_facts:
+        container_engine: docker
+        action: get_container_names
 '''
 
 
@@ -110,6 +115,14 @@ class ContainerFactsWorker():
             self.module.fail_json(msg="No such container: {}".format(name))
         else:
             self.module.exit_json(**info['State'])
+
+    def get_container_names(self):
+        names = []
+        for container in self.client.containers.list(all=True,
+                                                     ignore_removed=True):
+            names.append(container.name)
+        self.result['container_names'] = names
+        return names
 
     def get_containers(self):
         self.result['_containers'] = []
@@ -187,6 +200,7 @@ def main():
                     choices=['get_containers',
                              'get_container_env',
                              'get_container_state',
+                             'get_container_names',
                              'get_volumes']),
     )
 
