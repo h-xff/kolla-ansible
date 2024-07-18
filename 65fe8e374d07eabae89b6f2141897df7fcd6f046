@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1856e8c_8cdc2ae8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-07-18T10:09:55Z",
+      "side": 1,
+      "message": "Thanks Dawud - this fixes a widespread issue. I have some minor comments.",
+      "revId": "65fe8e374d07eabae89b6f2141897df7fcd6f046",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17fb04d1_b1237274",
+        "filename": "ansible/roles/common/templates/conf/output/00-local.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-07-18T10:09:55Z",
+      "side": 1,
+      "message": "It would be helpful to extract this as a variable, and put a comment next to it, explaining why it is set to 20MB. Otherwise, it requires some effort to figure out why 20MB is a valid setting.\n\nSomething like:\n\nWe need to ensure that the bulk_message_request_threshold is set below the default maximum content length for the OpenSearch bulk API (100MB). By default the bulk_message_request_threshold is unlimited [1], which can lead to large payloads being sent and subsequently rejected by the OpenSearch API.\n\n[1] https://github.com/fluent/fluent-plugin-opensearch?tab\u003dreadme-ov-file#bulk_message_request_threshold",
+      "revId": "65fe8e374d07eabae89b6f2141897df7fcd6f046",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbabb10d_42fa200e",
+        "filename": "ansible/roles/common/templates/conf/output/00-local.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-07-18T10:09:55Z",
+      "side": 1,
+      "message": "I\u0027m curious if this is required - as I understand it relates to the size of the file buffer chunks as written to disk. Does it need to be below the bulk_message_request_threshold? What was the reason to change it from the default of 256MB?",
+      "revId": "65fe8e374d07eabae89b6f2141897df7fcd6f046",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
