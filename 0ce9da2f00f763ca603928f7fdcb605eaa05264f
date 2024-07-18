@@ -91,6 +91,30 @@
       },
       "revId": "0ce9da2f00f763ca603928f7fdcb605eaa05264f",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "743177ce_ab21238c",
+        "filename": "ansible/roles/etcd/tasks/config.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T07:59:14Z",
+      "side": 1,
+      "message": "My idea would be to add that folder into config.json.j2 and that would make the container setup copy all of these files into some intermediary location. Like this:\n    \n    {% if kolla_copy_ca_into_containers | bool %},\n    {\n        \"source\": \"{{ container_config_directory }}/ca-certificates\",\n        \"dest\": \"/some/location\",\n        \"owner\": \"some_owner\",\n        \"perm\": \"0600\"\n    }{% endif %}\n    \n \nFrom that /some/location, this script could work it\u0027s magic. \n\nhttps://github.com/openstack/kolla/blob/f63594bdc1dc429c4601bfe818ad5c7893a93f3e/docker/base/copy_cacerts.sh#L15 \n\nWhat do you think about this approach? Or perhaps would could replace the script and integrate this functionality into the kolla_set_configs script directly? :)",
+      "parentUuid": "c9f4f265_ac5963aa",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 28,
+        "endChar": 28
+      },
+      "revId": "0ce9da2f00f763ca603928f7fdcb605eaa05264f",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
