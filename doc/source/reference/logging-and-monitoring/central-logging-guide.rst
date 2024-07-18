@@ -243,7 +243,8 @@ or to modify the tags to conform to a log format that differs from the one
 defined by kolla-ansible.
 
 Configuration of custom fluentd filters is possible by placing filter
-configuration files in ``/etc/kolla/config/fluentd/filter/*.conf`` on the
+configuration files in ``/etc/kolla/config/fluentd/filter/*.conf`` or
+``/etc/kolla/config/fluentd/{{ inventory_hostname}}/filter/*.conf`` on the
 control host.
 
 Custom log formatting
@@ -254,7 +255,8 @@ forwarding them. For example, the JSON formatter plugin can be used to convert
 an event to JSON.
 
 Configuration of custom fluentd formatting is possible by placing filter
-configuration files in ``/etc/kolla/config/fluentd/format/*.conf`` on the
+configuration files in ``/etc/kolla/config/fluentd/format/*.conf`` or
+``/etc/kolla/config/fluentd/{{ inventory_hostname}}/format/*.conf`` on the
 control host.
 
 Custom log forwarding
@@ -264,7 +266,8 @@ In some scenarios it may be useful to forward logs to a logging service other
 than elasticsearch.  This can be done by configuring custom fluentd outputs.
 
 Configuration of custom fluentd outputs is possible by placing output
-configuration files in ``/etc/kolla/config/fluentd/output/*.conf`` on the
+configuration files in ``/etc/kolla/config/fluentd/output/*.conf`` or
+``/etc/kolla/config/fluentd/{{ inventory_hostname}}/output/*.conf`` on the
 control host.
 
 Custom log inputs
@@ -274,7 +277,8 @@ In some scenarios it may be useful to input logs from other services, e.g.
 network equipment. This can be done by configuring custom fluentd inputs.
 
 Configuration of custom fluentd inputs is possible by placing input
-configuration files in ``/etc/kolla/config/fluentd/input/*.conf`` on the
+configuration files in ``/etc/kolla/config/fluentd/input/*.conf`` or
+``/etc/kolla/config/fluentd/{{ inventory_hostname}}/input/*.conf`` on the
 control host.
 
 Systemd Logs
