@@ -103,8 +103,10 @@
 
 - name: Find custom fluentd input config files
   find:
-    path: "{{ node_custom_config }}/fluentd/input"
-    pattern: "*.conf"
+    paths:
+      - "{{ node_custom_config }}/fluentd/input"
+      - "{{ node_custom_config }}/fluentd/{{ inventory_hostname }}/input"
+    patterns: "*.conf"
   run_once: True
   register: find_custom_fluentd_inputs
   delegate_to: localhost
@@ -112,8 +114,10 @@
 
 - name: Find custom fluentd filter config files
   find:
-    path: "{{ node_custom_config }}/fluentd/filter"
-    pattern: "*.conf"
+    paths:
+      - "{{ node_custom_config }}/fluentd/filter"
+      - "{{ node_custom_config }}/fluentd/{{ inventory_hostname }}/filter"
+    patterns: "*.conf"
   run_once: True
   register: find_custom_fluentd_filters
   delegate_to: localhost
@@ -121,8 +125,10 @@
 
 - name: Find custom fluentd format config files
   find:
-    path: "{{ node_custom_config }}/fluentd/format"
-    pattern: "*.conf"
+    paths:
+      - "{{ node_custom_config }}/fluentd/format"
+      - "{{ node_custom_config }}/fluentd/{{ inventory_hostname }}/format"
+    patterns: "*.conf"
   run_once: True
   register: find_custom_fluentd_formats
   delegate_to: localhost
@@ -130,8 +136,10 @@
 
 - name: Find custom fluentd output config files
   find:
-    path: "{{ node_custom_config }}/fluentd/output"
-    pattern: "*.conf"
+    paths:
+      - "{{ node_custom_config }}/fluentd/output"
+      - "{{ node_custom_config }}/fluentd/{{ inventory_hostname }}/output"
+    patterns: "*.conf"
   run_once: True
   register: find_custom_fluentd_outputs
   delegate_to: localhost
