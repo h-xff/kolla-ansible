@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e293544a_e94b4438",
+        "filename": "ansible/roles/etcd/handlers/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T07:29:27Z",
+      "side": 0,
+      "message": "Since `Restart etcd container` notifier was removed from config.yml, this handler shouldn\u0027t be called during config. The other handler names it is listening to are from bootstrap.yml, restart_services.yml and lookup_cluster.yml",
+      "parentUuid": "6e136f26_a097be71",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 2
+      },
+      "revId": "362cf2bbe324b16d7a7f63db4dac7026d70c567e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f157eace_1172c3d6",
         "filename": "ansible/roles/grafana/handlers/main.yml",
         "patchSetId": 10
@@ -37,6 +61,30 @@
       "writtenOn": "2024-07-17T15:36:26Z",
       "side": 0,
       "message": "this wait\u0027s for the grafana node to start and is not a simple `recreate_or_restart_container` action. During \"config\" phase this task might hang until max retries and then fail, if grafana is not started. Not sure if this is salvaged by `listen: Restart grafana container`",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 36,
+        "endChar": 2
+      },
+      "revId": "362cf2bbe324b16d7a7f63db4dac7026d70c567e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33a79568_4e96d40a",
+        "filename": "ansible/roles/grafana/handlers/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T07:29:27Z",
+      "side": 0,
+      "message": "I\u0027m not sure I follow. This handler also won\u0027t get called during the config phase, so it shouldn\u0027t interfere with it. It will be called by `check-containers` role/task during deployment, reconfigure or other tasks that import this role.",
+      "parentUuid": "f157eace_1172c3d6",
       "range": {
         "startLine": 36,
         "startChar": 0,
@@ -83,6 +131,30 @@
       "writtenOn": "2024-07-17T15:36:26Z",
       "side": 0,
       "message": "I\u0027m not sure about this, this might fail during configure phase, no? then again it has set `ignore_missing`. This is different from most of the other instances as containers are explicitly stopped here, not restarted.\n\nI _think_ it might be not problematic, but as I\u0027m not 100% sure I\u0027ll leave a comment for others to judge.",
+      "range": {
+        "startLine": 69,
+        "startChar": 0,
+        "endLine": 69,
+        "endChar": 2
+      },
+      "revId": "362cf2bbe324b16d7a7f63db4dac7026d70c567e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4f805e3_e0d9f856",
+        "filename": "ansible/roles/loadbalancer/handlers/main.yml",
+        "patchSetId": 10
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-18T07:29:27Z",
+      "side": 0,
+      "message": "Similar as the previous comment. These handlers should not get called at all during config.\n\nBut I think the bigger problem here could be that this look exactly like the place where this might work only because of the ansible quirk. Since now only the *truly* changed containers restart, it might cause some problems with the restart dance.\n\nBut since the multinode tests are not failing, do you think that any of these two problems could be a real problem?",
+      "parentUuid": "2f5af341_3461f77e",
       "range": {
         "startLine": 69,
         "startChar": 0,
