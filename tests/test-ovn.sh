@@ -123,9 +123,40 @@ function test_octavia {
     openstack server delete --wait lb_member
 }
 
+function test_ovn_vpnaas {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    echo "Testing OVN VPNaaS"
+
+    # Source VPN script
+    . ../tools/init-vpn
+
+    setup
+
+    # Ensure the connection between the two sites is up
+    attempts=6
+    for attempt in $(seq 1 ${attempts}); do
+        sleep 10
+        STATUS_WEST=$(openstack vpn ipsec site connection show -f value -c status conn_west)
+        STATUS_EAST=$(openstack vpn ipsec site connection show -f value -c status conn_east)
+
+        if [[ "$STATUS_WEST" == "ACTIVE" && "$STATUS_EAST" == "ACTIVE" ]]; then
+            break;
+        fi
+
+        if [[ $attempt -eq ${attempts} ]]; then
+            echo "VPN not connected after ${attempts} attempts"
+            return 1
+        fi
+    done
+
+    cleanup
+}
+
 function test_ovn_logged {
     test_ovn
     test_octavia
+    test_ovn_vpnaas
 }
 
 function test_ovn_setup {
