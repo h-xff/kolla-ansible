@@ -123,9 +123,86 @@ function test_octavia {
     openstack server delete --wait lb_member
 }
 
+function test_ovn_vpnaas {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    echo "Testing OVN VPNaaS"
+
+    WEST_SUBNET='192.168.10.0/24'
+    EAST_SUBNET='192.168.20.0/24'
+
+    function setup_site(){
+        local site_name=$1
+        local cidr=$2
+        openstack network create "net_${site_name}"
+        openstack subnet create --network "net_${site_name}" --subnet-range "$cidr" "subnet_${site_name}"
+        openstack router create --external-gateway public1 "router_${site_name}"
+        openstack router add subnet "router_${site_name}" "subnet_${site_name}"
+        openstack vpn service create "vpn_${site_name}" --router "router_${site_name}"
+        openstack vpn endpoint group create "${site_name}-local-epg" --type subnet --value "subnet_${site_name}"
+    }
+
+    function clean_site(){
+        local site_name=$1
+        openstack vpn ipsec site connection delete "conn_${site_name}"
+        openstack vpn service delete "vpn_${site_name}"
+        openstack vpn endpoint group delete "${site_name}-local-epg"
+        openstack router remove subnet "router_${site_name}" "subnet_${site_name}"
+        openstack router unset --external-gateway "router_${site_name}"
+        openstack router delete "router_${site_name}"
+        openstack subnet delete "subnet_${site_name}"
+        openstack network delete "net_${site_name}"
+    }
+
+    # Setup VPN
+    openstack vpn ike policy create ikepolicy --ike-version v2 --auth-algorithm sha256 --encryption-algorithm aes-256 --pfs group14
+    openstack vpn ipsec policy create ipsecpolicy --auth-algorithm sha256 --encryption-algorithm aes-256 --pfs group14
+
+    setup_site west $WEST_SUBNET
+    openstack vpn endpoint group create west-peer-epg --type cidr --value $EAST_SUBNET
+    WEST_IP=$(openstack vpn service show -f value -c ext_v4_ip vpn_west)
+
+    setup_site east $EAST_SUBNET
+    openstack vpn endpoint group create east-peer-epg --type cidr --value $WEST_SUBNET
+    EAST_IP=$(openstack vpn service show -f value -c ext_v4_ip vpn_east)
+
+    openstack vpn ipsec site connection create conn_east --vpnservice vpn_east --ikepolicy ikepolicy \
+      --ipsecpolicy ipsecpolicy --local-endpoint-group east-local-epg --peer-address "$WEST_IP" \
+      --peer-id "$WEST_IP" --peer-endpoint-group east-peer-epg --psk secret
+
+    openstack vpn ipsec site connection create conn_west --vpnservice vpn_west --ikepolicy ikepolicy \
+      --ipsecpolicy ipsecpolicy --local-endpoint-group west-local-epg --peer-address "$EAST_IP" \
+      --peer-id "$EAST_IP" --peer-endpoint-group west-peer-epg --psk secret
+
+    # Ensure the connection between the two sites is up
+    attempts=6
+    for attempt in $(seq 1 ${attempts}); do
+        sleep 10
+        STATUS_WEST=$(openstack vpn ipsec site connection show -f value -c status conn_west)
+        STATUS_EAST=$(openstack vpn ipsec site connection show -f value -c status conn_east)
+
+        if [[ "$STATUS_WEST" == "ACTIVE" && "$STATUS_EAST" == "ACTIVE" ]]; then
+            break;
+        fi
+
+        if [[ $attempt -eq ${attempts} ]]; then
+            echo "VPN not connected after ${attempts} attempts"
+            return 1
+        fi
+    done
+
+    clean_site west
+    clean_site east
+    openstack vpn endpoint group delete west-peer-epg
+    openstack vpn endpoint group delete east-peer-epg
+    openstack vpn ike policy delete ikepolicy
+    openstack vpn ipsec policy delete ipsecpolicy
+}
+
 function test_ovn_logged {
     test_ovn
     test_octavia
+    test_ovn_vpnaas
 }
 
 function test_ovn_setup {
