@@ -53,7 +53,8 @@ AVAILABLE_REGIONS = [
 {% endif %}
 
 OPENSTACK_HOST = "{{ kolla_internal_fqdn }}"
-OPENSTACK_KEYSTONE_URL = "{{ horizon_keystone_url }}"
+# NOTE(fprzewozn): Without v3 suffix password change operation does not work
+OPENSTACK_KEYSTONE_URL = "{{ horizon_keystone_url }}/v3"
 OPENSTACK_KEYSTONE_DEFAULT_ROLE = "{{ keystone_default_user_role }}"
 
 {% if enable_keystone_federation | bool %}
