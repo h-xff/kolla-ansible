@@ -95,6 +95,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "eb4684fe_64b62018",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-19T07:15:30Z",
+      "side": 1,
+      "message": "I\u0027ve split the command and args as you suggested and even added override of the kwargs variable, so that `shell` couldn\u0027t be set to true. However, this did not get rid of the bandit warning.\n\nI thought that bandit is \"not that smart\" and was complaining just because it saw me using those function, no?",
+      "parentUuid": "f4740c0d_d3cfc8d7",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 165,
+        "endChar": 34
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c94caf8_86b4ba2b",
         "filename": "kolla_ansible/utils.py",
         "patchSetId": 9
@@ -106,6 +130,30 @@
       "writtenOn": "2024-07-15T12:20:39Z",
       "side": 1,
       "message": "this is not necessary, there is already a `subprocess` builtin for this, see:\n\nhttps://docs.python.org/3/library/subprocess.html#subprocess.DEVNULL\n\nit\u0027s even suggested in the `check_call` documentation to just use that: https://docs.python.org/3/library/subprocess.html#subprocess.check_call\n\n\u003e To suppress stdout or stderr, supply a value of DEVNULL.",
+      "range": {
+        "startLine": 168,
+        "startChar": 8,
+        "endLine": 170,
+        "endChar": 38
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "81c2b729_0bba19e6",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-19T07:15:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2c94caf8_86b4ba2b",
       "range": {
         "startLine": 168,
         "startChar": 8,
@@ -129,6 +177,30 @@
       "writtenOn": "2024-07-15T12:20:39Z",
       "side": 1,
       "message": "This function does not do what the docstring says it will do.\n\nWhy do we return the value if value is not of type string? shouldn\u0027t we throw an error instead? The caller will assume they get an escaped string, but we don\u0027t return an escaped string for some cases. This is dangerous.\n\nAlso, the replace function does not seem correct to me, tested locally:\n\n```\n\u003e\u003e\u003e my_string\u003d\"T\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\"\n\u003e\u003e\u003e print(my_string)\nT\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\n\u003e\u003e\u003e print(\"\u0027\" + my_string.replace(\"\u0027\", \"\u0027\\\\\u0027\u0027\") + \"\u0027\")\n\u0027T\u0027\\\u0027\u0027is is my \u0027\\\u0027\u0027\u0027\\\u0027\u0027awful\u0027\\\u0027\u0027\u0027\\\u0027\u0027 teststring\u0027\n```\n\nI\u0027d suggest the following instead:\n\n\n```suggestion\ndef quote_and_escape(value):\n    \"\"\"Quote and escape a string.\n\n    Adds enclosing single quotes to the string passed, and escapes single\n    quotes within the string using backslashes. This is useful for passing\n    \u0027extra vars\u0027 to Ansible. Without this, Ansible only uses the part of the\n    string up to the first whitespace.\n\n    :param value: the string to quote and escape.\n    :returns: the quoted and escaped string.\n    \"\"\"\n    if not isinstance(value, str):\n        return value\n    escaped_input \u003d value.replace(\"\u0027\", \"\\\\\u0027\")\n    quoted_and_escaped_input \u003d f\"\u0027{escaped_input}\u0027\"\n    return quoted_and_escaped_input\n```\n\nThis seems to be more correct in my short local testing:\n\n```\n\u003e\u003e\u003e my_string\u003d\"T\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\"\n\u003e\u003e\u003e print(my_string)\nT\u0027is is my \u0027\u0027awful\u0027\u0027 teststring\n\u003e\u003e\u003e escaped_input \u003d my_string.replace(\"\u0027\", \"\\\\\u0027\")\n\u003e\u003e\u003e quoted_and_escaped_input \u003d f\"\u0027{escaped_input}\u0027\"\n\u003e\u003e\u003e print(quoted_and_escaped_input)\n\u0027T\\\u0027is is my \\\u0027\\\u0027awful\\\u0027\\\u0027 teststring\u0027\n```\n\nYou can of course reduce the number of helper variables, I just used these for better readability.",
+      "range": {
+        "startLine": 178,
+        "startChar": 0,
+        "endLine": 191,
+        "endChar": 50
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c681220a_9cb12d6c",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-07-19T07:15:30Z",
+      "side": 1,
+      "message": "My apologies. This one function slipped my attention. This was included from the original kayobe-cli project. See the links where it is used. But since k-a is not that demanding in the extra_vars space, I decided not to use it. But I forgot to remove it. :/\n\nhttps://github.com/search?q\u003drepo%3Aopenstack%2Fkayobe%20quote_and_escape\u0026type\u003dcode",
+      "parentUuid": "a945fb42_eaeefa66",
       "range": {
         "startLine": 178,
         "startChar": 0,
