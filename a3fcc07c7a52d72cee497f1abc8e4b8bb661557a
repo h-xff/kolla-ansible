@@ -16,6 +16,24 @@
       "message": "Not saying this is not the right fix, but can you rework this functionality in master so that we stop getting those ips via DHCP, but statically - and this is not an issue anymore?",
       "revId": "a3fcc07c7a52d72cee497f1abc8e4b8bb661557a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e5857f2_3971396a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32688
+      },
+      "writtenOn": "2024-07-22T10:23:30Z",
+      "side": 1,
+      "message": "Hi,\nit\u0027s not actually clear how to do it statically in the best way. To config this interface statically we have to put somewhere network config, which could depends on \n - linux distro (Debian, Ubuntu or RH-based)\n - in case debian - it will be debian network config\n - in case of ubuntu - netplan\n - in case of RH-based - NM is used or network-scripts\n\nAnother way I\u0027ve thought about - systemd-networkd. But again - it could be not at all linux distros\n\nWhat we can do? Just change current systemd unit file not to start dhcp, but to execute \"ip a a \u003cip_address\u003e o-hm0\", but it looks like hard-code, and actually not better then current dhcp, as for me, because:\n- anyway we have to wait OVS is up and running, to appear o-hm0 interface in the system\n- in case of neutron will not be able to finish sync properly - static address will not help us.\n\nSo may be somebody has good ideas how we can implement it?",
+      "parentUuid": "bf1c0a91_d40811ca",
+      "revId": "a3fcc07c7a52d72cee497f1abc8e4b8bb661557a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
