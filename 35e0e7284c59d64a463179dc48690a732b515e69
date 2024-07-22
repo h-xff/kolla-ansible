@@ -16,6 +16,24 @@
       "message": "The docs say:\n\nFor security, the specified directory should only be writable by the user running the processes that need locking.\n\nDo we need to ensure this?\n\nI also wonder whether this is rather a bug in heat. What sense is there in using local filesystem locks if the service is running distributed over multiple servers? Maybe compare to what OSA or others are doing?",
       "revId": "35e0e7284c59d64a463179dc48690a732b515e69",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1808eaf2_03180d05",
+        "filename": "ansible/roles/heat/templates/heat.conf.j2",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-07-22T15:34:50Z",
+      "side": 1,
+      "message": "It\u0027s, do you think we should change also root ? \n\n(heat-engine)[root@controller0 /]# ls -la /var/lib/heat/\ntotal 20\ndrwxr-xr-x 1 heat heat 4096 Jul 22 14:50 .\ndrwxr-xr-x 1 root root 4096 Jul 22 11:34 ..\ndrwxr-xr-x 3 heat heat 4096 Jul 22 14:50 .cache\ndrwxr-xr-x 2 heat heat 4096 Jul 22 14:50 tmp\n\n\nI think it\u0027s caused by oslo.messaging queue manager as it saves the name of queue to that location I would say...\n\n(heat-engine)[root@controller0 /]# ls -la  /var/lib/heat/tmp/oslo_read_shm_controller0_heat-engine \n-rw-r--r-- 1 heat heat 0 Jul 22 14:50 /var/lib/heat/tmp/oslo_read_shm_controller0_heat-engine",
+      "parentUuid": "8f1c9467_17bcd652",
+      "revId": "35e0e7284c59d64a463179dc48690a732b515e69",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
