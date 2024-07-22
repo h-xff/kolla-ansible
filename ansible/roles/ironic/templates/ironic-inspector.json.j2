@@ -12,6 +12,12 @@
             "dest": "/etc/ironic-inspector/{{ ironic_inspector_policy_file }}",
             "owner": "ironic-inspector",
             "perm": "0600"
+        }{% endif %}{% if ironic_copy_certs | bool %},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates",
+            "dest": "/tmp/ca-certificates",
+            "owner": "root",
+            "perm": "0600"
         }{% endif %}
     ]
 }
