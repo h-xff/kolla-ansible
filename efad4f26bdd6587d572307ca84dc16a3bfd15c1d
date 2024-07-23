@@ -33,6 +33,24 @@
       "message": "mutlinode ipv6 scenario fails during ssh connect with:\n\nTimeout when waiting for fd::2:6032 (for all three respective nodes).\n\nMight or might not be related.",
       "revId": "efad4f26bdd6587d572307ca84dc16a3bfd15c1d",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ed7c679_b6cb0808",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 21
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-07-23T15:01:09Z",
+      "side": 1,
+      "message": "I found out why IPv6 pipelines do not work. It\u0027s a problem with proxysql.yaml\n```yaml\n   mysql_ifaces: \"{{ api_interface_address }}:{{ proxysql_admin_port }};{{ kolla_internal_vip_address }}:{{ proxysql_admin_port }};/var/lib/kolla/proxysql/admin.sock\"\n\n```\n this will render the ifaces as `fd::2:6032` but the correct format would be `[fd::2]:6032` see https://en.wikipedia.org/wiki/IPv6#Addressing\n \n I think I can fix this but I will make a different patch for it, because it\u0027s unrelated to proxysql.\n \n Note: I can also see that ipv6 pipelines fail in [this proxysql patch](https://review.opendev.org/c/openstack/kolla-ansible/+/913724 as well)",
+      "parentUuid": "a50db2ea_10a6c5f5",
+      "revId": "efad4f26bdd6587d572307ca84dc16a3bfd15c1d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
