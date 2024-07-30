@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "547cda1f_1bc354cd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-30T14:59:24Z",
+      "side": 1,
+      "message": "Thanks for providing this @maximilian@stinsky.com ! Especially the updated docs are appreciated!\n\nThat being said I miss some precise justification why this container needs to run privileged, see my comment for details.\n\nMost of this really LGTM though, thanks!",
+      "revId": "a0fd273021babbee5bb4f7c897667134db401abb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f29e442_6c59086d",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-30T14:59:24Z",
+      "side": 1,
+      "message": "I don\u0027t see anything documented anywhere why and what access requirements this container has.\n\nI can imagine that a container that provides VPN connectivity might need e.g. `cap_net_admin`, or possibly even full root access.\n\nIn either case, please document somewhere, or at least link to maybe preexisting documentation, what kind of privilege escalation is necessary.\n\nWe should not provide full root access to software without any written down justification.\n\nAnd of course, the container should only use as little privileges as possible, so please check if full blown root access is really needed or if something like network admin caps are sufficient.\n\nIn my , albeit short, search I wasn\u0027t able to find information on which caps are needed for the ovn vpn agent. Maybe I looked at the wrong place for that kind of information.",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 2
+      },
+      "revId": "a0fd273021babbee5bb4f7c897667134db401abb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4136868b_07949777",
+        "filename": "releasenotes/notes/implement-neutron-ovn-vpn-agent-b848fb4c245e415e.yaml",
+        "patchSetId": 5
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-30T14:59:24Z",
+      "side": 1,
+      "message": "Please also add a reference (link) to your new vpnaas docs, so users are able to find them, thank you! 👍",
+      "range": {
+        "startLine": 4,
+        "startChar": 4,
+        "endLine": 5,
+        "endChar": 55
+      },
+      "revId": "a0fd273021babbee5bb4f7c897667134db401abb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e0b12a83_f2e293bc",
+        "filename": "tools/init-vpn",
+        "patchSetId": 5
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-07-30T14:59:24Z",
+      "side": 1,
+      "message": "this runs before the new check function, which checks if credentials are supplied, please rearrange it appropriately so we don\u0027t run into an error here if no credentials where supplied, thanks.",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 2
+      },
+      "revId": "a0fd273021babbee5bb4f7c897667134db401abb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
