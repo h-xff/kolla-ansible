@@ -91,6 +91,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "291d77eb_9ccda635",
+        "filename": "ansible/roles/neutron/defaults/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 34380
+      },
+      "writtenOn": "2024-07-31T09:37:03Z",
+      "side": 1,
+      "message": "The neutron-ovn-vpn-agent is starting the privsep daemon as many other neutron agents. I think that is why privileged access is required.\nWithout the privsep daemon fails to drop its capabilities:\n```\n2024-07-31 09:25:51.661 27 ERROR oslo.privsep.daemon [-] [Errno 1] Operation not permitted\nTraceback (most recent call last):\n  File \"/var/lib/kolla/venv/lib/python3.10/site-packages/oslo_privsep/daemon.py\", line 589, in helper_main\n    Daemon(channel, context).run()\n  File \"/var/lib/kolla/venv/lib/python3.10/site-packages/oslo_privsep/daemon.py\", line 394, in run\n    self._drop_privs()\n  File \"/var/lib/kolla/venv/lib/python3.10/site-packages/oslo_privsep/daemon.py\", line 428, in _drop_privs\n    capabilities.drop_all_caps_except(self.caps, self.caps, [])\n  File \"/var/lib/kolla/venv/lib/python3.10/site-packages/oslo_privsep/capabilities.py\", line 159, in drop_all_caps_except\n    raise OSError(errno, os.strerror(errno))\nPermissionError: [Errno 1] Operation not permitted\n```\nYou mentioned you want to have it documented why privileged is required. Where would this documentation belong? Where do other agents have this documented?",
+      "parentUuid": "aaca3087_25836230",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 2
+      },
+      "revId": "a0fd273021babbee5bb4f7c897667134db401abb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4136868b_07949777",
         "filename": "releasenotes/notes/implement-neutron-ovn-vpn-agent-b848fb4c245e415e.yaml",
         "patchSetId": 5
