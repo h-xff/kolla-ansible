@@ -11,6 +11,15 @@ network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
 docker_restart_policy: "no"
 
+
+{% if ansible_os_distribution == 'Ubuntu' %}
+# https://bugs.launchpad.net/ubuntu/+source/python-docker/+bug/2065348
+docker_sdk_packages:
+  - "python3-setuptools"
+  - "python3-pip"
+  - "http://archive.ubuntu.com/ubuntu/pool/universe/p/python-docker/python3-docker_5.0.3-1ubuntu1.1_all.deb"
+{% endif %}
+
 {% if container_engine == 'podman' %}
 podman_debug: true
 podman_registry_mirrors:
