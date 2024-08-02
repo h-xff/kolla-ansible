@@ -117,6 +117,9 @@ RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
 kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+if [[ "ubuntu" == $BASE_DISTRO ]]; then
+    apparmor_parser -R /etc/apparmor.d/MongoDB_Compass
+fi
 deactivate
 
 prepare_images
