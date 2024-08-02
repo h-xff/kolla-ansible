@@ -152,6 +152,8 @@ docker_common_options:
   graceful_timeout: "{{ docker_graceful_timeout }}"
   client_timeout: "{{ docker_client_timeout }}"
   container_engine: "{{ kolla_container_engine }}"
+  security_opt:
+    - "{{ 'apparmor=podman' if kolla_container_engine == 'podman' and ansible_facts.distribution == 'Ubuntu' and ansible_facts.distribution_release == 'noble' else '' }}"
 
 # Container engine specific volume paths
 docker_volumes_path: "{{ docker_runtime_directory or '/var/lib/docker' }}/volumes"
