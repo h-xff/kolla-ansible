@@ -52,6 +52,12 @@
           - "veth-{{ neutron_external_bridge_name }}-ext"
         bridge_name: "{{ neutron_external_bridge_name }}"
   tasks:
+    - name: Install newer python3-docker on Noble
+      ansible.builtin.apt:
+        deb: "http://archive.ubuntu.com/ubuntu/pool/universe/p/python-docker/python3-docker_5.0.3-1ubuntu1.1_all.deb"
+      when: ansible_distribution == 'Ubuntu' and ansible_distribution_release == 'noble'
+      become: true
+
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
     - name: Install gawk and required Python modules
