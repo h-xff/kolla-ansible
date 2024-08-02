@@ -167,6 +167,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b9d4664e_37ecb306",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-02T14:32:22Z",
+      "side": 1,
+      "message": "so, as far as I can see, this function is only used exactly once to call ansible-galaxy.\n\nthe problem is, that we are still passing an arbitrary number of args as strings, which still might contain new commands.\n\nthe solution should be outlined here:\n\nhttps://security.openstack.org/guidelines/dg_use-subprocess-securely.html#correct\n\nto quote:\n\n\u003e Rather than passing a string to subprocess, our function passes a list of strings. The ping program gets each argument separately (even if the argument has a space in it), so the shell does not process other commands that are provided by the user after the ping command terminates.\n\nso we should be fine if we just pass a list of strings instead.",
+      "parentUuid": "005c0487_96fb8fab",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 165,
+        "endChar": 34
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c94caf8_86b4ba2b",
         "filename": "kolla_ansible/utils.py",
         "patchSetId": 9
