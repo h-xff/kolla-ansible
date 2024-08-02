@@ -15,6 +15,27 @@
 
 - name: Install cephadm
   apt:
-    name: cephadm
+    name: "cephadm"
     install_recommends: False
   become: True
+  when: not (ansible_facts.distribution == "Ubuntu" and ansible_facts.distribution_release == "noble")
+
+- name: Install cephadm
+  apt:
+    deb: "http://launchpadlibrarian.net/752395609/cephadm_19.2.0-0ubuntu0.24.04.1_amd64.deb"
+  become: True
+  when: ansible_facts.distribution == "Ubuntu" and ansible_facts.distribution_release == "noble"
+
+- name: Install python3-jinja2 and python3-yaml
+  apt:
+    name:
+      - python3-jinja2
+      - python3-yaml
+  become: True
+  when: ansible_facts.distribution == "Ubuntu" and ansible_facts.distribution_release == "noble"
+
+- name: Disable MongoDB_Compass Apparmor profile (https://tracker.ceph.com/issues/66389)
+  command:
+    cmd: "apparmor_parser -R /etc/apparmor.d/MongoDB_Compass"
+  become: True
+  when: ansible_facts.distribution == "Ubuntu" and ansible_facts.distribution_release == "noble"
