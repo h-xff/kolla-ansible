@@ -18,3 +18,10 @@
     name: cephadm
     install_recommends: False
   become: True
+  when: cephadm_ceph_package_url | length == 0
+
+- name: Install cephadm package from url
+  apt:
+    deb: "{{ cephadm_ceph_package_url }}"
+  become: true
+  when: cephadm_ceph_package_url | length > 0
