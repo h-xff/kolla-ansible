@@ -5,6 +5,12 @@
 ansible_python_interpreter: /usr/bin/python3
 {% endif %}
 
+{% if ansible_facts.distribution == 'Ubuntu' %}
+# Use virtualenv on Ubuntu due to
+# https://bugs.launchpad.net/ubuntu/+source/python-docker/+bug/2078310
+virtualenv: "/tmp/kolla-ansible-venv"
+{% endif %}
+
 kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
