@@ -52,6 +52,19 @@
           - "veth-{{ neutron_external_bridge_name }}-ext"
         bridge_name: "{{ neutron_external_bridge_name }}"
   tasks:
+    # NOTE(mnasiadka): https://bugs.launchpad.net/ubuntu/+source/python-docker/+bug/2061929
+    - name: Print sources
+      ansible.builtin.debug:
+        var: lookup('ansible.builtin.file', '/etc/apt/sources.list')
+
+    - name: Enable noble-proposed repository
+      ansible.builtin.lineinfile:
+        path: "/etc/apt/sources.list"
+        regexp: "^Suites: noble noble-updates noble-backports"
+        line: "^Suites: noble noble-updates noble-backports noble-proposed"
+      become: true
+      when: ansible_facts.distribution == "Ubuntu"
+
     # NOTE(yoctozepto): we use gawk to add time to each logged line
     # outside of Ansible (e.g. for init-runonce)
     - name: Install gawk and required Python modules
