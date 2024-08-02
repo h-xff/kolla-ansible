@@ -117,6 +117,10 @@ RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
 kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+# FIXME(mnasiadka) Remove once https://github.com/ceph/ceph/pull/57955 is backported and released
+if [[ "ubuntu" == $BASE_DISTRO ]]; then
+    sudo apparmor_parser -R /etc/apparmor.d/MongoDB_Compass
+fi
 deactivate
 
 prepare_images
