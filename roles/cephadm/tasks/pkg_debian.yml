@@ -11,10 +11,27 @@
     repo: "{{ cephadm_ceph_apt_repo }}"
     filename: ceph
   become: True
-  when: not cephadm_use_package_from_distribution | bool
+  when:
+    - not cephadm_use_package_from_distribution | bool
+    - cephadm_ceph_package_url | length == 0
 
 - name: Install cephadm
   apt:
     name: cephadm
     install_recommends: False
   become: True
+  when: cephadm_ceph_package_url | length == 0
+
+- name: Install cephadm package from url
+  apt:
+    deb: "{{ cephadm_ceph_package_url }}"
+  become: true
+  when: cephadm_ceph_package_url | length > 0
+
+- name: Install cephadm dependencies when installing package from url
+  apt:
+    name:
+      - python3-yaml
+      - python3-jinja2
+  become: true
+  when: cephadm_ceph_package_url | length > 0
