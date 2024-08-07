@@ -124,7 +124,21 @@ function test_internal_dns_integration {
         openstack server create --image cirros --flavor m1.tiny --network dns-test-network ${SERVER_NAME}
 
         SERVER_ID=$(openstack server show ${SERVER_NAME} -f value -c id)
-        PORT_ID=$(openstack port list --device-id ${SERVER_ID} -f value -c ID)
+
+        # Attempt to get the port of created server
+        attempts=12
+        for i in $(seq 1 ${attempts}); do
+            if PORT_ID=$(openstack port list --device-id ${SERVER_ID} -f value -c ID) && [ -n "$PORT_ID" ]; then
+                break
+            elif [[ $i -eq ${attempts} ]]; then
+                echo "Failed to get port of the server after ${attempts} attempts"
+                return 1
+            else
+                echo "Cannot get server port - retrying"
+            fi
+            sleep 10
+        done
+        
 
         DNS_ASSIGNMENT=$(openstack port show ${PORT_ID} -f json -c dns_assignment)
         FQDN=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["fqdn"]);')
