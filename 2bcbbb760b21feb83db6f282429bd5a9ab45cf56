@@ -266,6 +266,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f05d342a_45b5ddc0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-07T15:20:27Z",
+      "side": 1,
+      "message": "ok, I will explain as I understand it, maybe I have an error in my thinking.\n\nthis code:\n\nhttps://github.com/openstack/kolla-ansible/blob/master/ansible/roles/nova-cell/tasks/libvirt-cleanup.yml#L54\n\nwill loop - in the future, when your patch is merged - over volumes, including `nova_libvirt_secrets` and try to remove it, but this volume doesn\u0027t exist after your patch and thus the task will fail.\n\nimho we need to thus remove this volume from the linked `libvirt-cleanup.yml`, no?",
+      "parentUuid": "04f3c52a_d3245d99",
+      "revId": "2bcbbb760b21feb83db6f282429bd5a9ab45cf56",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d6f46180_52c9d13d",
         "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
         "patchSetId": 5
