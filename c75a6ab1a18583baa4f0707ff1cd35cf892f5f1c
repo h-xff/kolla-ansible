@@ -39,6 +39,24 @@
       "message": "I\u0027d still like to see some performance numbers for the claimed performance benefit but the code itself looks good to me. Alternatively you can just remove the performance claims, if we just don\u0027t have the numbers to back them up.",
       "revId": "c75a6ab1a18583baa4f0707ff1cd35cf892f5f1c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "873b9f4a_e52dae08",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-08-08T09:45:41Z",
+      "side": 1,
+      "message": "### TL;DR\nOkay, so I ran the numbers and the TL;DR is that the overall improvement for my setup is around 2 % (7s improvement). It is more significant for roles like neutron (7%/4s improvement) or nova-cell (4%/2s improvement) but for the rest of the roles, the benefit is insignificant.\n\n### Setup\n```\n$ cat /etc/ansible/ansible.cfg\n[defaults]\nhost_key_checking \u003d False\npipelining \u003d True\nforks \u003d 16\nstdout_callback \u003d yaml\ncallbacks_enabled \u003d profile_tasks,profile_roles,timer\ninject_facts_as_vars \u003d False\n\n[ssh_connection]\nssh_args \u003d -o ControlMaster\u003dauto -o ControlPersist\u003d60s\n```\n```\n$ ansible --version\nansible [core 2.16.8]\n  config file \u003d /etc/ansible/ansible.cfg\n  configured module search path \u003d [\u0027/home/erman/.ansible/plugins/modules\u0027, \u0027/usr/share/ansible/plugins/modules\u0027]\n  ansible python module location \u003d /home/erman/openstack/.venv/lib/python3.10/site-packages/ansible\n  ansible collection location \u003d /home/erman/.ansible/collections:/usr/share/ansible/collections\n  executable location \u003d /home/erman/openstack/.venv/bin/ansible\n  python version \u003d 3.10.12 (main, Jul 29 2024, 16:56:48) [GCC 11.4.0] (/home/erman/openstack/.venv/bin/python3)\n  jinja version \u003d 3.1.4\n  libyaml \u003d True\n```\n\n```\n$ cat /etc/ssh/sshd_config\n...\nMaxSessions 100\nMaxStartups 30:50:100\n...\n```\n^^ This was done to allow many concurrent connections to one host. See the invertory section as to why.\n\nAnd between each run I cleared cache with `echo 3 \u003e /proc/sys/vm/drop_caches` and removed the following folders to prevent any kind of cache hits.\n- /etc/kolla\n- /tmp\n- /root/.ansible\n\n### Inventory\nThe overall invertory consisted of 3 control nodes, 20 compute nodes and 20 networking nodes. They were spread over two VMs and I used the following trick to \"simulate\" more nodes.\n\n````\n[compute]\nnode-a-01 ansible_host\u003d172.30.10.19 ansible_user\u003dubuntu node_config_directory\u003d/etc/kolla/co-a-1\n...\nnode-a-10 ansible_host\u003d172.30.10.19 ansible_user\u003dubuntu node_config_directory\u003d/etc/kolla/co-a-10\n...\n\n```\n\n### Commits \nThe master branch was taken at commit 9a5059d4408a11f23c23f2543c404292ac9d088a and this branch was taken from patchset 13\n\n### Data analysis\nEach genconfig was ran with the following command 4 times and then the times were averaged from the output of the profile_role plugin.\n```\nkolla-ansible -i os_inventory_big.ini -vv genconfig\n```",
+      "parentUuid": "cc4f83e0_c54cb20b",
+      "revId": "c75a6ab1a18583baa4f0707ff1cd35cf892f5f1c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
