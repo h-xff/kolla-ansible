@@ -1,6 +1,6 @@
 ---
 # NOTE(mnasiadka): external_ids:system-id uniquely identifies a physical system, used by OVN and other controllers
-- name: Set system-id and hw-offload
+- name: Set system-id and hostname
   become: true
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
@@ -16,9 +16,28 @@
   loop:
     - { col: "external_ids", name: "system-id", value: "{{ openvswitch_system_id }}" }
     - { col: "external_ids", name: "hostname", value: "{{ openvswitch_hostname }}" }
+<<<<<<< PATCH SET (e6855d Restart OVS container after hw-offload change)
+
+- name: Set hw-offload configuration
+  become: true
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    user: root
+    module_name: openvswitch_db
+    module_args:
+      table: Open_vSwitch
+      record: .
+      col: "other_config"
+      key: "hw-offload"
+      value: true
+      state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}"
+  notify:
+    - "Restart openvswitch-vswitchd container"
+=======
     - { col: "other_config", name: "hw-offload", value: true, state: "{{ 'present' if openvswitch_hw_offload | bool else 'absent' }}" }
   when:
     - openvswitch_services['openvswitch-vswitchd'].host_in_groups | bool
+>>>>>>> BASE      (b8a4f4 Merge "Add /v3 suffix to OPENSTACK_KEYSTONE_URL")
 
 - name: Ensuring OVS bridge is properly setup
   become: true
