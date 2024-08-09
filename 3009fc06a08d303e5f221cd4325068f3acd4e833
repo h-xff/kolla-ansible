@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0ef1cc99_8d5b9032",
+        "filename": "ansible/roles/prometheus/defaults/main.yml",
+        "patchSetId": 40
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-09T09:49:26Z",
+      "side": 1,
+      "message": "I don\u0027t see how this would be currently possible from upstreams code. I even tried to fix this in the ovn-exporter myself:\n\nhttps://github.com/artificial-intelligence/ovn_exporter/tree/feature/make_metrics_selectable\n\nbut you need to completely rewrite the logic in the underlying `ovsdb` library, because it\u0027s \"NewOVNClient\" function assumes that it can reach every ovn/ovs component on the same host.\n\nit simply connects to all components: northdb, ovs etc. on every single function call:\n\nhttps://github.com/greenpau/ovsdb/blob/ba2fa6bc5e69ee5511f72847d060e6709036ae0f/ovn.go#L44\n\ncan you explain why this is a hard requirement to run each exporter on a separate host? I would really like to get this merged and maybe I can iterate on upstream to make this configurable in the future?\n\nThis is also complicated by the fact that there is no real upstream development and I guess I\u0027ll have to do everything myself, if you don\u0027t happen to have a seasoned golang dev up your sleeves?\n\nThanks",
+      "parentUuid": "1e6d77f7_eed6064c",
+      "revId": "3009fc06a08d303e5f221cd4325068f3acd4e833",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2daccbeb_9b25ce97",
         "filename": "ansible/roles/prometheus/defaults/main.yml",
         "patchSetId": 40
