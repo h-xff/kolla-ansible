@@ -18,3 +18,47 @@
   with_dict: "{{ ovn_db_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Ensuring config directories exist for OVN relay containers
+  file:
+    path: "{{ node_config_directory }}/{{ ovn_relay_db_services.name + '-' + item }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0770"
+  become: true
+  when:
+    - ovn_relay_db_services.enabled | bool and enable_ovn_relays | bool
+    - ovn_relay_db_services.group in groups and inventory_hostname in groups[ovn_relay_db_services.group]
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
+
+- name: Copying over config.json files for OVN relay services
+  vars:
+    relay_group_id: "{{ item }}"
+  template:
+    src: "{{ ovn_relay_db_services.name }}.json.j2"
+    dest: "{{ node_config_directory }}/{{ ovn_relay_db_services.name + '-' + item }}/config.json"
+    mode: "0660"
+  become: true
+  when:
+    - ovn_relay_db_services.enabled | bool and enable_ovn_relays | bool
+    - ovn_relay_db_services.group in groups and inventory_hostname in groups[ovn_relay_db_services.group]
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
+  notify:
+    - Restart {{ ovn_relay_db_services.name }} container
+
+- name: Generate config files for OVN relay services
+  vars:
+    relay_group_id: "{{ item }}"
+    remote_port: "{{ ovn_relay_port_map[relay_group_id|int - 1] }}"
+  template:
+    src: "ovn-relay-config-file.json.j2"
+    dest: "{{ node_config_directory }}/{{ ovn_relay_db_services.name + '-' + item }}/config_relay-{{ relay_group_id }}.json"
+    mode: "0660"
+  become: true
+  when:
+    - ovn_relay_db_services.enabled | bool and enable_ovn_relays | bool
+    - ovn_relay_db_services.group in groups and inventory_hostname in groups[ovn_relay_db_services.group]
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
+  notify:
+    - Restart {{ ovn_relay_db_services.name }} container

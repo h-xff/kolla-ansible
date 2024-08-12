@@ -56,3 +56,20 @@
   until: check_ovn_sb_db_port is success
   retries: 10
   delay: 6
+
+- name: Wait for ovn-relay-db
+  vars:
+    ovn_relay_group_id: "{{ item }}"
+    ovn_relay_port: "{{ ovn_relay_port_map[ovn_relay_group_id|int - 1] }}"
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ ovn_relay_port }}"
+    connect_timeout: 1
+    timeout: 60
+  register: check_ovn_relay_db_port
+  until: check_ovn_relay_db_port is success
+  retries: 10
+  delay: 6
+  when:
+    - ovn_relay_db_services.enabled | bool and enable_ovn_relays | bool
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
