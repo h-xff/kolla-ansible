@@ -1,1 +1,27 @@
 ---
+- name: Validating prometheus config files
+  vars:
+    service: "{{ prometheus_services[service_name] }}"
+  shell: >-
+    {{ kolla_container_engine }} exec -i {{ service.container_name }}
+    promtool check config {{ node_config_directory }}/{{ service }}/*.yml
+  # noqa: var-naming[no-jinja]
+  register: "{{ service }}_config_validation_result"
+  check_mode: false
+  become: true
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+
+- name: Assert prometheus config files are valid
+  vars:
+    service: "{{ prometheus_services[service_name] }}"
+  assert:
+    that: "{{ service }}_config_validation_result.rc == 0"
+    fail_msg: >-
+      "{{ service }} config files are invalid"
+    success_msg: >-
+      "{{ service }} config files are valid"
+    when:
+      - inventory_hostname in groups[service.group]
+      - service.enabled | bool
