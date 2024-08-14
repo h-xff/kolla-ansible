@@ -46,6 +46,11 @@ class DockerWorker(ContainerWorker):
         if self._dimensions_kernel_memory_removed:
             self.dimension_map.pop('kernel_memory', None)
 
+        # systemd is enabled by default
+        self._systemd_enabled = self.params.get('enable_systemd')
+        if self._systemd_enabled is None:
+            self._systemd_enabled = True
+
     def generate_tls(self):
         tls = {'verify': self.params.get('tls_verify')}
         tls_cert = self.params.get('tls_cert'),
@@ -149,6 +154,25 @@ class DockerWorker(ContainerWorker):
 
         if set(new_binds).symmetric_difference(set(current_binds)):
             return True
+
+    def compare_restart_policy(self, container_info):
+        restart_policy = container_info['HostConfig'].get('RestartPolicy', {})
+        print(f"restart_policy: {restart_policy}")
+        if self._systemd_enabled:
+            # with systemd, the restart policy should always be 'no'
+            return restart_policy.get('Name', 'no') != 'no'
+
+        new_restart_policy = self.params.get('restart_policy')
+        print(f"new_restart_policy: {new_restart_policy}")
+        if new_restart_policy != restart_policy.get('Name', 'no'):
+            return True
+
+        if new_restart_policy == 'on-failure':
+            retry_count = self.params.get('restart_retries')
+            print(f"retry_count: {retry_count}")
+            return restart_policy.get('MaximumRetryCount') != retry_count
+
+        return False
 
     def compare_config(self):
         try:
@@ -299,6 +323,20 @@ class DockerWorker(ContainerWorker):
             dimensions = self.parse_dimensions(dimensions)
             options.update(dimensions)
 
+        restart_policy = self.params.get('restart_policy')
+        if not self._systemd_enabled and restart_policy is not None:
+            if restart_policy == 'oneshot':
+                restart_policy = 'no'
+            # When systemd is disabled, we rely on Docker's restart policy
+            restart_policy = {'Name': restart_policy}
+            # NOTE(Jeffrey4l): MaximumRetryCount is only needed for on-failure
+            # policy
+            if restart_policy['Name'] == 'on-failure':
+                retries = self.params.get('restart_retries')
+                if retries is not None:
+                    restart_policy['MaximumRetryCount'] = retries
+            options['restart_policy'] = restart_policy
+
         if binds:
             options['binds'] = binds
 
@@ -354,7 +392,9 @@ class DockerWorker(ContainerWorker):
         self.changed = True
         options = self.build_container_options()
         self.dc.create_container(**options)
-        if self.params.get('restart_policy') != 'oneshot':
+
+        restart_policy = self.params.get('restart_policy')
+        if self._systemd_enabled and restart_policy != 'oneshot':
             self.changed |= self.systemd.create_unit_file()
 
     def recreate_or_restart_container(self):
@@ -397,7 +437,8 @@ class DockerWorker(ContainerWorker):
 
         if not container['Status'].startswith('Up '):
             self.changed = True
-            if self.params.get('restart_policy') == 'oneshot':
+            restart_policy = self.params.get('restart_policy')
+            if not self._systemd_enabled or restart_policy == 'oneshot':
                 self.dc.start(container=self.params.get('name'))
             else:
                 self.systemd.create_unit_file()
@@ -466,7 +507,8 @@ class DockerWorker(ContainerWorker):
                 msg="No such container: {}".format(name))
         else:
             self.changed = True
-            if self.params.get('restart_policy') != 'oneshot':
+            restart_policy = self.params.get('restart_policy')
+            if self._systemd_enabled and restart_policy != 'oneshot':
                 self.systemd.create_unit_file()
                 if not self.systemd.restart():
                     self.module.fail_json(

@@ -95,6 +95,13 @@ options:
     required: False
     type: str
     default: docker
+  enable_systemd:
+    description:
+      - Use systemd for making sure the container is running
+      - Required for podman installations
+    required: False
+    type: bool
+    default: True
   detach:
     description:
       - Detach from the container after it is created
@@ -292,6 +299,7 @@ def generate_module():
         auth_username=dict(required=False, type='str'),
         command=dict(required=False, type='str'),
         container_engine=dict(required=False, type='str'),
+        enable_systemd=dict(required=False, type='bool'),
         detach=dict(required=False, type='bool', default=True),
         labels=dict(required=False, type='dict', default=dict()),
         name=dict(required=False, type='str'),
@@ -370,6 +378,7 @@ def generate_module():
         'graceful_timeout': 10,
         'client_timeout': 120,
         'container_engine': 'docker',
+        'enable_systemd': None,
     }
 
     new_args = module.params.pop('common_options', dict()) or dict()
@@ -381,8 +390,15 @@ def generate_module():
                 if k in new_args:
                     # From ansible groups vars the common options
                     # can be string or int
-                    if isinstance(new_args[k], str) and new_args[k].isdigit():
-                        new_args[k] = int(new_args[k])
+                    arg_spec = argument_spec[k].get('type')
+                    if isinstance(new_args[k], str):
+                        if arg_spec == 'bool':
+                            if new_args[k] in ['true', 'True', 'yes', '1']:
+                                new_args[k] = True
+                            elif new_args[k] in ['false', 'False', 'no', '0']:
+                                new_args[k] = False
+                        elif new_args[k].isdigit():
+                            new_args[k] = int(new_args[k])
                     continue
                 else:
                     if common_options_defaults[k] is not None:
