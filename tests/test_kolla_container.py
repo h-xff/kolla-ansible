@@ -61,6 +61,7 @@ class ModuleArgsTest(base.BaseTestCase):
             auth_username=dict(required=False, type='str'),
             command=dict(required=False, type='str'),
             container_engine=dict(required=False, type='str'),
+            enable_systemd=dict(required=False, type='bool'),
             detach=dict(required=False, type='bool', default=True),
             labels=dict(required=False, type='dict', default=dict()),
             name=dict(required=False, type='str'),

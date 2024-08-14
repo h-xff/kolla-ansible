@@ -30,6 +30,7 @@ class ContainerWorker(ABC):
         self.result = {}
         self._cgroupns_mode_supported = True
 
+        self._systemd_enabled = True
         self.systemd = SystemdWorker(self.params)
 
         # NOTE(mgoddard): The names used by Docker are inconsistent between
@@ -56,12 +57,15 @@ class ContainerWorker(ABC):
     def check_container(self):
         pass
 
+    def disable_systemd(self):
+        self._systemd_enabled = False
+
     def compare_container(self):
         container = self.check_container()
         if (not container or
                 self.check_container_differs() or
                 self.compare_config() or
-                self.systemd.check_unit_change()):
+                (self._systemd_enabled and self.systemd.check_unit_change())):
             self.changed = True
         return self.changed
 
@@ -86,6 +90,7 @@ class ContainerWorker(ABC):
             self.compare_container_state(container_info) or
             self.compare_dimensions(container_info) or
             self.compare_command(container_info) or
+            self.compare_restart_policy(container_info) or
             self.compare_healthcheck(container_info)
         )
 
@@ -347,6 +352,10 @@ class ContainerWorker(ABC):
             if (new_path != container_info['Path'] or
                     new_args != container_info['Args']):
                 return True
+
+    def compare_restart_policy(self, container_info):
+        # Is implemented in the DockerWorker class and only required there
+        return False
 
     def compare_healthcheck(self, container_info):
         new_healthcheck = self.parse_healthcheck(

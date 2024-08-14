@@ -40,6 +40,7 @@ FAKE_DATA = {
 
     'params': {
         'container_engine': 'docker',
+        'enable_systemd': True,
         'api_version': None,
         'auth_username': None,
         'auth_password': None,
@@ -154,6 +155,7 @@ def get_DockerWorker(mod_param, docker_api_version='1.40'):
         'graceful_timeout': 10,
         'client_timeout': 120,
         'container_engine': 'docker',
+        'enable_systemd': None,
     }
 
     new_args = module.params.pop('common_options', dict()) or dict()
@@ -313,6 +315,9 @@ class TestContainer(base.BaseTestCase):
         super(TestContainer, self).setUp()
         self.fake_data = copy.deepcopy(FAKE_DATA)
 
+    def _disable_systemd(self):
+        self.fake_data['params'].update({'enable_systemd': False})
+
     def test_create_container_without_dimensions(self):
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.dw.dc.create_host_config = mock.MagicMock(
@@ -383,6 +388,46 @@ class TestContainer(base.BaseTestCase):
         self.dw.create_container()
         self.assertTrue(self.dw.changed)
         self.assertFalse(self.dw.dc.create_host_config.call_args[1]['tmpfs'])
+
+    def test_create_container_with_systemd_disabled(self):
+        self._disable_systemd()
+
+        self.fake_data['params'].update({'restart_policy': 'on-failure',
+                                         'restart_retries': 10})
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_container = mock.MagicMock()
+        self.dw.systemd.create_unit_file = mock.MagicMock()
+        self.dw.dc.create_host_config = mock.MagicMock()
+
+        self.dw.create_container()
+
+        self.assertTrue(self.dw.changed)
+        self.assertIn('restart_policy',
+                      self.dw.dc.create_host_config.call_args.kwargs)
+        self.assertEqual({'Name': 'on-failure', 'MaximumRetryCount': 10},
+                         self.dw.dc.create_host_config.call_args.kwargs[
+                             'restart_policy'])
+        self.dw.dc.create_container.assert_called_once()
+        self.dw.systemd.create_unit_file.assert_not_called()
+
+    def test_create_container_with_systemd_enabled(self):
+        # We will update the restart_policy to 'on-failure' and restart_retries
+        # to make sure it is not in the docker create_host_config, even though
+        # it has been provided in the params
+        self.fake_data['params'].update({'restart_policy': 'on-failure',
+                                         'restart_retries': 10})
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        self.dw.dc.create_container = mock.MagicMock()
+        self.dw.systemd.create_unit_file = mock.MagicMock()
+        self.dw.dc.create_host_config = mock.MagicMock()
+
+        self.dw.create_container()
+
+        self.assertTrue(self.dw.changed)
+        self.assertNotIn('restart_policy',
+                         self.dw.dc.create_host_config.call_args.kwargs)
+        self.dw.dc.create_container.assert_called_once()
+        self.dw.systemd.create_unit_file.assert_called()
 
     def test_start_container_without_pull(self):
         self.fake_data['params'].update({'auth_username': 'fake_user',
@@ -476,9 +521,9 @@ class TestContainer(base.BaseTestCase):
         expected = {'rc': 0, 'stdout': 'fake stdout', 'stderr': 'fake stderr'}
         self.assertEqual(expected, self.dw.result)
 
-    def test_start_container_no_systemd(self):
+    def _test_start_container_no_systemd(self, restart_policy='oneshot'):
         self.fake_data['params'].update({'name': 'my_container',
-                                         'restart_policy': 'oneshot',
+                                         'restart_policy': restart_policy,
                                          'auth_username': 'fake_user',
                                          'auth_password': 'fake_psw',
                                          'auth_registry': 'myrepo/myapp',
@@ -498,6 +543,13 @@ class TestContainer(base.BaseTestCase):
             container=self.fake_data['params']['name']
         )
         self.dw.systemd.start.assert_not_called()
+
+    def test_start_container_no_systemd(self):
+        self._test_start_container_no_systemd()
+
+    def test_start_container_systemd_disabled(self):
+        self._disable_systemd()
+        self._test_start_container_no_systemd(restart_policy='unless-stopped')
 
     def test_start_container_systemd_start_fail(self):
         self.fake_data['params'].update({'name': 'my_container',
@@ -621,10 +673,11 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.containers.assert_called_once_with(all=True)
         self.dw.systemd.restart.assert_called_once_with()
 
-    def test_restart_container_no_systemd(self):
-        self.dw = get_DockerWorker({'name': 'my_container',
-                                    'action': 'stop_container',
-                                    'restart_policy': 'oneshot'})
+    def _test_restart_container_no_systemd(self, restart_policy='oneshot'):
+        self.fake_data['params'].update({'name': 'my_container',
+                                         'action': 'restart_container',
+                                         'restart_policy': restart_policy})
+        self.dw = get_DockerWorker(self.fake_data['params'])
         self.dw.dc.containers.return_value = self.fake_data['containers']
         self.fake_data['container_inspect'].update(
             self.fake_data['containers'][0])
@@ -638,6 +691,14 @@ class TestContainer(base.BaseTestCase):
             'my_container', timeout=10)
         self.dw.dc.start.assert_called_once_with('my_container')
         self.dw.module.fail_json.assert_not_called()
+
+    def test_restart_container_no_systemd(self):
+        self._test_restart_container_no_systemd()
+
+    def test_restart_container_systemd_disabled(self):
+        self._disable_systemd()
+        self._test_restart_container_no_systemd(
+            restart_policy='unless-stopped')
 
     def test_restart_container_not_exists(self):
         self.dw = get_DockerWorker({'name': 'fake-container',
@@ -1802,3 +1863,61 @@ class TestAttrComp(base.BaseTestCase):
         self.dw = get_DockerWorker(self.fake_data['params'])
         self.assertIsNone(self.dw.parse_healthcheck(
                           self.fake_data['params']['healthcheck']))
+
+    def test_compare_restart_policy_systemd_enabled(self):
+        container_info = {
+            'HostConfig': {
+                'RestartPolicy': {
+                    'Name': 'on-failure',
+                    'MaximumRetryCount': 10,
+                }
+            }
+        }
+        self.fake_data['params'].update({'restart_policy': 'on-failure',
+                                         'restart_retries': 10})
+        self.dw = get_DockerWorker(self.fake_data['params'])
+
+        # If deployed with systemd, the restart policy should be 'no'.
+        # With current container_info, it is set to on-failure, so it should
+        # return True.
+        return_data = self.dw.compare_restart_policy(container_info)
+        self.assertTrue(return_data)
+
+        # Update the container_info to have the correct restart policy.
+        container_info['HostConfig']['RestartPolicy']['Name'] = 'no'
+        return_data = self.dw.compare_restart_policy(container_info)
+        self.assertFalse(return_data)
+
+    def test_compare_restart_policy_unchanged_systemd_disabled(self):
+        container_info = {
+            'HostConfig': {
+                'RestartPolicy': {
+                    'Name': 'on-failure',
+                    'MaximumRetryCount': 10,
+                }
+            }
+        }
+        self.fake_data['params'].update({'enable_systemd': False,
+                                         'restart_policy': 'on-failure',
+                                         'restart_retries': 10})
+        self.dw = get_DockerWorker(self.fake_data['params'])
+
+        # When systemd is disabled, the restart policy should be on-failure
+        # as specified in the params.
+        return_data = self.dw.compare_restart_policy(container_info)
+        self.assertFalse(return_data)
+
+    def test_compare_restart_policy_changed_systemd_disabled(self):
+        container_info = {
+            'HostConfig': {
+                'RestartPolicy': {
+                    'Name': 'always',
+                }
+            }
+        }
+        self.fake_data['params'].update({'enable_systemd': False,
+                                         'restart_policy': 'on-failure',
+                                         'restart_retries': 10})
+        self.dw = get_DockerWorker(self.fake_data['params'])
+        return_data = self.dw.compare_restart_policy(container_info)
+        self.assertTrue(return_data)
