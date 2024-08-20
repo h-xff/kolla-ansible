@@ -1,0 +1,21 @@
+---
+- name: "{{ project_name }} | Get python_path from container image"
+  become: true
+  kolla_container:
+    action: "start_container"
+    command: "/var/lib/kolla/venv/bin/python3 -c 'import {{ python_library }}; print({{ python_library }}.__file__)'"
+    common_options: "{{ docker_common_options }}"
+    detach: False
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ service.image }}"
+    name: "{{ service.container_name + '_python_check' }}"
+    restart_policy: oneshot
+  run_once: True
+  changed_when: false
+  delegate_to: "{{ groups[service.group][0] }}"
+  register: _python_venv_details
+
+- name: "Set {{ service.container_name + '_python_path' }} fact"  # noqa var-naming[no-jinja]
+  set_fact:
+    "{{ service.container_name + '_python_path' }}": "{{ _python_venv_details.stdout | dirname | dirname }}"
