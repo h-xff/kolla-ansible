@@ -994,7 +994,7 @@ cache_enabled: "yes"
 cache_backend: "memcached"
 cache_additional_backend_arguments: {}
 memcache_servers: "{% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}"
-redis_cache_sentinel_servers: "{% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') ~ ':' ~  ( redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port ) ~ ( ',' if  loop.revindex > 1  else  '' )  }}{% endfor %}"
+redis_cache_sentinel_servers: "{% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') ~ ':' ~  ( redis_sentinel_tls_port if redis_enable_tls_backend | bool else redis_sentinel_port ) ~ ( ',' if  loop.revindex > 1  else  '' )  }}{% endfor %}"
 
 
 ####################
