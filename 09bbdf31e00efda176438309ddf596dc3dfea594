@@ -215,6 +215,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2bb22820_aa12f07d",
+        "filename": "kolla_ansible/utils.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-21T13:26:50Z",
+      "side": 1,
+      "message": "the problem from bandit pov, which is a legit security concern btw, is that you pass arbitrary arguments to a command, which can be abused for command injection.\n\nmade up example in python:\n```\nimport subprocess\n\ndef run_command(user_input):\n    command \u003d f\"ls -l {user_input}\"\n    subprocess.run(command, shell\u003dTrue)\n\n# Simulate user input\nuser_input \u003d \"some_directory; echo \u0027Injected command!\u0027\"\nrun_command(user_input)\n\n```\n\none solution would be to just get rid of this function, as it\u0027s only called exactly twice and just use plain `subprocess` instead.\n\nthe other option would be to silence the error, I don\u0027t know how bandit can be configured to do so.\n\nI think it could be fine for this use case as we control which commands are run and there is not really a security concern in this case.\n\nBut we should not globally disable this warning, only for this specific occurrence.\n\nThanks.",
+      "parentUuid": "190106b3_ad2ae256",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 165,
+        "endChar": 34
+      },
+      "revId": "09bbdf31e00efda176438309ddf596dc3dfea594",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c94caf8_86b4ba2b",
         "filename": "kolla_ansible/utils.py",
         "patchSetId": 9
