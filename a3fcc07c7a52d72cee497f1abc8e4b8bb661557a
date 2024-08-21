@@ -90,6 +90,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7a7aa5a8_9cb28168",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 26285
+      },
+      "writtenOn": "2024-08-21T08:28:28Z",
+      "side": 1,
+      "message": "Hi Victor, both tenant network and provider network are attached in the OVS bridge though, but octavia interface needs to get the ip address from the neutron DHCP agent and need to be configured by the neutron OVS agent. some times, we may encounter the problem of OVS/Neutron(eg. lost one or more flows) on controller nodes which may affect the interface, This is what i concern.\nBy the contrast, provider network is a lay-2 network, octavia interface can be set to a physical network nic with a static address. in this case, octavia interface are not depended on the OVS but the external physical Switch.\nOn the other side, if we use bridge or OVN driver, this way will not work, so i prefer to regard the octavia-interface as a testing purpose.\n\n\n\u003e And also for the reliability we have deploy at least 2 health monitor containers on different nodes. So even if we will experience network problems on one of it it seams it should not affect all LBs?\n\nyes, unless all the interface are not accessible, there is no effect on amphoras.",
+      "parentUuid": "1799bade_d303815c",
+      "revId": "a3fcc07c7a52d72cee497f1abc8e4b8bb661557a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "fef0061a_7657e1cf",
         "filename": "doc/source/reference/networking/octavia.rst",
         "patchSetId": 5
