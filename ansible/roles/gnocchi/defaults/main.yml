@@ -17,6 +17,7 @@ gnocchi_services:
         listen_port: "{{ gnocchi_api_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+        tls_backend: "{{ gnocchi_enable_tls_backend }}"
       gnocchi_api_external:
         enabled: "{{ enable_gnocchi }}"
         mode: "http"
@@ -26,6 +27,7 @@ gnocchi_services:
         listen_port: "{{ gnocchi_api_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+        tls_backend: "{{ gnocchi_enable_tls_backend }}"
   gnocchi-metricd:
     container_name: gnocchi_metricd
     group: gnocchi-metricd
@@ -193,3 +195,8 @@ gnocchi_ks_users:
     user: "{{ gnocchi_keystone_user }}"
     password: "{{ gnocchi_keystone_password }}"
     role: "admin"
+
+####################
+# TLS
+####################
+gnocchi_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
