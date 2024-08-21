@@ -163,9 +163,10 @@ def use_docker(module):
                    "ANSIBLE_LOAD_CALLBACK_PLUGINS": "True"}
     job = client.exec_create(kolla_toolbox, command_line,
                              environment=environment, **kwargs)
-    json_output = client.exec_start(job)
+    raw_output = client.exec_start(job)
 
     try:
+        json_output = raw_output.decode('utf-8')
         output = json.loads(json_output)
     except Exception:
         module.fail_json(
