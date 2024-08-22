@@ -18,6 +18,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ad30948_93a40e26",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 25
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-08-22T10:01:42Z",
+      "side": 1,
+      "message": "It\u0027s not :  \n\n1. I am trying to get this code from 30.1.2024 (deployed in production for two versions already with no problem) - i have big motivation \n2. This refactor follows ceph external official user management https://docs.ceph.com/en/latest/rados/operations/user-management/#keyring-management  - means ceph keyring name is $cluster.client.$user.keyring - as it is in this review\n3. When you have multiple clusters for example in multiple availability zones, you want to identify which cluster is which one ...without this patch you need to workaround it and have everywhere ceph.client.client_name.keyring and you have mess in configuration ..also ceph.conf is only one ..with different configs ..but still name ceph - which don\u0027t correspond with official ceph user guide. But yeah, you can reach the same functionality with various config overrides.\n4. I can\u0027t handle custom user overrides . Important is that default is not changed. - what I can add is upgrade note into reno in which cases user  need to amend the config.\n5. Multiple users on irc asks for this patch to be merged ..because then multiple backends, multiple ceph clusters and in overall is more easy - another motivation - to deliver what user needs - i am also one of them\n6. Documentation is written\n\nIt\u0027s the same as we changed rabbitmq queues to be quorum - which is reaaally big change with outage - and we did it. This is about read the reno and amend the config .. and run with --check if everything works.\n\nOR \n\nhttps://review.opendev.org/c/openstack/kolla-ansible/+/798851 for changed users from @mark@stackhpc.com\n\nWhat I can do is add upgrade note into reno. But don\u0027t accept just comment ..there is no motivation.. because actually there is a motivation... make kolla code usable and simpler.",
+      "parentUuid": "900ba6eb_4599e93c",
+      "revId": "0b837d46b790e5e69e411547ec98c12ee447c394",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "92b336f0_406f86a8",
@@ -48,6 +66,24 @@
       "writtenOn": "2024-08-22T07:06:36Z",
       "side": 1,
       "message": "And I believe this breaks users that supply a custom name for the keyring",
+      "revId": "0b837d46b790e5e69e411547ec98c12ee447c394",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3bf3ff24_6c23fe18",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 25
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-08-22T10:01:42Z",
+      "side": 1,
+      "message": "By making this statement, you\u0027re contradicting yourself because the patch that broke the users https://review.opendev.org/c/openstack/kolla-ansible/+/798851 was also merged in past. To be fair, yes, in that case, a reno was written specifying that users who were using a different value for the user should take note of this.\n\nSo if we\u0027re being fair, it should hold that if something similar or the same was merged before, there\u0027s no reason to make excuses for it now.",
+      "parentUuid": "28ecb982_9d08d38b",
       "revId": "0b837d46b790e5e69e411547ec98c12ee447c394",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
