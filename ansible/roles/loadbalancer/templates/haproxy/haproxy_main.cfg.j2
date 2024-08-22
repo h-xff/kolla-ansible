@@ -12,7 +12,7 @@ global
     {% endif %}
     stats socket /var/lib/kolla/haproxy/haproxy.sock group kolla mode 660{% if haproxy_socket_level_admin | bool %} level admin{% endif %}
 
-    {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
+    {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool or kolla_enable_tls_backend | bool %}
     {{ haproxy_ssl_settings }}
     tune.ssl.default-dh-param 4096
     ca-base {{ haproxy_backend_cacert_dir }}
