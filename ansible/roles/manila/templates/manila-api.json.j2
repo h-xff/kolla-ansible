@@ -1,15 +1,36 @@
+{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
+{% set apache_conf_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "manila-api --config-file /etc/manila/manila.conf",
+    "command": "/usr/sbin/{{ apache_binary }} -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/manila.conf",
             "dest": "/etc/manila/manila.conf",
             "owner": "manila",
             "perm": "0600"
-        }{% if manila_policy_file is defined %},
+        },
+        {
+            "source": "{{ container_config_directory }}/mod_wsgi-manila.conf.j2",
+            "dest": "/etc/{{ apache_conf_dir }}/mod_wsgi-manila.conf",
+            "owner": "manila",
+            "perm": "0600"
+        }
+        {% if manila_policy_file is defined %},
         {
             "source": "{{ container_config_directory }}/{{ manila_policy_file }}",
             "dest": "/etc/manila/{{ manila_policy_file }}",
+            "owner": "manila",
+            "perm": "0600"
+        }{% endif %}{% if manila_enable_tls_backend | bool %},
+        {
+            "source": "{{ container_config_directory }}/manila-cert.pem",
+            "dest": "/etc/manila/certs/manila-cert.pem",
+            "owner": "manila",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/manila-key.pem",
+            "dest": "/etc/manila/certs/manila-key.pem",
             "owner": "manila",
             "perm": "0600"
         }{% endif %}

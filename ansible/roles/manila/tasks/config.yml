@@ -98,3 +98,15 @@
   with_dict: "{{ manila_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over mod_wsgi-manila.conf
+  vars:
+    service: "{{ manila_services['manila-api'] }}"
+  template:
+    src: "mod_wsgi-manila.conf.j2"
+    dest: "{{ node_config_directory }}/manila-api/mod_wsgi-manila.conf.j2"
+    mode: "0660"
+  become: true
+  when: service | service_enabled_and_mapped_to_host
+  notify:
+    - "Restart manila-api container"
