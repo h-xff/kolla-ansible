@@ -3,8 +3,10 @@ manila_services:
   manila-api:
     container_name: "manila_api"
     group: "manila-api"
-    image: "{{ manila_api_image_full }}"
+    image: "kolla/manila-api:18.1.0"
     enabled: True
+    privileged: True
+    user: "root"
     volumes: "{{ manila_api_default_volumes + manila_api_extra_volumes }}"
     dimensions: "{{ manila_api_dimensions }}"
     healthcheck: "{{ manila_api_healthcheck }}"
@@ -15,6 +17,7 @@ manila_services:
         external: false
         port: "{{ manila_api_port }}"
         listen_port: "{{ manila_api_listen_port }}"
+        tls_backend: "{{ manila_enable_tls_backend }}"
       manila_api_external:
         enabled: "{{ enable_manila }}"
         mode: "http"
@@ -22,6 +25,7 @@ manila_services:
         external_fqdn: "{{ manila_external_fqdn }}"
         port: "{{ manila_api_public_port }}"
         listen_port: "{{ manila_api_listen_port }}"
+        tls_backend: "{{ manila_enable_tls_backend }}"
   manila-scheduler:
     container_name: "manila_scheduler"
     group: "manila-scheduler"
@@ -308,3 +312,8 @@ manila_cephfs_filesystem_name: ""
 ####################
 manila_glusterfs_share_layout: "layout_volume.GlusterfsVolumeMappedLayout"
 manila_glusterfs_nfs_server_type: "Gluster"
+
+####################
+# TLS
+####################
+manila_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
