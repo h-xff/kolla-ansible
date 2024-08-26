@@ -987,6 +987,17 @@ enable_opensearch_dashboards: "{{ enable_opensearch | bool }}"
 enable_opensearch_dashboards_external: "{{ enable_opensearch_dashboards | bool }}"
 
 ####################
+# Cache Options
+####################
+cache_enabled: "yes"
+# valid values: ["memcached", "redis"]
+cache_backend: "memcached"
+cache_additional_backend_arguments: {}
+memcache_servers: "{% for host in groups['memcached'] %}{{ 'api' | kolla_address(host) | put_address_in_context('memcache') }}:{{ memcached_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+redis_cache_sentinel_servers: "{% for host in groups['redis'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') ~ ':' ~  ( redis_sentinel_tls_port if redis_enable_tls | bool else redis_sentinel_port ) ~ ( ',' if  loop.revindex > 1  else  '' )  }}{% endfor %}"
+
+
+####################
 # Redis options
 ####################
 redis_tls_args: "&ssl=true&sentinel_ssl=true&ssl_ca_certs={{ openstack_cacert  if redis_tls_use_openstack_ca | bool else '/etc/redis/certs/ca-certificate.pem' }}&ssl_certfile=/etc/redis/certs/redis-cert.pem&ssl_keyfile=/etc/redis/certs/redis-key.pem"

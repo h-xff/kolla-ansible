@@ -27,3 +27,9 @@
   when:
     - container_facts.containers['redis'] is not defined
     - service | service_enabled_and_mapped_to_host
+
+- name: Check if cache backend is valid
+  assert:
+    that: cache_backend in ['redis','memcached']
+    fail_msg: "Invalid cache backend '{{ cache_backend}}' valid options are: redis, memcached"
+  when: cache_enabled | bool
