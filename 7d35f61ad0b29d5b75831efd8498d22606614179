@@ -18,6 +18,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "90426ef7_1b8b1e8d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 25
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2024-08-26T13:41:42Z",
+      "side": 1,
+      "message": "Good suggestion. However, I cannot immediately think of an acceptable solution.\n\nThe obvious path would be to include the Loadbalancer\u0027s HAProxy validation task to validate the configuration, but it is overfit towards Loadbalancers needs.\n\nAn I am not particularly impressed by that code, since it assumes / requires that HAProxy is already running to be able to verify the configuration.\n\nThe best way IMHO:\n\nCreate a generic `validate_config` in loadbalancer that:\n\n1. Writes the config to be validatated to a isolated location\n2. Start a fresh HAProxy container, mounting the config under evaluation\n3. Runs the configuration checks inside the temporary container\n\nThat is way out of scope for this merge request.",
+      "parentUuid": "3b65c5e5_b6c24bdc",
+      "revId": "7d35f61ad0b29d5b75831efd8498d22606614179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "37c278b2_406e333d",
@@ -31,6 +49,30 @@
       "writtenOn": "2024-08-26T12:36:18Z",
       "side": 1,
       "message": "why localhost?",
+      "range": {
+        "startLine": 177,
+        "startChar": 115,
+        "endLine": 177,
+        "endChar": 124
+      },
+      "revId": "7d35f61ad0b29d5b75831efd8498d22606614179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "896d118f_6d743aed",
+        "filename": "ansible/roles/designate/defaults/main.yml",
+        "patchSetId": 25
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2024-08-26T13:41:42Z",
+      "side": 1,
+      "message": "I will examine if it works to implement like Glance does - which just modifies the protocol section of the URL.\n\nBut using `localhost` is a good idea, since it only evaluates the function of the API process (which is mounted there). If one uses the externally available address, the API container would report \"UNHEALTHY\" in the case of a TLS-related problem, which could cause confusion. \n\nLet me know what you want me to do...",
+      "parentUuid": "37c278b2_406e333d",
       "range": {
         "startLine": 177,
         "startChar": 115,
@@ -66,6 +108,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "aa7399e5_c9b08078",
+        "filename": "ansible/roles/designate/templates/designate-tls-proxy.cfg.j2",
+        "patchSetId": 25
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2024-08-26T13:41:42Z",
+      "side": 1,
+      "message": "yes, that is certainly doable and a great idea.\n\nMay I suggest that the patchset mentioned above parameterizes these settings and inserts them into the templates of all HAProxy proxies?\n\nCurrently there are 3 HAProxy configurations:\n\nLoadbalancer\nGlance\nNeutron\n\nand soon (hopefully) Designate. \n\nThey should all use the same TLS settings, ofc.",
+      "parentUuid": "d38c7c0a_64bd33ae",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 2
+      },
+      "revId": "7d35f61ad0b29d5b75831efd8498d22606614179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f2c898d7_dc7b60bb",
         "filename": "ansible/roles/designate/templates/designate-tls-proxy.cfg.j2",
         "patchSetId": 25
@@ -77,6 +143,30 @@
       "writtenOn": "2024-08-26T12:36:18Z",
       "side": 1,
       "message": "not sure if it\u0027s good to hardcode this?",
+      "range": {
+        "startLine": 47,
+        "startChar": 28,
+        "endLine": 47,
+        "endChar": 37
+      },
+      "revId": "7d35f61ad0b29d5b75831efd8498d22606614179",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e450162_5b122516",
+        "filename": "ansible/roles/designate/templates/designate-tls-proxy.cfg.j2",
+        "patchSetId": 25
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 25238
+      },
+      "writtenOn": "2024-08-26T13:41:42Z",
+      "side": 1,
+      "message": "I\u0027m pretty sure it\u0027s the only way. to ensure that TLS is required and prevent unencrypted communication, the API port is bound to localhost and localhost only. \n\nThen HAProxy is used to connect an externally reachable port (with TLS protection) with the service that is exposed to localhost. \n\nI fail to see any scenario where it would be beneficial to be able to modify this param...\n\nSame pattern as Glance and Neutrons TLS Proxies.",
+      "parentUuid": "f2c898d7_dc7b60bb",
       "range": {
         "startLine": 47,
         "startChar": 28,
