@@ -16,6 +16,24 @@
       "message": "mariadb clustercheck needs to be fixed/changed for this to work imho:\n\n```\n+ sudo -E kolla_set_configs\nINFO:__main__:Loading config file at /var/lib/kolla/config_files/config.json\nERROR:__main__:Unexpected error:\nTraceback (most recent call last):\n  File \"/usr/local/bin/kolla_set_configs\", line 431, in main\n    config \u003d load_config()\n  File \"/usr/local/bin/kolla_set_configs\", line 293, in load_config\n    config \u003d load_from_file()\n  File \"/usr/local/bin/kolla_set_configs\", line 283, in load_from_file\n    with open(config_file) as f:\nFileNotFoundError: [Errno 2] No such file or directory: \u0027/var/lib/kolla/config_files/config.json\u0027\n+ check_docker_unhealthies\n++ sudo docker ps -a --format \u0027{{.Names}}\u0027 --filter health\u003dunhealthy\n+ unhealthy_containers\u003d\n+ [[ -n \u0027\u0027 ]]\n+ [[ -n mariadb_clustercheck ]]\n+ exit 1\n```\n\nfrom:\n\nhttps://zuul.opendev.org/t/openstack/build/45a3804c60c54f0289f184811f57e758\n\nthat is: kolla-ansible-ubuntu-mariadb (non-voting)FAILURE Task \nRun check-failure.sh script failed running on host primary",
       "revId": "ee8c82c72c8d4265bf7e71d65b8a32cd53d90e82",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9349770d_7322bc02",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 42
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36624
+      },
+      "writtenOn": "2024-08-28T10:29:36Z",
+      "side": 1,
+      "message": "Looking into it.\nI noticed that mariadb pipelines are failing [this patch](https://review.opendev.org/c/openstack/kolla-ansible/+/913724/6)  I see that `mariadb-clustercheck` container is disabled in this patch, but it\u0027s apparently its trying to start and [fails](https://b6b25c444f602a2193e4-25632cacac12665a0cc8d10743d2803a.ssl.cf5.rackcdn.com/909912/42/check/kolla-ansible-ubuntu-mariadb/45a3804/primary/logs/container_logs/mariadb_clustercheck.txt)\n\nIt looks like the container is not supposed to start but starts anyway",
+      "parentUuid": "9277db46_45217543",
+      "revId": "ee8c82c72c8d4265bf7e71d65b8a32cd53d90e82",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
