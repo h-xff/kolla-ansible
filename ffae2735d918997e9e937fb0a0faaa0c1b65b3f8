@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7463476c_0bb2b3ad",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-29T15:39:13Z",
+      "side": 1,
+      "message": "weird, `test-core-openstack-upgrade` returned:\n\n```\n+ openstack server create --wait --image cirros --flavor m1.tiny --key-name mykey --network demo-net kolla_boot_test\n\nError creating server: kolla_boot_test\n```\n\nand then nothing else in that log.\n\nin the all-critical-errors log I found these, though:\n\n```\n/var/log/kolla/neutron/neutron-l3-agent.log\n\n2024-08-29 14:28:51.238 1033 CRITICAL neutron [None req-9d5934a5-f27f-4052-aa75-5903685c3a2d - - - - - -] Unhandled error: oslo_messaging.exceptions.MessageDeliveryFailure: Unable to connect to AMQP server on 192.0.2.1:5671 after inf tries: Exchange.declare: (406) PRECONDITION_FAILED - inequivalent arg \u0027auto_delete\u0027 for exchange \u0027q-agent-notifier-network-update_fanout\u0027 in vhost \u0027/\u0027: received \u0027false\u0027 but current is \u0027true\u0027\n\n\n/var/log/kolla/neutron/neutron-server.log\n\n2024-08-29 14:18:23.902 1043 CRITICAL keystonemiddleware.auth_token [req-7f7c739a-2749-45db-8632-5424e3e9e7cb req-ce5710c3-b1a5-4cd1-9f96-407e39f6b537 eb0bcb157a554984bbc6bdcf61e2e2e3 4ce8e4c5820c4b7ca69a72642cb2879c - - default default] Unable to validate token: Failed to fetch token data from identity server: keystonemiddleware.auth_token._exceptions.ServiceError: Failed to fetch token data from identity server\n\n\n/var/log/kolla/neutron/neutron-openvswitch-agent.log\n\n2024-08-29 14:28:31.094 7 CRITICAL neutron [-] Unhandled error: oslo_messaging.exceptions.MessageDeliveryFailure: Unable to connect to AMQP server on 192.0.2.1:5671 after inf tries: Exchange.declare: (406) PRECONDITION_FAILED - inequivalent arg \u0027auto_delete\u0027 for exchange \u0027q-agent-notifier-tunnel-update_fanout\u0027 in vhost \u0027/\u0027: received \u0027false\u0027 but current is \u0027true\u0027\n```",
+      "revId": "ffae2735d918997e9e937fb0a0faaa0c1b65b3f8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
