@@ -12,6 +12,7 @@ function upgrade {
 
     source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
 
+<<<<<<< HEAD   (e32cda hardening horizon: don't mount hosts /tmp)
     # NOTE(mattcrees): As om_enable_rabbitmq_quorum_queues now defaults to true
     # from Bobcat, we need to perform a migration to durable queues during
     # SLURP upgrades from Antelope to Caracal.
@@ -44,6 +45,10 @@ function upgrade {
         kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/upgrade-prechecks
     fi
 
+=======
+    kolla-ansible -i ${RAW_INVENTORY} -vvv certificates &> /tmp/logs/ansible/certificates
+    kolla-ansible -i ${RAW_INVENTORY} -vvv prechecks &> /tmp/logs/ansible/upgrade-prechecks
+>>>>>>> CHANGE (09f84c CI: also redirect stderr during cert generation)
     kolla-ansible -i ${RAW_INVENTORY} -vvv pull &> /tmp/logs/ansible/pull-upgrade
     kolla-ansible -i ${RAW_INVENTORY} -vvv upgrade &> /tmp/logs/ansible/upgrade
 
