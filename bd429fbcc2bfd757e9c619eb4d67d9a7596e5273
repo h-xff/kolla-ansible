@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "75194582_d3d8dcf0",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 28
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-30T15:35:22Z",
+      "side": 1,
+      "message": "shouldn\u0027t we follow the current logic here and define common values like name etc in `kolla_container_worker.py` instead and import those from there?\n\nWe avoid code duplication this way and it\u0027s also easier to track when debugging if there is an error in docker, podman or if it\u0027s common to both engines, don\u0027t you think?\n\nThe downside is of course if one engine changes a common value in an incompatible way in the future, but I would deem the risk of that rather low?",
+      "range": {
+        "startLine": 24,
+        "startChar": 0,
+        "endLine": 67,
+        "endChar": 1
+      },
+      "revId": "bd429fbcc2bfd757e9c619eb4d67d9a7596e5273",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8fa624e5_71ba8aec",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 28
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-08-30T15:35:22Z",
+      "side": 1,
+      "message": "note that this is afaik a slightly different behaviour then before:\n\npreviously, if we get an error, we first try `container.reload()` and only if that fails we return True.\n\nI\u0027m not sure if this matters in practice, but I found it worth it to mention it for completeness.",
+      "range": {
+        "startLine": 197,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 27
+      },
+      "revId": "bd429fbcc2bfd757e9c619eb4d67d9a7596e5273",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
