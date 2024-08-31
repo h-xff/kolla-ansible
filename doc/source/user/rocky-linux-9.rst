@@ -4,7 +4,7 @@
 Migrating to Rocky Linux 9
 ==========================
 
-From Zed onwards, CentOS Stream 8 is not supported in Kolla and Kolla-Ansible.
+From Yoga onwards, CentOS Stream 8 is not supported in Kolla and Kolla-Ansible.
 As a result, it is recommended that deployments using CentOS Stream 8 hosts and
 containers are migrated to Rocky Linux 9 to upgrade past Yoga.
 
