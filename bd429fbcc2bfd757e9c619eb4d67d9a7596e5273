@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e3ea38b1_89d6dfbc",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 28
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 34113
+      },
+      "writtenOn": "2024-09-02T15:38:39Z",
+      "side": 1,
+      "message": "Good idea and done. I also changed the order of actions in `prepare_container_args` to be more similar to Podman\u0027s so it will be easier to compare them in the future.\n\nBy the way, the list is same for both engines because it only contains params that we are able to send from our Ansible module (as per our argument_spec) so the more specialized and differing params are left out.\nAny tweaks to params such as renaming `cgroupns_mode` are done in each engines `prepare_container_args` method.",
+      "parentUuid": "75194582_d3d8dcf0",
+      "range": {
+        "startLine": 24,
+        "startChar": 0,
+        "endLine": 67,
+        "endChar": 1
+      },
+      "revId": "bd429fbcc2bfd757e9c619eb4d67d9a7596e5273",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8fa624e5_71ba8aec",
         "filename": "ansible/module_utils/kolla_docker_worker.py",
         "patchSetId": 28
@@ -37,6 +61,30 @@
       "writtenOn": "2024-08-30T15:35:22Z",
       "side": 1,
       "message": "note that this is afaik a slightly different behaviour then before:\n\npreviously, if we get an error, we first try `container.reload()` and only if that fails we return True.\n\nI\u0027m not sure if this matters in practice, but I found it worth it to mention it for completeness.",
+      "range": {
+        "startLine": 197,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 27
+      },
+      "revId": "bd429fbcc2bfd757e9c619eb4d67d9a7596e5273",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4583f0ae_97c04c7a",
+        "filename": "ansible/module_utils/kolla_docker_worker.py",
+        "patchSetId": 28
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 34113
+      },
+      "writtenOn": "2024-09-02T15:38:39Z",
+      "side": 1,
+      "message": "Doesn\u0027t seem to me it was that way. I checked current Docker code and we just return True after encountering the exception. Podman does it the same way.\n\nAlso, `container.reload()` would just loads latest data to `container.attrs` dictionary. I don\u0027t see how it would help us here.",
+      "parentUuid": "8fa624e5_71ba8aec",
       "range": {
         "startLine": 197,
         "startChar": 0,
