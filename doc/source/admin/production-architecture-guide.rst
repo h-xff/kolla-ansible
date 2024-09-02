@@ -135,7 +135,7 @@ Storage driver
 
 While the default storage driver should be fine for most users, Docker offers
 more options to consider. For details please refer to
-`Docker documentation <https://docs.docker.com/engine/userguide/storagedriver/selectadriver/>`_.
+`Docker documentation <https://docs.docker.com/engine/storage/drivers/select-storage-driver/>`_.
 
 Volumes
 -------
