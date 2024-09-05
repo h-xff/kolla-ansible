@@ -1,0 +1,15 @@
+---
+upgrade:
+  - |
+    Refactor nova upgrade task
+    This is a prerequisite for patchset #924651
+    Nova runs checks before upgrading. A new nova_upgrade_checks container
+    is started for that purpouse. This container uses the new nova-api
+    image, but the old config.json file. The image expects CA certificates
+    in certain location, but due to the old config.json file, they will be
+    not present. This results in the container not trusting keystone SSL
+    certificate and the upgrade fails, since it can't connect. Moving the
+    config section before the checks ensures that the new container has
+    all the certificates it needs to connect to Keystone.
+    Also nova_enable_rolling_upgrade is no longed used, so there was no
+    point in keeping upgrade tasks split.
