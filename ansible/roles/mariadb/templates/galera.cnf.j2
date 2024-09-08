@@ -1,5 +1,4 @@
 {%- set wsrep_driver = '/usr/lib/galera/libgalera_smm.so' if kolla_base_distro in ['debian', 'ubuntu'] else '/usr/lib64/galera/libgalera_smm.so' %}
-{% set sst_method = 'mariabackup' %}
 
 [client]
 default-character-set=utf8
@@ -37,7 +36,7 @@ wsrep_sst_receive_address={{ api_interface_address | put_address_in_context('url
 wsrep_provider={{ wsrep_driver }}
 wsrep_cluster_name="{{ database_cluster_name }}"
 wsrep_node_name={{ ansible_facts.hostname }}
-wsrep_sst_method={{ sst_method }}
+wsrep_sst_method={{ mariadb_wsrep_sst_method }}
 wsrep_sst_auth={{ database_user }}:{{ database_password }}
 wsrep_slave_threads=4
 wsrep_on = ON
