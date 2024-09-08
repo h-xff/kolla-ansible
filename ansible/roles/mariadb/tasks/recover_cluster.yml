@@ -147,7 +147,8 @@
 - name: Set first MariaDB container as primary
   become: true
   shell: "{{ kolla_container_engine }} exec {{ mariadb_service.container_name }} mariadb -uroot -p{{ database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
-  no_log: True
+  # TODO: Remove me - debugging
+  no_log: False
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
