@@ -22,4 +22,5 @@ function init_runonce {
 }
 
 
-init_runonce
+$init_runonce
+echo "nothing"
