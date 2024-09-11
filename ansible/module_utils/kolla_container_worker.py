@@ -85,7 +85,8 @@ class ContainerWorker(ABC):
             self.compare_container_state(container_info) or
             self.compare_dimensions(container_info) or
             self.compare_command(container_info) or
-            self.compare_healthcheck(container_info)
+            self.compare_healthcheck(container_info) or
+            self.compare_restart_policy()
         )
 
     def compare_ipc_mode(self, container_info):
@@ -368,6 +369,29 @@ class ContainerWorker(ABC):
         else:
             if current_healthcheck:
                 return True
+
+    def compare_restart_policy(self) -> bool:
+        """Returns True if the new and old restart policies differ.
+
+        This includes the restart policy itself and restart retries.
+        """
+        new_policy = self.params.get('restart_policy')
+        old_policy = self.systemd.container_dict['restart_policy']
+
+        new_policy_retry = self.params.get('restart_retries')
+        old_policy_retry = self.systemd.container_dict['restart_retries']
+
+        # NOTE(r-krcek): Since systemd does not have equivalent
+        # to "unless-stopped", that option will be converted
+        # by kolla_systemd_worker to "always"
+        if new_policy == 'unless-stopped':
+            new_policy = 'always'
+
+        if old_policy == 'unless-stopped':
+            old_policy = 'always'
+
+        return (new_policy != old_policy or
+                new_policy_retry != old_policy_retry)
 
     def parse_image(self):
         full_image = self.params.get('image')

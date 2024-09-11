@@ -52,6 +52,9 @@ class SystemdWorker(object):
         else:
             dependencies = 'network-online.target'
 
+        # NOTE(r-krcek): Since systemd does not have equivalent
+        # to "unless-stopped", that option will be converted
+        # by kolla_systemd_worker to "always"
         restart_policy = params.get('restart_policy', 'no')
         if restart_policy == 'unless-stopped':
             restart_policy = 'always'
