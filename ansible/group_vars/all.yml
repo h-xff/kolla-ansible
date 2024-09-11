@@ -462,6 +462,9 @@ keystone_ssh_port: "8023"
 kuryr_port: "23750"
 
 letsencrypt_webserver_port: "8081"
+letsencrypt_managed_certs: "{{ 'internal' if enable_letsencrypt | bool and kolla_same_external_internal_vip | bool and letsencrypt_internal_cert_server != '' else ('internal,external' if enable_letsencrypt | bool and letsencrypt_internal_cert_server != '' and letsencrypt_external_cert_server != '' else ('internal' if enable_letsencrypt | bool and letsencrypt_internal_cert_server != '' else ('external' if enable_letsencrypt | bool and not kolla_same_external_internal_vip | bool and letsencrypt_external_cert_server != '' else ''))) }}"
+letsencrypt_external_cert_server: ""
+letsencrypt_internal_cert_server: ""
 
 magnum_internal_fqdn: "{{ kolla_internal_fqdn }}"
 magnum_external_fqdn: "{{ kolla_external_fqdn }}"
