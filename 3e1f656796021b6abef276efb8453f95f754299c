@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1067525_c626f3dd",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 465,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-09-12T09:22:15Z",
+      "side": 1,
+      "message": "can we add a comment here maybe that explains why all these checks are necessary and what usecases these are for?\nI don\u0027t see that we can simplify the code, but I think a comment explaining it would be good for the future, no?\n\ne.g:\n\n\n```\n# set to internal if external and internal VIP match and an internal LE server is configured and LE is enabled\n# set to internal and external if LE is enabled, external and internal VIP match and internal and external LE servers are configured\n# [...]\nletsencrypt_managed_certs: \"{{ \u0027internal\u0027 if enable_letsencrypt | bool and kolla_same_external_internal_vip | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 else (\u0027internal,external\u0027 if enable_letsencrypt | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 and letsencrypt_external_cert_server !\u003d \u0027\u0027 else (\u0027internal\u0027 if enable_letsencrypt | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 else (\u0027external\u0027 if enable_letsencrypt | bool and not kolla_same_external_internal_vip | bool and letsencrypt_external_cert_server !\u003d \u0027\u0027 else \u0027\u0027))) }}\"\n```\n\nwriting it down in such a way imho already revealed a bug, the conditions for \"internal\" and \"internal,external\" are basically the same, except for the  external LE Server check, no? how does this code ever reach the `else` part for the \"internal,external\" part?\n\nShouldn\u0027t it read like this?\n\n```suggestion\nletsencrypt_managed_certs: \"{{ \u0027internal\u0027 if enable_letsencrypt | bool and kolla_same_external_internal_vip | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 and letsencrypt_external_cert_server \u003d \u0027\u0027 else (\u0027internal,external\u0027 if enable_letsencrypt | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 and letsencrypt_external_cert_server !\u003d \u0027\u0027 else (\u0027internal\u0027 if enable_letsencrypt | bool and letsencrypt_internal_cert_server !\u003d \u0027\u0027 else (\u0027external\u0027 if enable_letsencrypt | bool and not kolla_same_external_internal_vip | bool and letsencrypt_external_cert_server !\u003d \u0027\u0027 else \u0027\u0027))) }}\"\n```",
+      "range": {
+        "startLine": 465,
+        "startChar": 0,
+        "endLine": 465,
+        "endChar": 2
+      },
+      "revId": "3e1f656796021b6abef276efb8453f95f754299c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
