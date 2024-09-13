@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d75beae8_3de4e10e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-09-13T13:37:22Z",
+      "side": 1,
+      "message": "I was experimenting with the storage locations of the CA certificates and if we could maybe get rid of copying the certificates using `kolla_copy_cacerts` [1]\n\nDebian based containers can load CA certs from subfolder like `/usr/local/share/ca-certificates/kolla` where we could directly copy the files using `config.json` and then we could simply run `update-ca-certificates` on container start. Simple - no extra copying needed. However, rocky based containers need to have all files in the root of `/etc/pki/ca-trust/source/anchors` This means, that the copying and renaming script [1] needs to stay.\n\nSo my solution needs intermediary folder. My suggestion would to either have them in `/ca-certs` like we have files from dev mode or `/usr/share/kolla/` as Sven suggested in previous comment.\n\nPlease let me know what storage location sounds best for you and I\u0027ll get to work ASAP. :)\n\n[1] - https://github.com/openstack/kolla/blob/master/docker/base/copy_cacerts.sh",
+      "parentUuid": "cab98d4e_458e172f",
+      "revId": "2dbc5e6e94d25cea7397b620fcf5c386188971d0",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "fe578c90_83194ab9",
         "filename": "releasenotes/notes/copy-certs-02ff11e9041800eb.yaml",
         "patchSetId": 9
