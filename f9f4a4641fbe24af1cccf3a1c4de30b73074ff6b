@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40803563_e09b0bcb",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-09-13T16:01:08Z",
+      "side": 1,
+      "message": "I\u0027m not sure that is correct. \"unless stopped\" roughly translates to: restart this service, unless it exited cleanly.\n\nLooking at the systemd-docs we find:\n\nhttps://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Restart\u003d\n\nTakes one of no, on-success, on-failure, on-abnormal, on-watchdog, on-abort, or always. If set to no (the default), the service will not be restarted. If set to on-success, it will be restarted only when the service process exits cleanly. In this context, a clean exit means any of the following:\n\nexit code of 0;\nfor types other than Type\u003doneshot, one of the signals SIGHUP, SIGINT, SIGTERM, or SIGPIPE;\nexit statuses and signals specified in SuccessExitStatus\u003d.\n\nIf set to on-failure, the service will be restarted when the process exits with a non-zero exit code, is terminated by a signal (including on core dump, but excluding the aforementioned four signals)[...]\n\n\nso you might want just to use `on-failure` for systemd instead?",
+      "range": {
+        "startLine": 118,
+        "startChar": 0,
+        "endLine": 120,
+        "endChar": 31
+      },
+      "revId": "f9f4a4641fbe24af1cccf3a1c4de30b73074ff6b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
