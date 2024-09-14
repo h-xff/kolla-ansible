@@ -50,6 +50,23 @@
       "message": "I know what you think, but for example I am running kolla-ansible in docker container as my service for install for years and just patching ansible every time I am building kolla-ansible container and it working like a charm.\n\ncommit 03ad17c7129780b9e50da285e97e35e003edbf18\nAuthor: Michal Arbet \u003cmichal.arbet@ultimum.io\u003e\nDate:   Fri Oct 7 17:24:47 2022 +0200\n\n    Add ansible patch to handle notifiers correctly [ultimum]\n\n\n+@@ -653,7 +653,15 @@\n+                     result_items \u003d [task_result._result]\n+\n+                 for result_item in result_items:\n+-                    if \u0027_ansible_notify\u0027 in result_item and task_result.is_changed():\n++                    # Ultimum patch\n++                    #\n++                    # Bug https://bugs.launchpad.net/kolla-ansible/+bug/1863510\n++                    # Ansible patch https://github.com/ansible/ansible/pull/71118/files\n++                    #\n++                    # Original condition:\n++                    #\n++                    # if \u0027_ansible_notify\u0027 in result_item and task_result.is_changed():\n++                    if \u0027_ansible_notify\u0027 in result_item and result_item.get(\u0027changed\u0027, False):\n+                         # only ensure that notified handlers exist, if so save the notifications for when\n+                         # handlers are actually flushed so the last defined handlers are exexcuted,\n+                         # otherwise depending on the setting either error or warn\n\n\nI am not saying this is solution ...but why we can\u0027t provide our own image.\nMoreover, this don\u0027t reflect files changes.",
       "revId": "be57dede5f1b616ec3a7045d755b984a82fc7e54",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8e0c0242_d743b538",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2024-09-14T05:19:12Z",
+      "side": 1,
+      "message": "@michal.arbet@ultimum.io I think -2 is too much, can you write down what is wrong so Roman can make this patch better? -2 means that we will not accept this patch and that’s it - I’m pretty sure it can be reworked if you’ll provide constructive feedback.",
+      "revId": "be57dede5f1b616ec3a7045d755b984a82fc7e54",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
