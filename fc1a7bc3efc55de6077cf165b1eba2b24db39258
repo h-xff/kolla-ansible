@@ -50,6 +50,24 @@
       "message": "I know what you think, but for example I am running kolla-ansible in docker container as my service for install for years and just patching ansible every time I am building kolla-ansible container and it working like a charm.\n\ncommit 03ad17c7129780b9e50da285e97e35e003edbf18\nAuthor: Michal Arbet \u003cmichal.arbet@ultimum.io\u003e\nDate:   Fri Oct 7 17:24:47 2022 +0200\n\n    Add ansible patch to handle notifiers correctly [ultimum]\n\n\n+@@ -653,7 +653,15 @@\n+                     result_items \u003d [task_result._result]\n+\n+                 for result_item in result_items:\n+-                    if \u0027_ansible_notify\u0027 in result_item and task_result.is_changed():\n++                    # Ultimum patch\n++                    #\n++                    # Bug https://bugs.launchpad.net/kolla-ansible/+bug/1863510\n++                    # Ansible patch https://github.com/ansible/ansible/pull/71118/files\n++                    #\n++                    # Original condition:\n++                    #\n++                    # if \u0027_ansible_notify\u0027 in result_item and task_result.is_changed():\n++                    if \u0027_ansible_notify\u0027 in result_item and result_item.get(\u0027changed\u0027, False):\n+                         # only ensure that notified handlers exist, if so save the notifications for when\n+                         # handlers are actually flushed so the last defined handlers are exexcuted,\n+                         # otherwise depending on the setting either error or warn\n\n\nI am not saying this is solution ...but why we can\u0027t provide our own image.\nMoreover, this don\u0027t reflect files changes.",
       "revId": "fc1a7bc3efc55de6077cf165b1eba2b24db39258",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae998b3c_2858007e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36702
+      },
+      "writtenOn": "2024-09-17T20:56:38Z",
+      "side": 1,
+      "message": "So what\u0027s the path forward? This patch fixes the problem. It might not be the cleanest solution, but it works and we can integrate it into k-a. Ansible maintainers see to be resolute in their decision not to integrate the patch you sent into upstream.\n\nShould we invest effort into integrating mechanism you use into k-a (ansible service container)? Should we include patching process in quick start guide? I don\u0027t think patching ansible just to make it work for k-a is a user friendly solution. Should we leave it be?",
+      "parentUuid": "3fc87c4c_2740cb40",
+      "revId": "fc1a7bc3efc55de6077cf165b1eba2b24db39258",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
