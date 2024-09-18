@@ -30,10 +30,26 @@ function test_recovery {
     mariadb_recovery
 }
 
+function test_backup {
+    echo "Performing backup"
+    kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_backup --full
+    # Sleep for 60 seconds, not because it's absolutely necessary.
+    # The full backup is already completed at this point, as the
+    # ansible job is waiting for the completion of the backup script
+    # in the container on the controller side. It’s more of an
+    # attempt at a "sort of" simulation of the usual elapsed time
+    # since the last full backup for the incremental job, as some
+    # data gets written within those 60 seconds.
+    echo "Sleeping for 60 seconds"
+    sleep 60
+    kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_backup --incremental
+}
+
 function test_mariadb_logged {
     RAW_INVENTORY=/etc/kolla/inventory
     source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
     test_recovery
+    test_backup
 }
 
 function test_mariadb {
