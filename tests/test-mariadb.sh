@@ -30,10 +30,19 @@ function test_recovery {
     mariadb_recovery
 }
 
+function test_backup {
+    echo "Backuping the database cluster"
+    kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_backup --full
+    echo "Sleeping for 60 seconds"
+    sleep 60
+    kolla-ansible -i ${RAW_INVENTORY} -vvv mariadb_backup --incremental
+}
+
 function test_mariadb_logged {
     RAW_INVENTORY=/etc/kolla/inventory
     source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
     test_recovery
+    test_backup
 }
 
 function test_mariadb {
