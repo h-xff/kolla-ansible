@@ -13,13 +13,13 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO != "bifrost" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^heat,^placement"
+        GATE_IMAGES="^proxysql,^cron,^fluentd,^glance,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^neutron,^nova-,^openvswitch,^rabbitmq,^horizon,^heat,^placement"
     else
-        GATE_IMAGES="bifrost"
+        GATE_IMAGES="^proxysql,bifrost"
     fi
 
     if [[ $SCENARIO == "cephadm" ]]; then
-        GATE_IMAGES+=",^cinder,^redis"
+        GATE_IMAGES+=",^cinder,^redis,^proxysql"
     fi
 
     if [[ $SCENARIO == "cells" ]]; then
@@ -27,54 +27,54 @@ function prepare_images {
     fi
 
     if [[ $SCENARIO == "zun" ]]; then
-        GATE_IMAGES+=",^zun,^kuryr,^etcd,^cinder,^iscsid"
+        GATE_IMAGES+=",^zun,^kuryr,^etcd,^cinder,^iscsid,^proxysql"
         if [[ $BASE_DISTRO != "centos" && $BASE_DISTRO != "rocky" ]]; then
             GATE_IMAGES+=",^tgtd"
         fi
     fi
 
     if [[ $SCENARIO == "scenario_nfv" ]]; then
-        GATE_IMAGES+=",^aodh,^tacker,^mistral,^redis,^barbican"
+        GATE_IMAGES+=",^aodh,^tacker,^mistral,^redis,^barbican,^proxysql"
     fi
     if [[ $SCENARIO == "ironic" ]]; then
-        GATE_IMAGES+=",^dnsmasq,^ironic,^iscsid"
+        GATE_IMAGES+=",^dnsmasq,^ironic,^iscsid,^proxysql"
     fi
     if [[ $SCENARIO == "magnum" ]]; then
-        GATE_IMAGES+=",^designate,^magnum,^trove"
+        GATE_IMAGES+=",^designate,^magnum,^trove,^proxysql"
     fi
     if [[ $SCENARIO == "octavia" ]]; then
-        GATE_IMAGES+=",^redis,^octavia"
+        GATE_IMAGES+=",^redis,^octavia,^proxysql"
     fi
     if [[ $SCENARIO == "masakari" ]]; then
-        GATE_IMAGES+=",^masakari-,^hacluster-"
+        GATE_IMAGES+=",^masakari-,^hacluster-,^proxysql"
     fi
 
     if [[ $SCENARIO == "swift" ]]; then
-        GATE_IMAGES+=",^swift"
+        GATE_IMAGES+=",^swift,^proxysql"
     fi
 
     if [[ $SCENARIO == "ovn" ]]; then
-        GATE_IMAGES+=",^redis,^octavia,^ovn"
+        GATE_IMAGES+=",^redis,^octavia,^ovn,^proxysql"
     fi
 
     if [[ $SCENARIO == "mariadb" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb"
+        GATE_IMAGES="^cron,^fluentd,^haproxy,^keepalived,^kolla-toolbox,^mariadb,^proxysql"
     fi
 
     if [[ $SCENARIO == "lets-encrypt" ]]; then
-        GATE_IMAGES+=",^letsencrypt,^haproxy"
+        GATE_IMAGES+=",^letsencrypt,^haproxy,^proxysql"
     fi
 
     if [[ $SCENARIO == "prometheus-opensearch" ]]; then
-        GATE_IMAGES="^cron,^fluentd,^grafana,^haproxy,^keepalived,^kolla-toolbox,^mariadb,^memcached,^opensearch,^prometheus,^rabbitmq"
+        GATE_IMAGES="^cron,^fluentd,^grafana,^haproxy,^keepalived,^kolla-toolbox,^mariadb,^memcached,^opensearch,^prometheus,^rabbitmq,^proxysql"
     fi
 
     if [[ $SCENARIO == "venus" ]]; then
-        GATE_IMAGES="^cron,^opensearch,^fluentd,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^rabbitmq,^venus"
+        GATE_IMAGES="^cron,^opensearch,^fluentd,^haproxy,^keepalived,^keystone,^kolla-toolbox,^mariadb,^memcached,^rabbitmq,^venus,^proxysql"
     fi
 
     if [[ $SCENARIO == "skyline" ]]; then
-        GATE_IMAGES+=",^skyline"
+        GATE_IMAGES+=",^skyline,^proxysql"
     fi
 
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
