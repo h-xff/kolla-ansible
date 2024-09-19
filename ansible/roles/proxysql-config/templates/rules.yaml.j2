@@ -9,6 +9,19 @@
 #
 # https://proxysql.com/documentation/main-runtime/#mysql_query_rules
 mysql_query_rules:
+{% if proxysql_project_database_shard['shards'] is defined %}
+{% for shard_id, _ in proxysql_project_database_shard['shards'].items() %}
+{% set WRITER_GROUP = shard_id | int * 10 %}
+  - username: {{ mariadb_shard_root_user_prefix }}{{ shard_id }}
+    destination_hostgroup: {{ WRITER_GROUP }}
+    apply: 1
+    active: 1
+  - username: {{ mariadb_shard_backup_user_prefix }}{{ shard_id }}
+    destination_hostgroup: {{ WRITER_GROUP }}
+    apply: 1
+    active: 1
+{% endfor %}
+{% else %}
 {% for rule in proxysql_project_database_shard['rules'] %}
 {% set WRITER_GROUP = rule['shard_id'] | int * 10 %}
   - schemaname: "{{ rule['schema'] }}"
@@ -16,3 +29,4 @@ mysql_query_rules:
     apply: 1
     active: 1
 {% endfor %}
+{% endif %}
