@@ -46,7 +46,7 @@ def put_address_in_context(address, context):
     # see: https://www.erlang.org/doc/man/inet.html
     # replacing dots and colons with decimal points
     # and converting IPv6 as described here:
-    # https://www.erlang.org/doc/man/inet.html#type-ip6_address
+    # https://www.erlang.org/doc/apps/kernel/inet.html#t:ip6_address/0
 
     if context == 'rabbitmq':
         if ip_address(address).version == 6:
