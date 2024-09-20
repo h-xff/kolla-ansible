@@ -195,12 +195,12 @@ function resize_instance {
     while [[ $(openstack server show ${name} -f value -c status) != "ACTIVE" ]]; do
         echo "Instance is not active yet"
         attempt=$((attempt+1))
-        if [[ $attempt -eq 5 ]]; then
+        if [[ $attempt -eq 10 ]]; then
             echo "FAILED: Instance failed to become active after resize confirm"
             openstack --debug server show ${name}
             return 1
         fi
-        sleep 2
+        sleep $attempt
     done
 }
 
