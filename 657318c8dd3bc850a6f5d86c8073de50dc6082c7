@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c00ec005_b389572f",
+        "filename": "ansible/roles/ovn-relay/tasks/setup.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-09-21T18:33:32Z",
+      "side": 1,
+      "message": "Hi, \nI\u0027m thinking to go even on version 3.3.0 and above, because there is a new configuration approach on OVSDB which allows to completely apply probe intervals on file(`--config-file`)... \nAnd for the issue you have mentioned, On my cluster I\u0027m using relay on version 3.3.0 with controllers with version 2.17 right now, can it be accepted to deploy like this?(adding a step to verify relay container version?) what do you suggest? what if there are older versions? what is the solution to this issue?",
+      "parentUuid": "2be93d59_c8945693",
+      "revId": "657318c8dd3bc850a6f5d86c8073de50dc6082c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8e7d2e49_119927a6",
         "filename": "ansible/roles/ovn-relay/tasks/setup.yml",
         "patchSetId": 1
@@ -54,6 +72,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "50e5ae9c_38fd64f4",
+        "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-09-21T18:33:32Z",
+      "side": 1,
+      "message": "I think a relay container except for configuration has nothing different from a OVSDB server, do you suggest adding a new image to Kolla because of a file permission? or can I add this as a task? please guide me.",
+      "parentUuid": "38a5a6c4_ab3adc70",
+      "revId": "657318c8dd3bc850a6f5d86c8073de50dc6082c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0e043209_56c88378",
         "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
         "patchSetId": 1
@@ -65,6 +101,24 @@
       "writtenOn": "2024-09-19T06:38:12Z",
       "side": 1,
       "message": "We usually use ovn-ctl for that",
+      "revId": "657318c8dd3bc850a6f5d86c8073de50dc6082c7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e439c709_61a70e75",
+        "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-09-21T18:33:32Z",
+      "side": 1,
+      "message": "As we are deploying OVN services, I\u0027m with you on this, but there are some flags which can not be passed down to OVSDB from ovn-ctl, for example you can not add `--config`, `--remote` and many other things you need to configure a relay server to ovn-ctl, it is not developed enough, I should add this, deploying a relay server has it\u0027s issues, the default probe interval is 5 seconds and this must be increased for large deployments.\nWhat do you think? is this ok to continue or do you have other suggestions?",
+      "parentUuid": "0e043209_56c88378",
       "revId": "657318c8dd3bc850a6f5d86c8073de50dc6082c7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
