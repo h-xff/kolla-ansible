@@ -88,6 +88,24 @@
       "parentUuid": "2dac1113_f6812d43",
       "revId": "ebfcdda5c5781407132915c166ae1587ae820e30",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5aca1405_c45e3cd2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 15
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-09-23T10:59:31Z",
+      "side": 1,
+      "message": "From my perspective, this is really safe, since the table only contains history. The restore process doesn\u0027t interact with the database at all. This should be completely safe.\n\nHere\u0027s an example of the history in the MariaDB table:\n\n```\nMariaDB [PERCONA_SCHEMA]\u003e select * from xtrabackup_history;\n+--------------------------------------+------------+-------------+-------------------------------------------------------------------------------------------------------------------------+-----------------+------------------+-----------------------------+---------------------+---------------------+-----------+----------------------------------------------------------------------------------+-----------------+---------------+---------+-------------+--------+------------+\n| uuid                                 | name       | tool_name   | tool_command                                                                                                            | tool_version    | ibbackup_version | server_version              | start_time          | end_time            | lock_time | binlog_pos                                                                       | innodb_from_lsn | innodb_to_lsn | partial | incremental | format | compressed |\n+--------------------------------------+------------+-------------+-------------------------------------------------------------------------------------------------------------------------+-----------------+------------------+-----------------------------+---------------------+---------------------+-----------+----------------------------------------------------------------------------------+-----------------+---------------+---------+-------------+--------+------------+\n| 2c9d5390-7996-11ef-bc68-fa163e84ecfe | 23-09-2024 | mariabackup | --defaults-file\u003d/etc/mysql/my.cnf --backup --stream\u003dxbstream --history\u003d23-09-2024                                       | 10.6.18-MariaDB | 10.6.18-MariaDB  | 10.6.18-MariaDB-ubu2204-log | 2024-09-23 10:25:34 | 2024-09-23 10:25:37 |         0 | filename \u0027mysql-bin.000007\u0027, position \u002736652\u0027, GTID of the last change \u00270-1-108\u0027 |               0 |         54017 | N       | N           | tar    | N          |\n| 6e8f5bf0-7996-11ef-bc68-fa163e84ecfe | 23-09-2024 | mariabackup | --defaults-file\u003d/etc/mysql/my.cnf --backup --stream\u003dxbstream --incremental-history-name\u003d23-09-2024 --history\u003d23-09-2024 | 10.6.18-MariaDB | 10.6.18-MariaDB  | 10.6.18-MariaDB-ubu2204-log | 2024-09-23 10:27:24 | 2024-09-23 10:27:27 |         0 | filename \u0027mysql-bin.000007\u0027, position \u002739977\u0027, GTID of the last change \u00270-1-114\u0027 |           54017 |         54017 | N       | Y           | tar    | N          |\n+--------------------------------------+------------+-------------+-------------------------------------------------------------------------------------------------------------------------+-----------------+------------------+-----------------------------+---------------------+---------------------+-----------+----------------------------------------------------------------------------------+-----------------+---------------+---------+-------------+--------+------------+\n```",
+      "parentUuid": "c5f8035d_170cf59f",
+      "revId": "ebfcdda5c5781407132915c166ae1587ae820e30",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
