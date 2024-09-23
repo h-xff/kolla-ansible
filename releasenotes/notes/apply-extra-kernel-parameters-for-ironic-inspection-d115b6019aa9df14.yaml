@@ -1,0 +1,16 @@
+---
+upgrade:
+  - |
+    Managed inspection will now use the same kernel parameters as unmanaged
+    inspection, which could lead to running time-intensive if these are
+    configured for unmanaged inspection. This can be overriden with the
+    ``[inspector]/extra_kernel_params`` configuration option in
+    ``ironic.conf``.
+fixes:
+  - |
+    Configures Ironic to use the same extra kernel parameters for managed
+    inspection as for unmanaged inspection. These are defined in
+    ``ironic_inspector_kernel_cmdline_extras``. Before this change, inspection
+    data could be lost if a node was reinspected using the ``openstack
+    baremetal node inspect`` command.
+    `LP#[2081739] <https://launchpad.net/bugs/[2081739]>`__
