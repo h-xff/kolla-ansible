@@ -178,6 +178,9 @@ cafile = {{ openstack_cacert }}
 auth_type = none
 endpoint_override = {{ ironic_inspector_internal_endpoint }}
 {% endif %}
+{% if ironic_inspector_kernel_cmdline_extras | length > 0 %}
+extra_kernel_params = {{ ironic_inspector_kernel_cmdline_extras | join(' ') }}
+{% endif %}
 
 [service_catalog]
 {% if ironic_enable_keystone_integration | bool %}
