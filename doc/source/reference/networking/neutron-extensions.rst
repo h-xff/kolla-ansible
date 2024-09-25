@@ -60,15 +60,17 @@ Verification
 VPNaaS is a complex subject, hence this document provides directions for a
 simple smoke test to verify the service is up and running.
 
-On the network node(s), the ``neutron_vpnaas_agent`` should be up (image naming
+Since `<https://opendev.org/openstack/kolla-ansible/src/commit/46c2b60d9f58c8398929cbf2a4a935150817d601/releasenotes/notes/merge-neutron-vpnaas-role-with-neutron-l3-agent-90b91725344dda76.yaml>`
+neutron_vpnaas_agent is being loaded by neutron-l3-agent ()
+On the network node(s), the ``neutron_l3_agent`` should be up (image naming
 and versioning may differ depending on deploy configuration):
 
 .. code-block:: console
 
-   # docker ps --filter name=neutron_vpnaas_agent
+   # docker ps --filter name=neutron_l3_agent
 
    CONTAINER ID   IMAGE                                                               COMMAND         CREATED          STATUS        PORTS  NAMES
-   97d25657d55e   operator:5000/kolla/centos-source-neutron-vpnaas-agent:4.0.0   "kolla_start"   44 minutes ago   Up 44 minutes        neutron_vpnaas_agent
+   97d25657d55e   operator:5000/kolla/centos-source-neutron-l3-agent:4.0.0   "kolla_start"   44 minutes ago   Up 44 minutes        neutron_l3_agent
 
 .. warning::
 
