@@ -49,6 +49,7 @@
     common_options: "{{ docker_common_options }}"
     image: "{{ service.image }}"
   when: enable_fluentd | bool
+  check_mode: false
 
 - name: Fetch fluentd Docker image labels
   vars:
@@ -61,6 +62,7 @@
   when:
     - kolla_container_engine == "docker"
     - enable_fluentd | bool
+  check_mode: false
 
 - name: Set fluentd facts
   set_fact:
@@ -81,6 +83,7 @@
   when:
     - kolla_container_engine == "podman"
     - enable_fluentd | bool
+  check_mode: false
 
 - name: Set fluentd facts
   set_fact:
