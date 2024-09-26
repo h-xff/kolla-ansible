@@ -265,6 +265,26 @@ scrape_configs:
 {% endfor %}
 {% endif %}
 
+{% if enable_prometheus_ipmi_exporter | bool and groups["prometheus-ipmi-exporter"] | length > 0 | bool %}
+  - job_name: ipmi_exporter
+    metrics_path: /bmc
+    honor_labels: true
+    scrape_interval: {{ prometheus_ipmi_exporter_interval }}
+    scrape_timeout: {{ prometheus_ipmi_exporter_timeout }}
+    static_configs:
+      - targets:
+{% for host in groups["prometheus-ipmi-exporter"] %}
+        - '{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host]['prometheus_ipmi_exporter_port'] }}'
+{% endfor %}
+    relabel_configs:
+    - source_labels: [__address__]
+      target_label: __param_target
+    - source_labels: [__param_target]
+      target_label: instance
+    - target_label: __address__
+      replacement: '{{ api_interface_address | put_address_in_context('url') }}:{{ prometheus_ipmi_exporter_port }}'
+{% endif %}
+
 alerting:
   alertmanagers:
     - static_configs:

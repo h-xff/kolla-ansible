@@ -193,6 +193,24 @@
   notify:
     - Restart prometheus-blackbox-exporter container
 
+- name: Copying secrets file for ipmi exporter
+  become: true
+  vars:
+    service: "{{ prometheus_services['prometheus-ipmi-exporter'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/prometheus-ipmi-exporter/secrets.yml"
+    mode: "0660"
+  when:
+    - inventory_hostname in groups[service.group]
+    - service.enabled | bool
+  with_first_found:
+    - "{{ node_custom_config }}/prometheus/{{ inventory_hostname }}/prometheus-ipmi-exporter-secrets.yml"
+    - "{{ node_custom_config }}/prometheus/prometheus-ipmi-exporter-secrets.yml"
+    - "{{ role_path }}/templates/prometheus-ipmi-exporter-secrets.yml.j2"
+  notify:
+    - Restart prometheus-ipmi-exporter container
+
 - block:
     - name: Find extra prometheus server config files
       find:
