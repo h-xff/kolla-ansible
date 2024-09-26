@@ -1,0 +1,34 @@
+---
+features:
+  - |
+    Implement prometheus ipmi_exporter, allowing operators to monitor their
+    openstack platform servers BMCs status additionally to node_exporter
+    metrics already available through a IPMI interface.
+
+    Can give operators status for:
+      - BMC status (up/down).
+      - Processors temperature.
+      - Disks in failure.
+      - Power supply units electric consumption.
+      - Chassis intrusion detection.
+      - Chassis fans or cooling in failure.
+
+    This exporter use an IPMI connectivity in order to get a long running
+    session without hurting the BMC and scraper performance.
+
+    This exporter gets two working mode:
+
+    * A centralized one where a single exporter is deployed on the monitoring
+    server group.
+    This single exporter contact all nodes available under the inventory
+    "common" group.
+    When using this centralized mode, the node MUST expose publicaly reachable
+    interface using the specific `ipmi_address` variable.
+    As for the interface address, a port value is required if not using the
+    standard IPMI port and must be declared using the `ipmi_port` variable.
+
+    * A distributed mode where the exporter is deployed on each node available
+    under the inventory "common" group.
+    When using this distributed mode, the node IS NOT required to expose a
+    publicaly reachable IPMI endpoint as the exporter will use the localhost
+    interface and standard port to connect to the IPMI interface.
