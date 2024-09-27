@@ -1,7 +1,5 @@
-{% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
-{% set apache_conf_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "/usr/sbin/{{ apache_binary }} -DFOREGROUND",
+    "command": "/usr/local/bin/kolla-apache2 -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/nova.conf",
@@ -11,7 +9,7 @@
         },
         {
             "source": "{{ container_config_directory }}/nova-api-wsgi.conf",
-            "dest": "/etc/{{ apache_conf_dir }}/nova-api-wsgi.conf",
+            "dest": "/etc/kolla-apache2/nova-api-wsgi.conf",
             "owner": "nova",
             "perm": "0600"
         }{% if nova_policy_file is defined %},

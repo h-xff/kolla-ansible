@@ -1,5 +1,3 @@
-{% set keystone_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
-{% set apache_user = 'www-data' if kolla_base_distro in ['ubuntu', 'debian'] else 'apache' %}
 {
     "command": "/usr/bin/keystone-startup.sh",
     "config_files": [
@@ -37,7 +35,7 @@
         }{% endif %},
         {
             "source": "{{ container_config_directory }}/wsgi-keystone.conf",
-            "dest": "/etc/{{ keystone_dir }}/wsgi-keystone.conf",
+            "dest": "/etc/kolla-apache2/wsgi-keystone.conf",
             "owner": "keystone",
             "perm": "0600"
         }{% if keystone_enable_tls_backend | bool %},
@@ -57,14 +55,14 @@
         {
             "source": "{{ container_config_directory }}/federation/oidc/metadata",
             "dest": "{{ keystone_container_federation_oidc_metadata_folder }}",
-            "owner": "{{ apache_user }}:{{ apache_user }}",
+            "owner": "www-kolla:www-kolla",
             "perm": "0600",
             "merge": true
         },
         {
             "source": "{{ container_config_directory }}/federation/oidc/cert",
             "dest": "{{ keystone_container_federation_oidc_idp_certificate_folder }}",
-            "owner": "{{ apache_user }}:{{ apache_user }}",
+            "owner": "www-kolla:www-kolla",
             "perm": "0600",
             "merge": true
         }
@@ -81,12 +79,12 @@
         },{% if keystone_enable_federation_openid | bool %}
         {
             "path": "{{ keystone_container_federation_oidc_metadata_folder }}",
-            "owner": "{{ apache_user }}:{{ apache_user }}",
+            "owner": "www-kolla:www-kolla",
             "perm": "0700"
         },
         {
             "path": "{{ keystone_container_federation_oidc_idp_certificate_folder }}",
-            "owner": "{{ apache_user }}:{{ apache_user }}",
+            "owner": "www-kolla:www-kolla",
             "perm": "0700"
         },{% endif %}
         {

@@ -1,7 +1,5 @@
-{% set zun_cmd = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
-{% set zun_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "{{ zun_cmd }} -DFOREGROUND",
+    "command": "/usr/local/bin/kolla-apache2 -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/zun.conf",
@@ -11,7 +9,7 @@
         },
         {
             "source": "{{ container_config_directory }}/wsgi-zun.conf",
-            "dest": "/etc/{{ zun_dir }}/wsgi-zun.conf",
+            "dest": "/etc/kolla-apache2/wsgi-zun.conf",
             "owner": "zun",
             "perm": "0600"
         }{% if zun_policy_file is defined %},
