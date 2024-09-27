@@ -1,6 +1,6 @@
 {% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
 {% set apache_conf_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
-{% set command = '/usr/sbin/{{ apache_binary }} -DFOREGROUND' if nova_wsgi_provider == 'apache' else 'uwsgi /etc/nova/nova-api-uwsgi.ini' %}
+{% set command = '/usr/local/bin/kolla-apache2 -DFOREGROUND if nova_wsgi_provider == 'apache' else 'uwsgi /etc/nova/nova-api-uwsgi.ini' %}
 {
     "command": "{{ command }}",
     "config_files": [
@@ -12,7 +12,7 @@
         }{% if nova_wsgi_provider == 'apache' %},
         {
             "source": "{{ container_config_directory }}/nova-api-wsgi.conf",
-            "dest": "/etc/{{ apache_conf_dir }}/nova-api-wsgi.conf",
+            "dest": "/etc/kolla-apache2/nova-api-wsgi.conf",
             "owner": "nova",
             "perm": "0600"
         }{% elif nova_wsgi_provider == 'uwsgi' %},

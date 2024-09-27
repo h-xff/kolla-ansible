@@ -1,6 +1,6 @@
 {% set apache_binary = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
 {% set apache_conf_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
-{% set command = '/usr/sbin/{{ apache_binary }} -DFOREGROUND' if placement_wsgi_provider == 'apache' else 'uwsgi /etc/placement/placement-api-uwsgi.ini' %}
+{% set command = '/usr/local/bin/kolla-apache2 -DFOREGROUND if placement_wsgi_provider == 'apache' else 'uwsgi /etc/placement/placement-api-uwsgi.ini' %}
 {
     "command": "{{ command }}",
     "config_files": [
@@ -18,7 +18,7 @@
         }{% endif %}{% if placement_wsgi_provider == 'apache' %},
         {
             "source": "{{ container_config_directory }}/placement-api-wsgi.conf",
-            "dest": "/etc/{{ apache_conf_dir }}/00-placement-api.conf",
+            "dest": "/etc/kolla-apache2/00-placement-api.conf",
             "owner": "placement",
             "perm": "0600"
         }{% elif placement_wsgi_provider == 'uwsgi' %},
