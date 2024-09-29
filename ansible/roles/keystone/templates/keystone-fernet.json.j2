@@ -1,7 +1,5 @@
-{% set cron_cmd = 'cron -f' if kolla_base_distro in ['ubuntu', 'debian'] else 'crond -s -n' %}
-{% set cron_path = '/var/spool/cron/crontabs/root' if kolla_base_distro in ['ubuntu', 'debian'] else '/var/spool/cron/root' %}
 {
-    "command": "{{ cron_cmd }}",
+    "command": "/usr/local/bin/kolla-supercronic",
     "config_files": [{
             "source": "{{ container_config_directory }}/keystone.conf",
             "dest": "/etc/keystone/keystone.conf",
@@ -10,7 +8,7 @@
         },
         {
             "source": "{{ container_config_directory }}/crontab",
-            "dest": "{{ cron_path }}",
+            "dest": "/root/crontab",
             "owner": "root",
             "perm": "0600"
         },
