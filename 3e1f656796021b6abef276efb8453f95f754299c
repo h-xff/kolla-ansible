@@ -153,6 +153,30 @@
       },
       "revId": "3e1f656796021b6abef276efb8453f95f754299c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff74a94f_ac0ddd3d",
+        "filename": "ansible/group_vars/all.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 465,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-09-29T14:26:25Z",
+      "side": 1,
+      "message": "Sven, your suggestion don\u0027t work for below parameters.\n\nTest case 4:\n  Input parameters: {\u0027enable_letsencrypt\u0027: True, \u0027kolla_same_external_internal_vip\u0027: True, \u0027letsencrypt_internal_cert_server\u0027: \u0027server\u0027, \u0027letsencrypt_external_cert_server\u0027: \u0027server\u0027}\n  Expected: \"internal\"\n  Got: \"internal,external\"\n  Result: Failed!\n \nThis just means that if you are using same VIP  - it just means that you are using internal setup only. So - even if user defined letsencrypt_external_cert_server, it will generate only against internal ACME and will be used for both andpoints (same as certificates do it now - without LE). Simply said - you need to ignore settings for external.\n\nDocs - https://github.com/openstack/kolla-ansible/blob/f35cf5572cd9582502ae39d0217a7509387d6102/doc/source/admin/tls.rst?plain\u003d1#L94-L96\n\nYou can test that your suggestion don\u0027t work here \n\nhttps://github.com/keuko/sven-kolla/blob/master/test.py\n\nI\u0027ve also shortened the conditional from 511 chars to 434 -\u003e 77 chars\n\nMarking as resolved.",
+      "parentUuid": "b72eca6c_844292fb",
+      "range": {
+        "startLine": 465,
+        "startChar": 0,
+        "endLine": 465,
+        "endChar": 2
+      },
+      "revId": "3e1f656796021b6abef276efb8453f95f754299c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
