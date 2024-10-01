@@ -58,6 +58,24 @@
       when:
         - scenario == "lets-encrypt"
 
+    - name: Set system-wide locale
+      become: true
+      copy:
+        dest: /etc/locale.conf
+        content: |
+          LANG=C.UTF-8
+
+    - name: Apply the locale using localectl
+      become: true
+      command: localectl set-locale LANG=C.UTF-8
+
+    - name: Verify locale settings
+      become: true
+      command: localectl status
+      register: locale_status
+
+    - debug:
+        var: locale_status.stdout
 
 - hosts: primary
   any_errors_fatal: true
@@ -306,9 +324,10 @@
     - name: Generate passwords
       command: "{{ kolla_ansible_venv_path }}/bin/kolla-genpwd"
 
+    # Load also /etc/kolla/globals as there is ansible_python_interpreter override
     - name: Record the running state of the environment as seen by the setup module
       shell:
-        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -m setup > /tmp/logs/ansible/initial-setup"
+        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -e @/etc/kolla/globals.yml -m setup > /tmp/logs/ansible/initial-setup"
 
     - name: Set facts for Swift initialisation
       set_fact:
