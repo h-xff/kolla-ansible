@@ -112,10 +112,43 @@ EOF
     deactivate
 }
 
+function kevko_debug {
+
+cat << EOF > /tmp/script_remote.py
+#!$KOLLA_ANSIBLE_VENV_PATH
+
+import locale
+
+preferred = locale.getpreferredencoding()
+with open("/tmp/logs/ansible/bootstrap-servers", "a+") as f:
+    f.write(f"Executed remotely: {preferred}\n")
+EOF
+
+chmod 0777 /tmp/script_remote.py
+
+cat << EOF > /tmp/script.py
+#!$KOLLA_ANSIBLE_VENV_PATH
+
+import locale
+
+preferred = locale.getpreferredencoding()
+with open("/tmp/logs/ansible/bootstrap-servers", "a+") as f:
+    f.write(f"Executed locally: {preferred}\n")
+EOF
+
+chmod 0777 /tmp/script.py
+
+
+
+/tmp/script.py
+ssh -l zuul primary /tmp/script_remote.py
+}
+
+
 
 RAW_INVENTORY=/etc/kolla/inventory
+kevko_debug
 
-source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
 kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 deactivate
 
