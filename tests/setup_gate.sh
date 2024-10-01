@@ -112,11 +112,55 @@ EOF
     deactivate
 }
 
+function kevko_debug {
+
+cat << EOF > /tmp/script_remote.py
+#!$KOLLA_ANSIBLE_VENV_PATH
+
+import locale
+
+preferred = locale.getpreferredencoding()
+with open("/tmp/logs/ansible/kevko-debug", "a+") as f:
+    f.write(f"Executed remotely: {preferred}\n")
+EOF
+
+chmod 0777 /tmp/script_remote.py
+
+cat << EOF > /tmp/script.py
+#!$KOLLA_ANSIBLE_VENV_PATH/bin/python3
+
+import locale
+
+preferred = locale.getpreferredencoding()
+with open("/tmp/logs/ansible/kevko-debug", "a+") as f:
+    f.write(f"Executed locally: {preferred}\n")
+EOF
+
+chmod 0777 /tmp/script.py
+
+
+
+/tmp/script.py
+
+echo "Locale ctl" >> /tmp/logs/ansible/kevko-debug
+localectl status >> /tmp/logs/ansible/kevko-debug
+echo "Locale list locales" >> /tmp/logs/ansible/kevko-debug
+localectl list-locales >> /tmp/logs/ansible/kevko-debug
+
+if [ -e /etc/locale.gen ]; then
+    echo "/etc/locale.gen"
+    cat /etc/locale.gen >> /tmp/logs/ansible/kevko-debug
+fi
+#ssh -l zuul primary /tmp/script_remote.py
+}
+
+
 
 RAW_INVENTORY=/etc/kolla/inventory
 
+kevko_debug
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
+LC_ALL="C.UTF-8" kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 deactivate
 
 prepare_images
