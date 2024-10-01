@@ -58,6 +58,13 @@
       when:
         - scenario == "lets-encrypt"
 
+    - name: Install locale package
+      become: true
+      package:
+        name: "{{ 'glibc-langpack-en' if ansible_os_family == 'RedHat' else 'locales' }}"
+      when: scenario == 'magnum'
+
+
 
 - hosts: primary
   any_errors_fatal: true
@@ -308,7 +315,7 @@
 
     - name: Record the running state of the environment as seen by the setup module
       shell:
-        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -m setup > /tmp/logs/ansible/initial-setup"
+        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -e @/etc/kolla/globals.yml -m setup > /tmp/logs/ansible/initial-setup"
 
     - name: Set facts for Swift initialisation
       set_fact:
