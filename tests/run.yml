@@ -58,6 +58,43 @@
       when:
         - scenario == "lets-encrypt"
 
+    - name: Install locale package
+      become: true
+      package:
+        name:
+          - glibc-langpack-en
+          - glibc-locale-source
+      when: ansible_os_family == 'RedHat'
+
+    - name: Install locale package
+      become: true
+      package:
+        name:
+          - locales
+      when: ansible_os_family == 'Debian'
+
+    - name: Generate locale
+      become: true
+      command: localedef -i en_US -f UTF-8 en_US.UTF-8
+
+    - name: Set system-wide locale
+      become: true
+      copy:
+        dest: /etc/locale.conf
+        content: |
+          LANG=en_US.UTF-8
+
+    - name: Apply the locale using localectl
+      become: true
+      command: localectl set-locale LANG=en_US.UTF-8
+
+    - name: Verify locale settings
+      become:
+      command: localectl status
+      register: locale_status
+
+    - debug:
+        var: locale_status.stdout
 
 - hosts: primary
   any_errors_fatal: true
@@ -308,7 +345,7 @@
 
     - name: Record the running state of the environment as seen by the setup module
       shell:
-        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -m setup > /tmp/logs/ansible/initial-setup"
+        cmd: "{{ kolla_ansible_venv_path }}/bin/ansible all -i {{ kolla_inventory_path }} -e @/etc/kolla/globals.yml -m setup > /tmp/logs/ansible/initial-setup"
 
     - name: Set facts for Swift initialisation
       set_fact:
