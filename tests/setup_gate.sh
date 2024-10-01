@@ -116,6 +116,9 @@ EOF
 RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+python3 -c "import locale; print(locale.getpreferredencoding())"  >> /tmp/logs/ansible/kevko-debug
+echo "bash env" >> /tmp/logs/ansible/kevko-debug
+env >> /tmp/logs/ansible/kevko-debug
 kolla-ansible -i ${RAW_INVENTORY} -vvv bootstrap-servers &> /tmp/logs/ansible/bootstrap-servers
 deactivate
 
