@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "fc5755db_63f8dfe3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-10-02T10:18:32Z",
+      "side": 1,
+      "message": "Grammatically, the sentence \"Do not copy TLS files for backend if turned off\" is mostly clear.\n\nMoreover, this is the header of the commit message, and the details are specified in the body of the commit message. Additionally, the most important thing that the operator will care about is the release note, where it is also very clearly specified. Personally, I do not like putting variable names directly into the header. I consider it unnecessary to change this patch for a \u0027nit\u0027 and lose the +2, which has been so hard to get lately.",
+      "parentUuid": "d3a537cf_3e58478b",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 2
+      },
+      "revId": "924b2aa041b6c83b5cbb6a601ad9b4556ac68155",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "d3cc80b2_ee80a2b3",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3
@@ -143,6 +167,24 @@
       "side": 1,
       "message": "Yes, why not. But this should be discussed in the review where that implementation will be tracked. The fact is that the currently merged code does not work, and this patch fixes it. Any improvement to this role is, of course, welcome, but I think only after this is merged – moreover, this is blocking the fix for Let\u0027s Encrypt.\n\nMarking discussion as done - please propose what you were talking about and rebase onto https://review.opendev.org/c/openstack/kolla-ansible/+/925971",
       "parentUuid": "7f2a294a_0b5abe37",
+      "revId": "924b2aa041b6c83b5cbb6a601ad9b4556ac68155",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "62ac840d_ce506405",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-10-02T10:18:32Z",
+      "side": 1,
+      "message": "This is half true because documentation for enabling TLS on the backend exists here: https://docs.openstack.org/kolla-ansible/latest/admin/tls.html. It is clearly specified that if you want to enable TLS on the backend, you must enable the option kolla_enable_tls_backend.\n\nThe code is designed this way – meaning that service roles inherit from the parent kolla_enable_tls_backend.\n\n```\nansible/group_vars/all.yml:etcd_enable_tls: \"{{ kolla_enable_tls_backend }}\"\nansible/group_vars/all.yml:glance_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/group_vars/all.yml:neutron_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/group_vars/all.yml:horizon_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/barbican/defaults/main.yml:barbican_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/cinder/defaults/main.yml:cinder_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/heat/defaults/main.yml:heat_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/ironic/defaults/main.yml:ironic_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/keystone/defaults/main.yml:keystone_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/nova/defaults/main.yml:nova_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/octavia/defaults/main.yml:octavia_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/placement/defaults/main.yml:placement_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/skyline/defaults/main.yml:skyline_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\nansible/roles/trove/defaults/main.yml:trove_enable_tls_backend: \"{{ kolla_enable_tls_backend }}\"\n```\n\nThis means that if you want to, for example, run TLS backend only for Keystone, you enable kolla_tls_backend: true and disable all others.\n\nI think there’s no need to complicate things. Marking this as resolved. Please open a new comment if you know there might be an issue somewhere.",
+      "parentUuid": "8b645a6d_b13c8f4b",
       "revId": "924b2aa041b6c83b5cbb6a601ad9b4556ac68155",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
