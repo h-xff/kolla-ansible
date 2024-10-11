@@ -370,6 +370,7 @@ def generate_module():
         'graceful_timeout': 10,
         'client_timeout': 120,
         'container_engine': 'docker',
+        'security_opt': [],
     }
 
     new_args = module.params.pop('common_options', dict()) or dict()
