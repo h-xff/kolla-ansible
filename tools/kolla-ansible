@@ -201,6 +201,7 @@ Commands:
     rabbitmq-reset-state Force reset the state of RabbitMQ
     rabbitmq-upgrade <version> Upgrade to a specific version of RabbitMQ
     reconfigure          Reconfigure OpenStack service
+    start                Start Kolla containers
     stop                 Stop Kolla containers
     certificates         Generate self-signed certificate for TLS *For Development Only*
     octavia-certificates Generate certificates for octavia deployment
@@ -250,6 +251,7 @@ pull
 rabbitmq-reset-state
 rabbitmq-upgrade
 reconfigure
+start
 stop
 certificates
 octavia-certificates
@@ -530,6 +532,10 @@ EOF
         ACTION="Reconfigure OpenStack service"
         EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=reconfigure -e kolla_serial=${ANSIBLE_SERIAL}"
         ;;
+(start)
+        ACTION="Start Kolla containers"
+        EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=start"
+	;;
 (stop)
         ACTION="Stop Kolla containers"
         EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=stop"

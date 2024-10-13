@@ -248,6 +248,8 @@ service.
 ``kolla-ansible -i INVENTORY upgrade`` is used to upgrades existing OpenStack
 Environment.
 
+``kolla-ansible -i INVENTORY start`` is used to start previously with stop stopped containers.
+
 ``kolla-ansible -i INVENTORY stop`` is used to stop running containers.
 
 ``kolla-ansible -i INVENTORY deploy-containers`` is used to check and if
