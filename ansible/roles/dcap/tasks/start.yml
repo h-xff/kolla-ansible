@@ -1,0 +1,12 @@
+---
+- name: "Stopping dcap server containers"
+  vars:
+    service_name: "{{ dcap_server_service }}"
+    service: "{{ dcap_services[service_name] }}"
+  docker_container:
+    name: "{{ service.container_name }}"
+    state: stopped
+  when:
+    - service.enabled | bool
+    - service.container_name not in skip_stop_containers
+    - inventory_hostname in groups[service.group]
