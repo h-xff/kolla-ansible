@@ -526,6 +526,10 @@ mariadb_monitor_galera_healthcheck_max_timeout_count: "2"
 mariadb_monitor_ping_interval: "3000"
 mariadb_monitor_ping_timeout: "2000"
 mariadb_monitor_ping_max_failures: "2"
+# Set to 50000 for hostgroups with only one host to prevent shunning on restart, allowing time for MariaDB to start.
+# For multiple-host groups, it's set to 5 (default), permitting quick shun/offline transitions as backups take over.
+# See ProxySQL docs for more: https://proxysql.com/documentation/global-variables/mysql-variables/#mysql-shun_on_failures
+mariadb_shun_on_failures: "{{ '50000' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '5' }}"
 
 mariadb_datadir_volume: "mariadb"
 
