@@ -156,6 +156,7 @@
         - nova
         - bifrost
         - swift
+        - grafana/dashboards
 
     - name: Generate configuration files
       template:
@@ -199,6 +200,9 @@
         - src: "tests/templates/tenks-deploy-config.yml.j2"
           dest: "{{ ansible_env.HOME }}/tenks.yml"
           when: "{{ scenario == 'ironic' }}"
+        - src: "tests/templates/grafana-dashboards-test.json.j2"
+          dest: /etc/kolla/config/grafana/dashboards/test.json
+          when: "{{ scenario == 'prometheus-opensearch' }}"
       when: item.when | default(true)
 
     - block:
@@ -419,6 +423,15 @@
             LE_ENABLED: "{{ le_enabled }}"
             KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
+
+        - name: Deploy grafana again
+          script:
+            cmd: deploy-grafana.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          environment:
+            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+            when: scenario == "prometheus-opensearch"
 
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
