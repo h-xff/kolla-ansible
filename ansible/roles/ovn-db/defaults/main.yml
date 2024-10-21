@@ -22,6 +22,14 @@ ovn_db_services:
     volumes: "{{ ovn_sb_db_default_volumes + ovn_sb_db_extra_volumes }}"
     dimensions: "{{ ovn_sb_db_dimensions }}"
 
+ovn_relay_db_services:
+  name: ovn-relay-db
+  container_name: ovn_relay_db
+  group: ovn-relay-db
+  enabled: true
+  image: "{{ ovn_relay_db_image_full }}"
+  volumes: "{{ ovn_relay_db_default_volumes + ovn_relay_db_extra_volumes }}"
+  dimensions: "{{ ovn_relay_db_dimensions }}"
 
 ####################
 # Docker
@@ -40,9 +48,14 @@ ovn_sb_db_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docke
 ovn_sb_db_tag: "{{ ovn_tag }}"
 ovn_sb_db_image_full: "{{ ovn_sb_db_image }}:{{ ovn_sb_db_tag }}"
 
+ovn_relay_db_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/ovn-relay-db-server"
+ovn_relay_db_tag: "{{ ovn_tag }}"
+ovn_relay_db_image_full: "{{ ovn_relay_db_image }}:{{ ovn_relay_db_tag }}"
+
 ovn_northd_dimensions: "{{ default_container_dimensions }}"
 ovn_nb_db_dimensions: "{{ default_container_dimensions }}"
 ovn_sb_db_dimensions: "{{ default_container_dimensions }}"
+ovn_relay_db_dimensions: "{{ default_container_dimensions }}"
 
 ovn_northd_default_volumes:
   - "{{ node_config_directory }}/ovn-northd/:{{ container_config_directory }}/:ro"
@@ -58,11 +71,15 @@ ovn_sb_db_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "ovn_sb_db:/var/lib/openvswitch/ovn-sb/"
   - "kolla_logs:/var/log/kolla/"
+ovn_relay_db_default_volumes:
+  - "/etc/localtime:/etc/localtime:ro"
+  - "kolla_logs:/var/log/kolla/"
 
 ovn_db_extra_volumes: "{{ default_extra_volumes }}"
 ovn_northd_extra_volumes: "{{ ovn_db_extra_volumes }}"
 ovn_nb_db_extra_volumes: "{{ ovn_db_extra_volumes }}"
 ovn_sb_db_extra_volumes: "{{ ovn_db_extra_volumes }}"
+ovn_relay_db_extra_volumes: "{{ ovn_db_extra_volumes }}"
 
 #####
 # OVN
@@ -75,6 +92,11 @@ ovn_openflow_probe_interval: "60"
 ovn_db_inactivity_probe: "60000"
 ovn_sb_db_inactivity_probe: "{{ ovn_db_inactivity_probe }}"
 ovn_nb_db_inactivity_probe: "{{ ovn_db_inactivity_probe }}"
+# Configure OVN relay inactivity probe time in ms
+ovn_relay_db_active_inactivity_probe: "15000"
+ovn_relay_db_passive_inactivity_probe: "7000"
+ovn_relay_db_max_backoff: "7000"
+
 # OVN startup commands
 ovn_nb_command: >-
   /usr/share/ovn/scripts/ovn-ctl run_nb_ovsdb
@@ -94,5 +116,15 @@ ovn_sb_command: >-
   --db-sb-pidfile=/run/ovn/ovnsb_db.pid
   --db-sb-file=/var/lib/openvswitch/ovn-sb/ovnsb.db
   --ovn-sb-logfile=/var/log/kolla/openvswitch/ovn-sb-db.log
+
+ovn_relay_command: >-
+  /run_relay.sh run_sb_relay_ovsdb
+  --db-sb-relay-sock=/run/ovn/ovnsb_relay_db-{{ relay_group_id }}.sock
+  --db-sb-relay-use-remote-in-db=no
+  --db-sb-relay-pidfile=/var/run/ovn/ovnsb_relay_db-{{ relay_group_id }}.pid
+  --db-sb-relay-ctrl-sock=/var/run/ovn/ovnsb_relay_db-{{ relay_group_id }}.ctl
+  --ovn-sb-relay-logfile=/var/log/kolla/openvswitch/ovn-relay-db-{{ relay_group_id }}.log
+  --config-file=/run/ovn/config_relay-{{ relay_group_id }}.json
+
 # Workaround: pause after restarting containers to allow for leader election.
 ovn_leader_election_pause: 5

@@ -29,6 +29,24 @@
   when:
     - kolla_action != "config"
 
+- name: Restart ovn-relay-db container
+  vars:
+    relay_group_id: "{{ item }}"
+    relay_config_volume:
+      - "{{ node_config_directory }}/ovn-relay-db-{{ relay_group_id }}/:{{ container_config_directory }}/:ro"
+    volumes: "{{ ovn_relay_db_services.volumes + relay_config_volume }}"
+  become: true
+  kolla_container:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ ovn_relay_db_services.container_name + '_' + relay_group_id }}"
+    image: "{{ ovn_relay_db_services.image }}"
+    volumes: "{{ volumes|reject('equalto', '')|list }}"
+    dimensions: "{{ ovn_relay_db_services.dimensions }}"
+  when:
+    - kolla_action != "config"
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
+
 - name: Restart ovn-northd container
   vars:
     service_name: "ovn-northd"

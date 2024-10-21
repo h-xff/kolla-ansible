@@ -11,3 +11,24 @@
   with_dict: "{{ ovn_db_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - Restart {{ item.key }} container
+
+- name: Check ovn relay containers
+  become: true
+  vars:
+    relay_group_id: "{{ item }}"
+    relay_config_volume:
+      - "{{ node_config_directory }}/ovn-relay-db-{{ relay_group_id }}/:{{ container_config_directory }}/:ro"
+    volumes: "{{ ovn_relay_db_services.volumes + relay_config_volume }}"
+  kolla_container:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ ovn_relay_db_services.container_name + '_' + relay_group_id }}"
+    image: "{{ ovn_relay_db_services.image }}"
+    volumes: "{{ volumes | reject('equalto', '') | list }}"
+    dimensions: "{{ ovn_relay_db_services.dimensions }}"
+  when:
+    - ovn_relay_db_services.enabled | bool and enable_ovn_relays | bool
+    - ovn_relay_db_services.group in groups and inventory_hostname in groups[ovn_relay_db_services.group]
+  with_sequence: "start=1 end={{ ovn_relay_groups|int }}"
+  notify:
+    - Restart {{ ovn_relay_db_services.name }} container

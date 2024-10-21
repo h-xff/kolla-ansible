@@ -612,8 +612,18 @@ opensearch_dashboards_listen_port: "{{ opensearch_dashboards_port }}"
 
 ovn_nb_db_port: "6641"
 ovn_sb_db_port: "6642"
+# NOTE: OVN relays needs OVS v3.3+
+# map of ovsdb relay TCP ports for each relay group respectively
+ovn_relay_port_map: [16042, 16142, 16242, 16342, 16442, 16542, 16642, 16742, 16842, 16942, 17042, 17142]
 ovn_nb_connection: "{% for host in groups['ovn-nb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_nb_db_port }}{% if not loop.last %},{% endif %}{% endfor %}"
 ovn_sb_connection: "{% for host in groups['ovn-sb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_sb_db_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+enable_ovn_relays: false
+ovn_relay_groups: 1
+ovn_compute_per_relay_group: 50
+# compute number based on ansible_hostname from inventory: integer number XX from compute0XX.INFRA.DOMAIN
+compute_number: "{{ ansible_hostname|regex_replace('^([^-]+-)?compute(\\d+)','\\2') }}"
+ovn_relay_group_id: "{{ ( compute_number|int // ovn_compute_per_relay_group ) + 1 }}"
+ovn_sb_conn_port: "{{ ovn_relay_port_map[ovn_relay_group_id|int - 1] if enable_ovn_relays and compute_number|int > 0 and inventory_hostname in groups.get('openstack_compute', []) and ovn_relay_group_id|int <= ovn_relay_groups|int else ovn_sb_db_port}}"
 
 ovsdb_port: "6640"
 

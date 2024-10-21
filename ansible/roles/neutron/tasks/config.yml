@@ -331,6 +331,8 @@
   vars:
     service_name: "neutron-ovn-metadata-agent"
     service: "{{ neutron_services[service_name] }}"
+    relays_remote: "{% for host in groups['ovn-sb-db'] %}tcp:{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ ovn_sb_conn_port }}{% if not loop.last %},{% endif %}{% endfor %}"
+    ovn_sb_db_remote: "{{ relays_remote if enable_ovn_relays and compute_number|int > 0 and inventory_hostname in groups.get('openstack_compute', []) and ovn_relay_group_id|int <= ovn_relay_groups|int else ovn_sb_connection }}"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/neutron_ovn_metadata_agent.ini.j2"

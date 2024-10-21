@@ -1,0 +1,18 @@
+{
+    "remotes": {
+        "ptcp:{{ remote_port }}": {
+            "inactivity-probe": {{ ovn_relay_db_passive_inactivity_probe }}
+        }
+    },
+    "databases": {
+        "OVN_Southbound": {
+            "service-model": "relay",
+            "source": {
+                "unix:/run/ovn/ovnsb_db.sock": {
+                    "inactivity-probe": {{ ovn_relay_db_active_inactivity_probe }},
+                    "max-backoff": {{ ovn_relay_db_max_backoff }}
+                }
+            }
+        }
+    }
+}
