@@ -155,3 +155,22 @@
           command:
             cmd: "apparmor_parser -R /etc/apparmor.d/MongoDB_Compass"
           become: true
+
+    - name: Run localectl list-locales
+      become: true
+      ansible.builtin.command:
+        cmd: localectl list-locales
+      register: locale_list
+
+    - name: Run localectl status
+      become: true
+      ansible.builtin.command:
+        cmd: localectl status
+      register: locale_status
+
+    - name: Get RPM package facts
+      package_facts:
+        manager: "auto"
+
+    - name: Print RPM packages installed
+      debug: var=ansible_facts.packages
