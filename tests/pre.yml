@@ -155,3 +155,13 @@
           command:
             cmd: "apparmor_parser -R /etc/apparmor.d/MongoDB_Compass"
           become: true
+
+    - name: Run localectl status
+      become: true
+      ansible.builtin.command:
+        cmd: localectl status
+      register: locale_status
+
+    - name: Print localectl status
+      ansible.builtin.debug:
+        var: locale_status.stdout
