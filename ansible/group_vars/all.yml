@@ -519,13 +519,13 @@ mariadb_sst_port: "4444"
 mariadb_clustercheck_port: "4569"
 
 mariadb_monitor_user: "{{ 'monitor' if enable_proxysql | bool else 'haproxy' }}"
-mariadb_monitor_connect_interval: "2000"
-mariadb_monitor_galera_healthcheck_interval: "4000"
-mariadb_monitor_galera_healthcheck_timeout: "1000"
-mariadb_monitor_galera_healthcheck_max_timeout_count: "2"
-mariadb_monitor_ping_interval: "3000"
+mariadb_monitor_connect_interval: "{{ '5000' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '2000' }}"
+mariadb_monitor_galera_healthcheck_interval: "{{ '5000' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '4000' }}"
+mariadb_monitor_galera_healthcheck_timeout: "{{ '3000' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '1000' }}"
+mariadb_monitor_galera_healthcheck_max_timeout_count: "{{ '5' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '2' }}"
+mariadb_monitor_ping_interval: "{{ '5000' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '3000' }}"
 mariadb_monitor_ping_timeout: "2000"
-mariadb_monitor_ping_max_failures: "2"
+mariadb_monitor_ping_max_failures: "{{ '5' if mariadb_shards_info.shards.values() | map(attribute='hosts') | map('length') | select('<=', 1) | list | length > 0 else '2' }}"
 #
 # Defaults preserved for multinode setup
 # Tweaked for single-node
