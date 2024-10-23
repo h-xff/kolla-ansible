@@ -155,3 +155,18 @@
           command:
             cmd: "apparmor_parser -R /etc/apparmor.d/MongoDB_Compass"
           become: true
+
+    - name: Print locale.conf
+      become: true
+      ansible.builtin.debug:
+        var: lookup('ansible.builtin.file', '/etc/locale.conf')
+
+    - name: Run localectl status
+      become: true
+      ansible.builtin.command:
+        cmd: localectl status
+      register: locale_status
+
+    - name: Print localectl status
+      ansible.builtin.debug:
+        var: locale_status.stdout
