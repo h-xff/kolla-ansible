@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9e023d7b_092da82a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 48
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37294
+      },
+      "writtenOn": "2024-10-24T11:20:50Z",
+      "side": 1,
+      "message": "Couple of issues found when trying this patch out in a 2024.1 environment.",
+      "revId": "6c0c885b04d5f3dd559e589765465674fd7ca7d3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba27eda1_83a29fe5",
+        "filename": "ansible/roles/prometheus/defaults/main.yml",
+        "patchSetId": 48
+      },
+      "lineNbr": 315,
+      "author": {
+        "id": 37294
+      },
+      "writtenOn": "2024-10-24T11:20:50Z",
+      "side": 1,
+      "message": "nothing on the controllers currently uses this volume.  ovn-nb-db and ovn-sb-db both user /run/ovn, but there are no mounts for them so they are contained solely in the container.  If we need to access the unix sockets we\u0027ll need to add in /run/ovn mounts for sb/nb dbs.",
+      "revId": "6c0c885b04d5f3dd559e589765465674fd7ca7d3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9ffb202_de309b89",
+        "filename": "ansible/roles/prometheus/defaults/main.yml",
+        "patchSetId": 48
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 37294
+      },
+      "writtenOn": "2024-10-24T11:20:50Z",
+      "side": 1,
+      "message": "This creates a loop of already looped items and results in a mess of options.  It should be sans loop and just:\n\n{{ prometheus_ovn_exporter_enabled_items | join(\u0027 \u0027) }} \n\nif the hosts are supposed to be comma separated under a single flag\n\nThe looping of hosts already happens in ovn_nb_connection / ovn_sb_connection.",
+      "revId": "6c0c885b04d5f3dd559e589765465674fd7ca7d3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
