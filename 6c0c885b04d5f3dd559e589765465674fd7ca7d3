@@ -50,6 +50,24 @@
       "message": "This creates a loop of already looped items and results in a mess of options.  It should be sans loop and just:\n\n{{ prometheus_ovn_exporter_enabled_items | join(\u0027 \u0027) }} \n\nif the hosts are supposed to be comma separated under a single flag\n\nThe looping of hosts already happens in ovn_nb_connection / ovn_sb_connection.",
       "revId": "6c0c885b04d5f3dd559e589765465674fd7ca7d3",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "598e13d1_bfb5c86e",
+        "filename": "ansible/roles/prometheus/defaults/main.yml",
+        "patchSetId": 48
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 37294
+      },
+      "writtenOn": "2024-10-24T14:36:35Z",
+      "side": 1,
+      "message": "Ok, further investigation of the ovn-exporter in it\u0027s current state:\n\n1) the remote flags expect a single address and you cannot set multiple remote flags.  It will simply use the last set remote flag if multiple are given.\n2) the remote flags for TCP based connections are just IP:PORT, not tcp:IP:PORT\n3) the remote tcp connection must be to the current primary, connections to a replica will fail\n\nI\u0027ve also not currently got all of the metrics returning properly.  Although it sees all of my chassis, it reports them as down.  System-ID is missing for all metrics, ovn_up is reporting as down.",
+      "parentUuid": "c9ffb202_de309b89",
+      "revId": "6c0c885b04d5f3dd559e589765465674fd7ca7d3",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
