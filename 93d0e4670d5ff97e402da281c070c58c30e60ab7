@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8530a03e_13bcff1d",
+        "filename": "ansible/roles/ovn-relay/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-10-26T17:38:37Z",
+      "side": 1,
+      "message": "Hi Michal,\n\nAs far as I know, there are no options available for retrieving OVSDB service-model or health from its clients. Here are the commands I found using ovs-appctl(also checked ovsdb-tool and ovsdb-client, none have any):\n\n```\n# ovs-appctl -t /var/run/openvswitch/ovsdb-server.ctl list-commands\nThe available commands are:\n  coverage/read-counter   COUNTER\n  coverage/show           \n  exit                    \n  list-commands           \n  memory/show             \n  ovsdb-server/add-db     DB\n  ovsdb-server/add-remote REMOTE\n  ovsdb-server/compact    \n  ovsdb-server/connect-active-ovsdb-server \n  ovsdb-server/disable-monitor-cond \n  ovsdb-server/disconnect-active-ovsdb-server \n  ovsdb-server/get-active-ovsdb-server \n  ovsdb-server/get-db-storage-status DB\n  ovsdb-server/get-sync-exclude-tables \n  ovsdb-server/list-dbs   \n  ovsdb-server/list-remotes \n  ovsdb-server/memory-trim-on-compaction on|off\n  ovsdb-server/perf-counters-clear \n  ovsdb-server/perf-counters-show \n  ovsdb-server/reconnect  \n  ovsdb-server/reload     \n  ovsdb-server/remove-db  DB\n  ovsdb-server/remove-remote REMOTE\n  ovsdb-server/set-active-ovsdb-server \n  ovsdb-server/set-active-ovsdb-server-probe-interval \n  ovsdb-server/set-relay-source-probe-interval \n  ovsdb-server/set-sync-exclude-tables \n  ovsdb-server/sync-status \n  ovsdb-server/tlog-list  \n  ovsdb-server/tlog-set   DB:TABLE on|off\n  version                 \n  vlog/close              \n  vlog/disable-rate-limit [module]...\n  vlog/enable-rate-limit  [module]...\n  vlog/list               \n  vlog/list-pattern       \n  vlog/reopen             \n  vlog/set                {spec | PATTERN:destination:pattern}\n```\nAdditionally, I have opened an issue on the OVS GitHub repository to inquire about this further: OVS Issue #347.\n\nRegarding our current discussion, when a relay is initialized, it is exposed on its designated port. Once synced with the Southbound, it maintains a replicated instance. Therefore, checking if the port is open and confirming the database replication are the primary options I could identify.\n\nIf you have any other thoughts or suggestions, I would greatly appreciate your input. Otherwise, please let me know if you consider this matter resolved.",
+      "parentUuid": "53381db8_80b7f405",
+      "revId": "93d0e4670d5ff97e402da281c070c58c30e60ab7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1832a607_a79732d4",
         "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
         "patchSetId": 4
@@ -31,6 +49,24 @@
       "writtenOn": "2024-10-22T11:55:47Z",
       "side": 1,
       "message": "are we sure other ovn components put their things in /run/openvswitch or maybe /run/ovn? ovsdb-server.pid sounds very generic, I would recommend using something that has ovn sb relay in name?",
+      "revId": "93d0e4670d5ff97e402da281c070c58c30e60ab7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "06d86901_3f30865c",
+        "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-10-26T17:38:37Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "1832a607_a79732d4",
       "revId": "93d0e4670d5ff97e402da281c070c58c30e60ab7",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
