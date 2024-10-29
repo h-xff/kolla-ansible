@@ -16,6 +16,23 @@
       "message": "CI only and trivial",
       "revId": "49cebeaf4dfaf018b06016601aa54c00cbcfa13d",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e57b02d_d5b33ca8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-10-29T10:03:29Z",
+      "side": 1,
+      "message": "Oh, thank you very much @mnasiadka@gmail.com for this type of patch; it’s exactly what I wanted to submit. I just wanted to somehow force/bend ProxySQL to ignore a node failure for a bit longer in a single-node deployment. Unfortunately, I couldn’t manage this because, by design, it’s not an HA deployment and ProxySQL is too smart to detect this, and ProxySQL indeed sends the correct error to the client—that it can’t reach hostgroup 0 (since the node is simply down). But this is fine... because OpenStack services retry the DB connection, and everything works as expected. In a multi-node MariaDB cluster, this doesn’t happen because, while MariaDB 1 is restarting, ProxySQL marks this node as shunned. SQL requests are then routed to the other two nodes, and as each one comes back online, the restarts continue—meaning hostgroup 0 is always available. Thanks again!",
+      "revId": "49cebeaf4dfaf018b06016601aa54c00cbcfa13d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ],
   "submitRequirementResults": [
