@@ -181,8 +181,7 @@ Cinder for Ceph includes following steps:
 
   * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_keyring>``
   * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/ceph.
-    <ceph_cinder_backup_keyring>``
+  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_backup_keyring>``
 
 .. note::
 
@@ -238,12 +237,10 @@ the use with availability zones:
 
   * ``/etc/kolla/config/cinder/cinder-volume/ceph.<ceph_cinder_keyring>``
   * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/ceph.
-    <ceph_cinder_backup_keyring>``
+  * ``/etc/kolla/config/cinder/cinder-backup/ceph.<ceph_cinder_backup_keyring>``
   * ``/etc/kolla/config/cinder/cinder-volume/rbd2.<ceph_cinder_keyring>``
   * ``/etc/kolla/config/cinder/cinder-backup/rbd2.<ceph_cinder_keyring>``
-  * ``/etc/kolla/config/cinder/cinder-backup/rbd2.
-    <ceph_cinder_backup_keyring>``
+  * ``/etc/kolla/config/cinder/cinder-backup/rbd2.<ceph_cinder_backup_keyring>``
 
 .. note::
 
@@ -260,8 +257,8 @@ Nova must also be configured to allow access to Cinder volumes:
 
   * ``/etc/kolla/config/nova/ceph.<ceph_cinder_keyring>``
 
-To configure ``different Ceph backend`` for nova-compute host, which
-is useful for the use with availability zones:
+To configure different Ceph backends for nova-compute host, which is useful for
+use with availability zones:
 
 * Copy Ceph keyring file to:
 
@@ -319,11 +316,11 @@ Configuring Nova for Ceph includes following steps:
      keys for Cinder and Nova, you will need to override
      ``ceph_nova_keyring`` and ``ceph_nova_user`` to match.
 
-To configure ``different Ceph backend`` for nova-compute host, which
-is useful for the use with availability zones:
+To configure different Ceph backends for nova-compute host, which is useful for
+use with availability zones:
 
-* Copy Ceph configuration file to ``/etc/kolla/config/nova/
-  <hostname>/ceph.conf``
+* Copy Ceph configuration file to
+  ``/etc/kolla/config/nova/<hostname>/ceph.conf``
 * Copy Ceph keyring file(s) to:
 
   * ``/etc/kolla/config/nova/<hostname>/ceph.<ceph_nova_keyring>``
