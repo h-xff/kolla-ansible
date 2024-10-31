@@ -16,9 +16,15 @@
 
 from jinja2.filters import pass_context
 from jinja2.runtime import Undefined
+import ipaddress
 
 from kolla_ansible.exception import FilterError
 from kolla_ansible.helpers import _call_bool_filter
+
+
+def is_loopback(address):
+    ip = ipaddress.ip_address(address)
+    return ip.is_loopback
 
 
 @pass_context
@@ -101,6 +107,12 @@ def kolla_address(context, network_name, hostname=None):
 
     if address_family == 'ipv4':
         address = af_interface.get('address')
+
+        if address and is_loopback(address):
+            ipv4_secondaries = interface.get("ipv4_secondaries", [])
+            non_loopback_addresses = [sec['address'] for sec in ipv4_secondaries if not is_loopback(sec['address'])]
+            address = non_loopback_addresses[0] if non_loopback_addresses else address
+
     elif address_family == 'ipv6':
         # ipv6 has no concept of a secondary address
         # explicitly exclude the vip addresses
