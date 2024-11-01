@@ -3,14 +3,19 @@
 # Sometimes it can reject connections even when all database services are up,
 # due to the health check polling in HAProxy.
 - name: Wait for MariaDB service to be ready through VIP
-  become: true
-  command: >
-    {{ kolla_container_engine }} exec {{ mariadb_service.container_name }}
-    mariadb -h {{ database_address }} -P {{ database_port }}
-    -u {{ mariadb_shard_database_user }} -p{{ database_password }} -e 'show databases;'
+  kolla_toolbox:
+    container_engine: "{{ kolla_container_engine }}"
+    module_name: mysql_query
+    module_args:
+      ca_cert: "{{ openstack_cacert if database_enable_tls_internal | bool else omit }}"
+      login_user: "{{ mariadb_shard_database_user }}"
+      login_password: "{{ database_password }}"
+      login_host: "{{ database_address }}"
+      query: "SHOW DATABASES;"
   register: result
   until: result is success
   changed_when: False
   retries: 6
   delay: 10
+  become: true
   when: mariadb_shard_id == mariadb_default_database_shard_id
