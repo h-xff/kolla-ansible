@@ -1,6 +1,15 @@
 ---
 # Generate configuration for bootstrapping containers.
 
+- name: "Copy certificates and keys for {{ project_name }}"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services:
+      nova-api-bootstrap:
+        group: "nova-api"
+        enabled: True
+
 - name: Ensuring config directories exist
   become: true
   file:
