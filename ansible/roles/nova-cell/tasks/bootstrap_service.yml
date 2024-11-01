@@ -1,4 +1,13 @@
 ---
+- name: "Copy certificates and keys for {{ project_name }}"
+  import_role:
+    role: service-cert-copy
+  vars:
+    project_services:
+      nova-cell-bootstrap:
+        group: "{{ nova_cell_conductor_group }}"
+        enabled: True
+
 - name: Running Nova cell bootstrap container
   become: true
   vars:

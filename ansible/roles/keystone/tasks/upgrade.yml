@@ -9,9 +9,10 @@
     container_engine: "{{ kolla_container_engine }}"
     module_name: mysql_variables
     module_args:
+      ca_cert: "{{ openstack_cacert if database_enable_tls_internal | bool else omit }}"
       login_host: "{{ database_address }}"
       login_port: "{{ database_port }}"
-      login_user: "{{ keystone_database_shard_root_user }}"
+      login_user: "{{ keystone_database_shard_root_user }}{{ '_tls' if database_enable_tls_internal | bool }}"
       login_password: "{{ database_password }}"
       variable: log_bin_trust_function_creators
       value: 1
@@ -39,9 +40,10 @@
     container_engine: "{{ kolla_container_engine }}"
     module_name: mysql_variables
     module_args:
+      ca_cert: "{{ openstack_cacert if database_enable_tls_internal | bool else omit }}"
       login_host: "{{ database_address }}"
       login_port: "{{ database_port }}"
-      login_user: "{{ keystone_database_shard_root_user }}"
+      login_user: "{{ keystone_database_shard_root_user }}{{ '_tls' if database_enable_tls_internal | bool }}"
       login_password: "{{ database_password }}"
       variable: log_bin_trust_function_creators
       value: 0
