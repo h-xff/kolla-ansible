@@ -56,3 +56,42 @@
   until: check_ovn_sb_db_port is success
   retries: 10
   delay: 6
+
+- name: Get current election timer for sb and nb dbs
+  set_fact:
+    ovn_sb_current_election_timer: "{{ ovn_sb_cluster_status.stdout | regex_search('Election timer: ([0-9]+)', '\\1') }}"
+    ovn_nb_current_election_timer: "{{ ovn_nb_cluster_status.stdout | regex_search('Election timer: ([0-9]+)', '\\1') }}"
+
+- name: Configure Southbound election-timer
+  vars:
+    search_string: "Role: leader"
+  become: true
+  shell: >
+    {{ kolla_container_engine }} exec ovn_sb_db ovs-appctl -t /var/run/ovn/ovnsb_db.ctl
+    cluster/change-election-timer OVN_Southbound {% if ansible_loop.last %}{{ ovn_cluster_election_timer }}{% else %}{{ 2 ** item | int * ovn_sb_current_election_timer[0] | int }}{% endif %}
+  loop: >
+    {{ (range(1, 2 + ((ovn_cluster_election_timer | int - 1) / (ovn_sb_current_election_timer[0] | int)) | log(2) | int)
+    if ovn_sb_current_election_timer[0] | int <= ovn_cluster_election_timer else range(1, 2)) | list }}
+  loop_control:
+    extended: true
+    pause: 5
+  when:
+    - ovn_sb_cluster_status is search(search_string)
+    - ovn_sb_current_election_timer[0] | int != ovn_cluster_election_timer
+
+- name: Configure Northbound election-timer
+  vars:
+    search_string: "Role: leader"
+  become: true
+  shell: >
+    {{ kolla_container_engine }} exec ovn_nb_db ovs-appctl -t /var/run/ovn/ovnnb_db.ctl
+    cluster/change-election-timer OVN_Northbound {% if ansible_loop.last %}{{ ovn_cluster_election_timer }}{% else %}{{ 2 ** item | int * ovn_nb_current_election_timer[0] | int }}{% endif %}
+  loop: >
+    {{ (range(1, 2 + ((ovn_cluster_election_timer | int - 1) / (ovn_nb_current_election_timer[0] | int)) | log(2) | int)
+    if ovn_nb_current_election_timer[0] | int <= ovn_cluster_election_timer else range(1, 2)) | list }}
+  loop_control:
+    extended: true
+    pause: 5
+  when:
+    - ovn_nb_cluster_status is search(search_string)
+    - ovn_nb_current_election_timer[0] | int != ovn_cluster_election_timer
