@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0f535fcb_47881006",
+        "filename": "ansible/roles/ovn-relay/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2024-11-05T08:14:14Z",
+      "side": 1,
+      "message": "Hi,\nI have noticed that with ovsdb-client you can query database service model, for example if you want to ensure database is relay of southbound, you can execute such query:\n```\novsdb-client query unix:/run/openvswitch/db.sock \"[\\\"_Server\\\",{\\\"table\\\":\\\"Database\\\",\\\"where\\\":[[\\\"name\\\",\\\"\u003d\u003d\\\", \\\"OVN_Southbound\\\"],[\\\"model\\\",\\\"\u003d\u003d\\\", \\\"relay\\\"]],\\\"op\\\":\\\"select\\\",\\\"columns\\\":[\\\"_uuid\\\",\\\"connected\\\",\\\"leader\\\",\\\"model\\\",\\\"name\\\"]}]\" | grep -q uuid\n```\nAnd then together with the previous query you can write a health check like this:\n```\novsdb-client query unix:/run/openvswitch/db.sock \"[\\\"_Server\\\",{\\\"table\\\":\\\"Database\\\",\\\"where\\\":[[\\\"name\\\",\\\"\u003d\u003d\\\", \\\"OVN_Southbound\\\"],[\\\"model\\\",\\\"\u003d\u003d\\\", \\\"relay\\\"]],\\\"op\\\":\\\"select\\\",\\\"columns\\\":[\\\"_uuid\\\",\\\"connected\\\",\\\"leader\\\",\\\"model\\\",\\\"name\\\"]}]\" | grep -q uuid \u0026\u0026 ss -lnp  | grep -q 16642 \u0026\u0026 echo $?\n```\n\nWhat do you think about this?",
+      "parentUuid": "8530a03e_13bcff1d",
+      "revId": "93d0e4670d5ff97e402da281c070c58c30e60ab7",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1832a607_a79732d4",
         "filename": "ansible/roles/ovn-relay/templates/start-ovsdb-server.j2",
         "patchSetId": 4
