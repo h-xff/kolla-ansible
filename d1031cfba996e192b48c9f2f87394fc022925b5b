@@ -144,6 +144,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b823f437_4a2df1a6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-11-06T05:39:29Z",
+      "side": 1,
+      "message": "Please, check \n\n```\n- include_tasks: copy-certs.yml\n  when:\n    - kolla_copy_ca_into_containers | bool\n```\n\nto\n\n-\n\n```\n- include_tasks: copy-certs.yml\n  when:\n    - kolla_copy_ca_into_containers | bool or cyborg_enable_tls_backend | bool\n```\n\nin ansible/roles/cyborg/tasks/config.yml and fix conditional as now we have cyborg_enable_tls_backend. \n\nAlso, change the release note and commit message if TLS enabled.\n\nAnd on the end - in my opinion, it would be best to split these two things and put them into separate review/commit. What do the others think?",
+      "parentUuid": "41652017_dbd744eb",
+      "revId": "d1031cfba996e192b48c9f2f87394fc022925b5b",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2f6bdfa0_3308b750",
         "filename": "ansible/roles/cyborg/defaults/main.yml",
         "patchSetId": 4
