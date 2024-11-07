@@ -1,0 +1,159 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "745bce3c_462d2506",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 25
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "at least some of the code duplication should be removed (having two tasks for internal/external certs). I provided an example how to copy certs with one task only.\n\nthe haproxy cert copy operation could imho also be simplified in a similar fashion.\n\nthe rest of the code LGTM, especially the better checks now. thanks for working on this!",
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3346ad70_e858ce43",
+        "filename": "ansible/roles/certificates/tasks/generate.yml",
+        "patchSetId": 25
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "nit: this can be simplified a tiny bit (omitting one `database_enable_tls_internal` check) by shuffling the logic around, not sure if it\u0027s worth it though.\n\n```suggestion\n    - database_enable_tls_internal | bool or ( letsencrypt_managed_certs \u003d\u003d \u0027external\u0027 or letsencrypt_managed_certs \u003d\u003d \u0027\u0027 and kolla_enable_tls_internal | bool )\n```",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 155,
+        "endChar": 77
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "15737afc_e09d1dbc",
+        "filename": "ansible/roles/certificates/tasks/generate.yml",
+        "patchSetId": 25
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "this is the same code as in lines 77-90 with the only change being using `internal_dir` instead of `external_dir` when the value of `kolla_same_external_internal_vip` is reversed.\n\nI think this should be simplified to one block which just checks the external/internal vip variable and sets the source path accordingly, avoiding the code duplication and getting rid of one skipped task in the process.\n\ne.g:\n\n\n```suggestion\n- block:\n    - name: Set source directory\n      set_fact:\n        source_dir: \"{{ external_dir if kolla_same_external_internal_vip | bool else internal_dir }}\"\n\n    - name: Copy Certificate for ProxySQL\n      copy:\n        src: \"{{ source_dir }}/{{ \u0027external\u0027 if kolla_same_external_internal_vip | bool else \u0027internal\u0027 }}.crt\"\n        dest: \"{{ kolla_certificates_dir }}/proxysql-cert.pem\"\n        mode: \"0660\"\n\n    - name: Copy Key for ProxySQL\n      copy:\n        src: \"{{ source_dir }}/{{ \u0027external\u0027 if kolla_same_external_internal_vip | bool else \u0027internal\u0027 }}.key\"\n        dest: \"{{ kolla_certificates_dir }}/proxysql-key.pem\"\n        mode: \"0660\"\n  when:\n    - database_enable_tls_internal | bool\n```",
+      "range": {
+        "startLine": 169,
+        "startChar": 0,
+        "endLine": 183,
+        "endChar": 49
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "348aff38_f2b5684b",
+        "filename": "ansible/roles/loadbalancer/tasks/precheck.yml",
+        "patchSetId": 25
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "nit:\n```suggestion\n        fail_msg: \"ERROR: External haproxy certificate file can\u0027t be found. It is configured via \u0027kolla_external_fqdn_cert\u0027\"\n```",
+      "range": {
+        "startLine": 71,
+        "startChar": 0,
+        "endLine": 71,
+        "endChar": 2
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ceb1bb21_38916f69",
+        "filename": "ansible/roles/loadbalancer/tasks/precheck.yml",
+        "patchSetId": 25
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "nit:\n```suggestion\n        fail_msg: \"ERROR: Internal haproxy certificate file can\u0027t be found. It is configured via \u0027kolla_internal_fqdn_cert\u0027\"\n```",
+      "range": {
+        "startLine": 90,
+        "startChar": 0,
+        "endLine": 90,
+        "endChar": 2
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "daf414c6_9b4cb77a",
+        "filename": "releasenotes/notes/bug-2076331-f4ef64ad0a12aa85.yaml",
+        "patchSetId": 25
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "nit:\n```suggestion\n    Adds new variables to be used by the letsencrypt role,\n```",
+      "range": {
+        "startLine": 4,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 2
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12d3a3d5_d1fb8c76",
+        "filename": "releasenotes/notes/bug-2076331-f4ef64ad0a12aa85.yaml",
+        "patchSetId": 25
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-07T13:02:34Z",
+      "side": 1,
+      "message": "nit: we should keep the names of roles consistent, not sure if it should be \"letsencrypt\" or \"Let\u0027s Encrypt\" (I guess the former would be easier to grep for)",
+      "range": {
+        "startLine": 11,
+        "startChar": 39,
+        "endLine": 11,
+        "endChar": 52
+      },
+      "revId": "28f043a228b3c66785229e399ea7ea1407539b6d",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
