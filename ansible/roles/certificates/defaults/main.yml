@@ -9,3 +9,19 @@ libvirt_dir: "{{ kolla_certificates_dir }}/private/libvirt"
 certificates_generate_libvirt: "{{ libvirt_tls | default(false) | bool }}"
 # Directory into which to copy generated certificates and keys for libvirt TLS.
 certificates_libvirt_output_dir: "{{ node_custom_config }}/nova/nova-libvirt"
+
+# Default root CA commonName.
+req_root_certificate_cn: "KollaTestCA"
+
+# Default distinguished name fields for generating a certificate or certificate request.
+req_certificate_country: "US"
+req_certificate_state_or_province: "NC"
+req_certificate_locality: "RTP"
+req_certificate_organizational_unit: "kolla"
+
+# Number of days to make a certificates valid for.
+root_certificate_days: 1095     # 3 years
+external_certificate_days: 365  # 1 year
+internal_certificate_days: 365  # 1 year
+backend_certificate_days: 365   # 1 year
+libvirt_certificate_days: 365   # 1 year
