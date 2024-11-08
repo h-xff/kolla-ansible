@@ -74,6 +74,28 @@ using the ``multinode`` inventory:
 
   kolla-ansible -i ~/multinode certificates
 
+All the test certificates are generated with these defaults, which can be
+changed in ``globals.yml``:
+
+.. code-block:: yaml
+
+  # Default root CA commonName.
+  req_root_certificate_cn: "KollaTestCA"
+
+  # Default distinguished name fields for generating a certificate or
+  # certificate request.
+  req_certificate_country: "US"
+  req_certificate_state_or_province: "NC"
+  req_certificate_locality: "RTP"
+  req_certificate_organizational_unit: "kolla"
+
+  # Number of days to make a certificates valid for.
+  root_certificate_days: 1024
+  external_certificate_days: 365
+  internal_certificate_days: 365
+  backend_certificate_days: 500
+  libvirt_certificate_days: 500
+
 TLS Configuration for internal/external VIP
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
