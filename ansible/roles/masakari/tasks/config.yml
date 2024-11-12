@@ -122,6 +122,20 @@
   notify:
     - Restart masakari-api container
 
+- name: Copying over masakari-custom-recovery-methods.conf
+  vars:
+    service: "{{ masakari_services['masakari-engine'] }}"
+  merge_configs:
+    sources:
+      - "{{ role_path }}/templates/masakari-custom-recovery-methods.conf"
+      - "{{ node_custom_config }}/masakari/masakari-engine/masakari-custom-recovery-methods.conf"
+    dest: "{{ node_config_directory }}/masakari-engine/masakari-custom-recovery-methods.conf"
+    mode: "0660"
+  become: true
+  when: service | service_enabled_and_mapped_to_host
+  notify:
+    - Restart masakari-engine container
+
 - name: Copying over libvirt SASL configuration
   become: true
   vars:
