@@ -110,6 +110,30 @@
   become: true
   when: service | service_enabled_and_mapped_to_host
 
+- name: Find masakari-custom-recovery-methods files
+  find:
+    path:
+      - "{{ node_custom_config }}/masakari/"
+      - "{{ node_custom_config }}/masakari/masakari-engine/"
+    pattern: "masakari-custom-recovery-methods.conf"
+  run_once: True
+  delegate_to: localhost
+  register: masakari_custom_recovery_methods
+  when: service | service_enabled_and_mapped_to_host
+
+- name: Copying over masakari-custom-recovery-methods.conf
+  vars:
+    service: "{{ masakari_services['masakari-engine'] }}"
+  copy:
+    src: "{{ item.path }}"
+    dest: "{{ node_config_directory }}/masakari-engine/masakari-custom-recovery-methods.conf"
+    mode: "0660"
+  become: true
+  with_items: "{{ masakari_custom_recovery_methods.files | default([]) }}"
+  when: service | service_enabled_and_mapped_to_host
+  notify:
+    - Restart masakari-engine container
+
 - name: Copying over libvirt SASL configuration
   become: true
   vars:
