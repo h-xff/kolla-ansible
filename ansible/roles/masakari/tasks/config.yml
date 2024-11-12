@@ -38,6 +38,38 @@
     - masakari_policy_file is defined
   with_dict: "{{ masakari_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Check if masakari-custom-recovery-methods shall be overwritten
+  stat:
+    path: "{{ item }}"
+  run_once: True
+  delegate_to: localhost
+  register: masakari_custom_recovery_methods
+  with_first_found:
+    - files: "masakari-custom-recovery-methods.conf"
+      paths:
+        - "{{ node_custom_config }}/masakari/"
+        - "{{ node_custom_config }}/masakari/masakari-engine/"
+      skip: true
+
+- name: Set masakari-custom-recovery-methods file
+  set_fact:
+    masakari_custom_recovery_methods_file: "{{ masakari_custom_recovery_methods.results.0.stat.path | basename }}"
+    masakari_custom_recovery_methods_file_path: "{{ masakari_custom_recovery_methods.results.0.stat.path }}"
+  when:
+    - masakari_custom_recovery_methods.results
+
+- name: Copying over masakari-custom-recovery-methods.conf
+  vars:
+    service: "{{ masakari_services['masakari-engine'] }}"
+  copy:
+    src: "{{ masakari_custom_recovery_methods_file_path }}"
+    dest: "{{ node_config_directory }}/masakari-engine/masakari-custom-recovery-methods.conf"
+    mode: "0660"
+  become: true
+  when: service | service_enabled_and_mapped_to_host
+  notify:
+    - Restart masakari-engine container
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -123,4 +155,8 @@
     - libvirt_enable_sasl | bool
     - service | service_enabled_and_mapped_to_host
   with_items:
-    - { src: "auth.conf.j2", dest: "auth.conf", service: "masakari-instancemonitor" }
+    - {
+        src: "auth.conf.j2",
+        dest: "auth.conf",
+        service: "masakari-instancemonitor",
+      }
