@@ -326,3 +326,14 @@
       - ^tests/test-container-engine-migration.sh
     vars:
       scenario: container-engine-migration
+
+- job:
+    name: kolla-ansible-barbican-vault-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/barbican/
+      - ^tests/test-barbican-vault.sh
+    run: tests/test-barbican-vault.sh
+    vars:
+      scenario: barbican-vault
