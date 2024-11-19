@@ -24,14 +24,19 @@ max_retries = -1
 # ================= Secret Store Plugin ===================
 [secretstore]
 namespace = barbican.secretstore.plugin
-enabled_secretstore_plugins = store_crypto
+enabled_secretstore_plugins = {{ barbican_secret_store_plugin }}
 
+{% if barbican_secret_store_plugin == 'store_crypto' %}
 # ================= Crypto plugin ===================
 [crypto]
 namespace = barbican.crypto.plugin
 enabled_crypto_plugins = {{ barbican_crypto_plugin }}
 
-{% if barbican_crypto_plugin == 'p11_crypto' %}
+{% if barbican_crypto_plugin == 'simple_crypto' %}
+[simple_crypto_plugin]
+# The KEK should be a 32-byte value which is base64 encoded
+kek = '{{ barbican_crypto_key }}'
+{% elif barbican_crypto_plugin == 'p11_crypto' %}
 [p11_crypto_plugin]
 # Path to vendor PKCS11 library
 library_path = {{ barbican_library_path }}
@@ -44,12 +49,20 @@ mkek_length = 32
 # Label to identify HMAC key in the HSM (must not be the same as MKEK label)
 hmac_label = 'kolla_hmac'
 {% endif %}
-{% if barbican_crypto_plugin == 'simple_crypto' %}
-[simple_crypto_plugin]
-# the kek should be a 32-byte value which is base64 encoded
-kek = '{{ barbican_crypto_key }}'
+{% elif barbican_secret_store_plugin == 'vault_plugin' %}
+[vault_plugin]
+{% if barbican_vault_token %}
+root_token_id = {{ barbican_vault_token }}
 {% endif %}
-
+{% if barbican_vault_approle_role_id and barbican_vault_approle_secret_id %}
+approle_role_id = {{ barbican_vault_approle_role_id }}
+approle_secret_id = {{ barbican_vault_approle_secret_id }}
+{% endif %}
+kv_mountpoint = {{ barbican_vault_mount_point }}
+vault_url = {{ barbican_vault_url }}
+use_ssl = True
+ssl_ca_crt_file = {{ barbican_vault_ssl_ca_crt_file }}
+{% endif %}
 
 [keystone_notifications]
 enable = true
