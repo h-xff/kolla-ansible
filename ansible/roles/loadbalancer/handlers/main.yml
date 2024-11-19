@@ -345,3 +345,13 @@
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
+
+- name: Reload proxysql users
+  service:
+    name: proxysql
+    state: restarted
+
+- name: Reload proxysql rules
+  service:
+    name: proxysql
+    state: restarted
