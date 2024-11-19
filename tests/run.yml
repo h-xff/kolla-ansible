@@ -485,6 +485,15 @@
                 TLS_ENABLED: "{{ tls_enabled }}"
           when: scenario == "ironic"
 
+        - name: Run test-barbican-vault.sh script
+          script:
+            cmd: test-barbican-vault.sh
+            executable: /bin/bash
+            chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario == "barbican"
+          environment:
+            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
+
         - name: Run test-magnum.sh script
           script:
             cmd: test-magnum.sh
