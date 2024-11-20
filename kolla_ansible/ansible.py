@@ -294,14 +294,14 @@ def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
         verbose_level=verbose_level,
     )
 
-    try:
-        utils.run_command(executable, args, quiet=quiet)
-    except subprocess.CalledProcessError as e:
-        LOG.error(
-            "Kolla Ansible playbook(s) %s exited %d", ", ".join(
-                playbooks), e.returncode
-        )
-        sys.exit(e.returncode)
+#    try:
+    utils.run_command(executable, args, quiet=quiet)
+#    except subprocess.CalledProcessError as e:
+#        LOG.error(
+#            "Kolla Ansible playbook(s) %s exited %d", ", ".join(
+#                playbooks), e.returncode
+#        )
+#        sys.exit(e.returncode)
 
 
 def install_galaxy_collections(force: bool = True) -> None:
