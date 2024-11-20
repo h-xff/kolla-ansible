@@ -292,6 +292,7 @@ def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
         playbooks,
         extra_vars=extra_vars,
         verbose_level=verbose_level,
+        check=check,
     )
 
     try:
