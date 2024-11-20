@@ -283,6 +283,7 @@ def build_args(parsed_args,
 
 
 def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
+                  check_output: bool = False,
                   quiet: bool = False, verbose_level: int = 0) -> None:
     """Run a Kolla Ansible playbook."""
     LOG.debug("Parsed arguments: %s" % parsed_args)
@@ -295,7 +296,7 @@ def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
     )
 
     try:
-        utils.run_command(executable, args, quiet=quiet)
+        utils.run_command(executable, args, check_output=check_output, quiet=quiet)
     except subprocess.CalledProcessError as e:
         LOG.error(
             "Kolla Ansible playbook(s) %s exited %d", ", ".join(
