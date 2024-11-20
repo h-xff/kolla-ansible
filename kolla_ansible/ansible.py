@@ -295,7 +295,7 @@ def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
     )
 
     try:
-        utils.run_command(executable, args, quiet=quiet)
+        utils.run_command(executable, args, check_output=check_output, quiet=quiet)
     except subprocess.CalledProcessError as e:
         LOG.error(
             "Kolla Ansible playbook(s) %s exited %d", ", ".join(
