@@ -40,6 +40,7 @@ nova_services:
         port: "{{ nova_metadata_port }}"
         listen_port: "{{ nova_metadata_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
+    wsgi: "nova.wsgi.osapi_compute:application"
   nova-scheduler:
     container_name: "nova_scheduler"
     group: "nova-scheduler"
@@ -272,3 +273,8 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# WSGI
+####################
+nova_wsgi_provider: "uwsgi"
