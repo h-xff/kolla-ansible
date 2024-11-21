@@ -9,6 +9,7 @@ nova_services:
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
+    wsgi: "nova.wsgi.osapi_compute:application"
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
@@ -302,3 +303,8 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# WSGI
+####################
+nova_wsgi_provider: "uwsgi"
