@@ -93,9 +93,25 @@
     dest: "{{ node_config_directory }}/nova-api/nova-api-wsgi.conf"
     mode: "0660"
   become: true
-  when: service | service_enabled_and_mapped_to_host
+  when:
+    - service | service_enabled_and_mapped_to_host
+    - nova_wsgi_provider == "apache"
   notify:
     - "Restart nova-api container"
+
+- name: "Configure uWSGI for {{ project_name }}"
+  import_role:
+    name: service-uwsgi-config
+  vars:
+    project_services: "{{ nova_services }}"
+    service: "{{ nova_services['nova-api'] }}"
+    service_name: "nova-api"
+    service_uwsgi_config_http_port: "{{ nova_api_listen_port }}"
+    service_uwsgi_config_module: "{{ service.wsgi }}"
+    service_uwsgi_config_tls_backend: "{{ nova_enable_tls_backend | bool }}"
+  when:
+    - service | service_enabled_and_mapped_to_host
+    - nova_wsgi_provider == "uwsgi"
 
 - name: Copying over vendordata file
   vars:

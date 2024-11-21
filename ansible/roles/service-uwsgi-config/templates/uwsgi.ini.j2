@@ -1,0 +1,20 @@
+[uwsgi]
+add-header = Connection: close
+buffer-size = 65535
+die-on-term = true
+enable-threads = true
+exit-on-reload = false
+hook-master-start = unix_signal:15 gracefully_kill_them_all
+{% if service_uwsgi_config_tls_backend | bool %}
+https = {{ service_uwsgi_config_host }}:{{ service_uwsgi_config_http_port }}
+{% else %}
+http = {{ service_uwsgi_config_host }}:{{ service_uwsgi_config_http_port }}
+{% endif %}
+lazy-apps = true
+master = true
+module = {{ service_uwsgi_config_module }}
+plugins-dir = {{ '/usr/lib/uwsgi/plugins' if kolla_base_distro in ['ubuntu', 'debian'] else '/usr/lib64/uwsgi' }}
+plugins = {% if service_uwsgi_config_tls_backend | bool %}https{% else %}http{% endif %},python3
+processes = {{ service_uwsgi_config_workers }}
+thunder-lock = true
+worker-reload-mercy = {{ service_uwsgi_config_worker_timeout }}
