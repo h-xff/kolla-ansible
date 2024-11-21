@@ -27,6 +27,7 @@
         docker_image_tag_suffix: "{{ '-aarch64' if ansible_architecture == 'aarch64' else '' }}"
         kolla_ansible_venv_path: "{{ ansible_env.HOME }}/kolla-ansible-venv"
         kolla_internal_fqdn: "kolla.example.com"
+        is_multinode: "{{ groups['all'] | length > 1 | bool }}"
 
     - name: Install dig for Designate testing
       become: true
@@ -67,9 +68,7 @@
         profile: gate
         logs_dir: /tmp/logs/build
         quiet: true
-        # NOTE(yoctozepto): we cannot build and push at the same time on debian
-        # buster see https://github.com/docker/for-linux/issues/711.
-        push: "{{ base_distro != 'debian' }}"
+        push: "{{ is_multinode }}"
         base: "{{ base_distro }}"
         registry: "primary:4000"
         namespace: lokolla
@@ -349,6 +348,7 @@
         UPPER_CONSTRAINTS: "{{ upper_constraints_file }}"
         KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
         CONTAINER_ENGINE: "{{ container_engine }}"
+        MULTINODE: "{{ is_multinode }}"
 
     - name: Run init-swift.sh script
       script:

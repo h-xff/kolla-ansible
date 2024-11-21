@@ -63,11 +63,13 @@ docker_namespace: "lokolla"
 # NOTE(yoctozepto): use hostname or FQDN to be compatible between IPv4 and IPv6
 # docker does not support referencing registry via an IPv6 address
 # see: https://github.com/moby/moby/issues/39033
+{% if is_multinode %}
 docker_registry: "primary:4000"
 docker_registry_insecure: yes
 {% if container_engine == 'podman' %}
 podman_registry: "primary:4000"
 podman_registry_insecure: yes
+{% endif %}
 {% endif %}
 openstack_tag: "{{ build_image_tag }}"
 {% else %}
