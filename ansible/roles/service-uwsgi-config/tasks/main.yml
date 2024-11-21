@@ -1,0 +1,9 @@
+---
+- name: "Copying over {{ service_name }} uWSGI config"
+  template:
+    src: "uwsgi.ini.j2"
+    dest: "{{ node_config_directory }}/{{ service_name }}/{{ service_name }}-uwsgi.ini"
+    mode: "0660"
+  become: true
+  notify:
+    - Restart {{ service_name }} container
