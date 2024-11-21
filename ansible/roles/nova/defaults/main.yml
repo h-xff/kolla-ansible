@@ -40,6 +40,9 @@ nova_services:
         port: "{{ nova_metadata_port }}"
         listen_port: "{{ nova_metadata_listen_port }}"
         tls_backend: "{{ nova_enable_tls_backend }}"
+<<<<<<< PATCH SET (56c4b5 nova: Add support for using uWSGI)
+    wsgi: "nova.wsgi.osapi_compute:application"
+=======
   nova-metadata:
     container_name: "nova_metadata"
     group: "nova-metadata"
@@ -48,6 +51,7 @@ nova_services:
     volumes: "{{ nova_metadata_default_volumes + nova_metadata_extra_volumes }}"
     dimensions: "{{ nova_metadata_dimensions }}"
     healthcheck: "{{ nova_metadata_healthcheck }}"
+>>>>>>> BASE      (401395 nova: Split out metadata to a separate container)
   nova-scheduler:
     container_name: "nova_scheduler"
     group: "nova-scheduler"
@@ -301,3 +305,8 @@ nova_source_version: "{{ kolla_source_version }}"
 # TLS
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
+
+####################
+# WSGI
+####################
+nova_wsgi_provider: "uwsgi"
