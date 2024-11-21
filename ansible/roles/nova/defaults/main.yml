@@ -9,6 +9,7 @@ nova_services:
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
+    wsgi: "nova.wsgi.osapi_compute:application"
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
@@ -303,4 +304,11 @@ nova_source_version: "{{ kolla_source_version }}"
 ####################
 nova_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 
+<<<<<<< PATCH SET (366c1f nova: Add support for using uWSGI)
+####################
+# WSGI
+####################
+nova_wsgi_provider: "uwsgi"
+=======
 nova_copy_certs: "{{ kolla_copy_ca_into_containers | bool or nova_enable_tls_backend | bool }}"
+>>>>>>> BASE      (aa9635 Add service-uwsgi-config role)
