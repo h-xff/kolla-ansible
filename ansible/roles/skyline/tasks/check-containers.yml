@@ -1,3 +1,19 @@
 ---
+<<<<<<< PATCH SET (2c12b9 Tell skyline-console to use the correct healthcheck)
+- name: Check skyline container
+  become: true
+  kolla_container:
+    action: "compare_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ item.value.container_name }}"
+    image: "{{ item.value.image }}"
+    volumes: "{{ item.value.volumes | reject('equalto', '') | list }}"
+    dimensions: "{{ item.value.dimensions }}"
+    healthcheck: "{{ item.value.healthcheck | default(omit) }}"
+  with_dict: "{{ skyline_services | select_services_enabled_and_mapped_to_host }}"
+  notify:
+    - "Restart {{ item.key }} container"
+=======
 - import_role:
     name: service-check-containers
+>>>>>>> BASE      (7f85be Merge "Add precheck for Horizon config file renames in Carac)
