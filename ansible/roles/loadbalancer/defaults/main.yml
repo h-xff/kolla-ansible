@@ -138,9 +138,11 @@ haproxy_ssh_default_volumes:
   - "{{ node_config_directory }}/haproxy-ssh/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "haproxy_socket:/var/lib/kolla/haproxy/"
-  - "{{ 'letsencrypt:/etc/letsencrypt' if enable_letsencrypt | bool else omit }}"
-  - "{{ 'letsencrypt_certificates:/etc/haproxy/certificates' if enable_letsencrypt | bool else omit }}"
+  - "{{ 'haproxy_socket:/var/lib/kolla/haproxy/' if enable_haproxy | bool else '' }}"
+  - "{{ 'proxysql_socket:/var/lib/kolla/proxysql/' if enable_proxysql | bool else '' }}"
+  - "{{ 'letsencrypt:/etc/letsencrypt' if (enable_letsencrypt | bool or enable_proxysql | bool) else '' }}"
+  - "{{ 'letsencrypt_certificates:/etc/haproxy/certificates' if (enable_letsencrypt | bool or enable_proxysql | bool) else '' }}"
+  - "{{ 'proxysql:/etc/proxysql/certificates/' if enable_proxysql | bool else '' }}"
 
 haproxy_extra_volumes: "{{ default_extra_volumes }}"
 proxysql_extra_volumes: "{{ default_extra_volumes }}"
@@ -159,7 +161,6 @@ proxysql_max_connections: 40000
 # The maximum number of connections to mariadb backends.
 proxysql_backend_max_connections: 10000
 proxysql_backend_max_replication_lag: "0"
-proxysql_admin_user: "kolla-admin"
 proxysql_stats_user: "kolla-stats"
 
 # Proxysql prometheus exporter
