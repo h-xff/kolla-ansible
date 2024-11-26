@@ -16,6 +16,52 @@
       "message": "recheck unrelated CI issue Error mounting /var/lib/docker: mount: /var/lib/docker: can\u0027t find LABEL\u003dkolla.",
       "revId": "2a1d153987d5f7406f92f4f0f213ff8acc515907",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d7dcfcb_dfc8703c",
+        "filename": "ansible/roles/nova-cell/tasks/config_bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-26T17:43:55Z",
+      "side": 1,
+      "message": "Somehow this patchset triggers a bug or something, because in job:\nkolla-ansible-ubuntu-lets-encrypt (non-voting) we now got (and repeatedly so, in multiple runs):\n\nTask \nRun check-config.sh script failed running on host secondary1\n\nERROR: Unexpected permissions on directory /etc/kolla/nova-cell-bootstrap. Got 755, expected 770",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 2
+      },
+      "revId": "2a1d153987d5f7406f92f4f0f213ff8acc515907",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2230b7d4_c7f50b26",
+        "filename": "ansible/roles/nova-cell/tasks/config_bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 32553
+      },
+      "writtenOn": "2024-11-26T17:43:55Z",
+      "side": 1,
+      "message": "not sure, but what ensures that `mode` is set correctly on secondary nodes?\nBecause that seems to be lacking somehow.\n\nNot sure if/why this is the first changeset to trigger this, but from my current understanding either the permission need to be set on all nodes, or we need to relax the check in `check-config.sh` to not look for bootstrap folder permissions on secondary hosts.\n\nThis got introduced in: https://review.opendev.org/c/openstack/kolla-ansible/+/675659\nBut it was not a topic that came up during that review, as far as I can see.\n\nI would appreciate comments from people more familiar with nova-cell bootstrapping, will look into it myself, but I first need to read up a bit on this code part, before I can comment in detail.\n\nThanks",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 2
+      },
+      "revId": "2a1d153987d5f7406f92f4f0f213ff8acc515907",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
