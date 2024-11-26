@@ -7,14 +7,13 @@
             "dest": "/etc/{{ mysql_dir }}/my.cnf",
             "owner": "mysql",
             "perm": "0600"
-        }
-        {% if database_enable_tls_backend | bool %},
+        }{% if kolla_copy_ca_into_containers | bool %},
         {
-            "source": "{{ container_config_directory }}/ca-certificates/root.crt",
-            "dest": "/etc/mariadb/certs/root.crt",
-            "owner": "mysql",
+            "source": "{{ container_config_directory }}/ca-certificates",
+            "dest": "/var/lib/kolla/share/ca-certificates",
+            "owner": "root",
             "perm": "0600"
-        },
+        }{% endif %}{% if database_enable_tls_backend | bool %},
         {
             "source": "{{ container_config_directory }}/mariadb-cert.pem",
             "dest": "/etc/mariadb/certs/mariadb-cert.pem",
