@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "033b5079_ce4cd1c0",
+        "filename": "ansible/roles/nova-cell/tasks/config_bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-11-27T11:25:37Z",
+      "side": 1,
+      "message": "12:12 \u003ckevko\u003e SvenKieske: i probably know what triggered permissions check fail \n12:15 \u003ckevko\u003e SvenKieske: point is that without TLS to mariadb there is a container for bootstrap cell right ? ...it\u0027s done on servers[0] .... BUT i\u0027ve added support to completly switch to TLS ...so i needed to import copy-config role (or what is the name) ... which produced /etc/kolla/nova-cell-bootstrap.... on every host ...but then task which changing permissions touch only the servers[0] ... so ..before the script was checking all for 0770 .. and when it wasn\u0027t on other hosts ..it\u0027s ok ...but now it\u0027s on every host ...but kolla-ansible change only on first ...\n12:15 \u003ckevko\u003e SvenKieske: so i think the solution is fix all permissions ..or import role and add when servers[0]\n12:15 \u003cSvenKieske\u003e yep\n12:15 \u003ckevko\u003e so the bootstrap folder under /etc/kolla will be created only on server[0] ..as before ...\n12:16 \u003cSvenKieske\u003e But I was wondering: that cert directory will end up on all servers anyway, no? so what is fixing permissions before your change? or don\u0027t we have certs distributed on all servers before your change?\n12:16 \u003ckevko\u003e (but my opinion is that it should be everywhere ...as host[0] is bad from the beginning)\n12:16 \u003cSvenKieske\u003e not sure I understand 100% the situation before your patch :D\n12:16 \u003cSvenKieske\u003e yep, host[0] is somehow an antipattern I think, don\n12:17 \u003cSvenKieske\u003e \u0027t want to grep where we have that everywhere..\n12:17 \u003ckevko\u003e SvenKieske: okay, again ...there is nova-cell-bootstrap container ...which done something OK ? \n12:17 \u003ckevko\u003e SvenKieske: but there is only config.json ..nova.conf and that\u0027s it ...right ? \n12:17 \u003ckevko\u003e SvenKieske: so there is simple task to ensure that files exist ..and then run container which do some work ...\n12:18 \u003ckevko\u003e SvenKieske: BUT ... if you are using TLS ... you need to have root.crt imported into nova-cell-bootstrap container when it\u0027s boostraping ..\n12:19 \u003ckevko\u003e SvenKieske: so I took the common role to achieve cert copy inside /etc/kolla/nova-cell-boostrap -\u003e https://review.opendev.org/c/openstack/kolla-ansible/+/933924/15/ansible/roles/nova-cell/tasks/config_bootstrap.yml\n12:19 \u003ckevko\u003e SvenKieske: after this it\u0027s working ... but problem is that I missed when: inventory_hostname \u003d\u003d groups[nova_cell_conductor_group][0]  during the import ...\n12:20 \u003ckevko\u003e SvenKieske: so it actually created folder and ca-certificates as it is on my testing stack -\u003e https://paste.openstack.org/show/bkP8JVvqTDvW8EmemRzg/\n12:23 \u003copendevreview\u003e Michal Arbet proposed openstack/kolla-ansible master: Add TLS support for MariaDB Connections  https://review.opendev.org/c/openstack/kolla-ansible/+/933924\n12:23 \u003ckevko\u003e SvenKieske: TLDR , simply said ...this should fix :D ^^",
+      "parentUuid": "9d7dcfcb_dfc8703c",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 2
+      },
+      "revId": "2a1d153987d5f7406f92f4f0f213ff8acc515907",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2230b7d4_c7f50b26",
         "filename": "ansible/roles/nova-cell/tasks/config_bootstrap.yml",
         "patchSetId": 15
@@ -54,6 +78,30 @@
       "writtenOn": "2024-11-26T17:43:55Z",
       "side": 1,
       "message": "not sure, but what ensures that `mode` is set correctly on secondary nodes?\nBecause that seems to be lacking somehow.\n\nNot sure if/why this is the first changeset to trigger this, but from my current understanding either the permission need to be set on all nodes, or we need to relax the check in `check-config.sh` to not look for bootstrap folder permissions on secondary hosts.\n\nThis got introduced in: https://review.opendev.org/c/openstack/kolla-ansible/+/675659\nBut it was not a topic that came up during that review, as far as I can see.\n\nI would appreciate comments from people more familiar with nova-cell bootstrapping, will look into it myself, but I first need to read up a bit on this code part, before I can comment in detail.\n\nThanks",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 2
+      },
+      "revId": "2a1d153987d5f7406f92f4f0f213ff8acc515907",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7952603_fe565b9c",
+        "filename": "ansible/roles/nova-cell/tasks/config_bootstrap.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2024-11-27T11:25:37Z",
+      "side": 1,
+      "message": "12:12 \u003ckevko\u003e SvenKieske: i probably know what triggered permissions check fail \n12:15 \u003ckevko\u003e SvenKieske: point is that without TLS to mariadb there is a container for bootstrap cell right ? ...it\u0027s done on servers[0] .... BUT i\u0027ve added support to completly switch to TLS ...so i needed to import copy-config role (or what is the name) ... which produced /etc/kolla/nova-cell-bootstrap.... on every host ...but then task which changing permissions touch only the servers[0] ... so ..before the script was checking all for 0770 .. and when it wasn\u0027t on other hosts ..it\u0027s ok ...but now it\u0027s on every host ...but kolla-ansible change only on first ...\n12:15 \u003ckevko\u003e SvenKieske: so i think the solution is fix all permissions ..or import role and add when servers[0]\n12:15 \u003cSvenKieske\u003e yep\n12:15 \u003ckevko\u003e so the bootstrap folder under /etc/kolla will be created only on server[0] ..as before ...\n12:16 \u003cSvenKieske\u003e But I was wondering: that cert directory will end up on all servers anyway, no? so what is fixing permissions before your change? or don\u0027t we have certs distributed on all servers before your change?\n12:16 \u003ckevko\u003e (but my opinion is that it should be everywhere ...as host[0] is bad from the beginning)\n12:16 \u003cSvenKieske\u003e not sure I understand 100% the situation before your patch :D\n12:16 \u003cSvenKieske\u003e yep, host[0] is somehow an antipattern I think, don\n12:17 \u003cSvenKieske\u003e \u0027t want to grep where we have that everywhere..\n12:17 \u003ckevko\u003e SvenKieske: okay, again ...there is nova-cell-bootstrap container ...which done something OK ? \n12:17 \u003ckevko\u003e SvenKieske: but there is only config.json ..nova.conf and that\u0027s it ...right ? \n12:17 \u003ckevko\u003e SvenKieske: so there is simple task to ensure that files exist ..and then run container which do some work ...\n12:18 \u003ckevko\u003e SvenKieske: BUT ... if you are using TLS ... you need to have root.crt imported into nova-cell-bootstrap container when it\u0027s boostraping ..\n12:19 \u003ckevko\u003e SvenKieske: so I took the common role to achieve cert copy inside /etc/kolla/nova-cell-boostrap -\u003e https://review.opendev.org/c/openstack/kolla-ansible/+/933924/15/ansible/roles/nova-cell/tasks/config_bootstrap.yml\n12:19 \u003ckevko\u003e SvenKieske: after this it\u0027s working ... but problem is that I missed when: inventory_hostname \u003d\u003d groups[nova_cell_conductor_group][0]  during the import ...\n12:20 \u003ckevko\u003e SvenKieske: so it actually created folder and ca-certificates as it is on my testing stack -\u003e https://paste.openstack.org/show/bkP8JVvqTDvW8EmemRzg/\n12:23 \u003copendevreview\u003e Michal Arbet proposed openstack/kolla-ansible master: Add TLS support for MariaDB Connections  https://review.opendev.org/c/openstack/kolla-ansible/+/933924\n12:23 \u003ckevko\u003e SvenKieske: TLDR , simply said ...this should fix :D ^^",
+      "parentUuid": "2230b7d4_c7f50b26",
       "range": {
         "startLine": 12,
         "startChar": 0,
