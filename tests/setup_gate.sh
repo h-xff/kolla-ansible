@@ -80,6 +80,7 @@ function prepare_images {
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
 [DEFAULT]
 engine = ${CONTAINER_ENGINE}
+base_image = quay.io/openstack.kolla/${BASE_DISTRO}
 
 [profiles]
 gate = ${GATE_IMAGES}
