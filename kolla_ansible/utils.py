@@ -13,6 +13,7 @@
 # under the License.
 
 import glob
+import itertools
 import json
 import logging
 import os
@@ -21,6 +22,7 @@ import sys
 import yaml
 
 from importlib.metadata import Distribution
+from time import sleep
 
 LOG = logging.getLogger(__name__)
 
@@ -106,12 +108,25 @@ def galaxy_collection_install(requirements_file: str,
     args += ["--requirements-file", requirements_file]
     if force:
         args += ["--force"]
-    try:
-        run_command("ansible-galaxy", args)
-    except subprocess.CalledProcessError as e:
-        LOG.error("Failed to install Ansible collections from %s via Ansible "
-                  "Galaxy: returncode %d", requirements_file, e.returncode)
-        sys.exit(e.returncode)
+
+    retry_count = itertools.count()
+    for i in range(0, 10):
+        try:
+            run_command("ansible-galaxy", args)
+        except subprocess.CalledProcessError as e:
+            if next(retry_count) <= 5:
+                LOG.error("Failed to install Ansible collections from %s via "
+                          "Ansible Galaxy (error: %s)- will retry in 2s",
+                          requirements_file, e)
+                sleep(2)
+                continue
+            else:
+                LOG.error("Failed to install Ansible collections from %s via "
+                          "Ansible Galaxy (error: %s) after 5 retries",
+                          requirements_file, e)
+                LOG.error("Exiting")
+                sys.exit(e.returncode)
+        break
 
 
 def read_file(path: os.path, mode: str = "r") -> str | bytes:
