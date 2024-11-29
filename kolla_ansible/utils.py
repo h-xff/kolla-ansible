@@ -21,6 +21,7 @@ import sys
 import yaml
 
 from importlib.metadata import Distribution
+from time import sleep
 
 LOG = logging.getLogger(__name__)
 
@@ -106,12 +107,19 @@ def galaxy_collection_install(requirements_file: str,
     args += ["--requirements-file", requirements_file]
     if force:
         args += ["--force"]
-    try:
-        run_command("ansible-galaxy", args)
-    except subprocess.CalledProcessError as e:
-        LOG.error("Failed to install Ansible collections from %s via Ansible "
-                  "Galaxy: returncode %d", requirements_file, e.returncode)
-        sys.exit(e.returncode)
+
+    for i in range(0, 10):
+        try:
+            run_command("ansible-galaxy", args)
+        except subprocess.CalledProcessError as e:
+            LOG.error("Failed to install Ansible collections from %s via "
+                      "Ansible - will retry in 2s")
+            sleep(2)
+            continue
+        else:
+            LOG.error("Failed to install Ansible collections from %s via "
+                      "Ansible Galaxy", requirements_file)
+            sys.exit(e.returncode)
 
 
 def read_file(path: os.path, mode: str = "r") -> str | bytes:
