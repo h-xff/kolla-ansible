@@ -33,6 +33,23 @@
       "message": "Thanks Alex, I think it looks good.\n\nPlease could you enable it in CI, specifically for the `prometheus-opensearch` scenario in tests/templates/globals-default.j2.\n\nIt would be even better if we could extend the test to get some health check metrics. That could be for a separate change as it needs doing in general.",
       "revId": "734ebed38efba5ca21796a7e3d6872ad599133ba",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fdfb61ce_f8d6c777",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2024-12-02T12:11:29Z",
+      "side": 1,
+      "message": "One of the motivations for adding this is to monitor the health status of the Kolla containers. However if I simulate an unhealthy container, it doesn\u0027t appear to show up in the metrics. Any idea what is going on there? \n\n```\n(kayobe) ubuntu@doug-aio:/$ sudo docker ps | grep unheal\nc8099ab07c0a   quay.io/openstack.kolla/nova-compute:master-ubuntu-jammy                        \"dumb-init --single-…\"   4 months ago   Up 11 minutes (unhealthy)               nova_compute\n(kayobe) ubuntu@doug-aio:/$ curl 127.0.0.1:9323/metrics  |grep heal\n  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\n# HELP engine_daemon_health_check_start_duration_seconds The number of seconds it takes to prepare to run health checks\n# TYPE engine_daemon_health_check_start_duration_seconds histogram\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.005\"} 0\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.01\"} 0\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.025\"} 0\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.05\"} 454\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.1\"} 1967\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.25\"} 2078\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"0.5\"} 2098\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"1\"} 2098\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"2.5\"} 2098\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"5\"} 2098\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"10\"} 2098\nengine_daemon_health_check_start_duration_seconds_bucket{le\u003d\"+Inf\"} 2098\nengine_daemon_health_check_start_duration_seconds_sum 148.4189253720002\nengine_daemon_health_check_start_duration_seconds_count 2098\n# HELP engine_daemon_health_checks_failed_total The total number of failed health checks\n# TYPE engine_daemon_health_checks_failed_total counter\nengine_daemon_health_checks_failed_total 0\n# HELP engine_daemon_health_checks_total The total number of health checks\n# TYPE engine_daemon_health_checks_total counter\nengine_daemon_health_checks_total 2098\n```",
+      "revId": "734ebed38efba5ca21796a7e3d6872ad599133ba",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
