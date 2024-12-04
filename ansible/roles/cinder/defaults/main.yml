@@ -321,11 +321,18 @@ cinder_source_version: "{{ kolla_source_version }}"
 ####################
 cinder_ks_services:
   - name: "cinderv3"
+    type: "block-storage"
+    description: "Openstack Block Storage"
+    endpoints:
+      - {'interface': 'internal', 'url': '{{ cinder_v3_internal_endpoint }}'}
+      - {'interface': 'public', 'url': '{{ cinder_v3_public_endpoint }}'}
+  - name: "cinderv3"
     type: "volumev3"
     description: "Openstack Block Storage"
     endpoints:
       - {'interface': 'internal', 'url': '{{ cinder_v3_internal_endpoint }}'}
       - {'interface': 'public', 'url': '{{ cinder_v3_public_endpoint }}'}
+    state: "absent"
 
 cinder_ks_users:
   - project: "service"
