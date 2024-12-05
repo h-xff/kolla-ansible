@@ -31,7 +31,7 @@
             "dest": "/etc/haproxy/certificates/haproxy.pem",
             "owner": "haproxy",
             "perm": "0600",
-            "optional": {{ (not kolla_enable_tls_external | bool) | string | lower }}
+            "optional": {{ (not (kolla_enable_tls_external | bool and not kolla_same_external_internal_vip | bool)) | string | lower }}
         }{% endif %}{% if kolla_enable_tls_internal | bool and letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == '' %},
         {
             "source": "{{ container_config_directory }}/haproxy-internal.pem",
