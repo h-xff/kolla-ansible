@@ -157,6 +157,12 @@
         - bifrost
         - swift
 
+    - name: test
+      template:
+        src: "{{ kolla_ansible_local_src_dir }}/tests/templates/kevko.j2"
+        dest: "/etc/kolla/inventory-kevko-debug"
+      become: "{{ item.become | default(false) }}"
+
     - name: Generate configuration files
       template:
         src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
