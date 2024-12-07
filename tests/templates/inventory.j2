@@ -8,11 +8,11 @@
 [control]
 {% if scenario == 'masakari' %}
 {% for host in hostvars if host in ['primary'] %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 {% else %}
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 {% endif %}
 
@@ -28,34 +28,34 @@ control
 [compute]
 {% if scenario == 'masakari' %}
 {% for host in hostvars if host in ['ternary1', 'ternary2'] %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 {% else %}
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 {% endif %}
 
 [storage]
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 
 [monitoring]
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 
 [deployment]
 {% for host in hostvars %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endfor %}
 
 {% if scenario == 'cells' %}
 {% for host in hostvars %}
 {% set cell_name = 'cell' ~ loop.index %}
 [{{ cell_name }}]
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }} mariadb_shard_id={{ loop.index0 % 2 }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }} mariadb_shard_id={{ loop.index0 % 2 }}
 
 [{{ cell_name }}:vars]
 nova_cell_name = {{ cell_name }}
@@ -125,7 +125,7 @@ storage
 [hacluster]
 {% for host in hostvars %}
 {% if host in ['primary', 'secondary'] %}
-{{ host }} ansible_host={{ hostvars[host]['ansible_host'] }}
+{{ host }} ansible_host={{ hostvars[host]['ansible_host'] | safe }}
 {% endif %}
 {% endfor %}
 
