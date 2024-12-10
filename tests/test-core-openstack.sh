@@ -298,13 +298,13 @@ function test_instance_boot {
         attach_and_detach_a_volume test_volume kolla_boot_test
         delete_a_volume test_volume
 
-        # test a qcow2 image (non-cloneable)
+        echo "TESTING: test a qcow2 image (non-cloneable)"
         create_a_volume_from_image test_volume_from_image cirros
         openstack volume show test_volume_from_image
         attach_and_detach_a_volume test_volume_from_image kolla_boot_test
         delete_a_volume test_volume_from_image
 
-        # test a raw image (cloneable)
+        echo "TESTING: test a raw image (cloneable)"
         openstack image create --disk-format raw --container-format bare --public \
             --file /etc/passwd raw-image
         create_a_volume_from_image test_volume_from_image raw-image
