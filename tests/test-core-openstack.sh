@@ -104,7 +104,18 @@ function attach_and_detach_a_volume {
 
     local attempt
 
-    openstack server add volume $instance_name $volume_name --device /dev/vdb
+    attempt=1
+    until openstack server add volume $instance_name $volume_name --device /dev/vdb; do
+        echo "Volume $volume_name attachment to $instance_name failed, retrying"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 10 ]]; then
+            echo "Volume attachment failed after $attempt attempts"
+            openstack server show $instance_name
+            return 1
+        fi
+        sleep 10
+    done
+
     attempt=1
     while [[ $(openstack volume show $volume_name -f value -c status) != "in-use" ]]; do
         echo "Volume $volume_name not attached yet"
@@ -298,13 +309,13 @@ function test_instance_boot {
         attach_and_detach_a_volume test_volume kolla_boot_test
         delete_a_volume test_volume
 
-        # test a qcow2 image (non-cloneable)
+        echo "TESTING: test a qcow2 image (non-cloneable)"
         create_a_volume_from_image test_volume_from_image cirros
         openstack volume show test_volume_from_image
         attach_and_detach_a_volume test_volume_from_image kolla_boot_test
         delete_a_volume test_volume_from_image
 
-        # test a raw image (cloneable)
+        echo "TESTING: test a raw image (cloneable)"
         openstack image create --disk-format raw --container-format bare --public \
             --file /etc/passwd raw-image
         create_a_volume_from_image test_volume_from_image raw-image
