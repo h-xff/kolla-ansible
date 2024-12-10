@@ -28,6 +28,8 @@ copy_logs() {
     elif [ "$CONTAINER_ENGINE" = "podman" ]; then
         cp -rL /etc/containers/ ${LOG_DIR}/system_configs/
     fi
+
+    ls -lR /var/lib/docker/volumes/kolla_logs > ${LOG_DIR}/system_logs/ls-lr-log-kolla.txt
     # Remove /var/log/kolla link to not double the data uploaded
     unlink /var/log/kolla
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
