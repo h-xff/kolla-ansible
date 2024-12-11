@@ -88,7 +88,7 @@ The NSX Manager interface provides two modes for configuring resources:
 In Kolla you will have the choice between both with neutron plugin
 vmware_nsxv3 for Manager mode and vmware_nsxp for Policy Mode.
 For more information, please see
-`documentation <https://docs.vmware.com/en/VMware-NSX-T-Data-Center/3.1/installation/GUID-BB26CDC8-2A90-4C7E-9331-643D13FEEC4A.html/>`__.
+`documentation <https://docs.vmware.com/en/VMware-NSX-T-Data-Center/3.1/installation/GUID-BB26CDC8-2A90-4C7E-9331-643D13FEEC4A.html>`__.
 
 ------------------------------------------------------------------------------
 

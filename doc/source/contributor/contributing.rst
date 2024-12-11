@@ -84,7 +84,7 @@ The list in alphabetical order (on first name):
 .. _Michał Nasiadka: https://launchpad.net/~mnasiadka
 .. _Radosław Piliszek: https://launchpad.net/~yoctozepto
 .. _Surya Prakash: https://launchpad.net/~confisurya
-.. _Cao Yuan: https://launchpad.net/~caoi-yuan
+.. _Cao Yuan: https://launchpad.net/~cao-yuan
 
 The current effective list is also available from Gerrit:
 https://review.opendev.org/#/admin/groups/1637,members
