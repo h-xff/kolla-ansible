@@ -8,7 +8,7 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
-declare -a fluentchecks=("got incomplete line before first line" "pattern not matched:" "Could not communicate to OpenSearch")
+declare -a fluentchecks=("got incomplete line before first line" "pattern not matched:" "Could not communicate to OpenSearch" "unreadable. It is excluded and would be examined next time.")
 
 function check_openstack_log_file_for_level {
     # $1: file
@@ -26,7 +26,7 @@ function check_fluentd_log_file_for_level {
 function check_fluentd_log_file_for_content {
     # $1: file
     # $2: content
-    sudo egrep " $2 " $1
+    sudo egrep "$2" $1
 }
 
 function check_docker_log_file_for_sigkill {
