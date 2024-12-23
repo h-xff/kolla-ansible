@@ -8,7 +8,11 @@ set -o pipefail
 # Enable unbuffered output for Ansible in Jenkins.
 export PYTHONUNBUFFERED=1
 
+<<<<<<< PATCH SET (0dcd66 CI: Add unreadable files to check-logs.sh)
+declare -a fluentchecks=("got incomplete line before first line" "pattern not matched" "unreadable. It is excluded and would be examined next time.")
+=======
 declare -a fluentchecks=("got incomplete line before first line" "pattern not matched:")
+>>>>>>> BASE      (5b5c61 CI: Fix fluentd log check)
 
 function check_openstack_log_file_for_level {
     # $1: file
