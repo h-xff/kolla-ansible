@@ -15,7 +15,7 @@ prometheus_services:
         port: "{{ prometheus_port }}"
         active_passive: "{{ prometheus_active_passive | bool }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk /-/ready HTTP/1.1"
       prometheus_server_external:
         enabled: "{{ enable_prometheus_server_external | bool }}"
         mode: "http"
@@ -25,7 +25,7 @@ prometheus_services:
         listen_port: "{{ prometheus_listen_port }}"
         active_passive: "{{ prometheus_active_passive | bool }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk /-/ready HTTP/1.1"
   prometheus-node-exporter:
     container_name: prometheus_node_exporter
     group: prometheus-node-exporter
