@@ -1,5 +1,11 @@
 #!/bin/bash -x
+<<<<<<< PATCH SET (4d790b keystone: Add support for using uWSGI)
+{% set apache_cmd = 'apache2 -DFOREGROUND' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd -DFOREGROUND' %}
+{% set uwsgi_cmd = 'uwsgi /etc/keystone/keystone-api-uwsgi.ini' %}
+{% set keystone_cmd = uwsgi_cmd if keystone_wsgi_provider == 'uwsgi' else apache_cmd %}
+=======
 {% set keystone_cmd = 'apache2 -DFOREGROUND' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd -DFOREGROUND' %}
+>>>>>>> BASE      (2bdfaf keystone: Add -DFOREGROUND to parameters)
 
 set -o errexit
 set -o pipefail
@@ -21,4 +27,4 @@ while [ ! -f "${FERNET_KEY_DIR}/0" ]; do
     fi
 done
 
-exec /usr/sbin/{{ keystone_cmd }} $@
+exec {{ keystone_cmd }} $@
