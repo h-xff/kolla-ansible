@@ -72,6 +72,9 @@ max_pool_size = {{ database_max_pool_size }}
 
 [processing]
 ramdisk_logs_dir = /var/log/kolla/ironic-inspector
+{% if ironic_standalone_inspector_hooks is not None %}
+processing_hooks = {{ ironic_standalone_inspector_hooks | join(',') }}
+{% endif %}
 
 [pxe_filter]
 driver = {{ ironic_inspector_pxe_filter }}
