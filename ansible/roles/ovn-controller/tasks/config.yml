@@ -16,3 +16,26 @@
     mode: "0660"
   become: true
   with_dict: "{{ ovn_controller_services | select_services_enabled_and_mapped_to_host }}"
+
+- name: Ensuring systemd override directory exists
+  vars:
+    service_name: "kolla-{{ item.key | replace('-', '_') }}-container.service"
+  file:
+    path: "/etc/systemd/system/{{ service_name }}.d"
+    state: "directory"
+    mode: "0770"
+  become: true
+  with_dict: "{{ ovn_controller_services | select_services_enabled_and_mapped_to_host }}"
+  when: item.key == 'ovn-controller'
+
+- name: Copying over systemd override
+  vars:
+    service_name: "kolla-{{ item.key | replace('-', '_') }}-container.service"
+  template:
+    src: "{{ item.key }}-systemd-override.conf.j2"
+    dest: "/etc/systemd/system/{{ service_name }}.d/override.conf"
+    mode: "0660"
+  become: true
+  with_dict: "{{ ovn_controller_services | select_services_enabled_and_mapped_to_host }}"
+  when: item.key == 'ovn-controller'
+  notify: Reload systemd config
