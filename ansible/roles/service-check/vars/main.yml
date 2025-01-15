@@ -5,5 +5,6 @@ service_check_enabled_container_names: >-
   {{ lookup('vars', (kolla_role_name | default(project_name)) + '_services') |
      select_services_enabled_and_mapped_to_host |
      dict2items |
+     rejectattr('value.iterated', 'defined') |
      map(attribute='value.container_name') |
      list }}
