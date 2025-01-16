@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a944a237_d90ed032",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-01-16T11:06:16Z",
+      "side": 1,
+      "message": "It\u0027s needed to avoid creating queues with the same name. The queue manager will name queues based on hostname, process name and a counter from shared memory.\n\nWe hit this where multiple services run under mod_wsgi for example:\n```\n[stack@mattc-controller-01 ~]$  docker exec -it rabbitmq rabbitmqctl list_queues name type | grep wsgi\nreply_mattc-controller-03:mod_wsgi:1    quorum\nreply_mattc-controller-02:mod_wsgi:2    quorum\nreply_mattc-controller-03:mod_wsgi:2    quorum\nreply_mattc-controller-01:mod_wsgi:2    quorum\nreply_mattc-controller-01:mod_wsgi:1    quorum\nreply_mattc-controller-02:mod_wsgi:1    quorum\n\ncat /dev/shm/mattc-controller-01_mod_wsgi_qmanager\n1:2:110369919\n```\n\nWe also hit this with Magnum just within a single service, as it needs to create multiple reply queues. So it would still be required with each container on a dedicated host.\n```\ndocker exec -it rabbitmq rabbitmqctl list_queues name type | grep magnum\nreply_mattc-controller-01:magnum-api:4  quorum\nreply_mattc-controller-01:magnum-api:2  quorum\nreply_mattc-controller-01:magnum-api:8  quorum\n\ncat /dev/shm/mattc-controller-01_magnum-api_qmanager \n1:10:110380369\n```",
+      "parentUuid": "74cc5d4c_5f0280e1",
+      "revId": "e009b37bcc34e7608523b459d8781c158a8f0717",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "78717a39_23f52197",
         "filename": "ansible/roles/nova-cell/defaults/main.yml",
         "patchSetId": 5
