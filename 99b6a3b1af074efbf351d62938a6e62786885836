@@ -16,6 +16,24 @@
       "message": "Please can we move these service specific snippets into the individual config files and use a glob here to find them all? It seems this should be supported.\n\nThe advantage is that you don\u0027t need to reconfigure Prometheus server when you enable ElasticSearch for example. It should also be simpler.",
       "revId": "99b6a3b1af074efbf351d62938a6e62786885836",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d8e5c8d_2eebfe0a",
+        "filename": "ansible/roles/prometheus/templates/prometheus.yml.j2",
+        "patchSetId": 4
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 35264
+      },
+      "writtenOn": "2025-01-17T16:11:50Z",
+      "side": 1,
+      "message": "I\u0027m not sure how that would be possible.\n\nThe docs say:\n\u003e It reads a set of files containing a list of zero or more \u003cstatic_config\u003es [1]\n\nStatic configs only seem to contain the targets for the job \n\u003e A static_config allows specifying a list of targets and a common label set for them [2]\n\nSo I don\u0027t think you can include full scrape configs (e.g. no relabeling config for blackbox, or scheme for etcd)\n\nWe could just make all of these list elements unconditional, and we just add the target files conditionally. This file then remains static and we don\u0027t have to restart prometheus. \n\n[1] https://prometheus.io/docs/prometheus/latest/configuration/configuration/#file_sd_config\n[2] https://prometheus.io/docs/prometheus/latest/configuration/configuration/#static_config",
+      "parentUuid": "47879182_4bf33ba8",
+      "revId": "99b6a3b1af074efbf351d62938a6e62786885836",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
