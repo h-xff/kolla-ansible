@@ -16,6 +16,24 @@
       "message": "Marking -1 because I\u0027ve discovered another issue with using this in containers. Where we run multiple services under wsgi, we get different services trying to use the same queue name (because they have the same process name). These fail to share the same file in shared memory because each service runs as a different user.\n\nFor example, cinder wrote to shared memory first, so nova fails to do so afterwards:\n```\n2025-01-22 13:44:23.591 42 ERROR nova.api.openstack.wsgi   File \"/var/lib/kolla/venv/lib64/python3.9/site-packages/oslo_messaging/_drivers/amqpdriver.py\", line 104, in read_from_shm\n2025-01-22 13:44:23.591 42 ERROR nova.api.openstack.wsgi     with open(self.file_name, \u0027w\u0027) as f:\n2025-01-22 13:44:23.591 42 ERROR nova.api.openstack.wsgi PermissionError: [Errno 13] Permission denied: \u0027/dev/shm/mattc-controller-01_mod_wsgi_qmanager\u0027\n```\n```\ndocker exec -it nova_api ls -lh /dev/shm | grep wsgi\n-rw-r--r--. 1 cinder    cinder    11 Jan 22 12:23 mattc-controller-01_mod_wsgi_qmanage\n```",
       "revId": "3a8bfc0ace403e59c0c2073b3d8790cccdf84fa5",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "254af10d_cfe3cc5d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-01-22T16:28:26Z",
+      "side": 1,
+      "message": "I\u0027ve proposed a fix - overriding processname for wsgi services. Put this into the queue manager patch as it seemed more appropriate.",
+      "parentUuid": "e858d96b_ca625224",
+      "revId": "3a8bfc0ace403e59c0c2073b3d8790cccdf84fa5",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
