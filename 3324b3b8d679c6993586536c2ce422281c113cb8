@@ -69,6 +69,24 @@
       "parentUuid": "3e34eabf_c02db42f",
       "revId": "3324b3b8d679c6993586536c2ce422281c113cb8",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "70eff6f8_7b59d3ab",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36174
+      },
+      "writtenOn": "2025-01-22T13:11:16Z",
+      "side": 1,
+      "message": "Thank you for clarification,\nAlthough every single time we are configuring 0.0.0.0 as remotes in ovn-db role?\n\nhttps://github.com/openstack/kolla-ansible/blob/master/ansible/roles/ovn-db/tasks/bootstrap-db.yml#L22\nhttps://github.com/openstack/kolla-ansible/blob/d99b080c980b191387ac5b7751b0c7f519f5068c/ansible/roles/ovn-db/tasks/bootstrap-db.yml#L31\n\n\nThis shows that we are configuring ovn-db with 0.0.0.0 as remote address, although in kolla-ansible we are using a `api_interface_address` ip as cli remote, which will make conflict in ovn logs if used, for example:\nuse 192.168.1.20-192.168.1.23 as `api_interface_address` of kolla-ansible in controller nodes, then deploy kolla-ansible and create ovn cluster, you definitely are going to see an error log like this:\novsdb_jsonrpc_server|ERR|ptcp:6641:0.0.0.0: listen\nfailed: Address already in use\n\nI guess best solution for Now will be to remove cli remotes and deprecate them, what will change? almost nothing, some error logs will be removed.",
+      "parentUuid": "cb8a0f25_3f3d9f8c",
+      "revId": "3324b3b8d679c6993586536c2ce422281c113cb8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
