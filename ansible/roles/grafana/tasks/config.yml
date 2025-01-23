@@ -137,8 +137,13 @@
     state: absent
     path: "{{ node_config_directory }}/grafana/dashboards/"
   when:
+<<<<<<< HEAD   (0e2a6f ironic: Change Prometheus metrics dir)
     - inventory_hostname in groups[service.group]
     - service.enabled | bool
+=======
+    - not ansible_check_mode
+    - service | service_enabled_and_mapped_to_host
+>>>>>>> CHANGE (b59fe6 Fix Grafana role support for Ansible check mode)
 
 - name: Copying over custom dashboards
   vars:
