@@ -1,7 +1,7 @@
 <source>
   @type syslog
   port {{ fluentd_syslog_port }}
-  bind {{ api_interface_address }}
+  bind "{{ api_interface_address | put_address_in_context('url') }}"
   tag syslog
   severity_key log_level
   source_hostname_key Hostname
