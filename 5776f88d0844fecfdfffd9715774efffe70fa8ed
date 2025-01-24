@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3f49c84d_814e8c3e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 32
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 23084
+      },
+      "writtenOn": "2025-01-24T10:09:29Z",
+      "side": 1,
+      "message": "some minor details/docs suggestions",
+      "revId": "5776f88d0844fecfdfffd9715774efffe70fa8ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c965e85_512384af",
+        "filename": "doc/source/reference/networking/neutron.rst",
+        "patchSetId": 32
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 23084
+      },
+      "writtenOn": "2025-01-24T10:09:29Z",
+      "side": 1,
+      "message": "```suggestion\nBy default, the number of relay groups (``ovn_sb_db_relay_count``) is computed\nby dividing the total number of ``ovn-controller`` hosts by the value in\n``ovn_sb_db_relay_compute_per_relay`` (which defaults to 50), and rounding up.\nFor instance, if you have 120 hosts in the ``ovn-controller`` group, you would\nget ``ceil(120 / 50) \u003d 3`` relay groups.\n\nYou can override ``ovn_sb_db_relay_compute_per_relay`` to scale how many hosts\neach relay group handles, for example:\n\n.. code-block:: yaml\n\n   ovn_sb_db_relay_compute_per_relay: 25\n\nYou can also bypass the automatic calculation and manually set a fixed number\nof relay groups with ``ovn_sb_db_relay_count``:\n\n.. code-block:: yaml\n\n   ovn_sb_db_relay_count: 10\n\n.. note::\n   If you set ``ovn_sb_db_relay_count`` explicitly, it effectively overrides\n   the calculated count based on ``ovn_sb_db_relay_compute_per_relay``.\n\nIt is also possible to set a static mapping between a ``ovn-controller`` host\n(network node or hypervisor) and particular OVN relay using an Ansible host_var\n``ovn_sb_db_relay_client_group_id``.\n```",
+      "range": {
+        "startLine": 234,
+        "startChar": 1,
+        "endLine": 246,
+        "endChar": 36
+      },
+      "revId": "5776f88d0844fecfdfffd9715774efffe70fa8ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "866eb7f4_ccdc9073",
+        "filename": "releasenotes/notes/ovn-sb-relay-809c170090887f68.yaml",
+        "patchSetId": 32
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 23084
+      },
+      "writtenOn": "2025-01-24T10:09:29Z",
+      "side": 1,
+      "message": "```suggestion\n---\nfeatures:\n  - |\n    Adds support for deploying ``ovn-sb-db-relay``. By default, Kolla\n    automatically calculates the number of relay groups based on the size of\n    the ``ovn-controller`` group and the value of\n    ``ovn_sb_db_relay_compute_per_relay`` (50 by default), rounding up. If you\n    do not want to use relays, set ``enable_ovn_sb_db_relay`` to ``no`` in\n    ``globals.yml``.\n\nupgrade:\n  - |\n    When upgrading, the new ``ovn-sb-db-relay`` containers are automatically\n    deployed unless you explicitly set ``enable_ovn_sb_db_relay`` to ``no``.\n    There are no special data migration or manual steps required to enable\n    ``ovn-sb-db-relay``; it coexists alongside the existing OVN DB cluster.\n\n```",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 6,
+        "endChar": 0
+      },
+      "revId": "5776f88d0844fecfdfffd9715774efffe70fa8ed",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    }
+  ]
+}
