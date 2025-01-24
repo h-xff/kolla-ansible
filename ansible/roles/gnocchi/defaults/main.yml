@@ -8,6 +8,7 @@ gnocchi_services:
     volumes: "{{ gnocchi_api_default_volumes + gnocchi_api_extra_volumes }}"
     dimensions: "{{ gnocchi_api_dimensions }}"
     healthcheck: "{{ gnocchi_api_healthcheck }}"
+    wsgi: "/var/lib/kolla/venv/bin/gnocchi-api"
     haproxy:
       gnocchi_api:
         enabled: "{{ enable_gnocchi }}"
@@ -189,3 +190,9 @@ gnocchi_ks_users:
     user: "{{ gnocchi_keystone_user }}"
     password: "{{ gnocchi_keystone_password }}"
     role: "admin"
+
+
+####################
+# WSGI
+####################
+gnocchi_wsgi_provider: "uwsgi"
