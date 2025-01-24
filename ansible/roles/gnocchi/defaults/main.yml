@@ -8,6 +8,7 @@ gnocchi_services:
     volumes: "{{ gnocchi_api_default_volumes + gnocchi_api_extra_volumes }}"
     dimensions: "{{ gnocchi_api_dimensions }}"
     healthcheck: "{{ gnocchi_api_healthcheck }}"
+    wsgi: "/var/lib/kolla/venv/bin/gnocchi-api"
     haproxy:
       gnocchi_api:
         enabled: "{{ enable_gnocchi }}"
@@ -190,6 +191,13 @@ gnocchi_ks_users:
     password: "{{ gnocchi_keystone_password }}"
     role: "admin"
 
+<<<<<<< PATCH SET (d8af00 gnocchi: Add support for using uWSGI)
+
+####################
+# WSGI
+####################
+gnocchi_wsgi_provider: "uwsgi"
+=======
 gnocchi_ceph_cluster: "ceph"
 
 # Database
@@ -199,3 +207,4 @@ gnocchi_database_enable_tls_internal: "{{ database_enable_tls_internal | bool }}
 # Copy certificates
 ###################
 gnocchi_copy_certs: "{{ kolla_copy_ca_into_containers | bool or gnocchi_database_enable_tls_internal | bool }}"
+>>>>>>> BASE      (ca81d9 CI: Add ceilometer scenario)
