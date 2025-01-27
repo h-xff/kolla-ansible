@@ -11,6 +11,10 @@ neutron-netns-cleanup \
         --config-file /etc/neutron/fwaas_driver.ini \
 {% endif %}
         --force --agent-type l3
+
+# NOTE(priteau): Remove old keepalived PID files as they can prevent new
+# processes from starting correctly.
+rm -f /var/lib/neutron/kolla/ha_confs/*.pid.keepalived /var/lib/neutron/kolla/ha_confs/*.pid.keepalived-vrrp
 {% endif %}
 
 neutron-l3-agent \
