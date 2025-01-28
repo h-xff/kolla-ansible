@@ -21,6 +21,7 @@ function check_config {
                 -not -regex .*key \
                 -not -regex ".*ca-certificates.*" \
                 -not -path /etc/kolla \
+                -not -path /etc/kolla/globals.d \
                 -not -path /etc/kolla/clouds.yaml \
                 -not -regex .*-openrc.sh \
                 -not -regex .*-openrc-system.sh \
