@@ -141,6 +141,11 @@
       become: true
       when: container_engine == 'docker'
 
+    - name: Ensure /etc/kolla/globals.d directory exist
+      file:
+        path: "/etc/kolla/globals.d"
+        state: directory
+
     - name: Ensure configuration directories exist
       file:
         path: "/etc/kolla/config/{{ item }}"
@@ -162,9 +167,9 @@
         # Ansible inventory
         - src: "tests/templates/inventory.j2"
           dest: "{{ kolla_inventory_path }}"
-        # globals.yml
-        - src: "tests/templates/globals-default.j2"
-          dest: /etc/kolla/globals.yml
+        # globals.d/default.yml
+        - src: "tests/templates/globals.d/default.j2"
+          dest: /etc/kolla/globals.d/default.yml
         # global.conf
         - src: "tests/templates/global.conf.j2"
           dest: /etc/kolla/config/global.conf
