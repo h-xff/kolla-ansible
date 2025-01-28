@@ -247,7 +247,7 @@ function test_neutron_modules {
     fi
 
     local modules
-    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
+    modules=( $(sed -n '/neutron_modules_extra:/,/^[^ ]/p' /etc/kolla/globals.d/*.yml | grep -oP '^  - name: \K[^ ]+' | tr -d "'") )
     for module in "${modules[@]}"; do
         if ! grep -q "^${module} " /proc/modules; then
             echo "Error: Module $module is not loaded."
