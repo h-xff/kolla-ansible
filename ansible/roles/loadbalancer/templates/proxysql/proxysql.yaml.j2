@@ -7,6 +7,9 @@
 
 datadir: "/var/lib/proxysql"
 errorlog: "/var/log/kolla/proxysql/proxysql.log"
+{% if proxysql_restart_on_missing_heartbeats | length > 0 %}
+restart_on_missing_heartbeats: {{ proxysql_restart_on_missing_heartbeats }}
+{% endif %}
 
 admin_variables:
    admin_credentials: "{{ proxysql_admin_user }}:{{ proxysql_admin_password }}"
