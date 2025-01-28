@@ -1,6 +1,9 @@
 ---
-virtualenv: "{{ kolla_runtime_venv_path }}"
-ansible_python_interpreter: "{{ kolla_runtime_venv_path }}/bin/python"
+{% if ansible_os_family == 'Debian' %}
+# Force the use of python3 on Debian and Ubuntu remote hosts. These distros
+# typically have an unversioned Python interpreter which links to python2.7.
+ansible_python_interpreter: /usr/bin/python3
+{% endif %}
 
 kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
@@ -45,8 +48,6 @@ mariadb_wsrep_extra_provider_options:
 mariadb_monitor_connect_timeout: "60000"
 
 nova_compute_virt_type: "{{ virt_type }}"
-
-neutron_agents_wrappers: "yes"
 
 enable_openstack_core: "{{ openstack_core_enabled }}"
 enable_horizon: "{{ dashboard_enabled }}"
@@ -102,9 +103,8 @@ enable_cinder_backup: "no"
 enable_cinder_backend_lvm: "yes"
 {% endif %}
 
-{% if scenario == "ipv6" %}
-enable_prometheus: "yes"
-enable_prometheus_openstack_exporter: "no"
+{% if scenario == "swift" %}
+enable_swift: "yes"
 {% endif %}
 
 {% if scenario == "scenario_nfv" %}
@@ -147,8 +147,6 @@ enable_mariabackup: "yes"
 {% if scenario == "cephadm" %}
 # kolla-ansible vars
 enable_cinder: "yes"
-enable_neutron_agent_ha: "yes"
-enable_redis: "yes"
 cinder_cluster_name: "kolla_ceph"
 # External Ceph
 glance_backend_ceph: "yes"
