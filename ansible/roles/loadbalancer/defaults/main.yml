@@ -147,7 +147,7 @@ proxysql_extra_volumes: "{{ default_extra_volumes }}"
 keepalived_extra_volumes: "{{ default_extra_volumes }}"
 
 # Default proxysql values
-proxysql_workers: "{{ openstack_service_workers }}"
+proxysql_workers: "{{ openstack_service_workers if openstack_service_workers > '4' else '4' }}"
 
 # The maximum number of client connections that the proxy can handle.
 # After this number is reached, new connections will be rejected with
