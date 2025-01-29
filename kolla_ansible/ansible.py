@@ -201,7 +201,9 @@ def _validate_args(parsed_args, playbooks: list) -> None:
     globals_file = os.path.join(os.path.abspath(
         os.path.abspath(parsed_args.kolla_config_path)), "globals.yml")
     result = utils.is_readable_file(globals_file)
-    if not result["result"]:
+    vars_files = _get_vars_files(
+        os.path.abspath(parsed_args.kolla_config_path))
+    if not result["result"] and not vars_files:
         LOG.error("Kolla ansible globals file %s is invalid %s",
                   globals_file, result["message"])
 
@@ -242,9 +244,13 @@ def build_args(parsed_args,
     inventories = _get_inventory_paths(parsed_args)
     for inventory in inventories:
         args += ["--inventory", inventory]
-    args += ["-e", "@%s" % os.path.join(
+    globals_file = os.path.join(
         os.path.abspath(parsed_args.kolla_config_path),
-        "globals.yml")]
+        "globals.yml")
+    if utils.is_readable_file(globals_file)["result"]:
+        args += ["-e", "@%s" % os.path.join(
+            os.path.abspath(parsed_args.kolla_config_path),
+            "globals.yml")]
     args += ["-e", "@%s" % os.path.join(
         os.path.abspath(parsed_args.kolla_config_path),
         "passwords.yml")]
