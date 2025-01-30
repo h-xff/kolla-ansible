@@ -32,6 +32,6 @@
 # For details see https://github.com/ansible/ansible/issues/22579
 - name: "{{ kolla_role_name | default(project_name) }} | Notify handlers to restart containers"
   debug:
-    msg: Notifying handlers
+    msg: "{{ 'Notifying handlers' if container_check is changed else 'Nothing changed - not notifying handlers' }}"
   changed_when: container_check is changed
   notify: "{{ container_check.results | select('changed') | map(attribute='item.key') | map('regex_replace', '^(.*)$', 'Restart \\1 container') | list }}"
