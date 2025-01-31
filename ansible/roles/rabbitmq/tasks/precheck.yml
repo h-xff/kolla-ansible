@@ -157,3 +157,27 @@
     - container_facts['rabbitmq'] is defined
     - om_enable_rabbitmq_quorum_queues | bool
   tags: rabbitmq-ha-precheck
+
+- block:
+    - name: Fetch node criticality for quorum queues report
+      become: true
+      command: "{{ kolla_container_engine }} exec rabbitmq rabbitmq-queues check_if_node_is_quorum_critical"
+      changed_when: false
+      check_mode: false
+      register: rabbitmq_node_is_quorum_critical
+
+    - name: Check health of quorum queues
+      assert:
+        that: "{{ rabbitmq_node_is_quorum_critical.rc == 0 }}"
+        fail_msg: >
+          One or more quorum queues are misconfigured, meaning it/they will be lost
+          if the current RabbitMQ node goes offline or reboots.
+          Please inspect the reported queue(s) using the
+          ``{{ kolla_container_engine }} exec rabbitmq rabbitmq-queues quorum_status``
+          command to identify missing members and fix the member list by running
+          ``{{ kolla_container_engine }} exec -it rabbitmq rabbitmq-queues add_member <queue-name> rabbit@<node-name>``.
+          Health-check report: {{ rabbitmq_node_is_quorum_critical.stdout }}
+
+  when:
+    - container_facts['rabbitmq'] is defined
+    - om_enable_rabbitmq_quorum_queues | bool
