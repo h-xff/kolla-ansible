@@ -157,3 +157,10 @@
     - container_facts['rabbitmq'] is defined
     - om_enable_rabbitmq_quorum_queues | bool
   tags: rabbitmq-ha-precheck
+
+- name: Check health of existing quorum queues
+  become: true
+  command: "{{ kolla_container_engine }} exec rabbitmq rabbitmq-queues check_if_node_is_quorum_critical"
+  when:
+    - container_facts['rabbitmq'] is defined
+    - om_enable_rabbitmq_quorum_queues | bool
