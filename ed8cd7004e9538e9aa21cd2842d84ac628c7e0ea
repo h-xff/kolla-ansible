@@ -116,6 +116,24 @@
       "parentUuid": "af665208_5e04d83e",
       "revId": "ed8cd7004e9538e9aa21cd2842d84ac628c7e0ea",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ff5d1f4_b1011c28",
+        "filename": "ansible/roles/cinder/defaults/main.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-02-03T11:19:26Z",
+      "side": 1,
+      "message": "Hi, yes, you’re right, we also just ran into this small problem.\n\n@mnasiadka@gmail.com, maybe I’ll clarify what he’s trying to achieve. He simply needs to have a volume_backend_name that will handle the creation of Cinder volumes, but he needs to define it twice for two different availability zones (AZs). However, the Cinder block configuration section for these two Cinder backends cannot be identical - You simply have to distinguish them. (essentially the same backend but in different AZs).\n\n```\n[ceph-geographic-AZ1]\nvolume_driver \u003d cinder.volume.drivers.rbd.RBDDriver\nvolume_backend_name \u003d ceph-geographic\nrbd_pool \u003d volumes\nrbd_keyring_conf \u003d /etc/ceph/ceph-geographic.client.cinder.keyring\nrbd_secret_uuid \u003d THIS_IS_SECRET\nbackend_availability_zone \u003d AZ1\n\n[ceph-geographic-AZ2]\nvolume_driver \u003d cinder.volume.drivers.rbd.RBDDriver\nvolume_backend_name \u003d ceph-geographic\nrbd_pool \u003d volumes\nrbd_keyring_conf \u003d /etc/ceph/ceph-geographic.client.cinder.keyring\nrbd_secret_uuid \u003d THIS_IS_SECRET\nbackend_availability_zone \u003d AZ2\n```\n\nOr similar.",
+      "parentUuid": "d245a125_10881bf2",
+      "revId": "ed8cd7004e9538e9aa21cd2842d84ac628c7e0ea",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
