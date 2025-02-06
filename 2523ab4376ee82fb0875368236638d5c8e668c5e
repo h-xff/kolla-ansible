@@ -84,6 +84,24 @@
       "message": "does this service actually use oslo.concurrency? it doesn\u0027t have rabbitmq configuration either? you wouldn\u0027t want to add rabbitmq conf here either just for consistency, would you? same goes for all the other additions",
       "revId": "2523ab4376ee82fb0875368236638d5c8e668c5e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0cc601e6_0dc4e337",
+        "filename": "ansible/roles/glance/templates/glance-cache.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-02-06T06:43:53Z",
+      "side": 1,
+      "message": "Of course it uses oslo.concurrency. \n\n```\nmichalarbet@pixla:/tmp$ git clone https://github.com/openstack/glance\nCloning into \u0027glance\u0027...\nremote: Enumerating objects: 71552, done.\nremote: Counting objects: 100% (1044/1044), done.\nremote: Compressing objects: 100% (388/388), done.\nremote: Total 71552 (delta 763), reused 662 (delta 656), pack-reused 70508 (from 4)\nReceiving objects: 100% (71552/71552), 33.16 MiB | 8.65 MiB/s, done.\nResolving deltas: 100% (49138/49138), done.\nmichalarbet@pixla:/tmp$ grep -ri concurrency glance/glance/ | grep lockutils\nglance/glance/api/common.py:from oslo_concurrency import lockutils\nglance/glance/common/scripts/api_image_import/main.py:from oslo_concurrency import lockutils\nglance/glance/common/scripts/image_import/main.py:from oslo_concurrency import lockutils\nglance/glance/image_cache/drivers/centralized_db.py:from oslo_concurrency import lockutils\nglance/glance/image_cache/drivers/sqlite.py:from oslo_concurrency import lockutils\nglance/glance/image_cache/prefetcher.py:from oslo_concurrency import lockutils\nglance/glance/sqlite_migration.py:from oslo_concurrency import lockutils\nglance/glance/tests/unit/base.py:from oslo_concurrency import lockutils\nglance/glance/tests/utils.py:from oslo_concurrency import lockutils\n```\n\nAs i am saing in commit message -\u003e \n\n```\nWhile `oslo.concurrency` itself does not\nrequire a specific path, the implementation of the queue\nmanager expects locks to be placed under\n`/var/lib/\u003cservice\u003e/tmp`, making it necessary to define\nthis path explicitly. Therefore, the lock path is set\naccordingly across all services, regardless of whether\nthe queue manager is used.\n```\n\nSimply said, while others needs to have oslo.concurrency\u0027s lock_path to be in this path, it makes no sense to be in one place here and completely different elsewhere. Therefore, it is set the same way everywhere for consistency.\n\nI believe it is described sufficiently in the commit message, so please reconsider your -1 vote.",
+      "parentUuid": "9cd491e7_d70ccab9",
+      "revId": "2523ab4376ee82fb0875368236638d5c8e668c5e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
