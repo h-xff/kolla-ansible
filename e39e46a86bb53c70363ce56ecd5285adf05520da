@@ -33,6 +33,24 @@
       "message": "isn\u0027t the `| default` here redundant with the addition in the defaults file? why do you want both? if it is for migration, add a comment to drop it in the future?",
       "revId": "e39e46a86bb53c70363ce56ecd5285adf05520da",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "665bd0fe_ab131292",
+        "filename": "ansible/roles/cinder/templates/cinder.conf.j2",
+        "patchSetId": 3
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-02-06T06:48:54Z",
+      "side": 1,
+      "message": "Well, it\u0027s there to simply allow easy backport.\n\nAnd of course, also because people might not use the default and could have it overridden in globals. That way, even if they don\u0027t notice that the defaults have changed and a backend_name was added, they\u0027re completely safe because it falls back to the default name.\n\nBy the way, this is also described directly in the commit message below : \n\n```\nBenefits of this change:\n- Provides flexibility in naming backends without modifying `name`.\n- Allows uniform configuration in environments with multiple Ceph clusters.\n- \u003e\u003e\u003e\u003e\u003e  Maintains backward compatibility – if `backend_name` is not defined,\n  it defaults to `name`, ensuring the same behavior as before.  \u003c\u003c\u003c\u003c\u003c\n```",
+      "parentUuid": "4a0f95a7_e9d60ffa",
+      "revId": "e39e46a86bb53c70363ce56ecd5285adf05520da",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
