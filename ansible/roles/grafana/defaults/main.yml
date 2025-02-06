@@ -32,6 +32,11 @@ grafana_services:
 grafana_database_name: "grafana"
 grafana_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}grafana{% endif %}"
 grafana_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+# For Postgres, use use any valid libpq sslmode, e.g.disable, require, verify-full, etc.
+# For MySQL, use either true, false, or skip-verify.
+# https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#ssl_mode
+grafana_database_ssl_mode: "disable"
+grafana_database_ca_cert_path: ""
 
 ####################
 # Database sharding
