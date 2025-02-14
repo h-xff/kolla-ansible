@@ -1,9 +1,8 @@
 ---
-{% if ansible_os_family == 'Debian' %}
-# Force the use of python3 on Debian and Ubuntu remote hosts. These distros
-# typically have an unversioned Python interpreter which links to python2.7.
-ansible_python_interpreter: /usr/bin/python3
+{% if python_interpreter %}
+ansible_python_interpreter: {{ python_interpreter }}
 {% endif %}
+virtualenv: "{{ kolla_ansible_venv_path }}"
 
 kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
