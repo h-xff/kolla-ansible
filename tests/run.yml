@@ -158,6 +158,7 @@
       vars:
         is_previous_release: "{{ is_upgrade }}"
         force_config_drive: "{{ 'true' if address_family == 'ipv6' else 'false' }}"
+        python_interpreter: "{{ '/usr/bin/python3' if ansible_os_family == 'Debian' else '' }}"
       with_items:
         # Ansible inventory
         - src: "tests/templates/inventory.j2"
@@ -339,6 +340,15 @@
         UPPER_CONSTRAINTS: "{{ upper_constraints_file }}"
         KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
         CONTAINER_ENGINE: "{{ container_engine }}"
+
+    - name: Template globals.yaml with the new venv interpreter
+      template:
+        src: "{{ kolla_ansible_local_src_dir }}/tests/templates/globals-default.j2"
+        dest: "/etc/kolla/globals.yml"
+      become: "{{ item.become | default(false) }}"
+      vars:
+        is_previous_release: "{{ is_upgrade }}"
+        python_interpreter: "{{ kolla_ansible_venv_path }}/bin/python3"
 
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
