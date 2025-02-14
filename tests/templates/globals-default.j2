@@ -1,5 +1,11 @@
 ---
-ansible_python_interpreter: /usr/bin/python3
+# FIXME(r-krcek): This statement must be removed after #941674 is merged.
+# Right now it is acting as a fix for python discovery for Rocky upgrade tests.
+# When the interpreter is not set, ansible interpreter discovery sets the
+# version of python to 3.12 which is an unwanted version. This way, it will
+# select the default python interpreter for each distribution.
+# If left in, it will interfere with the future functionality of virtualenvs.
+{{ 'ansible_python_interpreter: /usr/bin/python3' if is_upgrade else '' }}
 
 kolla_base_distro: "{{ base_distro }}"
 network_interface: "{{ api_interface_name }}"
