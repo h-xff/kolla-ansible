@@ -42,6 +42,27 @@ kolla_ansible_setup_gather_subset: "{{ omit }}"
 # By default, this list includes all hosts.
 kolla_ansible_delegate_facts_hosts: "{{ groups['all'] }}"
 
+# This variable is used to set a path to a Python virtual environment,
+# in which necessary Python packages will be installed. If not already present,
+# the virtual environment will be created.
+kolla_virtualenv: /opt/kolla-venv
+virtual_env_python_path: "{{ kolla_virtualenv }}/bin/python3"
+
+# Whether the virtualenv will inherit packages from the global site-packages
+# directory. This is typically required for modules such as yum and apt which
+# are not available on PyPI.
+kolla_virtualenv_site_packages: true
+
+# Location of the python interpreter. System python needs to be used when
+# bootstrapping a server. Some actions are not invoking site.yml
+# and thus don't have kolla_action defined.
+ansible_python_interpreter: >-
+  {{
+  virtual_env_python_path
+  if kolla_action is not defined or kolla_action != 'bootstrap-servers'
+  else '/usr/bin/python3'
+  }}
+
 ###################
 # Kolla options
 ###################
