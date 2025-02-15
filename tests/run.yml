@@ -236,11 +236,12 @@
         state: directory
       become: true
 
-    - name: Install Python3.12 on RHEL derivatives
+    - name: Install Python3.12 and dependencies on RHEL derivatives
       dnf:
         name:
           - python3.12
           - python3.12-devel
+	  - python3.12-pip
         state: latest
       when: ansible_facts.os_family == 'RedHat'
       become: true
