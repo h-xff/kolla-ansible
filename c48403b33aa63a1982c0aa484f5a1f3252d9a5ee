@@ -85,6 +85,24 @@
       "message": "why does it need a terminal now? please add a NOTE",
       "revId": "c48403b33aa63a1982c0aa484f5a1f3252d9a5ee",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3044fed1_06c05c15",
+        "filename": "ansible/roles/nova-cell/tasks/discover_computes.yml",
+        "patchSetId": 28
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-02-17T16:32:44Z",
+      "side": 1,
+      "message": "Well, the main reason is that Podman behaves differently from Docker regarding exec. If -t is not used, the process runs as a child of podman exec without a PTY, which causes Python inside the container to get PGID\u003d0 because the pseudo-terminal is missing, leading to a non-existent /proc/0/....\n\nYou can also find more details here:\nhttps://review.opendev.org/c/openstack/oslo.messaging/+/939540\n\nI’d probably leave this review as it is... but before that, I might fix all similar calls in kolla-ansible (I think there are only a few—if I remember correctly, there’s one in Swift). Then I’d rebase it on top of this one.\n\nOr do you want to specify this in this patch? Should I add comments for all similar calls? For example, update-pools in Designate and similar ones? Or is it enough to add comment just here?\n\n\nHere it should be potentially fixed (of course except non-openstack services - just services with oslo.messaging )\n\nmichalarbet@pixla:~/ultimum/git/upstream/kolla-ansible$ grep -ri \u0027exec\u0027 ansible/roles/ | grep \u0027container_engine\u0027 | grep -v \u0027\\-t\u0027  | awk -F \u0027/\u0027 \u0027{print $3}\u0027 | sort | uniq | sort  \nbifrost\netcd\nhacluster\nironic\nkeystone\nloadbalancer\nmariadb\nnova-cell\noctavia\nopenvswitch\novn-db\novs-dpdk\nprometheus\nrabbitmq\nredis\nservice-config-validate\nswift",
+      "parentUuid": "0dea1291_b5ac49ae",
+      "revId": "c48403b33aa63a1982c0aa484f5a1f3252d9a5ee",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
