@@ -20,7 +20,7 @@
     # https://bugs.launchpad.net/kolla-ansible/+bug/2058644.
     image: "{{ container_facts.mariadb.Image | default(mariadb_services.mariadb.image) }}"
     name: "mariabackup"
-    restart_policy: no
+    restart_policy: oneshot
     remove_on_exit: True
     environment:
       BACKUP_TYPE: "{{ mariadb_backup_type }}"
