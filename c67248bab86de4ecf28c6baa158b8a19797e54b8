@@ -33,6 +33,57 @@
       "message": "Right now the migration tests are passing all except multinode debian. Interesting is also the fact that deployment with docker passes, but the second \"redeployment\" with podman fails with the following error and only on once of the nodes, the other two pass.\n\nERROR:\nThe requested image does not exist: mirror-int.dfw.rax.opendev.org:4447/openstack.kolla/nova-compute:master-debian-bookworm",
       "revId": "c67248bab86de4ecf28c6baa158b8a19797e54b8",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8ec87957_2d4f238d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 96
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 28048
+      },
+      "writtenOn": "2025-02-19T15:13:00Z",
+      "side": 1,
+      "message": "The patch looks fairly clean to me. I think my strategy would have been to do one host at a time in a rolling fashion as part of a reimage (using live / cold migration to empty the hypervisors). Which is similar to the process we do for a a major host OS upgrade on Rocky, but I can see the appeal of doing this in place.",
+      "revId": "c67248bab86de4ecf28c6baa158b8a19797e54b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7e6bba06_d181e46c",
+        "filename": "doc/source/admin/advanced-configuration.rst",
+        "patchSetId": 96
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 28048
+      },
+      "writtenOn": "2025-02-19T15:13:00Z",
+      "side": 1,
+      "message": "Is there a possibility to do the hypervisors one host at a time if we can empty the hypervisors with live migration? This implies doing the control plane separately using limit. Nothing jumped out at me that would mean this was not possible, hence my curiosity.",
+      "revId": "c67248bab86de4ecf28c6baa158b8a19797e54b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44d4c821_548841d2",
+        "filename": "zuul.d/base.yaml",
+        "patchSetId": 96
+      },
+      "lineNbr": 325,
+      "author": {
+        "id": 28048
+      },
+      "writtenOn": "2025-02-19T15:13:00Z",
+      "side": 1,
+      "message": "I think this means no coverage of OVN, right? Otherwise, we\u0027d need to inherit from kolla-ansible-ovn-base. For me, it would be nice to at least to call out that OVN is not tested in the docs (which may be fair whilst ml2/ovs is the default). I know there were concerns about the size of the test matrix already.",
+      "revId": "c67248bab86de4ecf28c6baa158b8a19797e54b8",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
