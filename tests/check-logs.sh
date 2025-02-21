@@ -75,9 +75,6 @@ function check_fluentd_missing_logs {
         /var/log/kolla/opensearch-dashboards/*)
             continue
             ;;
-        /var/log/kolla/openvswitch/*)
-            continue
-            ;;
         /var/log/kolla/proxysql/proxysql.log)
             continue
             ;;
