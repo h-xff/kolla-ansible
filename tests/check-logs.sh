@@ -29,6 +29,48 @@ function check_fluentd_log_file_for_content {
     sudo egrep "$2" $1
 }
 
+function check_fluentd_missing_logs {
+    code=1
+    for file in $(sudo find /var/log/kolla/ -type f -name '*.log' | grep -v '^$'); do
+        case $file in
+        /var/log/kolla/ansible.log)
+            continue
+            ;;
+        /var/log/kolla/fluentd/fluentd.log)
+            continue
+            ;;
+        /var/log/kolla/glance-tls-proxy/glance-tls-proxy.log)
+            continue
+            ;;
+        /var/log/kolla/haproxy/*)
+            continue
+            ;;
+        /var/log/kolla/mariadb/mariadb-bootstrap.log)
+            continue
+            ;;
+        /var/log/kolla/mariadb/mariadb-clustercheck.log)
+            continue
+            ;;
+        /var/log/kolla/mariadb/mariadb-upgrade.log)
+            continue
+            ;;
+        /var/log/kolla/neutron/dnsmasq.log)
+            continue
+            ;;
+        /var/log/kolla/neutron-tls-proxy/neutron-tls-proxy.log)
+            continue
+            ;;
+        /var/log/kolla/proxysql/proxysql.log)
+            continue
+            ;;
+        *)
+            sudo grep -q "following tail of $file" /var/log/kolla/fluentd/fluentd.log || echo "no match for $file" && code=0
+            ;;
+        esac
+    done
+    return $code
+}
+
 function check_docker_log_file_for_sigkill {
     sudo journalctl --no-pager -u ${CONTAINER_ENGINE}.service | grep "signal 9"
 }
@@ -102,6 +144,13 @@ for string in "${fluentchecks[@]}"; do
         echo >> $fluentd_file
     fi
 done
+
+if check_fluentd_missing_logs >/dev/null; then
+    any_critical=1
+    echo "(critical) Found some missing log files in fluentd logs. Matches in $fluentd_error_summary_file"
+    check_fluentd_missing_logs >> $fluentd_error_summary_file
+    echo >> $fluentd_error_summary_file
+fi
 
 if check_docker_log_file_for_sigkill >/dev/null; then
     any_critical=1
