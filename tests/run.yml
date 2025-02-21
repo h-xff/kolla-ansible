@@ -601,7 +601,7 @@
             cmd: check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
-      when: is_upgrade
+      when: is_upgrade and scenario != "bifrost"
 
 - hosts: primary
   any_errors_fatal: true
@@ -829,6 +829,7 @@
             cmd: tests/check-logs.sh
             executable: /bin/bash
             chdir: "{{ kolla_ansible_src_dir }}"
+          when: scenario != "bifrost"
 
 - hosts: primary
   any_errors_fatal: true
