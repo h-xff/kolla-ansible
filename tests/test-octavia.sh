@@ -98,7 +98,12 @@ function test_octavia {
 function test_internal_dns_integration {
 
     # As per test globals - neutron integration is turned on
-    if openstack extension list --network -f value -c Alias | grep -q dns-integration; then
+    openstack extension list --network -f value -c Alias 2>&1 > /tmp/network-extensions
+    echo "[i] Neutron available extensions:"
+    echo ""
+    cat /tmp/network-extensions
+    if cat /tmp/network-extensions | grep 'dns-integration$'; then
+        rm -f /tmp/network-extensions
         DNS_NAME="my-port"
         PORT_NAME="${DNS_NAME}"
         DNS_DOMAIN=$(grep 'neutron_dns_domain:' /etc/kolla/globals.yml \
