@@ -406,7 +406,7 @@ function test_instance_boot {
 function test_internal_dns_integration {
 
     # As per test globals - neutron integration is turned off
-    if openstack extension list --network -f value -c Alias | grep -q dns-integration; then
+    if openstack extension list --network -f value -c Alias 2>&1 | grep 'dns-integration$'; then
         DNS_NAME="my-port"
         PORT_NAME="${DNS_NAME}"
         DNS_DOMAIN=$(awk -F ':' '/neutron_dns_domain:/ { print $2 }' /etc/kolla/globals.yml \
