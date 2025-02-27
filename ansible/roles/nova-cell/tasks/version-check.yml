@@ -1,0 +1,66 @@
+---
+- block:
+    - name: Get container facts
+      become: true
+      kolla_container_facts:
+        action: get_containers
+        container_engine: "{{ kolla_container_engine }}"
+        name:
+          - "{{ service.container_name }}"
+      register: container_facts
+
+    - name: Get new Libvirt version
+      become: true
+      delegate_to: "{{ groups[service.group] | first }}"
+      run_once: true
+      kolla_container:
+        action: "start_container"
+        command: "libvirtd --version"
+        common_options: "{{ docker_common_options }}"
+        container_engine: "{{ kolla_container_engine }}"
+        detach: false
+        environment:
+          KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+        image: "{{ service.image }}"
+        name: "libvirt_version_check"
+        restart_policy: oneshot
+        volumes: "{{ service.volumes }}"
+      register: libvirt_version_new
+      failed_when: false
+      check_mode: false
+
+    - name: Cache new Libvirt version
+      delegate_to: "{{ groups[service.group] | first }}"
+      run_once: true
+      set_fact:
+        libvirt_new_version: "{{ libvirt_version_new.stdout | regex_search('[0-9]+\\.[0-9]+\\.[0-9]+') }}"
+      delegate_facts: true
+
+    - block:
+        - name: Get current Libvirt version
+          become: true
+          command: "{{ kolla_container_engine }} exec {{ service.container_name }} libvirtd --version"
+          register: libvirt_version_current
+          changed_when: false
+
+        - name: Check that the new Libvirt version is the same or greater than the running Libvirt version
+          vars:
+            current_version: "{{ libvirt_version_current.stdout | regex_search('[0-9]+\\.[0-9]+\\.[0-9]+') }}"
+            new_version: "{{ hostvars[groups[service.group] | first].libvirt_new_version }}"
+          assert:
+            that: "{{ new_version is version(current_version, '>=', strict=true) }}"
+            fail_msg: >
+              It looks like you're about to downgrade Libvirt in the nova_libvirt container from
+              version {{ current_version }} to version {{ new_version }}. If you're absolutely certain
+              that you want to do this, please skip the tag `nova-libvirt-version-check`.
+            success_msg: >
+              Libvirt version check successful. Version {{ new_version }} >= {{ current_version }}.
+      when:
+        - container_facts.containers[service.container_name] is defined
+        - container_facts.containers[service.container_name].State.Running
+
+  tags: nova-libvirt-version-check
+  when: enable_nova_libvirt_container
+  vars:
+    service_name: "nova-libvirt"
+    service: "{{ nova_cell_services[service_name] }}"
