@@ -209,6 +209,24 @@
   notify:
     - "Restart {{ item.key }} container"
 
+- name: Copying over multipath.conf
+  vars:
+    service: "{{ nova_cell_services['nova-compute'] }}"
+  become: true
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/nova-compute/multipath.conf"
+    mode: "0660"
+  with_first_found:
+    - "{{ node_custom_config }}/multipath/{{ inventory_hostname }}/multipath.conf"
+    - "{{ node_custom_config }}/multipath.conf"
+    - "multipath.conf.j2"
+  when:
+    - service | service_enabled_and_mapped_to_host
+    - enable_multipathd | bool
+  notify:
+    - Restart nova-compute container
+
 - name: Copying over vendordata file to containers
   vars:
     service: "{{ nova_cell_services[item] }}"
