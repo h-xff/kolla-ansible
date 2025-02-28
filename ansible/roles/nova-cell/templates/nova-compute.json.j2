@@ -61,7 +61,13 @@
             "dest": "/etc/nvme/hostnqn",
             "owner": "root",
             "perm": "0644"
-        }{% if nova_compute_virt_type in ['kvm', 'qemu'] and libvirt_enable_sasl | bool %},
+        }{% if enable_multipathd | bool and multipath_conf_file %},
+        {
+            "source": "{{ multipath_conf_file }}",
+            "dest": "/etc/multipath.conf",
+            "owner": "root",
+            "perm": "0600"
+        }{% endif %}{% if nova_compute_virt_type in ['kvm', 'qemu'] and libvirt_enable_sasl | bool %},
         {
             "source": "{{ container_config_directory }}/auth.conf",
             "dest": "/var/lib/nova/.config/libvirt/auth.conf",

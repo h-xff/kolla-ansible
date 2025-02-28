@@ -50,6 +50,25 @@
   when:
     - vendordata_file.stat.exists
 
+- name: Check for multipath.conf file
+  stat:
+    path: "{{ item }}"
+  delegate_to: localhost
+  run_once: True
+  register: multipath_conf_file
+  with_first_found:
+    - files:
+        - "{{ node_custom_config }}/multipath.conf"
+        - "{{ node_custom_config }}/nova/{{ inventory_hostname }}/multipath.conf"
+        - "multipath.conf.j2"
+      skip: true
+
+- name: Set multipath.conf file path
+  set_fact:
+    multipath_conf_file_path: "{{ multipath_conf_file.results.0.stat.path }}"
+  when:
+    - multipath_conf_file.results
+
 - name: Copying over config.json files for services
   become: true
   template:
@@ -208,6 +227,21 @@
   with_dict: "{{ nova_cell_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - "Restart {{ item.key }} container"
+
+- name: Copying over multipath.conf
+  vars:
+    service: "{{ nova_cell_services['nova-compute'] }}"
+  become: true
+  template:
+    src: "{{ multipath_conf_file_path }}"
+    dest: "{{ node_config_directory }}/nova-compute/multipath.conf"
+    mode: "0660"
+  when:
+    - multipath_conf_file_path is defined
+    - service | service_mapped_to_host
+    - enable_multipathd | bool
+  notify:
+    - Restart nova-compute container
 
 - name: Copying over vendordata file to containers
   vars:
