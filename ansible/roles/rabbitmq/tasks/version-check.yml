@@ -61,7 +61,11 @@
               RabbitMQ must be at most one version behind the target release version ({{ rabbitmq_version_new.stdout | trim }}) to run this upgrade.
               You are running {{ rabbitmq_version_current.stdout }}.
               Please first upgrade to {{ upgrade_version }} with the command ``kolla-ansible rabbitmq-upgrade {{ upgrade_version }}``.
-              See these docs for more details: https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#slurp
+              See these docs for more details:
+              https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#slurp
+            success_msg: >
+              Running RabbitMQ is at most one version behind the target release version. Version {{ rabbitmq_version_current.stdout | trim }}
+              is currently running, and the target release version is {{ rabbitmq_version_new.stdout | trim }}.
 
         - name: Catch when RabbitMQ is being downgraded
           assert:
@@ -71,8 +75,11 @@
               If you're absolutely certain you want to do this, please skip the tag `rabbitmq-version-check`.
               Otherwise, see these docs for how to pin the version of RabbitMQ:
               https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#rabbitmq-versions
+            success_msg: >
+              RabbitMQ will not be downgraded. Version {{ rabbitmq_version_current.stdout | trim }} is currently
+              running, and the target release version is {{ rabbitmq_version_new.stdout | trim }}.
 
-      when: container_facts[service.container_name] is defined
+      when: container_facts.containers[service.container_name] is defined
 
   delegate_to: "{{ groups[role_rabbitmq_groups] | first }}"
   run_once: true
