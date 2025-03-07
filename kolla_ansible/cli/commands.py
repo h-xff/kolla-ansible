@@ -1,3 +1,5 @@
+# Copyright Tietoevry 2025
+#
 # Licensed under the Apache License, Version 2.0 (the "License"); you may
 # not use this file except in compliance with the License. You may obtain
 # a copy of the License at
@@ -15,66 +17,12 @@ import sys
 from cliff.command import Command
 
 from kolla_ansible import ansible
-from kolla_ansible import utils
+from kolla_ansible.cli.base import _choose_playbooks
+from kolla_ansible.cli.base import KollaAnsibleMixin
 
 # Serial is not recommended and disabled by default.
 # Users can enable it by configuring the variable.
 ANSIBLE_SERIAL = 0
-
-
-def _get_playbook_path(playbook):
-    """Return the absolute path of Kolla Ansible playbook"""
-    return utils.get_data_files_path("ansible", "%s.yml" % playbook)
-
-
-def _choose_playbooks(parsed_args, kolla_playbook="site"):
-    """Return user defined playbook if set, otherwise return Kolla playbook"""
-    if parsed_args.playbook:
-        playbooks = parsed_args.playbook
-    else:
-        playbooks = [_get_playbook_path(kolla_playbook)]
-    return playbooks
-
-
-class KollaAnsibleMixin:
-    """Mixin class for commands running Kolla Ansible."""
-
-    def get_parser(self, prog_name):
-        parser = super(KollaAnsibleMixin, self).get_parser(prog_name)
-        ansible_group = parser.add_argument_group("Ansible arguments")
-        ka_group = parser.add_argument_group("Kolla Ansible arguments")
-        self.add_ansible_args(ansible_group)
-        self.add_kolla_ansible_args(ka_group)
-        return parser
-
-    def add_kolla_ansible_args(self, group):
-        ansible.add_kolla_ansible_args(group)
-
-    def add_ansible_args(self, group):
-        ansible.add_ansible_args(group)
-
-    def _get_verbosity_args(self):
-        """Add quietness and verbosity level arguments."""
-        # Cliff's default verbosity level is 1, 0 means quiet.
-        verbosity_args = {}
-        if self.app.options.verbose_level:
-            ansible_verbose_level = self.app.options.verbose_level - 1
-            verbosity_args["verbose_level"] = ansible_verbose_level
-        else:
-            verbosity_args["quiet"] = True
-        return verbosity_args
-
-    def run_playbooks(self, parsed_args, *args, **kwargs):
-        # If the user knows what they're doing and explicitly sets
-        # ansible_python_interpreter, respect their choice and avoid
-        # overriding it by kolla-ansible.
-        extra = kwargs.get("extra_vars", {})
-        for var in getattr(parsed_args, "extra_vars", []) or []:
-            if var.startswith("ansible_python_interpreter="):
-                extra.pop("ansible_python_interpreter", None)
-                break
-        kwargs.update(self._get_verbosity_args())
-        return ansible.run_playbooks(parsed_args, *args, **kwargs)
 
 
 class GatherFacts(KollaAnsibleMixin, Command):
@@ -106,51 +54,6 @@ class Prechecks(KollaAnsibleMixin, Command):
         extra_vars["kolla_action"] = "precheck"
 
         playbooks = _choose_playbooks(parsed_args,)
-
-        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class GenConfig(KollaAnsibleMixin, Command):
-    """Generate configuration files for services. No container changes!"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info(
-            "Generate configuration files for enabled OpenStack services")
-
-        extra_vars = {}
-        extra_vars["kolla_action"] = "config"
-
-        playbooks = _choose_playbooks(parsed_args)
-
-        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class Reconfigure(KollaAnsibleMixin, Command):
-    """Reconfigure enabled OpenStack service"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info("Reconfigure OpenStack service")
-
-        extra_vars = {}
-        extra_vars["kolla_action"] = "reconfigure"
-        extra_vars["kolla_serial"] = ANSIBLE_SERIAL
-
-        playbooks = _choose_playbooks(parsed_args)
-
-        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class ValidateConfig(KollaAnsibleMixin, Command):
-    """Validate configuration files for enabled OpenStack services"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info("Validate configuration files for enabled "
-                          "OpenStack services")
-
-        extra_vars = {}
-        extra_vars["kolla_action"] = "config_validate"
-
-        playbooks = _choose_playbooks(parsed_args)
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
 
@@ -226,45 +129,6 @@ class OctaviaCertificates(KollaAnsibleMixin, Command):
         playbooks = _choose_playbooks(parsed_args, "octavia-certificates")
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class Deploy(KollaAnsibleMixin, Command):
-    """Generate config, bootstrap and start all Kolla Ansible containers"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info("Deploying Playbooks")
-
-        extra_vars = {}
-        extra_vars["kolla_action"] = "deploy"
-
-        playbooks = _choose_playbooks(parsed_args)
-
-        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class DeployContainers(KollaAnsibleMixin, Command):
-    """Only deploy and start containers (no config updates or bootstrapping)"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info("Deploying Containers")
-
-        extra_vars = {}
-        extra_vars["kolla_action"] = "deploy-containers"
-
-        playbooks = _choose_playbooks(parsed_args)
-
-        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
-
-
-class Postdeploy(KollaAnsibleMixin, Command):
-    """Do post deploy on deploy node"""
-
-    def take_action(self, parsed_args):
-        self.app.LOG.info("Post-Deploying Playbooks")
-
-        playbooks = _choose_playbooks(parsed_args, "post-deploy")
-
-        self.run_playbooks(parsed_args, playbooks)
 
 
 class Upgrade(KollaAnsibleMixin, Command):

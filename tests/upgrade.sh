@@ -55,7 +55,7 @@ function upgrade {
 
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-post-deploy
 
-    kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
+    kolla-ansible config validate -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/config-validate
 }
 
 
