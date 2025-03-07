@@ -1,0 +1,9 @@
+---
+- name: "{{ kolla_role_name | default(project_name) }} | Copying config directory"
+  become: true
+  ansible.posix.synchronize:
+    src: "{{ generated_config_directory }}/{{ item.key }}"
+    dest: "{{ node_config_directory }}/"
+    rsync_opts:
+      - "--chown={{ config_owner_user }}:{{ config_owner_group }}"
+  with_dict: "{{ service_copy_config_enabled_services }}"

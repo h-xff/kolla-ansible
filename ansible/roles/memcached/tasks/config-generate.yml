@@ -1,0 +1,25 @@
+---
+- block:
+    - name: Ensuring config directories exist
+      file:
+        path: "{{ generated_config_directory }}/{{ item }}"
+        state: "directory"
+        owner: "{{ config_owner_user if kolla_config_generation == 'legacy' else omit }}"
+        group: "{{ config_owner_group if kolla_config_generation == 'legacy' else omit }}"
+        mode: "0770"
+      become: "{{ kolla_config_generation == 'legacy' }}"
+      with_items:
+        - "memcached"
+
+    - name: Copying over config.json files for services
+      vars:
+        service: "{{ memcached_services.memcached }}"
+      template:
+        src: "{{ item }}.json.j2"
+        dest: "{{ generated_config_directory }}/{{ item }}/config.json"
+        mode: "0660"
+      become: "{{ kolla_config_generation == 'legacy' }}"
+      with_items:
+        - "memcached"
+      when: service | service_enabled_and_mapped_to_host
+  delegate_to: "{{ config_generation_host }}"

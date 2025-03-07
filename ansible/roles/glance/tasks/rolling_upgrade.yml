@@ -4,7 +4,7 @@
     glance_upgrading: True
 
 # Upgrade first node (NEW NODE in the Glance documentation)
-- include_tasks: config.yml
+- include_tasks: config-copy.yml
   when: inventory_hostname == glance_api_hosts[0]
 
 - include_tasks: stop_service.yml
@@ -73,7 +73,7 @@
     - Restart glance-api container
 
 # Upgrade remaining node
-- include_tasks: config.yml
+- include_tasks: config-copy.yml
   when: inventory_hostname != glance_api_hosts[0]
 
 - import_tasks: check-containers.yml

@@ -1,5 +1,11 @@
 ---
 # For upgrade, we need to apply DB schema migrations to the cell databases.
 
-- import_tasks: config_bootstrap.yml
+- import_tasks: config-copy.yml
+  vars:
+    service_copy_config_enabled_services:
+      nova-cell-bootstrap:
+        group: "{{ nova_cell_conductor_group }}"
+        enabled: True
+
 - import_tasks: bootstrap_service.yml
