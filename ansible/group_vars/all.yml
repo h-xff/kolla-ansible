@@ -15,10 +15,24 @@ node_custom_config: "{{ node_config }}/config"
 # The directory to store the config files on the destination node
 node_config_directory: "/etc/kolla"
 
+# The directory where to store configuration for host on deployment node
+generated_config_directory: "{{ '/etc/kolla/' ~ config_id ~ '/' ~ inventory_hostname if kolla_config_generation == 'modern' else '/etc/kolla' }}"
+
+# Host on which the config will be generated. Legacy method is to generate the config on the host itself.
+# New approach is to generate in on localhost and then copy it using rsync.
+config_generation_host: "{{ 'localhost' if kolla_config_generation == 'modern' else inventory_hostname }}"
+
 # The group which own node_config_directory, you can use a non-root
 # user to deploy kolla
 config_owner_user: "root"
 config_owner_group: "root"
+
+# The group which own node_config_directory on deployment node,
+# needs to be the same as the user running the k-a commands!!
+# use ansible_facts.user_uid and ansible_facts.user_gid if case
+# you are using "inject_facts_as_vars = False" in ansible.cfg
+local_config_owner_user: "{{ ansible_facts.user_uid }}"
+local_config_owner_group: "{{ ansible_facts.user_gid }}"
 
 ###################
 # Ansible options

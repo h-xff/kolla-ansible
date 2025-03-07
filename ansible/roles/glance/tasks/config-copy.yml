@@ -1,0 +1,9 @@
+---
+- name: "[modern] Copy config for {{ project_name }}"
+  include_role:
+    name: service-config-copy
+  when: kolla_config_generation == "modern"
+
+- name: "[legacy] Copy config for {{ project_name }}"
+  include_tasks: config-generate.yml
+  when: kolla_config_generation == "legacy"

@@ -1,6 +1,7 @@
 ---
 - name: Copying over libvirt TLS keys to services
-  become: true
+  # TODO(r-krcek): Remove when migrated to modern config system
+  become: "{{ kolla_config_generation == 'legacy'}}"
   vars:
     services:
       - "nova-compute"
@@ -19,7 +20,7 @@
     service: "{{ nova_cell_services[service_name] }}"
   copy:
     src: "{{ lookup('first_found', paths) }}"
-    dest: "{{ node_config_directory }}/{{ service_name }}/{{ filename }}"
+    dest: "{{ generated_config_directory }}/{{ service_name }}/{{ filename }}"
     mode: "0600"
   when:
     - service | service_enabled_and_mapped_to_host
