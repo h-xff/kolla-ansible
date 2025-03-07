@@ -52,6 +52,13 @@ function certificates {
     sudo chmod -R 777 /etc/kolla
 }
 
+function install_jq {
+    if [[ "debian" == $BASE_DISTRO || "ubuntu" == $BASE_DISTRO ]]; then
+        sudo apt-get update -y && sudo apt-get install -y jq
+    else
+        sudo dnf install -y jq
+    fi
+}
 
 function deploy {
 
@@ -61,16 +68,20 @@ function deploy {
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
 
+    install_jq
+
     certificates
 
     # Actually do the deployment
     kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy-prechecks
     kolla-ansible pull -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/pull
-    kolla-ansible deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy
+    kolla-ansible config generate -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/config-generate
+    export CONFIG_ID=$(kolla-ansible config list --format json | jq '.[0].id' --raw-output)
+    kolla-ansible deploy --config-id ${CONFIG_ID} -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/post-deploy
 
     if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
+        kolla-ansible config validate -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/config-validate
         #TODO(r-krcek) check can be moved out of the if statement in the flamingo cycle
         kolla-ansible check -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/check
     fi

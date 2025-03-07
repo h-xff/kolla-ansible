@@ -1,0 +1,88 @@
+---
+- name: Gather facts for localhost
+  setup:
+    filter: ansible_user*
+  when: not ansible_facts
+
+- name: Ensure config folder exists
+  become: true
+  file:
+    path: "{{ node_config_directory }}/{{ config_id }}"
+    state: directory
+    mode: "0770"
+    owner: "{{ local_config_owner_user }}"
+    group: "{{ local_config_owner_group }}"
+
+- name: Freeze a copy of globals.yml and passwords.yml
+  copy:
+    src: "{{ node_config }}/{{ item }}"
+    dest: "{{ node_config_directory }}/{{ config_id }}/{{ item }}"
+  loop:
+    - globals.yml
+    - passwords.yml
+
+- name: Set inventory archive directory
+  set_fact:
+    inventory_archive_dir: "{{ node_config_directory }}/{{ config_id }}/inventory"
+
+- name: Ensure inventory folder exists
+  become: true
+  file:
+    path: "{{ inventory_archive_dir }}"
+    state: directory
+    owner: "{{ local_config_owner_user }}"
+    group: "{{ local_config_owner_group }}"
+
+- name: Create archive directory
+  file:
+    path: "{{ inventory_archive_dir }}"
+    state: directory
+
+- name: Create subfolder for this inventory
+  vars:
+    inventory_name: "{{ item | basename | splitext | first }}"
+  file:
+    path: "{{ inventory_archive_dir }}/{{ inventory_name }}"
+    state: directory
+  loop: "{{ ansible_inventory_sources }}"
+
+- name: Copy inventory, group_vars, host_vars (if present)
+  vars:
+    inventory_dirname: "{{ item | dirname }}"
+    inventory_basename: "{{ item | basename }}"
+    inventory_name: "{{ inventory_basename | splitext | first }}"
+  synchronize:
+    src: "{{ inventory_dirname }}/"
+    dest: "{{ inventory_archive_dir }}/{{ inventory_name }}/"
+    rsync_opts:
+      - "--include={{ inventory_basename }}"
+      - "--include=group_vars/"
+      - "--include=host_vars/"
+      - "--include=group_vars/*"
+      - "--include=host_vars/*"
+      - "--exclude=*"
+      - "--chmod=F660,D770"
+  loop: "{{ ansible_inventory_sources }}"
+
+- name: Set facter
+  vars:
+    inventory_dirname: "{{ item | dirname }}"
+    inventory_basename: "{{ item | basename }}"
+    inventory_name: "{{ inventory_basename | splitext | first }}"
+    final_path: "{{ inventory_archive_dir }}/{{ inventory_name }}/{{ inventory_basename }}"
+  set_fact:
+    archived_inventories: "{{ archived_inventories | default([]) + [final_path] }}"
+  loop: "{{ ansible_inventory_sources }}"
+
+- name: Save details about this configuration
+  copy:
+    content: |
+      config_id: "{{ config_id }}"
+      creation_date: "{{ now() }}"
+      comment: "{{ deployment_comment }}"
+      ka_version: "TBD: version"
+      ack_version: "TBD: version"
+      ansible_version: "TBD: version"
+      inventory: {{ archived_inventories }}
+    dest: "{{ node_config_directory }}/{{ config_id }}/.config_details.yml"
+    mode: "0660"
