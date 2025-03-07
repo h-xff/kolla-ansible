@@ -84,6 +84,24 @@
   roles:
     - role: prechecks
 
+- name: Archive variables during config
+  gather_facts: false
+  hosts: localhost
+  tasks:
+    - include_tasks: archive-vars.yml
+      when:
+        - kolla_action == "config-generate"
+        - kolla_config_generation == "modern"
+
+- name: Run config consistency check
+  gather_facts: false
+  hosts: localhost
+  tasks:
+    - include_tasks: config-consistency-check.yml
+      when: 
+        - kolla_action in ['config-generate', 'deploy', 'upgrade', 'reconfigure']
+        - kolla_config_generation == "modern"
+
 - name: Apply role common
   gather_facts: false
   hosts:
@@ -333,10 +351,14 @@
         - include_role:
             name: loadbalancer
             tasks_from: check-containers
-          when: kolla_action != 'config'
+          when:
+            - kolla_config_generation == 'legacy'
+            - kolla_action != 'config-generate'
       when:
         - enable_haproxy | bool
-        - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
+        - kolla_action == 'config-generate' or
+          (kolla_action in ['deploy', 'upgrade', 'reconfigure'] and
+           kolla_config_generation == 'legacy')
 
 - name: Apply role opensearch
   gather_facts: false

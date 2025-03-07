@@ -1,7 +1,8 @@
 ---
 - name: "Copying over {{ service_name }} uWSGI config"
+  # TODO(r-krcek): Remove when migrated to modern config system
+  become: "{{ kolla_config_generation == 'legacy' }}"
   template:
     src: "uwsgi.ini.j2"
     dest: "{{ service_uwsgi_config_file }}"
     mode: "0660"
-  become: true

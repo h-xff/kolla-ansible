@@ -1,0 +1,48 @@
+---
+# NOTE(r-krcek): Config should be generate and deployed by th same version
+# of kolla-ansible to ensure consistency. It is preffered if it was deployed
+# by even the same version of ansible-collection-kolla and ansible,
+# but this is not strictly necessary.
+
+# TODO(r-krcek): a-c-k appears to not increment the version properly, so
+# for now, the check is not working properly.
+
+- name: Load config details
+  include_vars:
+    file: "{{ config_details_file }}"
+    name: config_details
+
+- name: Set facts
+  set_fact:
+    kolla_collection_version: >-
+      {{ lookup('community.general.collection_version', 'openstack.kolla') }}
+
+- name: Assert kolla-ansible version matches
+  assert:
+    that:
+      - config_details.ka_version == kolla_version
+    fail_msg: >
+      "kolla-ansible version mismatch: previously used {{ config_details.ka_version }},
+      current version is {{ kolla_version }}"
+
+- name: Assert ansible-collection-kolla version matches
+  assert:
+    that:
+      - config_details.ack_version == kolla_collection_version
+    fail_msg: >
+      "kolla-ansible version mismatch: previously used {{ config_details.ack_version }},
+      current version is {{ kolla_collection_version }}
+      If you know what you're doing and want to ignore this check,
+      set ignore_config_ack_version_mismatch to True"
+  when: not ignore_config_ack_version_mismatch
+
+- name: Assert ansible version matches
+  assert:
+    that:
+      - config_details.ansible_version == ansible_version.string
+    fail_msg: >
+      "ansible version mismatch: previously used {{ config_details.ansible_version }},
+      current version is {{ ansible_version.string }}
+      If you know what you're doing and want to ignore this check,
+      set ignore_config_ansible_version_mismatch to True"
+  when: not ignore_config_ansible_version_mismatch

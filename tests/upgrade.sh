@@ -45,17 +45,19 @@ function upgrade {
         SERVICE_TAGS+=",magnum,designate"
     fi
     kolla-ansible stop -i ${RAW_INVENTORY} -vvv --tags $SERVICE_TAGS --yes-i-really-really-mean-it --ignore-missing &> /tmp/logs/ansible/stop
-    kolla-ansible genconfig -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/genconfig
+    kolla-ansible config generate -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-config-generate
     kolla-ansible rabbitmq-reset-state -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/rabbitmq-reset-state
     # Include rabbitmq-ha-precheck this time to confirm all queues have migrated.
     kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-prechecks
 
     kolla-ansible pull -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/pull-upgrade
-    kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade
+
+    export CONFIG_ID=$(kolla-ansible config list --format json | jq '.[0].id' --raw-output)
+    kolla-ansible upgrade --config-id ${CONFIG_ID} -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade
 
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-post-deploy
 
-    kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
+    kolla-ansible config validate -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/config-validate
 }
 
 

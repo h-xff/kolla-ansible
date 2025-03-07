@@ -9,3 +9,4 @@ their resources.
    :maxdepth: 1
 
    resource-constraints
+   new-config-strategy
