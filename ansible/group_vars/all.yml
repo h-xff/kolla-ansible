@@ -15,10 +15,18 @@ node_custom_config: "{{ node_config }}/config"
 # The directory to store the config files on the destination node
 node_config_directory: "/etc/kolla"
 
+# The directory where to store configuration for host on deployment node
+generated_config_directory: "/etc/kolla/{{ config_id }}/{{ inventory_hostname }}"
+
 # The group which own node_config_directory, you can use a non-root
 # user to deploy kolla
 config_owner_user: "root"
 config_owner_group: "root"
+
+# The group which own node_config_directory on deployment node,
+# needs to be the same as the user running the k-a commands!!
+local_config_owner_user: "root"
+local_config_owner_group: "root"
 
 ###################
 # Ansible options
