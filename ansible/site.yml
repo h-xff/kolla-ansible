@@ -84,6 +84,17 @@
   roles:
     - role: prechecks
 
+- name: Archive variables during config
+  gather_facts: false
+  hosts: localhost
+  max_fail_percentage: >-
+    {{ prechecks_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  tasks:
+    - include_tasks: archive-vars.yml
+      when: kolla_action == "config-generate"
+
 - name: Apply role common
   gather_facts: false
   hosts:
@@ -315,15 +326,9 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
-        # NOTE(r-krcek): This last step will notify handlers if any
-        # changes to the configuration have been made.
-        - include_role:
-            name: loadbalancer
-            tasks_from: check-containers
-          when: kolla_action != 'config'
       when:
         - enable_haproxy | bool
-        - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
+        - kolla_action in ['config-generate']
 
 - name: Apply role letsencrypt
   gather_facts: false
