@@ -401,6 +401,8 @@
             LE_ENABLED: "{{ le_enabled }}"
             KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
             HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
+            BASE_DISTRO: "{{ base_distro }}"
+            TEST_MODERN_CONFIG: "{{ test_modern_config | bool | ternary('yes', 'no') }}"
 
         # NOTE(yoctozepto): this is nice as the first step after the deployment
         # because it waits for the services to stabilize well enough so that
@@ -850,6 +852,7 @@
         KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
         SCENARIO: "{{ scenario }}"
         CONTAINER_ENGINE: "{{ container_engine }}"
+        BASE_DISTRO: "{{ base_distro }}"
       when:
         - not is_upgrade
         - scenario != "bifrost"
