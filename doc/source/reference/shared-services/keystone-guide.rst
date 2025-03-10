@@ -104,6 +104,21 @@ Example for Keycloak shown below:
     keystone_federation_oidc_additional_options:
       OIDCTokenBindingPolicy: disabled
 
+Per the OIDC discovery spec: https://openid.net/specs/openid-connect-discovery-1_0.html 
+Providers make metadata discoverable via a `well-known` endpoint. Instead of providing a
+metadata_folder, this well-known endpoint can be used by setting `keystone_federation_oidc_metadata_url`
+
+Note 1: This is only applicable in the case where only one identity provider is in use.
+
+Note 2: keystone_federation_oidc_jwks_uri must also be set, as mod_auth_openidc does not use the 
+  jwks_uri value from the .well-known endpoint for auth-openidc.
+
+Example configuration:
+
+.. code-block:: yaml
+
+  keystone_federation_oidc_metadata_url: "{{ keystone_identity_providers[0].identifier }}/.well-known/openid-configuration"
+
 Identity providers configurations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -145,7 +160,7 @@ metadata_folder
 ***************
 
 Path to the folder containing all of the identity provider metadata as JSON
-files.
+files. Needed if `keystone_federation_oidc_metadata_url` is not set.
 
 The metadata folder must have all your Identity Providers configurations,
 the name of the files will be the name (with path) of the Issuer configuration.
