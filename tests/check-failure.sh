@@ -22,6 +22,11 @@ check_podman_failures() {
 
 
 check_podman_unhealthies() {
+    while [ $(sudo podman ps -a --format "{{.Names}}" --filter health=starting) != "" ]; do
+        echo "Containers with health status 'starting', waiting..."
+        sleep 10
+    done
+
     unhealthy_containers=$(sudo podman ps -a --format "{{.Names}}" \
         --filter health=unhealthy)
 }
@@ -48,6 +53,11 @@ check_docker_failures() {
 
 
 check_docker_unhealthies() {
+    while [ $(sudo docker ps -a --format "{{.Names}}" --filter health=starting) != "" ]; do
+        echo "Containers with health status 'starting', waiting..."
+        sleep 10
+    done
+
     unhealthy_containers=$(sudo docker ps -a --format "{{.Names}}" \
         --filter health=unhealthy)
 }
