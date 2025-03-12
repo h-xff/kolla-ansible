@@ -1,6 +1,6 @@
 DEBUG = {{ horizon_logging_debug }}
 TEMPLATE_DEBUG = DEBUG
-COMPRESS_OFFLINE = True
+COMPRESS_OFFLINE = true
 WEBROOT = '/'
 ALLOWED_HOSTS = ['*']
 
@@ -23,8 +23,8 @@ CACHES['default']['LOCATION'] = [{% for host in groups['memcached'] %}'{{ 'api' 
 
 {% if kolla_enable_tls_external | bool or kolla_enable_tls_internal | bool %}
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = true
+SESSION_COOKIE_SECURE = true
 {% endif %}
 
 OPENSTACK_API_VERSIONS = {
@@ -32,7 +32,7 @@ OPENSTACK_API_VERSIONS = {
 }
 
 OPENSTACK_KEYSTONE_MULTIDOMAIN_SUPPORT = {{ horizon_keystone_multidomain | bool }}
-OPENSTACK_KEYSTONE_DOMAIN_DROPDOWN = {{ 'True' if horizon_keystone_domain_choices|length > 1 else 'False' }}
+OPENSTACK_KEYSTONE_DOMAIN_DROPDOWN = {{ 'true' if horizon_keystone_domain_choices|length > 1 else 'false' }}
 OPENSTACK_KEYSTONE_DOMAIN_CHOICES = (
 {% for key, value in horizon_keystone_domain_choices.items() %}
     ('{{ key }}', '{{ value }}'),
@@ -58,7 +58,7 @@ OPENSTACK_KEYSTONE_URL = "{{ horizon_keystone_url }}/v3"
 OPENSTACK_KEYSTONE_DEFAULT_ROLE = "{{ keystone_default_user_role }}"
 
 {% if enable_keystone_federation | bool %}
-WEBSSO_ENABLED = True
+WEBSSO_ENABLED = true
 WEBSSO_KEYSTONE_URL = "{{ keystone_public_url }}/v3"
 WEBSSO_CHOICES = (
     ("credentials", _("Keystone Credentials")),
@@ -80,39 +80,39 @@ OPENSTACK_SSL_CACERT = '{{ openstack_cacert }}'
 
 OPENSTACK_KEYSTONE_BACKEND = {
     'name': 'native',
-    'can_edit_user': True,
-    'can_edit_group': True,
-    'can_edit_project': True,
-    'can_edit_domain': True,
-    'can_edit_role': True,
+    'can_edit_user': true,
+    'can_edit_group': true,
+    'can_edit_project': true,
+    'can_edit_domain': true,
+    'can_edit_role': true,
 }
 
 OPENSTACK_HYPERVISOR_FEATURES = {
-    'can_set_mount_point': False,
-    'can_set_password': False,
-    'requires_keypair': False,
-    'enable_quotas': True
+    'can_set_mount_point': false,
+    'can_set_password': false,
+    'requires_keypair': false,
+    'enable_quotas': true
 }
 
 OPENSTACK_CINDER_FEATURES = {
-    'enable_backup': {{ 'True' if enable_cinder_backup | bool else 'False' }},
+    'enable_backup': {{ 'true' if enable_cinder_backup | bool else 'false' }},
 }
 
 OPENSTACK_NEUTRON_NETWORK = {
-    'enable_router': True,
-    'enable_quotas': True,
-    'enable_ipv6': True,
-    'enable_distributed_router': False,
-    'enable_ha_router': False,
-    'enable_lb': True,
-    'enable_firewall': True,
-    'enable_vpn': True,
-    'enable_fip_topology_check': True,
+    'enable_router': true,
+    'enable_quotas': true,
+    'enable_ipv6': true,
+    'enable_distributed_router': false,
+    'enable_ha_router': false,
+    'enable_lb': true,
+    'enable_firewall': true,
+    'enable_vpn': true,
+    'enable_fip_topology_check': true,
     'supported_vnic_types': ['*'],
 }
 
 OPENSTACK_HEAT_STACK = {
-    'enable_user_pass': True,
+    'enable_user_pass': true,
 }
 
 
@@ -147,7 +147,7 @@ AVAILABLE_THEMES = [
 
 LOGGING = {
     'version': 1,
-    'disable_existing_loggers': False,
+    'disable_existing_loggers': false,
     'formatters': {
         'operation': {
             # The format of "%(message)s" is defined by
@@ -176,89 +176,89 @@ LOGGING = {
         # by default.
         'django.db.backends': {
             'handlers': ['null'],
-            'propagate': False,
+            'propagate': false,
         },
         'requests': {
             'handlers': ['null'],
-            'propagate': False,
+            'propagate': false,
         },
         'horizon': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'horizon.operation_log': {
             'handlers': ['operation'],
             'level': 'INFO',
-            'propagate': False,
+            'propagate': false,
         },
         'openstack_dashboard': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'novaclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'cinderclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'keystoneclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'glanceclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'neutronclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'heatclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'ceilometerclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'swiftclient': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'openstack_auth': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'nose.plugins.manager': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'django': {
             'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
+            'propagate': false,
         },
         'iso8601': {
             'handlers': ['null'],
-            'propagate': False,
+            'propagate': false,
         },
         'scss': {
             'handlers': ['null'],
-            'propagate': False,
+            'propagate': false,
         },
     },
 }
