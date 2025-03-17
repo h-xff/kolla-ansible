@@ -77,6 +77,10 @@ function prepare_images {
         GATE_IMAGES+=",^skyline"
     fi
 
+    if [[ $SCENARIO == "ipv6" ]]; then
+        GATE_IMAGES+=",^prometheus"
+    fi
+
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
 [DEFAULT]
 engine = ${CONTAINER_ENGINE}
