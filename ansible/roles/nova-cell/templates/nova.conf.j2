@@ -106,6 +106,12 @@ debug = {{ nova_logging_debug }}
 api_servers = {{ glance_internal_endpoint }}
 cafile = {{ openstack_cacert }}
 num_retries = 3
+{% if nova_rbd_download %}
+enable_rbd_download = true
+rbd_user = {{ nova_cell_ceph_backend['images']['user'] }}
+rbd_pool = {{ nova_cell_ceph_backend['images']['pool'] }}
+rbd_ceph_conf = /etc/ceph/{{ nova_cell_ceph_backend['cluster'] }}.conf
+{% endif %}
 
 {% if enable_cinder | bool %}
 [cinder]
