@@ -19,6 +19,14 @@
   check_mode: false
   register: container_facts
 
+- name: Check that rbd storage and rbd download are not both defined.
+  fail:
+    msg: >-
+      Both nova_backend_ceph and nova_rbd_download are true.
+  when:
+    - nova_backend_ceph | bool
+    - nova_rbd_download | bool
+
 - name: Checking available compute nodes in inventory
   vars:
     nova_compute_ironic: "{{ nova_cell_services['nova-compute-ironic'] }}"
