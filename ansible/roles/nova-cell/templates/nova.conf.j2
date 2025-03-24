@@ -53,6 +53,14 @@ novncproxy_host = {{ api_interface_address }}
 novncproxy_port = {{ nova_novncproxy_listen_port }}
 server_listen = {{ api_interface_address }}
 server_proxyclient_address = {{ api_interface_address }}
+{% if nova_novncproxy_enable_vencrypt | bool and libvirt_tls | bool %}
+auth_schemes = vencrypt,none
+vencrypt_client_key = "/etc/pki/nova-novncproxy/client-key.pem"
+vencrypt_client_cert = "/etc/pki/nova-novncproxy/client-cert.pem"
+vencrypt_ca_certs = "/etc/pki/nova-novncproxy/ca-cert.pem"
+{% else %}
+auth_schemes = none
+{% endif %}
 {% if inventory_hostname in groups[nova_cell_compute_group] %}
 novncproxy_base_url = {{ nova_novncproxy_fqdn | kolla_url(public_protocol,  nova_novncproxy_public_port, '/vnc_lite.html') }}
 {% endif %}

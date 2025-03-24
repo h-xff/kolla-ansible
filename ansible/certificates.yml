@@ -1,11 +1,50 @@
 ---
+- hosts: localhost
+  tasks:
+    - name: Set backend_certificates_needed
+      set_fact:
+        backend_certificates_needed: "{{ backend_certificates_needed | default([]) + [item] }}"
+      with_items:
+        - { search: 'nova_compute', key: "{{ nova_metadata_tls | default(false) | bool }}" }
+        - { search: 'nova_api_metadata', key: "{{ nova_metadata_tls | default(false) | bool }}" }
+        - { search: 'nova_api', key: "{{ nova_metadata_tls | default(false) | bool }}" }
+      when: item.key
+
+    - name: Show backend_certificates_needed
+      debug:
+        var: backend_certificates_needed
+
+    - name: Show available groups
+      debug:
+        var: groups
+
+    - name: Fail if no valid groups are found for TLS cert copy
+      fail:
+        msg: "No matching groups found in inventory for backend_certificates_needed."
+      when:
+        - backend_certificates_needed | length > 0
+        - backend_certificates_needed | selectattr('search', 'in', groups) | list | length == 0
+
+    - name: Copy VNC/metadata TLS certs
+      copy:
+        src: "/etc/kolla/certs/{{ item.search }}.pem"
+        dest: "/etc/kolla/certs/processed/{{ item.search }}.pem"
+        owner: root
+        group: root
+        mode: '0644'
+      with_items: "{{ backend_certificates_needed }}"
+      when:
+        - item.search in groups
+        - backend_certificates_needed | length > 0
+      ignore_errors: true
+
 - import_playbook: gather-facts.yml
-  when: >-
+  when: >
+    nova_metadata_tls | default(false) | bool or
     kolla_enable_tls_backend | default(false) | bool or
     rabbitmq_enable_tls | default(false) | bool or
     certificates_generate_libvirt | default(libvirt_tls) | default(false) | bool
 
-- name: Apply role certificates
-  hosts: localhost
+- hosts: localhost
   roles:
     - certificates
