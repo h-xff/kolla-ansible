@@ -12,7 +12,25 @@
             "dest": "/var/lib/kolla/share/ca-certificates",
             "owner": "root",
             "perm": "0600"
-        }{% endif %}
+        }{% endif %}{% if nova_novncproxy_enable_vencrypt | bool and libvirt_tls | bool %},
+        {
+            "source": "{{ container_config_directory }}/clientcert.pem",
+            "dest": "/etc/pki/nova-novncproxy/client-cert.pem",
+            "owner": "nova",
+            "perm": "0644"
+        },
+        {
+            "source": "{{ container_config_directory }}/clientkey.pem",
+            "dest": "/etc/pki/nova-novncproxy/client-key.pem",
+            "owner": "nova",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/cacert.pem",
+            "dest": "/etc/pki/nova-novncproxy/ca-cert.pem",
+            "owner": "nova",
+            "perm": "0644"
+         }{% endif %}
     ],
     "permissions": [
         {
