@@ -56,6 +56,24 @@
   become: true
   with_dict: "{{ glance_services | select_services_enabled_and_mapped_to_host }}"
 
+
+- name: "Configure uWSGI for Glance"
+  include_role:
+    name: service-uwsgi-config
+  vars:
+    project_services: "{{ glance_services }}"
+    service: "{{ glance_services['glance-api'] }}"
+    service_name: "glance-api"
+    service_uwsgi_config_http_port: "{{ glance_api_listen_port }}"
+    service_uwsgi_config_log_file_chmod: "644"
+    service_uwsgi_config_module: "{{ service.wsgi }}"
+    service_uwsgi_config_tls_backend: "{{ glance_enable_tls_backend | bool }}"
+    service_uwsgi_config_tls_cert: "/etc/glance/certs/glance-cert.pem"
+    service_uwsgi_config_tls_key: "/etc/glance/certs/glance-key.pem"
+    service_uwsgi_config_uid: "glance"
+  when:
+    - service | service_enabled_and_mapped_to_host
+
 - name: Copying over glance-api.conf
   vars:
     service: "{{ glance_services['glance-api'] }}"
