@@ -10,6 +10,10 @@ https = {{ service_uwsgi_config_host }}:{{ service_uwsgi_config_http_port }},{{ 
 {% else %}
 http = {{ service_uwsgi_config_host }}:{{ service_uwsgi_config_http_port }}
 {% endif %}
+http-auto-chunked = true
+http-chunked-input = true
+http-keepalive = false
+http-raw-body = true
 lazy-apps = true
 logto2 = /var/log/kolla/{{ service_uwsgi_config_log_dir }}/{{ service_uwsgi_config_log_file }}
 {% if service_uwsgi_config_log_file_chmod is defined %}
@@ -26,7 +30,7 @@ wsgi-file = {{ service_uwsgi_config_wsgi_file }}
 {% endif %}
 plugins-dir = {{ '/usr/lib/uwsgi/plugins' if kolla_base_distro in ['ubuntu', 'debian'] else '/usr/lib64/uwsgi' }}
 plugins = python3
-processes = {{ service_uwsgi_config_workers }}
+processes = 2
 thunder-lock = true
 {% if service_uwsgi_config_uid is defined %}
 uid = {{ service_uwsgi_config_uid }}
