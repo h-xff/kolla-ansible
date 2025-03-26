@@ -1,6 +1,44 @@
 ---
 - import_tasks: config.yml
 
+- name: Set variables for volume names
+  set_fact:
+    prometheus_old_volume_name: "prometheus_v2"
+    prometheus_new_volume_name: "prometheus"
+
+- name: Set variables for volume data paths
+  set_fact:
+    prometheus_old_data_path: "{{ container_engine_volumes_path }}/{{ prometheus_old_volume_name }}/_data"
+    prometheus_new_data_path: "{{ container_engine_volumes_path }}/{{ prometheus_new_volume_name }}/_data"
+
+- name: Check for the existence of Prometheus v2 container volume
+  stat:
+    path: "{{ prometheus_old_data_path }}"
+  register: old_data
+
+- block:
+    - name: Stop Prometheus
+      import_tasks: stop.yml
+    - name: Create new Prometheus v3 volume
+      become: true
+      kolla_container:
+        action: "create_volume"
+        name: "{{ prometheus_new_volume_name }}"
+        common_options: "{{ docker_common_options }}"
+    - name: Move _data from old to new volume
+      become: true
+      command: mv "{{ prometheus_old_data_path }}" "{{ container_engine_volumes_path }}/{{ prometheus_new_volume_name }}/"
+      args:
+        removes: "{{ prometheus_old_data_path }}"
+        creates: "{{ prometheus_new_data_path }}"
+    - name: Remove old Prometheus v2 volume
+      become: true
+      kolla_container:
+        action: "remove_volume"
+        name: "{{ prometheus_old_volume_name }}"
+        common_options: "{{ docker_common_options }}"
+  when: old_data.stat.exists
+
 - import_tasks: check-containers.yml
 
 - name: Flush handlers
