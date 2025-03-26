@@ -491,6 +491,13 @@ ironic_inspector_public_port: "{{ haproxy_single_external_frontend_public_port i
 ironic_inspector_listen_port: "{{ ironic_inspector_port }}"
 ironic_http_port: "8089"
 ironic_prometheus_exporter_port: "9608"
+# Configuration for Ironic rolling upgrades
+# This variable controls the pin_release_version setting in Ironic
+# It should only be set when performing a slow rolling upgrade process
+# where you need to maintain compatibility between different versions
+# during the upgrade. For direct version jumps, this should be unset.
+# See: https://docs.openstack.org/ironic/latest/configuration/config.html#DEFAULT.pin_release_version
+ironic_pin_release_version: "{{ omit }}"
 
 iscsi_port: "3260"
 
@@ -773,9 +780,6 @@ openstack_tag_suffix: ""
 openstack_logging_debug: "False"
 
 openstack_region_name: "RegionOne"
-
-# Variable defined the pin_release_version, apply for rolling upgrade process
-openstack_previous_release_name: "2024.1"
 
 # A list of policy file formats that are supported by Oslo.policy
 supported_policy_format_list:
