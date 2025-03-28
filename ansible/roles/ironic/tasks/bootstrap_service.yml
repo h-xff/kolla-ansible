@@ -4,10 +4,8 @@
     ironic_api: "{{ ironic_services['ironic-api'] }}"
     bootstrap_environment:
       KOLLA_BOOTSTRAP:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     upgrade_environment:
       KOLLA_UPGRADE:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
   become: true
   kolla_container:
     action: "start_container"
@@ -36,7 +34,6 @@
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot
       HTTPBOOT_PATH: /var/lib/ironic/httpboot
       KOLLA_BOOTSTRAP:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
