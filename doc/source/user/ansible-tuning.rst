@@ -197,7 +197,11 @@ are some rules of thumb:
   ``prometheus_target_address`` in the inventory for each host.
 * Configuration of ``/etc/hosts`` during the ``bootstrap-servers`` command
   requires facts for all other hosts. Specifically it uses the IP address of
-  the API interface, and the ``hostname`` and ``nodename`` facts.
+  the API interface, and the ``hostname`` and ``nodename`` facts. This may be
+  avoided by setting ``etc_hosts_api_address`` in the inventory for each host.
+  If the ``hostname`` and ``nodename`` facts are not available for a host, then
+  the `Ansible special variables <https://docs.ansible.com/ansible/latest/reference_appendices/special_variables.html>`__
+  ``inventory_hostname`` and ``inventory_hostname_short`` are used in their place.
 * Noting the above exceptions, compute nodes are fairly independent. Other
   hosts do not need to know their facts, and they do not need to know other
   hosts' facts.
