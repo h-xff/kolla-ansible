@@ -25,7 +25,12 @@
     mode: "0644"
   become: true
   when:
+<<<<<<< HEAD   (478456 Merge "Add missing lock_path for ironic-inspector" into stab)
     - kolla_enable_tls_backend | bool
+=======
+    - kolla_copy_backend_tls_files | bool
+    - inventory_hostname is in groups["tls-backend"]
+>>>>>>> CHANGE (e092d3 Fix unrestricted copying of backend TLS certs)
   with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - "Restart {{ item.key }} container"
@@ -44,7 +49,12 @@
     mode: "0600"
   become: true
   when:
+<<<<<<< HEAD   (478456 Merge "Add missing lock_path for ironic-inspector" into stab)
     - kolla_enable_tls_backend | bool
+=======
+    - kolla_copy_backend_tls_files | bool
+    - inventory_hostname is in groups["tls-backend"]
+>>>>>>> CHANGE (e092d3 Fix unrestricted copying of backend TLS certs)
   with_dict: "{{ project_services | select_services_enabled_and_mapped_to_host }}"
   notify:
     - "Restart {{ item.key }} container"
