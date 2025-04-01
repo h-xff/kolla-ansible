@@ -8,6 +8,7 @@ ironic_services:
     volumes: "{{ ironic_api_default_volumes + ironic_api_extra_volumes }}"
     dimensions: "{{ ironic_api_dimensions }}"
     healthcheck: "{{ ironic_api_healthcheck }}"
+    wsgi: "ironic.wsgi:application"
     haproxy:
       ironic_api:
         enabled: "{{ enable_ironic }}"
@@ -391,6 +392,12 @@ ironic_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 
 ironic_copy_certs: "{{ kolla_copy_ca_into_containers | bool or ironic_enable_tls_backend | bool }}"
 
+<<<<<<< PATCH SET (eb9b19 ironic: Add support for using uWSGI)
+############
+# WSGI
+############
+ironic_wsgi_provider: "uwsgi"
+=======
 # Configuration for Ironic rolling upgrades
 # This variable controls the pin_release_version setting in Ironic
 # It should only be set when performing a slow rolling upgrade process
@@ -398,3 +405,4 @@ ironic_copy_certs: "{{ kolla_copy_ca_into_containers | bool or ironic_enable_tls
 # during the upgrade. For direct version jumps, this should be unset.
 # See: https://docs.openstack.org/ironic/latest/configuration/config.html#DEFAULT.pin_release_version
 ironic_pin_release_version: ""
+>>>>>>> BASE      (172d70 [rabbitmq] Use stop instead of drain on single-node)
