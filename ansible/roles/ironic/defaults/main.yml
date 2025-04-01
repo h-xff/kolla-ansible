@@ -8,6 +8,7 @@ ironic_services:
     volumes: "{{ ironic_api_default_volumes + ironic_api_extra_volumes }}"
     dimensions: "{{ ironic_api_dimensions }}"
     healthcheck: "{{ ironic_api_healthcheck }}"
+    wsgi: "ironic.wsgi:application"
     haproxy:
       ironic_api:
         enabled: "{{ enable_ironic }}"
@@ -396,6 +397,16 @@ ironic_ks_user_roles:
 ####################
 ironic_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
 
+<<<<<<< PATCH SET (940ce6 ironic: Add support for using uWSGI)
+ironic_copy_certs: "{{ kolla_copy_ca_into_containers | bool or ironic_enable_tls_backend | bool }}"
+
+############
+# WSGI
+############
+ironic_wsgi_provider: "uwsgi"
+
+=======
+>>>>>>> BASE      (f5d6bf heat: Add support for using uWSGI)
 # Configuration for Ironic rolling upgrades
 # This variable controls the pin_release_version setting in Ironic
 # It should only be set when performing a slow rolling upgrade process
