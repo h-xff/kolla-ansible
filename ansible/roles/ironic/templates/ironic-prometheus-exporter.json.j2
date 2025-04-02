@@ -1,7 +1,5 @@
-{% set ironic_prometheus_exporter_cmd = 'apache2' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd' %}
-{% set ironic_prometheus_exporter_dir = 'apache2/conf-enabled' if kolla_base_distro in ['ubuntu', 'debian'] else 'httpd/conf.d' %}
 {
-    "command": "/usr/sbin/{{ ironic_prometheus_exporter_cmd }} -DFOREGROUND",
+    "command": "/usr/local/bin/kolla-apache2 -DFOREGROUND",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/ironic-prometheus-exporter-wsgi.conf",
