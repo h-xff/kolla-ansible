@@ -4,6 +4,7 @@ enable_nova: "{{ enable_openstack_core | bool }}"
 enable_nova_libvirt_container: "{{ nova_compute_virt_type in ['kvm', 'qemu'] }}"
 enable_nova_serialconsole_proxy: "no"
 enable_nova_ssh: "yes"
+enable_nova_swtpm: "no"
 
 #######################
 # Nova options
@@ -16,6 +17,9 @@ nova_instance_datadir_volume: "{{ 'nova_compute' if enable_nova_libvirt_containe
 nova_safety_upgrade: "no"
 # Valid options are [ none, novnc, spice ]
 nova_console: "novnc"
+# User and group to be used for swtpm process, activated by enable_nova_swtpm
+nova_swtpm_user: "swtpm"
+nova_swtpm_group: "swtpm"
 
 #######################
 # Nova Database
