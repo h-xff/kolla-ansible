@@ -124,6 +124,9 @@ EOF
 RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
+echo "KEVKOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ls -la /etc/kolla/
+cat /etc/kolla/globals.yml
 kolla-ansible bootstrap-servers -i ${RAW_INVENTORY} -vvv  &> /tmp/logs/ansible/bootstrap-servers
 deactivate
 
