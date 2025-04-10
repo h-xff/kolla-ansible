@@ -1,4 +1,12 @@
 ---
+- name: pip list
+  ansible.builtin.command: pip list --format=columns
+  register: pip_output
+
+- name: pip list debug
+  ansible.builtin.debug:
+    msg: "{{ pip_output.stdout_lines }}"
+
 - name: Gather information on certificates
   community.crypto.x509_certificate_info:
     path: "{{ node_custom_config }}/octavia/{{ item }}"
