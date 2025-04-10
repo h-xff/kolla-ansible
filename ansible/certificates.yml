@@ -7,5 +7,8 @@
 
 - name: Apply role certificates
   hosts: localhost
+  vars:
+    ansible_python_interpreter: >-
+      {{ (lookup('env', 'VIRTUAL_ENV') ~ '/bin/python') if lookup('env', 'VIRTUAL_ENV') else ansible_playbook_python }}
   roles:
     - certificates
