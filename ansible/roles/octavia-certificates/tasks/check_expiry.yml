@@ -5,7 +5,6 @@
     valid_at:
       point_1: "+{{ octavia_certs_expiry_limit | int }}d"
   register: cert_info
-  delegate_to: localhost
   with_items:
     - "server_ca.cert.pem"
     - "client_ca.cert.pem"
@@ -21,4 +20,3 @@
   loop: "{{ cert_info.results }}"
   loop_control:
     label: "{{ item.item }}"
-  delegate_to: localhost
