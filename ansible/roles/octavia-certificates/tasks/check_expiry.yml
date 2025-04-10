@@ -1,4 +1,16 @@
 ---
+- name: pip list
+  ansible.builtin.command: pip list --format=columns
+  register: pip_output
+
+- name: pip list debug
+  ansible.builtin.debug:
+    msg: "{{ pip_output.stdout_lines }}"
+
+- name: Set ansible interpreter fact
+  set_fact:
+    ansible_interpreter: "{{ (lookup('env', 'VIRTUAL_ENV') ~ '/bin/python') if lookup('env', 'VIRTUAL_ENV') else ansible_playbook_python }}"
+
 - name: Gather information on certificates
   community.crypto.x509_certificate_info:
     path: "{{ node_custom_config }}/octavia/{{ item }}"
@@ -6,6 +18,8 @@
       point_1: "+{{ octavia_certs_expiry_limit | int }}d"
   register: cert_info
   delegate_to: localhost
+  vars:
+    ansible_python_interpreter: "{{ ansible_interpreter }}"
   with_items:
     - "server_ca.cert.pem"
     - "client_ca.cert.pem"
@@ -22,3 +36,5 @@
   loop_control:
     label: "{{ item.item }}"
   delegate_to: localhost
+  vars:
+    ansible_python_interpreter: "{{ ansible_interpreter }}"
