@@ -267,6 +267,12 @@
         state: latest
         virtualenv: "{{ kolla_ansible_venv_path }}"
 
+    - name: Install kolla-ansible requirements
+      pip:
+        extra_args: "-c {{ upper_constraints_file }}"
+        requirements: "{{ kolla_ansible_src_dir }}/requirements.txt"
+        virtualenv: "{{ kolla_ansible_venv_path }}"
+
     - name: Install kolla-ansible and dependencies
       pip:
         extra_args: "-c {{ upper_constraints_file }}"
