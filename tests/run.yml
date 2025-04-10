@@ -52,6 +52,77 @@
       when:
         - scenario == "lets-encrypt"
 
+    - name: Install Python3.12 and dependencies on RHEL derivatives
+      dnf:
+        name:
+          - python3.12
+          - python3.12-devel
+          - python3.12-pip
+        state: latest
+      when: ansible_facts.os_family == 'RedHat'
+      become: true
+
+    # This is Workaround until [1] will be merged
+    #
+    # Bootstrap-servers is now fixed properly
+    # but upgrade jobs still needs packages to be
+    # installed manually
+    #
+    # Can be removed after [1] will be merged to stable branches.
+    #
+    # [1] https://review.opendev.org/c/openstack/ansible-collection-kolla/+/946983
+    #
+    - name: Install docker SDK system dependencies based on OS family
+      vars:
+        docker_sdk_common_packages:
+          - python3-pip
+          - python3-setuptools
+
+        docker_sdk_packages:
+          Debian:
+            - build-essential
+            - libdbus-1-dev
+            - libdbus-glib-1-dev
+            - libglib2.0-dev
+            - pkg-config
+            - python3-dev
+            - python3-venv
+          RedHat:
+            - dbus-daemon
+            - dbus-devel
+            - dbus-glib-devel
+            - dbus-x11
+            - gcc
+            - glib2-devel
+            - python3-devel
+
+      package:
+        name: >-
+          {{
+            (docker_sdk_common_packages + docker_sdk_packages[ansible_facts.os_family])
+            | unique
+          }}
+        state: present
+        update_cache: "{{ True if ansible_facts.os_family == 'Debian' else omit }}"
+      become: true
+      when: is_upgrade
+
+    - name: Create Kolla Ansible venv
+      command:
+        cmd: "{{ 'python3.12' if ansible_facts.os_family == 'RedHat' else 'python3' }} -m venv {{ kolla_ansible_venv_path }}"
+        creates: "{{ kolla_ansible_venv_path }}"
+
+    - name: Ensure the latest tested pip
+      pip:
+        name: "pip==23.*"
+        state: latest
+        virtualenv: "{{ kolla_ansible_venv_path }}"
+
+    - name: Ensure the latest tested setuptools
+      pip:
+        name: "setuptools==67.2.0"
+        state: latest
+        virtualenv: "{{ kolla_ansible_venv_path }}"
 
 - hosts: primary
   any_errors_fatal: true
@@ -235,37 +306,6 @@
         path: /etc/ansible
         state: directory
       become: true
-
-    - name: Install Python3.12 and dependencies needed for dbus-python on RHEL derivatives
-      dnf:
-        name:
-          - python3.12
-          - python3.12-devel
-          - python3.12-pip
-          - gcc
-          - dbus-devel
-          - glib2-devel
-          - dbus-x11
-        state: latest
-      when: ansible_facts.os_family == 'RedHat'
-      become: true
-
-    - name: Create Kolla Ansible venv
-      command:
-        cmd: "{{ 'python3.12' if ansible_facts.os_family == 'RedHat' else 'python3' }} -m venv {{ kolla_ansible_venv_path }}"
-        creates: "{{ kolla_ansible_venv_path }}"
-
-    - name: Ensure the latest tested pip
-      pip:
-        name: "pip==23.*"
-        state: latest
-        virtualenv: "{{ kolla_ansible_venv_path }}"
-
-    - name: Ensure the latest tested setuptools
-      pip:
-        name: "setuptools==67.2.0"
-        state: latest
-        virtualenv: "{{ kolla_ansible_venv_path }}"
 
     - name: Install kolla-ansible and dependencies
       pip:
@@ -678,6 +718,7 @@
               - "ansible-core{{ ansible_core_version_constraint }}"
               - "ara<1.0.0"
             virtualenv: "{{ kolla_ansible_venv_path }}"
+          become: true
           when: is_slurp
 
         - name: Upgrade kolla-ansible
@@ -686,6 +727,7 @@
             name:
               - "{{ kolla_ansible_src_dir }}"
             virtualenv: "{{ kolla_ansible_venv_path }}"
+          become: true
 
         - name: Install Ansible collections
           shell: |
