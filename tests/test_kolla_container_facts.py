@@ -69,7 +69,7 @@ FAKE_DATA = {
     'volumes': [
         {'CreatedAt': '2024-10-10T12:05:46+02:00',
          'Driver': 'local',
-         'Labels': None,
+         'Labels': {'kolla_managed': 'true'},
          'Mountpoint': '/var/lib/docker/volumes/my_volume/_data',
          'Name': 'my_volume',
          'Options': None,
@@ -270,7 +270,7 @@ class TestContainerFacts(base.BaseTestCase):
         self.dfw.get_volumes()
 
         self.assertFalse(self.dfw.result['changed'])
-        self.dfw.client.volumes.list.assert_called_once_with()
+        self.dfw.client.volumes.list.assert_called_once_with(filters={})
         self.assertIn('my_volume', self.dfw.result['volumes'])
         self.assertNotIn('my_volume', self.dfw.result)
         self.assertNotIn('another_volume', self.dfw.result['volumes'])
@@ -290,7 +290,7 @@ class TestContainerFacts(base.BaseTestCase):
         self.dfw.get_volumes()
 
         self.assertFalse(self.dfw.result['changed'])
-        self.dfw.client.volumes.list.assert_called_once_with()
+        self.dfw.client.volumes.list.assert_called_once_with(filters={})
         self.assertIn('my_volume', self.dfw.result['volumes'])
         self.assertIn('another_volume', self.dfw.result['volumes'])
         self.assertNotIn('my_volume', self.dfw.result)
@@ -313,7 +313,7 @@ class TestContainerFacts(base.BaseTestCase):
         self.dfw.get_volumes()
 
         self.assertFalse(self.dfw.result['changed'])
-        self.dfw.client.volumes.list.assert_called_once_with()
+        self.dfw.client.volumes.list.assert_called_once_with(filters={})
         self.assertIn('my_volume', self.dfw.result['volumes'])
         self.assertIn('another_volume', self.dfw.result['volumes'])
         self.assertNotIn('my_volume', self.dfw.result)
@@ -325,6 +325,19 @@ class TestContainerFacts(base.BaseTestCase):
             self.dfw.result['volumes']['another_volume'],
             self.fake_data['volumes'][1])
 
+    def test_get_volumes_with_label_filtering(self):
+        self.dfw = get_DockerFactsWorker({
+            'name': [],
+            'action': 'get_volumes',
+            'args': {
+                'volume_labels': {'kolla_managed': 'true'}}})
+
+        self.dfw.get_volumes()
+
+        self.dfw.client.volumes.list.assert_called_once_with(
+            filters={'label': ['kolla_managed=true']}
+        )
+
     def test_get_volumes_negative(self):
         """Test fetching a volume that doesn't exist"""
         self.dfw = get_DockerFactsWorker({'name': ['nonexistent_volume'],
@@ -335,7 +348,7 @@ class TestContainerFacts(base.BaseTestCase):
         self.dfw.get_volumes()
 
         self.assertFalse(self.dfw.result['changed'])
-        self.dfw.client.volumes.list.assert_called_once_with()
+        self.dfw.client.volumes.list.assert_called_once_with(filters={})
         self.assertIn('volumes', self.dfw.result)
         self.assertEqual(len(self.dfw.result['volumes']), 0)
         self.assertNotIn('nonexistent_volume', self.dfw.result['volumes'])
