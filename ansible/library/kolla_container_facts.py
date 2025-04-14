@@ -85,6 +85,14 @@ EXAMPLES = '''
           - glance_api
         action: get_volumes
 
+    - name: Gather volume facts from volumes with labels kolla_managed=true
+      kolla_container_facts:
+        container_engine: docker
+        action: get_volumes
+        args:
+          volume_labels:
+            kolla_managed: "true"
+
     - name: Gather all volume facts
       kolla_container_facts:
         container_engine: docker
@@ -177,12 +185,18 @@ class ContainerFactsWorker():
     def get_volumes(self):
         """Handles when module is called with action get_volumes."""
         names = self.params.get('name')
+        labels = self.params.get('args', {}).get('volume_labels', {})
         self.result['volumes'] = dict()
 
         if isinstance(names, str):
             names = [names]
 
-        volumes = self.client.volumes.list()
+        filters = {}
+
+        if labels:
+            filters['label'] = [f"{k}={v}" for k, v in labels.items()]
+
+        volumes = self.client.volumes.list(filters=filters)
         for volume in volumes:
             if names and volume.name not in names:
                 continue
@@ -229,6 +243,14 @@ def main():
                              'get_containers_state',
                              'get_containers_names',
                              'get_volumes']),
+        args=dict(
+            type='dict',
+            required=False,
+            default={},
+            options=dict(
+                volume_labels=dict(required=False, type='dict'),
+            )
+        )
     )
 
     required_if = [
