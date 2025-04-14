@@ -46,7 +46,12 @@ options:
       - The action to perform
     required: True
     type: str
-author: Jeffrey Zhang, Michal Nasiadka, Ivan Halomi
+  volume_labels:
+    description:
+      - Label key/value pairs to filter volumes
+    required: False
+    type: dict
+author: Jeffrey Zhang, Michal Nasiadka, Ivan Halomi, Marek Buch
 '''
 
 EXAMPLES = '''
@@ -84,6 +89,13 @@ EXAMPLES = '''
         name:
           - glance_api
         action: get_volumes
+
+    - name: Gather volume facts from volumes with labels kolla_managed=true
+      kolla_container_facts:
+        container_engine: docker
+        action: get_volumes
+        volume_labels:
+          kolla_managed: "true"
 
     - name: Gather all volume facts
       kolla_container_facts:
@@ -177,12 +189,18 @@ class ContainerFactsWorker():
     def get_volumes(self):
         """Handles when module is called with action get_volumes."""
         names = self.params.get('name')
+        labels = self.params.get('volume_labels') or {}
         self.result['volumes'] = dict()
 
         if isinstance(names, str):
             names = [names]
 
-        volumes = self.client.volumes.list()
+        filters = {}
+
+        if labels:
+            filters['label'] = [f"{k}={v}" for k, v in labels.items()]
+
+        volumes = self.client.volumes.list(filters=filters or None)
         for volume in volumes:
             if names and volume.name not in names:
                 continue
@@ -223,6 +241,7 @@ def main():
         name=dict(required=False, type='list', default=[]),
         api_version=dict(required=False, type='str', default='auto'),
         container_engine=dict(required=True, type='str'),
+        volume_labels=dict(required=False, type='dict'),
         action=dict(required=True, type='str',
                     choices=['get_containers',
                              'get_containers_env',
