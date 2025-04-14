@@ -113,10 +113,22 @@ https://www.rabbitmq.com/runtime.html#busy-waiting.
 High Availability
 ~~~~~~~~~~~~~~~~~
 
-With the release of RabbitMQ 4.0, all queues are highly available as they are
-configured to be quorum queues by default. RabbitMQ also offer queues called
-streams, which can be used to replace "fanout" queues with a more performant
-alternative. This is enabled by default, but can be disabled by setting
+In the Epoxy release of Kolla, the version of RabbitMQ will be updated to 4.0.
+As a result, all queues must be migrated to a durable type prior to upgrading
+to Epoxy. This can be done by setting the following options and then following
+the migration procedure outlined below.
+
+.. code-block:: console
+
+   om_enable_queue_manager: true
+   om_enable_rabbitmq_quorum_queues: true
+   om_enable_rabbitmq_transient_quorum_queue: true
+   om_enable_rabbitmq_stream_fanout: true
+
+RabbitMQ also offer queues called streams, which can be used to replace
+"fanout" queues with a more performant alternative. This will be enabled by
+default in Epoxy, and we strongly suggest above to enable this too. However, it
+remains configurable so can be disabled by instead setting
 ``om_enable_rabbitmq_stream_fanout: false``. When changing queues to a
 different type, the follow procedure will be needed.
 
