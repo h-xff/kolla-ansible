@@ -1,10 +1,26 @@
 ---
+- name: Check if IPv6 sysctl path exists
+  stat:
+    path: /proc/sys/net/ipv6/conf/all/disable_ipv6
+  register: ipv6_path
 
 - name: Check IPv6 support
   command: /usr/sbin/sysctl -n net.ipv6.conf.all.disable_ipv6
-  register: ipv6_disabled
+  register: ipv6_disabled_raw
   changed_when: false
+  when: ipv6_path.stat.exists
 
+- name: Set ipv6_disabled to 0 if path does not exist
+  set_fact:
+    ipv6_disabled:
+      stdout: "0"
+  when: not ipv6_path.stat.exists
+
+- name: Set ipv6_disabled to the real value if sysctl succeeded
+  set_fact:
+    ipv6_disabled: "{{ ipv6_disabled_raw }}"
+  when: ipv6_path.stat.exists
+  
 - name: Setting sysctl values
   include_role:
     name: sysctl
