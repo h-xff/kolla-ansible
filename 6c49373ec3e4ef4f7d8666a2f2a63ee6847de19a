@@ -136,6 +136,24 @@
       "message": "you have added this as a dependency for this patch, so this comment seems no longer necessary?",
       "revId": "6c49373ec3e4ef4f7d8666a2f2a63ee6847de19a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2dfdd81c_294b70d8",
+        "filename": "tests/run.yml",
+        "patchSetId": 17
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-04-26T19:37:40Z",
+      "side": 1,
+      "message": "Actually, that\u0027s exactly why I added this comment.\nOnce the above-mentioned Depends-On patch is merged, everything will work smoothly — but only for the master bootstrap. In other cases, like when testing slurp, a different version of ansible-collection-kolla is bootstrapped, but still using the same CI playbook.\nSince the collection itself doesn\u0027t install dependencies (older ansible-collection-kolla), and the CI pipeline doesn\u0027t either, we currently need this extra step to make sure dependencies are properly installed.\n\nIn short:\nAs long as older versions of the collection don\u0027t contain the bootstrap/dependencies fix, we need to keep this workaround in the CI playbook to help the tests pass. Once the fix propagates to all relevant versions, we can safely remove it.\n\nThis is how test should work, test what user is actually doing ..user is doing bootstrap-servers, not checking CI git to see which packages he need to install to collections start work.",
+      "parentUuid": "4522034d_ac764a08",
+      "revId": "6c49373ec3e4ef4f7d8666a2f2a63ee6847de19a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
