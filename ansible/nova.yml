@@ -42,6 +42,17 @@
        default(kolla_max_fail_percentage) |
        default(100) }}
   tasks:
+    # * Copy over bootstrap config
+    - name: Bootstrap config
+      include_role:
+        name: nova
+        tasks_from: config_bootstrap
+      when:
+        - enable_nova | bool
+        - kolla_action in ['config-generate'] or
+          (kolla_action in ['deploy', 'upgrade', 'reconfigure'] and
+           kolla_config_generation == 'legacy')
+
     # * Create nova API & cell0 DBs & users
     # * API DB schema migrations
     # * Map cell0
@@ -78,6 +89,17 @@
   # Fail all hosts if any of these once-per-cell tasks fails.
   any_errors_fatal: true
   tasks:
+    # * Copy over bootstrap config
+    - name: Bootstrap config
+      include_role:
+        name: nova-cell
+        tasks_from: config_bootstrap
+      when:
+        - enable_nova | bool
+        - kolla_action in ['config-generate'] or
+          (kolla_action in ['deploy', 'upgrade', 'reconfigure'] and
+           kolla_config_generation == 'legacy')
+
     # * Create nova cell DBs & users
     # * Create RabbitMQ vhost & user
     # * Cell DB schema migrations
