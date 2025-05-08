@@ -49,6 +49,12 @@ scrape_configs:
         labels: {{ target.labels | to_json }}
 {% endif %}
 {% endfor %}
+{% if prometheus_node_exporter_metric_relabel_configs | length > 0 %}
+    metric_relabel_configs:
+{% for rule in prometheus_node_exporter_metric_relabel_configs %}
+      - {{ rule | to_nice_yaml(indent=6) | indent(8) }}
+{% endfor %}
+{% endif %}
 {% endif %}
 
 {% if enable_prometheus_mysqld_exporter | bool %}
@@ -151,6 +157,12 @@ scrape_configs:
     static_configs:
       - targets:
         - '{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_openstack_exporter_port }}'
+{% if prometheus_openstack_exporter_metric_relabel_configs | length > 0 %}
+    metric_relabel_configs:
+{% for rule in prometheus_openstack_exporter_metric_relabel_configs %}
+      - {{ rule | to_nice_yaml(indent=6) | indent(8) }}
+{% endfor %}
+{% endif %}
 {% endif %}
 
 {% if enable_prometheus_elasticsearch_exporter | bool %}
