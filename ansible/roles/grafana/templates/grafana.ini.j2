@@ -30,3 +30,10 @@ check_for_updates = false
 [security]
 admin_user = {{ grafana_admin_username }}
 admin_password = {{ grafana_admin_password }}
+
+[unified_alerting]
+enabled = true
+ha_listen_address = {{ api_interface_address | put_address_in_context('url') }}:{{ grafana_builtin_alertmanager_cluster_port }}
+ha_peer_timeout = 15s
+ha_reconnect_timeout = 2m
+ha_peers = {% for host in groups['grafana'] %}{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ grafana_builtin_alertmanager_cluster_port }}{% if not loop.last %},{% endif %}{% endfor %}
