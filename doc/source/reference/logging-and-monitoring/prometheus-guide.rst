@@ -243,6 +243,42 @@ For example:
       labels:
         instance: host1
 
+
+Metric Relabeling  
+-------------
+
+You can define custom relabeling for selected exporters.
+
+Currently, this is supported for:
+
+* ``prometheus_node_exporter_metric_relabel_configs``  
+* ``prometheus_openstack_exporter_metric_relabel_configs``
+
+These accept a list of relabeling rules in [Prometheus relabeling configuration format](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config).  
+
+**1. Dropping noisy metrics from the Node Exporter:**
+
+.. code-block:: yaml  
+  :caption: ``/etc/kolla/globals.yml``
+
+  prometheus_node_exporter_metric_relabel_configs:
+    - action: drop
+      regex: node_cpu_seconds_total
+      source_labels: [__name__]
+
+**2. Aligning metric labels in the OpenStack Exporter:**
+
+The OpenStack exporter labels some metrics `tenant_id` instead of `project_id`. You can relabel them for consistency.
+
+.. code-block:: yaml  
+  :caption: ``/etc/kolla/globals.yml``
+
+  prometheus_openstack_exporter_metric_relabel_configs:
+    - action: replace
+      source_labels: [tenant_id]
+      target_label: project_id
+
+
 Target address
 ~~~~~~~~~~~~~~
 
