@@ -89,8 +89,7 @@ def add_ansible_args(parser):
         "-lt",
         "--list-tasks",
         action="store_true",
-        help="only print names of tasks, don't run them, "
-        "note this has no affect on kolla-ansible.",
+        help="only print names of tasks, don't run them.",
     )
     parser.add_argument(
         "-p", "--playbook",
