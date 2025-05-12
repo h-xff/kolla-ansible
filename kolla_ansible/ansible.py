@@ -266,6 +266,9 @@ def build_args(parsed_args,
             args += ["-e", "%s=%s" % (extra_var_name, extra_var_value)]
     args += ["-e", "CONFIG_DIR=%s" %
              os.path.abspath(parsed_args.kolla_config_path)]
+    if sys.prefix != sys.base_prefix:
+        args += ["-e", "ansible_python_interpreter=%s" %
+                 sys.executable]
     if parsed_args.become:
         args += ["--become"]
     if parsed_args.check:
