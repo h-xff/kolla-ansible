@@ -1,4 +1,25 @@
 ---
+- name: Show python lib/site paths
+  community.general.python_requirements_info:
+  register: req_result
+  delegate_to: localhost
+
+- name: Check for cryptography
+  community.general.python_requirements_info:
+    dependencies: cryptography
+  register: crypt_result
+  delegate_to: localhost
+
+- name: Print req_result
+  debug:
+    var: req_result
+  delegate_to: localhost
+
+- name: Print crypt_result
+  debug:
+    var: crypt_result
+  delegate_to: localhost
+
 - name: Gather information on certificates
   community.crypto.x509_certificate_info:
     path: "{{ node_custom_config }}/octavia/{{ item }}"
