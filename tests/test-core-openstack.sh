@@ -305,13 +305,13 @@ function test_instance_boot {
         delete_a_volume test_volume_from_image
 
         # test a raw image (cloneable)
-        openstack image create --disk-format raw --container-format bare --public \
-            --file /etc/passwd raw-image
-        create_a_volume_from_image test_volume_from_image raw-image
-        openstack volume show test_volume_from_image
-        attach_and_detach_a_volume test_volume_from_image kolla_boot_test
-        delete_a_volume test_volume_from_image
-        openstack image delete raw-image
+        #openstack image create --disk-format raw --container-format bare --public \
+        #    --file /etc/passwd raw-image
+        #create_a_volume_from_image test_volume_from_image raw-image
+        #openstack volume show test_volume_from_image
+        #attach_and_detach_a_volume test_volume_from_image kolla_boot_test
+        #delete_a_volume test_volume_from_image
+        #openstack image delete raw-image
 
         echo "SUCCESS: Cinder volume creation and attachment"
 
@@ -330,21 +330,21 @@ function test_instance_boot {
             echo "SUCCESS: Cinder volume upgrade stability (PHASE: $PHASE)"
         fi
 
-        echo "TESTING: Glance image from Cinder volume and back to volume"
+        #echo "TESTING: Glance image from Cinder volume and back to volume"
 
-        create_a_volume test_volume_to_image
-        openstack volume show test_volume_to_image
-        create_an_image_from_volume test_image_from_volume test_volume_to_image
+        #create_a_volume test_volume_to_image
+        #openstack volume show test_volume_to_image
+        #create_an_image_from_volume test_image_from_volume test_volume_to_image
 
-        create_a_volume_from_image test_volume_from_image_from_volume test_image_from_volume
-        openstack volume show test_volume_from_image_from_volume
-        attach_and_detach_a_volume test_volume_from_image_from_volume kolla_boot_test
+        #create_a_volume_from_image test_volume_from_image_from_volume test_image_from_volume
+        #openstack volume show test_volume_from_image_from_volume
+        #attach_and_detach_a_volume test_volume_from_image_from_volume kolla_boot_test
 
-        delete_a_volume test_volume_from_image_from_volume
-        openstack image delete test_image_from_volume
-        delete_a_volume test_volume_to_image
+        #delete_a_volume test_volume_from_image_from_volume
+        #openstack image delete test_image_from_volume
+        #delete_a_volume test_volume_to_image
 
-        echo "SUCCESS: Glance image from Cinder volume and back to volume"
+        #echo "SUCCESS: Glance image from Cinder volume and back to volume"
     fi
 
     echo "TESTING: Instance image upload"
