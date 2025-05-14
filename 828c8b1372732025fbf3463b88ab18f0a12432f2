@@ -70,6 +70,24 @@
       "parentUuid": "3d97fbe6_1980b9cf",
       "revId": "828c8b1372732025fbf3463b88ab18f0a12432f2",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7b9682e_4183ffb2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 25
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-05-14T11:48:08Z",
+      "side": 1,
+      "message": "@mnasiadka@gmail.com I think it\u0027s caused by ansible-collection-kolla [1]. Here in Zuul CI I just took venv directory for kolla-ansible and set as path for \"host\u0027s venv\". So ansible-collection-kolla maintain this path because bootstrap is running before upgrade.\n\nSo, what I think is happening : \n1. CI create venv with some user ( zuul ? )\n2. Deploy everything - works - user changed ( to kolla_user as it\u0027s visible below )\n3. bootstrap-servers - new version of kolla-ansible\n4. Changed permissions - zuul missing become: true\n\n[1] https://github.com/openstack/ansible-collection-kolla/blob/c08ed6c646e35fd529c98edaa97972c3a1a11faf/roles/docker_sdk/tasks/install.yml#L62-L71",
+      "parentUuid": "11dc69f9_18157585",
+      "revId": "828c8b1372732025fbf3463b88ab18f0a12432f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
