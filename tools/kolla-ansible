@@ -486,6 +486,9 @@ EOF
         ACTION="Bootstrapping servers"
         PLAYBOOK="${BASEDIR}/ansible/kolla-host.yml"
         EXTRA_OPTS="$EXTRA_OPTS -e kolla_action=bootstrap-servers"
+        if ! echo "${EXTRA_OPTS}" | grep -q -- '-e[[:space:]]\+ansible_python_interpreter[[:space:]]*='; then
+            EXTRA_OPTS="$EXTRA_OPTS -e ansible_python_interpreter=auto_silent"
+        fi
         ;;
 (deploy)
         ACTION="Deploying Playbooks"
