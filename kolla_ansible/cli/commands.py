@@ -63,6 +63,15 @@ class KollaAnsibleMixin:
         return verbosity_args
 
     def run_playbooks(self, parsed_args, *args, **kwargs):
+        # If the user knows what they're doing and explicitly sets
+        # ansible_python_interpreter for bootstrapping, respect
+        # their choice and avoid overriding it with auto_silent
+        # which is actully system autodetection.
+        if hasattr(parsed_args, "extra_vars"):
+            for var in parsed_args.extra_vars:
+                if var.startswith("ansible_python_interpreter="):
+                    kwargs.get("extra_vars", {}).pop("ansible_python_interpreter", None)
+                    break
         kwargs.update(self._get_verbosity_args())
         return ansible.run_playbooks(parsed_args, *args, **kwargs)
 
@@ -153,6 +162,7 @@ class BootstrapServers(KollaAnsibleMixin, Command):
 
         extra_vars = {}
         extra_vars["kolla_action"] = "bootstrap-servers"
+        extra_vars["ansible_python_interpreter"] = "auto_silent"
 
         playbooks = _choose_playbooks(parsed_args, "kolla-host")
 
