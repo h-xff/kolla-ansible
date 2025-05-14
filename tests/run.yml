@@ -194,6 +194,13 @@
           when: "{{ scenario == 'ironic' }}"
       when: item.when | default(true)
 
+    - name: Remove ansible_python_interpreter line from globals if upgrade path
+      lineinfile:
+        path: /etc/kolla/globals.yml
+        regexp: '^ansible_python_interpreter:.*'
+        state: absent
+      when: is_upgrade
+
     - block:
         - name: Ensure ironic config directory exists
           file:
