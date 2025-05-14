@@ -124,7 +124,7 @@ EOF
 RAW_INVENTORY=/etc/kolla/inventory
 
 source $KOLLA_ANSIBLE_VENV_PATH/bin/activate
-kolla-ansible bootstrap-servers -i ${RAW_INVENTORY} -vvv  &> /tmp/logs/ansible/bootstrap-servers
+kolla-ansible bootstrap-servers -i ${RAW_INVENTORY} -e ansible_python_interpreter=/usr/bin/python3 -vvv  &> /tmp/logs/ansible/bootstrap-servers
 deactivate
 
 prepare_images
