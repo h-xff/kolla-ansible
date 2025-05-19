@@ -1,8 +1,20 @@
 ---
+<<<<<<< HEAD   (90119b Manage mysqld db user only from db related hosts)
 {% if ansible_os_family == 'Debian' %}
 # Force the use of python3 on Debian and Ubuntu remote hosts. These distros
 # typically have an unversioned Python interpreter which links to python2.7.
 ansible_python_interpreter: /usr/bin/python3
+=======
+# Upgrade, virtualenv exist
+{% if is_previous_release %}
+virtualenv: "{{ kolla_runtime_venv_path }}"
+ansible_python_interpreter: "{{ kolla_runtime_venv_path }}/bin/python"
+{% else %}
+# New deployment - test virtualenv creation in debian, ubuntu scenarios
+{% if base_distro in ["debian", "ubuntu"] %}
+virtualenv: "{{ kolla_runtime_venv_path }}"
+{% endif %}
+>>>>>>> CHANGE (e7ea18 [CI] Enable virtualenv testing for Debian/Ubuntu)
 {% endif %}
 
 kolla_base_distro: "{{ base_distro }}"
