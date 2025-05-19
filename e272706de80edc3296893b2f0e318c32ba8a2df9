@@ -74,6 +74,24 @@
       "parentUuid": "e18d0eb9_2294034b",
       "revId": "e272706de80edc3296893b2f0e318c32ba8a2df9",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "31982810_70fd0c2e",
+        "filename": "ansible/roles/common/templates/kolla-toolbox.json.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 37306
+      },
+      "writtenOn": "2025-05-19T18:16:23Z",
+      "side": 1,
+      "message": "it can be done even more properly: https://paste.opendev.org/show/bFtSyiCyERQK8Ncbxhne/\n\njinja:\n{\n  \"command\": \"kolla_toolbox\",\n  \"config_files\": {{ config_files | to_nice_json }},\n  \"permissions\": [\n    {\n      \"path\": \"/var/log/kolla/ansible.log\",\n      \"perm\": \"0664\",\n      \"owner\": \"ansible:kolla\"\n    }\n  ]\n}\n\nvars/ - dictionary\nconfig_files:\n  {% set config_files \u003d [] %}\n  {% if enable_rabbitmq | bool %}\n    {% set _ \u003d config_files.append({\n      \"source\": container_config_directory ~ \"/rabbitmq-erlang.cookie\",\n      \"dest\": \"/var/lib/rabbitmq/.erlang.cookie\",\n      \"owner\": \"rabbitmq\",\n      \"perm\": \"0600\"\n    }) %}\n    {% set _ \u003d config_files.append({\n      \"source\": container_config_directory ~ \"/rabbitmq-env.conf\",\n      \"dest\": \"/etc/rabbitmq/rabbitmq-env.conf\",\n      \"owner\": \"rabbitmq\",\n      \"perm\": \"0600\"\n    }) %}\n    {% set _ \u003d config_files.append({\n      \"source\": container_config_directory ~ \"/erl_inetrc\",\n      \"dest\": \"/etc/rabbitmq/erl_inetrc\",\n      \"owner\": \"rabbitmq\",\n      \"perm\": \"0600\"\n    }) %}\n  {% endif %}\n  {% if kolla_copy_ca_into_containers | bool %}\n    {% set _ \u003d config_files.append({\n      \"source\": container_config_directory ~ \"/ca-certificates\",\n      \"dest\": \"/var/lib/kolla/share/ca-certificates\",\n      \"owner\": \"root\",\n      \"perm\": \"0600\"\n    }) %}\n  {% endif %}\n  {{ config_files }}",
+      "parentUuid": "f5041903_3b5d03f6",
+      "revId": "e272706de80edc3296893b2f0e318c32ba8a2df9",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
