@@ -90,6 +90,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "eee10bf7_b0a6ee3c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-05-20T18:57:05Z",
+      "side": 1,
+      "message": "@shermanm@uchicago.edu\n\nThere is an edge case that I don\u0027t believe is handled here, where a separate deploy host is used to run kolla-ansible.\n\nIn that case, it looks like bootstrap will succeed, but deploy will fail, because a virtualenv is not created on the deploy host, but the value of ansible_python_interpreter is still set\n\n\u003e\u003e As you can see deploy is successfull. Why, because bootstrap-servers set ansible_python_interpreter is set to auto_silent, that means if user explicitly not saying \"use this interpreter for bootstrap\" ..auto_silent is used. Auto silent is used because it\u0027s on the CLI as -e ansible_python_interpreter\u003dauto_silent. But then when deploy is running, there is no extra_var defined on the CLI. So, ansible_python_interpreter from group_vars is used.\n\nAnd how it is templated ? Well, if virtualenv is defined, ansible python interpreter is set to virtualenv (as bootstrap created it during his run), and if virtualenv is not defined ...it will take discovered python. If first nor second doens\u0027t exist..again it is auto_silent. Elegant. \n\nBTW, in my testing stack i am using separate deploy host without problem. Another example you can see in octavia-certificates, that CLI command is using interpreter where kolla-ansible CLI was executed (as there is proper cryptography).",
+      "parentUuid": "8c0e078f_0eaa8bcf",
+      "revId": "6618ab76fac67e69a7a4f717a207e0cc5c2d28bd",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "82911401_a04c5540",
