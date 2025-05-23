@@ -98,6 +98,11 @@
         # and since we don't need isolated networks here, use host networking
         network_mode: host
   tasks:
+    - name: KEVKO
+      debug:
+        var: item
+      with_items: "{{ zuul['items'] }}"
+
     - name: Detect whether need build images
       set_fact:
         need_build_image: true
