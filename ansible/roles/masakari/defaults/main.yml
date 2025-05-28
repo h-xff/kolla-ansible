@@ -7,6 +7,7 @@ masakari_services:
     image: "{{ masakari_api_image_full }}"
     volumes: "{{ masakari_api_default_volumes + masakari_api_extra_volumes }}"
     dimensions: "{{ masakari_api_dimensions }}"
+    wsgi: "masakari.wsgi.api:application"
     haproxy:
       masakari_api:
         enabled: "{{ enable_masakari }}"
@@ -189,3 +190,8 @@ libvirt_sasl_authname: "nova"
 # List of enabled libvirt SASL authentication mechanisms.
 libvirt_sasl_mech_list:
   - "{{ 'SCRAM-SHA-256' if libvirt_tls | bool else 'DIGEST-MD5' }}"
+
+############
+# WSGI
+############
+masakari_wsgi_provider: "uwsgi"
