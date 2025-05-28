@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MAX_DURATION="${1:-600}"
+MAINTENANCE_NODE="rabbit@${2}"
+INTERVAL=5
+START_TIME=$(date +%s)
+
+RABBITMQ_USER="{{ rabbitmq_user }}"
+RABBITMQ_PASS="{{ rabbitmq_password }}"
+API_URL="http://{{ kolla_internal_vip_address }}:{{ rabbitmq_management_port }}/api/queues"
+
+while true; do
+    leader_count=$(curl -s -u "$RABBITMQ_USER:$RABBITMQ_PASS" "$API_URL" | sed -e 's/curl.*//g' \
+        | jq --arg NODE "$MAINTENANCE_NODE" '[.[] | select(.type == "quorum") | .leader | select(. == $NODE)] | length')
+
+    total=$(curl -s -u "$RABBITMQ_USER:$RABBITMQ_PASS" "$API_URL" | sed -e 's/curl.*//g' \
+        | jq '[.[] | select(.type == "quorum")] | length')
+
+    echo "RabbitMQ node: ${MAINTENANCE_NODE}"
+    echo "Total quorum queues checked: ${total}"
+    echo "Queues led by this host: ${leader_count}"
+
+    if [[ "${leader_count}" -gt 0 ]]; then
+        echo "Host ${MAINTENANCE_NODE} is currently a leader for some quorum queues. Drain is required."
+        echo ""
+    else
+        echo "Drained was successful. Host ${MAINTENANCE_NODE} does not hold leadership for any quorum queue."
+
+        now=$(date +%s)
+        elapsed=$((now - START_TIME))
+        echo "Elapsed time: ${elapsed} seconds"
+
+        exit 0
+    fi
+
+    now=$(date +%s)
+    elapsed=$((now - START_TIME))
+    if [ "${elapsed}" -ge "${MAX_DURATION}" ]; then
+        echo "Timeout reached: draining did not complete within ${MAX_DURATION} seconds."
+        exit 1
+    fi
+
+    sleep "${INTERVAL}"
+done
