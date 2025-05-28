@@ -7,6 +7,16 @@
     name: "rabbitmq"
   register: container_info
 
+# TODO(kevko): This can be removed after images will have the script burned inside
+- name: Copy check-if-drained script into rabbitmq container
+  vars:
+    service_name: "rabbitmq"
+    service: "{{ rabbitmq_services[service_name] }}"
+  become: true
+  command: "{{ kolla_container_engine }} cp {{ service.container_name }}:{{ node_config_directory }}/{{ project_name }}/check-if-drained.sh /usr/local/bin/check-if-drained"
+  when:
+    - container_info.containers | length > 0
+
 - name: Put RabbitMQ node into maintenance mode if in cluster
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
@@ -25,6 +35,19 @@
   when:
     - container_info.containers | length > 0
     - groups['rabbitmq'] | length == 1
+
+- name: Check if RabbitMQ node is drained
+  command: "{{ kolla_container_engine }} exec rabbitmq /usr/local/bin/check-if-drained {{ rabbitmq_drain_timeout }}"
+  become: true
+  when:
+    - container_info.containers | length > 0
+    - "'rabbitmq' in groups"
+    - groups['rabbitmq'] | length > 1
+  register: rabbitmq_check
+
+- name: Print RabbitMQ drain output
+  debug:
+    var: rabbitmq_check.stdout_lines
 
 - name: Restart rabbitmq container
   vars:

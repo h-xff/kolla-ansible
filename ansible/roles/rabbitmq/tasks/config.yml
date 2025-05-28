@@ -104,3 +104,11 @@
 - include_tasks: copy-certs.yml
   when:
     - rabbitmq_copy_certs
+
+- name: Copying over check-if-drained script
+  template:
+    src: "rabbitmq-check-if-drained.sh.j2"
+    dest: "{{ node_config_directory }}/{{ project_name }}/check-if-drained.sh"
+    mode: "0755"
+  become: true
+  with_dict: "{{ rabbitmq_services | select_services_enabled_and_mapped_to_host }}"
