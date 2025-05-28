@@ -12,7 +12,7 @@
     container_engine: "{{ kolla_container_engine }}"
     module_name: "community.rabbitmq.rabbitmq_upgrade"
     module_args:
-      action: "drain"
+      action: "{{ 'drain' if (play_hosts | length > 1) else 'stop' }}"
     user: root
   become: true
   when: container_info.containers | length > 0
