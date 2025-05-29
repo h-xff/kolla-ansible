@@ -95,9 +95,17 @@ mysql_servers:
 {% endif %}
 {% endfor %}
 {% endfor %}
+{% set ns = namespace(galera_needed=false) %}
+{% for shard in mariadb_shards_info.shards.values() %}
+  {% if shard.hosts | length > 1 %}
+    {% set ns.galera_needed = true %}
+  {% endif %}
+{% endfor %}
+{% if ns.galera_needed | bool %}
 
 mysql_galera_hostgroups:
 {% for shard_id, shard in mariadb_shards_info.shards.items() %}
+{% if shard.hosts | length != 1 %}
 {% set WRITER_GROUP = shard_id | int * 10 %}
 {% set BACKUP_WRITER_GROUP = WRITER_GROUP | int + 1 %}
 {% set READER_GROUP = BACKUP_WRITER_GROUP | int + 1 %}
@@ -108,6 +116,12 @@ mysql_galera_hostgroups:
     offline_hostgroup: {{ OFFLINE_GROUP }}
     max_connections: {{ proxysql_backend_max_connections }}
     max_writers: 1
+{% if shard.hosts | length == 1 %}
+    writer_is_also_reader: 1
+{% else %}
     writer_is_also_reader: 0
+{% endif %}
     comment: "Galera cluster for shard {{ shard_id }}"
+{% endif %}
 {% endfor %}
+{% endif %}
