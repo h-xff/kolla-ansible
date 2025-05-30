@@ -123,9 +123,25 @@ function test_octavia {
     openstack server delete --wait lb_member
 }
 
+function test_ovn_vpnaas {
+    . /etc/kolla/admin-openrc.sh
+    . ~/openstackclient-venv/bin/activate
+    echo "Testing OVN VPNaaS"
+
+    # Source VPN
+    . ../tools/init-vpn
+
+    setup
+
+    # TODO: tests here
+
+    cleanup
+}
+
 function test_ovn_logged {
     test_ovn
     test_octavia
+    test_ovn_vpnaas
 }
 
 function test_ovn_setup {
