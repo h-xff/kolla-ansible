@@ -1,4 +1,32 @@
 ---
+- name: Drain the node
+  ansible.builtin.uri:
+    url: "http://{{ kolla_internal_vip_address }}:{{ proxysql_prometheus_exporter_port }}/sync/set-backend-status"
+    method: POST
+    url_username: "kolla-admin"
+    url_password: "ultimum"
+    force_basic_auth: yes
+    headers:
+      Content-Type: "application/json"
+    body:
+      hostname: "{{ api_interface_address }}"
+      hostgroup_id: "{{ mariadb_shard_id | int * 10 }}"
+      action: "OFFLINE_SOFT"
+      drain_timeout: "300"
+    body_format: json
+    timeout: 600
+    status_code: 200
+    return_content: yes
+  register: api_response
+  when:
+    - kolla_action in ['reconfigure', 'upgrade']
+
+- name: Log reply
+  debug:
+    var: api_response
+  when:
+    - kolla_action in ['reconfigure', 'upgrade']
+
 - name: Restart MariaDB container
   vars:
     service_name: "mariadb"
@@ -51,3 +79,31 @@
     - not mariadb_cluster_exists or
       (groups[mariadb_shard_group + '_port_alive_True'] is defined and
       inventory_hostname in groups[mariadb_shard_group + '_port_alive_True'])
+
+- name: Turn on the node
+  ansible.builtin.uri:
+    url: "http://{{ kolla_internal_vip_address }}:{{ proxysql_prometheus_exporter_port }}/sync/set-backend-status"
+    method: POST
+    url_username: "kolla-admin"
+    url_password: "ultimum"
+    force_basic_auth: yes
+    headers:
+      Content-Type: "application/json"
+    body:
+      hostname: "{{ api_interface_address }}"
+      hostgroup_id: "{{ mariadb_shard_id | int * 10 }}"
+      action: "ONLINE"
+      drain_timeout: "300"
+    body_format: json
+    timeout: 30
+    status_code: 200
+    return_content: yes
+  register: api_response
+  when:
+    - kolla_action in ['reconfigure', 'upgrade']
+
+- name: Log reply
+  debug:
+    var: api_response
+  when:
+    - kolla_action in ['reconfigure', 'upgrade']
