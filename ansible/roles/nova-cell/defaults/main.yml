@@ -158,7 +158,7 @@ nova_cell_database_admin_user: "{{ nova_cell_database_shard_root_user }}"
 nova_cell_database_admin_password: "{{ database_password }}"
 
 nova_cell_database_name: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else 'nova' }}"
-nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova{% endif %}"
+nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% elif nova_cell_name %}nova_{{ nova_cell_name }}{% else %}nova{% endif %}"
 nova_cell_database_password: '{{ nova_database_password }}'
 nova_cell_database_address: "{% if nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address }}{% endif %}"
 nova_cell_database_port: '{{ database_port }}'
@@ -186,10 +186,9 @@ nova_api_database_address: "{{ database_address | put_address_in_context('url') 
 #  - nova_cell_database_shard_id = nova_database_shard_id
 nova_cell_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_cell_database_shard_id | default(nova_database_shard_id) }}{% else %}{{ database_user }}{% endif %}"
 nova_cell_database_shard:
-  users:
-    - user: "{{ nova_cell_database_user }}"
-      password: "{{ nova_cell_database_password }}"
-  rules: "{% set rules = [] %}{% for host in groups['nova-conductor'] %}{{ rules.append({'schema': 'nova_' ~ hostvars[host]['nova_cell_name'] if hostvars[host]['nova_cell_name'] is defined else 'nova', 'shard_id': hostvars[host]['nova_cell_database_shard_id'] if (hostvars[host]['nova_cell_name'] is defined and hostvars[host]['nova_cell_database_shard_id'] is defined ) else nova_database_shard_id}) }}{% endfor %}{{ rules }}"
+  users: "{% set users = [] %}{% set seen = [] %}{% for host in (groups['nova'] + groups['compute']) %}{% set user = hostvars[host]['nova_cell_database_user'] if 'nova_cell_database_user' in hostvars[host] else ('nova_' ~ hostvars[host]['nova_cell_name'] if 'nova_cell_name' in hostvars[host] else 'nova') %}{% set shard = hostvars[host]['nova_cell_database_shard_id'] if 'nova_cell_database_shard_id' in hostvars[host] else nova_database_shard_id %}{% if user not in seen %}{{ seen.append(user) }}{{ users.append({'user': user, 'password': nova_cell_database_password, 'shard_id': shard}) }}{% endif %}{% endfor %}{{ users }}"
+  rules: "{% set rules = [] %}{% set seen = [] %}{% for host in (groups['nova'] + groups['compute']) %}{% set cell = hostvars[host]['nova_cell_name'] if hostvars[host]['nova_cell_name'] is defined else '' %}{% set schema = 'nova_' ~ cell if cell else 'nova' %}{% if schema not in seen %}{{ seen.append(schema) }}{{ rules.append({'schema': schema, 'shard_id': hostvars[host]['nova_cell_database_shard_id'] if hostvars[host]['nova_cell_database_shard_id'] is defined else nova_database_shard_id}) }}{% endif %}{% endfor %}{{ rules }}"
+
 
 ####################
 # RabbitMQ
