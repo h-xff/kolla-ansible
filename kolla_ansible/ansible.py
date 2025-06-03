@@ -55,8 +55,7 @@ def add_ansible_args(parser):
         "--extra-vars",
         metavar="EXTRA_VARS",
         action="append",
-        help="set additional variables as key=value or "
-        "YAML/JSON",
+        help="set additional variables as key=value or " "YAML/JSON",
     )
     parser.add_argument(
         "-i",
@@ -69,21 +68,18 @@ def add_ansible_args(parser):
         "-l",
         "--limit",
         metavar="SUBSET",
-        help="further limit selected hosts to an additional "
-        "pattern",
+        help="further limit selected hosts to an additional " "pattern",
     )
     parser.add_argument(
         "--skip-tags",
         metavar="TAGS",
-        help="only run plays and tasks whose tags do not "
-        "match these values",
+        help="only run plays and tasks whose tags do not " "match these values",
     )
     parser.add_argument(
         "-t",
         "--tags",
         metavar="TAGS",
-        help="only run plays and tasks tagged with these "
-        "values",
+        help="only run plays and tasks tagged with these " "values",
     )
     parser.add_argument(
         "-lt",
@@ -93,19 +89,19 @@ def add_ansible_args(parser):
         "note this has no affect on kolla-ansible.",
     )
     parser.add_argument(
-        "-p", "--playbook",
+        "-p",
+        "--playbook",
         metavar="PLAYBOOKS",
         action="append",
-        help="Specify custom playbooks for kolla ansible "
-        "to use"
+        help="Specify custom playbooks for kolla ansible " "to use",
     ),
     parser.add_argument(
         "--vault-id",
         metavar="VAULT_IDS",
         action="append",
         help="the vault identity to use. "
-             "This argument may be specified multiple times.",
-        default=[]
+        "This argument may be specified multiple times.",
+        default=[],
     ),
     parser.add_argument(
         "--vault-password-file",
@@ -113,14 +109,14 @@ def add_ansible_args(parser):
         metavar="VAULT_PASSWORD_FILES",
         action="append",
         help="vault password file",
-        default=[]
+        default=[],
     ),
     parser.add_argument(
         "-J",
         "--ask-vault-password",
         "--ask-vault-pass",
         action="store_true",
-        help="ask for vault password"
+        help="ask for vault password",
     )
 
 
@@ -137,7 +133,7 @@ def add_kolla_ansible_args(parser):
     parser.add_argument(
         "--passwords",
         dest="kolla_passwords",
-        help="Path to the kolla ansible passwords file"
+        help="Path to the kolla ansible passwords file",
     )
 
 
@@ -147,15 +143,14 @@ def _get_inventory_paths(parsed_args) -> List[str]:
         return parsed_args.inventory
 
     default_inventory = os.path.join(
-        os.path.abspath(parsed_args.kolla_config_path),
-        "ansible", "inventory", "all-in-one")
+        os.path.abspath(parsed_args.kolla_config_path), "inventory", "all-in-one"
+    )
     return [default_inventory]
 
 
 def _validate_args(parsed_args, playbooks: list) -> None:
     """Validate Kolla Ansible arguments."""
-    result = utils.is_readable_dir(
-        os.path.abspath(parsed_args.kolla_config_path))
+    result = utils.is_readable_dir(os.path.abspath(parsed_args.kolla_config_path))
     if not result["result"]:
         LOG.error(
             "Kolla Ansible configuration path %s is invalid: %s",
@@ -174,8 +169,7 @@ def _validate_args(parsed_args, playbooks: list) -> None:
             result_f = utils.is_readable_file(inventory)
             if not result_f["result"]:
                 LOG.error(
-                    "Kolla inventory %s is invalid: %s",
-                    inventory, result["message"]
+                    "Kolla inventory %s is invalid: %s", inventory, result["message"]
                 )
                 sys.exit(1)
 
@@ -183,8 +177,7 @@ def _validate_args(parsed_args, playbooks: list) -> None:
         result = utils.is_readable_file(playbook)
         if not result["result"]:
             LOG.error(
-                "Kolla Ansible playbook %s is invalid: %s",
-                playbook, result["message"]
+                "Kolla Ansible playbook %s is invalid: %s", playbook, result["message"]
             )
             sys.exit(1)
 
@@ -192,18 +185,26 @@ def _validate_args(parsed_args, playbooks: list) -> None:
         passwd_file = parsed_args.kolla_passwords
     else:
         passwd_file = os.path.join(
-            os.path.abspath(parsed_args.kolla_config_path), "passwords.yml")
+            os.path.abspath(parsed_args.kolla_config_path), "passwords.yml"
+        )
     result = utils.is_readable_file(passwd_file)
     if not result["result"]:
-        LOG.error("Kolla Ansible passwords file %s is invalid: %s",
-                  passwd_file, result["message"])
+        LOG.error(
+            "Kolla Ansible passwords file %s is invalid: %s",
+            passwd_file,
+            result["message"],
+        )
 
-    globals_file = os.path.join(os.path.abspath(
-        os.path.abspath(parsed_args.kolla_config_path)), "globals.yml")
+    globals_file = os.path.join(
+        os.path.abspath(os.path.abspath(parsed_args.kolla_config_path)), "globals.yml"
+    )
     result = utils.is_readable_file(globals_file)
     if not result["result"]:
-        LOG.error("Kolla ansible globals file %s is invalid %s",
-                  globals_file, result["message"])
+        LOG.error(
+            "Kolla ansible globals file %s is invalid %s",
+            globals_file,
+            result["message"],
+        )
 
 
 def _get_vars_files(config_path: os.path) -> List[str]:
@@ -229,10 +230,9 @@ def _get_vars_files(config_path: os.path) -> List[str]:
     return sorted(vars_files)
 
 
-def build_args(parsed_args,
-               playbooks: list,
-               extra_vars: dict = {},
-               verbose_level: int = None) -> Tuple[str, List[str]]:
+def build_args(
+    parsed_args, playbooks: list, extra_vars: dict = {}, verbose_level: int = None
+) -> Tuple[str, List[str]]:
     """Build arguments required for running Ansible playbooks."""
     args = list()
     if verbose_level:
@@ -242,20 +242,23 @@ def build_args(parsed_args,
     inventories = _get_inventory_paths(parsed_args)
     for inventory in inventories:
         args += ["--inventory", inventory]
-    args += ["-e", "@%s" % os.path.join(
-        os.path.abspath(parsed_args.kolla_config_path),
-        "globals.yml")]
-    args += ["-e", "@%s" % os.path.join(
-        os.path.abspath(parsed_args.kolla_config_path),
-        "passwords.yml")]
+    args += [
+        "-e",
+        "@%s"
+        % os.path.join(os.path.abspath(parsed_args.kolla_config_path), "globals.yml"),
+    ]
+    args += [
+        "-e",
+        "@%s"
+        % os.path.join(os.path.abspath(parsed_args.kolla_config_path), "passwords.yml"),
+    ]
     for vault_id in parsed_args.vault_id:
         args += ["--vault-id", vault_id]
     for vault_pass_file in parsed_args.vault_password_file:
         args += ["--vault-password-file", vault_pass_file]
     if parsed_args.ask_vault_password:
         args += ["--ask-vault-password"]
-    vars_files = _get_vars_files(
-        os.path.abspath(parsed_args.kolla_config_path))
+    vars_files = _get_vars_files(os.path.abspath(parsed_args.kolla_config_path))
     for vars_file in vars_files:
         args += ["-e", "@%s" % vars_file]
     if parsed_args.extra_vars:
@@ -264,8 +267,7 @@ def build_args(parsed_args,
     if extra_vars:
         for extra_var_name, extra_var_value in extra_vars.items():
             args += ["-e", "%s=%s" % (extra_var_name, extra_var_value)]
-    args += ["-e", "CONFIG_DIR=%s" %
-             os.path.abspath(parsed_args.kolla_config_path)]
+    args += ["-e", "CONFIG_DIR=%s" % os.path.abspath(parsed_args.kolla_config_path)]
     if parsed_args.become:
         args += ["--become"]
     if parsed_args.check:
@@ -282,8 +284,13 @@ def build_args(parsed_args,
     return ("ansible-playbook", args)
 
 
-def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
-                  quiet: bool = False, verbose_level: int = 0) -> None:
+def run_playbooks(
+    parsed_args,
+    playbooks: list,
+    extra_vars: dict = {},
+    quiet: bool = False,
+    verbose_level: int = 0,
+) -> None:
     """Run a Kolla Ansible playbook."""
     LOG.debug("Parsed arguments: %s" % parsed_args)
     _validate_args(parsed_args, playbooks)
@@ -298,8 +305,7 @@ def run_playbooks(parsed_args, playbooks: list, extra_vars: dict = {},
         utils.run_command(executable, args, quiet=quiet)
     except subprocess.CalledProcessError as e:
         LOG.error(
-            "Kolla Ansible playbook(s) %s exited %d", ", ".join(
-                playbooks), e.returncode
+            "Kolla Ansible playbook(s) %s exited %d", ", ".join(playbooks), e.returncode
         )
         sys.exit(e.returncode)
 

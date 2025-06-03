@@ -104,28 +104,22 @@ Install Kolla-ansible
 
       pip install ./kolla-ansible
 
-#. Create the ``/etc/kolla`` directory.
-
-   .. code-block:: console
-
-      sudo mkdir -p /etc/kolla
-      sudo chown $USER:$USER /etc/kolla
-
 #. Copy the configuration files to ``/etc/kolla`` directory.
    ``kolla-ansible`` holds the configuration files (``globals.yml`` and
    ``passwords.yml``) in ``etc/kolla``.
 
    .. code-block:: console
 
-      cp -r kolla-ansible/etc/kolla/* /etc/kolla
+      sudo cp -r kolla-ansible/etc/kolla /etc/kolla
+      sudo chown -R $USER:$USER /etc/kolla
 
-#. Copy the inventory files to the current directory. ``kolla-ansible`` holds
+#. Copy the inventory files to ``/etc/kolla`` directory. ``kolla-ansible`` holds
    inventory files (``all-in-one`` and ``multinode``) in the
    ``ansible/inventory`` directory.
 
    .. code-block:: console
 
-      cp kolla-ansible/ansible/inventory/* .
+      cp -r kolla-ansible/ansible/inventory /etc/kolla
 
 Install Ansible Galaxy requirements
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -160,8 +154,7 @@ manually or by running random password generator:
 
 .. code-block:: console
 
-   cd kolla-ansible/tools
-   ./generate_passwords.py
+   kolla-genpwd
 
 Kolla globals.yml
 -----------------
@@ -204,6 +197,15 @@ There are a few options that are required to deploy Kolla Ansible:
 
   This way images built for aarch64 architecture will be used.
 
+* Container engine
+
+  Kolla Ansible supports both Docker and Podman container engines. The default
+  is Docker, but if you want to use Podman, you need to set the
+  ``kolla_container_engine`` variable in ``globals.yml``:
+
+  .. code-block:: console
+
+     kolla_container_engine: "podman"
 
 * Networking
 
@@ -291,20 +293,19 @@ accordingly.
 
   .. code-block:: console
 
-     cd kolla-ansible/tools
-     ./kolla-ansible bootstrap-servers -i ../../all-in-one
+     kolla-ansible bootstrap-servers
 
 #. Do pre-deployment checks for hosts:
 
   .. code-block:: console
 
-     kolla-ansible prechecks -i ../../all-in-one
+     kolla-ansible prechecks
 
 #. Finally proceed to actual OpenStack deployment:
 
   .. code-block:: console
 
-     kolla-ansible deploy -i ../../all-in-one
+     kolla-ansible deploy
 
 When this playbook finishes, OpenStack should be up, running and functional!
 If error occurs during execution, refer to
@@ -324,8 +325,7 @@ Using OpenStack
 
      .. code-block:: console
 
-        cd kolla-ansible/tools
-        ./kolla-ansible post-deploy
+        kolla-ansible post-deploy
 
    * The file will be generated in /etc/kolla/clouds.yaml, you can use it by
      copying it to /etc/openstack or ~/.config/openstack or setting
