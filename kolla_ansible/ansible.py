@@ -148,7 +148,7 @@ def _get_inventory_paths(parsed_args) -> List[str]:
 
     default_inventory = os.path.join(
         os.path.abspath(parsed_args.kolla_config_path),
-        "ansible", "inventory", "all-in-one")
+        "inventory", "all-in-one")
     return [default_inventory]
 
 
