@@ -19,7 +19,7 @@ fi
 # to be created.
 
 ARCH=$(uname -m)
-CIRROS_RELEASE=${CIRROS_RELEASE:-0.6.2}
+CIRROS_RELEASE=${CIRROS_RELEASE:-0.6.3}
 IMAGE_PATH=/opt/cache/files/
 IMAGE_URL=https://github.com/cirros-dev/cirros/releases/download/${CIRROS_RELEASE}/
 IMAGE=cirros-${CIRROS_RELEASE}-${ARCH}-disk.img
@@ -177,6 +177,9 @@ if ! $KOLLA_OPENSTACK_COMMAND flavor list | grep -q m1.tiny; then
     $KOLLA_OPENSTACK_COMMAND flavor create --id 4 --ram 8192 --disk 80 --vcpus 4 m1.large
     $KOLLA_OPENSTACK_COMMAND flavor create --id 5 --ram 16384 --disk 160 --vcpus 8 m1.xlarge
     $KOLLA_OPENSTACK_COMMAND flavor create --id 6 --ram 512 --disk 1 --vcpus 2 m2.tiny
+    # CI flavors
+    $KOLLA_OPENSTACK_COMMAND flavor create --id 7 --ram 256 --disk 1 --vcpus 1 c1.tiny
+    $KOLLA_OPENSTACK_COMMAND flavor create --id 8 --ram 256 --disk 1 --vcpus 2 c2.tiny
 fi
 
 cat << EOF
