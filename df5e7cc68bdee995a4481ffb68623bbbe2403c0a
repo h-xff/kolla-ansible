@@ -54,6 +54,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a2ebf5c8_99b039bb",
+        "filename": "ansible/roles/nova-cell/defaults/main.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-06-04T08:11:08Z",
+      "side": 1,
+      "message": "I\u0027ve already rewritten it to be simpler, and also adjusted it a bit so that it makes semantic sense based on the role.\n\nUnfortunately, querying vars directly from the host is necessary, because that\u0027s how the nova-cell role was originally written. I need to generate a dictionary for ProxySQL and its rules. The documentation should help you understand several variables.\n\nIn short, here\u0027s what the nova and nova-cell roles do in terms of rules:\nWe have 3 databases — nova_api, nova_cell0, and nova (which is the default unnamed cell).\n\nCurrently, the nova role generates:\n\nuser: nova-api, default hostgroup for him, \nrule: schemaname nova_api and destination group, user nova_api destination group\n\nThe nova-cell role generates:\nuser: nova, default hostgroup for him (same group as nova_api,nova_cell0 and default nova (unnamed) cell)\n\nOther cell users and groups (if groups and nova_cell_name are defined, as per the documentation) get added to the dictionary that is then provided to ProxySQL, which generates rules based on it.\n\nIn CI, we have a cells job for this purpose. It assumes one database with two nodes and another database with a single node — where one cell maps to one, and the other to the other.\n\nYou can check the inventory, globals, and individual nova.conf files and their database configs on the end after CI run. I know it\u0027s a bit complicated... But I tested it thoroughly in my testing setup from all angles, and I’ve been struggling with this few days :) So I hope you trust me a little.",
+      "parentUuid": "f4afc6c7_c3715746",
+      "revId": "df5e7cc68bdee995a4481ffb68623bbbe2403c0a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f3dd5c60_81d2b735",
         "filename": "releasenotes/notes/bug-2112339-3f67eefc7f0062cc.yaml",
         "patchSetId": 4
@@ -65,6 +83,24 @@
       "writtenOn": "2025-06-04T05:01:03Z",
       "side": 1,
       "message": "might be helpful to mention that this is for proxysql?",
+      "revId": "df5e7cc68bdee995a4481ffb68623bbbe2403c0a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96dac014_6980de81",
+        "filename": "releasenotes/notes/bug-2112339-3f67eefc7f0062cc.yaml",
+        "patchSetId": 4
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-06-04T08:11:08Z",
+      "side": 1,
+      "message": "Ack",
+      "parentUuid": "f3dd5c60_81d2b735",
       "revId": "df5e7cc68bdee995a4481ffb68623bbbe2403c0a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
