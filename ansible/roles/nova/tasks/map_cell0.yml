@@ -9,7 +9,7 @@
         action: "start_container"
         command: bash -c 'sudo -E kolla_set_configs && nova-manage cell_v2 map_cell0 --database_connection {{ nova_cell0_connection }}'
         common_options: "{{ docker_common_options }}"
-        detach: False
+        detach: false
         image: "{{ nova_api.image }}"
         labels:
           BOOTSTRAP:
@@ -45,7 +45,7 @@
           --database_connection {{ nova_cell0_connection }}
           --transport-url {{ nova_cell0_transport_url }}'
         common_options: "{{ docker_common_options }}"
-        detach: False
+        detach: false
         image: "{{ nova_api.image }}"
         labels:
           BOOTSTRAP:
@@ -60,7 +60,7 @@
       when:
         - nova_cell_settings | length > 0
         - nova_cell_settings.cell_database != nova_cell0_connection
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[nova_api.group][0] }}"
 
 - include_tasks: bootstrap_service.yml

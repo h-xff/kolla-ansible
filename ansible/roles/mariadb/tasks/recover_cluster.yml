@@ -11,7 +11,7 @@
   delegate_to: localhost
   connection: local
   changed_when: false
-  check_mode: no
+  check_mode: false
   run_once: true
   with_fileglob: "/tmp/kolla_mariadb_recover_inventory_name_*"
 
@@ -59,7 +59,7 @@
         path: /tmp/mariadb_tmp.log
         state: absent
       changed_when: false
-      check_mode: no
+      check_mode: false
 
     - name: Registering MariaDB seqno variable
       set_fact:
@@ -102,7 +102,7 @@
 - name: Set grastate.dat file from MariaDB container in bootstrap host
   become: true
   lineinfile:
-    create: yes
+    create: true
     dest: "{{ container_engine_volumes_path }}/mariadb/_data/grastate.dat"
     regexp: 'safe_to_bootstrap:(.*)$'
     line: 'safe_to_bootstrap: 1'
@@ -147,7 +147,7 @@
 - name: Set first MariaDB container as primary
   become: true
   shell: "{{ kolla_container_engine }} exec {{ mariadb_service.container_name }} mariadb -uroot -p{{ database_password }} -e \"SET GLOBAL wsrep_provider_options='pc.bootstrap=yes';\""
-  no_log: True
+  no_log: true
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname

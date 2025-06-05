@@ -31,7 +31,7 @@ neutron_services:
     container_name: "neutron_openvswitch_agent"
     image: "{{ neutron_openvswitch_agent_image_full }}"
     enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
-    privileged: True
+    privileged: true
     environment:
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
@@ -54,7 +54,7 @@ neutron_services:
   neutron-linuxbridge-agent:
     container_name: "neutron_linuxbridge_agent"
     image: "{{ neutron_linuxbridge_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ neutron_plugin_agent == 'linuxbridge' }}"
     environment:
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
@@ -73,7 +73,7 @@ neutron_services:
     cgroupns_mode: "{{ 'host' if neutron_agents_wrappers | bool else 'private' }}"
     container_name: "neutron_dhcp_agent"
     image: "{{ neutron_dhcp_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ neutron_plugin_agent not in ['ovn', 'vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp'] or neutron_ovn_dhcp_agent | bool }}"
     group: "neutron-dhcp-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-dhcp-agent'] }}"
@@ -89,7 +89,7 @@ neutron_services:
     cgroupns_mode: "{{ 'host' if neutron_agents_wrappers | bool else 'private' }}"
     container_name: "neutron_l3_agent"
     image: "{{ neutron_l3_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ neutron_plugin_agent not in ['ovn', 'vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp', 'vmware_dvs'] }}"
     environment:
       KOLLA_IMAGE: "{{ neutron_l3_agent_image_full }}"
@@ -109,7 +109,7 @@ neutron_services:
   neutron-sriov-agent:
     container_name: "neutron_sriov_agent"
     image: "{{ neutron_sriov_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ enable_neutron_sriov | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp'] }}"
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_sriov_agent_default_volumes + neutron_sriov_agent_extra_volumes }}"
@@ -125,7 +125,7 @@ neutron_services:
   neutron-eswitchd:
     container_name: "neutron_eswitchd"
     image: "{{ neutron_eswitchd_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ enable_neutron_mlnx | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp'] }}"
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_eswitchd_default_volumes + neutron_eswitchd_extra_volumes }}"
@@ -133,7 +133,7 @@ neutron_services:
   neutron-metadata-agent:
     container_name: "neutron_metadata_agent"
     image: "{{ neutron_metadata_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ neutron_plugin_agent not in ['ovn', 'vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp'] }}"
     host_in_groups: >-
       {{
@@ -146,7 +146,7 @@ neutron_services:
   neutron-ovn-metadata-agent:
     container_name: "neutron_ovn_metadata_agent"
     image: "{{ neutron_ovn_metadata_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ neutron_plugin_agent == 'ovn' }}"
     host_in_groups: "{{ inventory_hostname in groups['neutron-ovn-metadata-agent'] }}"
     volumes: "{{ neutron_ovn_metadata_agent_default_volumes + neutron_ovn_metadata_agent_extra_volumes }}"
@@ -155,7 +155,7 @@ neutron_services:
   neutron-bgp-dragent:
     container_name: "neutron_bgp_dragent"
     image: "{{ neutron_bgp_dragent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ enable_neutron_bgp_dragent | bool and neutron_plugin_agent not in ['vmware_nsxv', 'vmware_nsxv3', 'vmware_nsxp', 'vmware_dvs'] }}"
     group: "neutron-bgp-dragent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-bgp-dragent'] }}"
@@ -165,7 +165,7 @@ neutron_services:
   neutron-infoblox-ipam-agent:
     container_name: "neutron_infoblox_ipam_agent"
     image: "{{ neutron_infoblox_ipam_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ enable_neutron_infoblox_ipam_agent | bool }}"
     group: "neutron-infoblox-ipam-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-infoblox-ipam-agent'] }}"
@@ -174,7 +174,7 @@ neutron_services:
   neutron-metering-agent:
     container_name: "neutron_metering_agent"
     image: "{{ neutron_metering_agent_image_full }}"
-    privileged: True
+    privileged: true
     enabled: "{{ enable_neutron_metering | bool }}"
     group: "neutron-metering-agent"
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
@@ -183,7 +183,7 @@ neutron_services:
   ironic-neutron-agent:
     container_name: "ironic_neutron_agent"
     image: "{{ ironic_neutron_agent_image_full }}"
-    privileged: False
+    privileged: false
     enabled: "{{ enable_ironic_neutron_agent | bool }}"
     group: "ironic-neutron-agent"
     host_in_groups: "{{ inventory_hostname in groups['ironic-neutron-agent'] }}"
@@ -841,7 +841,7 @@ neutron_l3_agent_extensions: "{{ l3_agent_extensions | selectattr('enabled', 'eq
 ####################
 vmware_nsxv_user: "nsx_manager_user"
 vmware_nsxv_manager_uri: "https://127.0.0.1"
-vmware_nsxv_insecure: "True"
+vmware_nsxv_insecure: "true"
 vmware_nsxv_cluster_moid: "TestCluster"
 vmware_nsxv_datacenter_moid: "TestDataCeter"
 vmware_nsxv_resource_pool_id: "TestRSGroup"
@@ -873,7 +873,7 @@ vmware_nsxp_metadata_proxy: "metadata proxy uuid or name"
 vmware_nsxp_dhcp_profile: "dhcp service uuid or name"
 vmware_nsxp_native_dhcp_metadata: "true"
 vmware_nsxp_api_user: "admin"
-vmware_nsxp_insecure: "True"
+vmware_nsxp_insecure: "true"
 vmware_nsxp_api_managers: "127.0.0.1"
 vmware_nsxp_default_tier0_router: "tier0 router uuid or name"
 vmware_nsxp_default_vlan_tz: "vlan TZ uuid or name"
@@ -885,7 +885,7 @@ vmware_nsxp_default_overlay_tz: "overlay TZ uuid or name"
 vmware_dvs_host_ip: "192.168.1.1"
 vmware_dvs_host_port: "443"
 vmware_dvs_host_username: "admin"
-vmware_dvs_insecure: "True"
+vmware_dvs_insecure: "true"
 vmware_dvs_dvs_name: "VDS-1"
 vmware_dvs_dhcp_override_mac: ""
 

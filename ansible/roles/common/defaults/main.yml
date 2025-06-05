@@ -12,19 +12,19 @@ common_services:
   kolla-toolbox:
     container_name: kolla_toolbox
     group: kolla-toolbox
-    enabled: True
+    enabled: true
     image: "{{ kolla_toolbox_image_full }}"
     environment:
       ANSIBLE_NOCOLOR: "1"
       ANSIBLE_LIBRARY: "/usr/share/ansible"
       REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
-    privileged: True
+    privileged: true
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ kolla_toolbox_dimensions }}"
   cron:
     container_name: cron
     group: cron
-    enabled: True
+    enabled: true
     image: "{{ cron_image_full }}"
     environment:
       KOLLA_LOGROTATE_SCHEDULE: "{{ cron_logrotate_schedule }}"

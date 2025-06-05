@@ -43,8 +43,8 @@
     name: "keepalived"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
   listen:
     - Restart keepalived container
 
@@ -61,8 +61,8 @@
     name: "haproxy"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
   listen:
     - Restart haproxy container
     - Restart keepalived container
@@ -77,8 +77,8 @@
     name: "proxysql"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
   listen:
     # NOTE(kevko): We need the following "Restart haproxy container" as
     # there is nothing to trigger "Restart proxysql container" when
@@ -97,14 +97,14 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
     - service.enabled | bool
   listen:
     - Restart haproxy container
@@ -128,14 +128,14 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
     - service.enabled | bool
   listen:
     # NOTE(kevko): We need the following "Restart haproxy container" as
@@ -163,13 +163,13 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_False is defined
-    - inventory_hostname in groups.kolla_ha_is_master_False
+    - groups.kolla_ha_is_master_false is defined
+    - inventory_hostname in groups.kolla_ha_is_master_false
     - service.enabled | bool
   listen:
     - Restart keepalived container
@@ -188,8 +188,8 @@
     name: "haproxy"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
   listen:
     - Restart haproxy container
     - Restart keepalived container
@@ -203,8 +203,8 @@
     ignore_missing: true
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
   listen:
     - Restart proxysql container
     - Restart keepalived container
@@ -218,8 +218,8 @@
     ignore_missing: true
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
   listen:
     - Restart keepalived container
 
@@ -233,14 +233,14 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
     - service.enabled | bool
   listen:
     - Restart haproxy container
@@ -263,14 +263,14 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
     - service.enabled | bool
   listen:
     - Restart proxysql container
@@ -293,13 +293,13 @@
     common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
     image: "{{ service.image }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
   when:
     - kolla_action != "config"
-    - groups.kolla_ha_is_master_True is defined
-    - inventory_hostname in groups.kolla_ha_is_master_True
+    - groups.kolla_ha_is_master_true is defined
+    - inventory_hostname in groups.kolla_ha_is_master_true
     - service.enabled | bool
   listen:
     - Restart keepalived container
