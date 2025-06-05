@@ -1,4 +1,13 @@
 ---
+# TODO(mnasiadka): Remove this task after Gazpacho release
+- name: Remove ironic-inspector
+  become: true
+  kolla_container:
+    action: "stop_and_remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_inspector"
+    ignore_missing: true
+
 - name: Wait for Ironic nodes not to wait
   become: true
   command: >
