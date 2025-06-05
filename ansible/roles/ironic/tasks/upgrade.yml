@@ -1,6 +1,29 @@
 ---
+# TODO(mnasiadka): Remove this task after Gazpacho release
+- name: Remove ironic-inspector
+  become: true
+  kolla_container:
+    action: "stop_and_remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "ironic_inspector"
+    ignore_missing: true
+
+- name: Get Ironic API container facts
+  become: true
+  vars:
+    container_name: "{{ ironic_services['ironic-api'].container_name }}"
+  kolla_container_facts:
+    action: get_containers
+    container_engine: "{{ kolla_container_engine }}"
+    name:
+      - "{{ container_name }}"
+  check_mode: false
+  register: container_facts
+
 - name: Wait for Ironic nodes not to wait
   become: true
+  vars:
+    container_name: "{{ ironic_services['ironic-api'].container_name }}"
   command: >
     {{ kolla_container_engine }} exec kolla_toolbox openstack
     --os-interface {{ openstack_interface }}
@@ -25,7 +48,9 @@
        select('search', '\\bwait\\b') |
        length) == 0
   run_once: true
-  when: not ironic_upgrade_skip_wait_check | bool
+  when:
+    - not ironic_upgrade_skip_wait_check | bool
+    - container_facts.containers[container_name] is defined
 
 - include_tasks: rolling_upgrade.yml
   when: ironic_enable_rolling_upgrade | bool
