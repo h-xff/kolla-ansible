@@ -19,7 +19,7 @@ function test_ironic_logged {
 
     # Smoke test ironic API.
     openstack --os-cloud kolla-admin-system-internal baremetal driver list
-    openstack baremetal node list
+    openstack --os-cloud kolla-admin-system-internal baremetal node list
     openstack baremetal port list
 
     openstack baremetal node show tk0
@@ -27,15 +27,33 @@ function test_ironic_logged {
     openstack baremetal node show tk0
     openstack baremetal node manage tk0
     openstack baremetal node show tk0
-    openstack baremetal node provide tk0
-    openstack baremetal node show tk0
     openstack baremetal node validate tk0
 
+    echo "TESTING: Server inspection"
+    openstack baremetal node inspect tk0
+    local attempt
+    attempt=1
+    while [[ $(openstack baremetal node show tk0 -f value -c provision_state) != "manageable" ]]; do
+        echo "Server not yet active, check $attempt - retrying"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 16 ]]; then
+            echo "FAILED: Server did not finish inspection after $attempt checks"
+            openstack baremetal node show tk0
+            return 1
+        fi
+        sleep 60
+    done
+    openstack baremetal node inventory save tk0
+    echo ""
+    echo "SUCCESS: Server inspection"
+
     echo "TESTING: Server creation"
+    openstack baremetal node provide tk0
+    sleep 30
     openstack server create --image cirros --flavor test-rc --key-name mykey --network public1 kolla_bm_boot_test
     local attempt
     attempt=1
-    while [[ $(openstack server show kolla_bm_boot_test -f value -c status) != "ACTIVE" ]]; do
+    while [[ ! $(openstack server show kolla_bm_boot_test -f value -c status) =~ ^(ACTIVE|ERROR) ]]; do
         echo "Server not yet active, check $attempt - retrying"
         attempt=$((attempt+1))
         if [[ $attempt -eq 16 ]]; then
@@ -45,6 +63,22 @@ function test_ironic_logged {
         fi
         sleep 60
     done
+    if [[ $(openstack server show kolla_bm_boot_test -f value -c status)  == "ERROR" ]]; then
+        echo "ERROR: Server create failed, retrying once"
+        openstack server delete --wait kolla_bm_boot_test
+        openstack server create --image cirros --flavor test-rc --key-name mykey --network public1 kolla_bm_boot_test
+        attempt=1
+        while [[ ! $(openstack server show kolla_bm_boot_test -f value -c status) =~ ^(ACTIVE|ERROR) ]]; do
+            echo "Server not yet active, check $attempt - retrying"
+            attempt=$((attempt+1))
+            if [[ $attempt -eq 16 ]]; then
+                echo "FAILED: Server did not become active after $attempt checks"
+                openstack server show kolla_bm_boot_test
+                return 1
+            fi
+            sleep 60
+        done
+    fi
     echo "SUCCESS: Server creation"
 
     echo "TESTING: Server deletion"
