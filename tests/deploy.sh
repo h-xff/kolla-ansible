@@ -69,6 +69,11 @@ function deploy {
     kolla-ansible deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/post-deploy
 
+    # Memory usage after deploy
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "{% raw %}docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'{% endraw %};" -b -vvv &> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "top -b -n 1" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "free -m" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
+
     if [[ $HAS_UPGRADE == 'no' ]]; then
         kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
         #TODO(r-krcek) check can be moved out of the if statement in the flamingo cycle
