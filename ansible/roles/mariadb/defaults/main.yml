@@ -84,7 +84,16 @@ mariadb_backup_host: "{{ groups[mariadb_shard_group][0] }}"
 mariadb_backup_database_schema: "mysql"
 mariadb_backup_database_user: "{{ mariadb_shard_backup_user_prefix }}{{ mariadb_shard_id | string }}"
 mariadb_backup_type: "full"
+<<<<<<< PATCH SET (99968a ansible-lint: Fix yaml[truthy])
+mariadb_backup_possible: "{{ mariadb_loadbalancer != 'haproxy' or inventory_hostname in mariadb_default_database_shard_hosts }}"
+
+####################
+# Clustercheck
+####################
+enable_mariadb_clustercheck: "{{ 'true' if mariadb_loadbalancer == 'haproxy' else 'false' }}"
+=======
 mariadb_backup_possible: "{{ inventory_hostname in mariadb_default_database_shard_hosts }}"
+>>>>>>> BASE      (a128b4 CI: ansible-lint: Move exclude paths to .ansible-lint)
 
 ####################
 # Sharding

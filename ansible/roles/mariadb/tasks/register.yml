@@ -49,8 +49,13 @@
       name: "{{ mariadb_backup_database_user }}"
       password: "{{ mariadb_backup_database_password }}"
       host: "%"
+<<<<<<< PATCH SET (99968a ansible-lint: Fix yaml[truthy])
+      priv: "*.*:CREATE TABLESPACE,RELOAD,PROCESS,SUPER,LOCK TABLES,BINLOG MONITOR/{{ mariadb_backup_database_schema }}.mariadb_backup_history:CREATE"
+      append_privs: true
+=======
       priv: "*.*:RELOAD,PROCESS,LOCK TABLES,BINLOG MONITOR/{{ mariadb_backup_database_schema }}.mariadb_backup_history:CREATE,ALTER,INSERT"
       append_privs: True
+>>>>>>> BASE      (a128b4 CI: ansible-lint: Move exclude paths to .ansible-lint)
   when:
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host
@@ -70,7 +75,7 @@
       password: "{{ mariadb_backup_database_password }}"
       host: "%"
       priv: "{{ mariadb_backup_database_schema }}.*:CREATE,INSERT,SELECT"
-      append_privs: True
+      append_privs: true
   when:
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host

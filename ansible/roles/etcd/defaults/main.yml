@@ -46,7 +46,7 @@ etcd_bootstrap_service_environment:
   ETCD_INITIAL_CLUSTER_STATE: "existing"
   ETCD_INITIAL_ADVERTISE_PEER_URLS: "{{ etcd_peer_internal_endpoint }}"
   ETCD_INITIAL_CLUSTER_TOKEN: "{{ etcd_cluster_token }}"
-  ETCD_INITIAL_CLUSTER: "{% for host in groups['etcd_had_volume_True'] %}{{ hostvars[host].ansible_facts.hostname }}={{ etcd_protocol }}://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_peer_port }},{% endfor %}{{ ansible_facts.hostname }}={{ etcd_protocol }}://{{ 'api' | kolla_address(inventory_hostname) | put_address_in_context('url') }}:{{ etcd_peer_port }}"
+  ETCD_INITIAL_CLUSTER: "{% for host in groups['etcd_had_volume_true'] %}{{ hostvars[host].ansible_facts.hostname }}={{ etcd_protocol }}://{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ etcd_peer_port }},{% endfor %}{{ ansible_facts.hostname }}={{ etcd_protocol }}://{{ 'api' | kolla_address(inventory_hostname) | put_address_in_context('url') }}:{{ etcd_peer_port }}"
 etcd_bootstrap_cluster_environment:
   KOLLA_BOOTSTRAP_STATUS: "bootstrap cluster"
   ETCD_INITIAL_CLUSTER_STATE: "new"

@@ -3,15 +3,49 @@ common_services:
   kolla-toolbox:
     container_name: kolla_toolbox
     group: kolla-toolbox
-    enabled: True
+    enabled: true
     image: "{{ kolla_toolbox_image_full }}"
     environment:
       ANSIBLE_NOCOLOR: "1"
       ANSIBLE_LIBRARY: "/usr/share/ansible"
       REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
-    privileged: True
+    privileged: true
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ kolla_toolbox_dimensions }}"
+<<<<<<< PATCH SET (99968a ansible-lint: Fix yaml[truthy])
+  cron:
+    container_name: cron
+    group: cron
+    enabled: true
+    image: "{{ cron_image_full }}"
+    environment:
+      KOLLA_LOGROTATE_SCHEDULE: "{{ cron_logrotate_schedule }}"
+    volumes: "{{ cron_default_volumes + cron_extra_volumes }}"
+    dimensions: "{{ cron_dimensions }}"
+
+########################
+# TLS and authentication
+########################
+
+fluentd_elasticsearch_path: ""
+fluentd_elasticsearch_scheme: "{{ internal_protocol }}"
+fluentd_elasticsearch_user: ""
+fluentd_elasticsearch_password: ""
+fluentd_elasticsearch_ssl_version: "TLSv1_2"
+fluentd_elasticsearch_ssl_verify: "true"
+fluentd_elasticsearch_cacert: "{{ openstack_cacert }}"
+fluentd_elasticsearch_request_timeout: "60s"
+
+fluentd_opensearch_path: ""
+fluentd_opensearch_scheme: "{{ internal_protocol }}"
+fluentd_opensearch_user: ""
+fluentd_opensearch_password: ""
+fluentd_opensearch_ssl_version: "TLSv1_2"
+fluentd_opensearch_ssl_verify: "true"
+fluentd_opensearch_cacert: "{{ openstack_cacert }}"
+fluentd_opensearch_request_timeout: "60s"
+=======
+>>>>>>> BASE      (a128b4 CI: ansible-lint: Move exclude paths to .ansible-lint)
 
 ####################
 # Docker

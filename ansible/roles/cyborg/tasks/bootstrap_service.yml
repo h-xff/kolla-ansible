@@ -6,7 +6,7 @@
   kolla_container:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
@@ -15,6 +15,11 @@
       BOOTSTRAP:
     name: "bootstrap_cyborg"
     restart_policy: oneshot
+<<<<<<< PATCH SET (99968a ansible-lint: Fix yaml[truthy])
+    volumes: "{{ cyborg_api.volumes }}"
+  run_once: true
+=======
     volumes: "{{ cyborg_api.volumes | reject('equalto', '') | list }}"
   run_once: True
+>>>>>>> BASE      (a128b4 CI: ansible-lint: Move exclude paths to .ansible-lint)
   delegate_to: "{{ groups[cyborg_api.group][0] }}"

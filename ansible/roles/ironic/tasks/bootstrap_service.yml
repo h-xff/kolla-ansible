@@ -12,7 +12,7 @@
   kolla_container:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment: "{{ upgrade_environment if ironic_enable_rolling_upgrade | bool else bootstrap_environment }}"
     image: "{{ ironic_api.image }}"
     labels:
@@ -20,10 +20,36 @@
     name: "bootstrap_ironic"
     restart_policy: oneshot
     volumes: "{{ ironic_api.volumes | reject('equalto', '') | list }}"
-  run_once: True
+  run_once: true
   delegate_to: "{{ groups[ironic_api.group][0] }}"
   when: inventory_hostname in groups[ironic_api.group]
 
+<<<<<<< PATCH SET (99968a ansible-lint: Fix yaml[truthy])
+- name: Running Ironic Inspector bootstrap container
+  vars:
+    ironic_inspector: "{{ ironic_services['ironic-inspector'] }}"
+  become: true
+  kolla_container:
+    action: "start_container"
+    common_options: "{{ docker_common_options }}"
+    detach: false
+    environment:
+      KOLLA_BOOTSTRAP:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    image: "{{ ironic_inspector.image }}"
+    labels:
+      BOOTSTRAP:
+    name: "bootstrap_ironic_inspector"
+    restart_policy: oneshot
+    volumes: "{{ ironic_inspector.volumes | reject('equalto', '') | list }}"
+  run_once: true
+  delegate_to: "{{ groups[ironic_inspector.group][0] }}"
+  when:
+    - inventory_hostname in groups[ironic_inspector.group]
+    - enable_ironic_inspector | bool
+
+=======
+>>>>>>> BASE      (a128b4 CI: ansible-lint: Move exclude paths to .ansible-lint)
 - name: Running ironic-tftp bootstrap container
   vars:
     service: "{{ ironic_services['ironic-tftp'] }}"
@@ -31,7 +57,7 @@
   kolla_container:
     action: "start_container"
     common_options: "{{ docker_common_options }}"
-    detach: False
+    detach: false
     environment:
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot
       HTTPBOOT_PATH: /var/lib/ironic/httpboot
