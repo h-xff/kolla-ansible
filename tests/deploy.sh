@@ -61,19 +61,10 @@ function deploy {
     #TODO(inc0): Post-deploy complains that /etc/kolla is not writable. Probably we need to include become there
     sudo chmod -R 777 /etc/kolla
 
-    certificates
-
-    # Actually do the deployment
-    kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy-prechecks
-    kolla-ansible pull -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/pull
-    kolla-ansible deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/deploy
-    kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/post-deploy
-
-    if [[ $HAS_UPGRADE == 'no' ]]; then
-        kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
-        #TODO(r-krcek) check can be moved out of the if statement in the flamingo cycle
-        kolla-ansible check -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/check
-    fi
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "sysctl -a | grep 'vm.overcommit'" -b -vvv &> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "{% raw %}docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'{% endraw %};" -b -vvv &> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "top -b -n 1" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "free -m" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
 }
 
 

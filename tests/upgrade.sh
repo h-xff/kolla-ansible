@@ -51,11 +51,20 @@ function upgrade {
     kolla-ansible prechecks -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-prechecks
 
     kolla-ansible pull -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/pull-upgrade
+
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "{% raw %}docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'{% endraw %};" -b -vvv &> /tmp/logs/ansible/pre-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "top -b -n 1" -b -vvv &>> /tmp/logs/ansible/pre-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "free -m" -b -vvv &>> /tmp/logs/ansible/pre-deploy-memory-usage
+
     kolla-ansible upgrade -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade
 
     kolla-ansible post-deploy -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/upgrade-post-deploy
 
     kolla-ansible validate-config -i ${RAW_INVENTORY} -vvv &> /tmp/logs/ansible/validate-config
+
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "{% raw %}docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'{% endraw %};" -b -vvv &> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "top -b -n 1" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
+    ansible -i ${RAW_INVENTORY} baremetal -m shell -a "free -m" -b -vvv &>> /tmp/logs/ansible/post-deploy-memory-usage
 }
 
 
