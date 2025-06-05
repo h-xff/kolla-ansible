@@ -31,6 +31,22 @@ function test_ironic_logged {
     openstack baremetal node show tk0
     openstack baremetal node validate tk0
 
+    echo "TESTING: Server inspection"
+    openstack baremetal node inspect tk0
+    local attempt
+    attempt=1
+    while [[ $(openstack baremetal node show tk0 -f value -c status) != "ready" ]]; do
+       echo "Server not yet active, check $attempt - retrying"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 16 ]]; then
+            echo "FAILED: Server did not become active after $attempt checks"
+            openstack baremetal node show tk0
+            return 1
+        fi
+        sleep 60
+    done
+    echo "SUCCESS: Server inspection"
+
     echo "TESTING: Server creation"
     openstack server create --image cirros --flavor test-rc --key-name mykey --network public1 kolla_bm_boot_test
     local attempt
