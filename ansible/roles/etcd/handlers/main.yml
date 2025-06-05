@@ -17,8 +17,8 @@
 - name: Bootstrap etcd on new services
   include_tasks: 'bootstrap_services.yml'
   when:
-    - groups.etcd_had_volume_False is defined
-    - inventory_hostname in groups.etcd_had_volume_False
+    - groups.etcd_had_volume_false is defined
+    - inventory_hostname in groups.etcd_had_volume_false
     - kolla_action != "config"
   listen:
     - Bootstrap etcd services
@@ -27,7 +27,7 @@
 - name: Upgrade etcd non-leaders
   include_tasks: 'restart_services.yml'
   when:
-    - inventory_hostname not in (groups.etcd_is_leader_True | default([]))
+    - inventory_hostname not in (groups.etcd_is_leader_true | default([]))
     - kolla_action == "upgrade"
   listen:
     - Restart etcd container
@@ -38,7 +38,7 @@
 - name: Rolling restart of etcd non-leaders
   include_tasks: 'restart_services.yml'
   when:
-    - inventory_hostname not in (groups.etcd_is_leader_True | default([]))
+    - inventory_hostname not in (groups.etcd_is_leader_true | default([]))
     - groups.etcd.index(inventory_hostname) % 4 == item
     - kolla_action != "upgrade"
   listen:
@@ -54,7 +54,7 @@
 - name: Restart etcd leader
   include_tasks: 'restart_services.yml'
   when:
-    - inventory_hostname in (groups.etcd_is_leader_True | default([]))
+    - inventory_hostname in (groups.etcd_is_leader_true | default([]))
   listen:
     - Restart etcd container
     - Bootstrap etcd services

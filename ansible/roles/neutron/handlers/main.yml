@@ -11,7 +11,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-rpc-server container
@@ -72,7 +72,7 @@
     environment: "{{ service.environment | default(omit) }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart fake neutron-openvswitch-agent container
@@ -87,10 +87,29 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
   with_sequence: "start=1 end={{ num_nova_fake_per_node }}"
 
+<<<<<<< PATCH SET (b6b9de ansible-lint: Fix yaml[truthy])
+- name: Restart neutron-linuxbridge-agent container
+  vars:
+    service_name: "neutron-linuxbridge-agent"
+    service: "{{ neutron_services[service_name] }}"
+  become: true
+  kolla_container:
+    action: "recreate_or_restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "{{ service.container_name }}"
+    image: "{{ service.image }}"
+    environment: "{{ service.environment }}"
+    volumes: "{{ service.volumes | reject('equalto', '') | list }}"
+    dimensions: "{{ service.dimensions }}"
+    privileged: "{{ service.privileged | default(false) }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+
+=======
+>>>>>>> BASE      (519e7f Merge "CI: Remove Rocky9 Python handling")
 - name: Restart neutron-dhcp-agent container
   vars:
     service_name: "neutron-dhcp-agent"
@@ -103,7 +122,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
     pid_mode: "{{ service.pid_mode | default(omit) }}"
     cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
@@ -137,21 +156,21 @@
     environment: "{{ service.environment | default(omit) }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
     pid_mode: "{{ service.pid_mode | default(omit) }}"
     cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
   when:
-    - groups['neutron_l3_agent_running_False'] is defined
-    - inventory_hostname in groups['neutron_l3_agent_running_False']
+    - groups['neutron_l3_agent_running_false'] is defined
+    - inventory_hostname in groups['neutron_l3_agent_running_false']
   listen: Restart neutron-l3-agent container
 
 - name: Wait if container starting
   wait_for:
     timeout: "{{ neutron_l3_agent_failover_delay }}"
   when:
-    - groups['neutron_l3_agent_running_False'] is defined
-    - groups['neutron_l3_agent_running_True'] is defined
+    - groups['neutron_l3_agent_running_false'] is defined
+    - groups['neutron_l3_agent_running_true'] is defined
   listen: Restart neutron-l3-agent container
 
 - name: Restart running neutron-l3-agent container
@@ -167,13 +186,13 @@
     environment: "{{ service.environment | default(omit) }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
     pid_mode: "{{ service.pid_mode | default(omit) }}"
     cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
   when:
     - inventory_hostname == item
-  loop: "{{ groups['neutron_l3_agent_running_True'] | default([]) }}"
+  loop: "{{ groups['neutron_l3_agent_running_true'] | default([]) }}"
   loop_control:
     pause: "{{ neutron_l3_agent_failover_delay }}"
   listen: Restart neutron-l3-agent container
@@ -190,7 +209,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-mlnx-agent container
@@ -205,7 +224,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
 
 - name: Restart neutron-eswitchd container
   vars:
@@ -219,7 +238,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
 
 - name: Restart neutron-metadata-agent container
   vars:
@@ -233,7 +252,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-ovn-metadata-agent container
@@ -248,7 +267,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
     pid_mode: "{{ service.pid_mode | default(omit) }}"
     cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
@@ -266,7 +285,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-infoblox-ipam-agent container
@@ -281,7 +300,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-metering-agent container
@@ -296,7 +315,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart ironic-neutron-agent container
@@ -311,7 +330,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
 
 - name: Restart neutron-ovn-agent container
@@ -326,5 +345,5 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
-    privileged: "{{ service.privileged | default(False) }}"
+    privileged: "{{ service.privileged | default(false) }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"

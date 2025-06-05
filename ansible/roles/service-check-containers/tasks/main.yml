@@ -25,7 +25,7 @@
     command: "{{ service.command | default(omit) }}"
     cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
   with_dict: "{{ lookup('vars', (kolla_role_name | default(project_name)) + '_services') | select_services_enabled_and_mapped_to_host }}"
-  when: not (service.iterate | default(False)) | bool
+  when: not (service.iterate | default(false)) | bool
   register: container_check
 
 # NOTE(yoctozepto): Must be a separate task because one cannot see the whole
@@ -37,7 +37,7 @@
   debug:
     msg: Notifying handlers
   changed_when: container_check is changed
-  when: not (service.iterate | default(False)) | bool
+  when: not (service.iterate | default(false)) | bool
   notify: "{{ container_check.results | select('changed') | map(attribute='item.key') | map('regex_replace', '^(.*)$', 'Restart \\1 container') | list }}"
 
 - name: Include tasks
@@ -47,4 +47,4 @@
   loop: "{{ lookup('vars', (kolla_role_name | default(project_name)) + '_services') | select_services_enabled_and_mapped_to_host | dict2items }}"
   loop_control:
     loop_var: outer_item
-  when: (service.iterate | default(False)) | bool
+  when: (service.iterate | default(false)) | bool

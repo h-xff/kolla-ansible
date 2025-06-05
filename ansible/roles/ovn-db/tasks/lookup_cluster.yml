@@ -21,11 +21,11 @@
 
 - name: Establish whether the OVN NB cluster has already existed
   set_fact:
-    ovn_nb_db_cluster_exists: "{{ groups['ovn-nb-db' + '_had_volume_True'] is defined }}"
+    ovn_nb_db_cluster_exists: "{{ groups['ovn-nb-db' + '_had_volume_true'] is defined }}"
 
 - name: Establish whether the OVN SB cluster has already existed
   set_fact:
-    ovn_sb_db_cluster_exists: "{{ groups['ovn-sb-db' + '_had_volume_True'] is defined }}"
+    ovn_sb_db_cluster_exists: "{{ groups['ovn-sb-db' + '_had_volume_true'] is defined }}"
 
 - name: OVN NB checks
   block:
@@ -49,7 +49,7 @@
         connect_timeout: 1
         timeout: 10
       register: check_ovn_nb_db_port_liveness
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Divide hosts by their OVN NB service port liveness
       group_by:
@@ -78,7 +78,7 @@
         - groups['ovn-nb-db_leader'] is not defined and groups['ovn-nb-db_follower'] is defined
 
   any_errors_fatal: true
-  when: inventory_hostname in groups.get('ovn-nb-db_had_volume_True', '')
+  when: inventory_hostname in groups.get('ovn-nb-db_had_volume_true', '')
 
 - name: OVN SB checks
   block:
@@ -102,7 +102,7 @@
         connect_timeout: 1
         timeout: 10
       register: check_ovn_sb_db_port_liveness
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: Divide hosts by their OVN SB service port liveness
       group_by:
@@ -131,4 +131,4 @@
         - groups['ovn-sb-db_leader'] is not defined and groups['ovn-sb-db_follower'] is defined
 
   any_errors_fatal: true
-  when: inventory_hostname in groups.get('ovn-sb-db_had_volume_True', '')
+  when: inventory_hostname in groups.get('ovn-sb-db_had_volume_true', '')

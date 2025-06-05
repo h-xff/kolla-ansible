@@ -32,7 +32,7 @@
 - name: Extract nova key from file
   set_fact:
     nova_cephx_raw_key:
-      "{{ lookup('template', nova_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
+      "{{ lookup('template', nova_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=true) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
   changed_when: false
   when:
     - nova_backend == "rbd"
@@ -41,7 +41,7 @@
 - name: Extract cinder key from file
   set_fact:
     cinder_cephx_raw_key:
-      "{{ lookup('template', cinder_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=True) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
+      "{{ lookup('template', cinder_cephx_keyring_file.stat.path) | regex_search('key\\s*=.*$', multiline=true) | regex_replace('key\\s*=\\s*(.*)\\s*', '\\1') }}"
   changed_when: false
   when:
     - cinder_backend_ceph | bool
@@ -181,7 +181,7 @@
         - external_ceph_cephx_enabled | bool
       with_items:
         # NOTE(yoctozepto): 'default' filter required due to eager evaluation of item content
-        # which will be undefined if the applicable condition is False
+        # which will be undefined if the applicable condition is false
         - uuid: "{{ rbd_secret_uuid }}"
           result: "{{ nova_cephx_raw_key | default }}"
           enabled: "{{ nova_backend == 'rbd' }}"
@@ -189,7 +189,7 @@
           result: "{{ cinder_cephx_raw_key | default }}"
           enabled: "{{ cinder_backend_ceph }}"
       notify: "{{ libvirt_restart_handlers }}"
-      no_log: True
+      no_log: true
   vars:
     libvirt_secrets_dir: >-
       {{ (node_config_directory ~ '/nova-libvirt/secrets')

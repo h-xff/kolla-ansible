@@ -17,7 +17,7 @@
     etcdctl endpoint status
   changed_when: false
   when:
-    - inventory_hostname in (groups.etcd_had_volume_True | default([]))
+    - inventory_hostname in (groups.etcd_had_volume_true | default([]))
   register: etcd_endpoint_status_result
 
 - name: Divide hosts by their etcd leader status
@@ -36,6 +36,6 @@
 
 - name: Set the etcd cluster leader
   set_fact:
-    etcd_cluster_leader: "{{ groups.etcd_is_leader_True | sort | first }}"
-  when: groups.etcd_is_leader_True is defined
+    etcd_cluster_leader: "{{ groups.etcd_is_leader_true | sort | first }}"
+  when: groups.etcd_is_leader_true is defined
   changed_when: false
