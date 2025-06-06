@@ -27,7 +27,8 @@ rabbitmq_services:
 ####################
 # Docker
 ####################
-rabbitmq_image: "{{ docker_image_url }}rabbitmq"
+rabbitmq_version_suffix: "{{ rabbitmq_version | regex_replace('\\.', '-') }}"
+rabbitmq_image: "{{ docker_image_url }}rabbitmq-{{ rabbitmq_version_suffix }}"
 rabbitmq_tag: "{{ openstack_tag }}"
 rabbitmq_image_full: "{{ rabbitmq_image }}:{{ rabbitmq_tag }}"
 rabbitmq_dimensions: "{{ default_container_dimensions }}"
