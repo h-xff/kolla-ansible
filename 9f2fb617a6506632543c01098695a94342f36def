@@ -33,6 +33,57 @@
       "message": "recheck (dependent merge appears to be green)",
       "revId": "9f2fb617a6506632543c01098695a94342f36def",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b700a6d8_fd938776",
+        "filename": "ansible/roles/frr/tasks/config.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 7156
+      },
+      "writtenOn": "2025-06-06T20:24:48Z",
+      "side": 1,
+      "message": "This is not working for me. Container fails to start with:\n\n```\nERROR MissingRequiredSource: /var/lib/kolla/config_files/daemons file is not found\n```\n\nThis should be \"{{ role_path }}/templates/daemons.j2\"",
+      "revId": "9f2fb617a6506632543c01098695a94342f36def",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b8ef555_ca45ee6a",
+        "filename": "ansible/roles/frr/tasks/config.yml",
+        "patchSetId": 15
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 7156
+      },
+      "writtenOn": "2025-06-06T20:24:48Z",
+      "side": 1,
+      "message": "FRR container fails to start if this file is missing.\n\nIf the deployer is expected to provide its own, can an example or reference to documentation be provided?\n\nI would also expect a precheck to be created to avoid frr silently failing after a deployment if the deployer is expected to provide its own.",
+      "revId": "9f2fb617a6506632543c01098695a94342f36def",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67639f22_8e94ccec",
+        "filename": "ansible/roles/ovn-bgp-agent/templates/bgp-agent.conf.j2",
+        "patchSetId": 15
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 7156
+      },
+      "writtenOn": "2025-06-06T20:24:48Z",
+      "side": 1,
+      "message": "Those variables (bgp_local_asn and bgp_loopback_ip) are not defined and do not have default values. Ansible fails on deployment.\n\nIf those variables are deployment specific, I would expect a precheck enforcing their definition when ovn-bgp-agent is enabled. And maybe some kind of documentation in all.yml",
+      "revId": "9f2fb617a6506632543c01098695a94342f36def",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
