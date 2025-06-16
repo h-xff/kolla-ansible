@@ -12,6 +12,12 @@
             "dest": "/etc/glance/{{ glance_policy_file }}",
             "owner": "glance",
             "perm": "0600"
+        }{% endif %}{% if glance_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/glance/glance-api-paste.ini",
+            "owner": "glance",
+            "perm": "0600"
         }{% endif %}{% if glance_backend_ceph | bool %},
         {
             "source": "{{ container_config_directory }}/ceph",

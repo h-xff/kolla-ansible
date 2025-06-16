@@ -55,6 +55,12 @@
   when:
     - magnum_copy_certs | bool
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "magnum-api"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
