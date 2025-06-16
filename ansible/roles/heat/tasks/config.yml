@@ -32,6 +32,12 @@
   when:
     - heat_copy_certs
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "heat-api"
+
 - name: Copying over config.json files for services
   become: true
   template:
