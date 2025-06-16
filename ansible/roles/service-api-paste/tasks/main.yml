@@ -1,0 +1,21 @@
+---
+- name: "Checking whether {{ project_api_service }}-paste.ini file exists"
+  stat:
+    path: "{{ node_custom_config }}/{{ project_name }}/{{ project_api_service }}-paste.ini"
+  run_once: True
+  delegate_to: localhost
+  register: check_service_api_paste_ini
+  when: kolla_service_api_paste_service | service_enabled_and_mapped_to_host
+
+- name: "Set api-paste facts for {{ project_name }}"
+  set_fact:
+    "{{ project_name }}_api_paste_file": "{{ check_service_api_paste_ini.stat.path if check_service_api_paste_ini.stat.exists }}"
+  when: check_service_api_paste_ini.stat.exists | bool
+
+- name: "Copying over api-paste.ini for {{ project_api_service }}"
+  template:
+    src: "{{ check_service_api_paste_ini.stat.path }}"
+    dest: "{{ node_config_directory }}/{{ project_api_service }}/api-paste.ini"
+    mode: "0660"
+  become: true
+  when: check_service_api_paste_ini.stat.exists | bool

@@ -12,6 +12,12 @@
             "dest": "/etc/tacker/{{ tacker_policy_file }}",
             "owner": "tacker",
             "perm": "0600"
+        }{% endif %}{% if tacker_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/tacker/api-paste.ini",
+            "owner": "tacker",
+            "perm": "0600"
         }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",

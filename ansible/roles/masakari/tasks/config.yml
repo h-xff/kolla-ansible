@@ -38,6 +38,12 @@
     - masakari_policy_file is defined
   with_dict: "{{ masakari_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "masakari-api"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -94,18 +100,6 @@
   template:
     src: "wsgi-masakari.conf.j2"
     dest: "{{ node_config_directory }}/masakari-api/wsgi-masakari.conf"
-    mode: "0660"
-  become: true
-  when: service | service_enabled_and_mapped_to_host
-
-- name: Copying over masakari-api-paste.ini
-  vars:
-    service: "{{ masakari_services['masakari-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/masakari-api-paste.ini.j2"
-      - "{{ node_custom_config }}/masakari/masakari-api/masakari-api-paste.ini"
-    dest: "{{ node_config_directory }}/masakari-api/masakari-api-paste.ini"
     mode: "0660"
   become: true
   when: service | service_enabled_and_mapped_to_host

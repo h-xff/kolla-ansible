@@ -138,28 +138,6 @@
     - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
     - "wsgi-keystone.conf.j2"
 
-- name: Checking whether keystone-paste.ini file exists
-  vars:
-    service: "{{ keystone_services['keystone'] }}"
-  stat:
-    path: "{{ node_custom_config }}/keystone/keystone-paste.ini"
-  delegate_to: localhost
-  run_once: True
-  register: check_keystone_paste_ini
-  when: service | service_enabled_and_mapped_to_host
-
-- name: Copying over keystone-paste.ini
-  vars:
-    service: "{{ keystone_services['keystone'] }}"
-  template:
-    src: "{{ node_custom_config }}/keystone/keystone-paste.ini"
-    dest: "{{ node_config_directory }}/keystone/keystone-paste.ini"
-    mode: "0660"
-  become: true
-  when:
-    - service | service_enabled_and_mapped_to_host
-    - check_keystone_paste_ini.stat.exists
-
 - name: Generate the required cron jobs for the node
   command: >
     {{ ansible_playbook_python }} {{ role_path }}/files/fernet_rotate_cron_generator.py

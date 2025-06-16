@@ -45,7 +45,13 @@
             "dest": "/etc/nova/vendordata.json",
             "owner": "nova",
             "perm": "0600"
-        }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
+        }{% endif %}{% if nova_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/nova/api-paste.ini",
+            "owner": "nova",
+            "perm": "0600"
+        }{% endif %}{% if nova_copy_certs | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
             "dest": "/var/lib/kolla/share/ca-certificates",

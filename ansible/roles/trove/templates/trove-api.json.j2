@@ -32,7 +32,13 @@
             "dest": "/etc/trove/certs/trove-key.pem",
             "owner": "trove",
             "perm": "0600"
-        }{% if kolla_copy_ca_into_containers | bool %},
+        }{% if trove_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/trove/api-paste.ini",
+            "owner": "trove",
+            "perm": "0600"
+        }{% endif %}{% if trove_copy_certs | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
             "dest": "/var/lib/kolla/share/ca-certificates",
