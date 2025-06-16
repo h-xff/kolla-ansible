@@ -12,6 +12,12 @@
             "dest": "/etc/manila/{{ manila_policy_file }}",
             "owner": "manila",
             "perm": "0600"
+        }{% endif %}{% if manila_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/manila/api-paste.ini",
+            "owner": "manila",
+            "perm": "0600"
         }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",

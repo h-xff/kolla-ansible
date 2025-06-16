@@ -20,7 +20,13 @@
             "dest": "/etc/ironic/{{ ironic_policy_file }}",
             "owner": "ironic",
             "perm": "0600"
-        }{% endif %}{% if ironic_enable_tls_backend | bool %},
+        }{% endif %}{% if ironic_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/ironic/api-paste.ini",
+            "owner": "ironic",
+            "perm": "0600"
+         }{% endif %}{% if ironic_enable_tls_backend | bool %},
         {
             "source": "{{ container_config_directory }}/ironic-cert.pem",
             "dest": "/etc/ironic/certs/ironic-cert.pem",
