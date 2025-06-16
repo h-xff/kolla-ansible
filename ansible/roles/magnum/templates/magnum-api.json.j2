@@ -19,6 +19,12 @@
             "dest": "/etc/magnum/{{ magnum_policy_file }}",
             "owner": "magnum",
             "perm": "0600"
+        }{% endif %}{% if magnum_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/magnum/api-paste.ini",
+            "owner": "magnum",
+            "perm": "0600"
         }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
