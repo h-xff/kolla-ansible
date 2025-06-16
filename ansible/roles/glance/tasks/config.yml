@@ -48,6 +48,12 @@
   become: true
   when: service | service_enabled_and_mapped_to_host
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "glance-api"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"

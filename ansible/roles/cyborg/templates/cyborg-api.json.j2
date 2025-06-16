@@ -18,6 +18,12 @@
             "dest": "/etc/cyborg/{{ cyborg_policy_file }}",
             "owner": "cyborg",
             "perm": "0600"
+        }{% endif %}{% if cyborg_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/cyborg/api-paste.ini",
+            "owner": "cyborg",
+            "perm": "0600"
         }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",
