@@ -62,6 +62,12 @@
     - neutron_policy_file is defined
   with_dict: "{{ neutron_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "neutron-server"
+
 - name: Copying over config.json files for services
   become: true
   template:
