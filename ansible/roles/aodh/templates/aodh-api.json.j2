@@ -27,6 +27,12 @@
             "dest": "/etc/aodh/{{ aodh_policy_file }}",
             "owner": "aodh",
             "perm": "0600"
+        }{% endif %}{% if aodh_api_paste_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/api-paste.ini",
+            "dest": "/etc/aodh/api-paste.ini",
+            "owner": "aodh",
+            "perm": "0600"
         }{% endif %}{% if kolla_copy_ca_into_containers | bool %},
         {
             "source": "{{ container_config_directory }}/ca-certificates",

@@ -42,6 +42,12 @@
   when:
     - cyborg_copy_certs | bool
 
+- name: "Copy custom api-paste.ini file for {{ project_name }}"
+  import_role:
+    role: service-api-paste
+  vars:
+    project_api_service: "cyborg-api"
+
 - name: Copying over config.json files for services
   template:
     src: "{{ item.key }}.json.j2"
@@ -64,15 +70,3 @@
     mode: "0660"
   become: true
   with_dict: "{{ cyborg_services | select_services_enabled_and_mapped_to_host }}"
-
-- name: Copying over cyborg-api-paste.ini
-  vars:
-    service: "{{ cyborg_services['cyborg-api'] }}"
-  merge_configs:
-    sources:
-      - "{{ role_path }}/templates/cyborg-api-paste.ini.j2"
-      - "{{ node_custom_config }}/cyborg/cyborg-api-paste.ini"
-    dest: "{{ node_config_directory }}/cyborg-api/api-paste.ini"
-    mode: "0660"
-  become: true
-  when: service | service_enabled_and_mapped_to_host
