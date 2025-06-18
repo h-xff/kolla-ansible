@@ -476,7 +476,7 @@ class MariaDBRecovery(KollaAnsibleMixin, Command):
         extra_vars = {}
         extra_vars["kolla_action"] = "deploy"
 
-        playbooks = _choose_playbooks(parsed_args, "mariadb_recovery")
+        playbooks = _choose_playbooks(parsed_args, "mariadb-recovery")
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
 
