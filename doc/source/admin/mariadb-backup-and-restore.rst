@@ -41,11 +41,11 @@ Backup Procedure
 
 To perform a full backup, run the following command:
 
-``kolla-ansible mariadb_backup -i INVENTORY``
+``kolla-ansible mariadb-backup -i INVENTORY``
 
 Or to perform an incremental backup:
 
-``kolla-ansible mariadb_backup  -i INVENTORY --incremental``
+``kolla-ansible mariadb-backup  -i INVENTORY --incremental``
 
 Kolla doesn't currently manage the scheduling of these backups, so you'll
 need to configure an appropriate scheduler (i.e cron) to run these commands
@@ -127,7 +127,7 @@ pointing to the first node of the cluster:
 
 .. code-block:: console
 
-   kolla-ansible mariadb_recovery -i multinode -e mariadb_recover_inventory_name=controller1
+   kolla-ansible mariadb-recovery -i multinode -e mariadb_recover_inventory_name=controller1
 
 The above procedure is valid also for a disaster recovery scenario. In such
 case, first copy MariaDB backup file from the external source into
