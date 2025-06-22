@@ -9,6 +9,20 @@
   become: true
   with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Ensuring influxdb datadir volume directory exists
+  file:
+    path: "{{ influxdb_datadir_volume }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+  with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - kolla_container_engine == "podman"
+    - influxdb_datadir_volume is defined
+    - influxdb_datadir_volume is string and influxdb_datadir_volume.startswith('/')
+
 - name: Copying over config.json files
   template:
     src: "{{ item.key }}.json.j2"

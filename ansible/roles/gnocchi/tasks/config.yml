@@ -9,6 +9,20 @@
   become: true
   with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Ensuring gnocchi metric datadir volume directory exists
+  file:
+    path: "{{ gnocchi_metric_datadir_volume }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+  with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - kolla_container_engine == "podman"
+    - gnocchi_metric_datadir_volume is defined
+    - gnocchi_metric_datadir_volume is string and gnocchi_metric_datadir_volume.startswith('/')
+
 - include_tasks: external_ceph.yml
   when:
     - gnocchi_backend_storage == 'ceph'
