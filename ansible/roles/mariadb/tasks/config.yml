@@ -21,6 +21,20 @@
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host
 
+- name: Ensuring mariadb datadir volume directory exists
+  file:
+    path: "{{ mariadb_datadir_volume }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+  with_dict: "{{ mariadb_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - kolla_container_engine == "podman"
+    - mariadb_datadir_volume is defined
+    - mariadb_datadir_volume is string and mariadb_datadir_volume.startswith('/')
+
 - name: Copying over my.cnf for mariabackup
   merge_configs:
     sources:
