@@ -9,6 +9,29 @@
   become: true
   with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Determine if gnocchi metric datadir volume is a host directory or volume name
+  set_fact:
+    is_host_directory: "{{ gnocchi_metric_datadir_volume is string and gnocchi_metric_datadir_volume.startswith('/') }}"
+  with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - gnocchi_metric_datadir_volume is defined
+    - kolla_container_engine == "podman"
+    - is_datadir_volume_mapped | bool
+
+- name: Ensuring gnocchi metric datadir volume directory exists
+  file:
+    path: "{{ gnocchi_metric_datadir_volume }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+  with_dict: "{{ gnocchi_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - kolla_container_engine == "podman"
+    - gnocchi_metric_datadir_volume is defined
+    - is_host_directory | bool
+
 - include_tasks: external_ceph.yml
   when:
     - gnocchi_backend_storage == 'ceph'
