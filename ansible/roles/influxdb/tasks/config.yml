@@ -9,6 +9,28 @@
   become: true
   with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Determine if influxdb datadir volume is a host directory or volume name
+  set_fact:
+    is_host_directory: "{{ influxdb_datadir_volume is string and influxdb_datadir_volume.startswith('/') }}"
+  with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - influxdb_datadir_volume is defined
+    - kolla_container_engine == "podman"
+
+- name: Ensuring influxdb datadir volume directory exists
+  file:
+    path: "{{ influxdb_datadir_volume }}"
+    state: "directory"
+    owner: "{{ config_owner_user }}"
+    group: "{{ config_owner_group }}"
+    mode: "0755"
+  become: true
+  with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
+  when:
+    - kolla_container_engine == "podman"
+    - influxdb_datadir_volume is defined
+    - is_host_directory | bool
+
 - name: Copying over config.json files
   template:
     src: "{{ item.key }}.json.j2"
