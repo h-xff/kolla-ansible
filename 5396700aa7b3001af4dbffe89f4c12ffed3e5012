@@ -16,6 +16,24 @@
       "message": "So - instead of checking if mariadb_datadir_volume contains / - we\u0027re doing that crazy dance? Why?",
       "revId": "5396700aa7b3001af4dbffe89f4c12ffed3e5012",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a8d4331_380b9527",
+        "filename": "ansible/roles/mariadb/tasks/config.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 21113
+      },
+      "writtenOn": "2025-06-24T07:32:49Z",
+      "side": 1,
+      "message": "Well.. My first thought is check if mariadb_datadir_volume contains \u0027/\u0027, but later on I found that only \"mariadb\" service use this volume. Similar problem in other services like \"nova_instance_datadir_volume\" used for nova_compute, nova_libvirt and nova_ssh but not nova_conductor, etc... and when we configure \"nova_conductor\", we don\u0027t need this\nBut I can remove all these and only check if mariadb_datadir_volume contains \u0027/\u0027 if that make more sense",
+      "parentUuid": "aac932a0_8ae32f12",
+      "revId": "5396700aa7b3001af4dbffe89f4c12ffed3e5012",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
