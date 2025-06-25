@@ -30,7 +30,7 @@ function check_fluentd_log_file_for_content {
 }
 
 function check_fluentd_missing_logs {
-    code=0
+    code=1
     for file in $(sudo find /var/log/kolla/ -type f -name '*.log' | grep -v '^$'); do
         case $file in
         /var/log/kolla/ansible.log)
@@ -91,7 +91,10 @@ function check_fluentd_missing_logs {
             continue
             ;;
         *)
-            sudo grep -q "following tail of $file" /var/log/kolla/fluentd/fluentd.log || echo "no match for $file" && code=1
+            if ! sudo grep -q "following tail of $file" /var/log/kolla/fluentd/fluentd.log; then
+                echo "no match for $file"
+                code=0
+            fi
             ;;
         esac
     done
