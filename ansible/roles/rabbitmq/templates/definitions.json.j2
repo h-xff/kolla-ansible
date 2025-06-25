@@ -10,5 +10,26 @@
     {"user": "{{ role_rabbitmq_user }}", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*"}{% if role_rabbitmq_monitoring_user is defined and role_rabbitmq_monitoring_user %},
     {"user": "{{ role_rabbitmq_monitoring_user }}", "vhost": "/", "configure": "^$", "write": "^$", "read": ".*"}{% endif %}
   ],
-  "policies":[]
+{% if om_enable_rabbitmq_stream_fanout and (om_rabbitmq_stream_max_segment_size_bytes is defined or om_rabbitmq_stream_segment_max_age is defined) %}
+  "policies": [
+    {
+      "vhost": "/",
+      "name": "stream-retention-policy",
+      "pattern": "._fanout",
+      "apply-to": "streams",
+      "definition": {
+{% if om_rabbitmq_stream_max_segment_size_bytes is defined %}
+        "stream-max-segment-size-bytes": {{ om_rabbitmq_stream_max_segment_size_bytes }}{% if om_rabbitmq_stream_max_segment_size_bytes is defined and om_rabbitmq_stream_segment_max_age is defined %},{% endif %}
+{% endif %}
+{% if om_rabbitmq_stream_segment_max_age is defined %}
+        "max-age": "{{ om_rabbitmq_stream_segment_max_age }}"
+{% endif %}
+
+      },
+      "priority": 1
+    }
+  ]
+{% else %}
+  "policies": []
+{% endif %}
 }
