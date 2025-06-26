@@ -267,6 +267,15 @@ Configuration of custom fluentd outputs is possible by placing output
 configuration files in ``/etc/kolla/config/fluentd/output/*.conf`` on the
 control host.
 
+A new variable, ``fluentd_opensearch_destination``, has been introduced to
+control the log forwarding target for OpenSearch. By default, it's set
+to ``lb``, directing logs to the configured Load Balancer. Alternatively,
+setting it to ``direct`` will configure Fluentd to send logs directly to
+the OpenSearch cluster nodes, using their IP addresses from the
+api_interface. This helps to avoid unnecessary Load Balancer overhead for
+log traffic and ensures log delivery even if the Load Balancer experiences
+an outage.
+
 Custom log inputs
 -----------------
 

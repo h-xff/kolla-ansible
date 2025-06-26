@@ -1,0 +1,13 @@
+---
+features:
+  - |
+    Introduced a new ``fluentd_opensearch_destination`` variable,
+    enabling Fluentd to send logs directly to OpenSearch node IPs.
+    This variable accepts two values: ``lb`
+    (default, for Load Balancer) or ``direct``
+    (for direct node communication).
+    This change prevents unnecessary Load Balancer overload from
+    high log volumes. Furthermore, Fluentd itself handles node
+    availability, distributing logs to the least loaded and
+    available nodes, ensuring log delivery even if the LB fails
+    or individual OpenSearch nodes become unavailable.
