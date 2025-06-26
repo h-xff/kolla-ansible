@@ -3,9 +3,14 @@
     @type copy
     <store>
        @type opensearch
+       {% if fluentd_opensearch_destination == 'direct' -%}
+       hosts {% for host in groups['opensearch'] %}{{ 'api' | kolla_address(host) }}{% if not loop.last %},{% endif %}{% endfor %}
+       scheme http
+       {%- else -%}
        host {{ opensearch_address }}
-       port {{ opensearch_port }}
        scheme {{ fluentd_opensearch_scheme }}
+       {%- endif %}
+       port {{ opensearch_port }}
 {% if fluentd_opensearch_path != '' %}
        path {{ fluentd_opensearch_path }}
 {% endif %}
