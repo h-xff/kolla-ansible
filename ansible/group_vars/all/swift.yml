@@ -1,0 +1,29 @@
+---
+enable_swift: "no"
+enable_swift_s3api: "no"
+enable_swift_recon: "no"
+enable_swift_separate_lb: "no"
+
+swift_storage_interface: "{{ network_interface }}"
+swift_separate_lb_interface: "{{ api_interface }}"
+swift_replication_interface: "{{ swift_storage_interface }}"
+swift_storage_address_family: "{{ network_address_family }}"
+swift_separate_lb_address_family: "{{ api_address_family }}"
+swift_replication_address_family: "{{ swift_storage_address_family }}"
+
+swift_internal_fqdn: "{{ kolla_internal_fqdn }}"
+swift_external_fqdn: "{{ kolla_external_fqdn }}"
+swift_internal_base_endpoint: "{{ swift_internal_fqdn | kolla_url(internal_protocol, swift_proxy_server_port) }}"
+swift_public_base_endpoint: "{{ swift_external_fqdn | kolla_url(public_protocol, swift_proxy_server_port) }}"
+swift_proxy_server_port: "6088"
+swift_proxy_server_listen_port: "{{ swift_proxy_server_port }}"
+swift_object_server_port: "6000"
+swift_account_server_port: "6001"
+swift_container_server_port: "6002"
+swift_rsync_port: "6873"
+
+swift_haproxy_timeout_client: "10m"
+swift_haproxy_timeout_server: "10m"
+swift_haproxy_timeout_tunnel: "1h"
+swift_haproxy_maxconn: 10000
+swift_haproxy_buffers: 65535

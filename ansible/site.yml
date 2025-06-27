@@ -71,6 +71,8 @@
         - enable_venus_{{ enable_venus | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
         - enable_zun_{{ enable_zun | bool }}
+        - enable_swift_{{ enable_swift | bool }}
+        - enable_swift_separate_lb_{{ enable_swift_separate_lb | bool | default(false) }}
   tags: always
 
 - name: Apply role prechecks
@@ -341,8 +343,48 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
+        - include_role:
+            name: swift
+            tasks_from: loadbalancer
+          tags: swift
+          when:
+            - enable_swift | bool
+            - not (enable_swift_separate_lb | bool | default(false))
         # NOTE(r-krcek): This last step will notify handlers if any
         # changes to the configuration have been made.
+        - include_role:
+            name: loadbalancer
+            tasks_from: check-containers
+          when: kolla_action != 'config'
+      when:
+        - enable_haproxy | bool
+        - kolla_action in ['deploy', 'reconfigure', 'upgrade', 'config']
+
+- name: Apply role loadbalancer for Swift
+  gather_facts: false
+  hosts:
+    - swift_loadbalancer
+    - '&enable_swift_separate_lb_True'
+    - '&enable_swift_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ loadbalancer_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  tags:
+    - haproxy
+    - keepalived
+    - loadbalancer
+    - swift
+  roles:
+    - { role: loadbalancer, vars: { lb_type: swift } }
+  tasks:
+    - block:
+        - include_role:
+            name: swift
+            tasks_from: loadbalancer
+          tags: swift
+          when: enable_swift | bool
         - include_role:
             name: loadbalancer
             tasks_from: check-containers
@@ -1094,3 +1136,20 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role swift
+  gather_facts: false
+  hosts:
+    - swift-account-server
+    - swift-container-server
+    - swift-object-server
+    - swift-proxy-server
+    - '&enable_swift_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ swift_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: swift,
+        tags: swift }
