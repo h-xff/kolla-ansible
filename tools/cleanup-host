@@ -37,6 +37,13 @@ fi
 echo "Creating a fstab backup..."
 sudo cp /etc/fstab /etc/fstab_backup
 
+if [[ "$enable_swift" == "yes" ]]; then
+    echo "Removing swift references from fstab..."
+    cat /etc/fstab | grep "${swift_devices_mount_point}*" | xargs umount
+    grep -v -e "${swift_devices_mount_point}" /etc/fstab > /tmp/fstab
+    mv /tmp/fstab /etc/fstab
+fi
+
 if [[ "$glance_file_datadir_volume" != "glance" && -d "$glance_file_datadir_volume" ]]; then
     echo "Removing glance volume if it is customized"
     rm -rfv  $glance_file_datadir_volume
