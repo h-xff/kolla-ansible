@@ -1,0 +1,49 @@
+{
+    "command": "swift-object-auditor /etc/swift/object-auditor.conf --verbose",
+    "config_files": [
+        {
+            "source": "/var/lib/kolla/swift/container.ring.gz",
+            "dest": "/etc/swift/container.ring.gz",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "/var/lib/kolla/swift/object.ring.gz",
+            "dest": "/etc/swift/object.ring.gz",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {% for ring in swift_extra_ring_files %}
+        {
+            "source": "/var/lib/kolla/swift/{{ ring }}",
+            "dest": "/etc/swift/{{ ring }}",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {% endfor %}
+        {
+            "source": "{{ container_config_directory }}/swift.conf",
+            "dest": "/etc/swift/swift.conf",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "{{ container_config_directory }}/object-auditor.conf",
+            "dest": "/etc/swift/object-auditor.conf",
+            "owner": "swift",
+            "perm": "0640"
+        }{% if swift_policy_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ swift_policy_file }}",
+            "dest": "/etc/swift/{{ swift_policy_file }}",
+            "owner": "swift",
+            "perm": "0600"
+        }{% if kolla_copy_ca_into_containers | bool %},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates",
+            "dest": "/var/lib/kolla/share/ca-certificates",
+            "owner": "root",
+            "perm": "0600"
+        }{% endif %}
+    ]
+}
