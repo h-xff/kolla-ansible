@@ -18,6 +18,7 @@
     - service.enabled | bool
     - service.haproxy is defined
     - enable_haproxy | bool
+    - (item.key not in ['swift_api', 'swift_api_external']) or (enable_swift_separate_lb | bool and lb_type | default('all') == 'swift') or (not enable_swift_separate_lb | bool and lb_type | default('all') == 'all')
   with_dict: "{{ project_services }}"
 
 - name: "Add configuration for {{ project_name }} when using single external frontend"
@@ -36,9 +37,18 @@
       {% set enabled = haproxy_service.enabled | default(false) | bool %}
       {% set with_frontend = haproxy_service.with_frontend | default(true) | bool %}
       {% set mode = haproxy_service.mode | default('http') %}
+      {% if haproxy_name in ['swift_api', 'swift_api_external'] %}
+      {% if enable_swift_separate_lb | bool and lb_type | default('all') == 'swift' %}
+      {% elif not enable_swift_separate_lb | bool and lb_type | default('all') == 'all' %}
       {%- if external and with_frontend and enabled and mode == 'http' %}
       {{ haproxy_service.external_fqdn }} {{ haproxy_name }}_back
-      {% endif -%}
+      {% endif %}
+      {% endif %}
+      {% else %}
+      {%- if external and with_frontend and enabled and mode == 'http' %}
+      {{ haproxy_service.external_fqdn }} {{ haproxy_name }}_back
+      {% endif %}
+      {% endif %}
       {%- endfor -%}
   become: true
   with_dict: "{{ project_services }}"
@@ -47,6 +57,7 @@
     - service.enabled | bool
     - service.haproxy is defined
     - enable_haproxy | bool
+    - (item.key not in ['swift_api', 'swift_api_external']) or (enable_swift_separate_lb | bool and lb_type | default('all') == 'swift') or (not enable_swift_separate_lb | bool and lb_type | default('all') == 'all')
 
 - name: "Configuring firewall for {{ project_name }}"
   firewalld:
@@ -64,4 +75,5 @@
     - item.value.external | default('false') | bool
     - enable_external_api_firewalld | bool
     - kolla_action != "config"
+    - (item.key != 'swift_api_external') or (enable_swift_separate_lb | bool and lb_type | default('all') == 'swift') or (not enable_swift_separate_lb | bool and lb_type | default('all') == 'all')
   with_dict: "{{ project_services | extract_haproxy_services }}"

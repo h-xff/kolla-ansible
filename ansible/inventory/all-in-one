@@ -12,6 +12,10 @@ localhost       ansible_connection=local
 [storage]
 localhost       ansible_connection=local
 
+# In all-in-one, typically localhost. Set enable_swift_separate_lb: false to avoid separate LB
+[swift_loadbalancer]
+localhost       ansible_connection=local
+
 [monitoring]
 localhost       ansible_connection=local
 
@@ -59,6 +63,7 @@ compute
 
 [loadbalancer:children]
 network
+swift_loadbalancer
 
 [mariadb:children]
 control
@@ -170,6 +175,9 @@ monitoring
 
 [letsencrypt:children]
 loadbalancer
+
+[swift:children]
+control
 
 # Additional control implemented here. These groups allow you to control which
 # services run on which hosts at a per-service level.
@@ -601,3 +609,16 @@ letsencrypt
 
 [letsencrypt-lego:children]
 letsencrypt
+
+# Swift
+[swift-proxy-server:children]
+swift
+
+[swift-account-server:children]
+storage
+
+[swift-container-server:children]
+storage
+
+[swift-object-server:children]
+storage
