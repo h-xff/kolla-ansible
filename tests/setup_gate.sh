@@ -77,6 +77,10 @@ function prepare_images {
         GATE_IMAGES+=",^skyline"
     fi
 
+    if [[ $SCENARIO == "swift" ]]; then
+        GATE_IMAGES+=",^swift"
+    fi
+
     sudo tee -a /etc/kolla/kolla-build.conf <<EOF
 [DEFAULT]
 engine = ${CONTAINER_ENGINE}
