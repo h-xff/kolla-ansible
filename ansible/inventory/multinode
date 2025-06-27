@@ -189,6 +189,9 @@ monitoring
 [letsencrypt:children]
 loadbalancer
 
+[swift:children]
+control
+
 # Additional control implemented here. These groups allow you to control which
 # services run on which hosts at a per-service level.
 #
@@ -610,3 +613,16 @@ letsencrypt
 
 [letsencrypt-lego:children]
 letsencrypt
+
+# Swift
+[swift-proxy-server:children]
+swift
+
+[swift-account-server:children]
+storage
+
+[swift-container-server:children]
+storage
+
+[swift-object-server:children]
+storage
