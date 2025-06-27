@@ -48,6 +48,8 @@ KOLLA_NETWORKS = [
     'octavia_network',
     'bifrost_network',
     'dns',  # designate
+    'swift_storage',
+    'swift_replication',
 ]
 
 logging.basicConfig()
