@@ -1,0 +1,33 @@
+---
+- job:
+    name: kolla-ansible-swift-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/swift/
+      - ^tests/setup_disks.sh
+      - ^tests/init-swift.sh
+      - ^tests/test-swift.sh
+    vars:
+      scenario: swift
+      scenario_images_extra:
+        - ^swift
+
+- job:
+    name: kolla-ansible-debian-bookworm-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-debian-bookworm-multi-8GB
+
+- job:
+    name: kolla-ansible-ubuntu-noble-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-ubuntu-noble-multi-8GB
+
+- project-template:
+    name: kolla-ansible-scenario-swift
+    description: |
+      Runs Kolla-Ansible Swift scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-bookworm-swift
+        - kolla-ansible-ubuntu-noble-swift
