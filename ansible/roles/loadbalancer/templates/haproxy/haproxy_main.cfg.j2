@@ -19,6 +19,10 @@ global
     tune.ssl.default-dh-param 4096
     ca-base {{ haproxy_backend_cacert_dir }}
     {% endif %}
+    {% if lb_type | default('all') == 'swift' %}
+    maxconn {{ haproxy_swift_maxconn }}
+    tune.bufsize {{ haproxy_swift_buffers }}
+    {% endif %}
 
 defaults
     log global
@@ -33,6 +37,12 @@ defaults
     timeout check {{ haproxy_check_timeout }}
     balance {{ haproxy_defaults_balance }}
     maxconn {{ haproxy_defaults_max_connections }}
+    {% if lb_type | default('all') == 'swift' %}
+    timeout client {{ haproxy_swift_timeout_client }}
+    timeout server {{ haproxy_swift_timeout_server }}
+    timeout tunnel {{ haproxy_swift_timeout_tunnel }}
+    option http-buffer-request  # For large object transfers
+    {% endif %}
 
 listen stats
    bind {{ api_interface_address }}:{{ haproxy_stats_port }}
@@ -57,3 +67,9 @@ frontend status
     {% endif %}
     mode http
     monitor-uri /
+
+{% if lb_type | default('all') == 'swift' %}
+include /etc/kolla/haproxy/services.d/swift.cfg
+{% else %}
+include /etc/kolla/haproxy/services.d/*.cfg
+{% endif %}

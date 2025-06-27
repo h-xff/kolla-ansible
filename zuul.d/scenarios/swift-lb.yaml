@@ -1,0 +1,38 @@
+---
+- job:
+    parent: kolla-ansible-base
+    name: kolla-ansible-lb-base
+    files: !inherit
+      - ^ansible/group_vars/all/(common|swift|fluentd|glance|haproxy|heat|horizon|keepalived|keystone|loadbalancer|neutron|nova|openvswitch|placement|proxysql|rabbitmq).yml
+      - ^ansible/group_vars/baremetal/ansible-python-interpreter.yml
+      - ^ansible/(action_plugins|filter_plugins|library|module_utils)/
+      - ^ansible/roles/(common|swift|fluentd|glance|haproxy-config|heat|horizon|keystone|loadbalancer|loadbalancer-config|neutron|nova|nova-cell|openvswitch|placement|proxysql|rabbitmq)/
+      - ^kolla_ansible/
+      - ^tests/setup_disks.sh
+      - ^tests/init-swift.sh
+      - ^tests/test-(core-openstack|dashboard|swift).sh
+      - ^tools/init-runonce
+    vars:
+      kolla_build_images: true
+      scenario: swift
+      scenario_images_extra:
+        - ^swift
+
+- job:
+    name: kolla-ansible-debian-bookworm-lb
+    parent: kolla-ansible-lb-base
+    nodeset: kolla-ansible-debian-bookworm-16GB
+
+- job:
+    name: kolla-ansible-ubuntu-noble-lb
+    parent: kolla-ansible-lb-base
+    nodeset: kolla-ansible-ubuntu-noble-16GB
+
+- project-template:
+    name: kolla-ansible-scenario-lb
+    description: |
+      Runs Swift Load Balancer scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-bookworm-lb
+        - kolla-ansible-ubuntu-noble-lb

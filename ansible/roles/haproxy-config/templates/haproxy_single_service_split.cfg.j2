@@ -47,7 +47,12 @@ frontend {{ service_name }}_front
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
         {% endif %}
     {% endif %}
+    {% if service_name == 'swift_api' or service_name == 'swift_api_external' %}
+    {% if enable_swift_separate_lb | bool and lb_type | default('all') == 'swift' %}
+    bind {{ swift_separate_lb_interface | default(api_interface) | kolla_address(inventory_hostname) }}:{{ service_port }} {{ tls_option }}
+    {% elif not enable_swift_separate_lb | bool and lb_type | default('all') == 'all' %}
     {{ "bind %s:%s %s"|e|format(vip_address, service_port, tls_option)|trim() }}
+    {% endif %}
     {# Redirect mode sets a redirect scheme instead of a backend #}
     {% if service_mode == 'redirect' %}
         {% if enable_letsencrypt == 'yes' %}
@@ -122,6 +127,9 @@ backend {{ service_name }}_back
     {# Active/passive defaults to false #}
     {% set active_passive = haproxy_service.active_passive|default(false)|bool %}
     {# Skip anything that is external when the external vip is not enabled #}
+    {% if haproxy_name == 'swift_api' or haproxy_name == 'swift_api_external' %}
+    {% if enable_swift_separate_lb | bool and lb_type | default('all') == 'swift' %}
+    {% elif not enable_swift_separate_lb | bool and lb_type | default('all') == 'all' %}
     {% if haproxy_service.enabled|bool and (not external or haproxy_enable_external_vip|bool)%}
         {# Here we define variables and their defaults #}
         {# services can be listening on a different port than haproxy #}
@@ -161,5 +169,6 @@ backend {{ service_name }}_back
                  custom_member_list, backend_http_extra, backend_tcp_extra,
                  auth_user, auth_pass, tls_backend) }}
         {% endif %}
+    {% endif %}
     {% endif %}
 {%- endfor -%}
