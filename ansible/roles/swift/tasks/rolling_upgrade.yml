@@ -1,0 +1,32 @@
+---
+# Upgrade swift storage nodes first
+- block:
+    - name: Disabling swift-proxy-server service
+      set_fact:
+        enable_swift_proxy_server: false
+
+    - import_tasks: config.yml
+
+    - import_tasks: check-containers.yml
+
+    - name: Flush handlers
+      meta: flush_handlers
+
+  when: inventory_hostname in groups['swift-account-server'] or
+    inventory_hostname in groups['swift-container-server'] or
+    inventory_hostname in groups['swift-object-server']
+
+# Upgrade swift proxy nodes
+- block:
+    - name: Enabling swift-proxy-server service
+      set_fact:
+        enable_swift_proxy_server: true
+
+    - import_tasks: config.yml
+
+    - import_tasks: check-containers.yml
+
+    - name: Flush handlers
+      meta: flush_handlers
+
+  when: inventory_hostname in groups['swift-proxy-server']
