@@ -71,6 +71,7 @@
         - enable_venus_{{ enable_venus | bool }}
         - enable_watcher_{{ enable_watcher | bool }}
         - enable_zun_{{ enable_zun | bool }}
+        - enable_swift_{{ enable_swift | bool }}
   tags: always
 
 - name: Apply role prechecks
@@ -315,6 +316,11 @@
             tasks_from: loadbalancer
           tags: zun
           when: enable_zun | bool
+        - include_role:
+            name: swift
+            tasks_from: loadbalancer
+          tags: swift
+          when: enable_swift | bool
         # NOTE(r-krcek): This last step will notify handlers if any
         # changes to the configuration have been made.
         - include_role:
@@ -1051,3 +1057,20 @@
   roles:
     - { role: skyline,
         tags: skyline }
+
+- name: Apply role swift
+  gather_facts: false
+  hosts:
+    - swift-account-server
+    - swift-container-server
+    - swift-object-server
+    - swift-proxy-server
+    - '&enable_swift_True'
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ swift_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - { role: swift,
+        tags: swift }
