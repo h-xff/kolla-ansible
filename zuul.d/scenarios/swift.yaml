@@ -1,0 +1,42 @@
+---
+- job:
+    name: kolla-ansible-swift-base
+    parent: kolla-ansible-base
+    files: !inherit
+      - ^ansible/roles/swift/
+      - ^tests/setup_disks.sh
+      - ^tests/init-swift.sh
+      - ^tests/test-swift.sh
+    vars:
+      kolla_ansible_swift_setup_disks_file_path: "/var/lib/swift_data.img"
+      kolla_ansible_swift_setup_disks_file_size: "10G"
+      kolla_ansible_tempest_regex: "THIS_SHOULD_NOT_MATCH_ANYTHING"
+      kolla_ansible_tempest_exclude_regex: ""
+      scenario: swift
+      scenario_images_extra:
+        - ^swift
+
+- job:
+    name: kolla-ansible-ubuntu-noble-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-ubuntu-noble-multi-8GB
+
+- job:
+    name: kolla-ansible-debian-bookworm-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-debian-bookworm-multi-8GB
+
+- job:
+    name: kolla-ansible-rocky-10-swift
+    parent: kolla-ansible-swift-base
+    nodeset: kolla-ansible-rocky-10-multi-8GB
+
+- project-template:
+    name: kolla-ansible-scenario-swift
+    description: |
+      Runs Kolla-Ansible Swift scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-ubuntu-noble-swift
+        - kolla-ansible-debian-bookworm-swift
+        - kolla-ansible-rocky-10-swift
