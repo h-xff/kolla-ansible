@@ -1,0 +1,48 @@
+{
+    "command": "swift-container-updater /etc/swift/container-updater.conf --verbose",
+    "config_files": [
+        {
+            "source": "/var/lib/kolla/swift/account.ring.gz",
+            "dest": "/etc/swift/account.ring.gz",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "/var/lib/kolla/swift/container.ring.gz",
+            "dest": "/etc/swift/container.ring.gz",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "{{ container_config_directory }}/swift.conf",
+            "dest": "/etc/swift/swift.conf",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "{{ container_config_directory }}/container-updater.conf",
+            "dest": "/etc/swift/container-updater.conf",
+            "owner": "swift",
+            "perm": "0640"
+        },
+        {
+            "source": "{{ container_config_directory }}/container-sync-realms.conf",
+            "dest": "/etc/swift/container-sync-realms.conf",
+            "owner": "swift",
+            "perm": "0640"
+        }{% if swift_policy_file is defined %},
+        {
+            "source": "{{ container_config_directory }}/{{ swift_policy_file }}",
+            "dest": "/etc/swift/{{ swift_policy_file }}",
+            "owner": "swift",
+            "perm": "0600"
+        }{% endif %}
+        {% if kolla_copy_ca_into_containers | bool %},
+        {
+            "source": "{{ container_config_directory }}/ca-certificates",
+            "dest": "/var/lib/kolla/share/ca-certificates",
+            "owner": "root",
+            "perm": "0600"
+        }{% endif %}
+    ]
+}
