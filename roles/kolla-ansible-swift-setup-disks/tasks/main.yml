@@ -1,0 +1,35 @@
+---
+- name: Ensure file path variable is defined
+  ansible.builtin.assert:
+    that: kolla_ansible_swift_setup_disks_file_path is defined
+    fail_msg: "kolla_ansible_swift_setup_disks_file_path must be defined for Swift setup"
+
+- name: Allocate file for Swift disk
+  become: true
+  community.general.filesize:
+    path: "{{ kolla_ansible_swift_setup_disks_file_path }}"
+    size: "{{ kolla_ansible_swift_setup_disks_file_size | default('10G') }}"
+
+- name: Get free loop device
+  become: true
+  ansible.builtin.shell: losetup -f
+  register: _loop_device
+
+- name: Attach file to loop device
+  become: true
+  ansible.builtin.shell: >
+    losetup {{ _loop_device.stdout }} {{ kolla_ansible_swift_setup_disks_file_path }}
+
+- name: Create GPT partition for Swift
+  become: true
+  ansible.builtin.shell: >
+    parted {{ _loop_device.stdout }} -s -- mklabel gpt mkpart KOLLA_SWIFT_DATA 1MiB 100%
+
+- name: Create XFS filesystem
+  become: true
+  ansible.builtin.shell: >
+    mkfs.xfs -f -L d0 {{ _loop_device.stdout }}p1
+
+- name: Run partprobe to update kernel partition table
+  become: true
+  ansible.builtin.shell: partprobe {{ _loop_device.stdout }}
