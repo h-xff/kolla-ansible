@@ -119,6 +119,10 @@ class PodmanWorker(ContainerWorker):
         # they need this capability
         if not self.params.get('privileged', False):
             args['cap_add'] = self.params.pop('cap_add', []) + ['AUDIT_WRITE']
+        
+        security_opt = self.params.get('security_opt')
+        if security_opt is not None and not self.params.get('privileged', False):
+            args['security_opt'] = [i.split('label=')[1] for i in security_opt]
 
         # maybe can be done straight away,
         # at first it was around 6 keys that's why it is this way
