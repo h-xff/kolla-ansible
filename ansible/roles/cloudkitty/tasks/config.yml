@@ -83,6 +83,14 @@
     dest: "{{ node_config_directory }}/cloudkitty-api/wsgi-cloudkitty.conf"
     mode: "0660"
   become: true
+  with_first_found:
+    - files:
+      - "wsgi-cloudkitty.conf.j2"
+      paths:
+        - "{{ node_custom_config }}/cloudkitty/"
+        - "templates/"
+      skip: false
+
   when: service | service_enabled_and_mapped_to_host
 
 - name: Copying over existing policy file
