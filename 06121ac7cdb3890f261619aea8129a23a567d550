@@ -176,6 +176,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cedf3f3f_ec23fb19",
+        "filename": "ansible/roles/mariadb/defaults/main.yml",
+        "patchSetId": 47
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-07-09T11:31:19Z",
+      "side": 1,
+      "message": "Nope, the controlling variable for copying the necessary certificates for the backend — which in this case is MariaDB — follows the same principle as when it’s for Glance or Keystone. In this case, it’s just Keystone replaced by MariaDB simply said.\n\nThe variable database_enable_tls_internal is essentially a controlling variable for the configuration files, because it only makes sense when using ProxySQL. It doesn’t provide a reasonable purpose for the actual copying of certificates.\nMoreover, you have to realize that from Kolla’s perspective, you need to be able to enable TLS for MariaDB itself (the configuration on the MariaDB side) and also enable the TLS endpoint (ProxySQL) — which also makes sense, for example, when using an external load balancer.\n\nMarking as resolved, please reopen if any questions.",
+      "parentUuid": "78f1c2a3_e41e77e8",
+      "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b63c595e_92b2b962",
@@ -189,6 +207,24 @@
       "writtenOn": "2025-07-04T10:20:04Z",
       "side": 1,
       "message": "Like other comments, what about using ``maraidb_copy_certs`` here and others?",
+      "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "141823fd_ea64d0e8",
+        "filename": "ansible/roles/mariadb/tasks/check.yml",
+        "patchSetId": 47
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-07-09T11:31:19Z",
+      "side": 1,
+      "message": "Replied in another comment, closing.",
+      "parentUuid": "b63c595e_92b2b962",
       "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
@@ -240,6 +276,24 @@
       "writtenOn": "2025-07-04T09:44:46Z",
       "side": 1,
       "message": "it would render double \"?\"",
+      "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52481437_c4f45a04",
+        "filename": "ansible/roles/venus/templates/venus.conf.j2",
+        "patchSetId": 47
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-07-09T11:31:19Z",
+      "side": 1,
+      "message": "What do you mean double ? This is just following the same approach as in other files ... for example glance \n\n [database]\n-connection \u003d mysql+pymysql://{{ glance_database_user }}:{{ glance_database_password }}@{{ glance_database_address }}/{{ glance_database_name }}\n+connection \u003d mysql+pymysql://{{ glance_database_user }}:{{ glance_database_password }}@{{ glance_database_address }}/{{ glance_database_name }}{{ \u0027?ssl_ca\u003d\u0027 ~ openstack_cacert if glance_database_enable_tls_internal | bool }}\n\nLeaving open, @bartosz@stackhpc.com I really can\u0027t see any issue, what do you mean double ?",
+      "parentUuid": "77a54d31_110578be",
       "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
