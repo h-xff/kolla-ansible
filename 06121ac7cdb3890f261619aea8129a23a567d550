@@ -88,6 +88,24 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a66dc168_60fbbf00",
+        "filename": "ansible/roles/aodh/tasks/bootstrap.yml",
+        "patchSetId": 47
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-07-09T11:19:42Z",
+      "side": 1,
+      "message": "Nope, this patch provides the option to enable internal TLS for the database. This is, of course, handled by ProxySQL. But it’s important to realize that during the database bootstrap, the database itself needs to be created and permissions granted. This is done using the root user, and it happens in the kolla-toolbox and CA needs to be present if database_enable_tls_internal ......\n\nSo, for example, if Aodh has internal DB TLS disabled, that’s OK — but the creation of the database and user is still performed over an encrypted connection if database_enable_tls_internal is set to true. And that’s something we need to distinguish. Marking as resolved, please open the comment if you have another questions....",
+      "parentUuid": "4519545e_0c2a5c11",
+      "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fb7b65d8_6d5926eb",
@@ -119,6 +137,24 @@
       "side": 1,
       "message": "``barbican_copy_certs`` is not just a mirror of ``kolla_copy_ca_into_containers`` in this patch. So, shouldn\u0027t we keep using service specific copy_certs variables?",
       "parentUuid": "fb7b65d8_6d5926eb",
+      "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "96fe201f_3d5b1314",
+        "filename": "ansible/roles/barbican/templates/barbican-api.json.j2",
+        "patchSetId": 47
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-07-09T11:19:42Z",
+      "side": 1,
+      "message": "No, because the service-cert-copy  role or better said certs,keys,CAs copy is indeed controlled by a service-level variable on *_copy_certs, but the JSON is conditionally structured correctly only in this patch semantically. Notice that the service certificates and keys are in a different JSON block above. /var/lib/kolla/share/ca-certificates is really only for CA certificates, and it’s a global value — there’s no reason to complicate it any further and it makes sense now. Closing the comment @bartosz@stackhpc.com , please reopen if you don\u0027t agree.",
+      "parentUuid": "7556c399_c3be9bae",
       "revId": "06121ac7cdb3890f261619aea8129a23a567d550",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
