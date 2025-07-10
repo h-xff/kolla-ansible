@@ -22,6 +22,9 @@
   vars:
     search_string: "Role: leader"
   become: true
+<<<<<<< PATCH SET (0512b6 ovn-db: Add OVN_NB_DB and OVN_SB_DB env variables)
+  command: "{{ kolla_container_engine }} exec ovn_nb_db ovn-nbctl --db unix:/var/run/ovn/ovnnb_db.sock --inactivity-probe={{ ovn_nb_db_inactivity_probe }} set-connection ptcp:{{ ovn_nb_db_port }}:0.0.0.0"
+=======
   command: >-
     {{ kolla_container_engine }} exec ovn_nb_db
     ovn-nbctl --inactivity-probe={{ ovn_nb_db_inactivity_probe }}
@@ -30,6 +33,7 @@
   retries: 3
   delay: 5
   until: ovn_nb_set_connection_result.rc == 0
+>>>>>>> BASE      (740147 Merge "Add ability to get stopped container's facts")
   when: ovn_nb_cluster_status is search(search_string)
 
 - name: Get OVN_Southbound cluster leader
@@ -45,6 +49,9 @@
   vars:
     search_string: "Role: leader"
   become: true
+<<<<<<< PATCH SET (0512b6 ovn-db: Add OVN_NB_DB and OVN_SB_DB env variables)
+  command: "{{ kolla_container_engine }} exec ovn_sb_db ovn-sbctl --db unix:/var/run/ovn/ovnsb_db.sock --inactivity-probe={{ ovn_sb_db_inactivity_probe }} set-connection ptcp:{{ ovn_sb_db_port }}:0.0.0.0"
+=======
   command: >-
     {{ kolla_container_engine }} exec ovn_sb_db
     ovn-sbctl --inactivity-probe={{ ovn_sb_db_inactivity_probe }}
@@ -53,6 +60,7 @@
   retries: 3
   delay: 5
   until: ovn_sb_set_connection_result.rc == 0
+>>>>>>> BASE      (740147 Merge "Add ability to get stopped container's facts")
   when: ovn_sb_cluster_status is search(search_string)
 
 - name: Wait for ovn-nb-db
