@@ -426,6 +426,7 @@ function test_internal_dns_integration {
             fi
             sleep $attempt
         done
+
         set +e
         DNS_ASSIGNMENT=$(openstack port show ${DNS_NAME} -f json -c dns_assignment)
         FQDN=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["fqdn"]);')
