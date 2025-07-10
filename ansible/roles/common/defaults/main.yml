@@ -1,14 +1,5 @@
 ---
 common_services:
-  fluentd:
-    container_name: fluentd
-    group: fluentd
-    enabled: "{{ enable_fluentd | bool }}"
-    image: "{{ fluentd_image_full }}"
-    environment:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    volumes: "{{ fluentd_default_volumes + fluentd_extra_volumes }}"
-    dimensions: "{{ fluentd_dimensions }}"
   kolla-toolbox:
     container_name: kolla_toolbox
     group: kolla-toolbox
@@ -31,28 +22,6 @@ common_services:
     volumes: "{{ cron_default_volumes + cron_extra_volumes }}"
     dimensions: "{{ cron_dimensions }}"
 
-########################
-# TLS and authentication
-########################
-
-fluentd_elasticsearch_path: ""
-fluentd_elasticsearch_scheme: "{{ internal_protocol }}"
-fluentd_elasticsearch_user: ""
-fluentd_elasticsearch_password: ""
-fluentd_elasticsearch_ssl_version: "TLSv1_2"
-fluentd_elasticsearch_ssl_verify: "true"
-fluentd_elasticsearch_cacert: "{{ openstack_cacert }}"
-fluentd_elasticsearch_request_timeout: "60s"
-
-fluentd_opensearch_path: ""
-fluentd_opensearch_scheme: "{{ internal_protocol }}"
-fluentd_opensearch_user: ""
-fluentd_opensearch_password: ""
-fluentd_opensearch_ssl_version: "TLSv1_2"
-fluentd_opensearch_ssl_verify: "true"
-fluentd_opensearch_cacert: "{{ openstack_cacert }}"
-fluentd_opensearch_request_timeout: "60s"
-
 ####################
 # Docker
 ####################
@@ -60,7 +29,6 @@ common_tag: "{{ openstack_tag }}"
 
 cron_dimensions: "{{ default_container_dimensions }}"
 kolla_toolbox_dimensions: "{{ default_container_dimensions }}"
-fluentd_dimensions: "{{ default_container_dimensions }}"
 
 kolla_toolbox_image: "{{ docker_image_url }}kolla-toolbox"
 kolla_toolbox_tag: "{{ common_tag }}"
@@ -69,31 +37,6 @@ kolla_toolbox_image_full: "{{ kolla_toolbox_image }}:{{ kolla_toolbox_tag }}"
 cron_image: "{{ docker_image_url }}cron"
 cron_tag: "{{ common_tag }}"
 cron_image_full: "{{ cron_image }}:{{ cron_tag }}"
-
-fluentd_image: "{{ docker_image_url }}fluentd"
-fluentd_tag: "{{ common_tag }}"
-fluentd_image_full: "{{ fluentd_image }}:{{ fluentd_tag }}"
-
-syslog_haproxy_facility: "local1"
-syslog_glance_tls_proxy_facility: "local2"
-syslog_neutron_tls_proxy_facility: "local4"
-
-syslog_facilities:
-  - name: "haproxy"
-    enabled: "{{ enable_haproxy | bool and inventory_hostname in groups['loadbalancer'] }}"
-    facility: "{{ syslog_haproxy_facility }}"
-    logdir: "haproxy"
-    logfile: "haproxy_latest"
-  - name: "glance_tls_proxy"
-    enabled: "{{ glance_enable_tls_backend | bool and inventory_hostname in groups['glance-api'] }}"
-    facility: "{{ syslog_glance_tls_proxy_facility }}"
-    logdir: "glance-tls-proxy"
-    logfile: "glance-tls-proxy"
-  - name: "neutron_tls_proxy"
-    enabled: "{{ neutron_enable_tls_backend | bool and inventory_hostname in groups['neutron-server'] }}"
-    facility: "{{ syslog_neutron_tls_proxy_facility }}"
-    logdir: "neutron-tls-proxy"
-    logfile: "neutron-tls-proxy"
 
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
@@ -107,22 +50,16 @@ cron_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
   - "kolla_logs:/var/log/kolla/"
-fluentd_default_volumes:
-  - "{{ node_config_directory }}/fluentd/:{{ container_config_directory }}/:ro"
-  - "/etc/localtime:/etc/localtime:ro"
-  - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-  - "kolla_logs:/var/log/kolla/"
-  - "fluentd_data:/var/lib/fluentd/data/"
-  - "/var/log/journal:/var/log/journal:ro"
 kolla_toolbox_extra_volumes: "{{ default_extra_volumes }}"
 cron_extra_volumes: "{{ default_extra_volumes }}"
-fluentd_extra_volumes: "{{ default_extra_volumes }}"
 
 cron_logrotate_log_maxsize: "100M"
 cron_logrotate_log_minsize: "30M"
 cron_logrotate_rotation_interval: "weekly"
 cron_logrotate_rotation_count: 6
 cron_logrotate_schedule: "daily"
+<<<<<<< PATCH SET (7494d8 fluentd: Split out to a separate role)
+=======
 
 ####################
 # Fluentd
@@ -198,3 +135,4 @@ fluentd_input_openstack_services:
     enabled: "{{ enable_watcher | bool }}"
 
 fluentd_enabled_input_openstack_services: "{{ fluentd_input_openstack_services | selectattr('enabled', 'equalto', true) | map(attribute='name') | list }}"
+>>>>>>> BASE      (8ebb50 Merge "CI: Add tenks logs to check-logs.sh exception list")
