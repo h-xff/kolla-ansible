@@ -426,6 +426,10 @@ function test_internal_dns_integration {
             fi
             sleep $attempt
         done
+<<<<<<< PATCH SET (187a2e ovn-db: Add OVN_NB_DB and OVN_SB_DB env variables)
+
+=======
+>>>>>>> BASE      (51a656 CI: Run at minimum 2 workers due to uWSGI processes setting)
         set +e
         DNS_ASSIGNMENT=$(openstack port show ${DNS_NAME} -f json -c dns_assignment)
         FQDN=$(echo ${DNS_ASSIGNMENT} | python -c 'import json,sys;obj=json.load(sys.stdin);print(obj["dns_assignment"][0]["fqdn"]);')
