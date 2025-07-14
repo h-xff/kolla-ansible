@@ -169,6 +169,13 @@
   become: true
   with_dict: "{{ ceilometer_services | select_services_enabled_and_mapped_to_host }}"
 
+- name: Get nova cell database connections (excluding cell0)
+  shell: |
+    {{ kolla_container_engine }} exec nova_conductor nova-manage cell_v2 list_cells \
+    --verbose | awk -F'|' 'NR>3 && $2 !~ /cell0/ {gsub(/^[ \t]+|[ \t]+$/, "", $4); if ($4 != "") print $4}'
+  register: database_connections
+  when: enable_cells | bool
+
 - name: Copying over ceilometer.conf
   vars:
     service_name: "{{ item.key }}"

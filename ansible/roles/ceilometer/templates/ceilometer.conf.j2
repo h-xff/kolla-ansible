@@ -61,3 +61,11 @@ memcache_servers = {% for host in groups['memcached'] %}{{ 'api' | kolla_address
 
 [oslo_concurrency]
 lock_path = /var/lib/ceilometer/tmp
+
+[notification]
+messaging_urls = {{ notify_transport_url }}
+{% if enable_cells | bool %}
+{% for database_connection in database_connections.stdout_lines %}
+messaging_urls = {{ database_connection }}
+{% endfor %}
+{% endif %}
