@@ -11,10 +11,7 @@
     mode: "0770"
   become: true
   with_subelements:
-    - - service_name: "cron"
-        paths:
-          - "cron"
-      - service_name: "kolla-toolbox"
+    - - service_name: "kolla-toolbox"
         paths:
           - "kolla-toolbox"
     - paths
@@ -50,6 +47,8 @@
   become: true
   with_dict: "{{ common_services | select_services_enabled_and_mapped_to_host }}"
 
+<<<<<<< PATCH SET (98c489 Split out cron to a separate role)
+=======
 - name: Copying over cron logrotate config file
   vars:
     cron_logrotate_enabled_services: >-
@@ -117,6 +116,7 @@
     - "{{ node_custom_config }}/cron/cron-logrotate-global.conf"
     - "cron-logrotate-global.conf.j2"
 
+>>>>>>> BASE      (17a726 Merge "CI: Remove zun from project.yaml")
 - name: Ensure RabbitMQ Erlang cookie exists
   become: true
   template:
