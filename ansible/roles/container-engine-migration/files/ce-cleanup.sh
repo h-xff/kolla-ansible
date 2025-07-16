@@ -25,10 +25,11 @@ if [ -n "${containers_to_kill}" ]; then
 
     echo "Stopping containers..."
     for container in ${containers_to_kill}; do
-        sudo systemctl disable kolla-${container}-container.service
-        sudo systemctl stop kolla-${container}-container.service
-        sudo systemctl is-failed kolla-${container}-container.service && \
-        sudo systemctl reset-failed kolla-${container}-container.service
+        if [[ ! "$container" ~= "neutron_l3_agent_haproxy" ]]; then
+            sudo systemctl disable kolla-${container}-container.service
+            sudo systemctl stop kolla-${container}-container.service
+            sudo systemctl is-failed kolla-${container}-container.service && \
+            sudo systemctl reset-failed kolla-${container}-container.service
     done
 
     echo "Removing containers..."
