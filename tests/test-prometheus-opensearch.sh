@@ -52,6 +52,26 @@ function check_opensearch {
     fi
 }
 
+function check_opensearch_systemd_journal_forwarding {
+    # Verify that we can find an example message written to the systemd journal
+    # in OpenSearch
+    OPENSEARCH_QUERY="${OS_AUTH_URL%:*}:9200/flog-*/_search?q=message:HelloFromSystemdJournal"
+    args=(
+        --location
+        --fail
+        --silent
+    )
+    if [[ "$TLS_ENABLED" = "True" ]]; then
+        args+=(--cacert $OS_CACERT)
+    fi
+    HITS=$(curl "${args[@]}" "$OPENSEARCH_QUERY" | jq '.hits.total.value')
+    if [ "$HITS" == "1" ]; then
+        echo "Found the example message in OpenSearch"
+        return 0
+    fi
+    return 1
+}
+
 function check_grafana {
     # Query grafana, and check that the returned page looks like a grafana page.
     GRAFANA_URL=${OS_AUTH_URL%:*}:3000
@@ -133,6 +153,21 @@ function test_opensearch {
     echo "SUCCESS: OpenSearch"
 }
 
+function test_opensearch_systemd_journal_forwarding {
+    echo "TESTING: OpenSearch systemd journal forwarding"
+    attempt=1
+    while ! check_opensearch_systemd_journal_forwarding; do
+        echo "Systemd test log has not arrived yet"
+        attempt=$((attempt+1))
+        if [[ $attempt -eq 12 ]]; then
+            echo "FAILED: Systemd test log did not arrive in OpenSearch."
+            return 1
+        fi
+        sleep 10
+    done
+    echo "SUCCESS: OpenSearch systemd journal forwarding"
+}
+
 function test_grafana {
     echo "TESTING: Grafana"
     output_path=$(mktemp)
@@ -173,6 +208,7 @@ function test_prometheus_opensearch_logged {
 
     test_opensearch_dashboards
     test_opensearch
+    test_opensearch_systemd_journal_forwarding
     test_grafana
     test_prometheus
 }
