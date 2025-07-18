@@ -35,6 +35,12 @@
         name: "{{ 'bind-utils' if ansible_os_family == 'RedHat' else 'dnsutils' }}"
       when: scenario == 'magnum'
 
+    - name: Install jq for parsing OpenSearch responses
+      become: true
+      package:
+        name: jq
+      when: scenario == 'prometheus-opensearch'
+
     - name: Prepare disks for a storage service
       script: "setup_disks.sh {{ disk_type }}"
       when: scenario in ['cephadm', 'zun']
