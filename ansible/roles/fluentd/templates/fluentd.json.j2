@@ -1,5 +1,5 @@
 {
-    "command": "fluentd -c /etc/fluentd/fluentd.conf -o /var/log/kolla/fluentd/fluentd.log",
+    "command": "fluentd -v -c /etc/fluentd/fluentd.conf -o /var/log/kolla/fluentd/fluentd.log",
     "config_files": [
         {
             "source": "{{ container_config_directory }}/fluentd.conf",
@@ -27,13 +27,6 @@
             "recurse": true
         },
 {% endfor %}
-{% if enable_fluentd_systemd | bool %}
-        {
-            "path": "/var/log/journal",
-            "owner": "fluentd:fluentd",
-            "recurse": true
-        },
-{% endif %}
         {
             "path": "/var/lib/fluentd/data",
             "owner": "fluentd:fluentd",
