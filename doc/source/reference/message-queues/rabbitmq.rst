@@ -161,54 +161,36 @@ different type, the follow procedure will be needed.
 
       kolla-ansible deploy --tags <service-tags>
 
-SLURP
-~~~~~
+RabbitMQ Versions
+-----------------
 
-.. note::
-
-   The version of RabbitMQ did not increase in Dalmatian, so this will not be
-   needed for a skip-level upgrade to Epoxy.
-
-RabbitMQ has two major version releases per year but does not support jumping
-two versions in one upgrade. So if you want to perform a skip-level upgrade,
-you must first upgrade RabbitMQ to an intermediary version. To do this, Kolla
-provides multiple RabbitMQ versions in the odd OpenStack releases. To use the
-upgrade from Antelope to Caracal as an example, we start on RabbitMQ version
-3.11. In Antelope, you should upgrade to RabbitMQ version 3.12 with the command
-below. You can then proceed with the usual SLURP upgrade to Caracal (and
-therefore RabbitMQ version 3.13).
+Although Kolla-Ansible supports RabbitMQ upgrade when upgrading OpenStack from
+Caracal/Dalmatian (RabbitMQ 3.13) to Epoxy (RabbitMQ 4.0), it is recommended to
+upgrade RabbitMQ to 4.1 (the latest RabbitMQ supported by
+Epoxy/Dalmatian/Caracal Kolla-Ansible) prior to OpenStack upgrade as RabbitMQ
+only supports latest version. You can upgrade RabbitMQ to 4.1 with following
+steps.
 
 .. warning::
 
-   This command should be run from the Antelope release.
+   It is recommended to set ``rabbitmq_image`` before running upgrade command to
+   maintain idempotency
 
-   Note that this command is NOT idempotent. See "RabbitMQ versions" below for
-   an alternative approach.
+   If you're upgrading the system from Caracal or Dalmatian and already
+   upgraded RabbitMQ to 4.1, ``rabbitmq_image`` must be overriden as
+   follows to prevent the downgrade of RabbitMQ while upgrading the system to
+   Epoxy.
 
-.. code-block:: console
+1. Set ``rabbitmq_image`` in your configuration ``globals.yml`` to use later version of RabbitMQ
 
-   kolla-ansible rabbitmq-upgrade 3.12
+   .. code-block:: yaml
 
-RabbitMQ versions
-~~~~~~~~~~~~~~~~~
+      rabbitmq_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rabbitmq-4-1"
 
-Alternatively, you can set ``rabbitmq_image`` in your configuration
-``globals.yml`` for idempotence in deployments. As an example, Kolla ships
-versions 3.11, 3.12 and 3.13 of RabbitMQ in Antelope. By default, Antelope
-Kolla-Ansible will deploy version 3.11. If you wish to deploy a later version,
-you must override the image. if you want to use version 3.12 change
-``rabbitmq_image`` in ``globals.yml`` as follows:
+2. Run upgrade command
 
-.. code-block:: yaml
+   .. code-block:: console
 
-   rabbitmq_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/rabbitmq-3-12"
+      kolla-ansible upgrade --tags rabbitmq
 
-You can then upgrade RabbitMQ with the usual command:
-
-.. code-block:: console
-
-   kolla-ansible upgrade --tags rabbitmq
-
-Note again that RabbitMQ does not support upgrades between more than one major
-version, so if you wish to upgrade to version 3.13 you must first upgrade to
-3.12.
+Kolla ships multiple versions of RabbitMQ.
