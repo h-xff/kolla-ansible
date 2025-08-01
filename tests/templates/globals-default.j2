@@ -14,6 +14,11 @@ docker_restart_policy: "no"
 docker_apt_url: "http://{{ zuul_site_mirror_fqdn }}:8080/docker/{{ ansible_facts.distribution | lower }}"
 docker_yum_url: "http://{{ zuul_site_mirror_fqdn }}:8080/docker/centos"
 
+# NOTE(bbezak): 28.3.2 is the last known-good release for Kolla CI.
+# Remove these pins once the push bug is fixed.
+docker_apt_package_pin:  "5:28.3.2*"
+docker_yum_package_pin:  "28.3.2*"
+
 {% if container_engine == 'podman' %}
 podman_debug: true
 podman_registry_mirrors:
