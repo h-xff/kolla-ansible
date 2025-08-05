@@ -110,6 +110,39 @@
       previous_release: "2024.1"
       tls_enabled: true
 
+- job:
+    name: kolla-ansible-rockylinux
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    vars:
+      base_distro: rocky
+      tls_enabled: true
+
+- job:
+    name: kolla-ansible-rockylinux-podman
+    parent: kolla-ansible-rockylinux
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    vars:
+      container_engine: podman
+
+- job:
+    name: kolla-ansible-rockylinux-upgrade
+    parent: kolla-ansible-rockylinux
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    timeout: 10800
+    vars:
+      is_upgrade: true
+      tls_enabled: true
+
+- job:
+    name: kolla-ansible-rockylinux-upgrade-slurp
+    parent: kolla-ansible-rockylinux-upgrade
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    timeout: 9000
+    vars:
+      is_slurp: true
+      previous_release: "2025.1"
+
 - project-template:
     name: kolla-ansible-scenario-aio
     description: |
@@ -120,6 +153,9 @@
         - kolla-ansible-debian
         - kolla-ansible-debian-podman
         - kolla-ansible-debian-upgrade
+        - kolla-ansible-rockylinux
+        - kolla-ansible-rockylinux-podman
+        - kolla-ansible-rockylinux-upgrade
         - kolla-ansible-ubuntu
         - kolla-ansible-ubuntu-podman
         - kolla-ansible-ubuntu-upgrade
@@ -134,6 +170,9 @@
         - kolla-ansible-debian
         - kolla-ansible-debian-upgrade
         - kolla-ansible-debian-podman
+        - kolla-ansible-rockylinux
+        - kolla-ansible-rockylinux-podman
+        - kolla-ansible-rockylinux-upgrade
         - kolla-ansible-ubuntu
         - kolla-ansible-ubuntu-upgrade
         - kolla-ansible-ubuntu-podman
