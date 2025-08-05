@@ -109,12 +109,38 @@
     nodeset: kolla-ansible-ubuntu-noble-16GB
     timeout: 9000
 
+- job:
+    name: kolla-ansible-rockylinux
+    parent: kolla-ansible-base
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    vars:
+      base_distro: rocky
+      tls_enabled: true
+
+- job:
+    name: kolla-ansible-rockylinux-podman
+    parent: kolla-ansible-rockylinux
+    nodeset: kolla-ansible-rockylinux-10-16GB
+    vars:
+      container_engine: podman
+
 - project-template:
     name: kolla-ansible-scenario-aio
     description: |
       Runs Kolla-Ansible AIO scenario jobs.
     check:
       jobs:
+<<<<<<< PATCH SET (05ac82 Add support for Rocky Linux 10)
+        - kolla-ansible-centos10s
+        - kolla-ansible-debian
+        - kolla-ansible-debian-podman
+        - kolla-ansible-debian-upgrade
+        - kolla-ansible-rockylinux
+        - kolla-ansible-rockylinux-podman
+        - kolla-ansible-ubuntu
+        - kolla-ansible-ubuntu-podman
+        - kolla-ansible-ubuntu-upgrade
+=======
         - kolla-ansible-centos-10s
         - kolla-ansible-debian-bookworm
         - kolla-ansible-debian-bookworm-podman
@@ -122,6 +148,7 @@
         - kolla-ansible-ubuntu-noble
         - kolla-ansible-ubuntu-noble-podman
         - kolla-ansible-ubuntu-noble-upgrade
+>>>>>>> BASE      (7a481d CI: Reorganise scenarios into project templates)
     check-arm64:
       jobs:
         - kolla-ansible-centos-10s-aarch64
@@ -130,9 +157,20 @@
         - kolla-ansible-debian-bookworm-aarch64-upgrade
     gate:
       jobs:
+<<<<<<< PATCH SET (05ac82 Add support for Rocky Linux 10)
+        - kolla-ansible-debian
+        - kolla-ansible-debian-upgrade
+        - kolla-ansible-debian-podman
+        - kolla-ansible-rockylinux
+        - kolla-ansible-rockylinux-podman
+        - kolla-ansible-ubuntu
+        - kolla-ansible-ubuntu-upgrade
+        - kolla-ansible-ubuntu-podman
+=======
         - kolla-ansible-debian-bookworm
         - kolla-ansible-debian-bookworm-podman
         - kolla-ansible-debian-bookworm-upgrade
         - kolla-ansible-ubuntu-noble
         - kolla-ansible-ubuntu-noble-upgrade
         - kolla-ansible-ubuntu-noble-podman
+>>>>>>> BASE      (7a481d CI: Reorganise scenarios into project templates)
