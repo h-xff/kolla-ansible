@@ -16,6 +16,206 @@
       "message": "recheck",
       "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1840c64_11c8a2c1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "Hi! Thanks for making this patch. I\u0027ve needed the same feature, so I\u0027ve been testing this out - overall it\u0027s looking good.\n\nThere\u0027s a couple more places where `item.vms` or `item.volumes` needs to be checked for, I\u0027ve proposed these as edits.\n\nI\u0027ve also suggested a further improvement to distinguish between each backend by a `name`. This is because it\u0027s possible to have multiple Ceph backend for Cinder where each volume backend points to the same Ceph cluster, just different data pools. I\u0027ve suggested edits to bring this patch in line with the Cinder Ceph backends support.",
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "45654acd_bad428dc",
+        "filename": "ansible/roles/nova-cell/defaults/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\nnova_cell_ceph_backends:\n  - name: \"{{ ceph_cluster }}\"\n    cluster: \"{{ ceph_cluster }}\"\n    vms:\n      user: \"{{ ceph_nova_user }}\"\n      pool: \"{{ ceph_nova_pool_name }}\"\n    volumes:\n      user: \"{{ ceph_cinder_user }}\"\n      pool: \"{{ ceph_cinder_pool_name }}\"\n```",
+      "range": {
+        "startLine": 90,
+        "startChar": 0,
+        "endLine": 97,
+        "endChar": 41
+      },
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "86ddf666_7f0a2924",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n    - external_ceph_cephx_enabled | bool\n    - item.vms is defined\n```",
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db1ebdb4_1ebd3f51",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n    - external_ceph_cephx_enabled | bool\n    - item.volumes is defined\n```",
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf5b4549_0174013a",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n    - external_ceph_cephx_enabled | bool\n    - item.vms is defined\n```",
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eaf8fab5_545bb905",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n    - external_ceph_cephx_enabled | bool\n    - item.volumes is defined\n```",
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "383fbc40_731c8e38",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n        uuid: \"{{ lookup(\u0027vars\u0027, \u0027rbd_secret_uuid_\u0027 + item.name, default\u003drbd_secret_uuid) }}\"\n        secret_name: \"ceph-ephemeral-nova-{{ item.name }}\"\n```",
+      "range": {
+        "startLine": 154,
+        "startChar": 1,
+        "endLine": 155,
+        "endChar": 61
+      },
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a73fd829_e402a28d",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n        uuid: \"{{ lookup(\u0027vars\u0027, \u0027cinder_rbd_secret_uuid_\u0027 + item.name, default\u003dcinder_rbd_secret_uuid) }}\"\n        secret_name: \"ceph-persistent-cinder-{{ item.name }}\"\n```",
+      "range": {
+        "startLine": 174,
+        "startChar": 1,
+        "endLine": 175,
+        "endChar": 64
+      },
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5837de30_994ef0c3",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "In this patch right now, these `(cinder_)rbd_secret_uuid_*` variables are undefined. It would be great if these could be automatically defined when `kolla-genpwd` is called. \n\nThis doesn\u0027t necessarily need to be in the same patch, but if it isn\u0027t then it should be explicitly documented that these need to be defined. (I realise there\u0027s no docs yet as this patch is WIP, just a reminder really)",
+      "range": {
+        "startLine": 217,
+        "startChar": 41,
+        "endLine": 217,
+        "endChar": 57
+      },
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "decb51cc_5ed769f9",
+        "filename": "ansible/roles/nova-cell/tasks/external_ceph.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-08-06T13:28:02Z",
+      "side": 1,
+      "message": "```suggestion\n        uuid: \"{{ lookup(\u0027vars\u0027, \u0027cinder_rbd_secret_uuid_\u0027 + item.name, default\u003dcinder_rbd_secret_uuid) }}\"\n```",
+      "range": {
+        "startLine": 217,
+        "startChar": 0,
+        "endLine": 217,
+        "endChar": 2
+      },
+      "revId": "3b203ac293cf974408a038f92d9dc8713a84c71e",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
