@@ -315,14 +315,27 @@ to the HAProxy containers using SSH.
   admin access level. This is needed so Let's Encrypt can interact
   with HAProxy.
 
-You can configure separate ACME servers for internal and external
-certificate requests by setting server URL on
-``letsencrypt_internal_cert_server`` and
-``letsencrypt_external_cert_server`` respectively.
-The default is external certificate ACME server set to
-``https://acme-v02.api.letsencrypt.org/directory``.
+By default, external certificate is set to be managed by Let's Encrypt.
+Internal certificate is set to be managed by Let's Encrypt when internal VIP
+address and external VIP address are identical.
+You can configure which certificates are managed by Let's Encrypt by
+setting ``letsencrypt_manage_external_cert`` and
+``letsencrypt_manage_internal_cert``.
 
-.. list-table:: Let's Encrypt management
+.. list-table:: Let's Encrypt Management (When external VIP and internal VIP are identical)
+   :widths: 28 72
+   :header-rows: 1
+
+   * - Desired outcome
+     - Settings
+   * - External only
+     - Set ``letsencrypt_manage_internal_cert: false``
+   * - External + internal (default)
+     - Enable Let's Encrypt; no further changes.
+   * - Internal only
+     - Set ``letsencrypt_manage_ internal_cert: true`` and ``letsencrypt_manage_external_cert: false``
+
+.. list-table:: Let's Encrypt Management (When external VIP and internal VIP are NOT identical)
    :widths: 28 72
    :header-rows: 1
 
@@ -331,11 +344,17 @@ The default is external certificate ACME server set to
    * - External only (default)
      - Enable Let's Encrypt; no further changes.
    * - External + internal
-     - Set ``letsencrypt_internal_cert_server`` and ensure it is reachable
-       from the controller.
+     - Set ``letsencrypt_manage_internal_cert: true``
    * - Internal only
-     - Set ``letsencrypt_external_cert_server: ""`` and set
-       ``letsencrypt_internal_cert_server``.
+     - Set ``letsencrypt_manage_ internal_cert: true`` and ``letsencrypt_manage_external_cert: false``
+
+You can also use custom ACME servers for each internal and external
+certificate request by setting server URL on
+``letsencrypt_internal_cert_server`` and
+``letsencrypt_external_cert_server`` respectively.
+The default ACME server is set to
+``https://acme-v02.api.letsencrypt.org/directory`` for both internal and
+external certificates.
 
 .. _admin-tls-generating-a-private-ca:
 
