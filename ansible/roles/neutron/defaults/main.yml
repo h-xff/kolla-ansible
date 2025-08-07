@@ -9,6 +9,7 @@ neutron_services:
     volumes: "{{ neutron_server_default_volumes + neutron_server_extra_volumes }}"
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
+    wsgi: "neutron.wsgi.api:application"
     haproxy:
       neutron_server:
         enabled: "{{ enable_neutron | bool and not neutron_enable_tls_backend | bool }}"
@@ -27,6 +28,33 @@ neutron_services:
         listen_port: "{{ neutron_server_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+  neutron-rpc-server:
+    container_name: "neutron_rpc_server"
+    image: "{{ neutron_rpc_server_image_full }}"
+    enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
+    group: "neutron-rpc-server"
+    host_in_groups: "{{ inventory_hostname in groups['neutron-rpc-server'] }}"
+    volumes: "{{ neutron_rpc_server_default_volumes + neutron_rpc_server_extra_volumes }}"
+    dimensions: "{{ neutron_rpc_server_dimensions }}"
+    healthcheck: "{{ neutron_rpc_server_healthcheck }}"
+  neutron-periodic-worker:
+    container_name: "neutron_periodic_worker"
+    image: "{{ neutron_periodic_worker_image_full }}"
+    enabled: true
+    group: "neutron-periodic-worker"
+    host_in_groups: "{{ inventory_hostname in groups['neutron-periodic-worker'] }}"
+    volumes: "{{ neutron_periodic_worker_default_volumes + neutron_periodic_worker_extra_volumes }}"
+    dimensions: "{{ neutron_periodic_worker_dimensions }}"
+    healthcheck: "{{ neutron_periodic_worker_healthcheck }}"
+  neutron-ovn-maintenance-worker:
+    container_name: "neutron_ovn_maintenance_worker"
+    image: "{{ neutron_ovn_maintenance_worker_image_full }}"
+    enabled: "{{ neutron_plugin_agent == 'ovn' }}"
+    group: "neutron-ovn-maintenance-worker"
+    host_in_groups: "{{ inventory_hostname in groups['neutron-ovn-maintenance-worker'] }}"
+    volumes: "{{ neutron_ovn_maintenance_worker_default_volumes + neutron_ovn_maintenance_worker_extra_volumes }}"
+    dimensions: "{{ neutron_ovn_maintenance_worker_dimensions }}"
+    healthcheck: "{{ neutron_ovn_maintenance_worker_healthcheck }}"
   neutron-openvswitch-agent:
     container_name: "neutron_openvswitch_agent"
     image: "{{ neutron_openvswitch_agent_image_full }}"
@@ -310,6 +338,10 @@ neutron_metadata_agent_image: "{{ docker_image_url }}neutron-metadata-agent"
 neutron_metadata_agent_tag: "{{ neutron_tag }}"
 neutron_metadata_agent_image_full: "{{ neutron_metadata_agent_image }}:{{ neutron_metadata_agent_tag }}"
 
+neutron_ovn_maintenance_worker_image: "{{ docker_image_url }}neutron-server"
+neutron_ovn_maintenance_worker_tag: "{{ neutron_tag }}"
+neutron_ovn_maintenance_worker_image_full: "{{ neutron_server_image }}:{{ neutron_server_tag }}"
+
 neutron_ovn_metadata_agent_image: "{{ docker_image_url }}neutron-metadata-agent"
 neutron_ovn_metadata_agent_tag: "{{ neutron_tag }}"
 neutron_ovn_metadata_agent_image_full: "{{ neutron_ovn_metadata_agent_image }}:{{ neutron_ovn_metadata_agent_tag }}"
@@ -317,6 +349,14 @@ neutron_ovn_metadata_agent_image_full: "{{ neutron_ovn_metadata_agent_image }}:{
 neutron_openvswitch_agent_image: "{{ docker_image_url }}neutron-openvswitch-agent"
 neutron_openvswitch_agent_tag: "{{ neutron_tag }}"
 neutron_openvswitch_agent_image_full: "{{ neutron_openvswitch_agent_image }}:{{ neutron_openvswitch_agent_tag }}"
+
+neutron_periodic_worker_image: "{{ docker_image_url }}neutron-server"
+neutron_periodic_worker_tag: "{{ neutron_tag }}"
+neutron_periodic_worker_image_full: "{{ neutron_server_image }}:{{ neutron_server_tag }}"
+
+neutron_rpc_server_image: "{{ docker_image_url }}neutron-server"
+neutron_rpc_server_tag: "{{ neutron_tag }}"
+neutron_rpc_server_image_full: "{{ neutron_server_image }}:{{ neutron_server_tag }}"
 
 neutron_server_image: "{{ docker_image_url }}neutron-server"
 neutron_server_tag: "{{ neutron_tag }}"
