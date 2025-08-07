@@ -38,6 +38,28 @@ cron_image: "{{ docker_image_url }}cron"
 cron_tag: "{{ common_tag }}"
 cron_image_full: "{{ cron_image }}:{{ cron_tag }}"
 
+<<<<<<< PATCH SET (1b2d6c neutron: Switch to uWSGI)
+fluentd_image: "{{ docker_image_url }}fluentd"
+fluentd_tag: "{{ common_tag }}"
+fluentd_image_full: "{{ fluentd_image }}:{{ fluentd_tag }}"
+
+syslog_haproxy_facility: "local1"
+syslog_glance_tls_proxy_facility: "local2"
+
+syslog_facilities:
+  - name: "haproxy"
+    enabled: "{{ enable_haproxy | bool and inventory_hostname in groups['loadbalancer'] }}"
+    facility: "{{ syslog_haproxy_facility }}"
+    logdir: "haproxy"
+    logfile: "haproxy_latest"
+  - name: "glance_tls_proxy"
+    enabled: "{{ glance_enable_tls_backend | bool and inventory_hostname in groups['glance-api'] }}"
+    facility: "{{ syslog_glance_tls_proxy_facility }}"
+    logdir: "glance-tls-proxy"
+    logfile: "glance-tls-proxy"
+
+=======
+>>>>>>> BASE      (b288fb Merge "fluentd: Split out to a separate role")
 kolla_toolbox_default_volumes:
   - "{{ node_config_directory }}/kolla-toolbox/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
