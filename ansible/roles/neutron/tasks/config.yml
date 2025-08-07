@@ -76,20 +76,20 @@
     service_name: "{{ item.key }}"
     services_need_neutron_conf:
       - "ironic-neutron-agent"
+      - "neutron-bgp-dragent"
       - "neutron-dhcp-agent"
+      - "neutron-eswitchd"
+      - "neutron-infoblox-ipam-agent"
       - "neutron-l3-agent"
       - "neutron-linuxbridge-agent"
       - "neutron-metadata-agent"
-      - "neutron-ovn-metadata-agent"
       - "neutron-metering-agent"
-      - "neutron-openvswitch-agent"
-      - "neutron-server"
-      - "neutron-bgp-dragent"
-      - "neutron-infoblox-ipam-agent"
-      - "neutron-sriov-agent"
       - "neutron-mlnx-agent"
-      - "neutron-eswitchd"
+      - "neutron-openvswitch-agent"
       - "neutron-ovn-agent"
+      - "neutron-ovn-metadata-agent"
+      - "neutron-server"
+      - "neutron-sriov-agent"
   merge_configs:
     sources:
       - "{{ role_path }}/templates/neutron.conf.j2"
@@ -441,3 +441,20 @@
     - enable_neutron_taas | bool
     - item.key in services_need_neutron_taas_conf
   with_dict: "{{ neutron_services | select_services_enabled_and_mapped_to_host }}"
+
+- name: "Configure uWSGI for Neutron"
+  include_role:
+    name: service-uwsgi-config
+  vars:
+    project_services: "{{ neutron_services }}"
+    service: "{{ neutron_services['neutron-server'] }}"
+    service_name: "neutron-server"
+    service_uwsgi_config_http_port: "{{ neutron_server_listen_port }}"
+    service_uwsgi_config_log_file_chmod: "644"
+    service_uwsgi_config_module: "{{ service.wsgi }}"
+    service_uwsgi_config_tls_backend: "{{ nova_enable_tls_backend | bool }}"
+    service_uwsgi_config_tls_cert: "/etc/neutron/certs/neutron-cert.pem"
+    service_uwsgi_config_tls_key: "/etc/neutron/certs/neutron-key.pem"
+    service_uwsgi_config_uid: "neutron"
+  when:
+    - service | service_enabled_and_mapped_to_host
