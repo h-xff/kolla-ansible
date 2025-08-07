@@ -72,9 +72,6 @@ function check_fluentd_missing_logs {
         /var/log/kolla/neutron/dnsmasq.log)
             continue
             ;;
-        /var/log/kolla/neutron-tls-proxy/neutron-tls-proxy.log)
-            continue
-            ;;
         /var/log/kolla/opensearch/*)
             continue
             ;;
