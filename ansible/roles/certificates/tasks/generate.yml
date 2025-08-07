@@ -60,7 +60,7 @@
         mode: "0660"
         state: file
   when:
-    - letsencrypt_managed_certs == 'internal' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
+    - not letsencrypt_manage_external_cert | bool or database_enable_tls_internal | bool
     - kolla_enable_tls_external | bool or database_enable_tls_internal | bool
 
 - name: Creating external Server PEM File
@@ -70,7 +70,7 @@
     dest: "{{ kolla_external_fqdn_cert }}"
     mode: "0660"
   when:
-    - letsencrypt_managed_certs == 'internal' or letsencrypt_managed_certs == ''
+    - not letsencrypt_manage_external_cert | bool
     - kolla_enable_tls_external | bool
 
 - block:
@@ -97,7 +97,7 @@
         remote_src: yes
         mode: "0660"
   when:
-    - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == ''
+    - not letsencrypt_manage_internal_cert | bool
     - kolla_enable_tls_external | bool
     - kolla_enable_tls_internal | bool
     - kolla_same_external_internal_vip | bool
@@ -151,7 +151,7 @@
         mode: "0660"
         state: file
   when:
-    - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == '' or database_enable_tls_internal | bool
+    - not letsencrypt_manage_internal_cert | bool or database_enable_tls_internal | bool
     - kolla_enable_tls_internal | bool or database_enable_tls_internal | bool
     - not kolla_same_external_internal_vip | bool
 
@@ -162,7 +162,7 @@
     dest: "{{ kolla_internal_fqdn_cert }}"
     mode: "0660"
   when:
-    - letsencrypt_managed_certs == 'external' or letsencrypt_managed_certs == ''
+    - not letsencrypt_manage_internal_cert | bool
     - kolla_enable_tls_internal | bool
     - not kolla_same_external_internal_vip | bool
 
