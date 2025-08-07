@@ -72,6 +72,7 @@ function check_fluentd_missing_logs {
         /var/log/kolla/neutron/dnsmasq.log)
             continue
             ;;
+        # TODO(mnasiadka): Remove me in Gazpacho release
         /var/log/kolla/neutron-tls-proxy/neutron-tls-proxy.log)
             continue
             ;;
