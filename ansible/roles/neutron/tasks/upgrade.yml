@@ -1,4 +1,13 @@
 ---
+# TODO(mnasiadka): Remove this task in Gazpacho release
+- name: Remove neutron-tls-proxy
+  become: true
+  kolla_container:
+    action: "stop_and_remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "neutron_tls_proxy"
+    ignore_missing: true
+
 - import_tasks: neutron_plugin_agent_check.yml
 
 - include_tasks: rolling_upgrade.yml
