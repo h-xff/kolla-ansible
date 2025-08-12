@@ -80,7 +80,7 @@
       DEFAULT:
         base: "{{ base_distro }}"
         engine: "{{ container_engine }}"
-        logs_dir: /tmp/logs/build
+        logs_dir: "{{ kolla_build_logs_dir }}"
         namespace: lokolla
         network_mode: host
         profile: gate
@@ -150,17 +150,6 @@
         state: "directory"
         mode: 0777
       become: true
-
-    - import_role:
-        name: kolla-build-config
-      when: need_build_image
-
-    # NOTE(yoctozepto): required to customize kolla to use local mirrors
-    - name: Template template_overrides.j2
-      template:
-        src: "{{ zuul.executor.work_root }}/src/opendev.org/openstack/kolla/tests/templates/template_overrides.j2"
-        dest: /etc/kolla/template_overrides.j2
-      when: need_build_image
 
     - name: Ensure /etc/docker exists
       file:
@@ -328,23 +317,17 @@
       import_role:
         name: openstack-clients
 
-    # NOTE(mgoddard): We are using the script module here and later to ensure
-    # we use the local copy of these scripts, rather than the one on the remote
-    # host, which could be checked out to a previous release (in an upgrade
-    # job).
-    - name: Run setup_gate.sh script
-      script:
-        cmd: setup_gate.sh
-        executable: /bin/bash
-        chdir: "{{ kolla_ansible_src_dir }}"
-      environment:
-        BASE_DISTRO: "{{ base_distro }}"
-        BUILD_IMAGE: "{{ need_build_image }}"
-        KOLLA_SRC_DIR: "{{ ansible_env.HOME }}/src/opendev.org/openstack/kolla"
-        SCENARIO: "{{ scenario }}"
-        UPPER_CONSTRAINTS: "{{ upper_constraints_file }}"
-        KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
-        CONTAINER_ENGINE: "{{ container_engine }}"
+    - import_tasks: playbooks/bootstrap-servers.yml
+
+    - import_role:
+        name: kolla-build-config
+      when: need_build_image
+
+    - import_role:
+        name: kolla-build
+      vars:
+        kolla_build_enable_registry: true
+      when: need_build_image
 
     # At this point we have generated all necessary configuration, and are
     # ready to deploy the control plane services. Control flow now depends on
