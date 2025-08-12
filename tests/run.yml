@@ -80,13 +80,13 @@
       DEFAULT:
         base: "{{ base_distro }}"
         engine: "{{ container_engine }}"
-        logs_dir: /tmp/logs/build
+        logs_dir: "{{ kolla_build_logs_dir }}"
         namespace: lokolla
         network_mode: host
         profile: gate
         push: true
         quiet: true
-        registry: "primary:4000"
+        registry: "localhost:4000"
         tag: "{{ build_image_tag }}"
         template_override: /etc/kolla/template_overrides.j2
       profiles:
@@ -151,15 +151,16 @@
         mode: 0777
       become: true
 
+    - import_tasks: playbooks/kolla-ansible-bootstrap-servers.yml
+
     - import_role:
         name: kolla-build-config
       when: need_build_image
 
-    # NOTE(yoctozepto): required to customize kolla to use local mirrors
-    - name: Template template_overrides.j2
-      template:
-        src: "{{ zuul.executor.work_root }}/src/opendev.org/openstack/kolla/tests/templates/template_overrides.j2"
-        dest: /etc/kolla/template_overrides.j2
+    - import_role:
+        name: kolla-build
+      vars:
+        kolla_build_enable_registry: true
       when: need_build_image
 
     - name: Ensure /etc/docker exists
