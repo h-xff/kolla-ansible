@@ -1,0 +1,10 @@
+---
+- name: Run kolla-ansible bootstrap-servers
+  ansible.builtin.shell:
+    cmd: |-
+      set -o xtrace
+      set -o errexit
+      set -o pipefail
+      . {{ kolla_ansible_venv_path }}/bin/activate
+      kolla-ansible bootstrap-servers -i /etc/kolla/inventory -vvv \
+      &> /tmp/logs/ansible/bootstrap-servers
