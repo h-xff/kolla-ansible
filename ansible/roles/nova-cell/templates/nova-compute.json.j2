@@ -13,18 +13,19 @@
             "owner": "nova",
             "perm": "0600"
         }{% endif %}{% if nova_backend == "rbd" %},
+        {% for backend in nova_cell_ceph_backends %}{% if backend['vms'] is defined %}
         {
-            "source": "{{ container_config_directory }}/{{ nova_cell_ceph_backend['cluster'] }}.client.{{ nova_cell_ceph_backend['vms']['user'] }}.keyring",
-            "dest": "/etc/ceph/{{ nova_cell_ceph_backend['cluster'] }}.client.{{ nova_cell_ceph_backend['vms']['user'] }}.keyring",
+            "source": "{{ container_config_directory }}/{{ backend['cluster'] }}.client.{{ backend['vms']['user'] }}.keyring",
+            "dest": "/etc/ceph/{{ backend['cluster'] }}.client.{{ backend['vms']['user'] }}.keyring",
             "owner": "nova",
             "perm": "0600"
         },
         {
-            "source": "{{ container_config_directory }}/{{ nova_cell_ceph_backend['cluster'] }}.conf",
-            "dest": "/etc/ceph/{{ nova_cell_ceph_backend['cluster'] }}.conf",
+            "source": "{{ container_config_directory }}/{{ backend['cluster'] }}.conf",
+            "dest": "/etc/ceph/{{ backend['cluster'] }}.conf",
             "owner": "nova",
             "perm": "0600"
-        }{% endif %}{% if libvirt_tls | bool %},
+        }{% endif %}{% endfor %}{% endif %}{% if libvirt_tls | bool %},
         {
             "source": "{{ container_config_directory }}/clientkey.pem",
             "dest": "/etc/pki/libvirt/private/clientkey.pem",
