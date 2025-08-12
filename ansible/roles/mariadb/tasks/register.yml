@@ -49,11 +49,13 @@
       name: "{{ mariadb_backup_database_user }}"
       password: "{{ mariadb_backup_database_password }}"
       host: "%"
-      priv: "*.*:CREATE TABLESPACE,RELOAD,PROCESS,SUPER,LOCK TABLES,BINLOG MONITOR/{{ mariadb_backup_database_schema }}.mariadb_backup_history:CREATE"
+      priv: "*.*:ALTER,RELOAD,PROCESS,SUPER,LOCK TABLES,BINLOG MONITOR/{{ mariadb_backup_database_schema }}.mariadb_backup_history:CREATE"
       append_privs: True
   when:
     - enable_mariabackup | bool
     - inventory_hostname == mariadb_backup_host
+
+- name: Creating mariadb_backup_history table
 
 - name: Granting permissions on Mariabackup database to backup user
   become: true
