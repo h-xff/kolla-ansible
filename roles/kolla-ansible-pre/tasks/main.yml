@@ -1,0 +1,78 @@
+---
+# NOTE(yoctozepto): we use gawk to add time to each logged line
+# outside of Ansible (e.g. for init-runonce)
+- name: Install gawk and required Python modules
+  become: true
+  ansible.builtin.package:
+    name:
+      - gawk
+      - python3-pip
+      - python3-setuptools
+
+- name: Install lvm on storage scenarios
+  become: true
+  ansible.builtin.package:
+    name: lvm2
+  when: scenario in ['cephadm', 'zun']
+
+- name: Ensure /tmp/logs/ dir
+  ansible.builtin.file:
+    path: "{{ logs_dir }}"
+    state: "directory"
+
+- name: Ensure /tmp/logs/pre dir
+  ansible.builtin.file:
+    path: "{{ logs_dir }}/pre"
+    state: "directory"
+
+- name: Run diagnostics script
+  become: true
+  environment:
+    LOG_DIR: "{{ logs_dir }}/pre"
+    KOLLA_INTERNAL_VIP_ADDRESS: "{{ kolla_internal_vip_address }}"
+    CONTAINER_ENGINE: "{{ container_engine }}"
+  ansible.builtin.script:
+    cmd: get_logs.sh
+  register: get_logs_result
+  failed_when: false
+
+- name: Print get_logs output
+  ansible.builtin.debug:
+    msg: "{{ get_logs_result.stdout }}"
+
+- name: Ensure node directories
+  ansible.builtin.file:
+    path: "{{ logs_dir }}/{{ item }}"
+    state: "directory"
+    mode: 0777
+  loop:
+    - "container_logs"
+    - "kolla_configs"
+    - "system_logs"
+    - "kolla"
+    - "ansible"
+
+# NOTE(yoctozepto): let's observe forwarding behavior
+- name: Iptables - LOG FORWARD
+  become: true
+  ansible.builtin.iptables:
+    action: append
+    chain: FORWARD
+    jump: LOG
+    log_prefix: 'iptables FORWARD: '
+    state: present
+
+- name: Set new hostname based on ansible inventory file
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+    use: systemd
+  become: true
+
+- name: Wait for ntp time sync
+  ansible.builtin.command:
+    cmd: timedatectl status
+  register: timedatectl_status
+  changed_when: false
+  until: "'synchronized: yes' in timedatectl_status.stdout"
+  retries: 90
+  delay: 10
