@@ -127,3 +127,16 @@
       until: "'synchronized: yes' in timedatectl_status.stdout"
       retries: 90
       delay: 10
+
+    - name: Detect whether need build images
+      set_fact:
+        need_build_image: true
+      when:
+        # NOTE(yoctozepto): build container images if there is any tested
+        # change that impacts them.
+        - item.project.short_name not in ["ansible-collection-kolla", "kayobe", "kolla-ansible", "tenks"]
+      with_items: "{{ zuul['items'] }}"
+
+    - import_role:
+        name: kolla-build-deps
+      when: need_build_image
