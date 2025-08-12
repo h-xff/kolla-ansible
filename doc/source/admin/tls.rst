@@ -326,9 +326,17 @@ certificate requests.
 .. note::
 
   The ``letsencrypt_external_cert_server`` has a default value of
-  ``https://acme-v02.api.letsencrypt.org/directory``. Ensure that
-  ``letsencrypt_internal_cert_server`` is reachable from the controller
-  if you configure it for internal certificate requests.
+  ``https://acme-v02.api.letsencrypt.org/directory`` but
+  ``letsencrypt_internal_cert_server`` does not.
+  Due to this, only external certificate will be managed by Let's
+  Encrypt by default.
+  If you want internal certificate is also managed, Set
+  ``letsencrypt_internal_cert_server`` and ensure that it is reachable
+  from the controller.
+  If you want internal certificate is managed but not external
+  certificate, set ``letsencrypt_external_cert_server`` to empty string
+  ``""`` and set ``letsencrypt_internal_cert_server``.
+
 
 .. _admin-tls-generating-a-private-ca:
 
