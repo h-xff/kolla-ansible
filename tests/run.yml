@@ -80,7 +80,7 @@
       DEFAULT:
         base: "{{ base_distro }}"
         engine: "{{ container_engine }}"
-        logs_dir: /tmp/logs/build
+        logs_dir: "{{ kolla_build_logs_dir }}"
         namespace: lokolla
         network_mode: host
         profile: gate
@@ -153,6 +153,10 @@
 
     - import_role:
         name: kolla-build-config
+      when: need_build_image
+
+    - import_role:
+        name: kolla-build
       when: need_build_image
 
     # NOTE(yoctozepto): required to customize kolla to use local mirrors
