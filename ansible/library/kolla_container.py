@@ -383,6 +383,8 @@ def generate_module():
                 else:
                     if common_options_defaults[k] is not None:
                         new_args[k] = common_options_defaults[k]
+                        if k == 'auth_password':
+                            common_options_defaults[k] = '*****'
             else:
                 continue
         if v is not None:
