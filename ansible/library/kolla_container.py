@@ -380,6 +380,9 @@ def generate_module():
                     if isinstance(new_args[k], str) and new_args[k].isdigit():
                         new_args[k] = int(new_args[k])
                     continue
+                    # NOTE(mnasiadka): Ugly hack to obfuscate password
+                    if k == 'auth_password':
+                      new_args[k] = '*****'
                 else:
                     if common_options_defaults[k] is not None:
                         new_args[k] = common_options_defaults[k]
