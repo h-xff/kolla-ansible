@@ -11,9 +11,16 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment: "{{ upgrade_environment if ironic_enable_rolling_upgrade | bool else bootstrap_environment }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ ironic_api.image }}"
     labels:
       BOOTSTRAP:
@@ -30,11 +37,18 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ ironic_inspector.image }}"
     labels:
       BOOTSTRAP:
@@ -53,13 +67,21 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot
       HTTPBOOT_PATH: /var/lib/ironic/httpboot
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment: "{{ bootstrap_env }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
