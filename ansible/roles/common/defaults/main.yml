@@ -8,6 +8,7 @@ common_services:
     environment:
       ANSIBLE_NOCOLOR: "1"
       ANSIBLE_LIBRARY: "/usr/share/ansible"
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       REQUESTS_CA_BUNDLE: "{{ openstack_cacert }}"
     privileged: True
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
@@ -18,6 +19,7 @@ common_services:
     enabled: True
     image: "{{ cron_image_full }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LOGROTATE_SCHEDULE: "{{ cron_logrotate_schedule }}"
     volumes: "{{ cron_default_volumes + cron_extra_volumes }}"
     dimensions: "{{ cron_dimensions }}"
