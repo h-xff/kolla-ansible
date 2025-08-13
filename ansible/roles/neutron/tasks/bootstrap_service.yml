@@ -2,20 +2,27 @@
 - name: Running Neutron bootstrap container
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
+    bootstrap_env:
+      KOLLA_BOOTSTRAP:
+      NEUTRON_BOOTSTRAP_SERVICES: "{{ neutron_bootstrap_services | join(' ') }}"
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment: "{{ bootstrap_env | combine({'KOLLA_CONFIG_STRATEGY': config_strategy}) }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     detach: False
-    environment:
-      KOLLA_BOOTSTRAP:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      NEUTRON_BOOTSTRAP_SERVICES: "{{ neutron_bootstrap_services | join(' ') }}"
     image: "{{ neutron_server.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_neutron"
-    restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
   run_once: True
   delegate_to: "{{ groups[neutron_server.group][0] }}"
