@@ -92,6 +92,7 @@ prometheus_services:
     group: "prometheus-openstack-exporter"
     enabled: "{{ enable_prometheus_openstack_exporter | bool }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       OS_COMPUTE_API_VERSION: "{{ prometheus_openstack_exporter_compute_api_version }}"
     image: "{{ prometheus_openstack_exporter_image_full }}"
     volumes: "{{ prometheus_openstack_exporter_default_volumes + prometheus_openstack_exporter_extra_volumes }}"
