@@ -43,7 +43,6 @@
     container_name: "{{ item[0]['name'] }}"
     container_config_strategy: "{{ item[1].envs[container_name] }}"
   kolla_container:
-    common_options: "{{ docker_common_options }}"
     name: "{{ container_name }}"
     action: "remove_container"
   register: remove_containers
@@ -65,7 +64,16 @@
     container_name: "{{ item[0]['name'] }}"
     container_config_strategy: "{{ item[1].envs[container_name] }}"
   kolla_container:
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment: "{{ kolla_default_env }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: "{{ docker_restart_policy }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     name: "{{ container_name }}"
     action: "restart_container"
   when:
