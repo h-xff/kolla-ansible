@@ -63,6 +63,7 @@ neutron_services:
     enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
     privileged: True
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
       {{
@@ -87,6 +88,7 @@ neutron_services:
     privileged: True
     enabled: "{{ neutron_plugin_agent == 'linuxbridge' }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
     host_in_groups: >-
       {{
@@ -112,6 +114,7 @@ neutron_services:
     healthcheck: "{{ neutron_dhcp_agent_healthcheck }}"
     pid_mode: "{{ 'host' if neutron_agents_wrappers | bool else '' }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_IMAGE: "{{ neutron_dhcp_agent_image_full }}"
       KOLLA_NAME: "neutron_dhcp_agent"
       KOLLA_NEUTRON_WRAPPERS: "{{ 'true' if neutron_agents_wrappers | bool else 'false' }}"
@@ -122,6 +125,7 @@ neutron_services:
     privileged: True
     enabled: "{{ neutron_plugin_agent != 'ovn' }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       KOLLA_IMAGE: "{{ neutron_l3_agent_image_full }}"
       KOLLA_LEGACY_IPTABLES: "{{ neutron_legacy_iptables | bool | lower }}"
       KOLLA_NAME: "neutron_l3_agent"
