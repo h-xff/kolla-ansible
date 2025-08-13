@@ -268,7 +268,12 @@ def generate_module():
     # NOTE(r-krcek): arguments_spec should also be reflected in the list of
     # arguments in service-check-containers role
     argument_spec = dict(
+<<<<<<< PATCH SET (e1b614 WIP: Obfuscate auth_password in docker_common_options)
+        common_options=dict(required=False, type='dict',
+                            default=dict()),
+=======
         common_options=dict(required=False, type='dict', default=dict()),
+>>>>>>> BASE      (26533c Merge "Revert "security: hide sensitive auth_password in kol)
         action=dict(required=True, type='str',
                     choices=['compare_container',
                              'compare_image',
@@ -383,6 +388,8 @@ def generate_module():
                 else:
                     if common_options_defaults[k] is not None:
                         new_args[k] = common_options_defaults[k]
+                        if k == 'auth_password':
+                            common_options_defaults[k] = '*****'
             else:
                 continue
         if v is not None:
