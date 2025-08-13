@@ -765,6 +765,8 @@ neutron_subprojects:
   - name: "tap-as-a-service"
     enabled: "{{ enable_neutron_taas | bool }}"
 
+neutron_config_files: "--config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugins/ml2/ml2_conf.ini{% if enable_neutron_vpnaas | bool %} --config-file /etc/neutron/neutron_vpnaas.conf{% endif %}{% if enable_neutron_fwaas | bool %} --config-file /etc/neutron/fwaas_driver.ini{% endif %}"
+
 ####################
 # Mechanism drivers
 ####################
