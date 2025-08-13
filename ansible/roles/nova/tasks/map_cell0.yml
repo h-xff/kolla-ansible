@@ -7,8 +7,18 @@
       become: true
       kolla_container:
         action: "start_container"
+        auth_email: "{{ docker_registry_email }}"
+        auth_password: "{{ docker_registry_password }}"
+        auth_registry: "{{ docker_registry }}"
+        auth_username: "{{ docker_registry_username }}"
+        client_timeout: "{{ docker_client_timeout }}"
+        environment:
+          KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+        graceful_timeout: "{{ docker_graceful_timeout }}"
+        restart_policy: "{{ docker_restart_policy }}"
+        restart_retries: "{{ docker_restart_policy_retry }}"
+        container_engine: "{{ kolla_container_engine }}"
         command: bash -c 'sudo -E kolla_set_configs && sudo -E kolla_copy_cacerts && nova-manage cell_v2 map_cell0 --database_connection {{ nova_cell0_connection }}'
-        common_options: "{{ docker_common_options }}"
         detach: False
         image: "{{ nova_api.image }}"
         labels:
@@ -38,6 +48,17 @@
       become: true
       kolla_container:
         action: "start_container"
+        auth_email: "{{ docker_registry_email }}"
+        auth_password: "{{ docker_registry_password }}"
+        auth_registry: "{{ docker_registry }}"
+        auth_username: "{{ docker_registry_username }}"
+        client_timeout: "{{ docker_client_timeout }}"
+        container_engine: "{{ kolla_container_engine }}"
+        environment:
+          KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+        graceful_timeout: "{{ docker_graceful_timeout }}"
+        restart_policy: "{{ docker_restart_policy }}"
+        restart_retries: "{{ docker_restart_policy_retry }}"
         command: >
           bash -c 'sudo -E kolla_set_configs &&
           sudo -E kolla_copy_cacerts &&
@@ -45,7 +66,6 @@
           --cell_uuid {{ nova_cell0_uuid }}
           --database_connection {{ nova_cell0_connection }}
           --transport-url {{ nova_cell0_transport_url }}'
-        common_options: "{{ docker_common_options }}"
         detach: False
         image: "{{ nova_api.image }}"
         labels:
