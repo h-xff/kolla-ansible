@@ -9,6 +9,7 @@ mariadb_services:
     dimensions: "{{ mariadb_dimensions }}"
     healthcheck: "{{ mariadb_healthcheck }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       MYSQL_USERNAME: "{{ mariadb_monitor_user }}"
       MYSQL_PASSWORD: "{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}"
       MYSQL_HOST: "{{ api_interface_address }}"

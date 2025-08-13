@@ -18,6 +18,7 @@ hacluster_services:
     enabled: true
     image: "{{ hacluster_pacemaker_image_full }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       PCMK_logfile: /var/log/kolla/hacluster/pacemaker.log
       PCMK_debug: "{{ 'on' if openstack_logging_debug | bool else 'off' }}"
     volumes: "{{ hacluster_pacemaker_default_volumes + hacluster_pacemaker_extra_volumes }}"

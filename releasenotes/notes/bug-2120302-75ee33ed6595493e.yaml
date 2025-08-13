@@ -1,0 +1,10 @@
+---
+security:
+  - |
+    Dropped ``common_options`` argument for ``kolla_container``.
+    ``common_options`` has never been properly validated nor obfuscated
+    for sensitive data. This change addresses the issue where
+    ``auth_password`` was visible in the log despite already having
+    ``no_log=True`` on the ``auth_password`` parameter itself,
+    because it was nested inside the ``common_options`` dict.
+    `LP#2120302 <https://launchpad.net/bugs/2120302>`__
