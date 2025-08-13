@@ -11,14 +11,21 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment: "{{ upgrade_environment if ironic_enable_rolling_upgrade | bool else bootstrap_environment }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
+    detach: False
     image: "{{ ironic_api.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ironic"
-    restart_policy: oneshot
     volumes: "{{ ironic_api.volumes | reject('equalto', '') | list }}"
   run_once: True
   delegate_to: "{{ groups[ironic_api.group][0] }}"
@@ -30,16 +37,23 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     detach: False
     environment:
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ ironic_inspector.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ironic_inspector"
-    restart_policy: oneshot
     volumes: "{{ ironic_inspector.volumes | reject('equalto', '') | list }}"
   run_once: True
   delegate_to: "{{ groups[ironic_inspector.group][0] }}"
@@ -53,17 +67,24 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     detach: False
     environment:
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot
       HTTPBOOT_PATH: /var/lib/ironic/httpboot
       KOLLA_BOOTSTRAP:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ service.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_ironic_tftp"
-    restart_policy: oneshot
     volumes: "{{ service.volumes }}"
   when: service | service_enabled_and_mapped_to_host
