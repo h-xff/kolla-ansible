@@ -99,6 +99,8 @@
   vars:
     service_name: "{{ item.key }}"
     services_need_neutron_vpnaas_conf:
+      - "neutron-periodic-worker"
+      - "neutron-rpc-server"
       - "neutron-server"
       - "neutron-l3-agent"
   merge_configs:
@@ -265,6 +267,8 @@
   vars:
     service_name: "{{ item.key }}"
     services_need_fwaas_driver_ini:
+      - "neutron-periodic-worker"
+      - "neutron-rpc-server"
       - "neutron-server"
       - "neutron-l3-agent"
   merge_configs:
@@ -417,6 +421,7 @@
     service_uwsgi_config_http_port: "{{ neutron_server_listen_port }}"
     service_uwsgi_config_log_file_chmod: "644"
     service_uwsgi_config_module: "{{ service.wsgi }}"
+    service_uwsgi_config_pyargv: "{{ neutron_config_files }}"
     service_uwsgi_config_tls_backend: "{{ neutron_enable_tls_backend | bool }}"
     service_uwsgi_config_tls_cert: "/etc/neutron/certs/neutron-cert.pem"
     service_uwsgi_config_tls_key: "/etc/neutron/certs/neutron-key.pem"
