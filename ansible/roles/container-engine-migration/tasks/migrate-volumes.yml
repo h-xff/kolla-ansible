@@ -15,6 +15,7 @@
   become: true
   kolla_container:
     action: "stop_container"
+    container_engine: "{{ kolla_container_engine }}"
     name: "{{ item }}"
     container_engine: "{{ current_engine }}"
   with_items: "{{ containers.container_names }}"
@@ -41,8 +42,8 @@
       become: true
       kolla_container:
         action: "create_volume"
+        container_engine: "{{ kolla_container_engine }}"
         name: "{{ item.path | basename }}"
-        common_options: "{{ docker_common_options }}"
       with_items: "{{ container_volumes.files }}"
 
     - name: Move volumes to target_engine volume directory
