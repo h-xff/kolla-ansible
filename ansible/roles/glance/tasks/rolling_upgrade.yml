@@ -34,17 +34,24 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment:
-      KOLLA_UPGRADE:
       GLANCE_DB_EXPAND:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      KOLLA_UPGRADE:
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
+    detach: False
     image: "{{ glance_api.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_glance"
-    restart_policy: oneshot
     volumes: "{{ glance_api.volumes | reject('equalto', '') | list }}"
   run_once: True
   delegate_to: "{{ glance_api_hosts[0] }}"
@@ -55,17 +62,24 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment:
-      KOLLA_UPGRADE:
       GLANCE_DB_MIGRATE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      KOLLA_UPGRADE:
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
+    detach: False
     image: "{{ glance_api.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_glance"
-    restart_policy: oneshot
     volumes: "{{ glance_api.volumes | reject('equalto', '') | list }}"
   run_once: True
   delegate_to: "{{ glance_api_hosts[0] }}"
@@ -87,17 +101,24 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment:
-      KOLLA_UPGRADE:
       GLANCE_DB_CONTRACT:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      KOLLA_UPGRADE:
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
+    detach: False
     image: "{{ glance_api.image }}"
     labels:
       BOOTSTRAP:
     name: "bootstrap_glance"
-    restart_policy: oneshot
     volumes: "{{ glance_api.volumes | reject('equalto', '') | list }}"
   run_once: True
   delegate_to: "{{ glance_api_hosts[0] }}"

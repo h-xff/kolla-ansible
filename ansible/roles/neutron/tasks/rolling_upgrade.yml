@@ -13,21 +13,28 @@
 - name: Running Neutron database expand container
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
+    expand_env:
+      KOLLA_UPGRADE:
+      NEUTRON_DB_EXPAND:
+      NEUTRON_ROLLING_UPGRADE_SERVICES: "{{ neutron_rolling_upgrade_services | join(' ') }}"
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment: "{{ expand_env | combine({'KOLLA_CONFIG_STRATEGY': config_strategy}) }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     detach: False
-    environment:
-      KOLLA_UPGRADE:
-      NEUTRON_DB_EXPAND:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      NEUTRON_ROLLING_UPGRADE_SERVICES: "{{ neutron_rolling_upgrade_services | join(' ') }}"
     image: "{{ neutron_server.image }}"
     labels:
       UPGRADE:
     name: "bootstrap_neutron"
-    restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
   run_once: True
   delegate_to: "{{ groups['neutron-server'][0] }}"
@@ -54,7 +61,6 @@
   become: true
   kolla_container:
     action: "stop_container"
-    common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
   when:
     - service.host_in_groups | bool
@@ -65,21 +71,28 @@
 - name: Running Neutron database contract container
   vars:
     neutron_server: "{{ neutron_services['neutron-server'] }}"
+    contract_env:
+      KOLLA_UPGRADE:
+      NEUTRON_DB_CONTRACT:
+      NEUTRON_ROLLING_UPGRADE_SERVICES: "{{ neutron_rolling_upgrade_services | join(' ') }}"
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment: "{{ contract_env | combine({'KOLLA_CONFIG_STRATEGY': config_strategy}) }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     detach: False
-    environment:
-      KOLLA_UPGRADE:
-      NEUTRON_DB_CONTRACT:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-      NEUTRON_ROLLING_UPGRADE_SERVICES: "{{ neutron_rolling_upgrade_services | join(' ') }}"
     image: "{{ neutron_server.image }}"
     labels:
       UPGRADE:
     name: "bootstrap_neutron"
-    restart_policy: oneshot
     volumes: "{{ neutron_server.volumes }}"
   run_once: True
   delegate_to: "{{ groups['neutron-server'][0] }}"
