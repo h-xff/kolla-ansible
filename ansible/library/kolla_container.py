@@ -269,7 +269,7 @@ def generate_module():
     # arguments in service-check-containers role
     argument_spec = dict(
         common_options=dict(required=False, type='dict',
-                            default=dict(), no_log=True),
+                            default=dict()),
         action=dict(required=True, type='str',
                     choices=['compare_container',
                              'compare_image',
@@ -384,6 +384,8 @@ def generate_module():
                 else:
                     if common_options_defaults[k] is not None:
                         new_args[k] = common_options_defaults[k]
+                        if k == 'auth_password':
+                            common_options_defaults[k] = '*****'
             else:
                 continue
         if v is not None:
