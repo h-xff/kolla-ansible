@@ -36,7 +36,6 @@ class ModuleArgsTest(base.BaseTestCase):
 
     def test_module_args(self):
         argument_spec = dict(
-            common_options=dict(required=False, type='dict', default=dict()),
             action=dict(
                 required=True, type='str',
                 choices=['compare_container',
@@ -84,7 +83,7 @@ class ModuleArgsTest(base.BaseTestCase):
                                                      'oneshot',
                                                      'always',
                                                      'unless-stopped']),
-            restart_retries=dict(required=False, type='int'),
+            restart_retries=dict(required=False, type='int', default=10),
             state=dict(required=False, type='str', default='running',
                        choices=['running',
                                 'exited',
@@ -98,7 +97,7 @@ class ModuleArgsTest(base.BaseTestCase):
             volumes_from=dict(required=False, type='list'),
             dimensions=dict(required=False, type='dict', default=dict()),
             tty=dict(required=False, type='bool', default=False),
-            client_timeout=dict(required=False, type='int'),
+            client_timeout=dict(required=False, type='int', default=120),
             healthcheck=dict(required=False, type='dict'),
             ignore_missing=dict(required=False, type='bool', default=False),
         )
