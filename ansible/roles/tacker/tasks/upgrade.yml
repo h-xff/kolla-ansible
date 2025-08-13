@@ -14,8 +14,18 @@
     service: "{{ tacker_services[service_name] }}"
   become: true
   kolla_container:
-    common_options: "{{ docker_common_options }}"
     action: "stop_and_remove_container"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: "{{ docker_restart_policy }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     name: "{{ service.container_name }}"
   when:
     - inventory_hostname not in tacker_hosts
@@ -26,8 +36,18 @@
     service: "{{ tacker_services[service_name] }}"
   become: true
   kolla_container:
-    common_options: "{{ docker_common_options }}"
     action: "stop_and_remove_container"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: "{{ docker_restart_policy }}"
+    restart_retries: "{{ docker_restart_policy_retry }}"
     name: "{{ service.container_name }}"
   when:
     - inventory_hostname not in tacker_hosts
