@@ -5,16 +5,23 @@
     nova_api: "{{ nova_services['nova-api'] }}"
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_UPGRADE:
       KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ nova_api.image }}"
     labels:
       BOOTSTRAP:
     name: "nova_api_bootstrap"
-    restart_policy: oneshot
     volumes: "{{ nova_api_bootstrap_default_volumes + nova_api_bootstrap_extra_volumes }}"
   register: bootstrap_result
   changed_when: bootstrap_result.stdout | default("") | length > 0
