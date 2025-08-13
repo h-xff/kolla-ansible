@@ -17,8 +17,16 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
+    auth_email: "{{ docker_registry_email }}"
+    auth_password: "{{ docker_registry_password }}"
+    auth_registry: "{{ docker_registry }}"
+    auth_username: "{{ docker_registry_username }}"
+    client_timeout: "{{ docker_client_timeout }}"
+    container_engine: "{{ kolla_container_engine }}"
     environment: "{{ etcd_base_environment | combine(etcd_bootstrap_service_environment) }}"
+    graceful_timeout: "{{ docker_graceful_timeout }}"
+    restart_policy: oneshot
+    restart_retries: "{{ docker_restart_policy_retry }}"
     image: "{{ service.image }}"
     name: "{{ service.container_name }}"
     volumes: "{{ service.volumes }}"
