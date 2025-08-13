@@ -6,6 +6,7 @@ opensearch_services:
     enabled: true
     image: "{{ opensearch_image_full }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       OPENSEARCH_JAVA_OPTS: "{{ opensearch_java_opts }}"
     volumes: "{{ opensearch_default_volumes + opensearch_extra_volumes }}"
     dimensions: "{{ opensearch_dimensions }}"
@@ -25,6 +26,7 @@ opensearch_services:
     group: opensearch-dashboards
     enabled: "{{ enable_opensearch_dashboards }}"
     environment:
+      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
       OPENSEARCH_DASHBOARDS_SECURITY_PLUGIN: "False"
     image: "{{ opensearch_dashboards_image_full }}"
     volumes: "{{ opensearch_dashboards_default_volumes + opensearch_dashboards_extra_volumes }}"
