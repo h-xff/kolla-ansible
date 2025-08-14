@@ -56,7 +56,7 @@ class SystemdWorker(object):
 
         restart_policy = params.get('restart_policy', 'no')
         if restart_policy == 'unless-stopped':
-            restart_policy = 'always'
+            restart_policy = 'on-failure'
 
         # NOTE(hinermar): duration * retries should be less than timeout
         # otherwise service will indefinitely try to restart.
