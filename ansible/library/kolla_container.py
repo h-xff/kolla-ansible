@@ -268,7 +268,6 @@ def generate_module():
     # NOTE(r-krcek): arguments_spec should also be reflected in the list of
     # arguments in service-check-containers role
     argument_spec = dict(
-        common_options=dict(required=False, type='dict', default=dict()),
         action=dict(required=True, type='str',
                     choices=['compare_container',
                              'compare_image',
@@ -354,52 +353,6 @@ def generate_module():
         bypass_checks=False
     )
 
-    common_options_defaults = {
-        'auth_email': None,
-        'auth_password': None,
-        'auth_registry': None,
-        'auth_username': None,
-        'environment': None,
-        'restart_policy': None,
-        'restart_retries': 10,
-        'api_version': 'auto',
-        'graceful_timeout': 10,
-        'client_timeout': 120,
-        'container_engine': 'docker',
-    }
-
-    new_args = module.params.pop('common_options', dict()) or dict()
-    env_module_environment = module.params.pop('environment', dict()) or dict()
-
-    for k, v in module.params.items():
-        if v is None:
-            if k in common_options_defaults:
-                if k in new_args:
-                    # From ansible groups vars the common options
-                    # can be string or int
-                    if isinstance(new_args[k], str) and new_args[k].isdigit():
-                        new_args[k] = int(new_args[k])
-                    continue
-                else:
-                    if common_options_defaults[k] is not None:
-                        new_args[k] = common_options_defaults[k]
-            else:
-                continue
-        if v is not None:
-            new_args[k] = v
-
-    env_module_common_options = new_args.pop('environment', dict()) or dict()
-    new_args['environment'] = env_module_common_options
-    new_args['environment'].update(env_module_environment)
-
-    # if pid_mode = ""/None/False, remove it
-    if not new_args.get('pid_mode', False):
-        new_args.pop('pid_mode', None)
-    # if ipc_mode = ""/None/False, remove it
-    if not new_args.get('ipc_mode', False):
-        new_args.pop('ipc_mode', None)
-
-    module.params = new_args
     return module
 
 

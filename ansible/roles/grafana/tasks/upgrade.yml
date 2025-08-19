@@ -6,7 +6,6 @@
   become: true
   kolla_container:
     action: "compare_image"
-    common_options: "{{ docker_common_options }}"
     name: "{{ project_name }}"
     image: "{{ grafana_image_full }}"
   when: inventory_hostname in groups['grafana']
@@ -23,7 +22,6 @@
   become: true
   kolla_container:
     action: "stop_container"
-    common_options: "{{ docker_common_options }}"
     name: "{{ project_name }}"
   when:
     - inventory_hostname != groups['grafana'] | first

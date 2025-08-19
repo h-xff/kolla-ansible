@@ -3,7 +3,6 @@
   become: true
   kolla_container:
     action: "create_volume"
-    common_options: "{{ docker_common_options }}"
     name: "{{ project_name }}"
   register: rabbitmq_volume
 
@@ -14,7 +13,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment: "{{ service.bootstrap_environment }}"
     image: "{{ service.image }}"

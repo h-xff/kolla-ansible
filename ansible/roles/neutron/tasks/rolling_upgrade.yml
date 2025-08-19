@@ -16,7 +16,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_UPGRADE:
@@ -54,7 +53,6 @@
   become: true
   kolla_container:
     action: "stop_container"
-    common_options: "{{ docker_common_options }}"
     name: "{{ service.container_name }}"
   when:
     - service.host_in_groups | bool
@@ -68,7 +66,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_UPGRADE:

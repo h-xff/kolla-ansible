@@ -8,7 +8,6 @@
     nova_api: "{{ nova_services['nova-api'] }}"
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_UPGRADE_CHECK:
@@ -38,7 +37,6 @@
   become: true
   kolla_container:
     action: "stop_container"
-    common_options: "{{ docker_common_options }}"
     name: "{{ item.value.container_name }}"
   with_dict: "{{ nova_services | select_services_enabled_and_mapped_to_host }}"
   when:

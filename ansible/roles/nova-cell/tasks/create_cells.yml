@@ -10,7 +10,6 @@
   kolla_container:
     action: "start_container"
     command: bash -c 'sudo -E kolla_set_configs && sudo kolla_copy_cacerts && nova-manage cell_v2 create_cell{% if nova_cell_name %} --name {{ nova_cell_name }}{% endif %}'
-    common_options: "{{ docker_common_options }}"
     detach: False
     image: "{{ nova_conductor.image }}"
     labels:
@@ -36,7 +35,6 @@
   kolla_container:
     action: "start_container"
     command: "bash -c 'sudo -E kolla_set_configs && sudo kolla_copy_cacerts && nova-manage cell_v2 update_cell --cell_uuid {{ nova_cell_settings.cell_uuid }}'"
-    common_options: "{{ docker_common_options }}"
     detach: False
     image: "{{ nova_conductor.image }}"
     labels:

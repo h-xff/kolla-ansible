@@ -11,7 +11,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment: "{{ upgrade_environment if ironic_enable_rolling_upgrade | bool else bootstrap_environment }}"
     image: "{{ ironic_api.image }}"
@@ -30,7 +29,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       KOLLA_BOOTSTRAP:
@@ -53,7 +51,6 @@
   become: true
   kolla_container:
     action: "start_container"
-    common_options: "{{ docker_common_options }}"
     detach: False
     environment:
       TFTPBOOT_PATH: /var/lib/ironic/tftpboot

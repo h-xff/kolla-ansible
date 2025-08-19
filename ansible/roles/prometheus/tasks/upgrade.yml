@@ -16,7 +16,6 @@
       kolla_container:
         name: "{{ prometheus_services['prometheus-server'].container_name }}"
         action: "stop_and_remove_container"
-        common_options: "{{ docker_common_options }}"
         ignore_missing: true
 
     - name: Create new Prometheus v3 volume
@@ -24,7 +23,6 @@
       kolla_container:
         action: "create_volume"
         name: "prometheus_server"
-        common_options: "{{ docker_common_options }}"
 
     - name: Move _data from old to new volume
       become: true
@@ -37,7 +35,6 @@
       kolla_container:
         action: "remove_volume"
         name: "prometheus_v2"
-        common_options: "{{ docker_common_options }}"
 
 - import_tasks: check-containers.yml
 

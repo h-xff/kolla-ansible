@@ -11,6 +11,19 @@
     {{ group_hosts_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   tasks:
     - name: Group hosts based on Kolla action
       group_by:
@@ -81,6 +94,19 @@
     {{ prechecks_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - role: prechecks
 
@@ -95,6 +121,19 @@
     {{ common_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   tags:
     - common
   roles:
@@ -109,6 +148,19 @@
     {{ fluentd_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   tags:
     - fluentd
   roles:
@@ -124,6 +176,19 @@
     {{ loadbalancer_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   tags:
     - haproxy
     - keepalived
@@ -343,6 +408,19 @@
   hosts:
     - letsencrypt
     - '&enable_letsencrypt_True'
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   serial: '{{ kolla_serial|default("0") }}'
   roles:
     - { role: letsencrypt,
@@ -358,6 +436,19 @@
     {{ collectd_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: collectd,
         tags: collectd }
@@ -372,6 +463,19 @@
     {{ influxdb_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: influxdb,
         tags: influxdb }
@@ -386,6 +490,19 @@
     {{ telegraf_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: telegraf,
         tags: telegraf }
@@ -400,6 +517,19 @@
     {{ redis_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: redis,
         tags: redis }
@@ -418,6 +548,19 @@
     {{ memcached_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: memcached,
         tags: [memcache, memcached] }
@@ -441,6 +584,19 @@
     {{ prometheus_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: prometheus,
         tags: prometheus }
@@ -456,6 +612,19 @@
     {{ iscsid_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: iscsi,
         tags: iscsi }
@@ -470,6 +639,19 @@
     {{ multipathd_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: multipathd,
         tags: multipathd }
@@ -485,6 +667,19 @@
     {{ etcd_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: etcd,
         tags: etcd }
@@ -499,6 +694,19 @@
     {{ keystone_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: keystone,
         tags: keystone }
@@ -513,6 +721,19 @@
     {{ opensearch_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: opensearch,
         tags: opensearch }
@@ -529,6 +750,19 @@
     {{ ceph_rgw_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ceph-rgw,
         tags: ceph-rgw }
@@ -543,6 +777,19 @@
     {{ glance_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: glance,
         tags: glance }
@@ -561,6 +808,19 @@
     {{ ironic_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ironic,
         tags: ironic }
@@ -578,6 +838,19 @@
     {{ cinder_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: cinder,
         tags: cinder }
@@ -592,6 +865,19 @@
     {{ placement_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: placement,
         tags: placement }
@@ -606,6 +892,19 @@
     {{ openvswitch_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: openvswitch,
         tags: openvswitch,
@@ -621,6 +920,19 @@
     {{ ovs_dpdk_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ovs-dpdk,
         tags: ovs-dpdk,
@@ -636,6 +948,19 @@
     {{ ovn_controller_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ovn-controller,
         tags: [ovn, ovn-controller] }
@@ -652,6 +977,19 @@
     {{ ovn_db_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ovn-db,
         tags: [ovn, ovn-db] }
@@ -680,6 +1018,19 @@
     {{ neutron_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: neutron,
         tags: neutron }
@@ -694,6 +1045,19 @@
     {{ kuryr_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: kuryr,
         tags: kuryr }
@@ -709,6 +1073,19 @@
     {{ hacluster_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: hacluster,
         tags: hacluster }
@@ -725,6 +1102,19 @@
     {{ heat_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: heat,
         tags: heat }
@@ -739,6 +1129,19 @@
     {{ horizon_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: horizon,
         tags: horizon }
@@ -754,6 +1157,19 @@
     {{ magnum_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: magnum,
         tags: magnum }
@@ -771,6 +1187,19 @@
     {{ mistral_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: mistral,
         tags: mistral }
@@ -788,6 +1217,19 @@
     {{ manila_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: manila,
         tags: manila }
@@ -804,6 +1246,19 @@
     {{ gnocchi_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: gnocchi,
         tags: gnocchi }
@@ -821,6 +1276,19 @@
     {{ ceilometer_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: ceilometer,
         tags: ceilometer }
@@ -838,6 +1306,19 @@
     {{ aodh_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: aodh,
         tags: aodh }
@@ -854,6 +1335,19 @@
     {{ barbican_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: barbican,
         tags: barbican }
@@ -870,6 +1364,19 @@
     {{ cyborg_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: cyborg,
         tags: cyborg }
@@ -890,6 +1397,19 @@
     {{ designate_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: designate,
         tags: designate }
@@ -906,6 +1426,19 @@
     {{ trove_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: trove,
         tags: trove }
@@ -922,6 +1455,19 @@
     {{ watcher_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: watcher,
         tags: watcher }
@@ -936,6 +1482,19 @@
     {{ grafana_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: grafana,
         tags: grafana }
@@ -951,6 +1510,19 @@
     {{ cloudkitty_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: cloudkitty,
         tags: cloudkitty }
@@ -966,6 +1538,19 @@
     {{ tacker_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: tacker,
         tags: tacker }
@@ -983,6 +1568,19 @@
     {{ octavia_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: octavia,
         tags: octavia }
@@ -1000,6 +1598,19 @@
     {{ zun_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: zun,
         tags: zun }
@@ -1015,6 +1626,19 @@
     {{ blazar_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: blazar,
         tags: blazar }
@@ -1032,6 +1656,19 @@
     {{ masakari_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: masakari,
         tags: masakari }
@@ -1047,6 +1684,19 @@
     {{ venus_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: venus,
         tags: venus }
@@ -1061,6 +1711,19 @@
     {{ skyline_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
+  module_defaults:
+    kolla_container:
+      auth_email: "{{ docker_registry_email }}"
+      auth_password: "{{ docker_registry_password }}"
+      auth_registry: "{{ docker_registry }}"
+      auth_username: "{{ docker_registry_username }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+      restart_policy: "{{ docker_restart_policy }}"
+      restart_retries: "{{ docker_restart_policy_retry }}"
+      graceful_timeout: "{{ docker_graceful_timeout }}"
+      client_timeout: "{{ docker_client_timeout }}"
+      container_engine: "{{ kolla_container_engine }}"
   roles:
     - { role: skyline,
         tags: skyline }
