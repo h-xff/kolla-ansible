@@ -52,6 +52,9 @@ nova_cell_services:
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
     healthcheck: "{{ nova_conductor_healthcheck }}"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_UPGRADE:
   nova-compute:
     container_name: "nova_compute"
     group: "{{ nova_cell_compute_group }}"
