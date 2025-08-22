@@ -1,0 +1,30 @@
+---
+# NOTE(r-krcek): List of arguments should follow argument_spec in
+# kolla_container module
+- name: "{{ kolla_role_name | default(project_name) }} | Start bootstrap container"
+  become: true
+  vars:
+    service: "{{ item.value }}"
+  kolla_container:
+    action: "start_container"
+    detach: false
+    name: "{{ service.container_name + '_bootstrap' }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.volumes | default(omit) }}"
+    dimensions: "{{ service.dimensions | default(omit) }}"
+    tmpfs: "{{ service.tmpfs | default(omit) }}"
+    volumes_from: "{{ service.volumes_from | default(omit) }}"
+    privileged: "{{ service.privileged | default(omit) }}"
+    cap_add: "{{ service.cap_add | default(omit) }}"
+    environment: "{{ (service.bootstrap_environment | default({})) | combine({'KOLLA_CONFIG_STRATEGY': config_strategy}) }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+    ipc_mode: "{{ service.ipc_mode | default(omit) }}"
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
+    security_opt: "{{ service.security_opt | default(omit) }}"
+    labels: "{{ service.bootstrap_labels | default({'BOOTSTRAP:'}) }}"
+    command: "{{ service.bootstrap_command | default(omit) }}"
+    cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
+  with_dict: "{{ lookup('vars', (kolla_role_name | default(project_name)) + '_services') | select_services_enabled_and_mapped_to_host }}"
+  when: service.bootstrap is defined and service.bootstrap | bool
+  delegate_to: "{{ groups[service.group][0] }}"
+
