@@ -31,46 +31,6 @@
     - groups['keystone_fernet_running_True'] is not defined
     - groups['keystone'] | difference(ansible_play_batch) | list | length > 0
 
-- name: Running Keystone bootstrap container
-  vars:
-    keystone: "{{ keystone_services.keystone }}"
-  become: true
-  kolla_container:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
-    environment:
-      KOLLA_BOOTSTRAP:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ keystone.image }}"
-    labels:
-      BOOTSTRAP:
-    name: "bootstrap_keystone"
-    restart_policy: oneshot
-    volumes: "{{ keystone.volumes | reject('equalto', '') | list }}"
-  run_once: True
-
-- name: Running Keystone fernet bootstrap container
-  vars:
-    keystone_fernet: "{{ keystone_services['keystone-fernet'] }}"
-  become: true
-  kolla_container:
-    action: "start_container"
-    common_options: "{{ docker_common_options }}"
-    detach: False
-    environment:
-      KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
-    image: "{{ keystone_fernet.image }}"
-    labels:
-      BOOTSTRAP:
-    command: >
-      bash -c 'sudo -E kolla_set_configs &&
-      keystone-manage --config-file /etc/keystone/keystone.conf
-      fernet_setup --keystone-user {{ keystone_username }} --keystone-group {{ keystone_groupname }}'
-    name: "bootstrap_keystone_fernet"
-    restart_policy: oneshot
-    volumes: "{{ keystone_fernet.volumes | reject('equalto', '') | list }}"
-  run_once: True
-  delegate_to: "{{ groups['keystone'][0] }}"
-  when:
-    - groups['keystone_fernet_running_True'] is not defined
+- name: Running Keystone bootstrap container(s)
+  include_role:
+    name: service-container-bootstrap
