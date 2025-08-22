@@ -10,6 +10,9 @@ nova_services:
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
     wsgi: "nova.wsgi.osapi_compute:application"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_UPGRADE:
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
