@@ -9,6 +9,9 @@ cinder_services:
     dimensions: "{{ cinder_api_dimensions }}"
     healthcheck: "{{ cinder_api_healthcheck }}"
     wsgi: "cinder.wsgi.api:application"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
     haproxy:
       cinder_api:
         enabled: "{{ enable_cinder }}"
