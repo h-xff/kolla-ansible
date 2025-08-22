@@ -8,6 +8,9 @@ masakari_services:
     volumes: "{{ masakari_api_default_volumes + masakari_api_extra_volumes }}"
     dimensions: "{{ masakari_api_dimensions }}"
     wsgi: "masakari.wsgi.api:application"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
     haproxy:
       masakari_api:
         enabled: "{{ enable_masakari }}"
