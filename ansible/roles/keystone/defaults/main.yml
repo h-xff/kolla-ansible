@@ -8,7 +8,13 @@ keystone_services:
     volumes: "{{ keystone_default_volumes + keystone_extra_volumes }}"
     dimensions: "{{ keystone_dimensions }}"
     healthcheck: "{{ keystone_healthcheck }}"
+<<<<<<< PATCH SET (293611 Introduce service-container-bootstrap role)
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
+=======
     wsgi: "keystone.wsgi.api:application"
+>>>>>>> BASE      (ea5675 mariadb: Fix wsrep sst setting on upgrade)
     haproxy:
       keystone_internal:
         enabled: "{{ enable_keystone }}"
@@ -57,6 +63,11 @@ keystone_services:
       - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
     dimensions: "{{ keystone_fernet_dimensions }}"
     healthcheck: "{{ keystone_fernet_healthcheck }}"
+    bootstrap: true
+    bootstrap_command: >
+      bash -c 'sudo -E kolla_set_configs &&
+      keystone-manage --config-file /etc/keystone/keystone.conf
+      fernet_setup --keystone-user {{ keystone_username }} --keystone-group {{ keystone_groupname }}'
 
 ####################
 # Config Validate
