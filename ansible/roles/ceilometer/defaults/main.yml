@@ -8,6 +8,11 @@ ceilometer_services:
     volumes: "{{ ceilometer_notification_default_volumes + ceilometer_notification_extra_volumes }}"
     dimensions: "{{ ceilometer_notification_dimensions }}"
     healthcheck: "{{ ceilometer_notification_healthcheck }}"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
+      CEILOMETER_DATABASE_TYPE: "{{ ceilometer_database_type }}"
+      CEILOMETER_UPGRADE_PARAMS: "{{ ceilometer_upgrade_params }}"
   ceilometer-central:
     container_name: ceilometer_central
     group: ceilometer-central
