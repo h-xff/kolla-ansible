@@ -10,6 +10,10 @@ neutron_services:
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
     wsgi: "neutron.wsgi.api:application"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
+      NEUTRON_BOOTSTRAP_SERVICES: "{{ neutron_bootstrap_services | join(' ') }}"
     haproxy:
       neutron_server:
         enabled: true
