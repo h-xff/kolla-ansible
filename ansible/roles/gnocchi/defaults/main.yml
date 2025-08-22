@@ -8,6 +8,9 @@ gnocchi_services:
     volumes: "{{ gnocchi_api_default_volumes + gnocchi_api_extra_volumes }}"
     dimensions: "{{ gnocchi_api_dimensions }}"
     healthcheck: "{{ gnocchi_api_healthcheck }}"
+    bootstrap: true
+    bootstrap_environment:
+      KOLLA_BOOTSTRAP:
     haproxy:
       gnocchi_api:
         enabled: "{{ enable_gnocchi }}"
