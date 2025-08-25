@@ -23,6 +23,8 @@ global
 defaults
     log global
     option redispatch
+    retry-on all-retryable-errors
+    http-request disable-l7-retry if METH_POST
     retries 3
     timeout http-request {{ haproxy_http_request_timeout }}
     timeout http-keep-alive {{ haproxy_http_keep_alive_timeout }}
