@@ -72,6 +72,7 @@ backend {{ service_name }}_back
         {# Set up auth if required #}
         {% if auth_user and auth_pass %}
     acl auth_acl http_auth({{ service_name }}-user)
+    http-request disable-l7-retry if METH_POST
     http-request auth realm basicauth unless auth_acl
         {% endif %}
         {% for http_option in backend_http_extra %}
