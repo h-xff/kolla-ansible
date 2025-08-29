@@ -93,6 +93,50 @@ disabled by setting the following in ``/etc/kolla/globals.yml``:
 
    haproxy_enable_http2: "no"
 
+Authentication
+--------------
+
+By default, HAProxy provides basic authentication for services exposed
+through its frontend, including **Prometheus Alertmanager** and
+**OpenSearch Dashboards**. This is enabled via the following flags
+in ``/etc/kolla/globals.yml``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Service
+     - Options
+   * - Prometheus Alertmanager
+     - ``enable_prometheus_alertmanager_auth`` (internal)  
+       Enables HAProxy basic authentication on internal VIP.  
+       Default: ``yes``
+
+       ``enable_prometheus_alertmanager_external_auth`` (external)  
+       Enables HAProxy basic authentication on external VIP.  
+       Default: ``yes``
+
+   * - OpenSearch Dashboards
+     - ``enable_opensearch_dashboards_auth`` (internal)  
+       Enables HAProxy basic authentication on internal VIP.  
+       Default: ``yes``
+
+       ``enable_opensearch_dashboards_external_auth`` (external)  
+       Enables HAProxy basic authentication on external VIP.  
+       Default: ``yes``
+
+Setting any of these flags to ``no`` disables HAProxy basic authentication
+for that VIP. This allows integration with a custom identity provider
+(e.g., LDAP, OIDC) or exposing the service without authentication.
+
+.. note::
+
+   Disabling basic authentication does **not** automatically configure
+   any external identity provider. If ``*_auth`` is set to ``no``, the
+   operator must configure authentication directly in the service
+   (for example, integrating Alertmanager or OpenSearch Dashboards with
+   LDAP, OIDC or another method).
+
 SSL/TLS Settings
 ----------------
 
