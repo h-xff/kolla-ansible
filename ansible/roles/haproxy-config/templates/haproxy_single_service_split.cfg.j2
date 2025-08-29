@@ -65,7 +65,7 @@ frontend {{ service_name }}_front
 
 {%- macro backend_macro(service_name, listen_port, service_mode, host_group,
                         active_passive, custom_member_list, backend_http_extra,
-                        backend_tcp_extra, auth_user, auth_pass, tls_backend) %}
+                        backend_tcp_extra, auth_enabled, auth_user, auth_pass, tls_backend) %}
 backend {{ service_name }}_back
     {% if service_mode == 'redirect' %}
     mode http
@@ -74,7 +74,7 @@ backend {{ service_name }}_back
     {% endif %}
     {% if service_mode == 'http' %}
         {# Set up auth if required #}
-        {% if auth_user and auth_pass %}
+        {% if auth_enabled and auth_user and auth_pass %}
     acl auth_acl http_auth({{ service_name }}-user)
     http-request auth realm basicauth unless auth_acl
         {% endif %}
@@ -144,9 +144,10 @@ backend {{ service_name }}_back
         {% set backend_http_extra = haproxy_service.backend_http_extra|default([]) %}
         {% set tls_backend = haproxy_service.tls_backend|default(false) %}
         {# Allow for basic auth #}
+        {% set auth_enabled = haproxy_service.auth_enabled|default(false)|bool %}
         {% set auth_user = haproxy_service.auth_user|default() %}
         {% set auth_pass = haproxy_service.auth_pass|default() %}
-        {% if auth_user and auth_pass %}
+        {% if auth_enabled and auth_user and auth_pass %}
 {{ userlist_macro(haproxy_name, auth_user, auth_pass) }}
         {% endif %}
         {% if with_frontend %}
@@ -159,7 +160,7 @@ backend {{ service_name }}_back
         {% if with_backend and mode != 'redirect' %}
 {{ backend_macro(haproxy_name, listen_port, mode, host_group, active_passive,
                  custom_member_list, backend_http_extra, backend_tcp_extra,
-                 auth_user, auth_pass, tls_backend) }}
+                 auth_enabled, auth_user, auth_pass, tls_backend) }}
         {% endif %}
     {% endif %}
 {%- endfor -%}
