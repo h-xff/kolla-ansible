@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set +o errexit
+set -o errexit
 
 copy_logs() {
     LOG_DIR=${LOG_DIR:-/tmp/logs}
@@ -16,34 +16,41 @@ copy_logs() {
         exit 1
     fi
     cp -rL /home/zuul/tempest ${LOG_DIR}/
-    [ -d ${VOLUMES_DIR}/kolla_logs/_data ] && cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
-    [ -d /etc/kolla ] && cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
+    if [ -d "${VOLUMES_DIR}/kolla_logs/_data" ]; then
+        cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/ || true
+    fi
+    if [ -d /etc/kolla ]; then
+        cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/ || true
+    fi
     # Don't save the IPA images.
     rm -f ${LOG_DIR}/kolla_configs/config/ironic/ironic-agent.{kernel,initramfs}
-    mkdir ${LOG_DIR}/system_configs/
-    cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,systemd} ${LOG_DIR}/system_configs/
+    mkdir -p ${LOG_DIR}/system_configs/
+    cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,systemd} ${LOG_DIR}/system_configs/ || true
     # copy docker configs if used
-    if [ "$CONTAINER_ENGINE" = "docker" ]; then
+    if [ "$CONTAINER_ENGINE" = "docker" ] && [ -d /etc/docker ]; then
         cp -rL /etc/docker/ ${LOG_DIR}/system_configs/
-    elif [ "$CONTAINER_ENGINE" = "podman" ]; then
+    elif [ "$CONTAINER_ENGINE" = "podman" ] && [ -d /etc/containers ]; then
         cp -rL /etc/containers/ ${LOG_DIR}/system_configs/
     fi
     # List all permissions to log files
-    ls -lLR /var/log/kolla > ${LOG_DIR}/system_logs/ls_lr_var_log_kolla.txt
+    mkdir -p ${LOG_DIR}/system_logs/
+    ls -lLR /var/log/kolla > ${LOG_DIR}/system_logs/ls_lr_var_log_kolla.txt || true
     # Remove /var/log/kolla link to not double the data uploaded
-    unlink /var/log/kolla
-    cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
+    if [ -L /var/log/kolla ]; then
+        unlink /var/log/kolla
+    fi
+    cp -rvnL /var/log/* ${LOG_DIR}/system_logs/ || true
 
 
     if [[ -x "$(command -v journalctl)" ]]; then
-        journalctl --no-pager > ${LOG_DIR}/system_logs/syslog.txt
-        journalctl --no-pager -u ${CONTAINER_ENGINE}.service > ${LOG_DIR}/system_logs/${CONTAINER_ENGINE}.log
+        journalctl --no-pager > ${LOG_DIR}/system_logs/syslog.txt || true
+        journalctl --no-pager -u ${CONTAINER_ENGINE}.service > ${LOG_DIR}/system_logs/${CONTAINER_ENGINE}.log || true
         if [ "$CONTAINER_ENGINE" = "docker" ]; then
-            journalctl --no-pager -u containerd.service > ${LOG_DIR}/system_logs/containerd.log
+            journalctl --no-pager -u containerd.service > ${LOG_DIR}/system_logs/containerd.log || true
         fi
     fi
 
-    cp -r /etc/sudoers.d ${LOG_DIR}/system_logs/
+    cp -r /etc/sudoers.d ${LOG_DIR}/system_logs/ || true
     cp /etc/sudoers ${LOG_DIR}/system_logs/sudoers.txt
 
     df -h > ${LOG_DIR}/system_logs/df.txt
@@ -51,7 +58,7 @@ copy_logs() {
     lsblk > ${LOG_DIR}/system_logs/lsblk.txt
     mount > ${LOG_DIR}/system_logs/mount.txt
     env > ${LOG_DIR}/system_logs/env.txt
-    systemctl status > ${LOG_DIR}/system_logs/systemctl_status.txt
+    systemctl status > ${LOG_DIR}/system_logs/systemctl_status.txt || true
     systemctl list-units --all > ${LOG_DIR}/system_logs/systemctl_units.txt
     systemctl list-unit-files > ${LOG_DIR}/system_logs/systemctl_unit_files.txt
 
@@ -65,19 +72,19 @@ copy_logs() {
     ping -c 4 $(hostname)
     ping6 -c 4 $(hostname)
     ping -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}
-    ping6 -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt
+    ping6 -c 4 ${KOLLA_INTERNAL_VIP_ADDRESS}) &> ${LOG_DIR}/system_logs/ip.txt || true
 
     (set -x
     iptables -t raw -v -n -L
     iptables -t mangle -v -n -L
     iptables -t nat -v -n -L
-    iptables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/iptables.txt
+    iptables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/iptables.txt || true
 
     (set -x
     ip6tables -t raw -v -n -L
     ip6tables -t mangle -v -n -L
     ip6tables -t nat -v -n -L
-    ip6tables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/ip6tables.txt
+    ip6tables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/ip6tables.txt || true
 
     ss -nep > ${LOG_DIR}/system_logs/ss.txt
 
@@ -85,9 +92,9 @@ copy_logs() {
 
     (set -x
     getent ahostsv4 $(hostname)
-    getent ahostsv6 $(hostname)) &> ${LOG_DIR}/system_logs/getent_ahostsvX.txt
+    getent ahostsv6 $(hostname)) &> ${LOG_DIR}/system_logs/getent_ahostsvX.txt || true
 
-    sysctl -a &> ${LOG_DIR}/system_logs/sysctl.txt
+    sysctl -a &> ${LOG_DIR}/system_logs/sysctl.txt || true
     lsmod &> ${LOG_DIR}/system_logs/lsmod.txt
 
     if [ `command -v dpkg` ]; then
