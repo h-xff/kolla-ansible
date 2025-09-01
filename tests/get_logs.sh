@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set +o errexit
+set -o errexit
 
 copy_logs() {
     LOG_DIR=${LOG_DIR:-/tmp/logs}
@@ -23,15 +23,18 @@ copy_logs() {
     mkdir ${LOG_DIR}/system_configs/
     cp -rL /etc/{hostname,hosts,host.conf,resolv.conf,nsswitch.conf,systemd} ${LOG_DIR}/system_configs/
     # copy docker configs if used
-    if [ "$CONTAINER_ENGINE" = "docker" ]; then
+    if [ "$CONTAINER_ENGINE" = "docker" && -d /etc/docker ]; then
         cp -rL /etc/docker/ ${LOG_DIR}/system_configs/
-    elif [ "$CONTAINER_ENGINE" = "podman" ]; then
+    elif [ "$CONTAINER_ENGINE" = "podman" && -d /etc/containers ]; then
         cp -rL /etc/containers/ ${LOG_DIR}/system_configs/
     fi
     # List all permissions to log files
+    mkdir -p ${LOG_DIR}/system_logs/
     ls -lLR /var/log/kolla > ${LOG_DIR}/system_logs/ls_lr_var_log_kolla.txt
     # Remove /var/log/kolla link to not double the data uploaded
-    unlink /var/log/kolla
+    if [ -L /var/log/kolla ]; then
+        unlink /var/log/kolla
+    fi
     cp -rvnL /var/log/* ${LOG_DIR}/system_logs/
 
 
