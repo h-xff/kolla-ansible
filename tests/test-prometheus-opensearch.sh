@@ -186,6 +186,7 @@ function test_prometheus_opensearch {
     else
         echo "Successfully tested prometheus and OpenSearch. See ansible/test-prometheus-opensearch for details"
     fi
+    sleep 180
     return $result
 }
 
