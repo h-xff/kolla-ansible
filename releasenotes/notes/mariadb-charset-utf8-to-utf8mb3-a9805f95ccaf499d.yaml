@@ -1,0 +1,16 @@
+---
+features:
+  - |
+    The default character set of MariaDB has changed from utf8 to utf8mb3.
+    This is effectively a NO-OP as utf8 is aliased to utf8mb3 currently.
+    However, from MariaDB 11.6, `the default character set has changed to utf8mb4
+    <https://jira.mariadb.org/browse/MDEV-19123>`__ and MariaDB has a plan to
+    change `utf8 to be an alias of utfmb4 <https://jira.mariadb.org/browse/MDEV-30041>`__
+    So, this preemptively fixes the problem.
+
+    The value for ``collation-server`` has changed from ``utf8_general_ci`` to
+    ``utf8mb3_general_ci`` with similar reason. From MariaDB 11.5, `the default
+    unicode collation set has changed to uca1400_ai_ci
+    <https://jira.mariadb.org/browse/MDEV-25829>`__
+    This change preemptively fixes the problem that ``utf8_general_ci`` gets
+    ignored and collation set gets unintentionally changed on existing systems.
