@@ -178,6 +178,7 @@ run_default_volumes_podman:
   - "/run/libvirt:/run/libvirt:shared"
   - "/run/nova:/run/nova:shared"
   - "/run/openvswitch:/run/openvswitch:shared"
+  - "/run/ovn:/run/ovn:shared"
 
 run_default_volumes_docker: []
 
@@ -187,6 +188,7 @@ run_default_subdirectories:
   - "/run/libvirt"
   - "/run/nova"
   - "/run/openvswitch"
+  - "/run/ovn"
 
 ####################
 # Dimensions options
@@ -655,6 +657,7 @@ prometheus_rabbitmq_exporter_port: "{{ rabbitmq_prometheus_port }}"
 prometheus_cadvisor_port: "18080"
 prometheus_fluentd_integration_port: "24231"
 prometheus_libvirt_exporter_port: "9177"
+prometheus_openstack_network_exporter_port: "1981"
 prometheus_etcd_integration_port: "{{ etcd_client_port }}"
 proxysql_prometheus_exporter_port: "6070"
 
@@ -1294,6 +1297,7 @@ enable_prometheus_elasticsearch_exporter: "{{ enable_prometheus | bool and enabl
 enable_prometheus_blackbox_exporter: "{{ enable_prometheus | bool }}"
 enable_prometheus_rabbitmq_exporter: "{{ enable_prometheus | bool and enable_rabbitmq | bool }}"
 enable_prometheus_libvirt_exporter: "{{ enable_prometheus | bool and enable_nova | bool and nova_compute_virt_type in ['kvm', 'qemu'] }}"
+enable_prometheus_openstack_network_exporter: "{{ enable_prometheus }}"
 enable_prometheus_etcd_integration: "{{ enable_prometheus | bool and enable_etcd | bool }}"
 enable_prometheus_proxysql_exporter: "{{ enable_prometheus | bool and enable_proxysql | bool }}"
 
@@ -1311,6 +1315,7 @@ prometheus_ceph_mgr_exporter_endpoints: []
 prometheus_openstack_exporter_endpoint_type: "internal"
 prometheus_openstack_exporter_compute_api_version: "latest"
 prometheus_libvirt_exporter_interval: "60s"
+prometheus_openstack_network_exporter_interval: "{{ prometheus_scrape_interval }}"
 
 
 ####################
