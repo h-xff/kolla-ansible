@@ -26,7 +26,94 @@ function check_fluentd_log_file_for_level {
 function check_fluentd_log_file_for_content {
     # $1: file
     # $2: content
+<<<<<<< HEAD   (cba3d6 Merge "Fix Horizon crash on Memcached node failure" into sta)
     sudo egrep " $2 " $1
+=======
+    sudo grep -E "$2" $1
+}
+
+function check_fluentd_missing_logs {
+    code=1
+    for file in $(sudo find /var/log/kolla/ -type f -name '*.log' | grep -v '^$'); do
+        case $file in
+        /var/log/kolla/ansible.log)
+            continue
+            ;;
+        /var/log/kolla/etcd/etcd.log)
+            continue
+            ;;
+        /var/log/kolla/fluentd/fluentd.log)
+            continue
+            ;;
+        /var/log/kolla/glance-tls-proxy/glance-tls-proxy.log)
+            continue
+            ;;
+        /var/log/kolla/gnocchi/*)
+            continue
+            ;;
+        /var/log/kolla/grafana/grafana.log)
+            continue
+            ;;
+        /var/log/kolla/hacluster/*)
+            continue
+            ;;
+        /var/log/kolla/haproxy/*)
+            continue
+            ;;
+        /var/log/kolla/ironic/dnsmasq.log)
+            continue
+            ;;
+        /var/log/kolla/mariadb/mariadb-bootstrap.log)
+            continue
+            ;;
+        /var/log/kolla/mariadb/mariadb-upgrade.log)
+            continue
+            ;;
+        /var/log/kolla/neutron/dnsmasq.log)
+            continue
+            ;;
+        # TODO(mnasiadka): Remove me in Gazpacho release
+        /var/log/kolla/neutron-tls-proxy/neutron-tls-proxy.log)
+            continue
+            ;;
+        /var/log/kolla/opensearch/*)
+            continue
+            ;;
+        /var/log/kolla/opensearch-dashboards/*)
+            continue
+            ;;
+        /var/log/kolla/openvswitch/*)
+            continue
+            ;;
+        /var/log/kolla/proxysql/proxysql.log)
+            continue
+            ;;
+        /var/log/kolla/rabbitmq/*upgrade.log)
+            continue
+            ;;
+        # TODO(gkoper) Remove after G/2026.1 release
+        /var/log/kolla/redis/*)
+            continue
+            ;;
+        /var/log/kolla/skyline/skyline.log)
+            continue
+            ;;
+        /var/log/kolla/tenks/*)
+            continue
+            ;;
+        /var/log/kolla/zun/*)
+            continue
+            ;;
+        *)
+            if ! sudo grep -q "following tail of $file" $fluentd_log_file; then
+                echo "no match for $file"
+                code=0
+            fi
+            ;;
+        esac
+    done
+    return $code
+>>>>>>> CHANGE (86c732 Replace Redis with Valkey)
 }
 
 function check_docker_log_file_for_sigkill {

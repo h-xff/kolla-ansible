@@ -64,6 +64,7 @@
   when:
     - (enable_ceph | default()) | bool
 
+<<<<<<< HEAD   (cba3d6 Merge "Fix Horizon crash on Memcached node failure" into sta)
 - name: Validate rabbitmq variables
   run_once: True
   fail:
@@ -79,3 +80,11 @@
   when:
     - om_enable_rabbitmq_stream_fanout | bool
     - not om_enable_rabbitmq_transient_quorum_queue | bool
+=======
+- name: Validate that enable_redis is disabled
+  run_once: True
+  assert:
+    that:
+      - not (enable_redis | default(false)) | bool
+    msg: "Redis support has been replaced with Valkey, please set enable_redis to no and enable_valkey to yes"
+>>>>>>> CHANGE (86c732 Replace Redis with Valkey)

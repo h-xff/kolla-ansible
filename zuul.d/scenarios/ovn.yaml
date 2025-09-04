@@ -1,0 +1,55 @@
+<<<<<<< HEAD   (cba3d6 Merge "Fix Horizon crash on Memcached node failure" into sta)
+=======
+---
+- job:
+    name: kolla-ansible-ovn-base
+    parent: kolla-ansible-base
+    files: !inherit
+      - ^ansible/group_vars/all/(neutron|octavia|openvswitch|ovn).yml
+      - ^ansible/roles/(neutron|octavia|openvswitch|ovn-controller|ovn-db)/
+      - ^tests/test-ovn.sh
+    vars:
+      scenario: ovn
+      scenario_images_extra:
+        - ^octavia
+        - ^ovn
+
+- job:
+    name: kolla-ansible-debian-bookworm-ovn
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-debian-bookworm-multi-16GB
+    # NOTE(mnasiadka): Often cirros boot is crashing on cannot open root device
+    voting: false
+
+- job:
+    name: kolla-ansible-debian-bookworm-ovn-upgrade
+    parent: kolla-ansible-debian-bookworm-ovn
+    nodeset: kolla-ansible-debian-bookworm-multi-16GB
+    timeout: 10800
+
+- job:
+    name: kolla-ansible-ubuntu-noble-ovn
+    parent: kolla-ansible-ovn-base
+    nodeset: kolla-ansible-ubuntu-noble-multi-16GB
+
+- job:
+    name: kolla-ansible-ubuntu-noble-ovn-upgrade
+    parent: kolla-ansible-ubuntu-noble-ovn
+    nodeset: kolla-ansible-ubuntu-noble-multi-16GB
+    timeout: 10800
+
+- project-template:
+    name: kolla-ansible-scenario-ovn
+    description: |
+      Runs Kolla-Ansible OVN scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-bookworm-ovn
+        - kolla-ansible-debian-bookworm-ovn-upgrade
+        - kolla-ansible-ubuntu-noble-ovn
+        - kolla-ansible-ubuntu-noble-ovn-upgrade
+    gate:
+      jobs:
+        - kolla-ansible-ubuntu-noble-ovn
+        - kolla-ansible-ubuntu-noble-ovn-upgrade
+>>>>>>> CHANGE (86c732 Replace Redis with Valkey)
