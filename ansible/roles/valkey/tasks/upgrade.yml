@@ -1,0 +1,76 @@
+---
+- name: Check if Redis is running
+  become: true
+  kolla_container_facts:
+    action: get_containers
+    container_engine: "{{ kolla_container_engine }}"
+    name:
+      - redis
+  check_mode: false
+  register: redis_container_facts
+
+- name: Set migration flag if Redis is present
+  set_fact:
+    valkey_is_migrating_from_redis: "{{ redis_container_facts.containers['redis'] is defined }}"
+
+- name: Start Valkey on temporary ports with temp sentinel monitor name if Redis is running
+  import_tasks: deploy.yml
+  vars:
+    valkey_port: "6380"
+    valkey_sentinel_port: "26380"
+    valkey_sentinel_monitor_name: kolla-temp
+  when: redis_container_facts.containers['redis'] is defined
+
+- name: Wait for Valkey replication sync
+  become: true
+  shell: >-
+    {{ kolla_container_engine }} exec valkey bash -c
+    "until valkey-cli -h {{ api_interface_address }} -p {{ valkey_port }} -a {{ valkey_master_password }}
+    info replication | grep -q 'master_link_status:up'; do sleep 1; done"
+  register: replication_check
+  until: replication_check.rc == 0
+  retries: 30
+  delay: 2
+
+- name: Stop redis slaves (so they dont get promoted during failover)
+  become: true
+  kolla_container:
+    name: redis
+    action: stop_container
+  when:
+    - inventory_hostname in groups['redis'][1:]
+
+- name: Trigger Sentinel failover (using one of redis-sentinels)
+  become: true
+  command: >-
+    {{ kolla_container_engine }} exec redis-sentinel redis-cli -p {{ redis_sentinel_port }} SENTINEL failover kolla
+
+- name: Wait until valkey becomes master
+  become: true
+  shell: >-
+    {{ kolla_container_engine }} exec valkey bash -c
+    'until [ "$(valkey-cli -h {{ api_interface_address }} -p {{ valkey_port }} -a {{ valkey_master_password }}
+    info replication | grep role | cut -d ":" -f2 | tr -d "\r")" = "master" ]; do sleep 1; done'
+  register: master_check
+  until: master_check.rc == 0
+  retries: 30
+  delay: 2
+
+- name: Stop all Redis containers
+  become: true
+  kolla_container:
+    name: redis
+    action: stop_container_and_remove_container
+  when:
+    - inventory_hostname in groups['redis']
+
+- name: Reconfigure/Redeploy Valkey on default ports
+  import_tasks: reconfigure.yml
+
+- name: Verify Valkey responds on port 6379
+  import_tasks: check.yml
+
+- import_tasks: check-containers.yml
+
+- name: Flush handlers
+  meta: flush_handlers
