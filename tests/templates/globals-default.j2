@@ -118,11 +118,15 @@ enable_prometheus_openstack_exporter: "no"
 enable_tacker: "yes"
 enable_neutron_sfc: "yes"
 enable_mistral: "yes"
-enable_redis: "yes"
+enable_valkey: "yes"
 enable_barbican: "yes"
 enable_heat: "yes"
 # NOTE(yoctozepto): see https://bugs.launchpad.net/kolla-ansible/+bug/1906299
 enable_aodh: "yes"
+# TODO(gkoper): Remove after G/2026.1 release
+{% if is_upgrade %}
+enable_redis: "yes"
+{% endif %}
 {% endif %}
 
 {% if scenario == "ironic" %}
@@ -155,7 +159,7 @@ enable_mariabackup: "yes"
 # kolla-ansible vars
 enable_cinder: "yes"
 enable_neutron_agent_ha: "yes"
-enable_redis: "yes"
+enable_valkey: "yes"
 cinder_cluster_name: "kolla_ceph"
 # External Ceph
 glance_backend_ceph: "yes"
@@ -165,8 +169,10 @@ nova_backend_ceph: "yes"
 rabbitmq_cluster_partition_handling: "autoheal"
 rabbitmq_extra_config:
   cluster_keepalive_interval: 50000
-# Redis for coordination
+# TODO(gkoper): Remove after G/2026.1 release
+{% if is_upgrade %}
 enable_redis: "yes"
+{% endif %}
 
 enable_ceph_rgw: "yes"
 ceph_rgw_hosts:
@@ -200,8 +206,12 @@ neutron_enable_ovn_agent: "yes"
 enable_octavia: "yes"
 octavia_provider_drivers: "ovn:OVN provider"
 octavia_provider_agents: "ovn"
-enable_redis: "yes"
+enable_valkey: "yes"
 neutron_dns_domain: "example.org."
+# TODO(gkoper): Remove after G/2026.1 release
+{% if is_upgrade %}
+enable_redis: "yes"
+{% endif %}
 {% endif %}
 
 {% if scenario == "prometheus-opensearch" %}
@@ -233,7 +243,11 @@ octavia_amp_flavor:
   ram: 1024
   disk: 5
 octavia_network_type: "tenant"
+enable_valkey: "yes"
+# TODO(gkoper): Remove after G/2026.1 release
+{% if is_upgrade %}
 enable_redis: "yes"
+{% endif %}
 {% endif %}
 
 {% if scenario == "venus" %}
