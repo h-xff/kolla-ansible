@@ -1,0 +1,99 @@
+---
+- import_tasks: config.yml
+
+- name: Get Redis master IP via Sentinel
+  kolla_container:
+    name: redis_sentinel
+    action: exec
+    command: >
+      redis-cli -p {{ redis_sentinel_port }} sentinel get-master-addr-by-name kolla
+  delegate_to: "{{ groups['redis'][0] }}"
+  register: redis_master_info
+  run_once: true
+
+- name: Parse Redis master info
+  set_fact:
+    redis_master_ip: "{{ redis_master_info.stdout.split()[0] }}"
+    redis_port: "6379"
+
+- name: Configure Valkey as replica of Redis
+  kolla_container:
+    name: valkey
+    action: exec
+    command: >
+      valkey-cli -p {{ valkey_port }} replicaof {{ redis_master_ip }} {{ redis_port }}
+  delegate_to: "{{ groups['valkey'][0] }}"
+  run_once: true
+  when: not valkey_as_primary | bool
+
+- name: Wait for Valkey replication sync
+  kolla_container:
+    name: valkey
+    action: exec
+    command: >
+      bash -c 'until valkey-cli -p {{ valkey_port }} info replication | grep -q "master_link_status:up"; do sleep 1; done'
+  delegate_to: "{{ groups['valkey'][0] }}"
+  retries: 30
+  delay: 2
+  when: not valkey_as_primary | bool
+
+- name: Trigger Sentinel failover
+  kolla_container:
+    name: redis_sentinel
+    action: exec
+    command: >
+      redis-cli -p {{ redis_sentinel_port }} sentinel failover kolla
+  delegate_to: "{{ groups['redis'][0] }}"
+  run_once: true
+  when: not valkey_as_primary | bool
+
+- name: Wait for Valkey to become master
+  kolla_container:
+    name: valkey
+    action: exec
+    command: >
+      bash -c 'until [ "$(valkey-cli -p {{ valkey_port }} info replication | grep role | cut -d ":" -f2 | tr -d "\r")" = "master" ]; do sleep 1; done'
+  delegate_to: "{{ groups['valkey'][0] }}"
+  retries: 30
+  delay: 2
+  when: not valkey_as_primary | bool
+
+- name: Stop Redis containers
+  kolla_container:
+    name: redis
+    action: stop
+  when:
+    - inventory_hostname in groups['redis']
+    - not valkey_as_primary | bool
+
+- name: Set Valkey as primary (bind on Redis ports)
+  set_fact:
+    valkey_as_primary: true
+
+- name: Reconfigure Valkey
+  import_tasks: reconfigure.yml
+
+- name: Redeploy Valkey container
+  import_tasks: deploy.yml
+
+- name: Verify Valkey responds on port 6379
+  kolla_container:
+    name: valkey
+    action: exec
+    command: valkey-cli -p 6379 ping
+  delegate_to: "{{ groups['valkey'][0] }}"
+  register: valkey_ping
+
+- name: Fail if Valkey not up
+  fail:
+    msg: "Valkey did not respond on port 6379"
+  when: valkey_ping.stdout != "PONG"
+
+- name: Done
+  debug:
+    msg: "Migration complete: Valkey is now primary on 6379"
+
+- import_tasks: check-containers.yml
+
+- name: Flush handlers
+  meta: flush_handlers
