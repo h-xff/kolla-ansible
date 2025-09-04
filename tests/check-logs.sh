@@ -91,6 +91,10 @@ function check_fluentd_missing_logs {
         /var/log/kolla/rabbitmq/*upgrade.log)
             continue
             ;;
+        /var/log/kolla/valkey/*)
+            continue
+            ;;
+        # TODO(gkoper) Remove after G release
         /var/log/kolla/redis/*)
             continue
             ;;
