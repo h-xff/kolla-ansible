@@ -91,7 +91,7 @@ function check_fluentd_missing_logs {
         /var/log/kolla/rabbitmq/*upgrade.log)
             continue
             ;;
-        /var/log/kolla/redis/*)
+        /var/log/kolla/valkey/*)
             continue
             ;;
         /var/log/kolla/skyline/skyline.log)
