@@ -1,0 +1,13 @@
+---
+enable_valkey: "no"
+
+valkey_connection_string: "redis://{% for host in groups['valkey'] %}{% if host == groups['valkey'][0] %}default:{{ valkey_master_password }}@{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ valkey_sentinel_port }}?sentinel=kolla{% else %}&sentinel_fallback={{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ valkey_sentinel_port }}{% endif %}{% endfor %}{{ valkey_connection_string_extras }}"
+valkey_connection_string_extras: "&db=0&socket_timeout=60&retry_on_timeout=yes"
+
+# Enables Valkey takeover
+valkey_as_primary: false
+
+valkey_port: "{{ '6379' if valkey_as_primary | bool else '6380' }}"
+valkey_sentinel_port: "{{ '26379' if valkey_as_primary | bool else '26380' }}"
+valkey_sentinel_monitor_name: "{{ 'kolla' if valkey_as_primary | bool else 'kolla-valkey' }}"
+valkey_sentinel_quorum: 2
