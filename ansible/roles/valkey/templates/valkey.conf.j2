@@ -1,0 +1,67 @@
+bind {{ api_interface_address }}
+port {{ valkey_port }}
+tcp-backlog 511
+timeout 0
+tcp-keepalive 300
+daemonize no
+pidfile /var/run/valkey/valkey-server.pid
+loglevel notice
+logfile /var/log/kolla/valkey/valkey.log
+databases 16
+save 900 1
+save 300 10
+save 60 10000
+stop-writes-on-bgsave-error yes
+rdbcompression yes
+rdbchecksum yes
+dbfilename dump.rdb
+dir /var/lib/valkey
+replica-serve-stale-data yes
+replica-read-only yes
+repl-diskless-sync no
+repl-diskless-sync-delay 5
+repl-disable-tcp-nodelay no
+replica-priority 100
+appendonly yes
+appendfilename "valkey-staging-ao.aof"
+appendfsync everysec
+no-appendfsync-on-rewrite no
+auto-aof-rewrite-percentage 100
+auto-aof-rewrite-min-size 64mb
+aof-load-truncated yes
+lua-time-limit 5000
+slowlog-log-slower-than 10000
+slowlog-max-len 128
+latency-monitor-threshold 0
+notify-keyspace-events ""
+hash-max-ziplist-entries 512
+hash-max-ziplist-value 64
+set-max-intset-entries 512
+zset-max-ziplist-entries 128
+zset-max-ziplist-value 64
+hll-sparse-max-bytes 3000
+activerehashing yes
+client-output-buffer-limit normal 0 0 0
+client-output-buffer-limit replica 256mb 64mb 60
+client-output-buffer-limit pubsub 32mb 8mb 60
+hz 10
+aof-rewrite-incremental-fsync yes
+requirepass {{ valkey_master_password }}
+masterauth {{ valkey_master_password }}
+
+{% if not valkey_as_primary | bool %}
+  {% if inventory_hostname == groups['valkey'][0] %}
+    {# One-time migration: valkey[0] replicates from Redis #}
+    {% set redis_master_ip = 'api' | kolla_address(groups['redis'][0]) %}
+    replicaof {{ redis_master_ip }} {{ redis_port }}
+    masterauth {{ redis_master_password }}
+  {% else %}
+    {# Fresh Valkey deployment: valkey[0] is a master (no replication for him) #}
+  {% endif %}
+{% else %}
+  {# valkeys always replicate from Valkey master #}
+  {% set valkey_master_host = 'api' | kolla_address(groups['valkey'][0]) %}
+  replicaof {{ valkey_master_host }} {{ valkey_port }}
+  masterauth {{ valkey_master_password }}
+{% endif %}
+
