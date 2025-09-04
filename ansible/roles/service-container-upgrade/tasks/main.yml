@@ -1,0 +1,33 @@
+---
+# NOTE(r-krcek): List of arguments should follow argument_spec in
+# kolla_container module
+- name: "{{ kolla_role_name | default(project_name) }} | Start upgrade container"
+  become: true
+  vars:
+    service: "{{ item.value }}"
+  kolla_container:
+    action: "start_container"
+    container_engine: "{{ kolla_container_engine }}"
+    detach: false
+    name: "{{ service.upgrade_container_name | default(service.container_name + '_upgrade') }}"
+    image: "{{ service.image }}"
+    volumes: "{{ service.upgrade_volumes | default(service.volumes) }}"
+    dimensions: "{{ service.dimensions | default(omit) }}"
+    tmpfs: "{{ service.tmpfs | default(omit) }}"
+    volumes_from: "{{ service.volumes_from | default(omit) }}"
+    privileged: "{{ service.privileged | default(omit) }}"
+    cap_add: "{{ service.cap_add | default(omit) }}"
+    environment: "{{ (service.upgrade_environment | default({})) | combine({'KOLLA_CONFIG_STRATEGY': config_strategy}) }}"
+    healthcheck: "{{ service.healthcheck | default(omit) }}"
+    ipc_mode: "{{ service.ipc_mode | default(omit) }}"
+    pid_mode: "{{ service.pid_mode | default(omit) }}"
+    security_opt: "{{ service.security_opt | default(omit) }}"
+    labels: "{{ service.upgrade_labels | default({'UPGRADE': 'true'}) }}"
+    command: "{{ service.upgrade_command | default(omit) }}"
+    cgroupns_mode: "{{ service.cgroupns_mode | default(omit) }}"
+    restart_policy: oneshot
+  with_dict: "{{ lookup('vars', (kolla_role_name | default(project_name)) + '_services') | select_services_enabled_and_mapped_to_host }}"
+  when: service.upgrade is defined and service.upgrade | bool
+  run_once: "{{ service_container_upgrade_run_once }}"
+  delegate_to: "{{ groups[service.group][0] }}"
+
