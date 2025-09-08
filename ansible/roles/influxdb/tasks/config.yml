@@ -17,7 +17,7 @@
   become: true
   with_dict: "{{ influxdb_services | select_services_enabled_and_mapped_to_host }}"
 
-- name: Copying over influxdb config file
+- name: Copying over influxdb config file for InfluxDB V1
   vars:
     service: "{{ influxdb_services['influxdb'] }}"
   template:
@@ -25,8 +25,26 @@
     dest: "{{ node_config_directory }}/influxdb/influxdb.conf"
     mode: "0660"
   become: true
-  when: service | service_enabled_and_mapped_to_host
+  when:
+    - service | service_enabled_and_mapped_to_host
+    - influxdb_version_deployment == "v1"
   with_first_found:
     - "{{ node_custom_config }}/influxdb/{{ inventory_hostname }}/influxdb.conf"
     - "{{ node_custom_config }}/influxdb.conf"
     - "influxdb.conf.j2"
+
+- name: Copying over influxdb config file for InfluxDB V2
+  vars:
+    service: "{{ influxdb_services['influxdb'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/influxdb/influxdb.toml"
+    mode: "0660"
+  become: true
+  when:
+    - service | service_enabled_and_mapped_to_host
+    - influxdb_version_deployment = "v2"
+  with_first_found:
+    - "{{ node_custom_config }}/influxdb/{{ inventory_hostname }}/influxdb.toml"
+    - "{{ node_custom_config }}/influxdb.toml"
+    - "influxdb.toml.j2"

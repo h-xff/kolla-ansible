@@ -1,12 +1,27 @@
 {
-    "command": "/usr/bin/influxd -config /etc/influxdb/influxdb.conf",
+     {% if influxdb_version_deployment == "v1" %}
+        "command": "/usr/bin/influxd -config /etc/influxdb/influxdb.conf",
+     {% endif %}
+     {% if influxdb_version_deployment == "v2" %}
+        "command": "/usr/bin/influxd",
+     {% endif %}
     "config_files": [
-        {
-            "source": "{{ container_config_directory }}/influxdb.conf",
-            "dest": "/etc/influxdb/influxdb.conf",
-            "owner": "influxdb",
-            "perm": "0600"
-        }
+        {% if influxdb_version_deployment == "v1" %}
+            {
+                "source": "{{ container_config_directory }}/influxdb.conf",
+                "dest": "/etc/influxdb/influxdb.conf",
+                "owner": "influxdb",
+                "perm": "0600"
+            }
+        {% endif %}
+        {% if influxdb_version_deployment == "v2" %}
+            {
+                "source": "{{ container_config_directory }}/influxdb.toml",
+                "dest": "/etc/influxdb/config.toml",
+                "owner": "influxdb",
+                "perm": "0600"
+            }
+        {% endif %}
     ],
     "permissions": [
         {
