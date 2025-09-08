@@ -89,6 +89,12 @@ insecure = {{ cloudkitty_prometheus_insecure_connections }}
 [fetcher]
 backend = {{ cloudkitty_fetcher_backend }}
 
+{% if cloudkitty_fetcher_backend == "gnocchi" %}
+[fetcher_gnocchi]
+auth_section = keystone_authtoken
+region_name = {{ openstack_region_name }}
+{% endif %}
+
 {% if cloudkitty_fetcher_backend == "keystone" %}
 [fetcher_keystone]
 keystone_version = 3
