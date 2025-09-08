@@ -37,7 +37,7 @@
   when:
     - not use_preconfigured_databases | bool
 
-- name: Creating Cloudkitty influxdb database
+- name: Creating Cloudkitty influxdb database for InfluxDB V1
   become: true
   kolla_toolbox:
     container_engine: "{{ kolla_container_engine }}"
@@ -52,7 +52,24 @@
       validate_certs: False
   run_once: True
   delegate_to: "{{ groups['cloudkitty-api'][0] }}"
-  when: cloudkitty_storage_backend == 'influxdb'
+  when:
+    - cloudkitty_storage_backend == 'influxdb'
+
+- name: Creating Cloudkitty influxdb database for InfluxDB V2
+  become: true
+  command: >
+    {{ kolla_container_engine }} exec -t influxdb
+    influx setup
+    --username "{{ cloudkitty_influxdb_username}}"
+    --password "{{cloudkitty_influxdb_password}}"
+    --token "{{ cloudkitty_influxdb_api_token}}"
+    --org "{{ cloudkitty_influxdb_organization}}"
+    --bucket {{cloudkitty_influxdb_bucket }} --force
+  run_once: True
+  delegate_to: "{{ groups['influxdb'][0] }}"
+  failed_when: result.rc not in [0, 1]  # If we execute more than one time, the command returns 1.
+  when:
+    - cloudkitty_storage_backend == 'influxdb2'
 
 - name: Checking if Cloudkitty elasticsearch index exists
   become: true
