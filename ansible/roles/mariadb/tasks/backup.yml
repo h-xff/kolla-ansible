@@ -27,6 +27,7 @@
     remove_on_exit: True
     environment:
       BACKUP_TYPE: "{{ mariadb_backup_type }}"
+      VERIFY_DB_SERVER_CERT: "{{ 'TRUE' if mariadb_backup_target == 'replica' and database_enable_tls_backend | bool else omit }}"
     volumes:
       - "{{ node_config_directory }}/mariabackup/:{{ container_config_directory }}/:ro"
       - "/etc/localtime:/etc/localtime:ro"
