@@ -85,7 +85,7 @@ class PodmanWorker(ContainerWorker):
         #  functionality is broken
         mounts = []
         filtered_volumes = {}
-        volumes = self.params.get('volumes', [])
+        volumes = [volume for volume in self.params.get('volumes', []) if volume]
         if volumes:
             self.parse_volumes(volumes, mounts, filtered_volumes)
             # we can delete original volumes so it won't raise error later

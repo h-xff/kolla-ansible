@@ -469,8 +469,7 @@ class DockerWorker(ContainerWorker):
                                   labels={'kolla_managed': 'true'})
 
     def create_container_volumes(self):
-        volumes = self.params.get("volumes", [])
-
+        volumes = [volume for volume in self.params.get('volumes', []) if volume]
         for volume in volumes:
             volume_name = volume.split(":")[0]
             if "/" in volume_name:
