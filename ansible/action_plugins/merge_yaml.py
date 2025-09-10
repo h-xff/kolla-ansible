@@ -22,6 +22,7 @@ import yaml
 from ansible import constants
 from ansible import errors as ansible_errors
 from ansible.plugins import action
+from ansible.template import trust_as_template
 
 DOCUMENTATION = '''
 ---
@@ -91,7 +92,7 @@ class ActionModule(action.ActionBase):
         # Only use config if present
         if source and os.access(source, os.R_OK):
             with open(source, 'r') as f:
-                template_data = f.read()
+                template_data = trust_as_template(f.read())
 
             # set search path to mimic 'template' module behavior
             searchpath = [
