@@ -20,6 +20,7 @@ import tempfile
 
 from ansible import constants
 from ansible.plugins import action
+from ansible.template import trust_as_template
 from io import StringIO
 
 from oslo_config import iniparser
@@ -150,7 +151,7 @@ class ActionModule(action.ActionBase):
         # Only use config if present
         if os.access(source, os.R_OK):
             with open(source, 'r') as f:
-                template_data = f.read()
+                template_data = trust_as_template(f.read())
 
             # set search path to mimic 'template' module behavior
             searchpath = [
