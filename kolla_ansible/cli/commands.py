@@ -466,6 +466,39 @@ class MariaDBBackup(KollaAnsibleMixin, Command):
 
         self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
 
+class MariaDBRestore(KollaAnsibleMixin, Command):
+    """Restore MariaDB databases with backup. See help for options."""
+
+    def get_parser(self, prog_name):
+        parser = super().get_parser(prog_name)
+        group = parser.add_argument_group("MariaDB restore type")
+        group.add_argument(
+            "--full",
+            action="store_const",
+            const="full",
+            dest="mariadb_restore_type",
+            default="full"
+        )
+        group.add_argument(
+            "--incremental",
+            action="store_const",
+            const="incremental",
+            dest="mariadb_restore_type"
+        )
+        #TODO: add backup file select options
+        return parser
+
+    def take_action(self, parsed_args):
+        self.app.LOG.info("Restore MariaDB databases with backup")
+
+        extra_vars = {}
+        extra_vars["kolla_action"] = "restore_backup"
+        extra_vars["mariadb_backup_type"] = parsed_args.mariadb_restore_type
+
+        playbooks = _choose_playbooks(parsed_args, "mariadb_restore")
+
+        self.run_playbooks(parsed_args, playbooks, extra_vars=extra_vars)
+
 
 class MariaDBRecovery(KollaAnsibleMixin, Command):
     """Recover a completely stopped MariaDB cluster"""
