@@ -222,10 +222,14 @@ Tips and Tricks
 Kolla Ansible CLI
 -----------------
 
+<<<<<<< HEAD   (9e35fc letsencrypt: add max_fail_percentage to site.yml)
 When running the ``kolla-ansible`` CLI, additional arguments may be passed to
 ``ansible-playbook`` via the ``EXTRA_OPTS`` environment variable.
 
 ``kolla-ansible -i INVENTORY deploy`` is used to deploy and start all Kolla
+=======
+``kolla-ansible deploy -i INVENTORY`` is used to deploy and start all Kolla
+>>>>>>> CHANGE (cf7376 Remove reference to EXTRA_OPTS in documentation)
 containers.
 
 ``kolla-ansible -i INVENTORY destroy`` is used to clean up containers and
