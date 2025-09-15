@@ -5,7 +5,11 @@
 virtualenv: "{{ kolla_runtime_venv_path }}"
 {% endif %}
 
-kolla_base_distro: "{{ base_distro }}"
+kolla_base_distro: >-
+  {{ 'debian' if 'debian' in zuul.job else
+     'ubuntu' if 'ubuntu' in zuul.job else
+     'centos' if 'centos' in zuul.job else
+     'rocky' if 'rocky' in zuul.job }}
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
