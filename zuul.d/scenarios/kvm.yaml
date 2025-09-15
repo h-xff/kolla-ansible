@@ -1,0 +1,33 @@
+---
+- job:
+    name: kolla-ansible-kvm-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/(nova-cell)/
+      - ^tests/templates/nova-compute-overrides.j2
+    vars:
+      virt_type: kvm
+
+- job:
+    name: kolla-ansible-debian-kvm
+    parent: kolla-ansible-kvm-base
+    nodeset: kolla-ansible-debian-bookworm-nested-virt
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-ubuntu-kvm
+    parent: kolla-ansible-kvm-base
+    nodeset: kolla-ansible-ubuntu-noble-nested-virt
+    vars:
+      base_distro: ubuntu
+
+- project-template:
+    name: kolla-ansible-scenario-kvm
+    description: |
+      Runs Kolla-Ansible KVM scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-kvm
+        - kolla-ansible-ubuntu-kvm
