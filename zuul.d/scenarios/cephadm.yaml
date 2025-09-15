@@ -1,0 +1,75 @@
+---
+- job:
+    name: kolla-ansible-cephadm-base
+    parent: kolla-ansible-base
+    voting: false
+    vars:
+      scenario: cephadm
+      scenario_images_extra:
+        - ^cinder
+        - ^redis
+
+- job:
+    name: kolla-ansible-debian-cephadm
+    parent: kolla-ansible-cephadm-base
+    nodeset: kolla-ansible-debian-bookworm-multi-16GB
+    timeout: 10800
+    vars:
+      base_distro: debian
+      cephadm_use_package_from_distribution: true
+
+- job:
+    name: kolla-ansible-ubuntu-cephadm
+    parent: kolla-ansible-cephadm-base
+    nodeset: kolla-ansible-ubuntu-noble-multi-16GB
+    timeout: 10800
+    vars:
+      base_distro: ubuntu
+      cephadm_use_package_from_distribution: true
+
+- job:
+    name: kolla-ansible-debian-upgrade-cephadm
+    parent: kolla-ansible-debian-cephadm
+    nodeset: kolla-ansible-debian-bookworm-multi-16GB
+    timeout: 10800
+    vars:
+      is_upgrade: yes
+
+- job:
+    name: kolla-ansible-debian-slurp-upgrade-cephadm
+    parent: kolla-ansible-debian-cephadm
+    nodeset: kolla-ansible-debian-bookworm-multi-16GB
+    timeout: 9000
+    vars:
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: "2024.1"
+
+- job:
+    name: kolla-ansible-ubuntu-upgrade-cephadm
+    parent: kolla-ansible-ubuntu-cephadm
+    nodeset: kolla-ansible-ubuntu-noble-multi-16GB
+    timeout: 10800
+    vars:
+      is_upgrade: yes
+
+- job:
+    name: kolla-ansible-ubuntu-slurp-upgrade-cephadm
+    parent: kolla-ansible-ubuntu-cephadm
+    nodeset: kolla-ansible-ubuntu-noble-multi-16GB
+    timeout: 9000
+    vars:
+      is_upgrade: yes
+      is_slurp: yes
+      previous_release: "2024.1"
+
+- project-template:
+    name: kolla-ansible-scenario-cephadm
+    description: |
+      Runs Kolla-Ansible cephadm scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-cephadm
+        - kolla-ansible-debian-upgrade-cephadm
+        - kolla-ansible-ubuntu-cephadm
+        - kolla-ansible-ubuntu-upgrade-cephadm

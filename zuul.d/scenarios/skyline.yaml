@@ -1,0 +1,56 @@
+- job:
+    name: kolla-ansible-skyline-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/skyline/
+      - ^tests/test-skyline.sh
+    vars:
+      scenario: skyline
+      scenario_images_extra:
+        - ^skyline
+
+- job:
+    name: kolla-ansible-skyline-sso-base
+    parent: kolla-ansible-skyline-base
+    files: !inherit
+      - ^tests/test-skyline-sso.sh
+
+- job:
+    name: kolla-ansible-debian-skyline
+    parent: kolla-ansible-skyline-base
+    nodeset: kolla-ansible-debian-bookworm-8GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-debian-skyline-sso
+    parent: kolla-ansible-skyline-sso-base
+    nodeset: kolla-ansible-debian-bookworm-8GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-ubuntu-skyline
+    parent: kolla-ansible-skyline-base
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-ubuntu-skyline-sso
+    parent: kolla-ansible-skyline-sso-base
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      base_distro: ubuntu
+
+- project-template:
+    name: kolla-ansible-scenario-skyline
+    description: |
+      Runs Kolla-Ansible Skyline scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-skyline
+        - kolla-ansible-debian-skyline-sso
+        - kolla-ansible-ubuntu-skyline
+        - kolla-ansible-ubuntu-skyline-sso

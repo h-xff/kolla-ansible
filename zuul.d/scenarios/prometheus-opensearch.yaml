@@ -1,0 +1,62 @@
+- job:
+    name: kolla-ansible-prometheus-opensearch-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/site.yml
+      - ^ansible/roles/(common|opensearch|grafana|prometheus)/
+      - ^tests/test-prometheus-opensearch.sh
+    vars:
+      scenario: prometheus-opensearch
+      scenario_images_core:
+        - ^cron
+        - ^fluentd
+        - ^grafana
+        - ^haproxy
+        - ^keepalived
+        - ^kolla-toolbox
+        - ^mariadb
+        - ^memcached
+        - ^opensearch
+        - ^prometheus
+        - ^proxysql
+        - ^rabbitmq
+
+- job:
+    name: kolla-ansible-debian-prometheus-opensearch
+    parent: kolla-ansible-prometheus-opensearch-base
+    nodeset: kolla-ansible-debian-bookworm-8GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-debian-prometheus-opensearch-upgrade
+    parent: kolla-ansible-debian-prometheus-opensearch
+    nodeset: kolla-ansible-debian-bookworm-8GB
+    vars:
+      is_upgrade: yes
+
+- job:
+    name: kolla-ansible-ubuntu-prometheus-opensearch
+    parent: kolla-ansible-prometheus-opensearch-base
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-ubuntu-prometheus-opensearch-upgrade
+    parent: kolla-ansible-ubuntu-prometheus-opensearch
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      is_upgrade: yes
+
+- project-template:
+    name: kolla-ansible-scenario-prometheus-opensearch
+    description: |
+      Runs Kolla-Ansible Prometheus OpenSearch scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-prometheus-opensearch
+        - kolla-ansible-debian-prometheus-opensearch-upgrade
+        - kolla-ansible-ubuntu-prometheus-opensearch
+        - kolla-ansible-ubuntu-prometheus-opensearch-upgrade

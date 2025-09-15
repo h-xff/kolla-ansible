@@ -1,0 +1,61 @@
+---
+- job:
+    name: kolla-ansible-ironic-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/(ironic|neutron|nova|nova-cell)/
+      - ^tests/deploy-tenks\.sh$
+      - ^tests/templates/ironic-overrides\.j2$
+      - ^tests/templates/tenks-deploy-config\.yml\.j2$
+      - ^tests/test-dashboard\.sh$
+      - ^tests/test-ironic\.sh$
+    required-projects:
+      - openstack/tenks
+    vars:
+      scenario: ironic
+      scenario_images_extra:
+        - ^dnsmasq
+        - ^ironic
+        - ^iscsid
+        - ^prometheus
+
+- job:
+    name: kolla-ansible-debian-ironic
+    parent: kolla-ansible-ironic-base
+    nodeset: kolla-ansible-debian-bookworm-16GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-debian-ironic-upgrade
+    parent: kolla-ansible-debian-ironic
+    nodeset: kolla-ansible-debian-bookworm-16GB
+    vars:
+      is_upgrade: true
+
+- job:
+    name: kolla-ansible-ubuntu-ironic
+    parent: kolla-ansible-ironic-base
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      base_distro: ubuntu
+
+- job:
+    name: kolla-ansible-ubuntu-ironic-upgrade
+    parent: kolla-ansible-ubuntu-ironic
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      is_upgrade: true
+
+- project-template:
+    name: kolla-ansible-scenario-ironic
+    description: |
+      Runs Kolla-Ansible ironic scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-ironic
+        - kolla-ansible-debian-ironic-upgrade
+        - kolla-ansible-ubuntu-ironic
+        - kolla-ansible-ubuntu-ironic-upgrade
+
