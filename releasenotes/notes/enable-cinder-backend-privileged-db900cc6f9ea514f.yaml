@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    Added a new variable ``enable_cinder_backend_privileged`` to control
+    whether the Glance API container runs in privileged mode and has
+    ``/dev`` bind-mounted from the host.
+
+    By default this option is set to ``yes`` when
+    ``enable_cinder_backend_iscsi`` or ``cinder_backend_ceph`` are enabled,
+    and to ``no`` otherwise. Operators can override it manually for other
+    Cinder backends that rely on os-brick (e.g., PowerFlex/ScaleIO,
+    FibreChannel).
+
+upgrade:
+  - |
+    Deployments using Cinder backends other than iSCSI or Ceph may need to
+    explicitly set ``enable_cinder_backend_privileged: "yes"`` in
+    ``globals.yml`` to ensure image upload works correctly.
