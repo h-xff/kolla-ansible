@@ -1,0 +1,37 @@
+---
+- job:
+    name: kolla-ansible-telemetry-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files:
+      - ^ansible/roles/(aodh|ceilometer|gnocchi)/
+      - ^tests/test-telemetry.sh
+    vars:
+      scenario: telemetry
+      scenario_images_extra:
+        - ^aodh
+        - ^ceilometer
+        - ^gnocchi
+
+- job:
+    name: kolla-ansible-debian-telemetry
+    parent: kolla-ansible-telemetry-base
+    nodeset: kolla-ansible-debian-bookworm-8GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-ubuntu-telemetry
+    parent: kolla-ansible-telemetry-base
+    nodeset: kolla-ansible-ubuntu-noble-8GB
+    vars:
+      base_distro: ubuntu
+
+- project-template:
+    name: kolla-ansible-scenario-telemetry
+    description: |
+      Runs Kolla-Ansible Telemetry scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-telemetry
+        - kolla-ansible-ubuntu-telemetry
