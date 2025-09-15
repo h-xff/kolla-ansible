@@ -1,0 +1,38 @@
+---
+- job:
+    name: kolla-ansible-masakari-base
+    parent: kolla-ansible-scenario-base
+    voting: false
+    files: !inherit
+      - ^ansible/roles/masakari/
+      - ^ansible/roles/hacluster/
+      - ^tests/test-masakari.sh
+      - ^tests/test-dashboard.sh
+    vars:
+      scenario: masakari
+      scenario_images_extra:
+        - ^masakari
+        - ^hacluster
+
+- job:
+    name: kolla-ansible-debian-masakari
+    parent: kolla-ansible-masakari-base
+    nodeset: kolla-ansible-debian-bookworm-masakari-8GB
+    vars:
+      base_distro: debian
+
+- job:
+    name: kolla-ansible-ubuntu-masakari
+    parent: kolla-ansible-masakari-base
+    nodeset: kolla-ansible-ubuntu-noble-masakari-8GB
+    vars:
+      base_distro: ubuntu
+
+- project-template:
+    name: kolla-ansible-scenario-masakari
+    description: |
+      Runs Kolla-Ansible masakari scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-masakari
+        - kolla-ansible-ubuntu-masakari
