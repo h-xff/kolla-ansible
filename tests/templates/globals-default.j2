@@ -1,11 +1,13 @@
 ---
-# Debian, ubuntu - venv
-# RHEL family - non-venv
-{% if base_distro in ["debian", "ubuntu"] %}
-virtualenv: "{{ kolla_runtime_venv_path }}"
-{% endif %}
+kolla_base_distro: >-
+  {{ 'debian' if 'debian' in zuul.job else
+     'ubuntu' if 'ubuntu' in zuul.job else
+     'centos' if 'centos' in zuul.job else
+     'rocky' if 'rocky' in zuul.job }}
 
-kolla_base_distro: "{{ base_distro }}"
+{# Debian, ubuntu - venv, RHEL family - non-venv #}
+virtualenv: "{{ kolla_runtime_venv_path if kolla_base_distro in ['debian', 'ubuntu'] }}"
+
 network_interface: "{{ api_interface_name }}"
 network_address_family: "{{ address_family }}"
 kolla_container_engine: "{{ container_engine }}"
