@@ -31,6 +31,18 @@ function check_fluentd_log_file_for_content {
 
 function check_fluentd_missing_logs {
     code=1
+    retries=1
+    retries_max=10
+    until [[ $(tail -n 5 /var/log/kolla/fluentd/fluentd.log | grep "Could not communicate to OpenSearch" | wc -l) == 0]]; do
+        echo "Found 'Could not communicate to OpenSearch' in last 5 lines of fluentd.log, sleeping 60 seconds"
+        retries = $retries + 1
+        if [[ $retries != $retries_max ]]; then
+             sleep 60
+        else
+             exit 0
+        done
+    done
+
     for file in $(sudo find /var/log/kolla/ -type f -name '*.log' | grep -v '^$'); do
         case $file in
         /var/log/kolla/ansible.log)
@@ -195,6 +207,8 @@ if sudo test -d /var/log/kolla; then
             echo >> $fluentd_file
         fi
     done
+
+    # check if fluentd is not stuck reconnecting to opensearch in prometheus-opensearch scenario
 
     if check_fluentd_missing_logs >/dev/null; then
         any_critical=1
