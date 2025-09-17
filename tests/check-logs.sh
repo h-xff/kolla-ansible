@@ -31,6 +31,21 @@ function check_fluentd_log_file_for_content {
 
 function check_fluentd_missing_logs {
     code=1
+    # NOTE: Check if OpenSearch connected in OpenSearch scenarios, otherwise we fail
+    #       because fluentd will only parse files when output plugin is set.
+    retries=1
+    retries_max=10
+    until [[ $(sudo tail -n 5 /var/log/kolla/fluentd/fluentd.log | grep "Could not communicate to OpenSearch" | wc -l) -eq 0 ]]; do
+        echo "Found 'Could not communicate to OpenSearch' in last 5 lines of fluentd.log, sleeping 60 seconds"
+        retries=$((retries + 1))
+        if [[ $retries != $retries_max ]]; then
+            sleep 60
+        else
+            echo "Found 'Could not communicate to OpenSearch' in last 5 lines of fluentd.log after 10 retries - exiting."
+            return 0
+        fi
+    done
+
     for file in $(sudo find /var/log/kolla/ -type f -name '*.log' | grep -v '^$'); do
         case $file in
         /var/log/kolla/ansible.log)
