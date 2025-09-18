@@ -129,6 +129,79 @@
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
 
+- name: Wait 1 minutes before checking logs
+  pause:
+    minutes: 1
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+
+- name: Get latest logs
+  become: true
+  command: tail -n 5 /var/log/kolla/mariadb/mariadb.log
+  register: latest_logs
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+
+- name: Check if tc-heuristic-recover is needed
+  set_fact:
+    mariadb_tc_recover: true
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+    - '"You have to start server with --tc-heuristic-recover" in latest_logs.stdout'
+    - '"[ERROR] Aborting" in latest_logs.stdout'
+
+- block:
+  - name: Boot first MariaDB container with --tc-heuristic-recover=rollback
+    kolla_container:
+      action: "start_container"
+      common_options: "{{ docker_common_options }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+        BOOTSTRAP_ARGS: "--wsrep-new-cluster --tc-heuristic-recover=rollback"
+      image: "{{ mariadb_service.image }}"
+      labels:
+        BOOTSTRAP:
+      name: "{{ mariadb_service.container_name }}"
+      restart_policy: oneshot
+      volumes: "{{ mariadb_service.volumes }}"
+
+  - name: Wait 1 minutes before checking tc heuristic recovery logs
+    pause:
+      minutes: 1
+
+  - name: Get tc heuristic recovery log
+    become: true
+    command: tail -n 5 /var/log/kolla/mariadb/mariadb.log
+    register: tc_recover_logs
+
+  - name: Fail if heuristic recovery failed
+    fail:
+      msg: MariaDB tc heuristic recovery failed. Please check the MariaDB log.
+    when: '"[Note] Please restart without --tc-heuristic-recover" not in tc_recover_logs.stdout'
+
+  - name: Boot first MariaDB container without --tc-heuristic-recover=rollback
+    kolla_container:
+      action: "start_container"
+      common_options: "{{ docker_common_options }}"
+      environment:
+        KOLLA_CONFIG_STRATEGY: "{{ config_strategy }}"
+        BOOTSTRAP_ARGS: "--wsrep-new-cluster"
+      image: "{{ mariadb_service.image }}"
+      labels:
+        BOOTSTRAP:
+      name: "{{ mariadb_service.container_name }}"
+      restart_policy: oneshot
+      volumes: "{{ mariadb_service.volumes }}"
+
+  when:
+    - mariadb_tc_recover is defined
+    - mariadb_tc_recover
+    - bootstrap_host is defined
+    - bootstrap_host == inventory_hostname
+
 - name: Wait for first MariaDB container
   wait_for:
     host: "{{ api_interface_address }}"
