@@ -11,12 +11,12 @@ function check_skyline {
     # 9998 is the default port for skyline apiserver.
     # 9999 is the default port for skyline console.
     skyline_login_url="${skyline_endpoint//9998/9999}/api/openstack/skyline/api/v1/login"
-    skyline_body="{\"region\": \"${OS_REGION_NAME}\", \"domain\": \"${OS_USER_DOMAIN_NAME}\", \"username\": \"${OS_USERNAME}\", \"password\": \"${OS_PASSWORD}\"}"
 
     output_path=$1
-    if ! curl -k --include --fail -X POST $skyline_login_url -H "Accept: application/json" -H "Content-Type: application/json" -d "${skyline_body}"  > $output_path; then
+    if ! curl -k --include --fail $skyline_login_url -H "Accept: application/json" -H "Content-Type: application/json" > $output_path; then
         return 1
     fi
+    cat $output_path
     if ! grep -E '"keystone_token":' $output_path >/dev/null; then
         return 1
     fi
