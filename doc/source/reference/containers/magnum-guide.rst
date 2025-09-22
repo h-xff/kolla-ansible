@@ -6,6 +6,19 @@ Magnum is an OpenStack service that provides support for deployment and
 management of container clusters such as Kubernetes. See the
 :magnum-doc:`Magnum documentation </>` for information on using Magnum.
 
+Dependencies
+============
+
+The Magnum service requires Octavia to function. See the Octavia
+:ref:`configuration reference <octavia-configuration>` for details.
+
+Magnum requires a driver to manage the underlying infrastructure for the
+container clusters. The Heat driver has been marked for deprecation since the
+2025.1 release. Deployments should now use a Kubernetes Cluster API based
+driver. See the `deprecation notice
+<https://docs.openstack.org/releasenotes/magnum/2025.1.html#deprecation-notes>`__
+for more details.
+
 Configuration
 =============
 

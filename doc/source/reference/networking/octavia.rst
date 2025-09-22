@@ -1,3 +1,5 @@
+.. _octavia-configuration:
+
 =======
 Octavia
 =======
