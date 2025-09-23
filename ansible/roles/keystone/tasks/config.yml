@@ -62,23 +62,23 @@
   become: true
   with_dict: "{{ keystone_services | select_services_enabled_and_mapped_to_host }}"
   when:
-    - item.key in [ "keystone", "keystone-fernet" ]
+    - item.key in [ "keystone-api", "keystone-fernet" ]
 
 - name: Copying keystone-startup script for keystone
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   template:
     src: "keystone-startup.sh.j2"
-    dest: "{{ node_config_directory }}/keystone/keystone-startup.sh"
+    dest: "{{ node_config_directory }}/keystone-api/keystone-startup.sh"
     mode: "0660"
   become: true
   when: service | service_enabled_and_mapped_to_host
 
 - name: Create Keystone domain-specific config directory
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   file:
-    dest: "{{ node_config_directory }}/keystone/domains/"
+    dest: "{{ node_config_directory }}/keystone-api/domains/"
     state: "directory"
     mode: "0770"
   become: true
@@ -88,7 +88,7 @@
 
 - name: Get file list in custom domains folder
   find:
-    path: "{{ node_custom_config }}/keystone/domains"
+    path: "{{ node_custom_config }}/keystone-api/domains"
     recurse: no
     file_type: file
   delegate_to: localhost
@@ -97,10 +97,10 @@
 
 - name: Copying Keystone Domain specific settings
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   template:
     src: "{{ item.path }}"
-    dest: "{{ node_config_directory }}/keystone/domains/"
+    dest: "{{ node_config_directory }}/keystone-api/domains/"
     mode: "0660"
   become: true
   register: keystone_domains
@@ -126,18 +126,18 @@
 
 - name: Copying over wsgi-keystone.conf
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   template:
     src: "{{ item }}"
-    dest: "{{ node_config_directory }}/keystone/wsgi-keystone.conf"
+    dest: "{{ node_config_directory }}/keystone-api/wsgi-keystone.conf"
     mode: "0660"
   become: true
   when:
     - service | service_enabled_and_mapped_to_host
     - keystone_wsgi_provider == "apache"
   with_first_found:
-    - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/wsgi-keystone.conf"
-    - "{{ node_custom_config }}/keystone/wsgi-keystone.conf"
+    - "{{ node_custom_config }}/keystone-api/{{ inventory_hostname }}/wsgi-keystone.conf"
+    - "{{ node_custom_config }}/keystone-api/wsgi-keystone.conf"
     - "wsgi-keystone.conf.j2"
 
 - name: "Configure uWSGI for Keystone"
@@ -145,13 +145,13 @@
     name: service-uwsgi-config
   vars:
     project_services: "{{ keystone_services }}"
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
     service_name: "keystone"
     service_uwsgi_config_http_port: "{{ keystone_listen_port }}"
     service_uwsgi_config_module: "{{ service.wsgi }}"
     service_uwsgi_config_tls_backend: "{{ keystone_enable_tls_backend | bool }}"
-    service_uwsgi_config_tls_cert: "/etc/keystone/certs/keystone-cert.pem"
-    service_uwsgi_config_tls_key: "/etc/keystone/certs/keystone-key.pem"
+    service_uwsgi_config_tls_cert: "/etc/keystone-api/certs/keystone-cert.pem"
+    service_uwsgi_config_tls_key: "/etc/keystone-api/certs/keystone-key.pem"
     service_uwsgi_config_uid: "keystone"
   when:
     - service | service_enabled_and_mapped_to_host
@@ -159,9 +159,9 @@
 
 - name: Checking whether keystone-paste.ini file exists
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   stat:
-    path: "{{ node_custom_config }}/keystone/keystone-paste.ini"
+    path: "{{ node_custom_config }}/keystone-api/keystone-paste.ini"
   delegate_to: localhost
   run_once: True
   register: check_keystone_paste_ini
@@ -169,10 +169,10 @@
 
 - name: Copying over keystone-paste.ini
   vars:
-    service: "{{ keystone_services['keystone'] }}"
+    service: "{{ keystone_services['keystone-api'] }}"
   template:
-    src: "{{ node_custom_config }}/keystone/keystone-paste.ini"
-    dest: "{{ node_config_directory }}/keystone/keystone-paste.ini"
+    src: "{{ node_custom_config }}/keystone-api/keystone-paste.ini"
+    dest: "{{ node_config_directory }}/keystone-api/keystone-paste.ini"
     mode: "0660"
   become: true
   when:
