@@ -157,6 +157,22 @@
     - service | service_enabled_and_mapped_to_host
     - keystone_wsgi_provider == "uwsgi"
 
+- name: Copying over httpd-keystone.conf
+  vars:
+    service: "{{ keystone_services['keystone-httpd'] }}"
+  template:
+    src: "{{ item }}"
+    dest: "{{ node_config_directory }}/keystone-httpd/httpd-keystone.conf"
+    mode: "0660"
+  become: true
+  when:
+    - service | service_enable_and_mapped_to_host
+    - keystone_wsgi_provider == "uwsgi"
+  with_first_found:
+    - "{{ node_custom_config }}/keystone/{{ inventory_hostname }}/httpd-keystone.conf"
+    - "{{ node_custom_config }}/keystone/httpd-keystone.conf"
+    - "httpd-keystone.conf.j2"
+
 - name: Checking whether keystone-paste.ini file exists
   vars:
     service: "{{ keystone_services['keystone'] }}"
