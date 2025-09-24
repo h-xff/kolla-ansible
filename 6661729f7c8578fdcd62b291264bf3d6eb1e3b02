@@ -67,6 +67,24 @@
       "message": "Do the same when enable_cinder_backend_iscsi enabled (c) https://review.opendev.org/c/openstack/kolla-ansible/+/854193",
       "revId": "6661729f7c8578fdcd62b291264bf3d6eb1e3b02",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a48c965_a9547f56",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 38392
+      },
+      "writtenOn": "2025-09-24T11:13:48Z",
+      "side": 1,
+      "message": "Thanks for the feedback, Victor.\n\nI understand your point — technically, enabling enable_cinder_backend_iscsi also results in the privileged container with /dev bind-mount, so it could work for other backends as well.\n\nHowever, the concern here is clarity and user experience for operators:\n\t•\tThe variable name enable_cinder_backend_iscsi strongly implies that it should only be used when an iSCSI backend is configured.\n\t•\tIn real deployments, we see other Cinder backends (PowerFlex/ScaleIO, FC, etc.) requiring the same privileged behavior via os-brick device access.\n\t•\tIf operators are forced to enable an iscsi option when they are actually deploying a non-iscsi backend, it introduces confusion and a high risk of misconfiguration.\n\nThat’s why I introduced a generic variable (enable_cinder_backend_privileged). It is more intuitive and covers all such backends in a consistent way.\n\nBy default, this variable is automatically set to yes when either iscsi or ceph backends are enabled, but it also allows operators to explicitly enable it for other backends without relying on an iscsi-named flag.\n\nSo the intent is not to duplicate the logic, but to provide a clearer and more generic option for operators.",
+      "parentUuid": "9015d4eb_a0a54b6b",
+      "revId": "6661729f7c8578fdcd62b291264bf3d6eb1e3b02",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
