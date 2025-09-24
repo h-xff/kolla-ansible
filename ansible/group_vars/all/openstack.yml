@@ -1,0 +1,35 @@
+---
+####################
+# OpenStack options
+####################
+openstack_release: "master"
+# Docker image tag used by default.
+openstack_tag: "{{ openstack_release }}-{{ kolla_base_distro }}-{{ kolla_base_distro_version }}{{ openstack_tag_suffix }}"
+openstack_tag_suffix: ""
+openstack_logging_debug: "False"
+
+openstack_region_name: "RegionOne"
+
+# A list of policy file formats that are supported by Oslo.policy
+supported_policy_format_list:
+  - policy.yaml
+  - policy.json
+
+# In the context of multi-regions, list here the name of all your regions.
+multiple_regions_names:
+  - "{{ openstack_region_name }}"
+
+openstack_service_workers: "{{ [ansible_facts.processor_vcpus, 5] | min }}"
+openstack_service_rpc_workers: "{{ [ansible_facts.processor_vcpus, 3] | min }}"
+
+# Endpoint type used to connect with OpenStack services with ansible modules.
+# Valid options are [ public, internal ]
+openstack_interface: "internal"
+
+# Openstack CA certificate bundle file
+# CA bundle file must be added to both the Horizon and Kolla Toolbox containers
+openstack_cacert: ""
+
+# Enable core OpenStack services. This includes:
+# glance, keystone, neutron, nova, heat, and horizon.
+enable_openstack_core: "yes"
