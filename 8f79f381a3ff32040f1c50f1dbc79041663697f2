@@ -33,6 +33,40 @@
       "message": "recheck suspecting inter-host connection problem",
       "revId": "8f79f381a3ff32040f1c50f1dbc79041663697f2",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a101600a_3daf895d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2025-09-24T16:07:49Z",
+      "side": 1,
+      "message": "Thanks @seunghun@stackhpc.com - good bug report. The patch looks like it would work.\n\nI tried it out and hit another unrelated error starting the mariadb container relating to permissions. kolla_set_configs can\u0027t read config.json because of permissions, so the `Taking full database backup via Mariabackup` fails. Which makes we wonder if it\u0027s broken on master, or i\u0027m missing some patch.\n\nWould it be possible to add a basic CI scenario for backup/restore? Or I could propose something in another patch on top of this?",
+      "revId": "8f79f381a3ff32040f1c50f1dbc79041663697f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "376f0ba0_42c6e1ce",
+        "filename": "ansible/roles/mariadb/tasks/recover_cluster.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2025-09-24T16:07:49Z",
+      "side": 1,
+      "message": "What do you think about stopping here, and telling the user that they have probably hit https://jira.mariadb.org/browse/MDEV-37663. If they want to continue, then they have to set `mariadb_attempt_tc_heuristic_recover\u003dtrue` and re-run the recover?\n\nIt would help keep track of the bug, and make it clear that a clean restore is not possible, and we must use crash recovery. There is potential for corruption.",
+      "revId": "8f79f381a3ff32040f1c50f1dbc79041663697f2",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
