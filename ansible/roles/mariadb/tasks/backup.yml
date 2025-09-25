@@ -1,4 +1,15 @@
 ---
+- name: Check if MariaDB backup has been configured
+  stat:
+    path: "{{ node_config_directory }}/mariabackup/config.json"
+  become: true
+  register: mariabackup_configured
+
+- name: Fail if MariaDB backup has not been configured
+  fail:
+    msg: "You must reconfigure the MariaDB service before running a backup"
+  when: not mariabackup_configured.stat.exists
+
 - name: Get MariaDB container facts
   become: true
   kolla_container_facts:
