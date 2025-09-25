@@ -33,3 +33,8 @@ thunder-lock = true
 uid = {{ service_uwsgi_config_uid }}
 {% endif %}
 worker-reload-mercy = {{ service_uwsgi_config_worker_timeout }}
+{% if service_uwsgi_config_extra is defined %}
+{% for key, value in service_uwsgi_config_extra.items() %}
+{{ key }} = {{ value }}
+{% endfor %}
+{% endif %}
