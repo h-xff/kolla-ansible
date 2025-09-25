@@ -1,6 +1,43 @@
 ---
 - job:
-    name: kolla-ansible-variables
+    parent: kolla-ansible-variables
+    name: kolla-ansible-base
+    pre-run: tests/pre.yml
+    run: tests/run.yml
+    post-run: tests/post.yml
+    timeout: 9000
+    post-timeout: 1800
+    required-projects:
+      - openstack/ansible-collection-kolla
+      - openstack/kolla
+      - openstack/kolla-ansible
+      - openstack/requirements
+    files:
+     - ^requirements-core.yml
+      - ^tests/check-logs.sh
+      - ^tests/get_logs.sh
+      - ^tests/(pre|run).yml
+      - ^tests/templates/(inventory|globals-default).j2
+      - ^tests/test-(core-openstack|proxysql).sh
+    irrelevant-files:
+      - ^.*\.rst$
+      - ^bindep.txt$
+      - ^doc/.*
+      - ^releasenotes/.*$
+      - ^deploy-guide/.*$
+      - ^test-requirements.txt$
+      - ^lint-requirements.txt$
+      - ^etc/kolla/globals.yml$
+      - ^tox.ini$
+      - ^\..+
+      - ^LICENSE$
+      - ^contrib/
+      - ^specs/
+      - ^kolla_ansible/tests/
+      - ^tools/validate-.*$
+    roles:
+      - zuul: zuul/zuul-jobs
+      - zuul: openstack/kolla
     vars:
       address_family: 'ipv4'
       # Test latest ansible-core version on Ubuntu, minimum supported on others.
@@ -53,6 +90,8 @@
         - ^rabbitmq
       tls_enabled: true
       virt_type: qemu
+<<<<<<< PATCH SET (2e398e WIP: Update Zuul triggers after group_vars split)
+=======
 
 - job:
     parent: kolla-ansible-variables
@@ -98,3 +137,4 @@
       - ^tests/get_logs.sh
       - ^tests/(pre|run).yml
       - ^tests/templates/(inventory|globals-default.j2)
+>>>>>>> BASE      (1fd4bd group_vars: Reorganize huge all.yml into smaller files)
