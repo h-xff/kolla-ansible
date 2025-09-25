@@ -1,7 +1,17 @@
 ---
+<<<<<<< PATCH SET (5f929b WIP: Update Zuul triggers after group_vars split)
+- job:
+    parent: kolla-ansible-base
+    name: kolla-ansible-aio-base
+    files: !inherit
+      - ^ansible/group_vars/all/(baremetal|common|fluentd|glance|heat|horizon|keepalived|keystone|loadbalancer|neutron|nova|openvswitch|placement|proxysql|rabbitmq|sysctl).yml
+      - ^ansible/roles/(common|fluentd|glance|haproxy-config|heat|horizon|keystone|loadbalancer|loadbalancer-config|neutron|nova|openvswitch|placement|proxysql|rabbitmq)/
+
+=======
+>>>>>>> BASE      (5fabb3 group_vars: Reorganize huge all.yml into smaller files)
 - job:
     name: kolla-ansible-centos-10s
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-centos-10s-8GB
     voting: false
     vars:
@@ -14,7 +24,7 @@
 
 - job:
     name: kolla-ansible-debian-bookworm
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-debian-bookworm-16GB
 
 - job:
@@ -45,7 +55,7 @@
 
 - job:
     name: kolla-ansible-debian-bookworm-upgrade
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-debian-bookworm-16GB
     timeout: 10800
 
@@ -63,7 +73,7 @@
 
 - job:
     name: kolla-ansible-ubuntu-noble
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-ubuntu-noble-16GB
 
 - job:
@@ -75,13 +85,13 @@
 
 - job:
     name: kolla-ansible-ubuntu-noble-upgrade
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-ubuntu-noble-16GB
     timeout: 10800
 
 - job:
     name: kolla-ansible-ubuntu-noble-upgrade-slurp
-    parent: kolla-ansible-base
+    parent: kolla-ansible-aio-base
     nodeset: kolla-ansible-ubuntu-noble-16GB
     timeout: 9000
 
