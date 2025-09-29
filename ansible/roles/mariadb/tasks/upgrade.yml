@@ -1,2 +1,29 @@
 ---
 - import_tasks: deploy.yml
+
+# TODO(seunghun1ee): Remove following three tasks after 2026.1
+- name: "Stop and remove mariadb_clustercheck containers"
+  become: true
+  kolla_container:
+    action: "stop_and_remove_container"
+    common_options: "{{ docker_common_options }}"
+    name: "mariadb_clustercheck"
+    ignore_missing: true
+  when:
+    - "'mariadb_clustercheck' not in skip_stop_containers"
+
+- name: "Remove MariaDB HAProxy config"
+  become: true
+  file:
+    path: "{{ node_config_directory }}/haproxy/services.d/mariadb.cfg"
+    state: absent
+
+- name: "Restart HAProxy containers"
+  become: true
+  kolla_container:
+    action: "restart_container"
+    common_options: "{{ docker_common_options }}"
+    name: "haproxy"
+    ignore_missing: true
+  when:
+    - "'haproxy' not in skip_stop_containers"
