@@ -16,6 +16,24 @@
       "message": "This hack fixes the test. It indicates an issue with Fluentd retrying the post to OpenSearch. Fluentd /should/ recover after not being able to talk to OpenSearch until it is deployed. There is a slow flush warning, but not an error - perhaps a clue there.",
       "revId": "3fc09e49de31ef6dff941364af932799bdf5ccbb",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2376e4f7_da4fe7f4",
+        "filename": "tests/test-prometheus-opensearch.sh",
+        "patchSetId": 10
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2025-10-01T16:41:49Z",
+      "side": 1,
+      "message": "Everything points to the Fluentd output plugin giving up on retries, even though it /should/ retry. The `fluentd_output_status_retry_wait metrics` for the OpenSearch output should look something like below. I.e. there is some finite retry period set. All we see is 0 in the CI test. It doesn\u0027t even get close to running out of retries in CI and we wait much longer than the last retry period seen in the logs.\n\n```                                                                              \nfluentd_output_status_retry_wait{Hostname\u003d\"test\",plugin_id\u003d\"object:dd4\",type\u003d\"opensearch\"} 64.12964479714877   \n\n```",
+      "parentUuid": "aecb33bd_efcbc515",
+      "revId": "3fc09e49de31ef6dff941364af932799bdf5ccbb",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
