@@ -15,7 +15,8 @@ venus_services:
         external: false
         port: "{{ venus_api_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
       venus_api_external:
         enabled: "{{ enable_venus }}"
         mode: "http"
@@ -23,7 +24,8 @@ venus_services:
         external_fqdn: "{{ venus_external_fqdn }}"
         port: "{{ venus_api_public_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
   venus-manager:
     container_name: venus_manager
     group: venus-manager
