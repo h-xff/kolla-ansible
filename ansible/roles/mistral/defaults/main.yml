@@ -16,7 +16,8 @@ mistral_services:
         port: "{{ mistral_api_port }}"
         listen_port: "{{ mistral_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
       mistral_api_external:
         enabled: "{{ enable_mistral }}"
         mode: "http"
@@ -25,7 +26,8 @@ mistral_services:
         port: "{{ mistral_api_public_port }}"
         listen_port: "{{ mistral_api_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
   mistral-engine:
     container_name: mistral_engine
     group: mistral-engine
@@ -112,7 +114,7 @@ mistral_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 mistral_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 mistral_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 mistral_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-mistral_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ mistral_api_port }}"]
+mistral_api_healthcheck_test: ["CMD-SHELL", "curl -f http://{{ api_interface_address | put_address_in_context('url') }}:{{ mistral_api_port }} || exit 1"]
 mistral_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 mistral_api_healthcheck:
   interval: "{{ mistral_api_healthcheck_interval }}"
