@@ -19,7 +19,8 @@ keystone_services:
         listen_port: "{{ keystone_internal_listen_port }}"
         backend_http_extra:
           - "balance {{ 'source' if enable_keystone_federation | bool else 'roundrobin' }}"
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
       keystone_external:
         enabled: "{{ enable_keystone }}"
         mode: "http"
@@ -30,7 +31,8 @@ keystone_services:
         listen_port: "{{ keystone_public_listen_port }}"
         backend_http_extra:
           - "balance {{ 'source' if enable_keystone_federation | bool else 'roundrobin' }}"
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"

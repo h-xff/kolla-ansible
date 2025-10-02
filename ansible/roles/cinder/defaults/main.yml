@@ -18,7 +18,8 @@ cinder_services:
         listen_port: "{{ cinder_api_listen_port }}"
         tls_backend: "{{ cinder_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
       cinder_api_external:
         enabled: "{{ enable_cinder }}"
         mode: "http"
@@ -28,7 +29,8 @@ cinder_services:
         listen_port: "{{ cinder_api_listen_port }}"
         tls_backend: "{{ cinder_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
   cinder-scheduler:
     container_name: cinder_scheduler
     group: cinder-scheduler
