@@ -15,6 +15,9 @@ cyborg_services:
         external: false
         port: "{{ cyborg_api_port }}"
         listen_port: "{{ cyborg_api_listen_port }}"
+        backend_http_extra:
+          - "option httpchk GET /"
+          - "http-check expect status 200"
       cyborg_api_external:
         enabled: "{{ enable_cyborg }}"
         mode: "http"
@@ -22,6 +25,9 @@ cyborg_services:
         external_fqdn: "{{ cyborg_external_fqdn }}"
         port: "{{ cyborg_api_public_port }}"
         listen_port: "{{ cyborg_api_listen_port }}"
+        backend_http_extra:
+          - "option httpchk GET /"
+          - "http-check expect status 200"
   cyborg-agent:
     container_name: cyborg_agent
     group: cyborg-agent
@@ -96,7 +102,7 @@ cyborg_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cyborg_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cyborg_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cyborg_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cyborg_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ cyborg_api_port }}"]
+cyborg_api_healthcheck_test: ["CMD-SHELL", "curl -f http://{{ api_interface_address | put_address_in_context('url') }}:{{ cyborg_api_port }} || exit 1"]
 cyborg_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cyborg_api_healthcheck:
   interval: "{{ cyborg_api_healthcheck_interval }}"

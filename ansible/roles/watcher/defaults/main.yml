@@ -17,6 +17,7 @@ watcher_services:
         listen_port: "{{ watcher_api_listen_port }}"
         backend_http_extra:
           - "option httpchk GET /"
+          - "http-check expect status 200"
       watcher_api_external:
         enabled: "{{ enable_watcher }}"
         mode: "http"
@@ -26,6 +27,7 @@ watcher_services:
         listen_port: "{{ watcher_api_listen_port }}"
         backend_http_extra:
           - "option httpchk GET /"
+          - "http-check expect status 200"
   watcher-applier:
     container_name: watcher_applier
     group: watcher-applier
@@ -99,7 +101,7 @@ watcher_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 watcher_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 watcher_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 watcher_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-watcher_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ watcher_api_port }}"]
+watcher_api_healthcheck_test: ["CMD-SHELL", "curl -f http://{{ api_interface_address | put_address_in_context('url') }}:{{ watcher_api_port }} || exit 1"]
 watcher_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 watcher_api_healthcheck:
   interval: "{{ watcher_api_healthcheck_interval }}"
