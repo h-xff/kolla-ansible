@@ -18,7 +18,8 @@ heat_services:
         listen_port: "{{ heat_api_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect http-code 200"
       heat_api_external:
         enabled: "{{ enable_heat }}"
         mode: "http"
@@ -28,7 +29,8 @@ heat_services:
         listen_port: "{{ heat_api_listen_port }}"
         tls_backend: "{{ heat_enable_tls_backend }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect http-code 200"
   heat-api-cfn:
     container_name: heat_api_cfn
     group: heat-api-cfn

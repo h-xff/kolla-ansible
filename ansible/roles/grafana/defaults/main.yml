@@ -15,7 +15,8 @@ grafana_services:
         port: "{{ grafana_server_port }}"
         listen_port: "{{ grafana_server_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /api/health"
+          - "http-check expect http-code 200"
       grafana_server_external:
         enabled: "{{ enable_grafana_external | bool }}"
         mode: "http"
@@ -24,7 +25,8 @@ grafana_services:
         port: "{{ grafana_server_public_port }}"
         listen_port: "{{ grafana_server_listen_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /api/health"
+          - "http-check expect http-code 200"
 
 ####################
 # Database
