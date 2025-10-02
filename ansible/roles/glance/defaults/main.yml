@@ -21,7 +21,8 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
         custom_member_list: "{{ haproxy_members.split(';') }}"
       glance_api_external:
         enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool }}"
@@ -33,7 +34,8 @@ glance_services:
           - "timeout client {{ haproxy_glance_api_client_timeout }}"
         backend_http_extra:
           - "timeout server {{ haproxy_glance_api_server_timeout }}"
-          - "option httpchk"
+          - "option httpchk GET /healthcheck"
+          - "http-check expect status 200"
         custom_member_list: "{{ haproxy_members.split(';') }}"
   glance-tls-proxy:
     container_name: glance_tls_proxy
@@ -175,7 +177,7 @@ glance_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 glance_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 glance_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 glance_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-glance_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{% if glance_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address | put_address_in_context('url') }}{% endif %}:{{ glance_api_listen_port }}"]
+glance_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{% if glance_enable_tls_backend | bool %}localhost{% else %}{{ api_interface_address | put_address_in_context('url') }}{% endif %}:{{ glance_api_listen_port }}/healthcheck"]
 glance_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 glance_api_healthcheck:
   interval: "{{ glance_api_healthcheck_interval }}"
@@ -188,7 +190,7 @@ glance_tls_proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 glance_tls_proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 glance_tls_proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 glance_tls_proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-glance_tls_proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address | put_address_in_context('url') }}:{{ glance_tls_proxy_stats_port }}"]
+glance_tls_proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl -u {{ haproxy_user }}:{{ haproxy_password }} {{ api_interface_address | put_address_in_context('url') }}:{{ glance_tls_proxy_stats_port }}/healthcheck"]
 glance_tls_proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 glance_tls_proxy_healthcheck:
   interval: "{{ glance_tls_proxy_healthcheck_interval }}"
