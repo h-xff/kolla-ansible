@@ -15,7 +15,8 @@ venus_services:
         external: false
         port: "{{ venus_api_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
       venus_api_external:
         enabled: "{{ enable_venus }}"
         mode: "http"
@@ -23,7 +24,8 @@ venus_services:
         external_fqdn: "{{ venus_external_fqdn }}"
         port: "{{ venus_api_public_port }}"
         backend_http_extra:
-          - "option httpchk"
+          - "option httpchk GET /"
+          - "http-check expect status 200"
   venus-manager:
     container_name: venus_manager
     group: venus-manager
@@ -83,7 +85,7 @@ venus_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 venus_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 venus_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 venus_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-venus_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ venus_api_port }}"]
+venus_api_healthcheck_test: ["CMD-SHELL", "curl -f http://{{ api_interface_address | put_address_in_context('url') }}:{{ venus_api_port }} || exit 1"]
 venus_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 venus_api_healthcheck:
   interval: "{{ venus_api_healthcheck_interval }}"
