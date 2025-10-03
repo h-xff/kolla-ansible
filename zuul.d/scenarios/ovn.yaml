@@ -2,7 +2,6 @@
 - job:
     name: kolla-ansible-ovn-base
     parent: kolla-ansible-base
-    voting: false
     files: !inherit
       - ^ansible/group_vars/all/(neutron|octavia|openvswitch|ovn).yml
       - ^ansible/roles/(neutron|octavia|openvswitch|ovn-controller|ovn-db)/
@@ -41,6 +40,12 @@
     description: |
       Runs Kolla-Ansible OVN scenario jobs.
     check:
+      jobs:
+        - kolla-ansible-debian-bookworm-ovn
+        - kolla-ansible-debian-bookworm-ovn-upgrade
+        - kolla-ansible-ubuntu-noble-ovn
+        - kolla-ansible-ubuntu-noble-ovn-upgrade
+    gate:
       jobs:
         - kolla-ansible-debian-bookworm-ovn
         - kolla-ansible-debian-bookworm-ovn-upgrade
