@@ -1376,7 +1376,7 @@ class TestAttrComp(base.BaseTestCase):
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
             'Ulimits': []}
         self.pw = get_PodmanWorker(self.fake_data['params'])
-        self.assertTrue(self.pw.compare_dimensions(container_info))
+        self.assertIsNone(self.pw.compare_dimensions(container_info))
 
     def test_compare_ulimits_neg(self):
         self.fake_data['params']['dimensions'] = {
