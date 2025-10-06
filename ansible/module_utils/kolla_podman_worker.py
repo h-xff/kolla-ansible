@@ -431,6 +431,32 @@ class PodmanWorker(ContainerWorker):
                 # supported resources are '' or 0 - both falsey.
                 return True
 
+    def compare_ulimits(self, new_ulimits, current_ulimits):
+        # Define default ulimits to filter out
+        DEFAULT_ULIMITS = ['RLIMIT_NOFILE', 'RLIMIT_NPROC']
+
+        # Helper function to filter ulimits
+        def filter_ulimits(ulimits_list):
+            if ulimits_list is None:
+                return []
+            return [
+                ulimit for ulimit in ulimits_list
+                if ulimit.get('Name') not in DEFAULT_ULIMITS
+            ]
+
+        # The new_ulimits is dict, we need make it to a list of Ulimit
+        # instance.
+        # Build and filter new ulimits
+        new_ulimits = filter_ulimits(self.build_ulimits(new_ulimits))
+
+        # Filter current ulimits
+        current_ulimits = filter_ulimits(current_ulimits)
+
+        def key(ulimit):
+            return ulimit['Name']
+
+        return sorted(new_ulimits, key=key) != sorted(current_ulimits, key=key)
+
     def compare_config(self):
         try:
             container = self.pc.containers.get(self.params['name'])
