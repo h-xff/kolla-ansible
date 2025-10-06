@@ -93,19 +93,19 @@
        default(kolla_max_fail_percentage) |
        default(100) }}
 
-- name: Apply role common
+- name: Apply role kolla-toolbox
   gather_facts: false
   hosts:
     - kolla-toolbox
   serial: '{{ kolla_serial|default("0") }}'
   max_fail_percentage: >-
-    {{ common_max_fail_percentage |
+    {{ kolla_toolbox_max_fail_percentage |
        default(kolla_max_fail_percentage) |
        default(100) }}
   tags:
-    - common
+    - kolla-toolbox
   roles:
-    - role: common
+    - role: kolla-toolbox
 
 - name: Apply role cron
   gather_facts: false
