@@ -421,9 +421,10 @@ class PodmanWorker(ContainerWorker):
             # check for a match. Otherwise, ensure it is set to the default.
             if key1 in new_dimensions:
                 if key1 == 'ulimits':
-                    if self.compare_ulimits(new_dimensions[key1],
-                                            current_dimensions[key2]):
-                        return True
+                    # Ulimits are filtered before being sent to Podman,
+                    # so we need to do the same here.
+                    # Check parse_dimensions() for details.
+                    continue
                 elif new_dimensions[key1] != current_dimensions[key2]:
                     return True
             elif current_dimensions[key2]:
