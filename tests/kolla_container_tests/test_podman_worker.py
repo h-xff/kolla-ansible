@@ -1368,7 +1368,7 @@ class TestAttrComp(base.BaseTestCase):
 
     def test_compare_ulimits_pos(self):
         self.fake_data['params']['dimensions'] = {
-            'ulimits': {'nofile': {'soft': 131072, 'hard': 131072}}}
+            'ulimits': []}
         container_info = dict()
         container_info['HostConfig'] = {
             'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
