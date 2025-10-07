@@ -31,6 +31,13 @@ class ContainerWorker(ABC):
 
         self.systemd = SystemdWorker(self.params)
 
+        oom_score_map = self.params.get("oom_score_adj", {})
+
+        self.params["oom_score_adj"] = oom_score_map.get(
+            self.params.get("name"),
+            oom_score_map.get("default", 0)
+        )
+
         # NOTE(mgoddard): The names used by Docker are inconsistent between
         # configuration of a container's resources and the resources in
         # container_info['HostConfig']. This provides a mapping between the
@@ -85,7 +92,8 @@ class ContainerWorker(ABC):
             self.compare_container_state(container_info) or
             self.compare_dimensions(container_info) or
             self.compare_command(container_info) or
-            self.compare_healthcheck(container_info)
+            self.compare_healthcheck(container_info) or
+            self.compare_oom_score_adj(container_info)
         )
 
     def compare_ipc_mode(self, container_info):
@@ -368,6 +376,12 @@ class ContainerWorker(ABC):
         else:
             if current_healthcheck:
                 return True
+
+    def compare_oom_score_adj(self, container_info):
+        new_oom_score_adj = self.params.get('oom_score_adj')
+        current_oom_score_adj = container_info['HostConfig']['OomScoreAdj']
+        if new_oom_score_adj != current_oom_score_adj:
+            return True
 
     def parse_image(self):
         full_image = self.params.get('image')
