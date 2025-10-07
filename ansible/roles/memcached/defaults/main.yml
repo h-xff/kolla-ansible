@@ -8,6 +8,7 @@ memcached_services:
     volumes: "{{ memcached_default_volumes + memcached_extra_volumes }}"
     dimensions: "{{ memcached_dimensions }}"
     healthcheck: "{{ memcached_healthcheck }}"
+    oom_score_adj: "{{ memcached_oom_score_adj }}"
     haproxy:
       memcached:
         enabled: "{{ enable_memcached | bool and enable_haproxy_memcached | bool }}"
@@ -47,6 +48,8 @@ memcached_default_volumes:
   - "/etc/localtime:/etc/localtime:ro"
   - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
 memcached_extra_volumes: "{{ default_extra_volumes }}"
+
+memcached_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # Memcached options

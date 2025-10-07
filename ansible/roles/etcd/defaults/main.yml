@@ -8,6 +8,7 @@ etcd_services:
     image: "{{ etcd_image_full }}"
     volumes: "{{ etcd_default_volumes + etcd_extra_volumes }}"
     dimensions: "{{ etcd_dimensions }}"
+    oom_score_adj: "{{ etcd_oom_score_adj }}"
     haproxy:
       etcd:
         enabled: true
@@ -69,6 +70,8 @@ etcd_default_volumes:
   - "kolla_etcd:/var/lib/etcd/"
   - "kolla_logs:/var/log/kolla/"
 etcd_extra_volumes: "{{ default_extra_volumes }}"
+
+etcd_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ############
 # Endpoints

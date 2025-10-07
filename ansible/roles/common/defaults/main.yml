@@ -12,6 +12,7 @@ common_services:
     privileged: true
     volumes: "{{ kolla_toolbox_default_volumes + kolla_toolbox_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ kolla_toolbox_dimensions }}"
+    oom_score_adj: "{{ kolla_toolbox_oom_score_adj }}"
 
 ####################
 # Docker
@@ -37,3 +38,5 @@ kolla_toolbox_extra_volumes: "{{ default_extra_volumes }}"
 # Copy certificates
 ###################
 common_copy_certs: "{{ kolla_copy_ca_into_containers | bool }}"
+
+kolla_toolbox_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"

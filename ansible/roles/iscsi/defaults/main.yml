@@ -9,6 +9,7 @@ iscsi_services:
     privileged: true
     volumes: "{{ iscsid_default_volumes + iscsid_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ iscsid_dimensions }}"
+    oom_score_adj: "{{ iscsid_oom_score_adj }}"
   tgtd:
     container_name: tgtd
     group: tgtd
@@ -18,6 +19,7 @@ iscsi_services:
     privileged: true
     volumes: "{{ tgtd_default_volumes + tgtd_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ tgtd_dimensions }}"
+    oom_score_adj: "{{ tgtd_oom_score_adj }}"
 
 tgtd_interface_address: "{{ api_interface_address }}"
 
@@ -71,3 +73,6 @@ enable_tgtd: >-
   {{ enable_cinder | bool and
      enable_cinder_backend_lvm | bool and
      cinder_target_helper == "tgtadm" }}
+
+iscsid_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+tgtd_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"

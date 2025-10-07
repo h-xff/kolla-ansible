@@ -28,6 +28,7 @@ prometheus_services:
         backend_http_extra:
           - "option httpchk GET /-/ready HTTP/1.0"
           - "http-check send hdr Authorization 'Basic {{ (prometheus_haproxy_user + ':' + prometheus_haproxy_password) | b64encode }}'"
+    oom_score_adj: "{{ prometheus_server_oom_score_adj }}"
   prometheus-mysqld-exporter:
     container_name: prometheus_mysqld_exporter
     group: prometheus-mysqld-exporter
@@ -35,6 +36,7 @@ prometheus_services:
     image: "{{ prometheus_mysqld_exporter_image_full }}"
     volumes: "{{ prometheus_mysqld_exporter_default_volumes + prometheus_mysqld_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_mysqld_exporter_dimensions }}"
+    oom_score_adj: "{{ prometheus_mysqld_exporter_oom_score_adj }}"
   prometheus-memcached-exporter:
     container_name: prometheus_memcached_exporter
     group: prometheus-memcached-exporter
@@ -42,6 +44,7 @@ prometheus_services:
     image: "{{ prometheus_memcached_exporter_image_full }}"
     volumes: "{{ prometheus_memcached_exporter_default_volumes + prometheus_memcached_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_memcached_exporter_dimensions }}"
+    oom_score_adj: "{{ prometheus_memcached_exporter_oom_score_adj }}"
   prometheus-alertmanager:
     container_name: "prometheus_alertmanager"
     group: "prometheus-alertmanager"
@@ -49,6 +52,7 @@ prometheus_services:
     image: "{{ prometheus_alertmanager_image_full }}"
     volumes: "{{ prometheus_alertmanager_default_volumes + prometheus_alertmanager_extra_volumes }}"
     dimensions: "{{ prometheus_alertmanager_dimensions }}"
+    oom_score_adj: "{{ prometheus_alertmanager_oom_score_adj }}"
     haproxy:
       prometheus_alertmanager:
         enabled: "{{ enable_prometheus_alertmanager | bool }}"
@@ -98,6 +102,7 @@ prometheus_services:
         backend_http_extra:
           - "option httpchk"
           - "timeout server {{ prometheus_openstack_exporter_timeout }}"
+    oom_score_adj: "{{ prometheus_openstack_exporter_oom_score_adj }}"
   prometheus-elasticsearch-exporter:
     container_name: prometheus_elasticsearch_exporter
     group: prometheus-elasticsearch-exporter
@@ -105,6 +110,7 @@ prometheus_services:
     image: "{{ prometheus_elasticsearch_exporter_image_full }}"
     volumes: "{{ prometheus_elasticsearch_exporter_default_volumes + prometheus_elasticsearch_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_elasticsearch_exporter_dimensions }}"
+    oom_score_adj: "{{ prometheus_elasticsearch_exporter_oom_score_adj }}"
   prometheus-blackbox-exporter:
     cap_add:
       - CAP_NET_RAW
@@ -114,6 +120,7 @@ prometheus_services:
     image: "{{ prometheus_blackbox_exporter_image_full }}"
     volumes: "{{ prometheus_blackbox_exporter_default_volumes + prometheus_blackbox_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_blackbox_exporter_dimensions }}"
+    oom_score_adj: "{{ prometheus_blackbox_exporter_oom_score_adj }}"
   prometheus-libvirt-exporter:
     container_name: "prometheus_libvirt_exporter"
     group: "prometheus-libvirt-exporter"
@@ -121,6 +128,7 @@ prometheus_services:
     image: "{{ prometheus_libvirt_exporter_image_full }}"
     volumes: "{{ prometheus_libvirt_exporter_default_volumes + prometheus_libvirt_exporter_extra_volumes }}"
     dimensions: "{{ prometheus_libvirt_exporter_dimensions }}"
+    oom_score_adj: "{{ prometheus_libvirt_exporter_oom_score_adj }}"
 
 ####################
 # Prometheus Server
@@ -447,3 +455,23 @@ prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_intern
 # Copy certificates
 ###################
 prometheus_copy_certs: "{{ kolla_copy_ca_into_containers | bool }}"
+
+prometheus_server_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_mysqld_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_node_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_rabbitmq_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_memcached_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_cadvisor_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_alertmanager_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_openstack_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_elasticsearch_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_blackbox_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_libvirt_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_msteams_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_hpsm_webhook_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_ovs_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_consul_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_multipath_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_hypervisor_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_bird_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+prometheus_redfish_exporter_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"

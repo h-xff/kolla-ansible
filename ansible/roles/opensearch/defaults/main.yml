@@ -10,6 +10,7 @@ opensearch_services:
     volumes: "{{ opensearch_default_volumes + opensearch_extra_volumes }}"
     dimensions: "{{ opensearch_dimensions }}"
     healthcheck: "{{ opensearch_healthcheck }}"
+    oom_score_adj: "{{ opensearch_oom_score_adj }}"
     haproxy:
       opensearch:
         enabled: "{{ enable_opensearch }}"
@@ -30,6 +31,7 @@ opensearch_services:
     volumes: "{{ opensearch_dashboards_default_volumes + opensearch_dashboards_extra_volumes }}"
     dimensions: "{{ opensearch_dashboards_dimensions }}"
     healthcheck: "{{ opensearch_dashboards_healthcheck }}"
+    oom_score_adj: "{{ opensearch_dashboards_oom_score_adj }}"
     haproxy:
       opensearch-dashboards:
         enabled: "{{ enable_opensearch_dashboards }}"
@@ -190,3 +192,6 @@ opensearch_dashboards_extra_volumes: "{{ default_extra_volumes }}"
 # Copy certificates
 ###################
 opensearch_copy_certs: "{{ kolla_copy_ca_into_containers | bool }}"
+
+opensearch_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
+opensearch_dashboards_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"

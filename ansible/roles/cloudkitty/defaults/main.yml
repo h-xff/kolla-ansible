@@ -8,6 +8,7 @@ cloudkitty_services:
     volumes: "{{ cloudkitty_api_default_volumes + cloudkitty_api_extra_volumes }}"
     dimensions: "{{ cloudkitty_api_dimensions }}"
     healthcheck: "{{ cloudkitty_api_healthcheck }}"
+    oom_score_adj: "{{ cloudkitty_api_oom_score_adj }}"
     haproxy:
       cloudkitty_api:
         enabled: "{{ enable_cloudkitty }}"
@@ -34,6 +35,7 @@ cloudkitty_services:
     volumes: "{{ cloudkitty_processor_default_volumes + cloudkitty_processor_extra_volumes }}"
     dimensions: "{{ cloudkitty_processor_dimensions }}"
     healthcheck: "{{ cloudkitty_processor_healthcheck }}"
+    oom_score_adj: "{{ cloudkitty_processor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -127,6 +129,8 @@ cloudkitty_extra_volumes: "{{ default_extra_volumes }}"
 cloudkitty_processor_extra_volumes: "{{ cloudkitty_extra_volumes }}"
 cloudkitty_api_extra_volumes: "{{ cloudkitty_extra_volumes }}"
 
+cloudkitty_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+cloudkitty_processor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 ####################
 # OpenStack
 ####################

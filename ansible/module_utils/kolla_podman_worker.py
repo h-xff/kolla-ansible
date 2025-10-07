@@ -62,6 +62,7 @@ CONTAINER_PARAMS = [
     # volumes need to be parsed, see parse_volumes() for more info
     'volumes',          # array of dict
     'volumes_from',     # array of strings
+    'oom_score_adj'     # int: adjusts the container's OOM score
 ]
 
 
@@ -134,6 +135,10 @@ class PodmanWorker(ContainerWorker):
 
                 if value is not None:
                     args[key_new] = value
+
+        oom_score_adj = self.params.get('oom_score_adj')
+        if oom_score_adj is not None:
+            args['oom_score_adj'] = oom_score_adj
 
         # record remaining args
         for key, value in self.params.items():
@@ -424,7 +429,7 @@ class PodmanWorker(ContainerWorker):
                     if self.compare_ulimits(new_dimensions[key1],
                                             current_dimensions[key2]):
                         return True
-                elif new_dimensions[key1] != current_dimensions[key2]:
+                elif new_dimensions[key1] != current_dimensions.get(key2, 0):
                     return True
             elif current_dimensions[key2]:
                 # The default values of all (except ulimits) currently

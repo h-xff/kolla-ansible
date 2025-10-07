@@ -21,6 +21,7 @@
     restart_policy: oneshot
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   run_once: true
   when:
     - kolla_action == "upgrade"
@@ -39,6 +40,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart keystone-fernet container
   vars:
@@ -53,6 +55,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart keystone container
   vars:
@@ -67,6 +70,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart keystone-httpd container
   vars:
@@ -81,6 +85,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Finish keystone database upgrade
   vars:
@@ -101,6 +106,7 @@
     restart_policy: oneshot
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   run_once: true
   when:
     - kolla_action == "upgrade"

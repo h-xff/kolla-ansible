@@ -8,7 +8,7 @@ multipathd_services:
     privileged: true
     image: "{{ multipathd_image_full }}"
     volumes: "{{ multipathd_default_volumes + multipathd_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
-
+    oom_score_adj: "{{ multipathd_oom_score_adj }}"
 
 ####################
 # Docker
@@ -27,3 +27,5 @@ multipathd_default_volumes:
   - "/lib/modules:/lib/modules:ro"
   - "/sys/kernel/config:/configfs"
 multipathd_extra_volumes: "{{ default_extra_volumes }}"
+
+multipathd_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"

@@ -8,6 +8,7 @@ designate_services:
     volumes: "{{ designate_api_default_volumes + designate_api_extra_volumes }}"
     dimensions: "{{ designate_api_dimensions }}"
     healthcheck: "{{ designate_api_healthcheck }}"
+    oom_score_adj: "{{ designate_api_oom_score_adj }}"
     haproxy:
       designate_api:
         enabled: "{{ enable_designate }}"
@@ -42,6 +43,7 @@ designate_services:
     volumes: "{{ designate_central_default_volumes + designate_central_extra_volumes }}"
     dimensions: "{{ designate_central_dimensions }}"
     healthcheck: "{{ designate_central_healthcheck }}"
+    oom_score_adj: "{{ designate_central_oom_score_adj }}"
   designate-mdns:
     container_name: designate_mdns
     group: designate-mdns
@@ -50,6 +52,7 @@ designate_services:
     volumes: "{{ designate_mdns_default_volumes + designate_mdns_extra_volumes }}"
     dimensions: "{{ designate_mdns_dimensions }}"
     healthcheck: "{{ designate_mdns_healthcheck }}"
+    oom_score_adj: "{{ designate_mdns_oom_score_adj }}"
   designate-producer:
     container_name: designate_producer
     group: designate-producer
@@ -58,6 +61,7 @@ designate_services:
     volumes: "{{ designate_producer_default_volumes + designate_producer_extra_volumes }}"
     dimensions: "{{ designate_producer_dimensions }}"
     healthcheck: "{{ designate_producer_healthcheck }}"
+    oom_score_adj: "{{ designate_producer_oom_score_adj }}"
   designate-worker:
     container_name: designate_worker
     group: designate-worker
@@ -66,6 +70,7 @@ designate_services:
     volumes: "{{ designate_worker_default_volumes + designate_worker_extra_volumes }}"
     dimensions: "{{ designate_worker_dimensions }}"
     healthcheck: "{{ designate_worker_healthcheck }}"
+    oom_score_adj: "{{ designate_worker_oom_score_adj }}"
   designate-sink:
     container_name: designate_sink
     group: designate-sink
@@ -74,6 +79,7 @@ designate_services:
     volumes: "{{ designate_sink_default_volumes + designate_sink_extra_volumes }}"
     dimensions: "{{ designate_sink_dimensions }}"
     healthcheck: "{{ designate_sink_healthcheck }}"
+    oom_score_adj: "{{ designate_sink_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -296,6 +302,13 @@ designate_mdns_extra_volumes: "{{ designate_extra_volumes }}"
 designate_producer_extra_volumes: "{{ designate_extra_volumes }}"
 designate_worker_extra_volumes: "{{ designate_extra_volumes }}"
 designate_sink_extra_volumes: "{{ designate_extra_volumes }}"
+
+designate_central_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+designate_producer_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+designate_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+designate_mdns_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+designate_sink_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+designate_worker_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

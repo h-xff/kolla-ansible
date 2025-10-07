@@ -11,6 +11,7 @@ glance_services:
     volumes: "{{ glance_api_default_volumes + glance_api_extra_volumes }}"
     dimensions: "{{ glance_api_dimensions }}"
     healthcheck: "{{ glance_api_healthcheck }}"
+    oom_score_adj: "{{ glance_api_oom_score_adj }}"
     haproxy:
       glance_api:
         enabled: "{{ enable_glance | bool and not glance_enable_tls_backend | bool }}"
@@ -44,6 +45,7 @@ glance_services:
     volumes: "{{ glance_tls_proxy_default_volumes + glance_tls_proxy_extra_volumes }}"
     dimensions: "{{ glance_tls_proxy_dimensions }}"
     healthcheck: "{{ glance_tls_proxy_healthcheck }}"
+    oom_score_adj: "{{ glance_tls_proxy_oom_score_adj }}"
     haproxy:
       glance_tls_proxy:
         enabled: "{{ enable_glance | bool and glance_enable_tls_backend | bool }}"
@@ -220,6 +222,9 @@ glance_api_extra_volumes: "{{ glance_extra_volumes }}"
 glance_tls_proxy_extra_volumes: "{{ glance_extra_volumes }}"
 
 glance_api_container_proxy: "{{ container_proxy }}"
+
+glance_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+glance_tls_proxy_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # Glance

@@ -8,6 +8,7 @@ blazar_services:
     volumes: "{{ blazar_api_default_volumes + blazar_api_extra_volumes }}"
     dimensions: "{{ blazar_api_dimensions }}"
     healthcheck: "{{ blazar_api_healthcheck }}"
+    oom_score_adj: "{{ blazar_api_oom_score_adj }}"
     haproxy:
       blazar_api:
         enabled: "{{ enable_blazar }}"
@@ -40,7 +41,7 @@ blazar_services:
     volumes: "{{ blazar_manager_default_volumes + blazar_manager_extra_volumes }}"
     dimensions: "{{ blazar_manager_dimensions }}"
     healthcheck: "{{ blazar_manager_healthcheck }}"
-
+    oom_score_adj: "{{ blazar_manager_oom_score_adj }}"
 
 ####################
 # Blazar
@@ -108,6 +109,7 @@ blazar_api_healthcheck:
   test: "{% if blazar_api_enable_healthchecks | bool %}{{ blazar_api_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ blazar_api_healthcheck_timeout }}"
 
+
 blazar_manager_enable_healthchecks: "{{ enable_container_healthchecks }}"
 blazar_manager_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 blazar_manager_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
@@ -120,7 +122,6 @@ blazar_manager_healthcheck:
   start_period: "{{ blazar_manager_healthcheck_start_period }}"
   test: "{% if blazar_manager_enable_healthchecks | bool %}{{ blazar_manager_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ blazar_manager_healthcheck_timeout }}"
-
 
 blazar_api_default_volumes:
   - "{{ node_config_directory }}/blazar-api/:{{ container_config_directory }}/:ro"
@@ -140,6 +141,9 @@ blazar_manager_default_volumes:
 blazar_extra_volumes: "{{ default_extra_volumes }}"
 blazar_api_extra_volumes: "{{ blazar_extra_volumes }}"
 blazar_manager_extra_volumes: "{{ blazar_extra_volumes }}"
+
+blazar_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+blazar_manager_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

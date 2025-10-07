@@ -7,6 +7,7 @@ ovn_controller_services:
     image: "{{ ovn_controller_image_full }}"
     volumes: "{{ ovn_controller_default_volumes + ovn_controller_extra_volumes }}"
     dimensions: "{{ ovn_controller_dimensions }}"
+    oom_score_adj: "{{ ovn_controller_oom_score_adj }}"
 
 ####################
 # Docker
@@ -26,6 +27,8 @@ ovn_controller_default_volumes:
   - "kolla_logs:/var/log/kolla/"
 
 ovn_controller_extra_volumes: "{{ default_extra_volumes }}"
+
+ovn_controller_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 #####
 # OVN

@@ -10,6 +10,7 @@ magnum_services:
     volumes: "{{ magnum_api_default_volumes + magnum_api_extra_volumes }}"
     dimensions: "{{ magnum_api_dimensions }}"
     healthcheck: "{{ magnum_api_healthcheck }}"
+    oom_score_adj: "{{ magnum_api_oom_score_adj }}"
     haproxy:
       magnum_api:
         enabled: "{{ enable_magnum }}"
@@ -37,6 +38,7 @@ magnum_services:
     volumes: "{{ magnum_conductor_default_volumes + magnum_conductor_extra_volumes }}"
     dimensions: "{{ magnum_conductor_dimensions }}"
     healthcheck: "{{ magnum_conductor_healthcheck }}"
+    oom_score_adj: "{{ magnum_conductor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -141,6 +143,9 @@ magnum_api_extra_volumes: "{{ magnum_extra_volumes }}"
 magnum_conductor_extra_volumes: "{{ magnum_extra_volumes }}"
 
 magnum_conductor_container_proxy: "{{ container_proxy }}"
+
+magnum_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+magnum_conductor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

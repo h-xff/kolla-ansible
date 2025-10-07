@@ -7,6 +7,7 @@ grafana_services:
     image: "{{ grafana_image_full }}"
     volumes: "{{ grafana_default_volumes + grafana_extra_volumes }}"
     dimensions: "{{ grafana_dimensions }}"
+    oom_score_adj: "{{ grafana_oom_score_adj }}"
     haproxy:
       grafana_server:
         enabled: "{{ enable_grafana }}"
@@ -95,6 +96,8 @@ grafana_extra_volumes: "{{ default_extra_volumes }}"
 
 grafana_start_first_node_delay: 10
 grafana_start_first_node_retries: 12
+
+grafana_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
 
 # TODO(dawudm): make this True in the D release
 grafana_remove_old_volume: false

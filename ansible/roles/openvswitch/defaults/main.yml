@@ -16,6 +16,7 @@ openvswitch_services:
     volumes: "{{ openvswitch_db_default_volumes + openvswitch_db_extra_volumes }}"
     dimensions: "{{ openvswitch_db_dimensions }}"
     healthcheck: "{{ openvswitch_db_healthcheck }}"
+    oom_score_adj: "{{ openvswitch_db_oom_score_adj }}"
   openvswitch-vswitchd:
     container_name: "openvswitch_vswitchd"
     image: "{{ openvswitch_vswitchd_image_full }}"
@@ -33,6 +34,7 @@ openvswitch_services:
     volumes: "{{ openvswitch_vswitchd_default_volumes + openvswitch_vswitchd_extra_volumes }}"
     dimensions: "{{ openvswitch_vswitchd_dimensions }}"
     healthcheck: "{{ openvswitch_vswitchd_healthcheck }}"
+    oom_score_adj: "{{ openvswitch_vswitchd_oom_score_adj }}"
 
 ####################
 # Docker
@@ -97,6 +99,9 @@ openvswitch_db_extra_volumes: "{{ openvswitch_extra_volumes }}"
 openvswitch_vswitchd_extra_volumes: "{{ openvswitch_extra_volumes }}"
 
 openvswitch_ovs_vsctl_wrapper_enabled: false
+
+openvswitch_db_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+openvswitch_vswitchd_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 #############
 # OpenvSwitch

@@ -9,6 +9,7 @@ heat_services:
     dimensions: "{{ heat_api_dimensions }}"
     healthcheck: "{{ heat_api_healthcheck }}"
     wsgi: "heat.wsgi.api:application"
+    oom_score_adj: "{{ heat_api_oom_score_adj }}"
     haproxy:
       heat_api:
         enabled: "{{ enable_heat }}"
@@ -38,6 +39,7 @@ heat_services:
     dimensions: "{{ heat_api_cfn_dimensions }}"
     healthcheck: "{{ heat_api_cfn_healthcheck }}"
     wsgi: "heat.wsgi.cfn:application"
+    oom_score_adj: "{{ heat_api_cfn_oom_score_adj }}"
     haproxy:
       heat_api_cfn:
         enabled: "{{ enable_heat }}"
@@ -66,6 +68,7 @@ heat_services:
     volumes: "{{ heat_engine_default_volumes + heat_engine_extra_volumes }}"
     dimensions: "{{ heat_engine_dimensions }}"
     healthcheck: "{{ heat_engine_healthcheck }}"
+    oom_score_adj: "{{ heat_engine_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -184,6 +187,10 @@ heat_extra_volumes: "{{ default_extra_volumes }}"
 heat_api_extra_volumes: "{{ heat_extra_volumes }}"
 heat_api_cfn_extra_volumes: "{{ heat_extra_volumes }}"
 heat_engine_extra_volumes: "{{ heat_extra_volumes }}"
+
+heat_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+heat_api_cfn_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+heat_engine_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

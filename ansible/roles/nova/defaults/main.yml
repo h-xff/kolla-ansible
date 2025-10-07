@@ -10,6 +10,7 @@ nova_services:
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
     wsgi: "nova.wsgi.osapi_compute:application"
+    oom_score_adj: "{{ nova_api_oom_score_adj }}"
     haproxy:
       nova_api:
         enabled: "{{ enable_nova }}"
@@ -67,6 +68,7 @@ nova_services:
     volumes: "{{ nova_scheduler_default_volumes + nova_scheduler_extra_volumes }}"
     dimensions: "{{ nova_scheduler_dimensions }}"
     healthcheck: "{{ nova_scheduler_healthcheck }}"
+    oom_score_adj: "{{ nova_scheduler_oom_score_adj }}"
   nova-super-conductor:
     container_name: "nova_super_conductor"
     group: "nova-super-conductor"
@@ -75,6 +77,7 @@ nova_services:
     volumes: "{{ nova_super_conductor_default_volumes + nova_super_conductor_extra_volumes }}"
     dimensions: "{{ nova_super_conductor_dimensions }}"
     healthcheck: "{{ nova_super_conductor_healthcheck }}"
+    oom_score_adj: "{{ nova_super_conductor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -224,6 +227,9 @@ nova_super_conductor_extra_volumes: "{{ nova_extra_volumes }}"
 # Used by bootstrapping containers.
 nova_api_bootstrap_extra_volumes: "{{ nova_extra_volumes }}"
 
+nova_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_scheduler_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_super_conductor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

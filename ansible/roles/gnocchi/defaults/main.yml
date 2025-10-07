@@ -9,6 +9,7 @@ gnocchi_services:
     dimensions: "{{ gnocchi_api_dimensions }}"
     healthcheck: "{{ gnocchi_api_healthcheck }}"
     wsgi: "gnocchi.wsgi.api:application"
+    oom_score_adj: "{{ gnocchi_api_oom_score_adj }}"
     haproxy:
       gnocchi_api:
         enabled: "{{ enable_gnocchi }}"
@@ -35,6 +36,7 @@ gnocchi_services:
     volumes: "{{ gnocchi_metricd_default_volumes + gnocchi_metricd_extra_volumes }}"
     dimensions: "{{ gnocchi_metricd_dimensions }}"
     healthcheck: "{{ gnocchi_metricd_healthcheck }}"
+    oom_score_adj: "{{ gnocchi_metricd_oom_score_adj }}"
   gnocchi-statsd:
     container_name: gnocchi_statsd
     group: gnocchi-statsd
@@ -43,6 +45,7 @@ gnocchi_services:
     volumes: "{{ gnocchi_statsd_default_volumes + gnocchi_statsd_extra_volumes }}"
     dimensions: "{{ gnocchi_statsd_dimensions }}"
     healthcheck: "{{ gnocchi_statsd_healthcheck }}"
+    oom_score_adj: "{{ gnocchi_statsd_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -160,6 +163,10 @@ gnocchi_extra_volumes: "{{ default_extra_volumes }}"
 gnocchi_api_extra_volumes: "{{ gnocchi_extra_volumes }}"
 gnocchi_metricd_extra_volumes: "{{ gnocchi_extra_volumes }}"
 gnocchi_statsd_extra_volumes: "{{ gnocchi_extra_volumes }}"
+
+gnocchi_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+gnocchi_statsd_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+gnocchi_metricd_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

@@ -17,6 +17,7 @@ rabbitmq_services:
     volumes: "{{ rabbitmq_default_volumes + rabbitmq_extra_volumes }}"
     dimensions: "{{ rabbitmq_dimensions }}"
     healthcheck: "{{ rabbitmq_healthcheck }}"
+    oom_score_adj: "{{ rabbitmq_oom_score_adj }}"
     haproxy:
       rabbitmq_management:
         enabled: "{{ enable_rabbitmq }}"
@@ -52,6 +53,8 @@ rabbitmq_default_volumes:
   - "{{ rabbitmq_datadir_volume }}:/var/lib/rabbitmq/"
   - "kolla_logs:/var/log/kolla/"
 rabbitmq_extra_volumes: "{{ default_extra_volumes }}"
+
+rabbitmq_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # Message-Broker

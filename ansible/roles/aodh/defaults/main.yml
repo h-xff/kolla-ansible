@@ -8,6 +8,7 @@ aodh_services:
     volumes: "{{ aodh_api_default_volumes + aodh_api_extra_volumes }}"
     dimensions: "{{ aodh_api_dimensions }}"
     healthcheck: "{{ aodh_api_healthcheck }}"
+    oom_score_adj: "{{ aodh_api_oom_score_adj }}"
     wsgi: "aodh.wsgi.api:application"
     haproxy:
       aodh_api:
@@ -35,6 +36,7 @@ aodh_services:
     volumes: "{{ aodh_evaluator_default_volumes + aodh_evaluator_extra_volumes }}"
     dimensions: "{{ aodh_evaluator_dimensions }}"
     healthcheck: "{{ aodh_evaluator_healthcheck }}"
+    oom_score_adj: "{{ aodh_evaluator_oom_score_adj }}"
   aodh-listener:
     container_name: aodh_listener
     group: aodh-listener
@@ -43,6 +45,7 @@ aodh_services:
     volumes: "{{ aodh_listener_default_volumes + aodh_listener_extra_volumes }}"
     dimensions: "{{ aodh_listener_dimensions }}"
     healthcheck: "{{ aodh_listener_healthcheck }}"
+    oom_score_adj: "{{ aodh_listener_oom_score_adj }}"
   aodh-notifier:
     container_name: aodh_notifier
     group: aodh-notifier
@@ -51,7 +54,7 @@ aodh_services:
     volumes: "{{ aodh_notifier_default_volumes + aodh_notifier_extra_volumes }}"
     dimensions: "{{ aodh_notifier_dimensions }}"
     healthcheck: "{{ aodh_notifier_healthcheck }}"
-
+    oom_score_adj: "{{ aodh_notifier_oom_score_adj }}"
 
 # Aodh Evaluation interval - Period of evaluation cycle, should
 # be >= than configured polling interval for collection of
@@ -214,6 +217,11 @@ aodh_api_extra_volumes: "{{ aodh_extra_volumes }}"
 aodh_evaluator_extra_volumes: "{{ aodh_extra_volumes }}"
 aodh_listener_extra_volumes: "{{ aodh_extra_volumes }}"
 aodh_notifier_extra_volumes: "{{ aodh_extra_volumes }}"
+
+aodh_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+aodh_evaluator_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+aodh_listener_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+aodh_notifier_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

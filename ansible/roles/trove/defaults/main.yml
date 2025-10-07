@@ -28,6 +28,7 @@ trove_services:
         port: "{{ trove_api_public_port }}"
         backend_http_extra:
           - "option httpchk"
+    oom_score_adj: "{{ trove_api_oom_score_adj }}"
   trove-conductor:
     container_name: trove_conductor
     group: trove-conductor
@@ -36,6 +37,7 @@ trove_services:
     volumes: "{{ trove_conductor_default_volumes + trove_conductor_extra_volumes }}"
     dimensions: "{{ trove_conductor_dimensions }}"
     healthcheck: "{{ trove_conductor_healthcheck }}"
+    oom_score_adj: "{{ trove_conductor_oom_score_adj }}"
   trove-taskmanager:
     container_name: trove_taskmanager
     group: trove-taskmanager
@@ -44,6 +46,7 @@ trove_services:
     volumes: "{{ trove_taskmanager_default_volumes + trove_taskmanager_extra_volumes }}"
     dimensions: "{{ trove_taskmanager_dimensions }}"
     healthcheck: "{{ trove_taskmanager_healthcheck }}"
+    oom_score_adj: "{{ trove_taskmanager_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -165,6 +168,10 @@ trove_extra_volumes: "{{ default_extra_volumes }}"
 trove_api_extra_volumes: "{{ trove_extra_volumes }}"
 trove_conductor_extra_volumes: "{{ trove_extra_volumes }}"
 trove_taskmanager_extra_volumes: "{{ trove_extra_volumes }}"
+
+trove_conductor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+trove_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+trove_taskmanager_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

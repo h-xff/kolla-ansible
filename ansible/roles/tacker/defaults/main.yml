@@ -25,6 +25,7 @@ tacker_services:
         port: "{{ tacker_server_public_port }}"
         listen_port: "{{ tacker_server_listen_port }}"
         custom_member_list: "{{ tacker_haproxy_members.split(';') }}"
+    oom_score_adj: "{{ tacker_server_oom_score_adj }}"
   tacker-conductor:
     container_name: "tacker_conductor"
     group: "tacker-conductor"
@@ -34,6 +35,7 @@ tacker_services:
     volumes: "{{ tacker_conductor_default_volumes + tacker_conductor_extra_volumes }}"
     dimensions: "{{ tacker_conductor_dimensions }}"
     healthcheck: "{{ tacker_conductor_healthcheck }}"
+    oom_score_adj: "{{ tacker_conductor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -138,6 +140,9 @@ tacker_conductor_extra_volumes: "{{ tacker_extra_volumes }}"
 # Tacker services on one host since we do not provide shared filesystem
 # to satisfy kolla_tacker_csar_files volume needs.
 tacker_hosts: "{{ [groups['tacker'] | first] }}"
+
+tacker_server_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+tacker_conductor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

@@ -13,6 +13,7 @@ nova_cell_services:
     volumes: "{{ nova_libvirt_default_volumes + nova_libvirt_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ nova_libvirt_dimensions }}"
     healthcheck: "{{ nova_libvirt_healthcheck }}"
+    oom_score_adj: "{{ nova_libvirt_oom_score_adj }}"
   nova-ssh:
     container_name: "nova_ssh"
     group: "{{ nova_cell_compute_group }}"
@@ -21,6 +22,7 @@ nova_cell_services:
     volumes: "{{ nova_ssh_default_volumes + nova_ssh_extra_volumes }}"
     dimensions: "{{ nova_ssh_dimensions }}"
     healthcheck: "{{ nova_ssh_healthcheck }}"
+    oom_score_adj: "{{ nova_ssh_oom_score_adj }}"
   nova-novncproxy:
     container_name: "nova_novncproxy"
     group: "{{ nova_cell_novncproxy_group }}"
@@ -29,6 +31,7 @@ nova_cell_services:
     volumes: "{{ nova_novncproxy_default_volumes + nova_novncproxy_extra_volumes }}"
     dimensions: "{{ nova_novncproxy_dimensions }}"
     healthcheck: "{{ nova_novncproxy_healthcheck }}"
+    oom_score_adj: "{{ nova_novncproxy_oom_score_adj }}"
   nova-spicehtml5proxy:
     container_name: "nova_spicehtml5proxy"
     group: "{{ nova_cell_spicehtml5proxy_group }}"
@@ -37,6 +40,7 @@ nova_cell_services:
     volumes: "{{ nova_spicehtml5proxy_default_volumes + nova_spicehtml5proxy_extra_volumes }}"
     dimensions: "{{ nova_spicehtml5proxy_dimensions }}"
     healthcheck: "{{ nova_spicehtml5proxy_healthcheck }}"
+    oom_score_adj: "{{ nova_spicehtml5proxy_oom_score_adj }}"
   nova-serialproxy:
     container_name: "nova_serialproxy"
     group: "{{ nova_cell_serialproxy_group }}"
@@ -44,6 +48,7 @@ nova_cell_services:
     enabled: "{{ enable_nova_serialconsole_proxy | bool }}"
     volumes: "{{ nova_serialproxy_default_volumes + nova_serialproxy_extra_volumes }}"
     dimensions: "{{ nova_serialproxy_dimensions }}"
+    oom_score_adj: "{{ nova_serialproxy_oom_score_adj }}"
   nova-conductor:
     container_name: "nova_conductor"
     group: "{{ nova_cell_conductor_group }}"
@@ -52,6 +57,7 @@ nova_cell_services:
     volumes: "{{ nova_conductor_default_volumes + nova_conductor_extra_volumes }}"
     dimensions: "{{ nova_conductor_dimensions }}"
     healthcheck: "{{ nova_conductor_healthcheck }}"
+    oom_score_adj: "{{ nova_conductor_oom_score_adj }}"
   nova-compute:
     container_name: "nova_compute"
     group: "{{ nova_cell_compute_group }}"
@@ -64,6 +70,7 @@ nova_cell_services:
     volumes: "{{ nova_compute_default_volumes + nova_compute_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ nova_compute_dimensions }}"
     healthcheck: "{{ nova_compute_healthcheck }}"
+    oom_score_adj: "{{ nova_compute_oom_score_adj }}"
   nova-compute-ironic:
     container_name: "nova_compute_ironic"
     group: "{{ nova_cell_compute_ironic_group }}"
@@ -72,6 +79,7 @@ nova_cell_services:
     volumes: "{{ nova_compute_ironic_default_volumes + nova_compute_ironic_extra_volumes }}"
     dimensions: "{{ nova_compute_ironic_dimensions }}"
     healthcheck: "{{ nova_compute_ironic_healthcheck }}"
+    oom_score_adj: "{{ nova_compute_ironic_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -501,6 +509,15 @@ nova_cell_bootstrap_extra_volumes: "{{ nova_extra_volumes }}"
 nova_cell_get_settings_volumes: "{{ nova_cell_bootstrap_default_volumes + nova_cell_bootstrap_extra_volumes }}"
 
 nova_libvirt_volume: "{{ 'libvirtd' if enable_nova_libvirt_container | bool else '/var/lib/libvirt' }}"
+
+nova_libvirt_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_ssh_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_novncproxy_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_spicehtml5proxy_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_serialproxy_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_conductor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_compute_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+nova_compute_ironic_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # HAProxy

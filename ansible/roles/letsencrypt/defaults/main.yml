@@ -7,6 +7,7 @@ letsencrypt_services:
     image: "{{ letsencrypt_lego_image_full }}"
     volumes: "{{ letsencrypt_lego_default_volumes + letsencrypt_lego_extra_volumes }}"
     dimensions: "{{ letsencrypt_lego_dimensions }}"
+    oom_score_adj: "{{ letsencrypt_lego_oom_score_adj }}"
   letsencrypt-webserver:
     container_name: letsencrypt_webserver
     group: letsencrypt-webserver
@@ -14,6 +15,7 @@ letsencrypt_services:
     image: "{{ letsencrypt_webserver_image_full }}"
     volumes: "{{ letsencrypt_webserver_default_volumes + letsencrypt_webserver_extra_volumes }}"
     dimensions: "{{ letsencrypt_webserver_dimensions }}"
+    oom_score_adj: "{{ letsencrypt_webserver_oom_score_adj }}"
 
 ##############
 # LetsEncrypt
@@ -66,3 +68,6 @@ letsencrypt_key_type: ""
 # Copy certificates
 ###################
 letsencrypt_copy_certs: "{{ kolla_copy_ca_into_containers | bool }}"
+
+letsencrypt_lego_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+letsencrypt_webserver_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"

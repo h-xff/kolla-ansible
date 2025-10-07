@@ -8,6 +8,7 @@ barbican_services:
     volumes: "{{ barbican_api_default_volumes + barbican_api_extra_volumes }}"
     dimensions: "{{ barbican_api_dimensions }}"
     healthcheck: "{{ barbican_api_healthcheck }}"
+    oom_score_adj: "{{ barbican_api_oom_score_adj }}"
     haproxy:
       barbican_api:
         enabled: "{{ enable_barbican }}"
@@ -36,6 +37,7 @@ barbican_services:
     volumes: "{{ barbican_keystone_listener_default_volumes + barbican_keystone_listener_extra_volumes }}"
     dimensions: "{{ barbican_keystone_listener_dimensions }}"
     healthcheck: "{{ barbican_keystone_listener_healthcheck }}"
+    oom_score_adj: "{{ barbican_keystone_listener_oom_score_adj }}"
   barbican-worker:
     container_name: barbican_worker
     group: barbican-worker
@@ -44,6 +46,7 @@ barbican_services:
     volumes: "{{ barbican_worker_default_volumes + barbican_worker_extra_volumes }}"
     dimensions: "{{ barbican_worker_dimensions }}"
     healthcheck: "{{ barbican_worker_healthcheck }}"
+    oom_score_adj: "{{ barbican_worker_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -163,6 +166,10 @@ barbican_extra_volumes: "{{ default_extra_volumes }}"
 barbican_api_extra_volumes: "{{ barbican_extra_volumes }}"
 barbican_keystone_listener_extra_volumes: "{{ barbican_extra_volumes }}"
 barbican_worker_extra_volumes: "{{ barbican_extra_volumes }}"
+
+barbican_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+barbican_keystone_listener_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+barbican_worker_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

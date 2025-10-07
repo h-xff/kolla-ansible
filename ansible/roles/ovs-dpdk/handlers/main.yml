@@ -11,6 +11,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   notify:
     - Waiting the ovs db service to be ready
     - Ensuring ovsdpdk bridges are properly setup indexed
@@ -62,6 +63,7 @@
     volumes: "{{ service.volumes }}"
     privileged: "{{ service.privileged | default(true) }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Ensuring ovsdpdk bridges are properly setup named
   vars:

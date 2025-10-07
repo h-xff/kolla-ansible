@@ -9,6 +9,7 @@ keystone_services:
     dimensions: "{{ keystone_dimensions }}"
     healthcheck: "{{ keystone_healthcheck }}"
     wsgi: "keystone.wsgi.api:application"
+    oom_score_adj: "{{ keystone_oom_score_adj }}"
     haproxy:
       keystone_internal:
         enabled: "{{ enable_keystone }}"
@@ -31,27 +32,6 @@ keystone_services:
         backend_http_extra:
           - "balance {{ 'source' if enable_keystone_federation | bool else 'roundrobin' }}"
           - "option httpchk"
-  keystone-fernet:
-    container_name: "keystone_fernet"
-    group: "keystone"
-    enabled: true
-    image: "{{ keystone_fernet_image_full }}"
-    volumes:
-      - "{{ node_config_directory }}/keystone-fernet/:{{ container_config_directory }}/:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-      - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
-      - "kolla_logs:/var/log/kolla/"
-      - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
-    dimensions: "{{ keystone_fernet_dimensions }}"
-    healthcheck: "{{ keystone_fernet_healthcheck }}"
-  keystone-httpd:
-    container_name: "keystone_httpd"
-    group: "keystone"
-    enabled: "{{ enable_keystone_federation | bool }}"
-    image: "{{ keystone_httpd_image_full }}"
-    volumes: "{{ keystone_httpd_default_volumes + keystone_httpd_extra_volumes }}"
-    dimensions: "{{ keystone_httpd_dimensions }}"
-    healthcheck: "{{ keystone_httpd_healthcheck }}"
   keystone-ssh:
     container_name: "keystone_ssh"
     group: "keystone"
@@ -65,6 +45,30 @@ keystone_services:
       - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
     dimensions: "{{ keystone_ssh_dimensions }}"
     healthcheck: "{{ keystone_ssh_healthcheck }}"
+    oom_score_adj: "{{ keystone_ssh_oom_score_adj }}"
+  keystone-fernet:
+    container_name: "keystone_fernet"
+    group: "keystone"
+    enabled: true
+    image: "{{ keystone_fernet_image_full }}"
+    volumes:
+      - "{{ node_config_directory }}/keystone-fernet/:{{ container_config_directory }}/:ro"
+      - "/etc/localtime:/etc/localtime:ro"
+      - "{{ '/etc/timezone:/etc/timezone:ro' if ansible_facts.os_family == 'Debian' else '' }}"
+      - "kolla_logs:/var/log/kolla/"
+      - "keystone_fernet_tokens:/etc/keystone/fernet-keys"
+    dimensions: "{{ keystone_fernet_dimensions }}"
+    healthcheck: "{{ keystone_fernet_healthcheck }}"
+    oom_score_adj: "{{ keystone_fernet_oom_score_adj }}"
+  keystone-httpd:
+    container_name: "keystone_httpd"
+    group: "keystone"
+    enabled: "{{ enable_keystone_federation | bool }}"
+    image: "{{ keystone_httpd_image_full }}"
+    volumes: "{{ keystone_httpd_default_volumes + keystone_httpd_extra_volumes }}"
+    dimensions: "{{ keystone_httpd_dimensions }}"
+    healthcheck: "{{ keystone_httpd_healthcheck }}"
+    oom_score_adj: "{{ keystone_httpd_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -199,6 +203,11 @@ keystone_httpd_default_volumes:
 
 keystone_extra_volumes: "{{ default_extra_volumes }}"
 keystone_httpd_extra_volumes: "{{ keystone_extra_volumes }}"
+
+keystone_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+keystone_fernet_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+keystone_ssh_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+keystone_httpd_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

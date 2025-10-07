@@ -7,6 +7,7 @@ influxdb_services:
     image: "{{ influxdb_image_full }}"
     volumes: "{{ influxdb_default_volumes + influxdb_extra_volumes }}"
     dimensions: "{{ influxdb_dimensions }}"
+    oom_score_adj: "{{ influxdb_oom_score_adj }}"
     haproxy:
       influxdb_http:
         enabled: "{{ enable_influxdb }}"
@@ -38,3 +39,5 @@ influxdb_default_volumes:
   - "{{ influxdb_datadir_volume }}:/var/lib/influxdb"
   - "kolla_logs:/var/log/kolla/"
 influxdb_extra_volumes: "{{ default_extra_volumes }}"
+
+influxdb_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"

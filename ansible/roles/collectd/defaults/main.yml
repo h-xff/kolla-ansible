@@ -8,6 +8,7 @@ collectd_services:
     privileged: true
     volumes: "{{ collectd_default_volumes + collectd_extra_volumes }}"
     dimensions: "{{ collectd_dimensions }}"
+    oom_score_adj: "{{ collectd_oom_score_adj }}"
 
 ####################
 # Docker
@@ -27,6 +28,8 @@ collectd_default_volumes:
   - "/sys/:/sys/:ro"
   - "/dev/:/dev/:ro"
 collectd_extra_volumes: "{{ default_extra_volumes }}"
+
+collectd_oom_score_adj: "{{ default_container_oom_score_adj | default(omit) }}"
 
 ####################
 # OpenStack

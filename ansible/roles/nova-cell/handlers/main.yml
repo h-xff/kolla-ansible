@@ -13,6 +13,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "upgrade" or not nova_safety_upgrade | bool
 
@@ -30,6 +31,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "upgrade" or not nova_safety_upgrade | bool
 
@@ -47,6 +49,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "upgrade" or not nova_safety_upgrade | bool
 
@@ -64,6 +67,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "upgrade" or not nova_safety_upgrade | bool
 
@@ -82,6 +86,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart nova-libvirt container
   vars:
@@ -100,6 +105,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   register: restart_nova_libvirt
   # NOTE(Jeffrey4l): retry 5 to remove nova_libvirt container because when
   # guests running, nova_libvirt will raise error even though it is removed.
@@ -156,6 +162,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart nova-compute-ironic container
   vars:
@@ -171,6 +178,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 # nova-compute-fake is special. It will start multi numbers of container
 # so put all variables here rather than defaults/main.yml file
@@ -193,6 +201,7 @@
       - "/run/nova:/run/nova:shared"
       - "/run/openvswitch:/run/openvswitch:shared"
       - "kolla_logs:/var/log/kolla/"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   with_sequence: start=1 end={{ num_nova_fake_per_node }}
 
 # NOTE(mgoddard): After upgrading nova-compute, services will have an RPC

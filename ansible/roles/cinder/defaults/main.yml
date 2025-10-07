@@ -9,6 +9,7 @@ cinder_services:
     dimensions: "{{ cinder_api_dimensions }}"
     healthcheck: "{{ cinder_api_healthcheck }}"
     wsgi: "cinder.wsgi.api:application"
+    oom_score_adj: "{{ cinder_api_oom_score_adj }}"
     haproxy:
       cinder_api:
         enabled: "{{ enable_cinder }}"
@@ -37,6 +38,7 @@ cinder_services:
     volumes: "{{ cinder_scheduler_default_volumes + cinder_scheduler_extra_volumes }}"
     dimensions: "{{ cinder_scheduler_dimensions }}"
     healthcheck: "{{ cinder_scheduler_healthcheck }}"
+    oom_score_adj: "{{ cinder_scheduler_oom_score_adj }}"
   cinder-volume:
     container_name: cinder_volume
     group: cinder-volume
@@ -48,6 +50,7 @@ cinder_services:
     volumes: "{{ cinder_volume_default_volumes + cinder_volume_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ cinder_volume_dimensions }}"
     healthcheck: "{{ cinder_volume_healthcheck }}"
+    oom_score_adj: "{{ cinder_volume_oom_score_adj }}"
   cinder-backup:
     container_name: cinder_backup
     group: cinder-backup
@@ -57,6 +60,7 @@ cinder_services:
     volumes: "{{ cinder_backup_default_volumes + cinder_backup_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ cinder_backup_dimensions }}"
     healthcheck: "{{ cinder_backup_healthcheck }}"
+    oom_score_adj: "{{ cinder_backup_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -216,6 +220,11 @@ cinder_volume_tmpfs:
 
 # If true, use a tmpfs mount for the Cinder image conversion directory.
 cinder_enable_conversion_tmpfs: false
+
+cinder_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+cinder_scheduler_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+cinder_volume_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+cinder_backup_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

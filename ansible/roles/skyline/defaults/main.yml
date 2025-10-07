@@ -28,6 +28,7 @@ skyline_services:
         tls_backend: "{{ skyline_enable_tls_backend }}"
         backend_http_extra:
           - "option httpchk GET /docs"
+    oom_score_adj: "{{ skyline_apiserver_oom_score_adj }}"
   skyline-console:
     container_name: skyline_console
     group: skyline-console
@@ -56,6 +57,7 @@ skyline_services:
         tls_backend: "{{ skyline_enable_tls_backend }}"
         backend_http_extra:
           - "option httpchk GET /"
+    oom_score_adj: "{{ skyline_console_oom_score_adj }}"
 
 ####################
 # Database
@@ -137,6 +139,9 @@ skyline_console_default_volumes:
 skyline_extra_volumes: "{{ default_extra_volumes }}"
 skyline_apiserver_extra_volumes: "{{ skyline_extra_volumes }}"
 skyline_console_extra_volumes: "{{ skyline_extra_volumes }}"
+
+skyline_apiserver_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+skyline_console_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

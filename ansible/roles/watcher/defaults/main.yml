@@ -26,6 +26,7 @@ watcher_services:
         listen_port: "{{ watcher_api_listen_port }}"
         backend_http_extra:
           - "option httpchk GET /"
+    oom_score_adj: "{{ watcher_api_oom_score_adj }}"
   watcher-applier:
     container_name: watcher_applier
     group: watcher-applier
@@ -34,6 +35,7 @@ watcher_services:
     volumes: "{{ watcher_applier_default_volumes + watcher_applier_extra_volumes }}"
     dimensions: "{{ watcher_applier_dimensions }}"
     healthcheck: "{{ watcher_applier_healthcheck }}"
+    oom_score_adj: "{{ watcher_applier_oom_score_adj }}"
   watcher-engine:
     container_name: watcher_engine
     group: watcher-engine
@@ -42,6 +44,7 @@ watcher_services:
     volumes: "{{ watcher_engine_default_volumes + watcher_engine_extra_volumes }}"
     dimensions: "{{ watcher_engine_dimensions }}"
     healthcheck: "{{ watcher_engine_healthcheck }}"
+    oom_score_adj: "{{ watcher_engine_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -160,6 +163,10 @@ watcher_extra_volumes: "{{ default_extra_volumes }}"
 watcher_api_extra_volumes: "{{ watcher_extra_volumes }}"
 watcher_applier_extra_volumes: "{{ watcher_extra_volumes }}"
 watcher_engine_extra_volumes: "{{ watcher_extra_volumes }}"
+
+watcher_engine_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+watcher_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+watcher_applier_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

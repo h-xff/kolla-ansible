@@ -8,6 +8,7 @@ ceilometer_services:
     volumes: "{{ ceilometer_notification_default_volumes + ceilometer_notification_extra_volumes }}"
     dimensions: "{{ ceilometer_notification_dimensions }}"
     healthcheck: "{{ ceilometer_notification_healthcheck }}"
+    oom_score_adj: "{{ ceilometer_notification_oom_score_adj }}"
   ceilometer-central:
     container_name: ceilometer_central
     group: ceilometer-central
@@ -16,6 +17,7 @@ ceilometer_services:
     volumes: "{{ ceilometer_central_default_volumes + ceilometer_central_extra_volumes }}"
     dimensions: "{{ ceilometer_central_dimensions }}"
     healthcheck: "{{ ceilometer_central_healthcheck }}"
+    oom_score_adj: "{{ ceilometer_central_oom_score_adj }}"
   ceilometer-compute:
     container_name: ceilometer_compute
     group: ceilometer-compute
@@ -25,6 +27,7 @@ ceilometer_services:
     volumes: "{{ ceilometer_compute_default_volumes + ceilometer_compute_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ ceilometer_compute_dimensions }}"
     healthcheck: "{{ ceilometer_compute_healthcheck }}"
+    oom_score_adj: "{{ ceilometer_compute_oom_score_adj }}"
   ceilometer-ipmi:
     container_name: ceilometer_ipmi
     group: ceilometer-ipmi
@@ -33,6 +36,7 @@ ceilometer_services:
     volumes: "{{ ceilometer_ipmi_default_volumes + ceilometer_ipmi_extra_volumes }}"
     dimensions: "{{ ceilometer_ipmi_dimensions }}"
     healthcheck: "{{ ceilometer_ipmi_healthcheck }}"
+    oom_score_adj: "{{ ceilometer_ipmi_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -160,6 +164,11 @@ ceilometer_compute_extra_volumes: "{{ ceilometer_extra_volumes }}"
 ceilometer_ipmi_extra_volumes: "{{ ceilometer_extra_volumes }}"
 
 ceilometer_libvirt_volume: "{{ 'nova_libvirt' if enable_nova_libvirt_container | bool else '/var/lib/libvirt' }}"
+
+ceilometer_notification_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ceilometer_central_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ceilometer_compute_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ceilometer_ipmi_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

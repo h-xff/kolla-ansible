@@ -8,6 +8,7 @@ masakari_services:
     volumes: "{{ masakari_api_default_volumes + masakari_api_extra_volumes }}"
     dimensions: "{{ masakari_api_dimensions }}"
     wsgi: "masakari.wsgi.api:application"
+    oom_score_adj: "{{ masakari_api_oom_score_adj }}"
     haproxy:
       masakari_api:
         enabled: "{{ enable_masakari }}"
@@ -33,6 +34,7 @@ masakari_services:
     image: "{{ masakari_engine_image_full }}"
     volumes: "{{ masakari_engine_default_volumes + masakari_engine_extra_volumes }}"
     dimensions: "{{ masakari_engine_dimensions }}"
+    oom_score_adj: "{{ masakari_engine_oom_score_adj }}"
   masakari-instancemonitor:
     container_name: masakari_instancemonitor
     group: masakari-instancemonitor
@@ -41,6 +43,7 @@ masakari_services:
     volumes: "{{ masakari_instancemonitor_default_volumes + masakari_instancemonitor_extra_volumes }}"
     privileged: true
     dimensions: "{{ masakari_instancemonitor_dimensions }}"
+    oom_score_adj: "{{ masakari_instancemonitor_oom_score_adj }}"
   masakari-hostmonitor:
     container_name: masakari_hostmonitor
     group: masakari-hostmonitor
@@ -49,6 +52,7 @@ masakari_services:
     image: "{{ masakari_monitors_image_full }}"
     volumes: "{{ masakari_hostmonitor_default_volumes + masakari_hostmonitor_extra_volumes }}"
     dimensions: "{{ masakari_hostmonitor_dimensions }}"
+    oom_score_adj: "{{ masakari_hostmonitor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -141,6 +145,10 @@ masakari_hostmonitor_default_volumes:
   - "{{ '/dev/shm:/dev/shm' }}"
   - "{{ kolla_dev_repos_directory ~ '/masakari-monitors:/dev-mode/masakari-monitors' if masakari_dev_mode | bool else '' }}"
 
+masakari_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+masakari_engine_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+masakari_instancemonitor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+masakari_hostmonitor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

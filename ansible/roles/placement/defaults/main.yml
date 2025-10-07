@@ -9,6 +9,7 @@ placement_services:
     dimensions: "{{ placement_api_dimensions }}"
     healthcheck: "{{ placement_api_healthcheck }}"
     wsgi: "placement.wsgi.api:application"
+    oom_score_adj: "{{ placement_api_oom_score_adj }}"
     haproxy:
       placement_api:
         enabled: "{{ enable_placement }}"
@@ -93,6 +94,8 @@ placement_api_default_volumes:
   - "{{ kolla_dev_repos_directory ~ '/placement:/dev-mode/placement' if placement_dev_mode | bool else '' }}"
 
 placement_api_extra_volumes: "{{ default_extra_volumes }}"
+
+placement_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

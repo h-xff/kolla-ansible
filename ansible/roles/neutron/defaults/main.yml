@@ -10,6 +10,7 @@ neutron_services:
     dimensions: "{{ neutron_server_dimensions }}"
     healthcheck: "{{ neutron_server_healthcheck }}"
     wsgi: "neutron.wsgi.api:application"
+    oom_score_adj: "{{ neutron_server_oom_score_adj }}"
     haproxy:
       neutron_server:
         enabled: true
@@ -62,6 +63,7 @@ neutron_services:
     image: "{{ neutron_openvswitch_agent_image_full }}"
     enabled: "{{ neutron_plugin_agent == 'openvswitch' }}"
     privileged: true
+    oom_score_adj: "{{ neutron_openvswitch_agent_oom_score_adj }}"
     host_in_groups: >-
       {{
       (inventory_hostname in groups['compute']
@@ -95,6 +97,7 @@ neutron_services:
       KOLLA_IMAGE: "{{ neutron_dhcp_agent_image_full }}"
       KOLLA_NAME: "neutron_dhcp_agent"
       KOLLA_NEUTRON_WRAPPERS: "{{ 'true' if neutron_agents_wrappers | bool else 'false' }}"
+    oom_score_adj: "{{ neutron_dhcp_agent_oom_score_adj }}"
   neutron-l3-agent:
     cgroupns_mode: "{{ 'host' if neutron_agents_wrappers | bool else 'private' }}"
     container_name: "neutron_l3_agent"
@@ -114,6 +117,7 @@ neutron_services:
     dimensions: "{{ neutron_l3_agent_dimensions }}"
     healthcheck: "{{ neutron_l3_agent_healthcheck }}"
     pid_mode: "{{ 'host' if neutron_agents_wrappers | bool else '' }}"
+    oom_score_adj: "{{ neutron_l3_agent_oom_score_adj }}"
   neutron-sriov-agent:
     container_name: "neutron_sriov_agent"
     image: "{{ neutron_sriov_agent_image_full }}"
@@ -123,6 +127,7 @@ neutron_services:
     volumes: "{{ neutron_sriov_agent_default_volumes + neutron_sriov_agent_extra_volumes }}"
     dimensions: "{{ neutron_sriov_agent_dimensions }}"
     healthcheck: "{{ neutron_sriov_agent_healthcheck }}"
+    oom_score_adj: "{{ neutron_sriov_agent_oom_score_adj }}"
   neutron-mlnx-agent:
     container_name: "neutron_mlnx_agent"
     image: "{{ neutron_mlnx_agent_image_full }}"
@@ -130,6 +135,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_mlnx_agent_default_volumes + neutron_mlnx_agent_extra_volumes }}"
     dimensions: "{{ neutron_mlnx_agent_dimensions }}"
+    oom_score_adj: "{{ neutron_mlnx_agent_oom_score_adj }}"
   neutron-eswitchd:
     container_name: "neutron_eswitchd"
     image: "{{ neutron_eswitchd_image_full }}"
@@ -138,6 +144,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['compute'] }}"
     volumes: "{{ neutron_eswitchd_default_volumes + neutron_eswitchd_extra_volumes }}"
     dimensions: "{{ neutron_eswitchd_dimensions }}"
+    oom_score_adj: "{{ neutron_eswitchd_oom_score_adj }}"
   neutron-metadata-agent:
     container_name: "neutron_metadata_agent"
     image: "{{ neutron_metadata_agent_image_full }}"
@@ -151,6 +158,7 @@ neutron_services:
     volumes: "{{ neutron_metadata_agent_default_volumes + neutron_metadata_agent_extra_volumes }}"
     dimensions: "{{ neutron_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_metadata_agent_healthcheck }}"
+    oom_score_adj: "{{ neutron_metadata_agent_oom_score_adj }}"
   neutron-ovn-metadata-agent:
     cgroupns_mode: "{{ 'host' if neutron_agents_wrappers | bool else 'private' }}"
     container_name: "neutron_ovn_metadata_agent"
@@ -161,11 +169,15 @@ neutron_services:
     volumes: "{{ neutron_ovn_metadata_agent_default_volumes + neutron_ovn_metadata_agent_extra_volumes }}"
     dimensions: "{{ neutron_ovn_metadata_agent_dimensions }}"
     healthcheck: "{{ neutron_ovn_metadata_agent_healthcheck }}"
+<<<<<<< HEAD
     pid_mode: "{{ 'host' if neutron_agents_wrappers | bool else '' }}"
     environment:
       KOLLA_IMAGE: "{{ neutron_ovn_metadata_agent_image_full }}"
       KOLLA_NAME: "neutron_ovn_metadata_agent"
       KOLLA_NEUTRON_WRAPPERS: "{{ 'true' if neutron_agents_wrappers | bool else 'false' }}"
+=======
+    oom_score_adj: "{{ neutron_ovn_metadata_agent_oom_score_adj }}"
+>>>>>>> 72628f715 (Add support for configuring oom_score_adj for containers)
   neutron-bgp-dragent:
     container_name: "neutron_bgp_dragent"
     image: "{{ neutron_bgp_dragent_image_full }}"
@@ -176,6 +188,7 @@ neutron_services:
     volumes: "{{ neutron_bgp_dragent_default_volumes + neutron_bgp_dragent_extra_volumes }}"
     dimensions: "{{ neutron_bgp_dragent_dimensions }}"
     healthcheck: "{{ neutron_bgp_dragent_healthcheck }}"
+    oom_score_adj: "{{ neutron_bgp_dragent_oom_score_adj }}"
   neutron-infoblox-ipam-agent:
     container_name: "neutron_infoblox_ipam_agent"
     image: "{{ neutron_infoblox_ipam_agent_image_full }}"
@@ -185,6 +198,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-infoblox-ipam-agent'] }}"
     volumes: "{{ neutron_infoblox_ipam_agent_default_volumes + neutron_infoblox_ipam_agent_extra_volumes }}"
     dimensions: "{{ neutron_infoblox_ipam_agent_dimensions }}"
+    oom_score_adj: "{{ neutron_infoblox_ipam_agent_oom_score_adj }}"
   neutron-metering-agent:
     container_name: "neutron_metering_agent"
     image: "{{ neutron_metering_agent_image_full }}"
@@ -194,6 +208,7 @@ neutron_services:
     host_in_groups: "{{ inventory_hostname in groups['neutron-metering-agent'] }}"
     volumes: "{{ neutron_metering_agent_default_volumes + neutron_metering_agent_extra_volumes }}"
     dimensions: "{{ neutron_metering_agent_dimensions }}"
+    oom_score_adj: "{{ neutron_metering_agent_oom_score_adj }}"
   ironic-neutron-agent:
     container_name: "ironic_neutron_agent"
     image: "{{ ironic_neutron_agent_image_full }}"
@@ -204,6 +219,7 @@ neutron_services:
     volumes: "{{ ironic_neutron_agent_default_volumes + ironic_neutron_agent_extra_volumes }}"
     dimensions: "{{ ironic_neutron_agent_dimensions }}"
     healthcheck: "{{ ironic_neutron_agent_healthcheck }}"
+    oom_score_adj: "{{ ironic_neutron_agent_oom_score_adj }}"
   neutron-ovn-agent:
     container_name: neutron_ovn_agent
     group: neutron-ovn-agent
@@ -213,6 +229,7 @@ neutron_services:
     volumes: "{{ neutron_ovn_agent_default_volumes + neutron_ovn_agent_extra_volumes }}"
     dimensions: "{{ neutron_ovn_agent_dimensions }}"
     healthcheck: "{{ neutron_ovn_agent_healthcheck }}"
+    oom_score_adj: "{{ neutron_ovn_agent_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -261,7 +278,6 @@ neutron_database_shard:
       shard_id: "{{ neutron_database_shard_id }}"
     - user: "{{ neutron_database_user }}"
       shard_id: "{{ neutron_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -677,6 +693,21 @@ neutron_ovn_agent_extra_volumes: "{{ neutron_extra_volumes }}"
 neutron_ovn_maintenance_worker_extra_volumes: "{{ neutron_extra_volumes }}"
 neutron_periodic_worker_extra_volumes: "{{ neutron_extra_volumes }}"
 neutron_rpc_server_extra_volumes: "{{ neutron_extra_volumes }}"
+
+neutron_dhcp_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_l3_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_sriov_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_mlnx_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_eswitchd_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_metadata_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_ovn_metadata_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_openvswitch_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_server_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_bgp_dragent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_infoblox_ipam_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_metering_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ironic_neutron_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+neutron_ovn_agent_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

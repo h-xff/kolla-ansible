@@ -13,6 +13,7 @@
     ipc_mode: "{{ service.ipc_mode }}"
     cap_add: "{{ service.cap_add }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart hacluster-pacemaker container
   vars:
@@ -28,6 +29,7 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     ipc_mode: "{{ service.ipc_mode }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
 
 - name: Restart hacluster-pacemaker-remote container
   vars:
@@ -42,3 +44,4 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     ipc_mode: "{{ service.ipc_mode }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"

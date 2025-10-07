@@ -316,6 +316,7 @@ class TestContainer(base.BaseTestCase):
         self.assertTrue(self.dw.changed)
         self.fake_data['params'].pop('dimensions')
         self.fake_data['params']['host_config']['blkio_weight'] = '10'
+        self.fake_data['params']['host_config']['oom_score_adj'] = '0'
         expected_args = {'command', 'detach', 'environment',
                          'host_config', 'image', 'labels', 'name', 'tty',
                          'volumes'}
@@ -324,7 +325,7 @@ class TestContainer(base.BaseTestCase):
         self.dw.dc.create_host_config.assert_called_with(
             cap_add=None, network_mode='host', ipc_mode=None,
             pid_mode=None, tmpfs=None, volumes_from=None, blkio_weight=10,
-            security_opt=None, privileged=None)
+            security_opt=None, privileged=None, oom_score_adj=0)
 
     def test_create_container_wrong_dimensions(self):
         self.fake_data['params']['dimensions'] = {'random': 10}

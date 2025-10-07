@@ -8,6 +8,7 @@ mistral_services:
     volumes: "{{ mistral_api_default_volumes + mistral_api_extra_volumes }}"
     dimensions: "{{ mistral_api_dimensions }}"
     healthcheck: "{{ mistral_api_healthcheck }}"
+    oom_score_adj: "{{ mistral_api_oom_score_adj }}"
     haproxy:
       mistral_api:
         enabled: "{{ enable_mistral }}"
@@ -34,6 +35,7 @@ mistral_services:
     volumes: "{{ mistral_engine_default_volumes + mistral_engine_extra_volumes }}"
     dimensions: "{{ mistral_engine_dimensions }}"
     healthcheck: "{{ mistral_engine_healthcheck }}"
+    oom_score_adj: "{{ mistral_engine_oom_score_adj }}"
   mistral-event-engine:
     container_name: mistral_event_engine
     group: mistral-event-engine
@@ -42,6 +44,7 @@ mistral_services:
     volumes: "{{ mistral_event_engine_default_volumes + mistral_event_engine_extra_volumes }}"
     dimensions: "{{ mistral_event_engine_dimensions }}"
     healthcheck: "{{ mistral_event_engine_healthcheck }}"
+    oom_score_adj: "{{ mistral_event_engine_oom_score_adj }}"
   mistral-executor:
     container_name: mistral_executor
     group: mistral-executor
@@ -50,6 +53,7 @@ mistral_services:
     volumes: "{{ mistral_executor_default_volumes + mistral_executor_extra_volumes }}"
     dimensions: "{{ mistral_executor_dimensions }}"
     healthcheck: "{{ mistral_executor_healthcheck }}"
+    oom_score_adj: "{{ mistral_executor_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -194,6 +198,11 @@ mistral_engine_extra_volumes: "{{ mistral_extra_volumes }}"
 mistral_event_engine_extra_volumes: "{{ mistral_extra_volumes }}"
 mistral_executor_extra_volumes: "{{ mistral_extra_volumes }}"
 mistral_api_extra_volumes: "{{ mistral_extra_volumes }}"
+
+mistral_engine_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+mistral_event_engine_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+mistral_executor_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+mistral_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

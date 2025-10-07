@@ -12,6 +12,7 @@ hacluster_services:
       - IPC_LOCK
       - NET_ADMIN
     dimensions: "{{ hacluster_corosync_dimensions }}"
+    oom_score_adj: "{{ hacluster_corosync_oom_score_adj }}"
   hacluster-pacemaker:
     container_name: "hacluster_pacemaker"
     group: "hacluster"
@@ -23,6 +24,7 @@ hacluster_services:
     volumes: "{{ hacluster_pacemaker_default_volumes + hacluster_pacemaker_extra_volumes }}"
     ipc_mode: "host"
     dimensions: "{{ hacluster_pacemaker_dimensions }}"
+    oom_score_adj: "{{ hacluster_pacemaker_oom_score_adj }}"
   hacluster-pacemaker-remote:
     container_name: "hacluster_pacemaker_remote"
     group: "hacluster-remote"
@@ -31,6 +33,7 @@ hacluster_services:
     volumes: "{{ hacluster_pacemaker_remote_default_volumes + hacluster_pacemaker_remote_extra_volumes }}"
     ipc_mode: "host"
     dimensions: "{{ hacluster_pacemaker_remote_dimensions }}"
+    oom_score_adj: "{{ hacluster_pacemaker_remote_oom_score_adj }}"
 
 ####################
 # HAProxy
@@ -82,6 +85,9 @@ hacluster_corosync_extra_volumes: "{{ hacluster_extra_volumes }}"
 hacluster_pacemaker_extra_volumes: "{{ hacluster_extra_volumes }}"
 hacluster_pacemaker_remote_extra_volumes: "{{ hacluster_extra_volumes }}"
 
+hacluster_corosync_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+hacluster_pacemaker_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+hacluster_pacemaker_remote_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # Pacemaker options

@@ -101,6 +101,7 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -132,6 +133,7 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -166,6 +168,7 @@
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_False is defined
@@ -237,6 +240,7 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
@@ -267,6 +271,7 @@
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
@@ -296,6 +301,7 @@
     privileged: "{{ service.privileged | default(False) }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"
     - groups.kolla_ha_is_master_True is defined
@@ -343,5 +349,6 @@
     volumes: "{{ service.volumes | reject('equalto', '') | list }}"
     dimensions: "{{ service.dimensions }}"
     healthcheck: "{{ service.healthcheck | default(omit) }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - kolla_action != "config"

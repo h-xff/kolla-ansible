@@ -332,6 +332,7 @@ def generate_module():
         tty=dict(required=False, type='bool', default=False),
         client_timeout=dict(required=False, type='int'),
         ignore_missing=dict(required=False, type='bool', default=False),
+        oom_score_adj=dict(required=False, type='int', default=600),
     )
     required_if = [
         ['action', 'pull_image', ['image']],

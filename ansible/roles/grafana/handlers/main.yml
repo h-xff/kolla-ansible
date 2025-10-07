@@ -12,6 +12,7 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - inventory_hostname == groups[service.group] | first
 
@@ -47,5 +48,6 @@
     image: "{{ service.image }}"
     volumes: "{{ service.volumes }}"
     dimensions: "{{ service.dimensions }}"
+    oom_score_adj: "{{ service.oom_score_adj | default(omit) }}"
   when:
     - inventory_hostname != groups[service.group] | first

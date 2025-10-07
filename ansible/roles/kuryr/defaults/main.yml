@@ -19,6 +19,7 @@ kuryr_services:
     volumes: "{{ kuryr_default_volumes + kuryr_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ kuryr_dimensions }}"
     healthcheck: "{{ kuryr_healthcheck }}"
+    oom_score_adj: "{{ kuryr_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -60,6 +61,7 @@ kuryr_default_volumes:
 
 kuryr_extra_volumes: "{{ default_extra_volumes }}"
 
+kuryr_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 ####################
 # OpenStack
 ####################

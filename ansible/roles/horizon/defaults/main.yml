@@ -27,6 +27,7 @@ horizon_services:
     dimensions: "{{ horizon_dimensions }}"
     healthcheck: "{{ horizon_healthcheck }}"
     wsgi: "openstack_dashboard.wsgi:application"
+    oom_score_adj: "{{ horizon_oom_score_adj }}"
     haproxy:
       horizon:
         enabled: "{{ enable_horizon }}"
@@ -134,6 +135,8 @@ horizon_default_volumes:
   - "kolla_logs:/var/log/kolla/"
 
 horizon_extra_volumes: "{{ default_extra_volumes }}"
+
+horizon_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 # OpenStack

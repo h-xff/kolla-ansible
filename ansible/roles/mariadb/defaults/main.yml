@@ -8,6 +8,7 @@ mariadb_services:
     volumes: "{{ mariadb_default_volumes + mariadb_extra_volumes }}"
     dimensions: "{{ mariadb_dimensions }}"
     healthcheck: "{{ mariadb_healthcheck }}"
+    oom_score_adj: "{{ mariadb_oom_score_adj }}"
     haproxy:
       mariadb_external_lb:
         enabled: "{{ enable_external_mariadb_load_balancer | bool }}"
@@ -64,6 +65,8 @@ mariadb_healthcheck:
   start_period: "{{ mariadb_healthcheck_start_period }}"
   test: "{% if mariadb_enable_healthchecks | bool %}{{ mariadb_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ mariadb_healthcheck_timeout }}"
+
+mariadb_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ########################################
 # Vars used within recover_cluster.yml

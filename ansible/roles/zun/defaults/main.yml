@@ -26,6 +26,7 @@ zun_services:
         listen_port: "{{ zun_api_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+    oom_score_adj: "{{ zun_api_oom_score_adj }}"
   zun-wsproxy:
     container_name: zun_wsproxy
     group: zun-wsproxy
@@ -45,6 +46,7 @@ zun_services:
         mode: "http"
         external: true
         port: "{{ zun_wsproxy_port }}"
+    oom_score_adj: "{{ zun_wsproxy_oom_score_adj }}"
   zun-compute:
     container_name: zun_compute
     group: zun-compute
@@ -54,6 +56,7 @@ zun_services:
     volumes: "{{ zun_compute_default_volumes + zun_compute_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ zun_compute_dimensions }}"
     healthcheck: "{{ zun_compute_healthcheck }}"
+    oom_score_adj: "{{ zun_compute_oom_score_adj }}"
   zun-cni-daemon:
     container_name: zun_cni_daemon
     group: zun-cni-daemon
@@ -63,6 +66,7 @@ zun_services:
     volumes: "{{ zun_cni_daemon_default_volumes + zun_cni_daemon_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ zun_cni_daemon_dimensions }}"
     healthcheck: "{{ zun_cni_daemon_healthcheck }}"
+    oom_score_adj: "{{ zun_cni_daemon_oom_score_adj }}"
 
 ####################
 # Config Validate
@@ -115,7 +119,6 @@ zun_compute_image_full: "{{ zun_compute_image }}:{{ zun_compute_tag }}"
 zun_cni_daemon_image: "{{ docker_image_url }}zun-cni-daemon"
 zun_cni_daemon_tag: "{{ zun_tag }}"
 zun_cni_daemon_image_full: "{{ zun_cni_daemon_image }}:{{ zun_cni_daemon_tag }}"
-
 
 zun_api_dimensions: "{{ default_container_dimensions }}"
 zun_wsproxy_dimensions: "{{ default_container_dimensions }}"
@@ -215,6 +218,11 @@ zun_api_extra_volumes: "{{ zun_extra_volumes }}"
 zun_wsproxy_extra_volumes: "{{ zun_extra_volumes }}"
 zun_compute_extra_volumes: "{{ zun_extra_volumes }}"
 zun_cni_daemon_extra_volumes: "{{ zun_extra_volumes }}"
+
+zun_api_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+zun_wsproxy_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+zun_compute_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+zun_cni_daemon_oom_score_adj: "{{ openstack_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 ####################
 ## OpenStack

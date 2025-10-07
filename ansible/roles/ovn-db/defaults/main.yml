@@ -10,6 +10,7 @@ ovn_db_services:
     image: "{{ ovn_northd_image_full }}"
     volumes: "{{ ovn_northd_default_volumes + ovn_northd_extra_volumes }}"
     dimensions: "{{ ovn_northd_dimensions }}"
+    oom_score_adj: "{{ ovn_northd_oom_score_adj }}"
   ovn-nb-db:
     container_name: ovn_nb_db
     group: ovn-nb-db
@@ -19,6 +20,7 @@ ovn_db_services:
     image: "{{ ovn_nb_db_image_full }}"
     volumes: "{{ ovn_nb_db_default_volumes + ovn_nb_db_extra_volumes }}"
     dimensions: "{{ ovn_nb_db_dimensions }}"
+    oom_score_adj: "{{ ovn_nb_db_oom_score_adj }}"
   ovn-sb-db:
     container_name: ovn_sb_db
     group: ovn-sb-db
@@ -39,7 +41,7 @@ ovn_db_services:
     iterate_var: "{{ ovn_sb_db_relay_count | int }}"
     volumes: "{{ ovn_sb_db_relay_default_volumes + ovn_sb_db_relay_extra_volumes }}"
     dimensions: "{{ ovn_sb_db_relay_dimensions }}"
-
+    oom_score_adj: "{{ ovn_sb_db_oom_score_adj }}"
 
 ####################
 # Docker
@@ -91,6 +93,10 @@ ovn_northd_extra_volumes: "{{ ovn_db_extra_volumes }}"
 ovn_nb_db_extra_volumes: "{{ ovn_db_extra_volumes }}"
 ovn_sb_db_extra_volumes: "{{ ovn_db_extra_volumes }}"
 ovn_sb_db_relay_extra_volumes: "{{ ovn_db_extra_volumes }}"
+
+ovn_northd_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ovn_nb_db_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
+ovn_sb_db_oom_score_adj: "{{ system_container_oom_score_adj | default(default_container_oom_score_adj) | default(omit) }}"
 
 #####
 # OVN
