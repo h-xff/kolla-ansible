@@ -91,3 +91,25 @@
   when:
     - manila_policy_file is defined
   with_dict: "{{ manila_services | select_services_enabled_and_mapped_to_host }}"
+
+- name: Copying over ssh private key
+  become: true
+  vars:
+    service: "{{ manila_services['manila-share'] }}"
+  copy:
+    content: "{{ manila_ssh_key.private_key }}"
+    dest: "{{ node_config_directory }}/manila-share/id_rsa"
+    mode: 0600
+  when: service | service_enabled_and_mapped_to_host
+
+- name: Copying over ssh public key
+  become: true
+  vars:
+    service: "{{ manila_services['manila-share'] }}"
+  copy:
+    content: "{{ manila_ssh_key.public_key }}"
+    dest: "{{ node_config_directory }}/manila-share/id_rsa.pub"
+    mode: 0600
+  when: service | service_enabled_and_mapped_to_host
+
+
