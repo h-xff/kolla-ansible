@@ -283,7 +283,8 @@ class DockerWorker(ContainerWorker):
             'pid_mode': self.params.get('pid_mode'),
             'privileged': self.params.get('privileged'),
             'tmpfs': self.generate_tmpfs(),
-            'volumes_from': self.params.get('volumes_from')
+            'volumes_from': self.params.get('volumes_from'),
+            'oom_score_adj': self.params.get('oom_score_adj')
         }
 
         dimensions = self.params.get('dimensions')

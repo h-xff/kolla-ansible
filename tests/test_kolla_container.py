@@ -101,6 +101,7 @@ class ModuleArgsTest(base.BaseTestCase):
             client_timeout=dict(required=False, type='int'),
             healthcheck=dict(required=False, type='dict'),
             ignore_missing=dict(required=False, type='bool', default=False),
+            oom_score_adj=dict(required=False, type='int')
         )
         required_if = [
             ['action', 'pull_image', ['image']],
