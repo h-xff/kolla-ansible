@@ -6,6 +6,18 @@
             "dest": "/etc/manila/manila.conf",
             "owner": "manila",
             "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa",
+            "dest": "/var/lib/manila/.ssh/id_rsa",
+            "owner": "manila",
+            "perm": "0600"
+        },
+        {
+            "source": "{{ container_config_directory }}/id_rsa.pub",
+            "dest": "/var/lib/manila/.ssh/id_rsa.pub",
+            "owner": "manila",
+            "perm": "0600"
         }{% if enable_manila_backend_cephfs_native | bool or enable_manila_backend_cephfs_nfs | bool %},
         {
             "source": "{{ container_config_directory }}/ceph",
