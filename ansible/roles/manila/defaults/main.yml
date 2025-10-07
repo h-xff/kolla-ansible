@@ -329,3 +329,80 @@ manila_database_enable_tls_internal: "{{ database_enable_tls_internal | bool }}"
 # Copy certificates
 ###################
 manila_copy_certs: "{{ kolla_copy_ca_into_containers | bool or manila_database_enable_tls_internal | bool }}"
+
+###################
+# Service instance
+###################
+manila_auto_configure: "{{ manila_dhss | bool }}"
+manila_dhss: true
+
+# OpenStack auth used when registering resources for Manila
+manila_user_auth:
+  auth_url: "{{ keystone_internal_url }}"
+  username: "manila"
+  password: "{{ manila_keystone_password }}"
+  project_name: "{{ manila_service_auth_project }}"
+  domain_name: "{{ default_project_domain_name }}"
+manila_service_auth_project: "service"
+
+manila_service_instance_image_name: ""
+manila_service_instance_flavor_id: ""
+manila_service_instance_keypair_name: ""
+manila_service_instance_network_name: ""
+
+# Manila Service VM flavor
+# See os_nova_flavor for details. Supported parameters:
+# - disk
+# - ephemeral (optional)
+# - extra_specs (optional)
+# - flavorid (optional)
+# - is_public (optional)
+# - name
+# - ram
+# - swap (optional)
+# - vcpus
+
+manila_service_flavor:
+  name: "manila-service"
+  is_public: no
+  vcpus: 1
+  ram: 1024
+  disk: 5
+
+# Manila Service VM management network.
+# See os_network and os_subnet for details. Supported parameters:
+# - external (optional)
+# - mtu (optional)
+# - name
+# - provider_network_type (optional)
+# - provider_physical_network (optional)
+# - provider_segmentation_id (optional)
+# - shared (optional)
+# - subnet
+# The subnet parameter has the following supported parameters:
+# - allocation_pool_start (optional)
+# - allocation_pool_end (optional)
+# - cidr
+# - enable_dhcp (optional)
+# - gateway_ip (optional)
+# - name
+# - no_gateway_ip (optional)
+# - ip_version (optional)
+# - ipv6_address_mode (optional)
+# - ipv6_ra_mode (optional)
+
+manila_service_network:
+  name: manila-service-net
+  shared: false
+  subnet:
+    name: manila-service-subnet
+    cidr: "{{ manila_servce_network_cidr }}"
+    no_gateway_ip: true
+    enable_dhcp: true
+
+manila_service_network_cidr: "10.2.0.0/24"
+manila_service_router:
+  name: manila-service-router
+  subnet: "{{ manila_service_network['subnet']['name'] }}"
+manila_service_security_groups: []
+

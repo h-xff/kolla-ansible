@@ -21,6 +21,18 @@ os_region_name = {{ openstack_region_name }}
 
 transport_url = {{ rpc_transport_url }}
 
+{% if manila_dhss | bool %}
+driver_handles_share_servers = true
+interface_driver = manila.network.linux.interface.NoopInterfaceDriver
+path_to_private_key = /var/lib/manila/.ssh/id_rsa
+path_to_public_key = /var/lib/manila/.ssh/id_rsa.pub
+service_instance_user = manila
+service_instance_flavor_id = {{ manila_service_instance_flavor_id }}
+service_network_name = {{ manila_service_instance_network_name }}
+service_image_name = {{ manila_service_instance_image_name }}
+manila_service_keypair_name = {{ manila_service_instance_keypair_name }}
+{% endif %}
+
 [oslo_concurrency]
 lock_path = /var/lib/manila/tmp
 
