@@ -332,6 +332,7 @@ def generate_module():
         tty=dict(required=False, type='bool', default=False),
         client_timeout=dict(required=False, type='int'),
         ignore_missing=dict(required=False, type='bool', default=False),
+        oom_score_adj=dict(required=False, type='int')
     )
     required_if = [
         ['action', 'pull_image', ['image']],
@@ -366,6 +367,10 @@ def generate_module():
         'graceful_timeout': 10,
         'client_timeout': 120,
         'container_engine': 'docker',
+        'oom_score_adj': {
+            'default': 600
+        }
+
     }
 
     new_args = module.params.pop('common_options', dict()) or dict()
