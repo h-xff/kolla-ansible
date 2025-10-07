@@ -532,7 +532,7 @@ function test_openstack {
     if [[ -f $log_file ]]; then
         log_file=${log_file}-upgrade
     fi
-    test_openstack_logged > $log_file 2>&1
+    test_openstack_logged |& gawk '{ print strftime("%F %T"), $0; }' > $log_file 2>&1
     result=$?
     if [[ $result != 0 ]]; then
         echo "Testing OpenStack failed. See ansible/test-core-openstack for details"
