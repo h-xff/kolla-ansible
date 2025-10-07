@@ -1,0 +1,26 @@
+---
+- name: Run kolla-ansible prechecks
+  ansible.builtin.command:
+    cmd: "kolla-ansible prechecks -i {{ inventory }} -vvv &> /tmp/logs/ansible/deploy-prechecks"
+
+- name: Run kolla-ansible pull
+  ansible.builtin.command:
+    cmd: "kolla-ansible pull -i {{ inventory }} -vvv &> /tmp/logs/ansible/pull"
+
+- name: Run kolla-ansible deploy
+  ansible.builtin.command:
+    cmd: "kolla-ansible deploy -i {{ inventory }} -vvv &> /tmp/logs/ansible/deploy"
+
+- name: Run kolla-ansible post-deploy
+  ansible.builtin.command:
+    cmd: "kolla-ansible post-deploy -i {{ inventory }} -vvv &> /tmp/logs/ansible/post-deploy"
+
+- name: Run kolla-ansible validate-config on upgrades
+  ansible.builtin.command:
+    cmd: "kolla-ansible validate-config -i {{ inventory }} -vvv &> /tmp/logs/ansible/validate-config"
+  when: is_upgrade | bool
+
+- name: Run kolla-ansible check
+  ansible.builtin.command:
+    cmd: "kolla-ansible check -i {{ inventory }} -vvv &> /tmp/logs/ansible/check"
+
