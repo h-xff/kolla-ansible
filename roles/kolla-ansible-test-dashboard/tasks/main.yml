@@ -1,0 +1,11 @@
+---
+- name: Query dashboard and check that the returned page looks like a login page
+  vars:
+    clouds_yaml: "{{ lookup('file', '/etc/kolla/clouds.yaml') }}"
+  ansible.builtin.uri:
+    url: "{{ clouds_yaml.clouds['kolla-admin'].auth.auth_url }}"
+    return_content: true
+  register: dashboard_output
+  until: dashboard_output.content.find('Login') != -1
+  retries: 30
+  delay: 10
