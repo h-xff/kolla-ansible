@@ -1,0 +1,17 @@
+---
+- name: Get contents of clouds.yaml
+  ansible.builtin.slurp:
+    src: /etc/kolla/clouds.yaml
+  register: clouds_yaml
+
+- name: Query dashboard and check that the returned page looks like a login page
+  vars:
+    clouds: "{{ clouds_yaml['content'] | b64decode | from_yaml }}"
+  ansible.builtin.uri:
+    url: "{{ clouds.clouds['kolla-admin'].auth.auth_url }}"
+    ca_path: "{{ clouds.clouds['kolla-admin'].cacert | default(omit) }}"
+    return_content: true
+  register: dashboard_output
+  until: dashboard_output.content.find('Login') != -1
+  retries: 30
+  delay: 10
