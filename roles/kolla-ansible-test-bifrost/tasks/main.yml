@@ -1,0 +1,27 @@
+---
+- name: Check baremetal driver list
+  ansible.builtin.command:
+    cmd: |
+      {{ container_engine }} exec bifrost_deploy
+      bash -c 'OS_CLOUD=bifrost baremetal driver list'
+
+- name: Check baremetal node list
+  ansible.builtin.command:
+    cmd: |
+      {{ container_engine }} exec bifrost_deploy
+      bash -c 'OS_CLOUD=bifrost baremetal node list'
+
+- name: Create baremetal node
+  ansible.builtin.command:
+    cmd: |
+      {{ container_engine }} exec bifrost_deploy
+      bash -c 'OS_CLOUD=bifrost baremetal node create
+      --driver redfish --name test-node'
+
+- name: Delete baremetal node
+  ansible.builtin.command:
+    cmd: |
+      {{ container_engine }} exec bifrost_deploy
+      bash -c 'OS_CLOUD=bifrost baremetal node delete
+      test-node'
+
