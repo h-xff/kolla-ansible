@@ -18,6 +18,23 @@
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3f7f759_67021b21",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 16
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2025-10-09T09:58:55Z",
+      "side": 1,
+      "message": "t i",
+      "revId": "2c7dc67c98383cca56f1b0b49e3659f3a9d022de",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "23a7264f_287537ce",
@@ -67,6 +84,24 @@
       "side": 1,
       "message": "I think we should just change those lines, remove those \"enable_proxysql\" ifs\n\n./ansible/roles/mariadb/tasks/loadbalancer.yml:33:      password: \"{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}\"\n./ansible/roles/mariadb/tasks/register.yml:32:      password: \"{% if enable_proxysql | bool %}{{ mariadb_monitor_password }}{% endif %}\"",
       "parentUuid": "b77877fa_fda54cc5",
+      "revId": "2c7dc67c98383cca56f1b0b49e3659f3a9d022de",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe054579_d15c5d7d",
+        "filename": "ansible/roles/mariadb/templates/healthcheck.cnf.j2",
+        "patchSetId": 16
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 22629
+      },
+      "writtenOn": "2025-10-09T09:58:55Z",
+      "side": 1,
+      "message": "It seems it has been broken looking at the old clustercheck implementation env variables in default/main.yml - I think it would make sense to raise a bug that if you disable proxysql and then deploy - mariadb health checks will be broken (and then fix it in a separate patch for backporting purposes).\nThe other thing is - in AIO dev deploy guide we\u0027re pointing that you can disable haproxy and you don\u0027t need the VIP IP - we should update it that you would need to also disable proxysql.",
+      "parentUuid": "ebc61528_32f68a4f",
       "revId": "2c7dc67c98383cca56f1b0b49e3659f3a9d022de",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
