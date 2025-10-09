@@ -93,26 +93,17 @@
   register: grafana_custom_dashboards_folder
   run_once: True
 
-- name: Remove templated Grafana dashboards
+- name: Copy custom Grafana dashboards
   become: true
-  vars:
-    service: "{{ grafana_services['grafana'] }}"
-  file:
-    state: absent
-    path: "{{ node_config_directory }}/grafana/dashboards/"
-  when:
-    - not ansible_check_mode
-    - service | service_enabled_and_mapped_to_host
-
-- name: Copying over custom dashboards
   vars:
     service: "{{ grafana_services['grafana'] }}"
   copy:
-    src: "{{ node_custom_config }}/grafana/dashboards"
-    dest: "{{ node_config_directory }}/grafana/"
+    src: "{{ node_custom_config }}/grafana/dashboards/"
+    dest: "{{ node_config_directory }}/grafana/dashboards/"
     mode: "0660"
-  become: true
+    force: false
   when:
     - grafana_custom_dashboards_folder.stat.exists
     - grafana_custom_dashboards_folder.stat.isdir
     - service | service_enabled_and_mapped_to_host
+
