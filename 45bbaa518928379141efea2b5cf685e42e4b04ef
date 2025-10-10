@@ -16,6 +16,24 @@
       "message": "what\u0027s wrong with healthcheck_curl?",
       "revId": "45bbaa518928379141efea2b5cf685e42e4b04ef",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70ecd94d_a97ea644",
+        "filename": "ansible/roles/designate/defaults/main.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 37306
+      },
+      "writtenOn": "2025-10-10T10:21:30Z",
+      "side": 1,
+      "message": "The issue with the current healthcheck_curl is that it only checks if the main endpoint returns a 200 status code by hitting the root URL. A better approach would be to use dedicated health check endpoints like /health or /healthcheck when available.\n\nSpecifically for OpenSearch, when the healthcheck hits the main URL, it generates a lot of noise in the logs which makes them hard to read and analyze. However, when using the /healthcheck endpoint in OpenSearch, these health check requests don\u0027t produce the same log clutter, making the logs much more readable.",
+      "parentUuid": "3126c7a7_81fc0aae",
+      "revId": "45bbaa518928379141efea2b5cf685e42e4b04ef",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
