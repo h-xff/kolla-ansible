@@ -148,7 +148,17 @@ def main():
                 'haproxy_ssh_key']
 
     # If these keys are None, leave them as None
-    blank_keys = ['docker_registry_password']
+    blank_keys = [
+        # Docker registry
+        'docker_registry_password',
+
+        # S3 integration (optional)
+        's3_secret_key',
+
+        # Manila / Shared File Systems
+        'hnas_password',
+        'manila_glusterfs_ssh_password',
+    ]
 
     # HMAC-MD5 keys
     hmac_md5_keys = ['designate_rndc_key',
