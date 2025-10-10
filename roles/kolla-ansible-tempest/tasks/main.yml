@@ -1,0 +1,14 @@
+---
+- name: Install python-tempestconf
+  ansible.builtin.pip:
+    name: python-tempestconf
+    virtualenv: "{{ kolla_ansible_venv_path }}"
+    virtualenv_command: "python3 -m venv"
+
+- name: Discover tempest config
+  ansible.builtin.shell:
+    cmd: >
+      . {{ kolla_ansible_venv_path }}/bin/activate &&
+      discover-tempest-config --os-cloud kolla-admin
+  environment:
+    OS_CLIENT_CONFIG_FILE: "/etc/kolla/clouds.yaml"

@@ -434,16 +434,8 @@
             CONTAINER_ENGINE: "{{ container_engine }}"
             IS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
 
-        - name: Run test-core-openstack.sh script
-          script:
-            cmd: test-core-openstack.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            SCENARIO: "{{ scenario }}"
-            HAS_UPGRADE: "{{ is_upgrade | bool | ternary('yes', 'no') }}"
-            PHASE: deploy
-            IP_VERSION: "{{ 6 if address_family == 'ipv6' else 4 }}"
+        - import_role:
+            name: kolla-ansible-tempest
           when: openstack_core_tested
 
         - name: Run test-zun.sh script
