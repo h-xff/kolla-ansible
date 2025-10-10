@@ -128,3 +128,23 @@
       until: "'synchronized: yes' in timedatectl_status.stdout"
       retries: 90
       delay: 10
+
+    - name: Gather the package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Print the package facts
+      ansible.builtin.debug:
+        var: ansible_facts.packages
+
+    - name: Gather pip packages
+      community.general.pip_package_info:
+      register: pip_facts
+
+   - name: Print the pip facts
+      ansible.builtin.debug:
+        var: pip_facts
+
+   - fail:
+
+
