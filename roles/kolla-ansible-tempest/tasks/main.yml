@@ -1,0 +1,35 @@
+---
+- name: Install python-tempestconf
+  ansible.builtin.pip:
+    name: python-tempestconf
+    virtualenv: "{{ kolla_ansible_venv_path }}"
+    virtualenv_command: "python3 -m venv"
+
+- name: Init tempest workspace
+  ansible.builtin.shell:
+    cmd: >
+      . {{ kolla_ansible_venv_path }}/bin/activate &&
+      tempest init tempest
+      >/tmp/logs/ansible/test-init-tempest 2>&1
+
+- name: Discover tempest config
+  ansible.builtin.shell:
+    chdir: "/home/zuul/tempest"
+    cmd: >
+      . {{ kolla_ansible_venv_path }}/bin/activate &&
+      discover-tempest-config
+      --debug
+      --os-cloud kolla-admin
+      >/tmp/logs/ansible/test-init-tempest-discover 2>&1
+  environment:
+    OS_CLIENT_CONFIG_FILE: "/etc/kolla/clouds.yaml"
+
+- name: Run tempest tests
+  ansible.builtin.shell:
+    chdir: "/home/zuul/tempest"
+    cmd: >
+      . {{ kolla_ansible_venv_path }}/bin/activate &&
+      tempest run
+      --config-file etc/tempest.conf
+      --subunit
+      >/tmp/logs/ansible/test-tempest-run 2>&1
