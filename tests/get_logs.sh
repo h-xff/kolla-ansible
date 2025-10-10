@@ -15,7 +15,13 @@ copy_logs() {
         echo "Invalid container engine: ${CONTAINER_ENGINE}"
         exit 1
     fi
+<<<<<<< PATCH SET (c5d9c5 DNM: Debug rocky zuul_console issue)
+
+    rpm -vqa > ${LOG_DIR}/system_logs/rpm_vqa.log
+    pip3 freeze > ${LOG_DIR}/system_logs/pip_freeze.log
+=======
     cp -rL /home/zuul/tempest ${LOG_DIR}/
+>>>>>>> BASE      (c7751f Drop python3.10 from setup.cfg)
     [ -d ${VOLUMES_DIR}/kolla_logs/_data ] && cp -rnL ${VOLUMES_DIR}/kolla_logs/_data/* ${LOG_DIR}/kolla/
     [ -d /etc/kolla ] && cp -rnL /etc/kolla/* ${LOG_DIR}/kolla_configs/
     # Don't save the IPA images.
@@ -78,6 +84,8 @@ copy_logs() {
     ip6tables -t mangle -v -n -L
     ip6tables -t nat -v -n -L
     ip6tables -t filter -v -n -L) &> ${LOG_DIR}/system_logs/ip6tables.txt
+
+    nft list ruleset &> ${LOG_DIR}/system_logs/nftables.txt
 
     ss -nep > ${LOG_DIR}/system_logs/ss.txt
 
