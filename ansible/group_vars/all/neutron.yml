@@ -30,13 +30,31 @@ neutron_plugin_agent: "openvswitch"
 # Valid options are [ internal, infoblox ]
 neutron_ipam_driver: "internal"
 
-eutron_external_interface: "eth1"
+# Unified replacement for neutron_bridge_name and neutron_external_interface.
+# Defines bridge-to-interface mappings for Neutron external networks.
+neutron_external_bridges:
+  - bridge: "{{ 'br_dpdk' if enable_ovs_dpdk | bool else 'br-ex' }}"
+    interface: "eth1"
+
+# Deprecated - retained for backward compatibility, use neutron_external_bridges instead
+neutron_external_interface: >-
+  {%- if neutron_external_bridges is defined and (neutron_external_bridges | length) > 0 -%}
+    {{ neutron_external_bridges | map(attribute='interface') | join(',')}}
+  {%- else -%}
+    eth1
+  {%- endif -%}
 
 #######################
 # Neutron options
 #######################
 neutron_bgp_router_id: "1.1.1.1"
-neutron_bridge_name: "{{ 'br_dpdk' if enable_ovs_dpdk | bool else 'br-ex' }}"
+# Deprecated - retained for backward compatibility, use neutron_external_bridges instead
+neutron_bridge_name: >-
+  {%- if neutron_external_bridges is defined and (neutron_external_bridges | length) > 0 -%}
+    {{ neutron_external_bridges | map(attribute='bridge') | join(',') }}
+  {%- else -%}
+    {{ ( 'br_dpdk' if enable_ovs_dpdk | bool else 'br-ex' ) }}
+  {%- endif -%}
 neutron_physical_networks: "{% for bridge in neutron_bridge_name.split(',') %}physnet{{ loop.index }}{% if not loop.last %},{% endif %}{% endfor %}"
 # Comma-separated type of enabled ml2 type drivers
 neutron_type_drivers: "flat,vlan,vxlan{% if neutron_plugin_agent == 'ovn' %},geneve{% endif %}"
