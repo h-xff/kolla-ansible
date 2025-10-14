@@ -7,6 +7,7 @@ ovn_controller_services:
     image: "{{ ovn_controller_image_full }}"
     volumes: "{{ ovn_controller_default_volumes + ovn_controller_extra_volumes }}"
     dimensions: "{{ ovn_controller_dimensions }}"
+    healthcheck: "{{ ovn_controller_healthcheck }}"
 
 ####################
 # Docker
@@ -18,6 +19,19 @@ ovn_controller_tag: "{{ ovn_tag }}"
 ovn_controller_image_full: "{{ ovn_controller_image }}:{{ ovn_controller_tag }}"
 
 ovn_controller_dimensions: "{{ default_container_dimensions }}"
+
+ovn_controller_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_controller_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_controller_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_controller_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_controller_healthcheck_test: ["CMD-SHELL", "ovn-appctl connection-status | grep -q connected || exit 1"]
+ovn_controller_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_controller_healthcheck:
+  interval: "{{ ovn_controller_healthcheck_interval }}"
+  retries: "{{ ovn_controller_healthcheck_retries }}"
+  start_period: "{{ ovn_controller_healthcheck_start_period }}"
+  test: "{% if ovn_controller_enable_healthchecks | bool %}{{ ovn_controller_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_controller_healthcheck_timeout }}"
 
 ovn_controller_default_volumes:
   - "{{ node_config_directory }}/ovn-controller/:{{ container_config_directory }}/:ro"

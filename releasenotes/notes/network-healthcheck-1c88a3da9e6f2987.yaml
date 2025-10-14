@@ -1,0 +1,37 @@
+features:
+  - |
+    Implemented standardized, native health checks for all OVN and
+    Open vSwitch services in Kolla-Ansible containers. This replaces
+    previous unreliable or meaningless commands
+    (like 'ovs-appctl version') with proper service liveness probes.
+
+    Changes include:
+
+    1. ovs-vswitchd:
+       - Health check replaced with a simple, one-line command:
+         ovs-vsctl show >/dev/null 2>&1 || exit 1
+       - Ensures that both the daemon and OVSDB socket are active.
+       - Works without requiring any unixctl socket.
+
+    2. ovn-controller:
+       - Added fixed unixctl socket (/run/ovn/ovn-controller.ctl)
+         via --unixctl parameter.
+       - Health check now uses:
+         ovs-appctl -t /run/ovn/ovn-controller.ctl connection-status
+         | grep -q connected || exit 1
+       - Eliminates dynamic controller sockets and external scripts.
+
+    3. ovn-northd, ovn-nb-db, ovn-sb-db, ovn-sb-db-relay:
+       - Health checks now use OVN-native unixctl or ovs-appctl commands
+         to verify liveness, e.g., `ovn-appctl status` or
+         `ovs-appctl ovsdb-server/sync-status`.
+       - All health checks are one-liners suitable for Docker/Kolla
+         HEALTHCHECK instructions.
+
+    4. Handlers and service definitions updated to include
+       healthcheck fields in service templates and defaults.
+
+    Result:
+    - Fully OVN/OVS-native health checks for all containers.
+    - Consistent, reliable, and simple to maintain.
+    - Eliminates external scripts, version-based checks, and log parsing.

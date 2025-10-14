@@ -10,6 +10,7 @@ ovn_db_services:
     image: "{{ ovn_northd_image_full }}"
     volumes: "{{ ovn_northd_default_volumes + ovn_northd_extra_volumes }}"
     dimensions: "{{ ovn_northd_dimensions }}"
+    healthcheck: "{{ ovn_northd_healthcheck }}"
   ovn-nb-db:
     container_name: ovn_nb_db
     group: ovn-nb-db
@@ -19,6 +20,7 @@ ovn_db_services:
     image: "{{ ovn_nb_db_image_full }}"
     volumes: "{{ ovn_nb_db_default_volumes + ovn_nb_db_extra_volumes }}"
     dimensions: "{{ ovn_nb_db_dimensions }}"
+    healthcheck: "{{ ovn_nb_db_healthcheck }}"
   ovn-sb-db:
     container_name: ovn_sb_db
     group: ovn-sb-db
@@ -28,6 +30,7 @@ ovn_db_services:
     image: "{{ ovn_sb_db_image_full }}"
     volumes: "{{ ovn_sb_db_default_volumes + ovn_sb_db_extra_volumes }}"
     dimensions: "{{ ovn_sb_db_dimensions }}"
+    healthcheck: "{{ ovn_sb_db_healthcheck }}"
   ovn-sb-db-relay:
     container_name: ovn_sb_db_relay
     group: ovn-sb-db-relay
@@ -39,7 +42,7 @@ ovn_db_services:
     iterate_var: "{{ ovn_sb_db_relay_count | int }}"
     volumes: "{{ ovn_sb_db_relay_default_volumes + ovn_sb_db_relay_extra_volumes }}"
     dimensions: "{{ ovn_sb_db_relay_dimensions }}"
-
+    healthcheck: "{{ ovn_sb_db_relay_healthcheck }}"
 
 ####################
 # Docker
@@ -66,6 +69,58 @@ ovn_northd_dimensions: "{{ default_container_dimensions }}"
 ovn_nb_db_dimensions: "{{ default_container_dimensions }}"
 ovn_sb_db_dimensions: "{{ default_container_dimensions }}"
 ovn_sb_db_relay_dimensions: "{{ default_container_dimensions }}"
+
+ovn_northd_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_northd_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_northd_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_northd_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_northd_healthcheck_test: ["CMD-SHELL", "ovn-appctl -t /run/ovn/ovn-northd.ctl status | grep -q 'active' || exit 1"]
+ovn_northd_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_northd_healthcheck:
+  interval: "{{ ovn_northd_healthcheck_interval }}"
+  retries: "{{ ovn_northd_healthcheck_retries }}"
+  start_period: "{{ ovn_northd_healthcheck_start_period }}"
+  test: "{% if ovn_northd_enable_healthchecks | bool %}{{ ovn_northd_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_northd_healthcheck_timeout }}"
+
+ovn_nb_db_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_nb_db_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_nb_db_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_nb_db_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_nb_db_healthcheck_test: ["CMD-SHELL", "ovs-appctl -t /var/run/ovn/ovnnb_db.ctl ovsdb-server/sync-status || exit 1"]
+ovn_nb_db_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_nb_db_healthcheck:
+  interval: "{{ ovn_nb_db_healthcheck_interval }}"
+  retries: "{{ ovn_nb_db_healthcheck_retries }}"
+  start_period: "{{ ovn_nb_db_healthcheck_start_period }}"
+  test: "{% if ovn_nb_db_enable_healthchecks | bool %}{{ ovn_nb_db_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_nb_db_healthcheck_timeout }}"
+
+ovn_sb_db_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_sb_db_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_sb_db_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_sb_db_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_sb_db_healthcheck_test: ["CMD-SHELL", "ovs-appctl -t /var/run/ovn/ovnsb_db.ctl ovsdb-server/sync-status || exit 1"]
+ovn_sb_db_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_sb_db_healthcheck:
+  interval: "{{ ovn_sb_db_healthcheck_interval }}"
+  retries: "{{ ovn_sb_db_healthcheck_retries }}"
+  start_period: "{{ ovn_sb_db_healthcheck_start_period }}"
+  test: "{% if ovn_sb_db_enable_healthchecks | bool %}{{ ovn_sb_db_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_sb_db_healthcheck_timeout }}"
+
+ovn_sb_db_relay_enable_healthchecks: "{{ enable_container_healthchecks }}"
+ovn_sb_db_relay_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
+ovn_sb_db_relay_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
+ovn_sb_db_relay_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
+ovn_sb_db_relay_healthcheck_test: ["CMD-SHELL", "ovs-appctl -t /run/ovn/ovnsb_db_relay_{{ ovn_sb_db_relay_group_id | default('1') }}.ctl ovsdb-server/sync-status || exit 1"]
+ovn_sb_db_relay_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+ovn_sb_db_relay_healthcheck:
+  interval: "{{ ovn_sb_db_relay_healthcheck_interval }}"
+  retries: "{{ ovn_sb_db_relay_healthcheck_retries }}"
+  start_period: "{{ ovn_sb_db_relay_healthcheck_start_period }}"
+  test: "{% if ovn_sb_db_relay_enable_healthchecks | bool %}{{ ovn_sb_db_relay_healthcheck_test }}{% else %}NONE{% endif %}"
+  timeout: "{{ ovn_sb_db_relay_healthcheck_timeout }}"
 
 ovn_northd_default_volumes:
   - "{{ node_config_directory }}/ovn-northd/:{{ container_config_directory }}/:ro"
