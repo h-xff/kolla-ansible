@@ -9,7 +9,13 @@ listeners.tcp.1 = {{ api_interface_address }}:{{ role_rabbitmq_port }}
 cluster_partition_handling = {{ rabbitmq_cluster_partition_handling }}
 
 management.listener.ip = {{ api_interface_address }}
+{% if rabbitmq_enable_tls | bool %}
+management.ssl.port = {{ role_rabbitmq_management_port }}
+management.ssl.certfile = /etc/rabbitmq/certs/{{ project_name }}-cert.pem
+management.ssl.keyfile = /etc/rabbitmq/certs/{{ project_name }}-key.pem
+{% else %}
 management.listener.port = {{ role_rabbitmq_management_port }}
+{% endif %}
 management.load_definitions = /etc/rabbitmq/definitions.json
 {% for key, value in rabbitmq_extra_config.items() %}
 {{ key }} = {{ value }}
