@@ -19,3 +19,37 @@
   until: dashboard_output.content.find('Login') != -1
   retries: 30
   delay: 10
+
+- name: Ensure screenshots directory exists
+  ansible.builtin.file:
+    path: "/tmp/screenshots"
+    state: directory
+
+- name: Ensure required packages are installed
+  ansible.builtin.pip:
+    name:
+      - pytest-html
+      - pytest-testinfra
+      - selenium
+
+- name: Run Selenium Firefox container (Docker)
+  community.docker.docker_container:
+    name: "selenium"
+    detach: true
+    image: "quay.io/opendevmirror/selenium-standalone-firefox:latest"
+    network_mode: host
+
+- name: Run Selenium Firefox container (Podman)
+  containers.podman.podman_container:
+    name: "selenium"
+    detach: true
+    image: "quay.io/opendevmirror/selenium-standalone-firefox:latest"
+    network_mode: host
+
+- name: Run testinfra tests
+  ansible.builtin.command:
+    cmd: >-
+      py.test
+      --junit-xml junit.xml -o junit_family=xunit1 \
+      --html=test-results.html --self-contained-html \
+      -v testinfra {{ zuul.project.src_dir }}/tests/testinfra
