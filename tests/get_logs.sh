@@ -140,6 +140,9 @@ copy_logs() {
         ${CONTAINER_ENGINE} logs --timestamps --tail=${LOGS_TAIL_PARAMETER} ${container} &> ${LOG_DIR}/container_logs/${container}.txt
     done
 
+    # testinfra screenshots
+    cp -rL /tmp/screenshots ${LOG_DIR}/
+
     # Rename files to .txt; this is so that when displayed via
     # logs.openstack.org clicking results in the browser shows the
     # files, rather than trying to send it to another app or make you
