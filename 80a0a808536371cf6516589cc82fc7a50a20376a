@@ -81,6 +81,30 @@
       },
       "revId": "80a0a808536371cf6516589cc82fc7a50a20376a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1218816c_abd43727",
+        "filename": "ansible/roles/octavia/templates/octavia.conf.j2",
+        "patchSetId": 1
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 290
+      },
+      "writtenOn": "2025-10-23T20:45:54Z",
+      "side": 1,
+      "message": "Originally I tried the new valid_interfaces \u003d internal without the endpoint_override, but it still provided the same behavior pulling the public endpoint instead, I wonder if Octavia actually is not honoring the internal flag from the endpoints and favoring the public url instead.\n\n2025-10-23 20:40:20.249 7 DEBUG octavia.cmd.driver_agent [-] neutron.valid_interfaces       \u003d [\u0027internal\u0027] log_opt_values /var/lib/kolla/venv/lib64/python3.9/site-packages/oslo_config/cfg.py:2620\n\n2025-10-23 20:42:31.387 44 WARNING keystoneauth.session [-] Failure: Unable to establish connection to https://api_public_url:9696/v2.0/ports: HTTPSConnectionPool(host\u003d\u0027api_public_url\u0027, port\u003d9696): Max retries exceeded with url: /v2.0/ports?device_owner\u003dnetwork%3Adistributed (Caused by NewConnectionError(\u0027\u003curllib3.connection.HTTPSConnection object at 0x7f758d159220\u003e: Failed to establish a new connection: [Errno 110] Connection timed out\u0027)). Retrying in 0.5s.1 retries left: keystoneauth1.exceptions.connection.ConnectFailure: Unable to establish connection to https://api_public_url:9696/v2.0/ports: HTTPSConnectionPool(host\u003d\u0027api_public_url\u0027, port\u003d9696): Max retries exceeded with url: /v2.0/ports?device_owner\u003dnetwork%3Adistributed (Caused by NewConnectionError(\u0027\u003curllib3.connection.HTTPSConnection object at 0x7f758d159220\u003e: Failed to establish a new connection: [Errno 110] Connection timed out\u0027))\n\nThat\u0027s why I was looking into the override, the deprecated flag also had some others reviews opened, so I left it off this one.",
+      "parentUuid": "21a60ce1_57eb67af",
+      "range": {
+        "startLine": 161,
+        "startChar": 0,
+        "endLine": 162,
+        "endChar": 51
+      },
+      "revId": "80a0a808536371cf6516589cc82fc7a50a20376a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
