@@ -1,0 +1,16 @@
+---
+nova_api_database_name: "nova_api"
+nova_api_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% else %}nova_api{% endif %}"
+nova_api_database_address: "{{ database_address | put_address_in_context('url') }}:{{ database_port }}"
+
+nova_database_shard_root_user: "{% if enable_proxysql | bool %}root_shard_{{ nova_database_shard_id }}{% else %}{{ database_user }}{% endif %}"
+nova_database_shard:
+  users:
+    - user: "{{ nova_api_database_user }}"
+      password: "{{ nova_api_database_password }}"
+      shard_id: "{{ nova_database_shard_id }}"
+  rules:
+    - schema: "{{ nova_api_database_name }}"
+      shard_id: "{{ nova_database_shard_id }}"
+    - user: "{{ nova_api_database_user }}"
+      shard_id: "{{ nova_database_shard_id }}"
