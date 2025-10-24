@@ -2,7 +2,6 @@
 - job:
     name: kolla-ansible-octavia-base
     parent: kolla-ansible-base
-    voting: false
     files: !inherit
       - ^ansible/group_vars/all/octavia.yml
       - ^ansible/roles/(octavia|octavia-certificates)/
@@ -29,6 +28,10 @@
     description: |
       Runs Kolla-Ansible Octavia scenario jobs.
     check:
+      jobs:
+        - kolla-ansible-debian-bookworm-octavia
+        - kolla-ansible-ubuntu-noble-octavia
+    gate:
       jobs:
         - kolla-ansible-debian-bookworm-octavia
         - kolla-ansible-ubuntu-noble-octavia
