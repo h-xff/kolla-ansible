@@ -1,0 +1,27 @@
+---
+- name: Gather file permissions
+  ansible.builtin.find:
+    paths: "/etc/kolla"
+    excludes:
+      - "/etc/kolla/config.*"
+      - "/etc/kolla/certificates.*"
+      - "/etc/kolla/octavia-certificates.*"
+      - ".*pem"
+      - ".*key"
+      - ".*ca-certificates.*"
+      - ".*clouds.yaml"
+      - ".*-openrc.sh"
+      - ".*-openrc-system.sh"
+      - "globals.yml"
+      - "inventory"
+      - "kolla-build.conf"
+      - "passwords.yml"
+      - "passwords.yml.old"
+      - "template_overrides.j2"
+    recurse: true
+  register: _files
+
+- name: Debug
+  debug:
+    var: _files
+
