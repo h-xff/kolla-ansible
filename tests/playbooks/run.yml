@@ -568,11 +568,9 @@
           environment:
             CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run pre-upgrade check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Run pre-upgrade check-config
+          import_role:
+            name: kolla-ansible-check-config
 
         # Using script rather than shell here because check-logs.sh does not
         # exist in Stein branch.
@@ -758,11 +756,9 @@
           environment:
             CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Run check-config
+          import_role:
+            name: kolla-ansible-check-config
 
         - name: Run check-logs.sh script
           shell:
@@ -793,11 +789,9 @@
           environment:
             CONTAINER_ENGINE: "{{ container_engine }}"
 
-        - name: Run check-config.sh script
-          shell:
-            cmd: tests/check-config.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Run check-config
+          import_role:
+            name: kolla-ansible-check-config
 
         - name: Run check-logs.sh script
           shell:
