@@ -16,6 +16,23 @@
       "message": "recheck",
       "revId": "d19b5cd78ad077cfda1b14f7dedff64ef2f21d9c",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3de694c2_c652971a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17669
+      },
+      "writtenOn": "2025-10-24T12:49:52Z",
+      "side": 1,
+      "message": "recheck\n\n```\n       \"[00] 2025-10-24 12:04:30 Waiting for log copy thread to read lsn 80020\",\n        \"[00] 2025-10-24 12:04:31 Retrying read of log at LSN\u003d79906\",\n        \"[00] 2025-10-24 12:04:32 Retrying read of log at LSN\u003d79906\",\n        \"[00] 2025-10-24 12:04:33 Retrying read of log at LSN\u003d79906\",\n        \"[00] 2025-10-24 12:04:34 Retrying read of log at LSN\u003d79906\",\n        \"[00] 2025-10-24 12:04:35 Was only able to copy log from 71465 to 79906, not 80020; try increasing innodb_log_file_size\",\n        \"mariabackup: Stopping log copying thread.[00] 2025-10-24 12:04:36 Retrying read of log at LSN\u003d79906\",\n```\n\n^ It appears we may need to increase that. \n\nWe can try a patch like this in Kolla perhaps:\n\n```\ndiff --git a/docker/mariadb-server/backup_replica.sh b/docker/mariadb-server/backup_replica.sh\nindex ebdcbf6b0..bc15c94fe 100644\n--- a/docker/mariadb-server/backup_replica.sh\n+++ b/docker/mariadb-server/backup_replica.sh\n@@ -30,6 +30,7 @@ backup_full() {\n     mariabackup \\\n         --defaults-file\u003d\"${REPLICA_MY_CNF}\" \\\n         --backup \\\n+        --innodb-log-buffer-size\u003d1G\n         --stream\u003dmbstream \\\n         --history\u003d\"${LAST_FULL_DATE}\" \\\n         | gzip \u003e \"${BACKUP_PATH}/${BACKUP_FILE}\"\n@@ -59,6 +60,7 @@ backup_incremental() {\n     mariabackup \\\n         --defaults-file\u003d\"${REPLICA_MY_CNF}\" \\\n         --backup \\\n+        --innodb-log-buffer-size\u003d1G\n         --stream\u003dmbstream \\\n         --incremental-basedir\u003d\"${TMP_BASEDIR}\" \\\n         --history\u003d\"incr-${NOW}\" \\\n\n```",
+      "revId": "d19b5cd78ad077cfda1b14f7dedff64ef2f21d9c",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
