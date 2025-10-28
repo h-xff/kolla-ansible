@@ -18,9 +18,16 @@ rule_files:
 
 scrape_configs:
   - job_name: prometheus
+{% if prometheus_basic_auth_users_default
+    | default([])
+    | selectattr('enabled')
+    | selectattr('username','equalto','admin')
+    | list
+%}
     basic_auth:
       username: admin
       password: "{{ prometheus_password }}"
+{% endif %}
     static_configs:
 {% for host in groups['prometheus'] %}
       - targets:
