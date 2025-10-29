@@ -103,53 +103,53 @@ nova_cell_ceph_backend:
 # Name of the cell. For backwards compatibility this defaults to an empty name,
 # since the cell created by kolla-ansible prior to the Train release had no
 # name.
-nova_cell_name: ''
+nova_cell_name: ""
 
 # Name of the cell in which nova-compute-ironic will be deployed. For backwards
 # compatibility this defaults to an empty name, since the cell created by
 # kolla-ansible prior to the Train release had no name.
-nova_cell_ironic_cell_name: ''
+nova_cell_ironic_cell_name: ""
 
 # Name of the Ansible group containing compute hosts. For backwards
 # compatibility this is 'compute'. For a multi-cell deployment, this should be
 # set to the name of a group containing only the compute hosts in this cell.
 # Note that all compute hosts should also be in the 'compute' group.
-nova_cell_compute_group: 'compute'
+nova_cell_compute_group: "compute"
 
 # Name of the Ansible group containing nova-compute-ironic hosts. For backwards
 # compatibility this is 'nova-compute-ironic'. For a multi-cell deployment,
 # this should be set to the name of a group containing only the compute hosts #
 # in this cell.  Note that all nova-compute-ironic hosts should also be in the
 # 'nova-compute-ironic' group.
-nova_cell_compute_ironic_group: 'nova-compute-ironic'
+nova_cell_compute_ironic_group: "nova-compute-ironic"
 
 # Name of the Ansible group containing nova-conductor hosts. For backwards
 # compatibility this is 'nova-conductor'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-conductor hosts
 # in this cell.  Note that all nova-conductor hosts should also be in the
 # 'nova-conductor' group.
-nova_cell_conductor_group: 'nova-conductor'
+nova_cell_conductor_group: "nova-conductor"
 
 # Name of the Ansible group containing nova-novncproxy hosts. For backwards
 # compatibility this is 'nova-novncproxy'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-novncproxy
 # hosts in this cell.  Note that all nova-novncproxy hosts should also be in
 # the 'nova-novncproxy' group.
-nova_cell_novncproxy_group: 'nova-novncproxy'
+nova_cell_novncproxy_group: "nova-novncproxy"
 
 # Name of the Ansible group containing nova-spicehtml5proxy hosts. For
 # backwards compatibility this is 'nova-spicehtml5proxy'. For a multi-cell
 # deployment, this should be set to the name of a group containing only the
 # nova-spicehtml5proxy hosts in this cell.  Note that all nova-spicehtml5proxy
 # hosts should also be in the 'nova-spicehtml5proxy' group.
-nova_cell_spicehtml5proxy_group: 'nova-spicehtml5proxy'
+nova_cell_spicehtml5proxy_group: "nova-spicehtml5proxy"
 
 # Name of the Ansible group containing nova-serialproxy hosts. For backwards
 # compatibility this is 'nova-serialproxy'. For a multi-cell deployment, this
 # should be set to the name of a group containing only the nova-serialproxy
 # hosts in this cell.  Note that all nova-serialproxy hosts should also be in
 # the 'nova-serialproxy' group.
-nova_cell_serialproxy_group: 'nova-serialproxy'
+nova_cell_serialproxy_group: "nova-serialproxy"
 
 ####################
 # Database
@@ -159,9 +159,9 @@ nova_cell_database_admin_password: "{{ database_password }}"
 
 nova_cell_database_name: "{{ 'nova_' ~ nova_cell_name if nova_cell_name else 'nova' }}"
 nova_cell_database_user: "{% if use_preconfigured_databases | bool and use_common_mariadb_user | bool %}{{ database_user }}{% elif nova_cell_name %}nova_{{ nova_cell_name }}{% else %}nova{% endif %}"
-nova_cell_database_password: '{{ nova_database_password }}'
+nova_cell_database_password: "{{ nova_database_password }}"
 nova_cell_database_address: "{% if nova_cell_database_group is defined %}{{ 'api' | kolla_address(groups[nova_cell_database_group][0]) }}{% else %}{{ database_address }}{% endif %}"
-nova_cell_database_port: '{{ database_port }}'
+nova_cell_database_port: "{{ database_port }}"
 
 # Ideally, the cell conductors would not have access to the API database.
 # However, certain features require it (see
@@ -219,7 +219,6 @@ nova_cell_dynamic_rules: |
 nova_cell_database_shard:
   users: "{{ nova_cell0_and_default_cell_database_shard.users + (nova_cell_dynamic_users | from_yaml | default([])) }}"
   rules: "{{ nova_cell0_and_default_cell_database_shard.rules + (nova_cell_dynamic_rules | from_yaml | default([])) }}"
-
 
 ####################
 # RabbitMQ
@@ -297,16 +296,27 @@ nova_compute_ironic_image: "{{ docker_image_url }}nova-compute-ironic"
 nova_compute_ironic_tag: "{{ nova_tag }}"
 nova_compute_ironic_image_full: "{{ nova_compute_ironic_image }}:{{ nova_compute_ironic_tag }}"
 
-nova_libvirt_default_dimensions:
+# NOTE(yoctozepto): This limit bump is required for cgroupsv2 which use eBPF
+# to filter devices. See also LP#1941940. The new value is said to support
+# up to 4096 guests (see libvirtd systemd service file from Debian Bullseye
+# libvirt-daemon-system package for details).
+nova_libvirt_default_dimensions_docker:
   ulimits:
-    # NOTE(yoctozepto): This limit bump is required for cgroupsv2 which use eBPF
-    # to filter devices. See also LP#1941940. The new value is said to support
-    # up to 4096 guests (see libvirtd systemd service file from Debian Bullseye
-    # libvirt-daemon-system package for details).
     memlock:
-      soft: 67108864  # 64 MiB
-      hard: 67108864  # 64 MiB
+      soft: 67108864 # 64 MiB
+      hard: 67108864 # 64 MiB
 
+nova_libvirt_default_dimensions_podman:
+  ulimits:
+    RLIMIT_MEMLOCK:
+      soft: 67108864 # 64 MiB
+      hard: 67108864 # 64 MiB
+
+nova_libvirt_default_dimensions: >
+  {{
+    nova_libvirt_default_dimensions_docker if kolla_container_engine == 'docker'
+    else nova_libvirt_default_dimensions_podman
+  }}
 nova_libvirt_dimensions: "{{ default_container_dimensions | combine(nova_libvirt_default_dimensions, recursive=true) }}"
 nova_ssh_dimensions: "{{ default_container_dimensions }}"
 nova_novncproxy_dimensions: "{{ default_container_dimensions }}"
@@ -333,7 +343,8 @@ nova_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ nova_ssh_port }}"]
+nova_ssh_healthcheck_test:
+  ["CMD-SHELL", "healthcheck_listen sshd {{ nova_ssh_port }}"]
 nova_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_ssh_healthcheck:
   interval: "{{ nova_ssh_healthcheck_interval }}"
@@ -346,7 +357,11 @@ nova_novncproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_novncproxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_novncproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_novncproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
+nova_novncproxy_healthcheck_test:
+  [
+    "CMD-SHELL",
+    "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html",
+  ]
 nova_novncproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_novncproxy_healthcheck:
   interval: "{{ nova_novncproxy_healthcheck_interval }}"
@@ -359,7 +374,11 @@ nova_spicehtml5proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_spicehtml5proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_spicehtml5proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_spicehtml5proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_spicehtml5proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html"]
+nova_spicehtml5proxy_healthcheck_test:
+  [
+    "CMD-SHELL",
+    "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html",
+  ]
 nova_spicehtml5proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_spicehtml5proxy_healthcheck:
   interval: "{{ nova_spicehtml5proxy_healthcheck_interval }}"
@@ -372,7 +391,8 @@ nova_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
+nova_conductor_healthcheck_test:
+  ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
 nova_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_conductor_healthcheck:
   interval: "{{ nova_conductor_healthcheck_interval }}"
@@ -385,7 +405,8 @@ nova_compute_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_compute_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_compute_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
+nova_compute_healthcheck_test:
+  ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_compute_healthcheck:
   interval: "{{ nova_compute_healthcheck_interval }}"
@@ -398,7 +419,8 @@ nova_compute_ironic_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_compute_ironic_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_compute_ironic_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_compute_ironic_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_ironic_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
+nova_compute_ironic_healthcheck_test:
+  ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
 nova_compute_ironic_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_compute_ironic_healthcheck:
   interval: "{{ nova_compute_ironic_healthcheck_interval }}"
