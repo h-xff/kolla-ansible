@@ -346,7 +346,7 @@ In this example:
 Running Neutron agents subprocesses in separate containers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-There is an experimental feature in Kolla-Ansible that allows to overcome
+There is a feature in Kolla-Ansible that allows to overcome
 the issue of breaking data plane connectivity and dhcp services when
 restarting neutron-l3-agent and neutron-dhcp-agent.
 
