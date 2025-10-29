@@ -1374,7 +1374,10 @@ class TestAttrComp(base.BaseTestCase):
             'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
-            'Ulimits': []}
+            'Ulimits': [
+                {'Name': 'RLIMIT_NOFILE', 'Soft': 1024, 'Hard': 4096},
+                {'Name': 'RLIMIT_NPROC', 'Soft': 4096, 'Hard': 4096}
+            ]}
         self.pw = get_PodmanWorker(self.fake_data['params'])
         self.assertTrue(self.pw.compare_dimensions(container_info))
 
@@ -1388,9 +1391,28 @@ class TestAttrComp(base.BaseTestCase):
             'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
             'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
             'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
-            'Ulimits': [ulimits_nofile]}
+            'Ulimits': [
+                {'Name': 'RLIMIT_NOFILE', 'Soft': 1024, 'Hard': 4096},
+                {'Name': 'RLIMIT_NPROC', 'Soft': 4096, 'Hard': 4096},
+                ulimits_nofile
+            ]}
         self.pw = get_PodmanWorker(self.fake_data['params'])
         self.assertFalse(self.pw.compare_dimensions(container_info))
+
+    def test_compare_ulimits_ignore_podman_defaults(self):
+        self.fake_data['params']['dimensions'] = {'ulimits': {}}
+        container_info = dict()
+        container_info['HostConfig'] = {
+            'CpuPeriod': 0, 'KernelMemory': 0, 'Memory': 0, 'CpuQuota': 0,
+            'CpusetCpus': '', 'CpuShares': 0, 'BlkioWeight': 0,
+            'CpusetMems': '', 'MemorySwap': 0, 'MemoryReservation': 0,
+            'Ulimits': [
+                {'Name': 'RLIMIT_NOFILE', 'Soft': 1024, 'Hard': 4096},
+                {'Name': 'RLIMIT_NPROC', 'Soft': 4096, 'Hard': 4096}
+            ]}
+        self.pw = get_PodmanWorker(self.fake_data['params'])
+        self.assertFalse(self.pw.compare_dimensions(container_info))
+
 
     def test_compare_empty_new_healthcheck(self):
         container_info = dict()
