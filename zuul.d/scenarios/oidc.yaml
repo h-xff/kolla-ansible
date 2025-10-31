@@ -1,0 +1,36 @@
+---
+- job:
+    parent: kolla-ansible-aio-base
+    name: kolla-ansible-oidc-base
+    files: !inherit
+      - ^ansible/group_vars/all/keystone.yml
+      - ^ansible/roles/keystone/
+      - ^roles/kolla-ansible-test-dashboard/
+      - ^tests/testinfra/test_horizon.py
+    vars:
+      scenario: "oidc"
+
+- job:
+    name: kolla-ansible-debian-bookworm-oidc
+    parent: kolla-ansible-oidc-base
+    nodeset: kolla-ansible-debian-bookworm-16GB
+
+- job:
+    name: kolla-ansible-rocky-10-oidc
+    parent: kolla-ansible-oidc-base
+    nodeset: kolla-ansible-rocky-10-16GB
+
+- job:
+    name: kolla-ansible-ubuntu-noble-oidc
+    parent: kolla-ansible-oidc-base
+    nodeset: kolla-ansible-ubuntu-noble-16GB
+
+- project-template:
+    name: kolla-ansible-scenario-oidc
+    description: |
+      Runs Kolla-Ansible AIO scenario jobs.
+    check:
+      jobs:
+        - kolla-ansible-debian-bookworm-oidc
+        - kolla-ansible-rocky-10-oidc
+        - kolla-ansible-ubuntu-noble-oidc
