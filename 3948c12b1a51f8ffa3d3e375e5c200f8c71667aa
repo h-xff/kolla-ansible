@@ -16,6 +16,24 @@
       "message": "This will break for people using a single variable to render the entire keyring I believe ?\n\nif keyring file looks like \n\n```yaml\n{{ lookup(...) }}\n```\n\nThey will need to switch to \n```yaml\n[client.XXX]\nkey \u003d {{ lookup(...) }} \n```\n\nWe use the latter, but I would assume there are deployments out there using a single value to render the entire file?\n\nI like the new approach however.",
       "revId": "3948c12b1a51f8ffa3d3e375e5c200f8c71667aa",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "40c46a5b_92ece585",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-11-03T12:42:52Z",
+      "side": 1,
+      "message": "Thanks Bertrand — according to Kolla documentation, the expected structure of Ceph keyrings is under /etc/kolla/config/{{ service }}/...key and follows the standard [client.X] + key \u003d ... format.\n\nUsing a single-variable template (like {{ lookup(...) }} for the entire file) is not a documented or supported pattern. The current change keeps compatibility with all documented and deployed cases, while also allowing the key itself to be stored securely in passwords.yml.\n\nEdge cases like rendering the whole file from a variable are effectively undefined behavior in Kolla and shouldn’t be relied upon. During upgrades, users are expected to run --check --diff first, so any custom deviations would be clearly visible.",
+      "parentUuid": "c987fa8a_7e08041a",
+      "revId": "3948c12b1a51f8ffa3d3e375e5c200f8c71667aa",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
