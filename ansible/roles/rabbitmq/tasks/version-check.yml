@@ -15,13 +15,13 @@
           - "{{ service.container_name }}"
       register: container_facts
 
-    - when: container_facts.containers[service.container_name] is defined
-      block:
+    - block:
         - name: Get current RabbitMQ version
           become: true
           command: "{{ kolla_container_engine }} exec {{ service.container_name }} rabbitmqctl --version"
           register: rabbitmq_version_current
           changed_when: false
+          failed_when: rabbitmq_version_current.rc != 0
 
         - name: Get new RabbitMQ version
           become: true
@@ -41,42 +41,89 @@
             volumes: "{{ rabbitmq_default_volumes + rabbitmq_extra_volumes }}"
           register: rabbitmq_version_new
           changed_when: false
-          failed_when: false
+          failed_when: rabbitmq_version_new.rc != 0
           check_mode: false
 
-        # As an example, when the new RabbitMQ version is 3.13.6:
-        # new_major_version = 3
-        # new_minor_version = 13
-        # new_version = 3.13
-        # And if the current RabbitMQ version is 3.11.28:
-        # upgrade_version = 3.12
-        - name: Check if running RabbitMQ is at most one version behind
+        - name: Validate RabbitMQ version compatibility
           vars:
-            current_version_major: "{{ rabbitmq_version_current.stdout | regex_search('^[0-9]+') }}"
-            current_version_minor: "{{ rabbitmq_version_current.stdout | regex_search('(?<=.)[^.].') }}"
-            current_version: "{{ rabbitmq_version_current.stdout | regex_replace('.[^.]+$', '') }}"
-            new_version_major: "{{ rabbitmq_version_new.stdout | regex_search('^[0-9]+') }}"
-            new_version_minor: "{{ rabbitmq_version_new.stdout | regex_search('(?<=.)[^.].') }}"
-            new_version: "{{ rabbitmq_version_new.stdout | regex_replace('.[^.]+$', '') }}"
-            # Note: 3.13 is the last release before 4.0.
-            upgrade_version: "{{ '4.0 or 4.1' if current_version == '3.13' else current_version_major + '.' + (current_version_minor | int + 1) | string }}"
-          assert:
-            that: (current_version_major == new_version_major and
-                  new_version_minor | int - current_version_minor | int <= 1) or
-                  (new_version | float == 4.0 and current_version | float == 3.13) or
-                  (new_version | float == 4.1 and current_version | float == 3.13)
-            fail_msg: >
-              Looks like you're trying to run a skip-release upgrade!
-              RabbitMQ must be at most one version behind the target release version ({{ rabbitmq_version_new.stdout | trim }}) to run this upgrade.
-              You are running {{ rabbitmq_version_current.stdout }}.
-              Please first upgrade to {{ upgrade_version }} with the command ``kolla-ansible rabbitmq-upgrade {{ upgrade_version }}``.
-              See these docs for more details: https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#slurp
+            current_version_raw: "{{ rabbitmq_version_current.stdout | trim }}"
+            new_version_raw: "{{ rabbitmq_version_new.stdout | trim }}"
 
-        - name: Catch when RabbitMQ is being downgraded
+            # Extract X.Y (major.minor) substring then split to ints
+            _current_xy: '{{ (current_version_raw | regex_findall("([0-9]+\.[0-9]+)") | default(["0.0"])) | first }}'
+            _new_xy: '{{ (new_version_raw | regex_findall("([0-9]+\.[0-9]+)") | default(["0.0"])) | first }}'
+            current_major: "{{ (_current_xy.split('.')[0]) | int }}"
+            current_minor: "{{ (_current_xy.split('.')[1]) | int }}"
+            new_major: "{{ (_new_xy.split('.')[0]) | int }}"
+            new_minor: "{{ (_new_xy.split('.')[1]) | int }}"
+
+            current_version: "{{ (current_major | string) ~ '.' ~ (current_minor | string) }}"
+            new_version: "{{ (new_major | string) ~ '.' ~ (new_minor | string) }}"
+
+            allowed_upgrades: "{{ rabbitmq_allowed_upgrades | default({}) }}"
+            _default_next_minor_version: "{{ (current_major | string) ~ '.' ~ ((current_minor + 1) | string) }}"
+
+            # Always allow a +1 minor jump AND also allow any target version explicitly listed in rabbitmq_allowed_upgrades.
+            valid_next_versions: >-
+              {{
+                allowed_upgrades.get(
+                  current_version,
+                  [ _default_next_minor_version ]
+                )
+                | map('string')
+                | list
+              }}
+
+            is_minor_step: "{{ new_major == current_major and new_minor == (current_minor + 1) }}"
+            is_explicit_allowed: "{{ new_version in valid_next_versions }}"
+
           assert:
-            that: rabbitmq_version_current.stdout is version(rabbitmq_version_new.stdout | trim, 'le', version_type='semver')
+            that:
+              - new_version is defined
+              - current_version is defined
+              - (current_version == new_version)
+                or (is_minor_step | bool)
+                or (is_explicit_allowed | bool)
+            fail_msg: |
+              Invalid RabbitMQ upgrade path detected!
+              You are running version {{ current_version_raw }},
+              attempting to upgrade to {{ new_version_raw }}.
+
+              Supported upgrade path:
+                * +1 minor ({{ _default_next_minor_version }})
+                * Explicitly allowed: {{ valid_next_versions | join(', ') }}
+                * Same version (no upgrade)
+
+              Please upgrade step by step.
+              See: https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#slurp
+
+        - name: Detect downgrade attempt
+          vars:
+            current_version_raw: "{{ rabbitmq_version_current.stdout | trim }}"
+            new_version_raw: "{{ rabbitmq_version_new.stdout | trim }}"
+
+            # Extract X.Y (major.minor) substring then split to ints
+            _current_xy: '{{ (current_version_raw | regex_findall("([0-9]+\.[0-9]+)") | default(["0.0"])) | first }}'
+            _new_xy: '{{ (new_version_raw | regex_findall("([0-9]+\.[0-9]+)") | default(["0.0"])) | first }}'
+            current_major: "{{ (_current_xy.split('.')[0]) | int }}"
+            current_minor: "{{ (_current_xy.split('.')[1]) | int }}"
+            new_major: "{{ (_new_xy.split('.')[0]) | int }}"
+            new_minor: "{{ (_new_xy.split('.')[1]) | int }}"
+
+            current_version: "{{ (current_major | string) ~ '.' ~ (current_minor | string) }}"
+            new_version: "{{ (new_major | string) ~ '.' ~ (new_minor | string) }}"
+
+            is_downgrade: "{{ (new_major < current_major) or (new_major == current_major and new_minor < current_minor) }}"
+
+          assert:
+            that:
+              - new_version is defined
+              - current_version is defined
+              - not (is_downgrade | bool)
             fail_msg: >
-              Looks like you're about to downgrade RabbitMQ from version {{ rabbitmq_version_current.stdout }} to version {{ rabbitmq_version_new.stdout | trim }}.
-              If you're absolutely certain you want to do this, please skip the tag `rabbitmq-version-check`.
-              Otherwise, see these docs for how to pin the version of RabbitMQ:
-              https://docs.openstack.org/kolla-ansible/latest/reference/message-queues/rabbitmq.html#rabbitmq-versions
+              RabbitMQ downgrade detected!
+              Current: {{ current_version_raw }},
+              Target: {{ new_version_raw }}.
+              Downgrades are not supported. If you must, skip the tag `rabbitmq-version-check`.
+
+      when: container_facts.containers[service.container_name] is defined
