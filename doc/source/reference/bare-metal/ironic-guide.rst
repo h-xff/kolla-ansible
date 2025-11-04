@@ -72,6 +72,15 @@ interfaces or relays (if with netmask):
     - range: "192.168.6.100,192.168.6.110,255.255.255.0"
       routers: "192.168.6.1"
 
+If the inspection ramdisk (IPA) must access APIs via FQDNs, provide DNS servers
+through ``ironic_dnsmasq_dns``:
+
+.. code-block:: yaml
+
+   ironic_dnsmasq_dns:
+     - "192.168.5.10"
+     - "192.168.5.11"
+
 The default lease time for each range can be configured globally via
 ``ironic_dnsmasq_dhcp_default_lease_time`` variable or per range via
 ``lease_time`` parameter.
