@@ -34,10 +34,10 @@
     cell_proxy_project_services:
       nova-novncproxy:
         group: "{{ cell_proxy_group }}"
-        enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'novnc' }}"
+        enabled: "{{ 'novnc' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
         haproxy:
           nova_novncproxy:
-            enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'novnc' }}"
+            enabled: "{{ 'novnc' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
             mode: "http"
             external: false
             port: "{{ hostvars[groups[cell_proxy_group][0]]['nova_novncproxy_port'] }}"
@@ -45,7 +45,7 @@
             backend_http_extra:
               - "timeout tunnel 1h"
           nova_novncproxy_external:
-            enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'novnc' }}"
+            enabled: "{{ 'novnc' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
             mode: "http"
             external: true
             external_fqdn: "{{ hostvars[groups[cell_proxy_group][0]]['nova_novncproxy_fqdn'] }}"
@@ -71,10 +71,10 @@
     cell_proxy_project_services:
       nova-spicehtml5proxy:
         group: "{{ nova_cell_spicehtml5proxy_group }}"
-        enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'spice' }}"
+        enabled: "{{ 'spice' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
         haproxy:
           nova_spicehtml5proxy:
-            enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'spice' }}"
+            enabled: "{{ 'spice' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
             mode: "http"
             external: false
             port: "{{ hostvars[groups[cell_proxy_group][0]]['nova_spicehtml5proxy_port'] }}"
@@ -82,7 +82,7 @@
             backend_http_extra:
               - "timeout tunnel {{ haproxy_nova_spicehtml5_proxy_tunnel_timeout }}"
           nova_spicehtml5proxy_external:
-            enabled: "{{ hostvars[groups[cell_proxy_group][0]]['nova_console'] == 'spice' }}"
+            enabled: "{{ 'spice' in (hostvars[groups[cell_proxy_group][0]]['nova_console'].split(',') | map('trim') | list) }}"
             mode: "http"
             external: true
             external_fqdn: "{{ hostvars[groups[cell_proxy_group][0]]['nova_spicehtml5proxy_fqdn'] }}"
