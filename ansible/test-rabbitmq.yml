@@ -1,0 +1,42 @@
+---
+- name: Test rabbitmq version check locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    role_rabbitmq_groups: rabbitmq
+    ansible_delegate_to: localhost
+
+  pre_tasks:
+    - name: Mock current/new versions
+      set_fact:
+        rabbitmq_version_current:
+          stdout: "{{ mock_current | default('4.0.9') }}"
+          rc: 0
+        rabbitmq_version_new:
+          stdout: "{{ mock_new | default('4.2.1') }}"
+          rc: 0
+
+    - name: Mock container_facts
+      set_fact:
+        container_facts:
+          containers:
+            rabbitmq:
+              name: "rabbitmq"
+
+    - name: Inject required vars
+      set_fact:
+        kolla_container_engine: "docker"
+        service:
+          container_name: "rabbitmq"
+        rabbitmq_services:
+          rabbitmq:
+            image: "rabbitmq:4.2"
+        rabbitmq_default_volumes: []
+        rabbitmq_extra_volumes: []
+        docker_common_options: {}
+        config_strategy: "COPY_ALWAYS"
+
+  tasks:
+    - name: Run version check task
+      include_tasks: "./roles/rabbitmq/tasks/version-check.yml"
