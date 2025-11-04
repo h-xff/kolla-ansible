@@ -16,6 +16,24 @@
       "message": "Nova only supports enabling one type of graphical console at a time -- see https://docs.openstack.org/nova/2025.2/admin/remote-console-access.html for documentation on this. This is because, for the libvirt driver at least, only one graphical console type is able to be rendered into the libvirt domain XML which actually implements the console for the VM.\n\nWhat drives this change? Is there a relevant spec or equivalent I can read to get some background?",
       "revId": "c85b90689935c128c073c9b11169cfd1cf911e7a",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7646d9e_d4150b14",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 27339
+      },
+      "writtenOn": "2025-11-04T21:39:38Z",
+      "side": 1,
+      "message": "The restriction applies only to the libvirt domain XML, not to Nova’s capability as a whole. Nova can be configured to support multiple console types (VNC, SPICE, serial, RDP) simultaneously, and it dynamically uses whichever is enabled for a given instance.\n\nWhat the documentation refers to is that only one graphical console type can be attached to a single libvirt domain at runtime, not that Nova globally supports only one.\n\nYou can confirm this from the Nova code and configuration options — multiple console proxies can run side by side. The limitation is purely a libvirt domain XML detail, not an architectural limitation of Nova itself.\n\nFor example, specifically in our case, we used to use the graphics video_model\u003dqxl and the SPICE console... but with the new libvirt versions, SPICE will no longer work. So we’re enabling VNC instead. However, for some time we need to support both — Horizon will decide on its own which console to display based on the API. Also migrating to virtio.\n\nStill, this is valid configuration.\n\nMarking as resolved, please, consider -1",
+      "parentUuid": "8793931b_7093f147",
+      "revId": "c85b90689935c128c073c9b11169cfd1cf911e7a",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
