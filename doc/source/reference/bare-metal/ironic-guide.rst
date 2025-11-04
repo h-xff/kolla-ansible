@@ -76,6 +76,15 @@ The default lease time for each range can be configured globally via
 ``ironic_dnsmasq_dhcp_default_lease_time`` variable or per range via
 ``lease_time`` parameter.
 
+If the inspection ramdisk (IPA) must access APIs via FQDNs, provide DNS servers
+through ``ironic_dnsmasq_dns``:
+
+.. code-block:: yaml
+
+   ironic_dnsmasq_dns:
+     - "192.168.5.10"
+     - "192.168.5.11"
+
 In the same file, specify the PXE bootloader file for Ironic inspection. The
 file is relative to the ``/var/lib/ironic/tftpboot`` directory. The default is
 ``pxelinux.0``, and should be correct for x86 systems. Other platforms may
