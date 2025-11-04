@@ -42,38 +42,46 @@ vendordata_jsonfile_path = /etc/nova/vendordata.json
 [conductor]
 workers = {{ nova_cell_conductor_workers }}
 
-{% if nova_console == 'novnc' %}
+{% if service_name in ['nova-compute', 'nova-compute-ironic', 'nova-novncproxy', 'nova-spicehtml5proxy'] %}
+{% if 'novnc' in (nova_console.split(',') | map('trim') | list) or 'spice' in (nova_console.split(',') | map('trim') | list) %}
+{% if service_name != 'nova-spicehtml5proxy' %}
 [vnc]
-{% if service_name == "nova-compute-ironic" %}
-enabled = false
-{% else %}
+enabled = {{ 'false' if service_name == 'nova-compute-ironic' else ('true' if 'novnc' in (nova_console.split(',') | map('trim') | list) else 'false') }}
+{% if 'novnc' in (nova_console.split(',') | map('trim') | list) %}
+{% if inventory_hostname in groups[nova_cell_compute_group] %}
+server_listen = {{ api_interface_address }}
+server_proxyclient_address = {{ api_interface_address }}
+novncproxy_base_url = {{ nova_novncproxy_fqdn | kolla_url(public_protocol, nova_novncproxy_public_port, '/vnc_lite.html') }}
+{% elif service_name == 'nova-novncproxy' %}
 novncproxy_host = {{ api_interface_address }}
 novncproxy_port = {{ nova_novncproxy_listen_port }}
-server_listen = {{ api_interface_address }}
-server_proxyclient_address = {{ api_interface_address }}
-{% if inventory_hostname in groups[nova_cell_compute_group] %}
-novncproxy_base_url = {{ nova_novncproxy_fqdn | kolla_url(public_protocol,  nova_novncproxy_public_port, '/vnc_lite.html') }}
 {% endif %}
 {% endif %}
-{% elif nova_console == 'spice' %}
-[vnc]
-# We have to turn off vnc to use spice
-enabled = false
+{% endif %}
+
+{% if service_name != 'nova-novncproxy' %}
 [spice]
-enabled = true
+enabled = {{ 'false' if service_name == 'nova-compute-ironic' else ('true' if 'spice' in (nova_console.split(',') | map('trim') | list) else 'false') }}
+{% if 'spice' in (nova_console.split(',') | map('trim') | list) %}
+{% if inventory_hostname in groups[nova_cell_compute_group] %}
 server_listen = {{ api_interface_address }}
 server_proxyclient_address = {{ api_interface_address }}
-{% if inventory_hostname in groups[nova_cell_compute_group] %}
 html5proxy_base_url = {{ nova_spicehtml5proxy_fqdn | kolla_url(public_protocol, nova_spicehtml5proxy_public_port, '/spice_auto.html') }}
-{% endif %}
+{% elif service_name == 'nova-spicehtml5proxy' %}
 html5proxy_host = {{ api_interface_address }}
 html5proxy_port = {{ nova_spicehtml5proxy_listen_port }}
-{% elif nova_console == 'none' %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% else %}
 [vnc]
 enabled = false
+
 [spice]
 enabled = false
 {% endif %}
+{% endif %}
+
 {% if enable_nova_serialconsole_proxy | bool %}
 [serial_console]
 enabled = true

@@ -575,7 +575,7 @@
     state: stopped
   when:
     - enable_nova | bool
-    - nova_console == 'novnc'
+    - "'novnc' in (nova_console.split(',') | map('trim') | list)"
     - inventory_hostname in groups['loadbalancer']
     - haproxy_stat.find('nova_novncproxy') == -1
     - haproxy_vip_prechecks
@@ -603,7 +603,7 @@
     state: stopped
   when:
     - enable_nova | bool
-    - nova_console == 'spice'
+    - "'spice' in (nova_console.split(',') | map('trim') | list)"
     - inventory_hostname in groups['loadbalancer']
     - haproxy_stat.find('nova_spicehtml5proxy') == -1
     - haproxy_vip_prechecks
