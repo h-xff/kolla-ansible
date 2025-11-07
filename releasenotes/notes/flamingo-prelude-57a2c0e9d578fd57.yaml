@@ -1,0 +1,29 @@
+---
+prelude: |
+  The Kolla Ansible ``21.0.0`` (Flamingo) release focuses on tightening
+  operations for the control plane, database layer, and observability stack
+  while following upstream service retirements. Highlights include:
+
+  * Database services now use ProxySQL by default with MariaDB adopting the
+    upstream ``healthcheck.sh`` script, TLS enabled for every service-side
+    connection, and Valkey + Sentinel replacing Redis. The legacy
+    HAProxy/``clustercheck`` path and containers have been removed.
+  * Logging and monitoring were overhauled: ``fluentd`` moved into its own role
+    and sends logs directly to ``OpenSearch`` nodes, Prometheus node exporters
+    run from a dedicated role, and OpenSearch Dashboards connects to the data
+    nodes without an intermediate HAProxy hop.
+  * Control-plane services now default to wrapper containers and uWSGI. Neutron
+    matches the upstream layout (new maintenance/RPC workers plus wrappers for
+    OVN metadata agents), ``nova-metadata`` has its own container, ``Horizon``
+    uses port ``8080`` when behind HAProxy, and chunked input + uWSGI providers
+    are enabled broadly across services.
+  * Tooling and reliability improvements: the supported ``ansible`` window is
+    11–12, host bootstrap tasks moved into ``ansible-collection-kolla``, CA
+    bundle trust paths were aligned on Enterprise Linux hosts, Keystone’s
+    mod_oidc flow gained templated error pages, and several HA fixes landed
+    when LetsEncrypt is disabled, Horizon memcached resilience, RabbitMQ
+    single-node upgrades, and ProxySQL routing improvements).
+  * Optional services expanded to include ``ironic-pxe-filter``, while obsolete
+    components such as ``ironic-inspector``, ``Venus``, VMware drivers,
+    HAProxy-based MariaDB clustercheck, and the legacy iptables backend were
+    removed in line with upstream support.
