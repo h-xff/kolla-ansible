@@ -208,10 +208,21 @@ nova_cell_dynamic_users: |
 
 nova_cell_dynamic_rules: |
   {% set result = [] %}
+  {% set added = [] %}
   {% for host in groups['nova-conductor'] %}
     {% if hostvars[host]['nova_cell_name'] is defined and hostvars[host]['nova_cell_database_shard_id'] is defined %}
-      {% set _ = result.append({'schema': 'nova_' ~ hostvars[host]['nova_cell_name'], 'shard_id': hostvars[host]['nova_cell_database_shard_id']}) %}
-      {% set _ = result.append({'user': 'nova_' ~ hostvars[host]['nova_cell_name'], 'shard_id': hostvars[host]['nova_cell_database_shard_id']}) %}
+      {% set name = 'nova_' ~ hostvars[host]['nova_cell_name'] %}
+      {% if name not in added %}
+        {% set _ = result.append({'schema': name, 'shard_id': hostvars[host]['nova_cell_database_shard_id']}) %}
+        {% set _ = result.append({'user': name, 'shard_id': hostvars[host]['nova_cell_database_shard_id']}) %}
+        {% set _ = added.append(name) %}
+      {% endif %}
+    {% elif hostvars[host]['nova_cell_name'] is not defined and added | select('match', '^nova$') | list | length == 0 %}
+      {% set name = 'nova' %}
+      {% if name not in added %}
+        {% set _ = result.append({'schema': name, 'shard_id': hostvars[host]['nova_database_shard_id']}) %}
+        {% set _ = added.append(name) %}
+      {% endif %}
     {% endif %}
   {% endfor %}
   {{ result }}
