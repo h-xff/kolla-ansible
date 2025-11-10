@@ -1,0 +1,63 @@
+---
+- block:
+    - name: Build match regex pattern
+      set_fact:
+        match_pattern: >-
+          {{
+            (swift_devices_match_mode == 'strict') | ternary(
+              '^' ~ swift_devices_name ~ '$',
+              (swift_devices_match_mode == 'prefix') | ternary(
+                '^' ~ swift_devices_name ~ '[\\w\\d\\-_]*',
+                'ERROR: define swift_devices_match_mode as "strict" or "prefix"'
+              )
+            )
+          }}
+
+    - name: Get block device info with lsblk
+      command: lsblk -P -o PATH,TYPE,PARTLABEL,LABEL,UUID
+      register: lsblk_output
+      changed_when: false
+
+    - name: Initialize parsed lsblk list
+      set_fact:
+        lsblk_devices: []
+
+    - name: Convert each lsblk line to a dict
+      set_fact:
+        lsblk_devices: "{{ lsblk_devices + [dict(item | regex_findall('([A-Z]+)="([^"]*)"'))] }}"
+      loop: "{{ lsblk_output.stdout_lines }}"
+      loop_control:
+        label: "{{ item }}"
+
+    - name: Filter swift disks using PARTLABEL (part) or LABEL (disk)
+      set_fact:
+        swift_disks: >-
+          {{
+            (
+              lsblk_devices
+              | selectattr('TYPE', 'equalto', 'part')
+              | selectattr('PARTLABEL', 'search', match_pattern)
+              | list
+            )
+            +
+            (
+              lsblk_devices
+              | selectattr('TYPE', 'equalto', 'disk')
+              | selectattr('LABEL', 'search', match_pattern)
+              | list
+            )
+          }}
+
+    - name: Mounting Swift disks
+      become: true
+      mount:
+        src: "UUID={{ item.UUID }}"
+        fstype: xfs
+        opts: "noatime,nodiratime"
+        state: mounted
+        name: "{{ swift_devices_mount_point }}/{{ item.LABEL }}"
+      with_items: "{{ swift_disks }}"
+
+  when: inventory_hostname in groups['swift-account-server'] or
+    inventory_hostname in groups['swift-container-server'] or
+    inventory_hostname in groups['swift-object-server']
