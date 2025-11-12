@@ -50,7 +50,7 @@ zun_services:
     group: zun-compute
     enabled: true
     image: "{{ zun_compute_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ zun_compute_default_volumes + zun_compute_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ zun_compute_dimensions }}"
     healthcheck: "{{ zun_compute_healthcheck }}"
@@ -59,7 +59,7 @@ zun_services:
     group: zun-cni-daemon
     enabled: true
     image: "{{ zun_cni_daemon_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ zun_cni_daemon_default_volumes + zun_cni_daemon_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ zun_cni_daemon_dimensions }}"
     healthcheck: "{{ zun_cni_daemon_healthcheck }}"
@@ -94,7 +94,6 @@ zun_database_shard:
     - user: "{{ zun_database_user }}"
       shard_id: "{{ zun_database_shard_id }}"
 
-
 ####################
 ## Docker
 ####################
@@ -115,7 +114,6 @@ zun_compute_image_full: "{{ zun_compute_image }}:{{ zun_compute_tag }}"
 zun_cni_daemon_image: "{{ docker_image_url }}zun-cni-daemon"
 zun_cni_daemon_tag: "{{ zun_tag }}"
 zun_cni_daemon_image_full: "{{ zun_cni_daemon_image }}:{{ zun_cni_daemon_tag }}"
-
 
 zun_api_dimensions: "{{ default_container_dimensions }}"
 zun_wsproxy_dimensions: "{{ default_container_dimensions }}"
@@ -246,8 +244,8 @@ zun_ks_services:
     type: "container"
     description: "Container Service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ zun_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ zun_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ zun_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ zun_public_endpoint }}" }
 
 zun_ks_users:
   - project: "service"
