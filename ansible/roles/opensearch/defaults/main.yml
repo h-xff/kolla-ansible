@@ -52,13 +52,12 @@ opensearch_services:
         backend_http_extra:
           - "option httpchk  GET /api/status"
 
-
 ####################
 # Opensearch
 ####################
 
 # Register Opensearch internal endpoint in the Keystone service catalogue
-opensearch_enable_keystone_registration: False
+opensearch_enable_keystone_registration: false
 
 opensearch_cluster_name: "kolla_logging"
 opensearch_heap_size: "1g"
@@ -122,7 +121,7 @@ opensearch_ks_services:
     type: "log-storage"
     description: "Opensearch"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ opensearch_internal_endpoint }}'}
+      - { "interface": "internal", "url": "{{ opensearch_internal_endpoint }}" }
 
 #######################
 # OpenSearch Dashboards
@@ -162,7 +161,9 @@ opensearch_dashboards_enable_healthchecks: "{{ enable_container_healthchecks }}"
 opensearch_dashboards_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 opensearch_dashboards_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 opensearch_dashboards_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-opensearch_dashboards_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ opensearch_dashboards_port }}"]
+opensearch_dashboards_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ opensearch_dashboards_port }}"
 opensearch_dashboards_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 opensearch_dashboards_healthcheck:
   interval: "{{ opensearch_dashboards_healthcheck_interval }}"
