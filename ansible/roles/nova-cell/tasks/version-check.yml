@@ -65,8 +65,7 @@
         - item.containers[service.container_name] is defined
         - item.containers[service.container_name].State.Running
         - (hostvars[groups[service.group] | first].service_image_info.images | default([]) | length) > 0
-        - item.containers[service.container_name].Image
-          != hostvars[groups[service.group] | first].service_image_info.images[0].Id
+        - item.containers[service.container_name].Image != hostvars[groups[service.group] | first].service_image_info.images[0].Id
 
     - name: Check that the new Libvirt version is >= current
       vars:
