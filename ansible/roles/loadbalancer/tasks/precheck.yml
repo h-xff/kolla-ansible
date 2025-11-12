@@ -229,7 +229,7 @@
 
 - name: Getting haproxy stat
   become: true
-  shell: echo "show stat" | {{ kolla_container_engine }} exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio  # noqa risky-shell-pipe
+  shell: echo "show stat" | {{ kolla_container_engine }} exec -i haproxy socat unix-connect:/var/lib/kolla/haproxy/haproxy.sock stdio # noqa risky-shell-pipe
   register: haproxy_stat_shell
   changed_when: false
   check_mode: false
@@ -729,7 +729,7 @@
   when:
     - enable_external_api_firewalld | bool
   block:
-    - name: Check if firewalld is running  # noqa command-instead-of-module
+    - name: Check if firewalld is running # noqa command-instead-of-module
       become: true
       command:
         cmd: "systemctl is-active firewalld"
