@@ -40,7 +40,6 @@ ceph_rgw_haproxy_members: >-
   {{ members }}
 ceph_rgw_haproxy_healthcheck: "check inter 2000 rise 2 fall 5"
 
-
 ####################
 # OpenStack
 ####################
@@ -58,7 +57,8 @@ ceph_rgw_swift_compatibility: false
 # RadosGW.
 ceph_rgw_swift_account_in_url: false
 
-ceph_rgw_endpoint_path: "{{ '/' if ceph_rgw_swift_compatibility | bool else '/swift/' }}v1{% if ceph_rgw_swift_account_in_url | bool %}/AUTH_%(project_id)s{% endif %}"
+ceph_rgw_endpoint_path: "{{ '/' if ceph_rgw_swift_compatibility | bool else '/swift/' }}v1{% if ceph_rgw_swift_account_in_url | bool %}/AUTH_%(project_id)s{% endif
+  %}"
 
 ceph_rgw_internal_endpoint: "{{ ceph_rgw_internal_base_endpoint + ceph_rgw_endpoint_path }}"
 ceph_rgw_public_endpoint: "{{ ceph_rgw_public_base_endpoint + ceph_rgw_endpoint_path }}"
@@ -66,7 +66,6 @@ ceph_rgw_public_endpoint: "{{ ceph_rgw_public_base_endpoint + ceph_rgw_endpoint_
 ceph_rgw_keystone_user: "ceph_rgw"
 
 openstack_ceph_rgw_auth: "{{ openstack_auth }}"
-
 
 ####################
 # Keystone
@@ -76,8 +75,8 @@ ceph_rgw_ks_services:
     type: "object-store"
     description: "Openstack Object Storage"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ ceph_rgw_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ ceph_rgw_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ ceph_rgw_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ ceph_rgw_public_endpoint }}" }
 
 ceph_rgw_ks_users:
   - project: "service"
