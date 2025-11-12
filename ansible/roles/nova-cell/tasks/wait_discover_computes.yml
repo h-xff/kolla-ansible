@@ -49,11 +49,7 @@
         # since these could have been explicitly disabled by the operator. While we
         # could exclude services that are down, the nova-manage cell_v2
         # discover_hosts does not do this so let's not block on it here.
-        - (nova_compute_services.stdout |
-           from_json |
-           map(attribute='Host') |
-           list)
-          is superset(expected_compute_service_hosts)
+        - (nova_compute_services.stdout | from_json | map(attribute='Host') | list) is superset(expected_compute_service_hosts)
       # Execute on one compute per cell, and delegate to a cell conductor.
       when: inventory_hostname == all_computes_in_batch[0]
       delegate_to: "{{ groups[nova_cell_conductor_group][0] }}"

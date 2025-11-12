@@ -4,8 +4,8 @@ nova_services:
     container_name: "nova_api"
     group: "nova-api"
     image: "{{ nova_api_image_full }}"
-    enabled: True
-    privileged: True
+    enabled: true
+    privileged: true
     volumes: "{{ nova_api_default_volumes + nova_api_extra_volumes }}"
     dimensions: "{{ nova_api_dimensions }}"
     healthcheck: "{{ nova_api_healthcheck }}"
@@ -34,7 +34,7 @@ nova_services:
     container_name: "nova_metadata"
     group: "nova-metadata"
     image: "{{ nova_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ nova_metadata_default_volumes + nova_metadata_extra_volumes }}"
     dimensions: "{{ nova_metadata_dimensions }}"
     healthcheck: "{{ nova_metadata_healthcheck }}"
@@ -63,7 +63,7 @@ nova_services:
     container_name: "nova_scheduler"
     group: "nova-scheduler"
     image: "{{ nova_scheduler_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ nova_scheduler_default_volumes + nova_scheduler_extra_volumes }}"
     dimensions: "{{ nova_scheduler_dimensions }}"
     healthcheck: "{{ nova_scheduler_healthcheck }}"
@@ -105,7 +105,6 @@ nova_database_shard:
     - user: "{{ nova_api_database_user }}"
       shard_id: "{{ nova_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -132,7 +131,10 @@ nova_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_api_listen_port }} "]
+nova_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_api_listen_port
+    }} "
 nova_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_api_healthcheck:
   interval: "{{ nova_api_healthcheck_interval }}"
@@ -145,7 +147,10 @@ nova_metadata_enable_healthchecks: "{{ enable_container_healthchecks }}"
 nova_metadata_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 nova_metadata_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 nova_metadata_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_metadata_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port }} "]
+nova_metadata_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if nova_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_metadata_listen_port
+    }} "
 nova_metadata_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 nova_metadata_healthcheck:
   interval: "{{ nova_metadata_healthcheck_interval }}"
@@ -224,7 +229,6 @@ nova_super_conductor_extra_volumes: "{{ nova_extra_volumes }}"
 # Used by bootstrapping containers.
 nova_api_bootstrap_extra_volumes: "{{ nova_extra_volumes }}"
 
-
 ####################
 # OpenStack
 ####################
@@ -259,15 +263,15 @@ nova_ks_services:
     type: "compute_legacy"
     description: "OpenStack Compute Service (Legacy 2.0)"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ nova_legacy_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ nova_legacy_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ nova_legacy_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ nova_legacy_public_endpoint }}" }
     enabled: "{{ nova_enable_nova_legacy_service | bool }}"
   - name: "nova"
     type: "compute"
     description: "OpenStack Compute Service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ nova_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ nova_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ nova_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ nova_public_endpoint }}" }
 
 nova_ks_users:
   - project: "service"
