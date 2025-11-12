@@ -79,7 +79,6 @@ horizon_keystone_domain_choices:
   Default: default
 
 horizon_custom_themes: []
-
 ####################
 # Database
 ####################
@@ -103,7 +102,6 @@ horizon_database_shard:
     - user: "{{ horizon_database_user }}"
       shard_id: "{{ horizon_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -117,7 +115,10 @@ horizon_enable_healthchecks: "{{ enable_container_healthchecks }}"
 horizon_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 horizon_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 horizon_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-horizon_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ horizon_listen_port }}"]
+horizon_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if horizon_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ horizon_listen_port
+    }}"
 horizon_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 horizon_healthcheck:
   interval: "{{ horizon_healthcheck_interval }}"
@@ -141,13 +142,11 @@ horizon_extra_volumes: "{{ default_extra_volumes }}"
 horizon_logging_debug: "{{ openstack_logging_debug }}"
 horizon_keystone_url: "{{ keystone_public_url if horizon_use_keystone_public_url | bool else keystone_internal_url }}"
 
-
 ####################
 # Apache
 ####################
 horizon_wsgi_processes: "{{ openstack_service_workers }}"
 horizon_wsgi_threads: 1
-
 
 ####################
 # Kolla
@@ -162,7 +161,7 @@ horizon_source_version: "{{ kolla_source_version }}"
 # In some cases, such as when using OIDC, horizon will need to be configured with Keystone's public URL.
 # Therefore, instead of overriding the whole "horizon_keystone_url", this change allows an easier integration because
 # the Keystone public URL is already defined with variable "keystone_public_url".
-horizon_use_keystone_public_url: False
+horizon_use_keystone_public_url: false
 
 ###################
 # Copy certificates
