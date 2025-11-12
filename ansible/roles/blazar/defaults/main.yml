@@ -41,7 +41,6 @@ blazar_services:
     dimensions: "{{ blazar_manager_dimensions }}"
     healthcheck: "{{ blazar_manager_healthcheck }}"
 
-
 ####################
 # Blazar
 ####################
@@ -76,7 +75,6 @@ blazar_database_shard:
       shard_id: "{{ blazar_database_shard_id }}"
     - user: "{{ blazar_database_user }}"
       shard_id: "{{ blazar_database_shard_id }}"
-
 
 ####################
 # Docker
@@ -121,7 +119,6 @@ blazar_manager_healthcheck:
   test: "{% if blazar_manager_enable_healthchecks | bool %}{{ blazar_manager_healthcheck_test }}{% else %}NONE{% endif %}"
   timeout: "{{ blazar_manager_healthcheck_timeout }}"
 
-
 blazar_api_default_volumes:
   - "{{ node_config_directory }}/blazar-api/:{{ container_config_directory }}/:ro"
   - "/etc/localtime:/etc/localtime:ro"
@@ -153,7 +150,6 @@ blazar_keystone_user: "blazar"
 
 openstack_blazar_auth: "{{ openstack_auth }}"
 
-
 #####################
 ## Kolla
 #####################
@@ -161,7 +157,6 @@ blazar_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 blazar_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 blazar_dev_mode: "{{ kolla_dev_mode }}"
 blazar_source_version: "{{ kolla_source_version }}"
-
 
 ####################
 # Notifications
@@ -180,8 +175,8 @@ blazar_ks_services:
     type: "reservation"
     description: "OpenStack Reservation Service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ blazar_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ blazar_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ blazar_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ blazar_public_endpoint }}" }
 
 blazar_ks_users:
   - project: "service"
