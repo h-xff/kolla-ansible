@@ -70,11 +70,13 @@
              list }}
         # 'Host' field of failed compute services.
         failed_compute_service_hosts: >-
-          {{ expected_compute_service_hosts | difference(nova_compute_service_hosts) | list }}
+          {{ expected_compute_service_hosts |
+             difference(nova_compute_service_hosts) |
+             list }}
         # Whether any compute services failed on this host.
         any_failed_services: >-
-          {{ ansible_facts.nodename in failed_compute_service_hosts or
-             (ansible_facts.hostname ~ "-ironic") in failed_compute_service_hosts }}
+          {{ failed_compute_service_hosts | search(ansible_facts.nodename) or
+             failed_compute_service_hosts | search(ansible_facts.hostname ~ '-ironic') }}
       fail:
         msg: >-
           The Nova compute service failed to register itself on the following
