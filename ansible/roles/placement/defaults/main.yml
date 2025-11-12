@@ -4,7 +4,7 @@ placement_services:
     container_name: "placement_api"
     group: "placement-api"
     image: "{{ placement_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ placement_api_default_volumes + placement_api_extra_volumes }}"
     dimensions: "{{ placement_api_dimensions }}"
     healthcheck: "{{ placement_api_healthcheck }}"
@@ -60,7 +60,6 @@ placement_database_shard:
     - user: "{{ placement_database_user }}"
       shard_id: "{{ placement_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -76,7 +75,10 @@ placement_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 placement_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 placement_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 placement_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-placement_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port }}"]
+placement_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port
+    }}"
 placement_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 placement_api_healthcheck:
   interval: "{{ placement_api_healthcheck_interval }}"
@@ -112,7 +114,6 @@ placement_notification_topics:
 
 placement_enabled_notification_topics: "{{ placement_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
-
 ####################
 # Kolla
 ####################
@@ -137,8 +138,8 @@ placement_ks_services:
     type: "placement"
     description: "Placement Service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ placement_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ placement_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ placement_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ placement_public_endpoint }}" }
 
 placement_ks_users:
   - project: "service"
