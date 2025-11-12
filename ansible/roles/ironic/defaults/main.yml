@@ -34,7 +34,7 @@ ironic_services:
     group: ironic-conductor
     enabled: true
     image: "{{ ironic_conductor_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ ironic_conductor_default_volumes + ironic_conductor_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ ironic_conductor_dimensions }}"
     healthcheck: "{{ ironic_conductor_healthcheck }}"
@@ -158,7 +158,10 @@ ironic_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 ironic_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 ironic_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 ironic_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-ironic_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if ironic_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ ironic_api_listen_port }}"]
+ironic_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if ironic_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ ironic_api_listen_port
+    }}"
 ironic_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 ironic_api_healthcheck:
   interval: "{{ ironic_api_healthcheck_interval }}"
@@ -184,7 +187,9 @@ ironic_http_enable_healthchecks: "{{ enable_container_healthchecks }}"
 ironic_http_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 ironic_http_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 ironic_http_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-ironic_http_healthcheck_test: ["CMD-SHELL", "healthcheck_listen {% if kolla_base_distro in ['debian', 'ubuntu'] %}apache2{% else %}httpd{% endif %} {{ ironic_http_port }}"]
+ironic_http_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_listen {% if kolla_base_distro in ['debian', 'ubuntu'] %}apache2{% else %}httpd{% endif %} {{ ironic_http_port }}"
 ironic_http_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 ironic_http_healthcheck:
   interval: "{{ ironic_http_healthcheck_interval }}"
@@ -285,7 +290,6 @@ ironic_prometheus_exporter_data_dir: "/var/lib/ironic-prometheus-exporter/data"
 ironic_prometheus_exporter_sensor_data_interval: 30
 ironic_prometheus_exporter_sensor_data_undeployed_nodes: "true"
 
-
 ####################
 ## Kolla
 #####################
@@ -294,7 +298,6 @@ ironic_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 ironic_dev_mode: "{{ kolla_dev_mode }}"
 ironic_source_version: "{{ kolla_source_version }}"
 ironic_agent_files_directory: "{{ node_custom_config }}"
-
 
 ####################
 # Notifications
@@ -314,9 +317,9 @@ ironic_ks_services:
     type: "baremetal"
     description: "Ironic baremetal provisioning service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ ironic_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ ironic_public_endpoint }}'}
-# TODO(mnasiadka): Remove in Gazpacho/2026.1
+      - { "interface": "internal", "url": "{{ ironic_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ ironic_public_endpoint }}" }
+  # TODO(mnasiadka): Remove in Gazpacho/2026.1
   - name: "ironic-inspector"
     type: "baremetal-introspection"
     description: "Ironic Inspector baremetal introspection service"
@@ -328,7 +331,7 @@ ironic_ks_users:
     user: "{{ ironic_keystone_user }}"
     password: "{{ ironic_keystone_password }}"
     role: "admin"
-# TODO(mnasiadka): Remove in Gazpacho/2026.1
+  # TODO(mnasiadka): Remove in Gazpacho/2026.1
   - project: "service"
     user: "{{ ironic_inspector_keystone_user | default('ironic-inspector') }}"
     role: "admin"
