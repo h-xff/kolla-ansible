@@ -105,7 +105,6 @@ designate_database_shard:
     - user: "{{ designate_database_user }}"
       shard_id: "{{ designate_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -151,7 +150,9 @@ designate_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 designate_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 designate_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 designate_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-designate_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}"]
+designate_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ designate_api_listen_port }}"
 designate_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 designate_api_healthcheck:
   interval: "{{ designate_api_healthcheck_interval }}"
@@ -341,7 +342,6 @@ designate_infoblox_auth_password: ""
 designate_infoblox_multi_tenant: "false"
 designate_infoblox_ns_group: ""
 
-
 ####################
 # Notifications
 ####################
@@ -359,8 +359,8 @@ designate_ks_services:
     type: "dns"
     description: "Designate DNS Service"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ designate_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ designate_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ designate_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ designate_public_endpoint }}" }
 
 designate_ks_users:
   - project: "service"
