@@ -4,7 +4,7 @@ manila_services:
     container_name: "manila_api"
     group: "manila-api"
     image: "{{ manila_api_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ manila_api_default_volumes + manila_api_extra_volumes }}"
     dimensions: "{{ manila_api_dimensions }}"
     healthcheck: "{{ manila_api_healthcheck }}"
@@ -30,7 +30,7 @@ manila_services:
     container_name: "manila_scheduler"
     group: "manila-scheduler"
     image: "{{ manila_scheduler_image_full }}"
-    enabled: True
+    enabled: true
     volumes: "{{ manila_scheduler_default_volumes + manila_scheduler_extra_volumes }}"
     dimensions: "{{ manila_scheduler_dimensions }}"
     healthcheck: "{{ manila_scheduler_healthcheck }}"
@@ -38,8 +38,8 @@ manila_services:
     container_name: "manila_share"
     group: "manila-share"
     image: "{{ manila_share_image_full }}"
-    enabled: True
-    privileged: True
+    enabled: true
+    privileged: true
     volumes: "{{ manila_share_default_volumes + manila_share_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ manila_share_dimensions }}"
     healthcheck: "{{ manila_share_healthcheck }}"
@@ -47,8 +47,8 @@ manila_services:
     container_name: "manila_data"
     group: "manila-data"
     image: "{{ manila_data_image_full }}"
-    enabled: True
-    privileged: True
+    enabled: true
+    privileged: true
     volumes: "{{ manila_data_default_volumes + manila_data_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ manila_data_dimensions }}"
     healthcheck: "{{ manila_data_healthcheck }}"
@@ -82,7 +82,6 @@ manila_database_shard:
       shard_id: "{{ manila_database_shard_id }}"
     - user: "{{ manila_database_user }}"
       shard_id: "{{ manila_database_shard_id }}"
-
 
 #####################
 ## Docker
@@ -246,7 +245,6 @@ manila_backends:
     protocols:
       - "NFS"
 
-
 manila_ceph_backends:
   - name: "cephfsnative1"
     share_name: "CEPHFS1"
@@ -264,8 +262,8 @@ manila_ceph_backends:
       - "NFS"
       - "CIFS"
 
-manila_enabled_backends: "{{ manila_backends | selectattr('enabled', 'equalto', true) | list + manila_ceph_backends | selectattr('enabled', 'equalto', true) | list }}"
-
+manila_enabled_backends: "{{ manila_backends | selectattr('enabled', 'equalto', true) | list + manila_ceph_backends | selectattr('enabled', 'equalto', true) | list
+  }}"
 
 ####################
 # Kolla
@@ -274,7 +272,6 @@ manila_git_repository: "{{ kolla_dev_repos_git }}/{{ project_name }}"
 manila_dev_repos_pull: "{{ kolla_dev_repos_pull }}"
 manila_dev_mode: "{{ kolla_dev_mode }}"
 manila_source_version: "{{ kolla_source_version }}"
-
 
 ####################
 # Notifications
@@ -285,7 +282,6 @@ manila_notification_topics:
 
 manila_enabled_notification_topics: "{{ manila_notification_topics | selectattr('enabled', 'equalto', true) | list }}"
 
-
 ####################
 # Keystone
 ####################
@@ -294,14 +290,14 @@ manila_ks_services:
     type: "share"
     description: "Openstack Shared Filesystems"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ manila_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ manila_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ manila_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ manila_public_endpoint }}" }
   - name: "manilav2"
     type: "sharev2"
     description: "Openstack Shared Filesystems"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ manila_v2_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ manila_v2_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ manila_v2_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ manila_v2_public_endpoint }}" }
 
 manila_ks_users:
   - project: "service"
@@ -309,12 +305,10 @@ manila_ks_users:
     password: "{{ manila_keystone_password }}"
     role: "admin"
 
-
 ####################
 # CephFS
 ####################
 manila_cephfs_filesystem_name: ""
-
 
 ####################
 # Glusterfs
