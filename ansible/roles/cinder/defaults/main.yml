@@ -42,7 +42,7 @@ cinder_services:
     group: cinder-volume
     enabled: true
     image: "{{ cinder_volume_image_full }}"
-    privileged: True
+    privileged: true
     ipc_mode: "host"
     tmpfs: "{{ cinder_volume_tmpfs }}"
     volumes: "{{ cinder_volume_default_volumes + cinder_volume_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
@@ -53,7 +53,7 @@ cinder_services:
     group: cinder-backup
     enabled: "{{ enable_cinder_backup | bool }}"
     image: "{{ cinder_backup_image_full }}"
-    privileged: True
+    privileged: true
     volumes: "{{ cinder_backup_default_volumes + cinder_backup_extra_volumes + lookup('vars', 'run_default_volumes_' + kolla_container_engine) }}"
     dimensions: "{{ cinder_backup_dimensions }}"
     healthcheck: "{{ cinder_backup_healthcheck }}"
@@ -88,7 +88,6 @@ cinder_database_shard:
     - user: "{{ cinder_database_user }}"
       shard_id: "{{ cinder_database_shard_id }}"
 
-
 ####################
 # Docker
 ####################
@@ -119,7 +118,10 @@ cinder_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
 cinder_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
 cinder_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
 cinder_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-cinder_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if cinder_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ cinder_api_listen_port }}"]
+cinder_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ 'https' if cinder_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ cinder_api_listen_port
+    }}"
 cinder_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
 cinder_api_healthcheck:
   interval: "{{ cinder_api_healthcheck_interval }}"
@@ -280,11 +282,13 @@ cinder_ceph_backends:
     enabled: "{{ cinder_backend_ceph | bool }}"
 
 cinder_backup_backend_ceph_name: "rbd-1"
-cinder_backup_ceph_backend: "{{ cinder_ceph_backends | selectattr('name', 'equalto', cinder_backup_backend_ceph_name) | list | first | combine({'pool': ceph_cinder_backup_pool_name, 'user': ceph_cinder_backup_user}) }}"
+cinder_backup_ceph_backend: "{{ cinder_ceph_backends | selectattr('name', 'equalto', cinder_backup_backend_ceph_name) | list | first | combine({'pool': ceph_cinder_backup_pool_name,
+  'user': ceph_cinder_backup_user}) }}"
 
-skip_cinder_backend_check: False
+skip_cinder_backend_check: false
 
-cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', true) | list + cinder_ceph_backends | selectattr('enabled', 'equalto', true) | list }}"
+cinder_enabled_backends: "{{ cinder_backends | selectattr('enabled', 'equalto', true) | list + cinder_ceph_backends | selectattr('enabled', 'equalto', true) | list
+  }}"
 
 ####################
 # Notification
@@ -300,8 +304,6 @@ cinder_enabled_notification_topics: "{{ cinder_notification_topics | selectattr(
 #########################
 quobyte_storage_host:
 quobyte_storage_volume:
-
-
 ################################
 # Pure FlashArray Storage Driver
 ################################
@@ -309,17 +311,15 @@ pure_iscsi_backend: "pure_iscsi_backend"
 pure_fc_backend: "pure_fc_backend"
 pure_api_token:
 pure_san_ip:
-
 ################################
 # Lightbits Storage Driver
 ###############################
 lightbits_nvme_tcp_backend_name: "lightbits_nvme_backend"
-lightos_skip_ssl_verify: False
+lightos_skip_ssl_verify: false
 lightos_api_port: 443
 lightos_default_num_replicas: 3
 lightos_api_address:
 lightos_jwt:
-
 ################################
 # Cinder Backup S3
 ################################
@@ -344,15 +344,15 @@ cinder_ks_services:
     type: "block-storage"
     description: "Openstack Block Storage"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ cinder_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ cinder_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ cinder_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ cinder_public_endpoint }}" }
   # TODO(mattcrees): switch to absent in G-cycle, remove in H
   - name: "cinderv3"
     type: "volumev3"
     description: "Openstack Block Storage (deprecated)"
     endpoints:
-      - {'interface': 'internal', 'url': '{{ cinder_v3_internal_endpoint }}'}
-      - {'interface': 'public', 'url': '{{ cinder_v3_public_endpoint }}'}
+      - { "interface": "internal", "url": "{{ cinder_v3_internal_endpoint }}" }
+      - { "interface": "public", "url": "{{ cinder_v3_public_endpoint }}" }
 
 cinder_ks_users:
   - project: "service"
