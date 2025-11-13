@@ -1,0 +1,42 @@
+---
+- name: Check Docker failures and unhealthies
+  when: kolla_container_engine == 'docker'
+  block:
+    - name: Gather host info
+      community.docker.docker_host_info:
+        containers: true
+        verbose_output: true
+      register: docker_host_info
+
+    - name: Gather container information
+      debug:
+        var: docker_host_info
+
+    - name: Assert that there are no created, paused, exited and unknown containers
+      debug:
+        var: docker_host_info
+
+    - name: Assert that there are no unhealthy containers
+      debug:
+        var: docker_host_info
+
+- name: Check Podman failures and unhealthies
+  when: kolla_container_engine == 'podman'
+  block:
+    - name: Gather info for all containers
+      containers.podman.podman_container_info:
+      register: podman_container_info
+
+    - name: Gather container information
+      debug:
+        var: podman_container_info
+
+    - name: Assert that there are no created, exited, paused, restarting and dead containers
+      debug:
+        var: podman_container_info
+
+    - name: Assert that there are no unhealthy containers
+      debug:
+        var: podman_container_info
+
+- fail:

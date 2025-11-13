@@ -553,13 +553,9 @@
   tasks:
     - name: Pre-upgrade sanity checks
       block:
-        - name: Run pre-upgrade check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            CONTAINER_ENGINE: "{{ container_engine }}"
+        - name: Run check-failure role on pre-upgrade
+          import_role:
+            name: kolla-ansible-check-failure
 
         - name: Run pre-upgrade check-config.sh script
           shell:
@@ -743,13 +739,9 @@
 
     - name: Post-deploy/upgrade sanity checks
       block:
-        - name: Run check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            CONTAINER_ENGINE: "{{ container_engine }}"
+        - name: Run check-failure role
+          import_role:
+            name: kolla-ansible-check-failure
 
         - name: Run check-config.sh script
           shell:
@@ -778,13 +770,9 @@
   tasks:
     - name: Post-reconfigure sanity checks
       block:
-        - name: Run check-failure.sh script
-          shell:
-            cmd: tests/check-failure.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
-          environment:
-            CONTAINER_ENGINE: "{{ container_engine }}"
+        - name: Run check-failure role
+          import_role:
+            name: kolla-ansible-check-failure
 
         - name: Run check-config.sh script
           shell:
