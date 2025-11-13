@@ -24,7 +24,7 @@
 
     - name: Convert each lsblk line to a dict
       set_fact:
-        lsblk_devices: "{{ lsblk_devices + [ dict( item  | regex_findall('([A-Z]+)=\"([^\"]*)\"') ) ] }}"
+        lsblk_devices: "{{ lsblk_devices + [dict(item | regex_findall('([A-Z]+)="([^"]*)"'))] }}"
       loop: "{{ lsblk_output.stdout_lines }}"
       loop_control:
         label: "{{ item }}"
