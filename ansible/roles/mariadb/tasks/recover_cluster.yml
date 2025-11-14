@@ -244,7 +244,7 @@
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
 
-- name: Wait for master mariadb
+- name: Wait for master MariaDB
   wait_for:
     host: "{{ api_interface_address }}"
     port: "{{ mariadb_port }}"
@@ -258,5 +258,20 @@
   when:
     - bootstrap_host is defined
     - bootstrap_host == inventory_hostname
+
+- name: Wait for secondary MariaDB
+  wait_for:
+    host: "{{ api_interface_address }}"
+    port: "{{ mariadb_port }}"
+    connect_timeout: 1
+    timeout: 60
+    search_regex: "MariaDB"
+  register: check_mariadb_port
+  until: check_mariadb_port is success
+  retries: 10
+  delay: 6
+  when:
+    - bootstrap_host is defined
+    - bootstrap_host != inventory_hostname
 
 - import_tasks: check.yml
