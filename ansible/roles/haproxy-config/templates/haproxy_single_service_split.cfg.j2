@@ -86,6 +86,9 @@ backend {{ service_name }}_back
     {{ tcp_option }}
         {% endfor %}
     {% endif %}
+    {% for backend_extra_option in haproxy_backend_http_extra %}
+    {{ backend_extra_option }}
+    {% endfor %}
     {% if custom_member_list is not none %}
         {% for custom_member in custom_member_list %}
     {{ custom_member }}
