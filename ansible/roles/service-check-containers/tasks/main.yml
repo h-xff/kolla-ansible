@@ -28,6 +28,10 @@
   when: not (service.iterate | default(False)) | bool
   register: container_check
 
+- name: "Print container_check value"
+  ansible.builtin.debug:
+    msg: "{{ container_check }}"
+
 # NOTE(yoctozepto): Must be a separate task because one cannot see the whole
 # result in the previous task and Ansible has a quirk regarding notifiers.
 # For details see https://github.com/ansible/ansible/issues/22579
