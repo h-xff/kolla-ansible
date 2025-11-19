@@ -55,38 +55,72 @@ class ContainerWorker(ABC):
     def check_container(self):
         pass
 
+    #NOTE(blanson): for testing only
     def compare_container(self):
         container = self.check_container()
-        if (not container or
-                self.check_container_differs() or
-                self.compare_config() or
-                self.systemd.check_unit_change()):
+        failed_checks = []
+
+        if not container:
+            failed_checks.append("container_missing")
+        else:
+            diff_checks = self.check_container_differs()
+            if diff_checks:
+                failed_checks.extend(diff_checks)
+
+        if self.compare_config():
+            failed_checks.append("config_differs")
+
+        if self.systemd.check_unit_change():
+            failed_checks.append("systemd_unit_changed")
+
+        if failed_checks:
             self.changed = True
+            self.result['failed_checks'] = failed_checks
+
         return self.changed
 
+    #NOTE(blanson): for testing only
     def check_container_differs(self):
         container_info = self.get_container_info()
         if not container_info:
-            return True
+            return ["container_info_missing"]
 
-        return (
-            self.compare_cap_add(container_info) or
-            self.compare_security_opt(container_info) or
-            self.compare_image(container_info) or
-            self.compare_ipc_mode(container_info) or
-            self.compare_labels(container_info) or
-            self.compare_privileged(container_info) or
-            self.compare_pid_mode(container_info) or
-            self.compare_cgroupns_mode(container_info) or
-            self.compare_tmpfs(container_info) or
-            self.compare_volumes(container_info) or
-            self.compare_volumes_from(container_info) or
-            self.compare_environment(container_info) or
-            self.compare_container_state(container_info) or
-            self.compare_dimensions(container_info) or
-            self.compare_command(container_info) or
-            self.compare_healthcheck(container_info)
-        )
+        failed = []
+
+        if self.compare_cap_add(container_info):
+            failed.append("cap_add")
+        if self.compare_security_opt(container_info):
+            failed.append("security_opt")
+        if self.compare_image(container_info):
+            failed.append("image")
+        if self.compare_ipc_mode(container_info):
+            failed.append("ipc_mode")
+        if self.compare_labels(container_info):
+            failed.append("labels")
+        if self.compare_privileged(container_info):
+            failed.append("privileged")
+        if self.compare_pid_mode(container_info):
+            failed.append("pid_mode")
+        if self.compare_cgroupns_mode(container_info):
+            failed.append("cgroupns_mode")
+        if self.compare_tmpfs(container_info):
+            failed.append("tmpfs")
+        if self.compare_volumes(container_info):
+            failed.append("volumes")
+        if self.compare_volumes_from(container_info):
+            failed.append("volumes_from")
+        if self.compare_environment(container_info):
+            failed.append("environment")
+        if self.compare_container_state(container_info):
+            failed.append("container_state")
+        if self.compare_dimensions(container_info):
+            failed.append("dimensions")
+        if self.compare_command(container_info):
+            failed.append("command")
+        if self.compare_healthcheck(container_info):
+            failed.append("healthcheck")
+
+        return failed
 
     def compare_ipc_mode(self, container_info):
         new_ipc_mode = self.params.get('ipc_mode')
