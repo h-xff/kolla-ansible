@@ -364,3 +364,17 @@ ironic_copy_certs: "{{ kolla_copy_ca_into_containers | bool or ironic_enable_tls
 # WSGI
 ############
 ironic_wsgi_provider: "uwsgi"
+
+####################
+# Kernel Parameters
+####################
+ironic_pxe_append_params_default:
+  - "nofb"
+  - "nomodeset"
+  - "vga=normal"
+  - "test"
+  - "console=tty0"
+  - "console=ttyS0,{{ ironic_console_serial_speed }}"
+  - "{% if ironic_ntp_server is defined %}ipa-ntp-server={{ ironic_ntp_server }}{% endif %}"
+ironic_pxe_append_params_extras: []
+ironic_pxe_append_params: "{{ (ironic_pxe_append_params_default + ironic_pxe_append_params_extras) | join(' ') }}"
