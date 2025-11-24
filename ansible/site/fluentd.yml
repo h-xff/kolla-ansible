@@ -1,0 +1,14 @@
+---
+- name: Apply role fluentd
+  gather_facts: false
+  hosts:
+    - fluentd
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ fluentd_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  tags:
+    - fluentd
+  roles:
+    - role: fluentd

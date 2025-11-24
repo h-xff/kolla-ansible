@@ -1,0 +1,11 @@
+---
+- name: Apply role prechecks
+  gather_facts: false
+  # Apply only when kolla action is 'precheck'.
+  hosts: kolla_action_precheck
+  max_fail_percentage: >-
+    {{ prechecks_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  roles:
+    - role: prechecks
