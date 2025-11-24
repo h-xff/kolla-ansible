@@ -1,0 +1,15 @@
+---
+ name: Apply role common
+  gather_facts: false
+  hosts:
+    - kolla-logs
+    - kolla-toolbox
+  serial: '{{ kolla_serial|default("0") }}'
+  max_fail_percentage: >-
+    {{ common_max_fail_percentage |
+       default(kolla_max_fail_percentage) |
+       default(100) }}
+  tags:
+    - common
+  roles:
+    - role: common
