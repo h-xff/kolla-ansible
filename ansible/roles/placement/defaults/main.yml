@@ -73,17 +73,15 @@ placement_api_image_full: "{{ placement_api_image }}:{{ placement_api_tag }}"
 placement_api_dimensions: "{{ default_container_dimensions }}"
 
 placement_api_enable_healthchecks: "{{ enable_container_healthchecks }}"
-placement_api_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-placement_api_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-placement_api_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-placement_api_healthcheck_test: ["CMD-SHELL", "healthcheck_curl {{ 'https' if placement_enable_tls_backend | bool else 'http' }}://{{ api_interface_address | put_address_in_context('url') }}:{{ placement_api_listen_port }}"]
-placement_api_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+placement_api_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl {{ api_interface_address | kolla_url(internal_protocol, placement_api_listen_port) }}"
 placement_api_healthcheck:
-  interval: "{{ placement_api_healthcheck_interval }}"
-  retries: "{{ placement_api_healthcheck_retries }}"
-  start_period: "{{ placement_api_healthcheck_start_period }}"
-  test: "{% if placement_api_enable_healthchecks | bool %}{{ placement_api_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ placement_api_healthcheck_timeout }}"
+  interval: "{{ placement_api_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ placement_api_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ placement_api_healthcheck_start_period | default(default_container_healthcheck_start_period) }}"
+  test: "{{ placement_api_healthcheck_test if placement_api_enable_healthchecks | default (enable_container_healthchecks) | bool else 'NONE' }}"
+  timeout: "{{ placement_api_healthcheck_timeout | default(default_container_healthcheck_timeout) }}"
 
 placement_api_default_volumes:
   - "{{ node_config_directory }}/placement-api/:{{ container_config_directory }}/:ro"
