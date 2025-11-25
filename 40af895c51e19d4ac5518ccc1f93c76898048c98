@@ -16,6 +16,80 @@
       "message": "feature freeze",
       "revId": "40af895c51e19d4ac5518ccc1f93c76898048c98",
       "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee9dcbfc_cba52876",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-11-25T10:51:29Z",
+      "side": 1,
+      "message": "Thanks @vurmil@gmail.com! This looks like a very useful change. I\u0027ve just got a couple of suggestions.",
+      "revId": "40af895c51e19d4ac5518ccc1f93c76898048c98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff260c55_c25cfa63",
+        "filename": "ansible/roles/rabbitmq/tasks/version-check.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-11-25T10:51:29Z",
+      "side": 1,
+      "message": "Out of curiosity, why do you include retries here? Do you often see this lookup fail?",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 49
+      },
+      "revId": "40af895c51e19d4ac5518ccc1f93c76898048c98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1201627_88a9257f",
+        "filename": "ansible/roles/rabbitmq/tasks/version-check.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-11-25T10:51:29Z",
+      "side": 1,
+      "message": "```suggestion\n            allowed_upgrades: \"{{ rabbitmq_allowed_upgrades | default({}) }}\"\n```\nI don\u0027t see where upgrade_config is defined, is this an old bit of code?",
+      "revId": "40af895c51e19d4ac5518ccc1f93c76898048c98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0491b894_e273056a",
+        "filename": "ansible/roles/rabbitmq/tasks/version-check.yml",
+        "patchSetId": 1
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 35263
+      },
+      "writtenOn": "2025-11-25T10:51:29Z",
+      "side": 1,
+      "message": "```suggestion\n            valid_next_versions: \"{{ allowed_upgrades.get(current_version, [current_major | string + \u0027.\u0027 + (current_minor | int + 1) | string]) }}\"\n```\ncurrent_minor needs to be converted to an int for the addition. \n(Plus, I\u0027ve suggested whitespace to match how KA usually formats filters)",
+      "revId": "40af895c51e19d4ac5518ccc1f93c76898048c98",
+      "serverId": "4a232e18-c5a9-48ee-94c0-e04e7cca6543"
     }
   ]
 }
