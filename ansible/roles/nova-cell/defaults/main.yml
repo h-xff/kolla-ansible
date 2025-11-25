@@ -316,96 +316,75 @@ nova_conductor_dimensions: "{{ default_container_dimensions }}"
 nova_compute_dimensions: "{{ default_container_dimensions }}"
 nova_compute_ironic_dimensions: "{{ default_container_dimensions }}"
 
-nova_libvirt_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_libvirt_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_libvirt_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_libvirt_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_libvirt_healthcheck_test: ["CMD-SHELL", "virsh version --daemon"]
-nova_libvirt_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_libvirt_healthcheck_test:
+  - "CMD-SHELL"
+  - "virsh version --daemon"
 nova_libvirt_healthcheck:
-  interval: "{{ nova_libvirt_healthcheck_interval }}"
-  retries: "{{ nova_libvirt_healthcheck_retries }}"
-  start_period: "{{ nova_libvirt_healthcheck_start_period }}"
-  test: "{% if nova_libvirt_enable_healthchecks | bool %}{{ nova_libvirt_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_libvirt_healthcheck_timeout }}"
+  interval: "{{ nova_libvirt_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_libvirt_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_libvirt_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_libvirt_healthcheck_test if nova_libvirt_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_libvirt_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_ssh_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_ssh_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_ssh_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_ssh_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_ssh_healthcheck_test: ["CMD-SHELL", "healthcheck_listen sshd {{ nova_ssh_port }}"]
-nova_ssh_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_ssh_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_listen sshd {{ nova_ssh_port }}"
 nova_ssh_healthcheck:
-  interval: "{{ nova_ssh_healthcheck_interval }}"
-  retries: "{{ nova_ssh_healthcheck_retries }}"
-  start_period: "{{ nova_ssh_healthcheck_start_period }}"
-  test: "{% if nova_ssh_enable_healthchecks | bool %}{{ nova_ssh_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_ssh_healthcheck_timeout }}"
+  interval: "{{ nova_ssh_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_ssh_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_ssh_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_ssh_healthcheck_test if nova_ssh_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_ssh_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_novncproxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_novncproxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_novncproxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_novncproxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_novncproxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"]
-nova_novncproxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_novncproxy_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_novncproxy_listen_port }}/vnc_lite.html"
 nova_novncproxy_healthcheck:
-  interval: "{{ nova_novncproxy_healthcheck_interval }}"
-  retries: "{{ nova_novncproxy_healthcheck_retries }}"
-  start_period: "{{ nova_novncproxy_healthcheck_start_period }}"
-  test: "{% if nova_novncproxy_enable_healthchecks | bool %}{{ nova_novncproxy_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_novncproxy_healthcheck_timeout }}"
+  interval: "{{ nova_novncproxy_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_novncproxy_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_novncproxy_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_novncproxy_healthcheck_test if nova_novncproxy_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_novncproxy_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_spicehtml5proxy_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_spicehtml5proxy_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_spicehtml5proxy_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_spicehtml5proxy_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_spicehtml5proxy_healthcheck_test: ["CMD-SHELL", "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html"]
-nova_spicehtml5proxy_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_spicehtml5proxy_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_curl http://{{ api_interface_address | put_address_in_context('url') }}:{{ nova_spicehtml5proxy_listen_port }}/spice_auto.html"
 nova_spicehtml5proxy_healthcheck:
-  interval: "{{ nova_spicehtml5proxy_healthcheck_interval }}"
-  retries: "{{ nova_spicehtml5proxy_healthcheck_retries }}"
-  start_period: "{{ nova_spicehtml5proxy_healthcheck_start_period }}"
-  test: "{% if nova_spicehtml5proxy_enable_healthchecks | bool %}{{ nova_spicehtml5proxy_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_spicehtml5proxy_healthcheck_timeout }}"
+  interval: "{{ nova_spicehtml5proxy_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_spicehtml5proxy_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_spicehtml5proxy_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_spicehtml5proxy_healthcheck_test if nova_spicehtml5proxy_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_spicehtml5proxy_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_conductor_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_conductor_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_conductor_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_conductor_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_conductor_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-conductor {{ om_rpc_port }}"]
-nova_conductor_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_conductor_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_port nova-conductor {{ om_rpc_port }}"
 nova_conductor_healthcheck:
-  interval: "{{ nova_conductor_healthcheck_interval }}"
-  retries: "{{ nova_conductor_healthcheck_retries }}"
-  start_period: "{{ nova_conductor_healthcheck_start_period }}"
-  test: "{% if nova_conductor_enable_healthchecks | bool %}{{ nova_conductor_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_conductor_healthcheck_timeout }}"
+  interval: "{{ nova_conductor_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_conductor_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_conductor_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_conductor_healthcheck_test if nova_conductor_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_conductor_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_compute_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_compute_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_compute_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_compute_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
-nova_compute_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_compute_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_port nova-compute {{ om_rpc_port }}"
 nova_compute_healthcheck:
-  interval: "{{ nova_compute_healthcheck_interval }}"
-  retries: "{{ nova_compute_healthcheck_retries }}"
-  start_period: "{{ nova_compute_healthcheck_start_period }}"
-  test: "{% if nova_compute_enable_healthchecks | bool %}{{ nova_compute_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_compute_healthcheck_timeout }}"
+  interval: "{{ nova_compute_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_compute_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_compute_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_compute_healthcheck_test if nova_compute_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_compute_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
-nova_compute_ironic_enable_healthchecks: "{{ enable_container_healthchecks }}"
-nova_compute_ironic_healthcheck_interval: "{{ default_container_healthcheck_interval }}"
-nova_compute_ironic_healthcheck_retries: "{{ default_container_healthcheck_retries }}"
-nova_compute_ironic_healthcheck_start_period: "{{ default_container_healthcheck_start_period }}"
-nova_compute_ironic_healthcheck_test: ["CMD-SHELL", "healthcheck_port nova-compute {{ om_rpc_port }}"]
-nova_compute_ironic_healthcheck_timeout: "{{ default_container_healthcheck_timeout }}"
+nova_compute_ironic_healthcheck_test:
+  - "CMD-SHELL"
+  - "healthcheck_port nova-compute {{ om_rpc_port }}"
 nova_compute_ironic_healthcheck:
-  interval: "{{ nova_compute_ironic_healthcheck_interval }}"
-  retries: "{{ nova_compute_ironic_healthcheck_retries }}"
-  start_period: "{{ nova_compute_ironic_healthcheck_start_period }}"
-  test: "{% if nova_compute_ironic_enable_healthchecks | bool %}{{ nova_compute_ironic_healthcheck_test }}{% else %}NONE{% endif %}"
-  timeout: "{{ nova_compute_ironic_healthcheck_timeout }}"
+  interval: "{{ nova_compute_ironic_healthcheck_interval | default(default_container_healthcheck_interval) }}"
+  retries: "{{ nova_compute_ironic_healthcheck_retries | default(default_container_healthcheck_retries) }}"
+  start_period: "{{ nova_compute_ironic_healthcheck_start_period | default(default_healthcheck_start_period) }}"
+  test: "{{ nova_compute_ironic_healthcheck_test if nova_compute_ironic_enable_healthchecks | default(enable_container_healthchecks) else 'NONE' }}"
+  timeout: "{{ nova_compute_ironic_healthcheck_timeout | default(default_healthcheck_timeout) }}"
 
 nova_libvirt_default_volumes:
   - "{{ node_config_directory }}/nova-libvirt/:{{ container_config_directory }}/:ro"
