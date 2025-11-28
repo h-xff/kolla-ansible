@@ -10,6 +10,7 @@ magnum_services:
     volumes: "{{ magnum_api_default_volumes + magnum_api_extra_volumes }}"
     dimensions: "{{ magnum_api_dimensions }}"
     healthcheck: "{{ magnum_api_healthcheck }}"
+    wsgi: "magnum.wsgi.api:application"
     haproxy:
       magnum_api:
         enabled: "{{ enable_magnum }}"
@@ -19,6 +20,7 @@ magnum_services:
         listen_port: "{{ magnum_api_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+        tls_backend: "{{ magnum_enable_tls_backend | bool }}"
       magnum_api_external:
         enabled: "{{ enable_magnum }}"
         mode: "http"
@@ -28,6 +30,7 @@ magnum_services:
         listen_port: "{{ magnum_api_listen_port }}"
         backend_http_extra:
           - "option httpchk"
+        tls_backend: "{{ magnum_enable_tls_backend | bool }}"
   magnum-conductor:
     container_name: magnum_conductor
     group: magnum-conductor
@@ -195,10 +198,17 @@ magnum_ks_users:
     password: "{{ magnum_keystone_password }}"
     role: "admin"
 
+###################
 # Database
+###################
 magnum_database_enable_tls_internal: "{{ database_enable_tls_internal | bool }}"
 
 ###################
 # Copy certificates
 ###################
-magnum_copy_certs: "{{ kolla_copy_ca_into_containers | bool or magnum_database_enable_tls_internal | bool }}"
+magnum_copy_certs: "{{ kolla_copy_ca_into_containers | bool or magnum_enable_tls_backend | bool or magnum_database_enable_tls_internal | bool }}"
+
+####################
+# TLS
+####################
+magnum_enable_tls_backend: "{{ kolla_enable_tls_backend }}"
