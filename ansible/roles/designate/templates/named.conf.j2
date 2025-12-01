@@ -1,5 +1,9 @@
 #jinja2: trim_blocks: False
-include "/etc/rndc.key";
+{% if kolla_base_distro in ['centos', 'rocky'] %}
+include "/etc/named.root.key";
+{% else %}
+include "/etc/bind/rndc.key";
+{% endif %}
 options {
         listen-on port {{ designate_bind_port }} { {{ 'api' | kolla_address }}; };
         {% if api_interface != dns_interface %}
