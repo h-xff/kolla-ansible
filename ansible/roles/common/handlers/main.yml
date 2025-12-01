@@ -14,6 +14,16 @@
     environment: "{{ service.environment }}"
     dimensions: "{{ service.dimensions }}"
   notify:
+    - Check kolla-toolbox container status
+
+- name: Check kolla-toolbox container status
+  become: true
+  kolla_container:
+    action: "get_container_state"
+    name: "kolla-toolbox"
+    state: "running"
+    required: true
+  notify:
     - Initializing toolbox container using normal user
 
 - name: Initializing toolbox container using normal user
