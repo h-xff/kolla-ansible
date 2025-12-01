@@ -6,9 +6,14 @@
     files: !inherit
       - ^ansible/group_vars/all/(designate|magnum|trove).yml
       - ^ansible/roles/(designate|magnum|trove)/
-      - ^tests/test-dashboard.sh
       - ^tests/test-magnum.sh
     vars:
+      kolla_ansible_tempest_packages_extra:
+        - git+https://opendev.org/openstack/designate-tempest-plugin
+        - git+https://opendev.org/openstack/magnum-tempest-plugin
+        - git+https://opendev.org/openstack/trove-tempest-plugin
+      kolla_ansible_tempest_regex:
+        - "^magnum.*"
       scenario: magnum
       scenario_images_extra:
         - ^designate
