@@ -164,6 +164,18 @@
         - nova
         - bifrost
 
+    - name: Ensure inventory directory exists
+      file:
+        path: "{{ kolla_inventory_path }}"
+        state: directory
+
+    - name: Copy stock inventory
+      vars:
+        inventory: "{{ 'all-in-one' if groups['all'] | length == 1 else 'multinode' }}"
+      copy:
+        src: "{{ kolla_ansible_src_dir }}/ansible/inventory/all-in-one"
+        dest: "{{ kolla_inventory_path }}/01-inventory"
+
     - name: Generate configuration files
       template:
         src: "{{ kolla_ansible_local_src_dir }}/{{ item.src }}"
@@ -175,7 +187,7 @@
       with_items:
         # Ansible inventory
         - src: "tests/templates/inventory.j2"
-          dest: "{{ kolla_inventory_path }}"
+          dest: "{{ kolla_inventory_path }}/99-kolla-overrides"
         # globals.yml
         - src: "tests/templates/globals-default.j2"
           dest: /etc/kolla/globals.yml
