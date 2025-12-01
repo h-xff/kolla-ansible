@@ -4,8 +4,10 @@ openstack_clients_pip_packages:
     enabled: "{{ scenario == 'scenario_nfv' }}"
   - package: python-designateclient
     enabled: "{{ scenario == 'magnum' }}"
+    # NOTE(mnasiadka): Installation causes netifaces build issues
+    #                  and we don't use it anyway.
   - package: python-heatclient
-    enabled: true
+    enabled: false
   - package: python-ironicclient
     enabled: "{{ scenario == 'ironic' }}"
   - package: python-ironic-inspector-client

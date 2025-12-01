@@ -11,7 +11,8 @@ function test_smoke {
     openstack --debug endpoint list
     openstack --debug compute service list
     openstack --debug network agent list
-    openstack --debug orchestration service list
+    # NOTE(mnasiadka): Not tested due to issues with python-heatclient install
+    # openstack --debug orchestration service list
     if [[ $SCENARIO == "cephadm" ]] || [[ $SCENARIO == "zun" ]]; then
         openstack --debug volume service list
     fi
