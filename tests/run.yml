@@ -29,12 +29,6 @@
         kolla_runtime_venv_path: "{{ ansible_env.HOME }}/kolla-runtime-venv"
         kolla_internal_fqdn: "kolla.example.com"
 
-    - name: Install dig for Designate testing
-      become: true
-      package:
-        name: "{{ 'bind-utils' if ansible_os_family == 'RedHat' else 'dnsutils' }}"
-      when: scenario == 'magnum'
-
     - import_role:
         name: kolla-ansible-setup-disks
       when: scenario in ['cephadm', 'zun']
@@ -458,14 +452,12 @@
                 TLS_ENABLED: "{{ tls_enabled }}"
           when: scenario == "ironic"
 
-        - name: Run test-magnum.sh script
-          script:
-            cmd: test-magnum.sh
-            executable: /bin/bash
-            chdir: "{{ kolla_ansible_src_dir }}"
+        - name: Run kolla-ansible-tempest with Designate, Magnum and Trove plugins
+          import_role:
+            name: kolla-ansible-tempest
+          vars:
+            post_upgrade: true
           when: scenario == "magnum"
-          environment:
-            KOLLA_ANSIBLE_VENV_PATH: "{{ kolla_ansible_venv_path }}"
 
         - name: Run test-octavia.sh script
           script:
